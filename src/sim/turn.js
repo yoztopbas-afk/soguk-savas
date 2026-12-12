@@ -38,7 +38,7 @@
     T.beginReview(s);
     s.t++; s.day = 1; s._rep = s._rep || [];
     var steps = [
-      ['Dünya ekonomisi', CW.World.world], ['Sovyet ekonomisi', CW.Economy.month], ['İç siyaset', CW.Politics.month], ['Bilim', CW.Science.month],
+      ['Dünya ekonomisi', CW.World.world], ['Sovyet ekonomisi', CW.Economy.month], ['Beş yıllık plan', function (x) { if (CW.Plan) CW.Plan.month(x); }], ['İç siyaset', CW.Politics.month], ['Bilim', CW.Science.month],
       ['ABD', CW.US.month], ['Ülkeler', CW.World.countries], ['Üçüncü ülkeler', CW.World.thirdParties], ['Liderler', CW.Leaders.month], ['Nüfuz', CW.Influence.month], ['Birlik', CW.Empire.month], ['Rakipler', CW.Rivals.month], ['Geç dönem', CW.Late.month], ['Büyük aktörler', CW.Powers.month], ['ABD iç siyaseti', CW.USPol.month], ['Nükleer denge', CW.Nuke.month], ['Ekonomik katmanlar', CW.Real.month], ['Sömürgeler', CW.World.colonies], ['Savaşlar', CW.Military.month],
       ['Anlaşmalar', CW.Diplomacy.monthTreaties], ['Kuruluşlar', CW.Diplomacy.monthOrgs], ['Ülke kararları', CW.Diplomacy.countryAI], ['İlişkiler', function (x) { CW.World.updateAllRelations(x, false); }],
       ['Talepler', CW.Diplomacy.requests], ['İstihbarat', CW.Intel.month], ['Kültür', CW.Culture.month], ['Kapasite', CW.Cap.month], ['Olaylar', CW.Events.month]
@@ -309,7 +309,8 @@
       }
     } },
     { id: 9, ver: '0.8.4', why: 'erken uyarı sistemi: boş başlar, bildirim üretmeden ilk değerlendirme', fn: function (s) { if (CW.Warn && (!s.warn || typeof s.warn !== 'object')) { s.warn = CW.Warn.fresh(); if (s.phase === 'play') CW.Warn.month(s, true); } } },
-    { id: 10, ver: '0.8.6', why: 'tarihin hükmü: geçmiş on yıllar istatistiklerden yaklaşık olarak doldurulur', fn: function (s) { if (CW.Legacy && (!s.legacy || typeof s.legacy !== 'object')) { CW.Legacy.init(s); CW.Legacy.backfill(s); } } }
+    { id: 10, ver: '0.8.6', why: 'tarihin hükmü: geçmiş on yıllar istatistiklerden yaklaşık olarak doldurulur', fn: function (s) { if (CW.Legacy && (!s.legacy || typeof s.legacy !== 'object')) { CW.Legacy.init(s); CW.Legacy.backfill(s); } } },
+    { id: 11, ver: '0.8.7', why: 'beş yıllık planlar: içinde bulunulan dönemin kalanı için gerçekçi bir plan başlar', fn: function (s) { if (CW.Plan && (!s.plan || typeof s.plan !== 'object')) { s.plan = undefined; CW.Plan.migrate(s); } } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

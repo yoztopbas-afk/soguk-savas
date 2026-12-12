@@ -238,6 +238,19 @@ def run(W, H):
           var a=CW.Portrait.char(s,f,30,36);var t=CW.Save.deserialize(CW.Save.serialize(s)).state;return [a===CW.Portrait.char(t,t.chars[f.id],30,36), a.indexOf('<img')===0];})()""")
         check(tag + ' V0.8.5: portre eşleştirme (44/44 karakter, 13/13 ABD), kabine, ABD lider değişimi, kurgusal başkan, Çin dosyası, olay kişileri, bildirim portreleri, kayıt/yükleme sonrası aynı kurgusal portre',
               ok_map and ok_cab and ok_us and ok_chn and ok_ev and ok_nt and fsrc[0] and fsrc[1], '%s kabine=%s abd=%s çin=%s olay=%s bildirim=%s kalıcı=%s' % (mp, ok_cab, ok_us, ok_chn, ok_ev, ok_nt, fsrc))
+        # V0.8.7: beş yıllık plan ekranı — Temmuz 1955 taslağına kadar ilerle (taslak dosyası hariç kararlar varsayılanla)
+        pv = pg.evaluate("""(function(){var s=CW.UI.s,g=0;while(!s.plan.draft&&g++<300&&s.phase==='play'){var k=0;while(s.decisions.length&&k++<40){var d=s.decisions.filter(function(x){return x.ev!=='plan_draft';})[0];if(!d)break;var r=CW.Events.choose(s,d.id,CW.Events.defaultIdx(s,d));if(!r.ok){var o=CW.Events.options(s,d),j=o.findIndex(function(x){return !x.why});if(j<0||!CW.Events.choose(s,d.id,j).ok)s.decisions=s.decisions.filter(function(x){return x!==d});}}CW.Turn.advance(s);}if(CW.UI.closeModal)CW.UI.closeModal();CW.UI.render();return [s.t,!!s.plan.draft,s.plan.cur?s.plan.cur.n:0];})()""")
+        pg.evaluate("CW.UI.goLink('plan')"); pg.wait_for_timeout(300)
+        txt = pg.evaluate("document.body.textContent")
+        ok_p1 = pv[1] and 'Taslak: 6. beş yıllık plan' in txt and 'Gerçekleşen' in txt and pg.locator('[data-a=planAdopt]').count() == 1
+        pg.locator('[data-a=planO][data-v=consumer]').click(); pg.wait_for_timeout(250)
+        pg.locator('[data-a=planA][data-v="2"]').click(); pg.wait_for_timeout(250)
+        pg.locator('[data-a=planAdopt]').click(); pg.wait_for_timeout(250)
+        nx = pg.evaluate("(function(){var P=CW.UI.s.plan;return [P.next&&P.next.orient,P.next&&P.next.amb,CW.UI.s.decisions.some(function(d){return d.ev==='plan_draft'})];})()")
+        ok_p2 = nx[0] == 'consumer' and nx[1] == 2 and not nx[2] and 'Onaylandı' in pg.evaluate("document.body.textContent")
+        pg.evaluate("CW.UI.open('overview')"); pg.wait_for_timeout(250)
+        ok_p3 = pg.locator('details.ovsec[data-k=plan]').count() == 1 and 'Ek: Beş yıllık planlar' in pg.evaluate("(function(){return CW.UI.bookChapters(CW.UI.s).map(function(c){return c[1]}).join('|')})()")
+        check(tag + ' V0.8.7: beş yıllık plan ekranı (taslak, yönelim ve hedef seçimi, onay), Genel bakış özeti, kitap eki', ok_p1 and ok_p2 and ok_p3, '%s %s %s %s %s' % (pv, ok_p1, nx, ok_p2, ok_p3))
         # V0.8.6: tarih kitabı (sol menüden), bölümler, indirilecek HTML, gönüllü son ve devam
         pg.locator('#nav [data-a=book]').click(); pg.wait_for_timeout(250)
         nb = pg.locator('#book .mnav button').count()

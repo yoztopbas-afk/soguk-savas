@@ -43,9 +43,10 @@
     return h;
   };
   P.economy = function (s) {
-    var e = s.econ, B = e.budget, T = U.tabs('eco', [['brief', 'Durum ve kararlar'], ['bud', 'Bütçe ve politika'], ['inv', 'Yatırımlar'], ['debt', 'Borç ve döviz'], ['prog', 'Programlar'], ['sum', 'Göstergeler'], ['det', 'Ayrıntılı veri']]);
+    var e = s.econ, B = e.budget, T = U.tabs('eco', [['brief', 'Durum ve kararlar'], ['bud', 'Bütçe ve politika'], ['inv', 'Yatırımlar'], ['plan', 'Beş yıllık plan'], ['debt', 'Borç ve döviz'], ['prog', 'Programlar'], ['sum', 'Göstergeler'], ['det', 'Ayrıntılı veri']]);
     var h = T.html;
     if (T.cur === 'brief') h += U.ecoBrief(s);
+    if (T.cur === 'plan' && U.planTab) h += U.planTab(s); // V0.8.7
     if (T.cur === 'sum') {
       h += '<div class="card"><b>' + CW.Economy.model(s) + '</b><div class="muted">Planlama: ' + D.laws.planning.levels[s.laws.planning] + ' · Fiyatlar: ' + D.laws.prices.levels[s.laws.prices] + ' · Mülkiyet: ' + D.laws.ownership.levels[s.laws.ownership] + '</div></div>';
       h += '<div class="grid3">' + kpi('GSYH (mlr ₽, sabit)', CW.fmt(e.gdp, 1)) + kpi('Yıllık büyüme', CW.pct(e.growth), e.growth < 0.02 ? 'neg' : 'pos') + kpi('Yaşam standardı', CW.fmt(e.ls, 2), '', '1953 = 1,00') + kpi('Kıtlık endeksi', CW.fmt(e.shortage * 100), e.shortage > 0.25 ? 'neg' : '') + kpi('Enflasyon', CW.pct(e.inflY || 0)) + kpi('Gıda dengesi', CW.pct(e.foodBal - 1), e.foodBal < 0.98 ? 'neg' : 'pos') + kpi('Enerji dengesi', CW.pct(e.energyBal - 1), e.energyBal < 1 ? 'neg' : 'pos') + kpi('Döviz rezervi', CW.fmt(e.reserves) + ' mn $') + kpi('Bütçe dengesi', CW.fmt(B.bal, 1) + ' mlr ₽', B.bal < 0 ? 'neg' : 'pos') + '</div>';
@@ -335,6 +336,7 @@
       var stateB = h;
       h = sec0 + U.ovSec('bloc', 'Blok gücü ve dünya', blocB + worldB, true) + U.ovSec('eco', 'Ekonomi', ecoB.replace('<h3>Ekonomi</h3>', ''), true) + U.ovSec('state', 'Devlet aygıtı ve nüfuz alanı', stateB.replace('<h3>Devlet aygıtı</h3>', ''), false);
       if (U.histBlock) h += U.ovSec('hist', 'Tarihle karşılaştırma', U.histBlock(s).replace('<h3>Tarihle karşılaştırma</h3>', ''), false);
+      if (U.planBlock && s.plan) h += U.ovSec('plan', 'Beş yıllık plan', U.planBlock(s), false); // V0.8.7
       if (U.legacyBlock) h += U.ovSec('legacy', 'Tarihin hükmü (şimdiye kadar)', U.legacyBlock(s), false); // V0.8.6
       if (U.trendBlock) h += U.ovSec('trend', 'Eğilimler (son 10 yıl)', U.trendBlock(s).replace(/^<h3>[^<]*<\/h3>/, ''), false);
     }

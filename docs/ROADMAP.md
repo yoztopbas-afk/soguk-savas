@@ -32,12 +32,14 @@ Kurumlardan gelecek odaklı uyarı, fırsat ve öneriler; tahmin motorunun yenid
 ## V0.8.6 — Tarihin hükmü ve alternatif tarih kitabı (TAMAMLANDI, 13 Aralık 2026)
 Altı ölçütlü karne (on yıllık ve dönemlik), Prezidyum hizip görüşleri, lider bölümleri, tarihten ayrılış noktaları, gönüllü son, indirilebilir kitap. Ayrıntı: GELISTIRME_RAPORU.md.
 
+## V0.8.7 — Beş yıllık planlar (TAMAMLANDI, 13 Aralık 2026)
+Oyuncu yönelim ve hedef düzeyini seçer, Gosplan uygular, oyuncu izler; seferberlik, acele üretim, revizyon; sonuç Parti içi itibarı ve halkın güvenini etkiler. Ayrıntı: GELISTIRME_RAPORU.md.
+
 ## Sıradaki adaylar (V1.0'a doğru)
 - Portreler: paketteki ama oyunda adı geçmeyen kişiler (de Gaulle, Thatcher, Türk siyasetçiler vb.) için demokrasilerde lider adlarının simülasyona eklenmesi (mekanik değişikliği; ayrı karar).
 - Erken uyarı: tahmin isabetinin daha çok gösterge için ölçülmesi; savaş ve dış politikada model tabanlı (eğilim dışı) tahmin.
 - Eski (V0.1–V0.8) denge katsayılarını `CW.TUNE`'a taşımaya devam etmek.
 - Eski olayların oynanarak (yalnızca metin taraması değil) tek tek doğrulanması.
-- Beş yıllık planlar (hedef koy, Gosplan uygular, oyuncu izler).
 - Bilim projelerinin genişletilmesi (17 proje 2006'ya yetmiyor; geç dönem ve tekrarlanabilir hedefler).
 - Ülkeler arası genel diplomasi (yapay zekâ devletlerin kendi ihtiyaçlarına göre anlaşma yapması).
 - Bakanların kişisel hedefleri, siyasi ittifaklar ve gerçek halefiyet mücadelesi.

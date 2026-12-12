@@ -949,8 +949,68 @@ T('V0.8.6: Kayıt/yükleme: on yıllar korunur; eski kayıtta geçmiş on yılla
   const s2 = CW.Save.deserialize(CW.Save.serialize(s)).state;
   const w = JSON.parse(CW.Save.serialize(s)); delete w.state.legacy; w.state.mig = 9; w.state.notes = w.state.notes.filter(n => n.kind !== 'legacy');
   const r = CW.Save.deserialize(JSON.stringify(w)), s3 = r.state;
-  return { ok: n0 === 2 && s2.legacy.decades.length === 2 && r.ok && s3.mig === 10 && s3.legacy.decades.length === 2 && s3.legacy.decades.every(d => d.partial && d.sc.people !== undefined) && !s3.notes.some(n => n.kind === 'legacy'),
+  return { ok: n0 === 2 && s2.legacy.decades.length === 2 && r.ok && s3.mig === CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id && s3.legacy.decades.length === 2 && s3.legacy.decades.every(d => d.partial && d.sc.people !== undefined) && !s3.notes.some(n => n.kind === 'legacy'),
     info: 'eski kayıt: ' + s3.legacy.decades.map(d => d.total + ' (kısmi)').join(', ') };
+});
+// ---------- V0.8.7: Beş yıllık planlar ----------
+const PL = CW.Plan;
+const runSkip = (s, n, skip) => { for (let i = 0; i < n && s.phase === 'play'; i++) CW.Turn.advanceMonth(s, x => { const keep = x.decisions.filter(d => skip.indexOf(d.ev) >= 0); x.decisions = x.decisions.filter(d => skip.indexOf(d.ev) < 0); AP.autoDecide(CW, x); x.decisions = keep.concat(x.decisions); }); return s; };
+const cloneS = s => CW.Save.deserialize(CW.Save.serialize(s)).state;
+T('V0.8.7: Plan döngüsü: 5. plan yürürlükte başlar, Temmuz 1955 taslağı, Ocak 1956 6. plan, Ocak 1961 değerlendirme', () => {
+  const s = ng(81); const c5 = s.plan.cur; const ok0 = c5 && c5.n === 5 && c5.y0 === 1951 && c5.y1 === 1955 && c5.inherited && PL.KEYS.every(k => c5.tg[k] !== undefined && c5.base[k] > 0);
+  run(s, 28); const draft = s.decisions.some(d => d.ev === 'plan_draft') && s.plan.draft && s.plan.draft.y0 === 1956;
+  run(s, 7); const c6 = s.plan.cur, d5 = s.plan.done[0];
+  const ok1 = c6 && c6.n === 6 && c6.y0 === 1956 && d5 && d5.n === 5 && d5.partial && d5.F > 0 && s.history.some(h => /5\. beş yıllık plan \(1951–1955\)/.test(h.text) && h.imp === 3);
+  run(s, 60); const d6 = s.plan.done[1];
+  const ok2 = d6 && d6.n === 6 && !d6.partial && d6.F > 0.4 && d6.F < 1.6 && s.plan.cur.n === 7 && s.notes.some(n => n.link === 'plan');
+  return { ok: ok0 && draft && ok1 && ok2, info: '5. plan %' + Math.round(d5.F * 100) + ', 6. plan %' + (d6 ? Math.round(d6.F * 100) : '-') + ' · 7. plan GSYH hedefi %' + CW.fmt(s.plan.cur.tg.gdp * 100, 1) };
+});
+T('V0.8.7: Oyuncu hedefi koyar: yönelim ve hedef düzeyi onaylanır, Gosplan Ocak\'ta uygular; geçersiz seçim hiçbir şeyi değiştirmez', () => {
+  const s = ng(82); AP.autoDecide(CW, s); runSkip(s, 28, ['plan_draft']);
+  const inv0 = JSON.stringify(s.econ.inv), bad = PL.adopt(s, 'yok', 1), bad2 = PL.adopt(s, 'consumer', 7), same = JSON.stringify(s.econ.inv) === inv0 && !s.plan.next && s.decisions.some(d => d.ev === 'plan_draft');
+  const r = PL.adopt(s, 'consumer', 2); const gone = !s.decisions.some(d => d.ev === 'plan_draft'), still = JSON.stringify(s.econ.inv) === inv0;
+  run(s, 7); const c = s.plan.cur, sh = PL.ORIENT.consumer.sh;
+  const applied = c.y0 === 1956 && c.orient === 'consumer' && c.amb === 2 && CW.SECTORS.every(k => Math.abs(s.econ.inv[k] - sh[k]) < 1e-9);
+  const hiTg = c.tg.gdp > c.fc.gdp + 0.009;
+  return { ok: !bad.ok && !bad2.ok && same && r.ok && gone && still && applied && hiTg, info: 'tüketim yönelimi, iddialı: GSYH hedefi %' + CW.fmt(c.tg.gdp * 100, 2) + ' (tahmin %' + CW.fmt(c.fc.gdp * 100, 2) + ')' };
+});
+T('V0.8.7: İddialı plan seferberlik getirir; piyasa sosyalizminde plan yol göstericidir (seferberlik yok)', () => {
+  const s = ng(83); AP.autoDecide(CW, s); runSkip(s, 28, ['plan_draft']);
+  const go = (amb, plan) => { const x = cloneS(s); if (plan !== undefined) x.laws.planning = plan; PL.adopt(x, 'keep', amb); run(x, 7 + 18); return x.econ.tfp; };
+  const a1 = go(1), a3 = go(3), i1 = go(1, 2), i3 = go(3, 2);
+  return { ok: a3 > a1 * 1.004 && Math.abs(i3 - i1) < 1e-9, info: 'verimlilik (18 ay): gerçekçi ' + CW.fmt(a1, 4) + ', aşırı iddialı ' + CW.fmt(a3, 4) + ' · yol gösterici planda fark ' + CW.fmt(Math.abs(i3 - i1), 6) };
+});
+T('V0.8.7: Sonuç Parti içi itibarı ve tüketim vaatleri halkı etkiler; görünür kalemler (hizip nedeni, memnuniyet dökümü)', () => {
+  const s = ng(84); AP.autoDecide(CW, s); run(s, 50);
+  const a = cloneS(s), b = cloneS(s);
+  a.plan.cur.amb = 2; PL.KEYS.forEach(k => { a.plan.cur.tg[k] = 0.09; }); const ra = PL.finish(a);
+  PL.KEYS.forEach(k => { b.plan.cur.tg[k] = -0.01; }); const rb = PL.finish(b);
+  const why = CW.Politics.factionTarget(a, 'appar').why.find(w => /Beş yıllık plan/.test(w[0]));
+  const sat = CW.Politics.satBreakdown(a); const satItem = JSON.stringify(sat).indexOf('Beş yıllık plan') >= 0;
+  return { ok: ra.F < 0.6 && a.plan.cred < -3 && a.plan.satFx < 0 && rb.F > 1.05 && b.plan.cred > 0 && b.plan.cred <= CW.TUNE.plan.credMax && b.plan.satFx > 0 && why && why[1] < 0 && satItem,
+    info: 'başarısız iddialı plan: itibar ' + CW.fmt(a.plan.cred, 1) + ', halk ' + CW.fmt(a.plan.satFx, 1) + ' · aşılan plan: itibar ' + CW.fmt(b.plan.cred, 1) + ', halk ' + CW.fmt(b.plan.satFx, 1) };
+});
+T('V0.8.7: Geride kalan plan: karar dosyası, revizyon (bir kez), seferberlik kararı', () => {
+  const s = ng(85); AP.autoDecide(CW, s); run(s, 36); const c = s.plan.cur; c.amb = 2; PL.KEYS.forEach(k => { c.tg[k] = 0.09; });
+  const early = PL.revise(cloneS(s)).ok === false;
+  runSkip(s, 23, ['plan_behind']); const dec = s.decisions.find(d => d.ev === 'plan_behind');
+  const st = cloneS(s), dS = st.decisions.find(d => d.ev === 'plan_behind'); CW.Events.choose(st, dS.id, 1); const storm = st.plan.storm && st.plan.satFx < 0; const tf0 = st.econ.tfp;
+  const cr0 = s.plan.cred; CW.Events.choose(s, dec.id, 0); const rev = s.plan.cur.rev && s.plan.cred < cr0 && PL.KEYS.every(k => s.plan.cur.tg[k] < 0.09) && !PL.revise(s).ok;
+  run(st, 25); const stormEnd = st.plan.storm === null;
+  return { ok: early && !!dec && storm && rev && stormEnd, info: 'dosya ' + CW.dateStr(dec ? dec.t : 0) + ', revizyon sonrası GSYH hedefi %' + CW.fmt(s.plan.cur.tg.gdp * 100, 1) + ', itibar ' + CW.fmt(cr0, 1) + '→' + CW.fmt(s.plan.cred, 1) };
+});
+T('V0.8.7: Kayıt/yükleme: plan korunur; eski kayıtta içinde bulunulan dönem için plan başlar', () => {
+  const s = ng(86); AP.autoDecide(CW, s); run(s, 89); // Ağustos 1960
+  const s2 = CW.Save.deserialize(CW.Save.serialize(s)).state; const same = JSON.stringify(s2.plan) === JSON.stringify(s.plan);
+  const w = JSON.parse(CW.Save.serialize(s)); delete w.state.plan; w.state.mig = 10; w.state.decisions = w.state.decisions.filter(d => !/^plan_/.test(d.ev || ''));
+  const r = CW.Save.deserialize(JSON.stringify(w)), s3 = r.state, c = s3.plan.cur;
+  const ok = r.ok && s3.mig === CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id && c && c.y0 === 1956 && c.y1 === 1960 && c.inherited && c.amb === 1 && s3.plan.draft && s3.plan.draft.y0 === 1961 && s3.decisions.some(d => d.ev === 'plan_draft');
+  run(s3, 6);
+  return { ok: same && ok && s3.plan.cur.y0 === 1961, info: 'eski kayıt: ' + PL.name(c.y0) + ' (kalan dönem), taslak ' + (s3.plan.draft ? s3.plan.draft.y0 : 'kapandı') + ' → ' + PL.name(s3.plan.cur.y0) };
+});
+T('V0.8.7: Müdahalesiz oyunda gerçekçi planlar ortalamada tutar (Gosplan tahmini kalibre)', () => {
+  const s = ng(87); AP.autoDecide(CW, s); run(s, 12 * 30); const D = s.plan.done.filter(d => !d.partial), m = D.reduce((a, d) => a + d.F, 0) / D.length;
+  return { ok: D.length >= 5 && m > 0.85 && m < 1.15 && D.every(d => d.F > 0.45 && d.F < 1.5), info: D.map(d => d.n + '.=%' + Math.round(d.F * 100)).join(', ') + ' · ortalama %' + Math.round(m * 100) };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

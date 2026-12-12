@@ -39,6 +39,28 @@
       costW: { repression: 1, interventions: 3, casualties: 0.2, famine: 0.5, purges: 2 },          // bedel puanı: kayıplar bin kişi
       weights: { eco: 20, people: 20, power: 15, reach: 15, state: 15, cost: 15 }
     },
+    // --- V0.8.7: Beş yıllık planlar (plan.js). KALİBRASYON ---
+    plan: {
+      // hedefin Gosplan tahmininden farkı (yıllık büyüme, puan); yaşam standardında yarısı uygulanır
+      ambDelta: [-0.008, 0, 0.01, 0.02],
+      // Gosplan'ın tahmin düzeltmesi (yıllık, puan): 36 aylık tahmin bilimsel ilerlemeyi ve petrol eğrisini içermez.
+      // V0.8.7 ölçümü (3 tohum × 9 plan, müdahalesiz): gerçekleşen − tahmin farkı ortalaması; sapma 0,15–0,8 puan.
+      fcBias: { gdp: 0.007, ls: 0.012, consumer: 0.008, agri: 0.004, energy: 0.007, housing: 0.008 },
+      // seferberlik: hedef iddialıysa ilk yıllarda verimlilik artışı (yıllık) ve kaç yıl sürdüğü
+      mob: [0, 0, 0.0025, 0.005], mobYears: [0, 0, 3, 2],
+      // geride kalan iddialı planda "fırtına" (kalitesiz acele üretim) kaybı (yıllık) ve rapor şişirme baskısı (aylık)
+      storm: [0, 0, 0.002, 0.005], padPush: 0.0003,
+      behindAt: 0.85,           // gerçekleşme bunun altındaysa plan "geride"
+      // itibar: (gerçekleşme − 0,9) × credK × hedef çarpanı; başarısızlıkta iddialı planın bedeli daha ağır
+      credK: 30, credCapF: 1.1, credMax: 8, credMin: -10, credUp: [0.5, 1, 1.3, 1.5], credDown: [0.7, 1, 1.3, 1.6], credDecay: 0.98,
+      reviseCred: -3,           // planı revize etmenin itibar bedeli
+      // halkın memnuniyeti: tutulan/tutulmayan tüketim vaatleri (puan, ayda %3 söner)
+      satKept: 2, satKeptCons: 1, satBrokenK: 8, satBrokenMax: 4, satDecay: 0.97,
+      // ağırlıklar (genel gerçekleşme)
+      w: { gdp: 0.3, ls: 0.2, consumer: 0.15, agri: 0.15, energy: 0.1, housing: 0.1 },
+      // fırtına seçeneği: 12 ay ek verimlilik, ardından 12 ay daha büyük kayıp (yıllık)
+      stormUp: 0.005, stormDown: 0.0075, stormSat: -1.5
+    },
     // --- Diplomasi (diplomacy.js) ---
     dip: {
       refSD: 0.06,             // referandum sonucunun belirsizliği (standart sapma)

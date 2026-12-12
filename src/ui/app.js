@@ -250,6 +250,7 @@
     if (p[0] === 'orgs') { U.tab.dip = 'orgs'; return U.open('diplomacy'); }
     if (p[0] === 'chronicle') { U.tab.power = 'leaders'; return U.open('power'); }
     if (p[0] === 'book' && U.book) return U.book(p[1]);
+    if (p[0] === 'plan') { U.tab.eco = 'plan'; return U.open('economy'); } // V0.8.7
     if (U.P[p[0]]) U.open(p[0]);
   };
   // ---------- Olay yönlendirme ----------

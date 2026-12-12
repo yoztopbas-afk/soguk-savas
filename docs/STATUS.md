@@ -1,9 +1,19 @@
-# Durum (STATUS) — V0.8.6
+# Durum (STATUS) — V0.8.7
 
-**Sürüm:** 0.8.6 · **Kayıt şeması:** 2 (v1 kayıtları otomatik dönüştürülür; V0.4 kayıtları değişmeden yüklenir) · **Tarih:** 13 Aralık 2026
-**Boyut:** 51 modül, tek HTML ~3,9 MB (portreler gömülü; çevrimdışı).
+**Sürüm:** 0.8.7 · **Kayıt şeması:** 2 (v1 kayıtları otomatik dönüştürülür; V0.4 kayıtları değişmeden yüklenir) · **Tarih:** 13 Aralık 2026
+**Boyut:** 53 modül, tek HTML ~3,9 MB (portreler gömülü; çevrimdışı).
 
 ## Tamamlanan özellikler (çalışıyor ve testli)
+
+### V0.8.7 — Beş yıllık planlar (`sim/plan.js`, `ui/planui.js`)
+- Oyun 5. planın (1951–1955, Stalin döneminde kabul edilmiş, iddialı) kalan döneminde başlar. Sonraki planlar 1956, 1961, … Ocak'ında yürürlüğe girer.
+- Taslak dönemden önceki Temmuz'da karar dosyası olarak gelir. Ekonomi → Beş yıllık plan sekmesinde yatırım yönelimi (6 seçenek: mevcut yapı, dengeli, ağır sanayi ve savunma, tüketim ve konut, tarım, enerji ve altyapı) ve hedef düzeyi (temkinli, gerçekçi, iddialı, aşırı iddialı) seçilir; hedefler onaydan önce görünür. Karar verilmezse Gosplan mevcut yapıyla gerçekçi hedefleri uygular (yatırım payları değişmez).
+- Hedefler Gosplan'ın tahmin modelinden (36 ay, seçilen yatırım yapısıyla) türetilir; hedef düzeyi bu tahmine eklenir. Altı gösterge: millî gelir, yaşam standardı, tüketim malları, tarım, enerji, konut (12 aylık ortalama; hasat dalgalanması yumuşar).
+- İddialı hedefler ilk yıllarda seferberlik getirir (verimlilik). Geride kalınca acele üretim kaliteyi düşürür ve rapor şişirme baskısı doğar (yalnızca dış dünyanın gördüğü rakam). Geride kalan planda karar dosyası: revize et, seferberlik ya da koru. Plan bir kez revize edilebilir.
+- Sonuç: planın itibarı hizip onaylarına (dolayısıyla parti desteğine) yansır ve söner. Tüketim vaatleri tutulursa memnuniyet artar; iddialı planda tutulmazsa düşer. İkisi de adlandırılmış kalem olarak görünür. Devralınan 5. planın etkisi yarıdır, halka yansımaz.
+- Piyasa sosyalizmi ve sonrasında plan yol göstericidir: seferberlik ve acele üretim yok, etkiler yarı.
+- Kalibrasyon: müdahalesiz oyunda gerçekçi planlar ortalama %103 gerçekleşiyor (tek tohum, 5 plan: %93–112; 3 tohum, 24 plan: %62–125).
+- Tarih kitabına "Beş yıllık planlar" eki; plan sonuçları dönem olaylarına yazılır.
 
 ### V0.8.6 — Tarihin hükmü ve alternatif tarih kitabı (`sim/legacy.js`, `ui/book.js`; simülasyon değişmedi)
 - Altı ölçütlü karne: ekonomi, halk, güç, nüfuz, devlet, bedel. 50 puan gerçek tarihe yakın gidişat. Toplam ağırlıklı (ekonomi ve halk 20, diğerleri 15); derece: Olağanüstü (>80), Başarılı (>62), Tarihe yakın (>42), Zayıf (>22), Felaket.
@@ -206,6 +216,7 @@
 
 - Çok partili sistemde parti ve seçim simülasyonu (yasal düzey var; partiler ve seçim sonuçları yüzeysel).
 - Bölgesel (alt bölge) savaş geometrisi.
+- Beş yıllık plan: yeni plan bir uyarı dosyası olarak Erken uyarı sistemine bağlı değil (taslak ve geride kalma karar dosyası olarak gelir).
 - Ekonomi ekranındaki seçenekler için senaryo karşılaştırmalı tahmin ("şu seçimle 2 yıl sonra").
 
 ## Bilinen hatalar ve sınırlamalar
@@ -240,7 +251,20 @@
 - Batı bloğu tepkisi: 6 + ABD duruşu (0/4/7) + max(0, −güven)/7 (+15 askerî yardım).
 - Ekonomi seçenek tahminleri: Cobb-Douglas α = 0,35 ile kaba sermaye etkisi.
 
-## Gerçek test sonuçları (V0.8.6, bu oturumda çalıştırıldı)
+## Gerçek test sonuçları (V0.8.7, bu oturumda çalıştırıldı)
+
+| Komut | Sonuç |
+|---|---|
+| `node tests/run-tests.cjs` | **157/157 geçti** (150 + 7 V0.8.7 testi: plan döngüsü, onay ve uygulama, seferberlik ve yol gösterici plan, itibar ve memnuniyet, geride kalan plan ve revizyon, kayıt/yükleme ve eski kayıt, kalibrasyon). |
+| `npm run test:quick` | 135/135 (22 yavaş test atlanır). |
+| `node tests/history.cjs` | **21/21**, çıkış kodu 0. |
+| `node tests/scenarios.cjs` | Çıkış kodu 0; uygulanamayan karar 0. |
+| `node tests/fuzz.cjs 3 420` | Uygulanamayan karar 0, hatalı tohum 0. |
+| `python3 tests/ui-smoke.py` | **58/58 geçti** (yeni: plan ekranı, taslakta yönelim ve hedef seçimi, onay; Genel bakış özeti; kitap eki). |
+
+Kullanıcının 2006 kaydı V0.8.7'de yüklenmedi (eski kayıt taşıması testte, Ağustos 1960 kaydıyla denendi).
+
+## Test sonuçları (V0.8.6)
 
 | Komut | Sonuç |
 |---|---|

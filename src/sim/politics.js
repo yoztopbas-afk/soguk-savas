@@ -111,6 +111,7 @@
     if (s.satisfaction < 30 && f !== 'reform' && f !== 'techno') { var ds = -(30 - s.satisfaction) * 0.4; t += ds; why.push(['Halk huzursuzluğu ve düzen kaygısı', ds]); }
     if (f === 'hard' && s.flags.destalin) { t -= 12; why.push(['Destalinizasyon', -12]); }
     var pres = (s.culture.prestige || 0) * 0.3; t += pres; why.push(['Uluslararası prestij', pres]);
+    var pcr = s.plan && s.plan.cred ? s.plan.cred * ({ appar: 1, techno: 0.8, hard: 0.6 }[f] || 0.3) : 0; t += pcr; why.push(['Beş yıllık planın itibarı', pcr]); // V0.8.7
     var sh = s.factions[f].shock || 0; why.push(['Son kararlar', sh]);
     return { t: CW.clamp(t, 0, 100), why: why };
   };
@@ -155,7 +156,8 @@
       ['Savaş kayıpları', -c.cas * 250, 'war'],
       ['Kültür ve propaganda havası', c.buzz, 'buzz'],
       ['Son olayların etkisi', r.shock || 0, 'shock'],
-      ['Aydınların ve gençliğin hoşnutsuzluğu', -0.12 * (s.dissent || 0), 'dissent']
+      ['Aydınların ve gençliğin hoşnutsuzluğu', -0.12 * (s.dissent || 0), 'dissent'],
+      ['Beş yıllık plan: tutulan ve tutulmayan vaatler', s.plan ? s.plan.satFx || 0 : 0, 'plan'] // V0.8.7
     ];
     if (CW.Empire) std = std.concat(CW.Empire.satParts(s, r));
     return r.econ ? CW.Union.satParts(s, r, std) : std;

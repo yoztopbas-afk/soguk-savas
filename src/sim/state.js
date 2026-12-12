@@ -111,6 +111,7 @@
     CW.Politics.recalc(s);
     CW.Events.seedInitial(s);
     CW.Turn.snapshot(s);
+    if (CW.Plan) CW.Plan.newGame(s); // V0.8.7: 5. beş yıllık plan (1951–1955) yürürlükte
     return s;
   };
 

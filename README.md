@@ -1,4 +1,4 @@
-# Soğuk Savaş — Kremlin 1953 (V0.8.6)
+# Soğuk Savaş — Kremlin 1953 (V0.8.7)
 
 Tarayıcıda çevrimdışı çalışan bir Soğuk Savaş grand strategy oyunu. 5 Mart 1953'te, Stalin'in ölümüyle başlar; Sovyetler Birliği'ni yönetirsiniz. Zorunlu bir bitiş tarihi yoktur.
 

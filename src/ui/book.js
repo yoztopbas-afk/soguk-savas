@@ -70,6 +70,7 @@
         '<p class="lgverdict">Tarihin hükmü: <b>' + E(now.grade) + '</b> (' + now.total + '/100)</p>';
     }]);
     // Kronoloji
+    if (U.planBook) out.push(['planlar', 'Ek: Beş yıllık planlar', function () { return U.planBook(s); }]); // V0.8.7
     out.push(['kronoloji', 'Ek: Kronoloji', function () {
       var hs = s.history.filter(function (h) { return h.imp >= 2; }); var cut = hs.length > 400;
       return (cut ? '<p class="muted small">En önemli ' + 400 + ' kayıt (toplam ' + hs.length + ').</p>' : '') + '<div class="timeline">' + (cut ? hs.filter(function (h) { return h.imp >= 3; }).slice(0, 400) : hs).map(function (h) { return '<div class="small"><b>' + CW.dateStr(h.t) + '</b> — ' + E(h.text) + '</div>'; }).join('') + '</div>';

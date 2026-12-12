@@ -1,0 +1,85 @@
+// V0.8.7: Beş yıllık plan ekranı (Ekonomi → Beş yıllık plan), Genel bakış özeti ve tarih kitabı eki. Simülasyon: sim/plan.js.
+(function () {
+  'use strict';
+  var U = CW.UI, H = U.H, E = CW.esc, PL = CW.Plan;
+  var pc = function (v, d) { return (v >= 0 ? '' : '−') + '%' + CW.fmt(Math.abs(v) * 100, d === undefined ? 1 : d); };
+  var fpc = function (f) { var v = Math.round(f * 100); return (v < 0 ? '−%' : '%') + Math.abs(v); };
+  var tone = function (f) { return f >= 0.95 ? 'pos' : f >= 0.8 ? '' : 'neg'; };
+  var fbar = function (f) { var w = CW.clamp(f, 0, 1.5) / 1.5 * 100; return '<span class="plbar" title="100% = hedef"><i style="width:' + w + '%"></i><b style="left:' + (100 / 1.5) + '%"></b></span>'; };
+  U.planPick = null; // arayüz seçimi (kayda yazılmaz)
+
+  var curBlock = function (s) {
+    var P = s.plan, c = P.cur; if (!c) return '<div class="card">Yürürlükte bir plan yok.</div>';
+    var G = PL.progress(s, c), ind = PL.indicative(s);
+    var h = '<div class="card"><div class="row"><b>' + E(PL.name(c.y0)) + '</b><span class="sp"></span><span class="pill">' + E(PL.ORIENT[c.orient].name) + '</span> <span class="pill' + (c.amb >= 2 ? ' red' : '') + '">' + E(PL.AMB[c.amb]) + ' hedefler</span>' + (c.rev ? ' <span class="pill">revize edildi</span>' : '') + '</div>';
+    h += '<div class="small muted">' + (c.inherited ? (c.n === 5 ? 'Stalin döneminde kabul edildi; kalan dönemi izleniyor. ' : 'Kayıt yüklendiğinde dönemin kalanı için başlatıldı. ') : '') +
+      (G.tau < 1 ? 'Planın ilk yılı: gerçekleşme ilk yıl dolunca (Ocak raporu) anlamlı hâle gelir; hasat ve mevsim etkisi henüz baskın.' : 'Genel gerçekleşme: <b class="' + tone(G.F) + '">' + fpc(G.F) + '</b> (100% = bugüne kadar hedeflenen yol)' + (c.behind ? ' — <b class="neg">plan geride</b>' : '')) +
+      (ind ? ' · Piyasa sosyalizminde plan yol göstericidir: seferberlik ve acele üretim yok, itibar etkisi yarı.' : '') + '</div>';
+    h += '<table class="small"><tr><th>Gösterge</th><th class="r">Hedef (yıllık)</th><th class="r">Gosplan tahmini</th><th class="r">Hedeflenen (bugün)</th><th class="r">Gerçekleşen</th><th>Gerçekleşme</th></tr>' +
+      PL.IND.map(function (x) { var k = x[0], g = G.ind[k]; return '<tr><td>' + E(x[1]) + '</td><td class="r">' + pc(g.tg) + '</td><td class="r muted">' + pc(g.fc) + '</td><td class="r">' + CW.fmt(g.exp / c.base[k] * 100, 1) + '</td><td class="r">' + CW.fmt(g.act / c.base[k] * 100, 1) + '</td><td>' + (G.tau < 1 ? '<span class="muted">ilk yıl</span>' : '<span class="' + tone(g.f) + '">' + fpc(g.f) + '</span> ' + fbar(g.f)) + '</td></tr>'; }).join('') + '</table>';
+    h += '<div class="small muted">Endeks: planın başlangıcı = 100 (son 12 ayın ortalaması; hasat dalgalanması yumuşatılır). Genel gerçekleşmede ağırlıklar: millî gelir %30, yaşam standardı %20, tüketim malları ve tarım %15, enerji ve konut %10.</div>';
+    var fx = [];
+    var yrs = (s.t - c.t0) / 12, T = CW.TUNE.plan;
+    if (!ind && !c.rev && yrs < T.mobYears[c.amb]) fx.push('Seferberlik sürüyor: verimlilik yılda +%' + CW.fmt(T.mob[c.amb] * 100, 2) + ' (' + Math.ceil((T.mobYears[c.amb] - yrs) * 12) + ' ay daha).');
+    if (!ind && c.behind && !c.rev && c.amb >= 2) fx.push('Acele üretim: kalite kaybı (verimlilik yılda −%' + CW.fmt(T.storm[c.amb] * 100, 2) + ')' + (s.econ.policy.pad >= 1 ? ' ve rapor şişirme baskısı (dış dünyanın gördüğü rakam büyür).' : '.'));
+    if (P.storm) fx.push(s.t - P.storm.t < 12 ? 'Seferberlik kararı: 12 ay ek üretim, ardından kalite ve yorgunluk bedeli.' : 'Seferberliğin bedeli: verimlilik kaybı (' + (24 - (s.t - P.storm.t)) + ' ay).');
+    if (fx.length) h += '<ul class="small">' + fx.map(function (x) { return '<li>' + E(x) + '</li>'; }).join('') + '</ul>';
+    var why = c.rev ? 'Bu plan zaten bir kez revize edildi' : G.tau < 1 ? 'Planın ilk yılı dolmadan revizyon yapılamaz' : null;
+    h += '<div class="row">' + U.btn('Planı revize et (hedefleri düşür)', 'planRevise', null, why, 'sm sec') + '<span class="muted small">Hedefler gerçekleşen düzeye çekilir; itibar ' + CW.TUNE.plan.reviseCred + ', sertlik yanlıları ve aygıt hoşnutsuz, seferberlik biter.</span></div>';
+    return h + '</div>';
+  };
+  var effBlock = function (s) {
+    var P = s.plan, out = [];
+    if (Math.abs(P.cred) >= 0.1) out.push('Planın itibarı (Parti içinde): <b class="' + (P.cred > 0 ? 'pos' : 'neg') + '">' + CW.sgn(P.cred, 1) + '</b> — Parti aygıtı tam, teknokratlar 0,8, sertlik yanlıları 0,6, diğer hizipler 0,3 katsayıyla onaylarına yansır; ayda %2 söner.');
+    if (Math.abs(P.satFx) >= 0.1) out.push('Halkın hatırladığı plan vaatleri: memnuniyete <b class="' + (P.satFx > 0 ? 'pos' : 'neg') + '">' + CW.sgn(P.satFx, 1) + '</b> puan (ayda %3 söner).');
+    return out.length ? '<div class="card small">' + out.join('<br>') + '</div>' : '';
+  };
+  var draftBlock = function (s) {
+    var P = s.plan, d = P.draft; if (!d) return '';
+    var pk = U.planPick && U.planPick.y0 === d.y0 ? U.planPick : (U.planPick = { y0: d.y0, o: P.next ? P.next.orient : d.rec, a: P.next ? P.next.amb : 1 });
+    var fc = PL.ratesCached(s, pk.o), tg = PL.targets(fc, pk.a), T = CW.TUNE.plan;
+    var h = '<h3>Taslak: ' + E(PL.name(d.y0)) + '</h3>';
+    h += P.next ? '<div class="card good small">Onaylandı: <b>' + E(PL.ORIENT[P.next.orient].name) + '</b>, <b>' + E(PL.AMB[P.next.amb].toLowerCase()) + '</b> hedefler. Ocak ' + d.y0 + '\'e kadar değiştirebilirsiniz.</div>'
+      : '<div class="card warn small">Taslak onay bekliyor. Karar verilmezse Gosplan mevcut yapıyla gerçekçi hedefleri uygular. Gosplan önerisi: <b>' + E(PL.ORIENT[d.rec].name) + '</b> (' + E(PL.recWhy(s, d.rec)) + ').</div>';
+    h += '<h4>Yatırım yönelimi</h4><div class="row">' + PL.ORDER.map(function (o) { return '<button class="btn sm' + (pk.o === o ? '' : ' sec') + '" data-a="planO" data-v="' + o + '">' + E(PL.ORIENT[o].name) + (o === d.rec ? ' (öneri)' : '') + '</button>'; }).join(' ') + '</div>';
+    h += '<div class="small muted">' + E(PL.ORIENT[pk.o].desc) + '</div>';
+    var sh = PL.ORIENT[pk.o].sh;
+    if (sh) h += '<div class="small">Yatırım payları (şu an → plan): ' + CW.SECTORS.map(function (k) { var a = s.econ.inv[k], b = sh[k]; return E(CW.SECTOR_NAMES[k]) + ' %' + CW.fmt(a * 100, 0) + (Math.abs(a - b) >= 0.005 ? '→<b>%' + CW.fmt(b * 100, 0) + '</b>' : ''); }).join(' · ') + '</div>';
+    h += '<h4>Hedef düzeyi</h4><div class="row">' + PL.AMB.map(function (n, i) { return '<button class="btn sm' + (pk.a === i ? '' : ' sec') + '" data-a="planA" data-v="' + i + '">' + E(n) + '</button>'; }).join(' ') + '</div>';
+    h += '<div class="small muted">' + E(PL.AMB_DESC[pk.a]) + (pk.a >= 2 ? ' Seferberlik: verimlilik yılda +%' + CW.fmt(T.mob[pk.a] * 100, 2) + ', ' + T.mobYears[pk.a] + ' yıl.' : '') + '</div>';
+    h += '<table class="small"><tr><th>Gösterge</th><th class="r">Gosplan tahmini (yıllık)</th><th class="r">Hedef</th><th class="r">5 yılda</th></tr>' +
+      PL.IND.map(function (x) { var k = x[0]; return '<tr><td>' + E(x[1]) + '</td><td class="r muted">' + pc(fc[k]) + '</td><td class="r"><b>' + pc(tg[k]) + '</b></td><td class="r">' + pc(Math.pow(1 + tg[k], 5) - 1, 0) + '</td></tr>'; }).join('') + '</table>';
+    h += '<div class="small muted">Tahmin, seçilen yatırım yapısıyla Gosplan modelinin 36 aylık hesabıdır (hasat ve dünya koşulları bugünkü gibi varsayılır; bilimsel ilerleme için düzeltme içerir). Gerçekleşme hasada, krizlere ve sizin kararlarınıza bağlıdır.</div>';
+    h += '<div class="row">' + U.btn('Planı onayla', 'planAdopt') + '</div>';
+    return h;
+  };
+  var doneBlock = function (s) {
+    var D = s.plan.done; if (!D.length) return '';
+    return '<h3>Geçmiş planlar</h3><table class="small"><tr><th>Plan</th><th>Yönelim</th><th>Hedefler</th><th class="r">Gerçekleşme</th><th>Sonuç</th><th>Lider</th></tr>' +
+      D.slice().reverse().map(function (d) { return '<tr><td>' + d.n + '. (' + d.y0 + '–' + d.y1 + ')' + (d.partial ? ' <span class="muted">kısmi</span>' : '') + '</td><td>' + E(PL.ORIENT[d.orient].name) + '</td><td>' + E(PL.AMB[d.amb]) + (d.rev ? ', revize' : '') + '</td><td class="r ' + tone(d.F) + '">' + fpc(d.F) + '</td><td>' + E(PL.verdict(d.F)) + '</td><td>' + E(d.leader || '') + '</td></tr>'; }).join('') + '</table>';
+  };
+  U.planTab = function (s) {
+    PL.init(s);
+    return '<p class="muted small">Beş yıllık planı siz belirlersiniz (yatırım yönelimi ve hedef düzeyi), Gosplan uygular, siz izlersiniz. Taslak, dönem başlamadan önceki Temmuz ayında gelir; plan Ocak\'ta yürürlüğe girer. Sonuç Parti içindeki itibarınızı ve tüketim hedefleri halkın güvenini etkiler.</p>' +
+      curBlock(s) + effBlock(s) + draftBlock(s) + doneBlock(s);
+  };
+  // Genel bakış özeti
+  U.planBlock = function (s) {
+    var P = s.plan; if (!P) return '';
+    var c = P.cur, h = '';
+    if (c) { var G = PL.progress(s, c); h += '<div class="small"><b>' + E(PL.name(c.y0)) + '</b> · ' + E(PL.ORIENT[c.orient].name.toLowerCase()) + ', ' + E(PL.AMB[c.amb].toLowerCase()) + ' hedefler' + (G.tau >= 1 ? ' · gerçekleşme <b class="' + tone(G.F) + '">' + fpc(G.F) + '</b>' + (c.behind ? ' (geride)' : '') : ' · yeni başladı') + '</div>'; }
+    if (P.draft && !P.next) h += '<div class="small neg">Yeni planın taslağı onay bekliyor.</div>';
+    var last = P.done[P.done.length - 1]; if (last) h += '<div class="small muted">Son plan: ' + last.n + '. plan ' + E(PL.verdict(last.F)) + ' (' + fpc(last.F) + ').</div>';
+    return h + '<div class="row">' + U.btn('Plan ekranı', 'goLink', { v: 'plan' }, null, 'sm sec') + '</div>';
+  };
+  // Kitap eki
+  U.planBook = function (s) {
+    var D = s.plan ? s.plan.done : []; if (!D.length) return '<p class="muted">Henüz tamamlanmış bir beş yıllık plan yok.</p>';
+    return '<table class="lgtab"><tr><th>Plan</th><th>Yönelim ve hedefler</th><th>Gerçekleşme</th><th>Sonuç</th><th>Dönemin lideri</th></tr>' + D.map(function (d) { return '<tr><td>' + d.n + '. plan (' + d.y0 + '–' + d.y1 + ')</td><td>' + E(PL.ORIENT[d.orient].name) + ', ' + E(PL.AMB[d.amb].toLowerCase()) + (d.rev ? ' (revize)' : '') + '</td><td>' + fpc(d.F) + '</td><td>' + E(PL.verdict(d.F)) + '</td><td>' + E(d.leader || '') + '</td></tr>'; }).join('') + '</table>';
+  };
+
+  H.planO = function (el) { if (U.planPick) U.planPick.o = el.dataset.v; U.render(); };
+  H.planA = function (el) { if (U.planPick) U.planPick.a = +el.dataset.v; U.render(); };
+  H.planAdopt = function () { var p = U.planPick; if (!p) return; U.res(PL.adopt(U.s, p.o, p.a)); };
+  H.planRevise = function () { if (!window.confirm('Plan revize edilsin mi? Hedefler gerçekleşen düzeye düşer; Parti içinde zayıflık sayılır ve bu plan bir daha revize edilemez.')) return; U.res(PL.revise(U.s)); };
+})();

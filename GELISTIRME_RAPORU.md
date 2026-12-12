@@ -1,4 +1,36 @@
-# Geliştirme Raporu — V0.8.6, V0.8.5, V0.8.4, V0.8.3, V0.8.2, V0.8.1, V0.8, V0.7, V0.6, V0.5.3, V0.5.2, V0.5.1, V0.5, V0.4.1, V0.4, V0.3.2, V0.3.1 ve V0.3
+# Geliştirme Raporu — V0.8.7, V0.8.6, V0.8.5, V0.8.4, V0.8.3, V0.8.2, V0.8.1, V0.8, V0.7, V0.6, V0.5.3, V0.5.2, V0.5.1, V0.5, V0.4.1, V0.4, V0.3.2, V0.3.1 ve V0.3
+
+## V0.8.7 — Beş yıllık planlar (13 Aralık 2026)
+
+Oyuncu hedef koyar, Gosplan uygular, oyuncu izler. Yeni bir kaynak ya da eylem puanı yok; plan mevcut yatırım payları, verimlilik, hizip onayı ve memnuniyet üzerinden işler.
+
+### Döngü
+- Yeni oyunda 5. plan (1951–1955) yürürlükte: Stalin döneminde kabul edilmiş, iddialı; kalan dönemi izlenir.
+- Temmuz 1955, 1960, …: Gosplan taslağı (karar dosyası). Gosplan önerisi duruma göre: gıda açığı → tarım, enerji açığı → enerji, kıtlık ya da düşük memnuniyet → tüketim, yoksa mevcut yapı.
+- Ocak 1956, 1961, …: plan yürürlüğe girer. Yönelim seçildiyse yatırım payları o yapıya geçer. Taban: önceki 12 ayın ortalaması.
+- Her Ocak: gerçekleşme raporu (bildirim). 3. ya da 4. yıl başında iddialı/gerçekçi plan geride kalıyorsa (genel gerçekleşme < %85) karar dosyası.
+- Dönem sonu: değerlendirme, tarih kaydı (önem 3, kitapta dönem olaylarına girer), geçmiş planlar tablosu.
+
+### Hedefler ve gerçekleşme
+- Gosplan tahmini: oyun durumunun kopyasında, seçilen yatırım yapısıyla 36 ay (CW.Forecast). Tahmin bilimsel ilerlemeyi ve petrol eğrisini içermediği için sistematik olarak ~0,7 puan düşük çıkıyordu (3 tohum × 9 plan ölçümü); `fcBias` düzeltmesi eklendi.
+- Hedef düzeyi: temkinli −0,8, gerçekçi 0, iddialı +1, aşırı iddialı +2 puan/yıl (yaşam standardında yarısı).
+- Gerçekleşme = gerçekleşen büyüme / hedeflenen büyüme (12 aylık ortalamalar, pencere ortası zamanıyla). Hedeflenen büyüme çok küçükse oran yerine düzey farkı kullanılır. Ağırlıklar: millî gelir %30, yaşam standardı %20, tüketim ve tarım %15, enerji ve konut %10.
+
+### Etkiler
+- Seferberlik (iddialı: verimlilik yılda +%0,25, 3 yıl; aşırı iddialı: +%0,5, 2 yıl).
+- Geride kalan iddialı plan: acele üretim (verimlilik yılda −%0,2 / −%0,5) ve rapor şişirme baskısı (göz yum/teşvik et politikasında padIdx artar; oyuncunun ekranındaki rakamlar değişmez).
+- Karar dosyası: revize (hedefler gerçekleşen düzeye; itibar −3; sertlik ve aygıt hoşnutsuz), seferberlik (12 ay +%0,5, sonra 12 ay −%0,75; memnuniyet −1,5; teknokratlar ve reformcular hoşnutsuz), koru.
+- İtibar: (gerçekleşme − 0,9) × 30, gerçekleşme en çok 1,1 sayılır; başarıda hedef düzeyine göre ×0,5/1/1,3/1,5, başarısızlıkta ×0,7/1/1,3/1,6; sınır −10/+8; ayda %2 söner. Hizip onayına aygıt ×1, teknokrat ×0,8, sertlik ×0,6, diğerleri ×0,3.
+- Memnuniyet: yaşam standardı hedefi tutarsa +2 (tüketim yöneliminde +3); iddialı planda tutmazsa en çok −4; ayda %3 söner.
+- Piyasa sosyalizmi ve sonrası: plan yol göstericidir (seferberlik, acele üretim ve geride kalma dosyası yok; itibar ve memnuniyet etkisi yarı).
+
+### Kayıt
+- `s.plan` (cur, next, draft, done, roll, cred, satFx, storm). Taşıma adımı 11: eski kayıtta içinde bulunulan dönemin kalanı için gerçekçi plan başlar; taslak Temmuz'u geçtiyse taslak hemen açılır.
+
+### Bilinen sınırlar
+- Tahmin düzeltmesi müdahalesiz oyunda ölçüldü; çok farklı stratejilerde (ör. hızlı reform) Gosplan tahmini daha az isabetli olabilir. Bu bilinçli bir belirsizliktir.
+- Tarım hedefi hasat nedeniyle oynaktır (5 yıllık sapma ~1 puan/yıl).
+- Yeni oyun ~40 ms uzadı (5. plan için tahmin hesabı).
 
 ## V0.8.6 — Tarihin hükmü ve alternatif tarih kitabı (13 Aralık 2026; simülasyon değişmedi)
 

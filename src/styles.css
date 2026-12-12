@@ -510,3 +510,8 @@ img.pt{display:block;object-fit:cover;object-position:50% 20%;filter:sepia(.12) 
 .lgtab td,.lgtab th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
 .lgtab .r{text-align:right}
 .lgturn td:first-child{width:44px;font-weight:600}
+
+/* V0.8.7: beş yıllık plan */
+.plbar{display:inline-block;position:relative;width:70px;height:7px;background:var(--paper3);border:1px solid var(--line);vertical-align:middle}
+.plbar i{position:absolute;left:0;top:0;bottom:0;background:var(--bord)}
+.plbar b{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--anth)}
