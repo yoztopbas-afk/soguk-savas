@@ -207,7 +207,6 @@
 - Çok partili sistemde parti ve seçim simülasyonu (yasal düzey var; partiler ve seçim sonuçları yüzeysel).
 - Bölgesel (alt bölge) savaş geometrisi.
 - Ekonomi ekranındaki seçenekler için senaryo karşılaştırmalı tahmin ("şu seçimle 2 yıl sonra").
-- Alternatif tarih kitabı son ekranı (lider biyografileri ve kronoloji var, kitap formatı yok).
 
 ## Bilinen hatalar ve sınırlamalar
 
