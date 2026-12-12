@@ -24,9 +24,9 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 9. Nükleer savaş ortak felaket sonudur; zafer yolu değildir. Rejim değişikliği ya da uzlaşma tek başına yenilgi/son değildir.
 10. **Karar vermeden önce gör (V0.3):** oyuncunun etkisini bilmeden bastığı düğme olmamalı. Yeni ekonomik/siyasi karar eklerken `CW.Forecast` önizlemesine bağla; yapılamayan eylemde `U.btn(..., dis)` ile nedeni yaz. Memnuniyete etki eden yeni bir şey eklerken `Politics.repSatParts` içine adlandırılmış bir kalem olarak ekle (döküm ekranında görünsün).
 11. Savaş ilanı yalnızca `CW.WarPlan` üzerinden (Genelkurmay + Prezidyum) yapılır.
-13. Eylemlerin birikimli sonucu olmalı (V0.4): tekrar edilebilen bir eylem azalan getirili olmalı; bir kez anlamlı olan taviz bir kez verilebilmeli; ülkeler yalnızca kendilerini ilgilendiren maddeleri değerler.
-12. Portreler (V0.8.5): ui/portrait-assets.js paket dosyasıdır, elle düzenlenmez. Eşleştirme ui/portrait-pack.js içindedir. `FICT_POOL_V2` ve `US_POOL_V2` listeleri DEĞİŞTİRİLMEZ (kayıtlardaki kurgusal karakterlerin portresi değişir); yeni görseller yeni bir havuz sürümüyle eklenir. Portre kayda yazılmaz. Pakette olmayan bir kişiye başka birinin portresi atanmaz (SVG yedek kullanılır).
-13. Görsel kimlik: bordo/kırmızı, antrasit, mat krem; ince çerçeve, kompakt tipografi. Emoji menü, parlayan düğme, altın süsleme, büyük boş kart yığınları yok. Harita merkezde kalır.
+12. Eylemlerin birikimli sonucu olmalı (V0.4): tekrar edilebilen bir eylem azalan getirili olmalı; bir kez anlamlı olan taviz bir kez verilebilmeli; ülkeler yalnızca kendilerini ilgilendiren maddeleri değerler.
+13. Portreler (V0.8.5): ui/portrait-assets.js paket dosyasıdır, elle düzenlenmez. Eşleştirme ui/portrait-pack.js içindedir. `FICT_POOL_V2` ve `US_POOL_V2` listeleri DEĞİŞTİRİLMEZ (kayıtlardaki kurgusal karakterlerin portresi değişir); yeni görseller yeni bir havuz sürümüyle eklenir. Portre kayda yazılmaz. Pakette olmayan bir kişiye başka birinin portresi atanmaz (SVG yedek kullanılır).
+14. Görsel kimlik: bordo/kırmızı, antrasit, mat krem; ince çerçeve, kompakt tipografi. Emoji menü, parlayan düğme, altın süsleme, büyük boş kart yığınları yok. Harita merkezde kalır.
 
 ## Performans sınırları
 
