@@ -1,0 +1,109 @@
+// V0.8.2: Yeni başlayanlar için oyun kılavuzu. Başlangıç ekranından, sol menüden ve İlk yıl rehberinden açılır.
+// Oyun durumuna dokunmaz; yalnızca metin gösterir. Ayrı bir katmanda açılır (kritik dosyaların üstünde).
+(function () {
+  'use strict';
+  var U = CW.UI, H = U.H, E = CW.esc;
+  var $ = function (id) { return document.getElementById(id); };
+  var SEC = [
+    ['amac', 'Oyunun amacı', [
+      'Mart 1953\'te Stalin öldü. Siz Sovyetler Birliği\'nin yeni liderisiniz. Oyun 1953\'ten başlar; 1991\'de zorunlu bir son yoktur, 2000\'lere kadar oynayabilirsiniz.',
+      'Sabit bir kazanma koşulu yoktur. Halkın yaşamını iyileştirmek, ABD ile yarışmak, nüfuz alanınızı korumak ve devleti ayakta tutmak sizin hedeflerinizdir. Tarih açıktır: kararlarınız gerçek tarihten farklı bir yol çizebilir.',
+      'Oyun dört biçimde sona erebilir: <b>Sovyet düzeninin çöküşü</b> (geri dönülmez), <b>ABD düzeninin çöküşü</b>, <b>barışçıl üstünlük</b> (on yıl boyunca ABD\'yi geride bırakmak) ve <b>nükleer savaş</b>. ABD\'nin çöküşünden ya da barışçıl üstünlükten sonra serbest oyuna devam edebilirsiniz.',
+      'Genel bakıştaki "Tarihle karşılaştırma" tablosu gerçek SSCB\'ye göre ne kadar iyi gittiğinizi gösterir. Gerçek tarihi geride bırakmak iyi bir ilk hedeftir.'
+    ]],
+    ['ekran', 'Ekran düzeni', [
+      '<b>Üst çubuk:</b> bütçe, döviz, büyüme, memnuniyet, parti desteği, kontrol, devlet aygıtı, gerilim ve çekicilik. Oklar son 3 ayın eğilimini gösterir. Bir göstergeye tıklayın: "neden bu değer?" penceresi kalem kalem açıklar.',
+      '<b>Sol menü:</b> bütün ekranlar. Genel bakış her ayın başlangıç noktasıdır.',
+      '<b>Harita:</b> bir ülkeye tıklayınca sağda ülke dosyası açılır. Üstteki modlar haritayı farklı bilgilerle boyar: nüfuz alanları, diplomatik ilişkiler, ekonomik bağlar, askerî durum, krizler, SSCB iç yönetimi ve riskler.',
+      '<b>Sağ panel (ülke dosyası):</b> ilişkiler, ülkenin ne istediği, gündemi, müzakere konuları, eylemler ve istihbarat.',
+      '<b>Alt şerit:</b> güncel haberler, Bakanlar Kurulu\'nun görüşleri ve gündemdeki dosyalar. Küçültülebilir.'
+    ]],
+    ['ay', 'Bir ay nasıl geçer', [
+      '"Ayı ilerlet" (ya da Boşluk tuşu) bir ayı oynatır. Ay içinde tarihli kritik bir gelişme olursa zaman durur; kararınızı verince ay aynı günden devam eder.',
+      '<b>Kritik dosyalar</b> karara bağlanmadan zaman ilerlemez. <b>Olağan dosyaların</b> süresi vardır; süre dolarsa ilgili bakanlık varsayılan seçeneği uygular.',
+      'Her seçeneğin altında <b>beklenen sonuç</b> yazar: döviz, gerilim, memnuniyet, ülkelerin güveni, hangi hiziplerin memnun olacağı ve bakanların görüşü. Sonuç şansa bağlıysa olası aralık gösterilir.',
+      'Ay sonunda <b>aylık değerlendirme</b> kartı açılır: bu ay ne değişti, öncelikler, ekonomi, dünya ve fırsatlar.',
+      '<b>Otomatik ilerleme</b> ayları sırayla oynatır. Kayıt ve ayarlar ekranındaki durma kurallarıyla (ör. memnuniyet 30\'un altına inerse, yeni savaş başlarsa) nerede duracağını seçebilirsiniz.'
+    ]],
+    ['ilk', 'İlk beş yıl için öneriler', [
+      '<b>1. Genel bakışı okuyun.</b> "Ayın öncelikleri" en acil sorunları, nedenlerini ve olası adımları sıralar. "Git" düğmesi ilgili uyarı dosyasını ya da ekranı açar.',
+      '<b>2. Kore Savaşı\'nı bitirin.</b> Ateşkes bütçeyi ve gerilimi rahatlatır.',
+      '<b>3. Halkı unutmayın.</b> 1953\'te tüketim malı ve gıda kıttır. Tarım ve tüketim mallarına yatırım, sosyal harcama ve gıda desteği memnuniyeti yükseltir. Uzun süre düşük memnuniyet liderliğinizi tehlikeye atar.',
+      '<b>4. Bütçeyi dengede tutun.</b> Para basarak kapatılan açık kıtlığa ve enflasyona dönüşür. Kıtlık çalışma isteğini düşürür ve karaborsayı büyütür.',
+      '<b>5. Devlet aygıtını aşırı yüklemeyin.</b> Aynı anda çok sayıda yasa, program ve proje başlatırsanız hepsi yavaşlar.',
+      '<b>6. Komşularla ilişki kurun.</b> Ziyaret, ticaret anlaşması ve kültürel değişim güven kazandırır. Uydu ülkelerin halk havasını izleyin; düşerse kriz çıkar.',
+      '<b>7. Bilime öncelik verin.</b> Uzay ve bilgisayar araştırmaları prestij ve uzun vadeli büyüme getirir; bilgisayar ve otomasyon birikimi yavaş yerleşir, erken başlamak gerekir.'
+    ]],
+    ['eko', 'Ekonominin temelleri', [
+      '<b>Yatırım ve tüketim:</b> yatırım bugünü feda edip geleceği büyütür; tüketim bugün halkı memnun eder. İkisinin dengesi oyunun özüdür.',
+      '<b>Kıtlık:</b> halkın elindeki para satın alınabilir mallardan fazlaysa kuyruklar oluşur. Ücretleri ve para basımını mal arzına göre ayarlayın.',
+      '<b>Döviz:</b> tahıl ve makine ithalatı ile dış borç yalnızca dövizle ödenir. Enerji ve hammadde ihracatı, ticaret anlaşmaları ve etki alanı döviz getirir.',
+      '<b>Dış borç:</b> Batı ve diğer ülkeler sınırlı kredi verir; borç ihracatınızın 1,5 katını aşınca kredi bulmak zorlaşır, faiz yükselir.',
+      '<b>Sistemin tavanı:</b> merkezî planlı bir ekonomi ABD\'nin kişi başı gelirinin belli bir oranını aşamaz. Ekonomik reformlar ve bilgisayar birikimi tavanı yükseltir. Ekonomi → Göstergeler ekranında "ABD ile yarış" bölümüne bakın.',
+      '<b>Bütçe ve yatırım:</b> oranları Ekonomi → Bütçe ve politika ekranından ayarlarsınız; kaydırıcı önce sonucu önizler, "Uygula" ile uygulanır. Ekonomi ekranındaki hazır seçenekler (ör. tüketime öncelik paketi) tek adımda uygulanır.'
+    ]],
+    ['siyaset', 'İç siyaset', [
+      '<b>Parti desteği:</b> Merkez Komitesi\'ndeki hiziplerin (sertlik yanlıları, parti aygıtı, teknokratlar, reformcular, ordu, güvenlik, cumhuriyet kadroları) onayının ortalamasıdır. Çok düşerse liderliğiniz sorgulanır.',
+      '<b>Yasalar:</b> basın, güvenlik, planlama, mülkiyet gibi alanlarda kademeli reformlar. Her reform bazı hizipleri memnun, bazılarını rahatsız eder; önizlemede görünür.',
+      '<b>Devlet kontrolü:</b> devletin kararlarını uygulatma gücü. Düşerse raporlar güvenilmezleşir ve ayaklanma riski artar.',
+      '<b>Cumhuriyetler:</b> her cumhuriyetin kendi kimliği, memnuniyeti ve Moskova\'ya güveni vardır. Ulusal hareket güçlenip güven düşerse ayrılık gündeme gelir.',
+      '<b>Bakanlar ve kurumlar:</b> kurum başkanlarının yeteneği devlet aygıtının kapasitesini belirler. Görevden alma ve tutuklama mümkündür ama hizip tepkisi doğurur.'
+    ]],
+    ['dunya', 'Diplomasi ve dünya', [
+      '<b>Güven:</b> her ülke geçmişi hatırlar. Ziyaret, yardım ve anlaşmalar güveni artırır; tehdit, müdahale ve bozulan sözler azaltır.',
+      '<b>Anlaşma masası:</b> maddeleri seçip birleştirirsiniz; her taraf maddeleri kendi çıkarına göre değerlendirir ve kabul ya da red gerekçesini gösterir. Aynı madde bir anlaşmada iki kez yer alamaz.',
+      '<b>Statü yolu:</b> ekonomik ortaklıktan müttefikliğe, uydu statüsüne ve Birliğe katılıma uzanan basamaklar; her basamak karşı tarafın kabulünü ister. Birliğe katılım için ülke komşu olmalı, önce uydu olmalı ve halkoylamasında oyların yarısından fazlası evet olmalı.',
+      '<b>Büyük aktörler:</b> Fransa, Batı Almanya, Japonya, Çin, Küba gibi ülkelerin kendi gündemleri vardır ve koşullar oluşunca teklif getirirler. Genel bakıştaki "Büyük aktörler" tablosuna bakın.',
+      '<b>ABD:</b> Washington\'ın stratejisi (doktrini) dönemine ve davranışlarınıza göre değişir. ABD dosyasından iç siyasetini izleyebilir, dilerseniz gizli yollarla etkilemeye çalışabilirsiniz; deşifre olursa sertleşir.'
+    ]],
+    ['savas', 'Savaş, kriz ve nükleer denge', [
+      '<b>Savaş odası:</b> bir ülkenin dosyasında Eylemler → Savaş odası. Genelkurmay planı ve tahmini, Prezidyum üyelerinin tutumu ve bakanların görüşü burada. Savaş kararı Prezidyum\'un desteğini gerektirir.',
+      '<b>Süper güç krizleri:</b> gerilim aşamalı bir merdivende yükselir. KGB, ABD\'nin kararlılığını tahmin eder (hata payıyla). Gizli kanal, uzlaşma paketleri ve BM her aşamada mümkündür. Alarm çok yükselirse kaza riski doğar.',
+      '<b>Nükleer denge:</b> stratejik başlık sayınız ABD\'ninkinin %65\'ini geçince denge kurulur ve ABD krizlerde daha temkinli olur. Kremlin–Beyaz Saray hattı kurulunca silah sınırlama anlaşmaları yapılabilir.',
+      'Sıradan anlaşmazlıklar nükleer savaşa dönüşmez; nükleer savaş ancak krizin en üst aşamasında tırmandırma ya da kaza ile olur ve oyunu bitirir.'
+    ]],
+    ['hata', 'Sık yapılan hatalar', [
+      'Yalnızca ağır sanayi ve savunmaya yatırım yapıp tüketimi ihmal etmek: büyüme sürer ama memnuniyet çöker, kronik hoşnutsuzluk liderliği devirir.',
+      'Bütçe açığını yıllarca para basarak kapatmak: kıtlık, karaborsa ve kontrol kaybı.',
+      'Aynı anda çok sayıda reform ve proje başlatmak: devlet aygıtı tıkanır, hiçbiri zamanında bitmez.',
+      'Uydu ülkelerin halk havasını izlememek: kriz çıktığında seçenekler pahalı ve itibar kaybettiricidir.',
+      'Çok hızlı genişlemek: her yeni cumhuriyet yönetim yükü, ulusal hareket ve ABD\'nin çevreleme baskısı getirir.',
+      'Dış krediye fazla dayanmak: borç servisi dövizi eritir, faiz yükselir.'
+    ]],
+    ['yardim', 'Yardımcılar ve kısayollar', [
+      '<b>Erken uyarı</b> (Dosyalar → Erken uyarı): kurumlar mevcut eğilimler sürerse ne olacağını, tahmini süreyi, risk ve tahmin güvenini, nedenleri ve uygulanabilir önerileri bakanların görüşleriyle bildirir. Dosyaları takip edebilir, 3/6/12 ay erteleyebilir ya da arşivleyebilirsiniz; sorun çözülünce kurum haber verir. Öngörüler kesin değildir. <b>Ayın öncelikleri</b> (Genel bakış) etkin uyarıların en önemlilerini gösterir; <b>"neden?" penceresi</b> (üst çubuğa tıklayın), <b>risk haritası</b> (harita modları → Riskler), <b>eğilim grafikleri</b> ve <b>tarihle karşılaştırma</b> (Genel bakış).',
+      '<b>Kavramlar sözlüğü:</b> Dosyalar → Kavramlar. Ekranlardaki noktalı altı çizili başlıkların üzerine gelince açıklama çıkar.',
+      '<b>İlk yıl rehberi:</b> Genel bakışta 7 adımlık liste; Kayıt ve ayarlar ekranından yeniden açılabilir.',
+      '<b>Kısayollar:</b> Boşluk = ayı ilerlet · Esc = paneli ya da pencereyi kapat · fare tekerleği = yakınlaştır · çift tıklama = yakınlaştır.',
+      '<b>Kayıt:</b> Kayıt ve ayarlar ekranında 3 tarayıcı yuvası ve dosyaya aktarma. Tarayıcı verileri silinirse yuvalar kaybolur; önemli oyunları dosyaya aktarın.'
+    ]]
+  ];
+  U.MANUAL = SEC;
+  U.manual = function (sec) {
+    var el = $('manual'); if (!el) { el = document.createElement('div'); el.id = 'manual'; document.body.appendChild(el); }
+    var cur = sec || U._manSec || 'amac'; U._manSec = cur;
+    var S = SEC.filter(function (x) { return x[0] === cur; })[0] || SEC[0];
+    var i = SEC.indexOf(S);
+    el.innerHTML = '<div class="dlg mdlg"><header><h2>Oyun kılavuzu</h2><button class="x" data-a="manualClose" title="Kapat (Esc)">' + CW.ICON('close', 16) + '</button></header><div class="mbody"><nav class="mnav">' +
+      SEC.map(function (x, k) { return '<button class="' + (x[0] === cur ? 'on' : '') + '" data-a="manualSec" data-v="' + x[0] + '">' + (k + 1) + '. ' + E(x[1]) + '</button>'; }).join('') +
+      '</nav><article><h3>' + E(S[1]) + '</h3>' + S[2].map(function (p) { return '<p>' + p + '</p>'; }).join('') +
+      '<div class="row" style="margin-top:12px">' + (i > 0 ? '<button class="btn sm sec" data-a="manualSec" data-v="' + SEC[i - 1][0] + '">Önceki: ' + E(SEC[i - 1][1]) + '</button>' : '') + '<span class="sp"></span>' + (i < SEC.length - 1 ? '<button class="btn sm" data-a="manualSec" data-v="' + SEC[i + 1][0] + '">Sonraki: ' + E(SEC[i + 1][1]) + '</button>' : '<button class="btn sm" data-a="manualClose">Kılavuzu kapat</button>') + '</div></article></div></div>';
+    el.classList.add('open'); CW.ICON.hydrate && CW.ICON.hydrate(el);
+  };
+  H.manual = function (el) { U.manual(el && el.dataset && el.dataset.v); };
+  H.manualSec = function (el) { U.manual(el.dataset.v); var a = document.querySelector('#manual article'); if (a) a.scrollTop = 0; };
+  H.manualClose = function () { var el = $('manual'); if (el) el.classList.remove('open'); if (U.s && U.s.decisions.some(function (d) { return d.critical; }) && !$('modal').classList.contains('open')) U.checkDecisions(); };
+  document.addEventListener('keydown', function (e) { var el = $('manual'); if (e.key === 'Escape' && el && el.classList.contains('open')) { e.stopImmediatePropagation(); H.manualClose(); } }, true);
+
+  // Erişim noktaları: başlangıç ekranı, sol menü alt kısmı, ilk yıl rehberi, Kayıt ve ayarlar
+  U.hook('start', function () {
+    var box = document.querySelector('#start .sbanner'), lead = box && box.querySelector('.lead');
+    if (lead) lead.insertAdjacentHTML('afterend', '<div class="card manualcta"><b>Oyunda yeni misiniz?</b> Kılavuz oyunun amacını, ekranları, bir ayın nasıl geçtiğini ve ilk beş yıl için önerileri 10 kısa bölümde anlatır. <button class="btn sm" data-a="manual">Oyun kılavuzunu aç</button></div>');
+  });
+  U.hook('init', function () {
+    var foot = document.querySelector('#nav .navfoot');
+    if (foot) { foot.insertAdjacentHTML('afterbegin', '<button class="nav" data-a="manual" title="Oyun kılavuzu">' + CW.ICON('document') + '<span class="nt">Oyun kılavuzu</span></button>'); }
+  });
+  // İlk iki yılda karar dosyalarında da (kritik dosya ekranı menüyü kapatır) kılavuza bağlantı. Rehber ve Kayıt ekranındaki bağlantılar doğrudan helper.js/panels.js içinde.
+  U.hook('decision', function () { if (U.s && U.s.t < 24) { var b = document.querySelector('#modal .body'); if (b && !b.querySelector('.mlink')) b.insertAdjacentHTML('beforeend', '<div class="small mlink" style="margin-top:6px">Karar dosyaları nasıl işler? <button class="btn sm sec" data-a="manual" data-v="ay">Oyun kılavuzu</button></div>'); } });
+})();

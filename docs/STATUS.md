@@ -1,0 +1,259 @@
+# Durum (STATUS) — V0.8.5
+
+**Sürüm:** 0.8.5 · **Kayıt şeması:** 2 (v1 kayıtları otomatik dönüştürülür; V0.4 kayıtları değişmeden yüklenir) · **Tarih:** 12 Aralık 2026
+**Boyut:** 49 modül, tek HTML ~3,8 MB (portreler gömülü; çevrimdışı).
+
+## Tamamlanan özellikler (çalışıyor ve testli)
+
+### V0.8.5 — Portre Paketi V2.0 (`ui/portrait-assets.js`, `ui/portrait-pack.js`; mekanik ve kayıt şeması değişmedi)
+- 194 yapay zekâ üretimi temsili portre (arşiv fotoğrafı değil; benzerlik doğrulanmadı). Tek HTML'e gömülü, harici bağlantı yok.
+- Eşleşenler: 44/44 tarihsel Sovyet karakteri, 13/13 ABD başkanı ve adayı, oyunun üretebildiği 115 lider adından 34'ü (1953'te 19 ülke). Eşleşmeyen kişiler ve yönetim etiketleri eski SVG portreyi koruyor.
+- Kurgusal Sovyet kadrosu ve kurgusal ABD başkanları dondurulmuş havuzdan kimliğe bağlı kalıcı portre alıyor; kayda bir şey yazılmıyor. Lider değişimlerinde portre kendiliğinden güncelleniyor.
+- Kullanıldığı yerler: lider seçimi, Bakanlar Kurulu, Prezidyum, kurumlar, ülke dosyası (ABD dahil), diplomasi listesi, savaş odası, ABD yönetimi ve başkanlık dönemleri, ABD seçim bildirimleri, erken uyarı kartları ve bildirimleri, adı geçen kişilerin olduğu tarihsel karar dosyaları.
+- Paketteki bazı kişiler (de Gaulle, Thatcher, Türk siyasetçilerin çoğu vb.) oyunun lider adlarında ya da olay metinlerinde geçmediği için şimdilik görünmüyor.
+
+### V0.8.4 — Erken Uyarı ve Danışmanlık Sistemi (`sim/warn.js`, `ui/warnui.js`)
+- Kurumlar her ay sonunda uyarı, fırsat ve öneri bildiriyor (Dosyalar → Erken uyarı). 9 alanda 26 tür bulgu var: ekonomi, tarım, enerji, maliye, dış politika, savunma, bilim, iç siyaset, cumhuriyetler.
+- Her dosyada kurum ve sorumlu bakan, nedenler ve dayanak, süre aralığı, risk, tahmin güveni, uygulanabilir öneriler (maliyet/yarar/risk ve bakan görüşleri) ve ekran bağlantısı var.
+- Ekonomide mevcut tahmin motoru (Forecast.step) kullanılıyor; yalnızca izleme bölgesinde, yılda bir ya da politika değişince çalışıyor. Diğer alanlarda son 12 ayın eğilimi kullanılıyor. Öngörüler "mevcut eğilim sürerse" varsayımına dayanıyor.
+- Öneriler yalnızca motorun gerçek işlemlerine bağlı (beyaz liste); ekonomi önerilerinde istenince "Tahmini etki" hesaplanıyor.
+- Aynı sorun tek dosya. Bildirim yalnızca ilk tespitte, ağırlaşınca ve çözülünce geliyor. Kısa dalgalanmalar ve hiç bildirilmemiş Dikkat dosyaları sessiz. Takip, 3/6/12 ay erteleme ve arşiv var; ertelenen dosya Kritik olunca, arşivlenen dosya bir düzey ağırlaşınca geri geliyor.
+- Ayın öncelikleri artık etkin uyarı dosyalarını gösteriyor. Yeni durma kuralı: "Yeni kritik erken uyarı gelirse".
+- Simülasyonu değiştirmiyor: açık/kapalı 36 ay birebir aynı sonuç (test). Aylık süre: 1953'te 10,3 → 13,4 ms; 2006 kaydında 15,8 → 21,8 ms.
+- Ölçülen tahmin isabeti (döviz tükenmesi, 8 kampanya): 6'sında eşik aşıldı, 3'ü bildirilen aralıkta; ortalama süre hatası %57, bildirilen güven ortalama %42.
+
+### V0.8.3 — Denge ve temizlik (yeni mekanik yok)
+- Kıtlığın memnuniyet cezası 0,3 üstünde yumuşadı (kıtlık 1,0'da −27, önceden −40). Yüksek savunma senaryosunda memnuniyet 17 → 26.
+- Petrol çöküşündeki "ithalatı kıs" seçeneği 3 yıllık kısıntı oldu, politikayı kalıcı kapatmıyor. Eski kayıtlarda kapanmış teknoloji ithalatı yüklemede açılıyor (bildirimle).
+- Rezerv hedefin 2 katını aşınca politika kapalı olsa da yavaşça harcanıyor. Enerji ihracatında dünya pazarı doygunluğu var. "Döviz birikti" dosyası rezervle ölçekleniyor. 2006 kaydında rezerv 285 milyar $ yerine ~110–120 milyar $'da dengeleniyor.
+- Eski olay metinleri tarandı (otomatik arama). Fransa'nın NATO'dan çekilmesi ABD üslerini, Macar tarafsızlığı Sovyet üssünü kaldırıyor; petrol şoku metni düzeltildi.
+- Genel bakışta açılır bölümler. "Devlet kontrolü" terimi birleştirildi; dar ekranda bakan adları kısalıyor.
+- Arayüz kancaları (`U.hook`) sarmalayıcıların yerini aldı. `CW.TUNE` (src/data/tuning.js) yalnızca V0.8.1–V0.8.3 katsayılarını içeriyor. Kayıt taşıma zinciri `CW.Save.MIGRATIONS` (8 adım, `s.mig`).
+- İlişki güncellemesi hafıza dizinini kullanıyor; sonuçlar birebir aynı. 2006 kaydında ay 68 ms'den ~20–27 ms'ye indi.
+- Test çıktısında V0.7+ test adlarının görünmemesi düzeltildi. 6 yeni test eklendi.
+
+
+### V0.8.2 — Anlaşma motoru, kayıt doğrulama, oyun kılavuzu
+- Anlaşma maddeleri motor düzeyinde doğrulanıyor:
+  - Tutar, faiz, vade, süre ve taraflar denetleniyor.
+  - Mükerrer madde yasak; en fazla 12 madde.
+  - Krediler toplam yük üzerinden değerlendiriliyor.
+  - İki yabancı ülke arasındaki kredi SSCB'ye yazılmıyor.
+  - Silah sınırlama aşamalı (0–3, 48 ay arayla); ABD savunma payı tabanı %4.
+- Kayıt doğrulama: eksik geçici listeler onarılıyor, çekirdek bozukluk reddediliyor, deneme ayıyla ilerletilemeyen kayıt kabul edilmiyor.
+- Fuzz uygulanamayan kararı hata sayıyor. 7 yeni test (Codex senaryoları, mükerrer maddeler, bozuk kayıtlar, 3 başlangıçlı refah stratejisi).
+- Yeni başlayanlar için 10 bölümlük oyun kılavuzu: başlangıç ekranı, sol menü, İlk yıl rehberi ve ilk iki yılın karar dosyalarından açılıyor.
+
+### V0.8.1 — Hata düzeltmeleri ve test sistemi (yeni özellik yok)
+- Halkoylaması oyların sonucuna bağlı (tahmin ± 6 puan; yarıdan fazla evet gerekir); ayrılık referandumu da öyle.
+- Sovyet çöküşünden sonra devam edilemiyor; serbest oyunda çöküş kontrolü sürüyor.
+- Karakter durumları ayrı: ölü, emekli, tutuklu, görevden alınmış.
+- Kıbrıs ve Fransa olayları anlattıklarını gerçekten uyguluyor.
+- Kıtlığın sonuçları: verimlilik (en fazla %6), karaborsanın vergi kaybı, kontrol kaybı.
+- Kredi ve yardım kötüye kullanımına sınır; uygulanamayan savaş seçeneği dosyayı tüketmiyor.
+- **Testler:**
+  - Gerçek NaN/Infinity taraması.
+  - Uygulanamayan kararlar kaydediliyor ve testleri düşürüyor.
+  - Tarih testinde tek sapma başarısızlık sayılıyor; kampanyalar tek tek değerlendiriliyor.
+  - 10 yeni test, bunlardan 5'i kötüye kullanım testi.
+  - 13 saniyelik hızlı set.
+
+### V0.8 — Oyuncu yardımcıları (`sim/advisor.js`, `ui/helper.js`; simülasyon değişmedi)
+- **Ayın öncelikleri:** Genel bakışın en üstünde 3–5 acil sorun; her birinde neden, olası adımlar ve "Git" düğmesi.
+- **Gösterge eğilimi ve "neden?" penceresi:** üst çubukta 3 aylık eğilim oku; tıklayınca kalem kalem döküm ve "Ekrana git".
+- **Tarihle karşılaştırma:** 6 ölçü gerçek tarihle yan yana, o yıl gerçekte ne olduğu.
+- **Karar seçeneklerinin beklenen sonucu:** durumun kopyası üzerinde denenen anlık etki, hizip tepkisi, bakan görüşleri; şansa bağlı sonuçlarda aralık.
+- **Risk haritası:** darbe, uydu krizi, cumhuriyet ayrılığı, ABD müdahalesi.
+- **Bu ay ne değişti:** aylık değerlendirmede en çok değişen değerler ve nedenleri.
+- **Eğilim grafikleri:** 8 gösterge, son 10 yıl.
+- **Otomatik ilerlemede durma kuralları:** 7 kural; Kayıt ve ayarlar ekranında.
+- **Haber filtresi:** Tümü / Önemli / Yalnızca kritik; aynı ayın anlaşmaları tek satır.
+- **İlk yıl rehberi:** 7 adım, kendiliğinden tamamlanır.
+- **Kavramlar sözlüğü:** 30 kavram; ekranlarda üzerine gelince açıklama.
+- **Testler:** birim 110/110, arayüz 44/44, tarih 21/21; senaryolar ve fuzz V0.7 ile aynı.
+
+### V0.7 — Tarih çizgisi, gerçek aktörler, ABD iç siyaseti, nükleer denge, ekonomik katmanlar
+- **Tarih çizgisi testi** (`tests/history.cjs`): pasif oyun 1953–1989, 3 tohum, 21 ölçünün 21'i gerçek verinin bandında (oran, nüfus, ABD endeksi, tahıl, on yıllık büyüme, enerji şekli).
+- **Uydu ülkeler** (`sim/powers.js`): çizgi (sert, reformcu, ulusal), halk havası, Batı borcu; hava 36'nın altında sistemik kriz (reform, grev, ulusal çizgi). Seçenekler: taviz, reform, sıkıyönetim, müdahale.
+- **Büyük aktörlerin gündemi:**
+  - Teklifler: İngiltere, Japonya (Kuril, Sibirya), Fransa, Romanya, Küba (devrim ihracı, sübvansiyon), Meksika, Batı Almanya (Doğu politikası), İtalya (Avrupa komünizmi), Kanada (tahıl).
+  - Ülkeler arası anlaşmalar ve ittifak anlaşmazlıkları; NATO ve doğu bloku uyumunda kalıcı kaymalar.
+- **ABD iç siyaseti** (`sim/uspolitics.js`):
+  - Kongre ve ara seçimler, sivil haklar ve barış hareketleri, müdahale sendromu, skandallar.
+  - Sovyet müdahalesi: barış hareketi, dezenformasyon, seçim sinyali, sivil haklar propagandası; her birinde maliyet, bekleme süresi ve deşifre riski.
+- **Bilgi akışı:** Batı radyoları ve karıştırma (bütçe kalemi). Akış muhalefeti, Baltık ve batı cumhuriyetlerinin ulusal hareketini ve uydu halk havasını etkiler.
+- **Nükleer denge** (`sim/nuclear.js`):
+  - Stratejik başlıklar; denge 0,65 oranında kurulur. Öncelik konvansiyonel güçle değiş tokuş edilir.
+  - Kriz kararlılığı orana bağlıdır.
+  - SALT I / SALT II / INF aşamalarında Senato onayı ve gizli ihlal seçeneği var.
+- **Ekonomik katmanlar** (`sim/realism.js`):
+  - Rapor disiplini: ekranda hep gerçek rakam, dış dünya şişirilmiş görür.
+  - Petrol eğrisi: Batı Sibirya yükselişi ve tükenme.
+  - Dış yükün Batı tahmini: İstihbarat panelinde tek satır.
+  - Demografi: Müslüman cumhuriyetlerin payı artar.
+- **Testler:** birim 103/103, arayüz 40/40, senaryolar ve fuzz sorunsuz, tarih 21/21; 2006 kaydı 36 ay oynandı (~58 ms/ay).
+
+### V0.6 — Rakipler, geç dönem, kriz oyunu
+- **ABD doktrini** (`sim/rivals.js`): kitlesel misilleme, esnek karşılık, yumuşama, Reagan doktrini, tek kutupluluk; tarihsel eğilim ve duruma göre seçilir. Girişimler: Sovyet müttefiklerinde isyancılara silah (kazanırsa hükümet devrilir), SDI, petrol fiyatı savaşı, Çin'e açılım, Helsinki, NATO genişlemesi.
+- **Çin stratejisi:** Mao hayattayken destalinizasyon ve liberalleşme ayrılığa yol açabilir; nükleer yardım talebi, sınır çatışması, ABD–Çin açılımı, Mao sonrası normalleşme, Üçüncü Dünya'da rekabet.
+- **Geç dönem** (`sim/lategame.js`): ABD'nin bilgi devrimi (geride kalınırsa tavan düşer), yaşlanan liderlik, durgunluk tartışması, alkol krizi, Batı kredileri, ikinci petrol şoku; 1991 sonrası internet, küresel ticaret, terör, petrol patlaması, Çin'in yükselişi.
+- **Kriz pazarlığı:** ABD'nin gizli kararlılığı ve KGB tahmini, gizli kanal, 4 anlaşma paketi, BM, ABD'nin teklifi, olasılıklar ve bakan tavsiyeleri, yüksek alarmda kaza riski.
+- **Diplomasi önizlemesi ve bakan görüşleri:** ülke dosyasındaki eylemlerde beklenen sonuç; savaş odasında Dışişleri, Gosplan ve KGB görüşü. Genel bakışta "Rakiplerin stratejisi".
+
+### V0.5.3 — ABD ile yarış ve kronik hoşnutsuzluk
+- **Gerçek veriye bağlı başlangıç ve pasif gidişat:** 1953'te kişi başı gelir ABD'nin %30'u; pasif oyunda 1989'da %31 (gerçek değer yaklaşık %31).
+- **Sistem tavanı:** merkezî plan 45, piyasa reformları +40'a kadar, bilgisayar ve otomasyon birikimi +30'a kadar (ABD = 100). Çok iyi yöneten oyuncu ABD'yi geçebilir (1988'de kişi başı 103, toplam ekonomi 122). Ekonomi → Göstergeler'de "ABD ile yarış" bölümü.
+- **Bilgisayar ve otomasyon birikimi** gecikmeyle yerleşir (5 yılda ~%50); Endüstriyel otomasyon ve OGAS hedefi büyütür; verimlilik büyümesine de katkı verir.
+- **Kronik hoşnutsuzluk:** 2 yıl derin hoşnutsuzlukta Prezidyum lideri değiştirir; yeni yönetimin tüketim yönlü rotası 3 yıl bağlayıcıdır. 5 yılı aşan sefalette devletin dayanağı aşınır ve çöküş mümkün olur; terör bunu yavaşlatır, durduramaz.
+
+### V0.5.2 — Karışık strateji testleri sonrası
+- **Komşuluk şartı:** Birliğe yalnızca Sovyet topraklarına komşu ülkeler katılabilir (zincirle genişler); uzak ülkeler en fazla uydu olur ve ilhak edilemez. 1956'dan önce genişleme kapalı.
+- **Genel grev ve ayaklanma:** memnuniyet 18 ay 15'in altında kalırsa kritik dosya açılır (tüketim paketi, sıkıyönetim, hükümeti feda etme). Tekrarlanan sıkıyönetimde ordu ateş açmayı reddedebilir ve Prezidyum isyanı çıkar. Memnuniyet 30'un altına inince bütün hizipler huzursuzlanır.
+- **Gerçekçi nüfus:** pasif oyunda 1989 nüfusu 302–315 milyon (gerçek 287); önceden aktif oyunda 368 milyondu. Kişi başı gelir ABD'yi aşınca verimlilik geriler.
+- **ABD:** Sovyet bloğunun büyümesi ABD büyümesini en fazla 1,2 puan etkiler; ABD geride kaldığı bilim alanlarında hızlanır.
+- **Güvenli varsayılanlar:** cevapsız direniş dosyası af, genel grev tüketim paketi uygular (önceden çekilme uygulanıyor, pasif oyunda Birlik 1993'te çöküyordu). Ziyaret en sık 3 ayda bir.
+
+### V0.5.1 — Fetih (5 fetih testi sonrası)
+- **Savaşlar hedefe göre farklı:** direnç katsayısı (Afganistan 2,6 … Avusturya 1,1) kayıpları ve süreyi belirler. İran'ın ilhakı ~26 ay ve 15 bin kayıp, Afganistan ~34 ay ve 25 bin.
+- **Silahlı direniş:** ilhak edilen ya da güveni çökmüş cumhuriyetlerde gerilla hareketi doğar. Aylık kayıp, "İsyanla mücadele" bütçe kalemi ve devlet aygıtı yükü getirir. Kritik karar dosyasının seçenekleri: harekât, af ve dil hakları, toplu sürgün, çekilme.
+- **ABD koruması:** Güney Kore, Japonya, Filipinler, Tayvan (1954–79), Avustralya, Yeni Zelanda ve ABD üslü ülkelere saldırı ABD'yi savaşa sokar ve süper güç krizi başlatır. Avusturya (1955 sonrası) ve NATO dışı Batı Avrupa demokrasileri için tarafsızlık garantisi krizi.
+- **Sovyet garnizonu** rejim değişikliğinden sonra 5 yıl kukla yönetimi korur. Ayrılan ülke eski adı ve bölgesiyle yeniden kurulur.
+- **Çekicilik cezası** sınırlı (en fazla 45) ve zamanla azalır; önceden tek bir ilhak çekiciliği 30 yıl sıfırda tutuyordu.
+
+### V0.5 — İmparatorluk yönetimi (GPT listesi 13–23)
+- **Genişleme yorgunluğu:** son 10 yılda Birliğe katılan her ülke, sıradaki katılım değerlendirmesinden −12 (bağımlı/uydu statüsünden −3) düşer; son 3 yılda bir katılım olduysa ayrıca −20. Oyun testinde katılımlar 3–5 yıl arayla gelir. Birliğin büyüklüğü de katılım değerlendirmesinden yeni cumhuriyet başına −2 düşer.
+- **Uzun uydu dönemi şartı:** Birliğe katılım için önce uydu olmak gerekir (aksi −30); uydu döneminin ilk 60 ayında ceza azalarak sürer. Halkoylamasına ulusal kimlik ve uydu döneminin uzunluğu girer, son 10 yılda katılım sayısı ve güçlü bir komünist parti de etkiler.
+- **Kalıcı kimlik:** yeni cumhuriyetlerde ulusal hareketin tabanı başlangıç değerinin %70'i (eski cumhuriyetlerde %45). Ayrılık eşiği daha düşük (ulusal >60, güven <36), ABD çevreleme baskısı yüksekken basın serbestliği olmadan da tetiklenebilir.
+- **Yönetim maliyeti ve koordinasyon yükü:** bütçede "Genişlemiş Birliğin yönetim ve koordinasyonu" kalemi (yeni cumhuriyet sayısıyla artan oranda); devlet aygıtı kapasitesinden yeni cumhuriyet başına 0,5 ve gergin anlaşmazlık başına 0,4 yük.
+- **Cumhuriyet profilleri** (`sim/empire.js`): 31 cumhuriyet ve aday ülke için din, köylü nüfus oranı, Rusçadan dil/kültür uzaklığı, Batı ile kıyaslama ve başlangıç güveni. Tarım reformu Orta Asya'yı, din politikası Katolik ve Müslüman cumhuriyetleri, Batı ile kıyas Baltık ve Orta Avrupa'yı farklı etkiler. Cumhuriyetler artık aynı değerlere yakınsamaz.
+- **Cumhuriyetler arası anlaşmazlıklar:** 23 tarihsel konu (Karabağ, Fergana suyu, Transilvanya, Vilnius, Oder-Neisse, Kosova, Besarabya, Makedonya, Karelya vb.); ikisi de Birlikteyse etkin. Milliyetçilik, hoşnutsuzluk ve basın serbestliği gerginliği artırır, denetim düşürür. 25'i geçince karar dosyası: taraflardan biri lehine hakemlik, ortak komisyon ve kalkınma fonu, ya da tartışmayı yasaklama. Cumhuriyet kartından ortak komisyon kurulabilir (36 ayda bir).
+- **Temsil talebi:** yeni ve güçlü kimlikli cumhuriyetler Birlik yönetiminde söz hakkı ister: Prezidyum'a aday üye ve kadro (en çok 6 cumhuriyet), ekonomik özerklik ya da ret. Ret 5 yıl memnuniyet cezası bırakır.
+- **ABD çevreleme stratejisi:** her katılım çevreleme baskısını artırır (ilhak 1,5 kat, Avrupa daha ağır). Baskı yüksekken ABD Sovyet komşularına yardım verir ve üs kurar; gerginlik artar; yeni cumhuriyetlerde ayrılıkçılara gizli destek verir (KGB fark edebilir). Baskı 2'yi aşınca CoCom sıkılaşır: bilişim ve sanayi araştırmaları %15 pahalanır. Baskı zamanla söner.
+- **Arayüz:** Cumhuriyetler panelinde ve Genel bakışta "Birlik yönetimi" göstergeleri; cumhuriyet kartında "Kimlik ve Birlik içindeki yeri", komşu anlaşmazlıkları ve "Birlik yönetiminde temsil" düğmesi.
+
+### V0.4.1 — Hata düzeltmeleri, yeni arayüz, portreler
+- **12 hata (GPT listesi 1–12):** halkoylaması reddedilince 3 yıl bekleme; SSCB'nin taraf olmadığı ticaret anlaşmaları sayılmaz, aynı ülkeyle mükerrer ticaret hacmi toplanmaz; döviz yokken makine/tüketim ithalatı kısılır; ödenmeyen dış borca gecikme faizi ve kredi notu (yeni kredi tekliflerini etkiler); ölüler Prezidyum'dan çıkar; Kominform, COMECON ve Bağlantısızlar için kurallar, askerî bloğa giren Bağlantısızlar'dan çıkar; çekicilik 100 ile sınırlı; Avusturya işgali 1958 sonrası kendiliğinden biter; biyografi yalnızca Sovyet başarılarını sayar; pasif senaryo adı düzeltildi ve gerçek pasif senaryo eklendi (7).
+- **Arayüz (konsept 1):** krem kaynak çubuğu ve bordo marka bloğu (orak-çekiç, SSCB), geniş koyu menü, koyu lacivert deniz, bayraklı ülke kartı (bilgi tablosu, dört ana eylem düğmesi: Müzakereye aç, Anlaşma masası, Ticaret anlaşması teklif et, Diğer eylemler), yatay haber şeridi.
+- **Portreler** (`ui/portrait.js`): her karaktere kimliğinden üretilen özgün, sepya tonlu, dönem tarzı portre (yaş, üniforma/takım elbise, saç, gözlük, bıyık). Gerçek kişilerin yüz benzerliği kullanılmaz. Bakanlar Kurulu, Prezidyum, kurumlar, SSCB paneli ve otoriter ülke liderlerinde.
+
+### V0.4 — Etki ve rekabet (kullanıcının 1953–2006 kampanyası ve geri bildirimi üzerine)
+- **Yabancı liderler** (`sim/leaders.js`): yaşlanma, ölüm, darbe; 1991'e kadar tarihteki halefler (Franco→Juan Carlos, Necib→Nasır→Sedat→Mübarek, Bierut→Gomułka→Gierek→Jaruzelski, Mao→Hua→Deng→Jiang vb.), tarih ayrışınca kurgusal halef. ABD'nin ülke kaydı ABD modeliyle eşit.
+- **Ülkelerin iç siyaseti** (`sim/influence.js`): komünist parti (oy gücü, yasallık, örgüt); yasal ve güçlü parti seçimle halk cephesi hükümetine, %42+ ve güçlü örgütle iktidara gelir; ABD Avrupa dışında partiyi yasaklatabilir; darbe desteği örgüt gerektirir.
+- **Bağımlılık ve dış tehdit:** Sovyet yardımı, kredi, silah, üs ve ticaret bağımlılık biriktirir; bağımlılık, dış tehdit ve Sovyet askerî gücünün güvenilirliği statü puanına girer. Ülke dosyasında "İç siyaset ve Moskova'ya bağlılık" bölümü.
+- **ABD ile rekabet:** ortaklığı kaptırma riski için karar dosyası (karşı teklif / baskı / bırak); kaybedilen ortaklıkta ticaret anlaşmaları askıya alınır, ABD kazanır. Etki alanı döviz getirir; ABD'nin büyümesi pazar paylarına bağlı. Genel bakışta "Blok gücü".
+- **Sovyet askerî gücü** artık savunma bütçesi, GSYH ve teknolojiye bağlı (önceden sabitti). Zayıflık ABD'yi şahinleştirir.
+- **Kırmızı hat kanalı:** zirve, silah sınırlama (3 aşama), tahıl/teknoloji alımı, esir takası.
+- **Anlaşma tekrarı düzeltildi:** tavizler bir kez verilir; Berlin'i yalnızca ilgili ülkeler önemser; 24 ayda çok anlaşma değeri düşürür; imza hafızası azalan getirili; tekrarlanan anlaşmalar tarihe yazılmaz.
+- **Kuruluş kuralları:** coğrafya ve blok koşulları (Varşova Paktı Avrupa'daki sosyalistler; SEATO, CENTO, NATO, OAS, OAU, Arap Birliği, ASEAN, AET); eski kayıtlarda aykırı üyelikler yüklemede temizlenir.
+- **Denge:** dünya ekonomileri ABD'nin kişi başı gelirine yakınsar; bilimde dünya sınırının ötesi katlanarak pahalı ve üretime en fazla +1,5 seviye yansır; planlama yükü bilgisayarla tamamen yok olmaz; sömürge savaşları yıllarca sürer ve sömürgeci güç gerçekten savaşır; uydu ülkelerde 1953–56 ve destalinizasyon sarsıntısı; Küba'da 26 Temmuz hareketi.
+- **İç muhalefet:** eğitim, refah ve zamanla büyür; memnuniyete kalem olarak yansır; muhalifler olayı artık sansürde de tetiklenebilir. Cumhuriyetlerde milliyetçilik tabana iner, sıfırlanmaz; Birliğe katılan Avrupa ülkelerinde güçlü kalıcı milliyetçilik ve Batı'nın ağır tepkisi.
+- **Arayüz:** karar dosyalarının seçenekleri doğrudan listede; döviz fazlası için karar dosyası; Bilimler Akademisi önerileri ve "Akademiye yetki ver"; olimpiyatlarda 1996 sonrası ev sahipleri, Moskova 1980 dışlanamaz.
+
+### V0.3.2 — Dönem bayrakları
+- `ui/flags.js`: 1953 bayrakları (48 yıldızlı ABD, Kanada Kızıl Sancağı, şah dönemi İran, krallık dönemi Irak/Libya/Afganistan/Etiyopya/Laos/Kamboçya, Franco İspanyası, sosyalist amblemli halk cumhuriyetleri, Moğolistan 1945 vb.), sömürgelerin tarihteki bağımsızlık bayrakları ve ayrılabilecek Sovyet cumhuriyetlerinin ulusal bayrakları; toplam 169 çizim. Karmaşık armalar sadeleştirildi.
+- Rejim değişince: tarihsel karşılığı olanlar (Irak 1959, Libya 1969, Afganistan 1973, Etiyopya 1974); olmayanlarda ulusal renkler korunur, kantona kızıl yıldız eklenir.
+- Görüldüğü yerler: ülke dosyası, savaş odası, harita ipucu, diplomasi listesi, yakınlaştırınca başkentlerin yanında.
+
+### V0.3.1 — Birliğe katılım ve bölgesel ekonomi
+- Sonradan katılan cumhuriyetlerin ayrı bölgesel ekonomisi (`sim/union.js`): kendi GSYH, yaşam standardı, beklenti ve entegrasyon oranı. Birlik ekonomisinin nüfusu yalnızca 1953 cumhuriyetleri; Rusya'daki halkın kişi başı tüketimi bölünmez.
+- Getiri: Birlik ekonomisine mal/hammadde akışı (yerel GSYH'nin %7→%20'si), bütçe geliri (%4→%10), döviz (petrol ülkelerinde yüksek), askerî güç. Yük: kalkınma aktarımı (yok/temel/yüksek; oyuncu seçer), güvenlik ve yönetim (ilhakta daha yüksek), devlet aygıtı yükü, dünya tepkisi.
+- Statü teklifleri gerekçeli puanla (karşı tarafın gerçek değerlendirmesi): büyük nüfus, ulusal gurur (Çin, Hindistan, Yugoslavya...), basamak atlama (−12/basamak), statünün yeniliği, yeni rejim (48 ay). Halkoylaması olasılığı da bunlara bağlı.
+- Teklif ekranında "Birliğe katılırsa: artılar ve eksiler" tablosu; cumhuriyet ekranında bölgesel ekonomi ve aktarım seçimi.
+- Eski kayıtlardaki eski usul ilhaklar yüklemede yeni hesaba taşınır (`Save.fixUnion`).
+- Arayüz: engel gerekçesi satır altında; sol menü ikonları sabit, gecikmeli açılır; orak-çekiç amblemi; bilim ekranında kaydırıcıların anlamı, alan başına yıllık seviye artışı ve etkisi.
+
+### V0.3 — "Karar vermeden önce gör"
+- Bütçe/yatırım taslağı ve canlı önizleme (büyüme 1 yıl ve 3 yıl, memnuniyet, bütçe, kıtlık, gıda, döviz, hizip tepkisi); ekonomi seçenekleri, programlar ve yasalarda tahmini etki (`sim/forecast.js`, `ui/preview.js`).
+- Halk ve memnuniyet ekranı: kalem kalem döküm, hedef ve tahmin, artırma yolları. Sosyal harcama, gıda desteği ve ücret politikası artık memnuniyete doğrudan yansıyor.
+- Savaş odası: Genelkurmay raporu, Prezidyum üyelerinin tutumu, zemin hazırlama, oylama ve dayatma (`sim/warplan.js`, `ui/warroom.js`).
+- Devre dışı düğmelerde görünür gerekçe; diplomatik eylemler önceden deneniyor; sol menü fareyle açılıyor.
+
+### V0.2
+
+- **Yeni arayüz düzeni:** kompakt üst kaynak çubuğu, daraltılabilir sol menü, merkezde harita, kapatılabilir sağ ülke paneli, küçültülebilir alt şerit (haberler, Bakanlar Kurulu, gündem), haritayı kapatmayan ayrıntı çekmecesi. SVG çizgi ikonları; emoji kullanılmıyor. Test: `tests/ui-smoke.py` (1366×768 ve 1920×1080).
+- **Siyasi yetki puanı kaldırıldı.** Yerine: Merkez Komitesi desteği + hizip tepkisi (`Politics.controversy`), kısa sürede çok reform/atama yapınca aygıtın huzursuzluğu, liderlik gücü eşikleri (dayatma, tutuklama, savaş, doğrudan müdahale), döviz/bütçe maliyetleri, karşı tarafın kabulü ve **devlet aygıtı kapasitesi** (`sim/capacity.js`: yük kapasiteyi aşarsa işler yavaşlar, engellenmez).
+- **Ay içi zaman:** tarihli kritik olaylar, duraklama, aynı günden devam; aylık kapanış her ay bir kez. 14 Mart 1953 tarihli plenum olayı ve Gottwald'ın ölümü ilk ay içi gelişmelerdir.
+- **Aylık değerlendirme:** ekonomi (nedenleriyle), iç gelişmeler, dünya ve diplomasi, tamamlananlar, yeni sorunlar, fırsatlar. Engellemeyen kart ve Genel Bakış'ta arşiv.
+- **Ekonomi karar katmanı:** durum, ana sorun ve nedeni, seçenekler (maliyet/süre/beklenen sonuç/risk), bakanların desteği/karşıtlığı. Seçenekler gerçek politikaları uygular.
+- **Ülke dosyası:** ilişkiler, ne istediği (ülkeye özgü çıkar ağırlıkları), Moskova'dan beklentileri, tehdit algısı ve nedeni, geçmiş anlaşmazlıklar/iyi niyet (devlet hafızası), anlaşmalar, müzakereye açık/koşullu/kapalı konular (o ülkenin gözünden değerlendirilmiş), eylemler, istihbarat.
+- **Diplomasi:** çıkar ağırlıklı madde değerlemesi; Batı bloğu ülkelerinde Washington tepkisi; karşı teklif ülkenin önceliğine göre (teknoloji, saldırmazlık, ticaret, kredi).
+- **Harita:** 7 mod (siyasi kimlik renkleri, nüfuz alanları, diplomatik, ekonomik bağlar, askerî, krizler, SSCB iç yönetimi), boyutuna göre ölçeklenen ve çakışmayan etiketler, başkentler ve Berlin, okyanus adları, paralel ağı, küçük ülke tıklama alanları, seçili ülke vurgusu, simülasyondaki `ctrl` değerinden çizilen cephe hatları ve ilerleme okları, savaş/kriz/üs işaretleri.
+- **Bağımsız dünya:** üçüncü ülkeler arası sınır gerginlikleri, demokrasilerde seçimler ve hükümet değişimleri, Çin'in kendi nüfuz alanı (ayrılık ya da güç farkıyla), ABD'nin müttefik yardımları, ittifak gerginliği (Fransa), başarısız gizli operasyon ifşaları, yumuşama dönemi teklifleri.
+- **Yeni olay zincirleri (15):** Kırım 1954, Vietnam seçimleri, ABD'nin Sovyet heyetini dışlaması (üçüncü ülkelerin bağımsız tepkileri, 6 karşılık seçeneği), Orta Doğu silah talebi, Irak devrimi, Küba'da devrim öncesi ve şeker–petrol takası, Polonya grevleri, Çin reform ortaklığı, Afrika'da yeni devletler, petrol gelirleri, Orta Asya su sorunu, kış enerji krizi, bilgisayar açığı, Gottwald'ın ölümü. Toplam 66 olay.
+- **1953 düzeltmeleri:** Kırım RSFSR'de (ayrı bölge `KRM`, 1954 devri seçimli), Çekoslovakya lideri Gottwald, Avusturya başbakanı Figl, Berlin dört güç işareti, 1953 başkentleri. Daha önce doğru olanlar: bölünmüş Almanya, Vietnam'ın Fransız Birliği içindeki durumu ve Viet Minh, süren Kore Savaşı, 1953'te var olan kuruluşlar (SEATO, Varşova Paktı, CENTO, AET, OPEC vb. başlangıçta yok), Karelya-Fin SSC dahil 16 cumhuriyet.
+- **Kayıt sürümlemesi** ve v1 → v2 dönüşümü.
+
+## Kısmen tamamlanan
+
+- **Önizleme kapsamı:** diplomatik eylemlerin sonuç önizlemesi var (V0.6). Ekonomi tahmini hasadı, savaşları ve dünya olaylarını sabit varsayar.
+- **Bakanların kişiliği:** bakanlar ekonomi, diplomasi, savaş ve kriz kararlarında kurumsal çıkar ve hiziplerine göre görüş bildiriyor (V0.6). Kişisel hedefleri ve ittifakları yok.
+- **Cephe hatları:** bölge düzeyinde kontrol oranından düz bir kesim çiziliyor. Gerçek alt bölge (vilayet) geometrisi yok.
+- **Çin üçüncü kutup:** kendi nüfuz alanı ve V0.6 stratejisi (ayrılık, sınır çatışması, ABD'ye açılım, normalleşme) var. Çin'in kendi savaş ve ittifak kararları hâlâ yüzeysel.
+- **Mobil:** düzen dar ekranda yeniden yerleşiyor ve çalışıyor (412×860'ta denendi). Dokunmatik deneyim ayrıntılı test edilmedi.
+- **Ülke davranış farklılığı:** 32 ülkeye özel çıkar profili var, diğerleri genel formülden türetiliyor.
+- **Portreler:** V0.8.5'ten beri Portre Paketi V2.0 (yapay zekâ üretimi temsili illüstrasyonlar, arşiv fotoğrafı değil); paketi olmayanlarda özgün SVG.
+
+## Eksik mekanikler
+
+- Çok partili sistemde parti ve seçim simülasyonu (yasal düzey var; partiler ve seçim sonuçları yüzeysel).
+- Bölgesel (alt bölge) savaş geometrisi.
+- Ekonomi ekranındaki seçenekler için senaryo karşılaştırmalı tahmin ("şu seçimle 2 yıl sonra").
+- Alternatif tarih kitabı son ekranı (lider biyografileri ve kronoloji var, kitap formatı yok).
+
+## Bilinen hatalar ve sınırlamalar
+
+- Otomatik (pasif) oynanışta memnuniyet V0.5.2 nüfus düzeltmesiyle 1989'da 39–51 (önceden 25–35). Aktif oyunda 45–68.
+- Kullanıcı kararları (V0.5.3): çok iyi yöneten oyuncu ABD'yi geçebilir; memnuniyet 1–15'te kalıcı olamaz; Çekoslovakya'nın 1956'da katılması ancak ilişkiye yatırım yapılırsa mümkün (öyle kalıyor).
+- Otomatik kampanya ölçümü (tohum 7, 1953→2006): SSCB GSYH ×6,4, ABD ×5,7, en büyük ikinci ekonomi Çin (ABD'nin ~%48'i), 12 komünist yönetim, Prag 1968 ve Küba Devrimi gerçekleşti. Önceki sürümde SSCB ×18,8 ve Çin ABD'nin 1,5 katıydı.
+
+- V0.5 imparatorluk katsayıları (anlaşmazlık artış hızı, çevreleme sönümü 0,025/ay, yönetim gideri 0,0005 × GSYH × n^1,2) aktif genişleyen test oyuncusuyla 1953–1990 arası ayarlandı (2 tohum, özenli/özensiz). İnsan oyuncuyla uzun kampanyada denenmedi.
+- Bölgesel ekonomi kalibrasyonu ilk sürüm; uzun oyunda milliyetçilik ve maliyet dengesi izlenmeli.
+- `CW.TUNE` kısmi: V0.1–V0.8 katsayılarının çoğu hâlâ modüllerde ("KALİBRASYON" notuyla).
+- Eski olay metinlerinin taraması otomatik bir aramaydı; her olay tek tek oynanarak doğrulanmadı.
+- Erken uyarı: dış politika, savunma, bilim ve iç siyasette süreler eğilim tahminidir (model değil). Enerji ve bilim uyarıları iki uzun pasif kampanyada hiç çıkmadı; yalnızca hazırlanmış koşullarla test edildi. Tahmin isabeti yalnızca döviz tükenmesi için ölçüldü.
+- Erken uyarı: Merkez Komitesi desteği ve aydın muhalefeti (karıştırma zaten açıksa) için motorda doğrudan bir işlem olmadığından öneri listesi boş kalabiliyor; kart bunu açıkça yazıyor.
+
+- Pasif (hiçbir şey yapılmayan) oyunda 10–15 yılda gıda dengesi ve memnuniyet belirgin biçimde düşer (V0.1 ile aynı). Bu tasarım gereği bir baskıdır ama kalibrasyonu sert olabilir.
+- Yüksek savunma harcaması ya da sürekli para basma memnuniyeti hâlâ hızlı düşürüyor ama V0.8.3'te yumuşadı: senaryo 3'te 26, senaryo 5'te 27 (önceden 17 ve 22). Kıtlık endeksi 100'de kalıyor; bu bilinçli bir cezadır.
+- Pasif oyunda savunma payı %9'da sabit (yalnızca politika değişmediği için). Ölçüm: tohum 303'te savunma %9 → memnuniyet 40, %12 → 32, %15 → 13 (V0.8.2 eğrisiyle). Kıtlık eğrisi bu yüzden yumuşatıldı.
+- Uydu ülkeyi Birliğe katmak (V0.8.3 ölçümü, 1961'de BGR+MNG+CSK, 5 yıl) aşırı kârlı değil: başta bütçe kötüleşti, rezerv düştü, aygıt yükü arttı.
+- Bazı uydu ülkelerin aylık otomatik "Kapsamlı Anlaşma" talepleri dışişleri otomasyonuyla imzalanıyor ve haber akışını kalabalıklaştırabiliyor.
+- Yakınlaştırmada iç içe küçük ülke etiketleri bazen gizleniyor (çakışma kontrolü; daha fazla yakınlaştırınca görünür).
+- Harita sınırları 1953'e şematik uyarlamadır (ayrıntı: README).
+
+## Geçici kalibrasyon değerleri
+
+- V0.3 memnuniyet kalemleri: sosyal harcama 150 × (pay − 0,06); gıda desteği −4/0/+3; ücret −3/0/+2.
+- V0.3 Prezidyum savaş puanı: hizip eğilimi (ordu +15, sertlik +10, güvenlik +5, aygıt 0, cumhuriyet −5, teknokrat −10, reformcu −15), lidere bağlılık (değer − 50) × 0,4, başarı (olasılık − 0,5) × 24, savaş yorgunluğu −10, kışkırtma yoksa −8, NATO −25, ABD karşı tarafta −15; evet ≥ +5, hayır ≤ −5.
+
+- `sim/capacity.js`: kapasite = 8 + 0,9 × kurum başkanı yetenek ortalaması + (kontrol − 50)/12 + yetki devri + 0,6 × bilgisayar seviyesi − protesto/25; yükler: yasa 1,5 (dayatılan 2,5), program 2, proje 1, savaş taahhüdü (düzey − 2), yardım maddesi 0,3, yönetilen kuruluş 0,5.
+- `sim/actors.js`: ülke çıkar ağırlıkları (OVR tablosu) tasarım değerleridir.
+- `Politics.controversy`: tartışma ağırlığı = yasa maliyeti / 10; 12 ayda 3'ten fazla reform → aygıt −2/ek reform.
+- Batı bloğu tepkisi: 6 + ABD duruşu (0/4/7) + max(0, −güven)/7 (+15 askerî yardım).
+- Ekonomi seçenek tahminleri: Cobb-Douglas α = 0,35 ile kaba sermaye etkisi.
+
+## Gerçek test sonuçları (V0.8.5, bu oturumda çalıştırıldı)
+
+| Komut | Sonuç |
+|---|---|
+| `python3 tests/ui-smoke.py` | **54/54 geçti** (portre eşleştirme, kabine, ABD lider değişimi, kurgusal başkan, olay kişileri, bildirim portreleri, kayıt/yükleme sonrası aynı kurgusal portre, çevrimdışı: dosya dışı ağ isteği yok; tarayıcı yuvasına kayıt/yükleme). |
+| `npm run test:quick` | 130/130 (simülasyon kodu değişmedi). |
+| Kullanıcının 2006 kaydı | Tarayıcıda yüklendi; Prezidyum, kabine ve ABD (kurgusal başkan) portreleri doğru; JS hatası yok. |
+
+Tam `run-tests`, `history`, `scenarios` ve `fuzz` V0.8.5'te yeniden çalıştırılmadı (yalnızca arayüz değişti); son sonuçları V0.8.4'ten:
+
+| Komut | Sonuç |
+|---|---|
+| `node tests/run-tests.cjs` | **143/143 geçti** (V0.8.3'ün 133 testi + 10 V0.8.4 testi). |
+| `npm run test:quick` | 130/130 (13 yavaş test atlanır). |
+| `node tests/history.cjs` | **21/21**, çıkış kodu 0. |
+| `node tests/scenarios.cjs` | 7 senaryo; sonuçlar V0.8.3 ile aynı; uygulanamayan karar 0, geçersiz sayı yok. |
+| `node tests/fuzz.cjs 3 420` | Uygulanamayan karar 0, hatalı tohum 0. |
+| Kullanıcının 2006 kaydı | Yüklendi (taşıma adımı 9, bildirim üretmeden 4 dosya), 36 ay oynandı (~22–24 ms/ay); geçersiz sayı ve uygulanamayan karar yok. |
+
+V0.8.2 ve öncesinde `run-tests` çıktısı V0.7+ testlerinin adlarını göstermiyordu (sonuç listesi erken yazdırılıyordu); toplamlar doğruydu. V0.8.3'te düzeltildi.
+
+V0.8 ve öncesindeki "NaN yok" sonuçları etkisiz bir kontrole dayanıyordu (JSON NaN'ı null yapar); V0.8.1'den beri tarama gerçek değerleri denetler.
+
+
+Test ortamı: bulut Linux, Node 22, Chromium (Playwright). Kullanıcı bilgisayarında ölçülmedi.

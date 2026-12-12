@@ -1,0 +1,265 @@
+# Gerçek tarayıcıda arayüz duman testi (Playwright + Chromium). Çalıştırma:
+#   python3 tests/ui-smoke.py dist/soguk-savas.html
+# Her iki öncelikli çözünürlükte (1366x768, 1920x1080) temel akışları dener; JS hatalarını yakalar.
+import sys, os
+from playwright.sync_api import sync_playwright
+
+path = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'dist', 'soguk-savas.html'))
+results = []
+def check(name, ok, info=''):
+    results.append(('GEÇTİ' if ok else 'KALDI', name, info))
+
+def run(W, H):
+    with sync_playwright() as p:
+        b = p.chromium.launch(); pg = b.new_page(viewport={'width': W, 'height': H})
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
+        # V0.8.5: çevrimdışı çalışma — dosya dışındaki her istek engellenir ve sayılır
+        netreq = []
+        def route(r):
+            if r.request.url.startswith('file:') or r.request.url.startswith('data:'): return r.continue_()
+            netreq.append(r.request.url); return r.abort()
+        pg.route('**/*', route)
+        pg.goto('file://' + path); pg.wait_for_timeout(300)
+        tag = '%dx%d' % (W, H)
+        # V0.8.5: lider seçiminde portreler (paket görselleri)
+        ok_lc = pg.locator('#start .lc .lcpt img.pt').count() == pg.locator('#start .lc').count() and pg.locator('#start .lc').count() >= 3
+        check(tag + ' V0.8.5: lider seçim kartlarında paket portreleri', ok_lc, '%d kart' % pg.locator('#start .lc').count())
+        pg.locator('#start [data-a=manual]').click(); pg.wait_for_timeout(200)
+        n_sec = pg.locator('#manual .mnav button').count(); pg.locator('#manual [data-a=manualSec][data-v=eko]').click(); pg.wait_for_timeout(100)
+        ok_m = n_sec == 10 and 'Ekonominin temelleri' in pg.evaluate("document.querySelector('#manual article').textContent")
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
+        check(tag + ' V0.8.2: oyun kılavuzu başlangıç ekranından açılır, bölümler arasında gezilir, Esc ile kapanır', ok_m and pg.evaluate("!document.getElementById('manual').classList.contains('open')"), '%d bölüm' % n_sec)
+        pg.locator('button', has_text='Yönetimi devral').click(); pg.wait_for_timeout(400)
+        check(tag + ' başlangıç kritik dosyası açılır', pg.locator('#modal.open').count() == 1)
+        check(tag + ' V0.8: karar seçeneklerinde beklenen sonuç ve bakan görüşleri', pg.locator('#modal .pv').count() >= 2 and pg.locator('#modal .pvnote').count() == 1, '%d önizleme' % pg.locator('#modal .pv').count())
+        def answer():
+            n = 0
+            for i in range(8):
+                if pg.locator('#modal.open').count() == 0: break
+                pg.locator('#modal .opt:not([disabled])').first.click(); pg.wait_for_timeout(250); n += 1
+            return n
+        answer()
+        # Ay içi duraklama
+        pg.locator('#advBtn').click(); pg.wait_for_timeout(400)
+        d1 = pg.locator('#date').inner_text(); m1 = pg.locator('#modal.open').count()
+        answer(); pg.wait_for_timeout(1400); answer()
+        d2 = pg.locator('#date').inner_text()
+        check(tag + ' ay içi kritik olayda durur ve devam eder', d1 == '14 Mart 1953' and m1 == 1 and d2 == '1 Nisan 1953', d1 + ' → ' + d2)
+        check(tag + ' aylık değerlendirme kartı görünür', pg.locator('#review:not([hidden])').count() == 1)
+        # Menüler
+        navs = ['overview', 'economy', 'people', 'politics', 'republics', 'institutions', 'diplomacy', 'military', 'science', 'intel', 'culture', 'files', 'power', 'save']
+        opened = 0
+        for v in navs:
+            pg.locator('.nav[data-v=%s]' % v).click(); pg.wait_for_timeout(120)
+            if pg.locator('#panel.open').count() == 1 and pg.locator('#ptitle').inner_text().strip(): opened += 1
+            tabs = pg.locator('#pbody > .tabs .tab')
+            for i in range(tabs.count()):
+                tabs.nth(i).click(); pg.wait_for_timeout(60)
+        pg.mouse.move(700, 400); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        check(tag + ' tüm menüler ve sekmeleri açılır, Esc ile kapanır', opened == len(navs) and pg.locator('#panel.open').count() == 0, '%d/%d' % (opened, len(navs)))
+        # Sağ panel ve harita
+        pg.evaluate("CW.Map.click('IND')"); pg.wait_for_timeout(150)
+        ok_side = pg.locator('#stitle .shname').inner_text() == 'Hindistan' and pg.locator('#stitle svg.flag').count() == 1
+        for t in ['Müzakere', 'Eylemler', 'İstihbarat', 'Özet']:
+            pg.locator('#sbody .tab', has_text=t).click(); pg.wait_for_timeout(80)
+        pg.locator('[data-a=sideClose]').click(); pg.wait_for_timeout(200)
+        check(tag + ' haritadan ülke dosyası açılır/kapanır', ok_side and pg.locator('#app.side-open').count() == 0)
+        # V0.5: Birlik yönetimi
+        pg.evaluate("(function(){var s=CW.UI.s;['HUN','ROU'].forEach(function(id){s.countries[id].suStatus='satellite';CW.Diplomacy.joinUnion(s,id,'voluntary');});CW.UI.render();})()"); pg.wait_for_timeout(150)
+        pg.locator('.nav[data-v=republics]').click(); pg.wait_for_timeout(150)
+        ok_emp = 'Birlik yönetimi' in pg.evaluate("document.getElementById('pbody').textContent")
+        pg.mouse.move(700, 400); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        pg.evaluate("CW.UI.side('republic',{id:'HUN'})"); pg.wait_for_timeout(150)
+        sb = pg.evaluate("document.getElementById('sbody').textContent"); ok_rep = 'Kimlik ve Birlik' in sb and 'Romanya' in sb and pg.locator('#sbody [data-a=empCom]').count() >= 1
+        pg.locator('#sbody [data-a=empVoice]').click(); pg.wait_for_timeout(150)
+        ok_v = pg.evaluate("!!CW.UI.s.reps.HUN.voice")
+        pg.locator('[data-a=sideClose]').click(); pg.wait_for_timeout(150)
+        check(tag + ' Birlik yönetimi paneli, cumhuriyet kimliği ve temsil eylemi çalışır', ok_emp and ok_rep and ok_v, '%s %s %s' % (ok_emp, ok_rep, ok_v))
+        # Alt şerit ve menü daraltma
+        pg.locator('#bottomToggle').click(); pg.wait_for_timeout(200); c1 = pg.locator('#app.bottom-open').count()
+        pg.locator('#bottomToggle').click(); pg.wait_for_timeout(200); c2 = pg.locator('#app.bottom-open').count()
+        pg.locator('[data-a=navCollapse]').click(); pg.wait_for_timeout(150); pg.locator('[data-a=navCollapse]').click(); pg.mouse.move(700, 400); pg.wait_for_timeout(150)
+        check(tag + ' alt şerit küçülür/büyür, menü daralır', c1 == 0 and c2 == 1)
+        # Harita modları
+        modes = pg.locator('.mode'); fills = set()
+        for i in range(modes.count()):
+            modes.nth(i).click(); pg.wait_for_timeout(80); fills.add(pg.evaluate("CW.Map.el.IND.getAttribute('fill')"))
+        check(tag + ' harita modları farklı veri gösterir', len(fills) >= 5, '%d farklı renk (Hindistan)' % len(fills))
+        pg.locator('.mode[data-v=influence]').click()
+        # Ekonomi kararı
+        pg.locator('.nav[data-v=economy]').click(); pg.wait_for_timeout(150)
+        pg.locator('#pbody .tab', has_text='Durum ve kararlar').click(); pg.wait_for_timeout(120)
+        inv0 = pg.evaluate("JSON.stringify([CW.UI.s.econ.policy.invest, CW.UI.s.econ.inv])")
+        btns = pg.locator('#pbody .choice .btn:not([disabled])')
+        btns.first.click(); pg.wait_for_timeout(200)
+        inv1 = pg.evaluate("JSON.stringify([CW.UI.s.econ.policy.invest, CW.UI.s.econ.inv])")
+        check(tag + ' ekonomi seçeneği arayüzden uygulanır', inv1 != inv0)
+        # V0.3: bütçe taslağı ve canlı önizleme
+        pg.locator('#pbody .tab', has_text='Bütçe ve politika').click(); pg.wait_for_timeout(150)
+        d0 = pg.evaluate("CW.UI.s.econ.policy.defense")
+        pg.evaluate("""(()=>{var el=document.querySelector('[data-c=polD][data-k=defense]'); el.value=(+el.value-0.02).toFixed(3); el.dispatchEvent(new Event('input',{bubbles:true}));})()""")
+        pg.wait_for_timeout(400)
+        prev = pg.locator('#ecoPrev').inner_text(); d1 = pg.evaluate("CW.UI.s.econ.policy.defense")
+        pg.locator('#ecoPrev .btn', has_text='Uygula').click(); pg.wait_for_timeout(200)
+        d2 = pg.evaluate("CW.UI.s.econ.policy.defense")
+        check(tag + ' bütçe kaydırıcısı önce önizler, Uygula ile uygular', 'TASLAK' in prev.upper() and 'Yıllık büyüme' in prev and d1 == d0 and abs(d2 - (d0 - 0.02)) < 1e-6, 'savunma %.3f → %.3f' % (d0, d2))
+        pg.locator('#pbody .tab', has_text='Durum ve kararlar').click(); pg.wait_for_timeout(150)
+        check(tag + ' ekonomi seçeneklerinde tahmini etki görünür', pg.locator('#pbody .choice .fcs').count() >= 1)
+        # V0.3: halk ve memnuniyet
+        pg.locator('.nav[data-v=people]').click(); pg.wait_for_timeout(200)
+        check(tag + ' memnuniyet dökümü ve artırma yolları görünür', pg.locator('#pbody table.fc tr').count() >= 5 and pg.locator('#pbody .choice .fcs').count() >= 3)
+        # V0.3: savaş odası
+        pg.evaluate("CW.Map.click('TUR')"); pg.wait_for_timeout(150)
+        pg.locator('#sbody .tab', has_text='Eylemler').click(); pg.wait_for_timeout(150)
+        pg.locator('#sbody .btn', has_text='Savaş odası').click(); pg.wait_for_timeout(250)
+        tt = pg.locator('#ptitle').inner_text(); dis = pg.locator('#pbody .btn[data-a=warPropose][disabled]').count(); why = pg.locator('#pbody .diswhy').count()
+        check(tag + ' savaş odası: Genelkurmay, Prezidyum ve engel gerekçesi görünür', 'Savaş odası' in tt and pg.locator('#pbody h3', has_text='PREZİDYUM').count() + pg.locator('#pbody h3', has_text='Prezidyum').count() >= 1 and dis == 1 and why >= 1, tt)
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        # V0.3: daraltılmış menü fareyle açılır
+        pg.evaluate("document.getElementById('app').classList.add('nav-collapsed')"); pg.wait_for_timeout(150)
+        pg.mouse.move(20, 300); pg.wait_for_timeout(300)
+        vis = pg.evaluate("getComputedStyle(document.querySelector('.nav[data-v=economy] .nt')).display")
+        pg.mouse.move(700, 300); pg.wait_for_timeout(200)
+        vis2 = pg.evaluate("getComputedStyle(document.querySelector('.nav[data-v=economy] .nt')).display")
+        pg.evaluate("document.getElementById('app').classList.remove('nav-collapsed')")
+        check(tag + ' daraltılmış sol menü fareyle genişleyip adları gösterir', vis != 'none' and vis2 == 'none', vis + ' / ' + vis2)
+        # V0.4: ülkenin iç siyaseti, blok gücü, dosya seçenekleri satır içinde
+        pg.evaluate("CW.Map.click('ITA')"); pg.wait_for_timeout(150)
+        pg.locator('#sbody .tab', has_text='Özet').click(); pg.wait_for_timeout(150)
+        inner = pg.locator('#sbody h3', has_text='İç siyaset').count()
+        pg.evaluate("CW.UI.sideClose(); CW.UI.tab.ov='state'; CW.UI.open('overview')"); pg.wait_for_timeout(200)
+        blocs = pg.locator('#pbody h3', has_text='Blok gücü').count()
+        pg.evaluate("CW.Events.queue(CW.UI.s,'fx_surplus'); CW.UI.tab.files='dec'; CW.UI.open('files')"); pg.wait_for_timeout(250)
+        iop = pg.locator('#pbody .iopts button[data-a=choose]').count()
+        if iop: pg.locator('#pbody .iopts button[data-a=choose]').last.click(); pg.wait_for_timeout(200)
+        left = pg.evaluate("CW.UI.s.decisions.filter(d=>d.ev==='fx_surplus').length")
+        check(tag + ' ülke iç siyaseti, blok gücü ve satır içi dosya seçenekleri', inner >= 1 and blocs >= 1 and iop >= 2 and left == 0, 'seçenek %d' % iop)
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        # Diplomasi: müzakere maddesi ekle, değerlendir, sun
+        pg.evaluate("CW.Map.click('FIN')"); pg.wait_for_timeout(150)
+        pg.locator('#sbody .tab', has_text='Müzakere').click(); pg.wait_for_timeout(100)
+        pg.locator('#sbody .topic .btn').first.click(); pg.wait_for_timeout(200)
+        pg.locator('#pbody .btn', has_text='Tarafların görüşünü al').click(); pg.wait_for_timeout(150)
+        ev = pg.locator('#pbody .card.good, #pbody .card.bad').count()
+        n0 = pg.evaluate("CW.UI.s.treaties.length")
+        pg.locator('#pbody .btn', has_text='Resmî teklif sun').click(); pg.wait_for_timeout(200)
+        n1 = pg.evaluate("CW.UI.s.treaties.length")
+        check(tag + ' anlaşma masası: madde ekle, değerlendir, sun', ev >= 1, 'anlaşma sayısı %d → %d' % (n0, n1))
+        # V0.7: nükleer denge, bilgi akışı, ABD iç siyaseti, uydu durumu, büyük aktörler, rapor disiplini
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        pg.evaluate("CW.UI.open('military')"); pg.wait_for_timeout(150)
+        ok_n = 'Nükleer denge' in pg.evaluate("document.getElementById('pbody').textContent")
+        pg.select_option('#pbody select[data-c=nukePrio]', '2'); pg.wait_for_timeout(150)
+        ok_n2 = pg.evaluate("CW.UI.s.nuke.prio") == 2
+        pg.evaluate("CW.UI.open('culture')"); pg.wait_for_timeout(150)
+        ok_i = 'Bilgi akışı' in pg.evaluate("document.getElementById('pbody').textContent")
+        pg.locator('#pbody input[data-c=jam]').click(); pg.wait_for_timeout(150)
+        ok_i2 = pg.evaluate("CW.UI.s.info.jam") == False
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        pg.evaluate("CW.UI.tab.dos='sum'; CW.UI.side('country',{id:'USA'})"); pg.wait_for_timeout(150)
+        sb = pg.evaluate("document.getElementById('sbody').textContent")
+        ok_u = 'ABD iç siyaseti' in sb and pg.locator('#sbody [data-a=usOp]').count() >= 3
+        pg.evaluate("CW.UI.side('country',{id:'POL'})"); pg.wait_for_timeout(150)
+        ok_p = 'Uydu ülke durumu' in pg.evaluate("document.getElementById('sbody').textContent")
+        pg.locator('[data-a=sideClose]').click(); pg.wait_for_timeout(150)
+        pg.evaluate("CW.UI.open('overview')"); pg.wait_for_timeout(150)
+        ok_a = 'Büyük aktörler' in pg.evaluate("document.getElementById('pbody').textContent")
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        check(tag + ' V0.7 blokları: nükleer denge, bilgi akışı, ABD iç siyaseti, uydu durumu, büyük aktörler', ok_n and ok_n2 and ok_i and ok_i2 and ok_u and ok_p and ok_a, '%s %s %s %s %s %s %s' % (ok_n, ok_n2, ok_i, ok_i2, ok_u, ok_p, ok_a))
+        # V0.8: öncelikler, tarih, eğilimler, neden penceresi, risk haritası, sözlük, durma kuralları, haber filtresi
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        pg.evaluate("CW.UI.tab.ov='state'; CW.UI.open('overview')"); pg.wait_for_timeout(200)
+        ov = pg.evaluate("document.getElementById('pbody').textContent")
+        ok_ov = 'Ayın öncelikleri' in ov and 'Tarihle karşılaştırma' in ov and 'Eğilimler' in ov
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        pg.locator('#res .rc').nth(3).click(); pg.wait_for_timeout(200)
+        ok_why = pg.evaluate("(function(){var p=document.getElementById('whypop');return !!p && !p.hidden && /neden bu değer/.test(p.textContent);})()")
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        pg.locator('.mode[data-v=risk]').click(); pg.wait_for_timeout(200)
+        pg.locator('#legend [data-a=riskMetric][data-v=secession]').click(); pg.wait_for_timeout(200)
+        ok_risk = pg.evaluate("CW.Map.riskMetric") == 'secession'
+        pg.locator('.mode[data-v=influence]').click(); pg.wait_for_timeout(100)
+        pg.evaluate("CW.UI.tab.files='gloss'; CW.UI.open('files')"); pg.wait_for_timeout(150)
+        ok_gl = pg.locator('#pbody .card').count() >= 25
+        pg.evaluate("CW.UI.tab.files='news'; CW.UI.open('files')"); pg.wait_for_timeout(150)
+        ok_nf = pg.locator('#pbody [data-a=newsF]').count() == 3
+        pg.evaluate("CW.UI.open('save')"); pg.wait_for_timeout(150)
+        ok_st = pg.locator('#pbody input[data-c=stopRule]').count() == 8
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        check(tag + ' V0.8: öncelikler, tarih kıyası, eğilimler, neden penceresi, risk haritası, sözlük, haber filtresi, durma kuralları', ok_ov and ok_why and ok_risk and ok_gl and ok_nf and ok_st, '%s %s %s %s %s %s' % (ok_ov, ok_why, ok_risk, ok_gl, ok_nf, ok_st))
+        # V0.8.4: erken uyarı — dosya kartı, öneriler, tahmini etki, erteleme, arşiv, bildirimden açılış
+        r0 = pg.evaluate("(function(){var s=CW.UI.s,r=s.econ.reserves; s.econ.reserves=300; CW.Warn.month(s); s.econ.reserves=r; CW.UI.renderTop(); return !!s.warn.list['fin:fx'];})()")
+        pg.evaluate("CW.UI.goLink('warn:fin:fx')"); pg.wait_for_timeout(250)
+        card = pg.locator('#wc_fin_fx')
+        ct = card.text_content() if card.count() == 1 else ''
+        ok_w1 = r0 and 'Tahmini süre' in ct and 'Öneriler' in ct and 'Tahmin güveni' in ct and 'nedenleri' in ct
+        ok_w2 = card.locator('[data-a=warnDo]').count() >= 1
+        if card.locator('[data-a=warnImp]').count() > 0:
+            card.locator('[data-a=warnImp]').first.click(); pg.wait_for_timeout(300)
+            ok_w2 = ok_w2 and pg.locator('#wc_fin_fx .wimp').count() >= 1
+        pg.locator('#wc_fin_fx [data-a=warnSnooze][data-v="6"]').click(); pg.wait_for_timeout(150)
+        ok_w3 = pg.evaluate("CW.UI.s.warn.list['fin:fx'].st") == 'snooze'
+        pg.evaluate("CW.Warn.restore(CW.UI.s,'fin:fx'); CW.UI.openWarn('fin:fx')"); pg.wait_for_timeout(150)
+        pg.locator('#wc_fin_fx [data-a=warnArch]').click(); pg.wait_for_timeout(150)
+        ok_w3 = ok_w3 and pg.evaluate("CW.UI.s.warn.list['fin:fx'].st") == 'arch'
+        ok_w4 = pg.evaluate("CW.UI.s.notes.some(function(n){return n.kind==='warn' && n.link==='warn:fin:fx';})")
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        check(tag + ' V0.8.4: erken uyarı kartı, öneriler ve tahmini etki, erteleme ve arşiv, bildirim bağlantısı', ok_w1 and ok_w2 and ok_w3 and ok_w4, '%s %s %s %s' % (ok_w1, ok_w2, ok_w3, ok_w4))
+        # V0.8.5: Portre Paketi V2.0 — eşleştirme, ekranlar, lider değişimi, kurgusal karakterlerin kalıcı portresi, kayıt/yükleme
+        mp = pg.evaluate("""(function(){var P=CW.Portrait,D=CW.DATA,s=CW.UI.s;
+          var ch=D.characters.filter(function(c){return P.charId(s.chars[c.id]||c)===c.id;}).length;
+          var us=D.usPool.filter(function(p){return P.usId(null,p.id,p.name)===p.id;}).length;
+          var g=CW.Politics.genChar(JSON.parse(JSON.stringify(s)),'mil'); var a=P.charId(g), b=P.charId(JSON.parse(JSON.stringify(g)));
+          var lead=Object.keys(s.countries).filter(function(id){return P.leaderId(s,id);}).length;
+          return {ch:ch,nch:D.characters.length,us:us,nus:D.usPool.length,fict:a&&a===b&&P.FICT_POOL_V2.mil.indexOf(a)>=0,lead:lead,label:P.leaderId(s,'XXX')===null};})()""")
+        ok_map = mp['ch'] == mp['nch'] and mp['us'] == mp['nus'] and mp['fict'] and mp['lead'] >= 10
+        pg.evaluate("CW.UI.renderBottom()"); pg.wait_for_timeout(100)
+        ok_cab = pg.locator('#bCabinet img.pt').count() >= 5
+        pg.evaluate("CW.UI.side('country',{id:'USA'})"); pg.wait_for_timeout(200)
+        src1 = pg.evaluate("(function(){var i=document.querySelector('#sbody img.pt');return i?i.src.slice(-40):''})()")
+        pg.evaluate("(function(){var u=CW.UI.s.us; u._k=[u.pres,u.presName]; u.pres='kennedy'; u.presName='John F. Kennedy'; CW.UI.renderSide();})()"); pg.wait_for_timeout(150)
+        src2 = pg.evaluate("(function(){var i=document.querySelector('#sbody img.pt');return i?i.src.slice(-40):''})()")
+        pg.evaluate("(function(){var u=CW.UI.s.us; u.pres='fict999'; u.presName='Margaret Ellison (kurgusal)'; CW.UI.renderSide();})()"); pg.wait_for_timeout(150)
+        src3 = pg.evaluate("(function(){var i=document.querySelector('#sbody img.pt');return i?i.src.slice(-40):''})()")
+        pg.evaluate("(function(){var u=CW.UI.s.us; u.pres=u._k[0]; u.presName=u._k[1]; delete u._k; CW.UI.renderSide();})()")
+        ok_us = src1 != '' and src2 != '' and src1 != src2 and src3 != '' and src3 != src2
+        pg.evaluate("CW.UI.side('country',{id:'CHN'})"); pg.wait_for_timeout(150)
+        ok_chn = pg.locator('#sbody img.pt').count() >= 1
+        pg.evaluate("CW.UI.side('ussr')")
+        pg.evaluate("(function(){var s=CW.UI.s;CW.Events.queue(s,'iran_coup');var d=s.decisions.filter(function(x){return x.ev==='iran_coup';})[0];if(d)CW.UI.decision(d.id);})()"); pg.wait_for_timeout(200)
+        ok_ev = pg.locator('#modal .figs img.pt').count() >= 1 and 'Musaddık' in pg.evaluate("(document.querySelector('#modal .figs')||{}).textContent||''")
+        pg.evaluate("(function(){var s=CW.UI.s;s.decisions=s.decisions.filter(function(x){return x.ev!=='iran_coup';});CW.UI.closeModal();})()")
+        pg.evaluate("CW.UI.tab.files='notes'; CW.UI.open('files')"); pg.wait_for_timeout(150)
+        ok_nt = pg.locator('#pbody .news.npt img.pt').count() >= 1
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        fsrc = pg.evaluate("""(function(){var s=CW.UI.s;var f=Object.values(s.chars).filter(function(c){return c.fict;})[0];if(!f){f=CW.Politics.genChar(s,'techno');}
+          var a=CW.Portrait.char(s,f,30,36);var t=CW.Save.deserialize(CW.Save.serialize(s)).state;return [a===CW.Portrait.char(t,t.chars[f.id],30,36), a.indexOf('<img')===0];})()""")
+        check(tag + ' V0.8.5: portre eşleştirme (44/44 karakter, 13/13 ABD), kabine, ABD lider değişimi, kurgusal başkan, Çin dosyası, olay kişileri, bildirim portreleri, kayıt/yükleme sonrası aynı kurgusal portre',
+              ok_map and ok_cab and ok_us and ok_chn and ok_ev and ok_nt and fsrc[0] and fsrc[1], '%s kabine=%s abd=%s çin=%s olay=%s bildirim=%s kalıcı=%s' % (mp, ok_cab, ok_us, ok_chn, ok_ev, ok_nt, fsrc))
+        # Kayıt ve yükleme
+        pg.locator('.nav[data-v=save]').click(); pg.wait_for_timeout(100)
+        if pg.locator('#panel.open').count() == 0: pg.locator('.nav[data-v=save]').click(); pg.wait_for_timeout(100)
+        pg.locator('#pbody .btn', has_text='Kaydet').first.click(); pg.wait_for_timeout(200)
+        h0 = pg.evaluate("CW.Save.hash(CW.UI.s)")
+        pg.locator('#pbody .btn', has_text='Yükle').first.click(); pg.wait_for_timeout(300)
+        h1 = pg.evaluate("CW.Save.hash(CW.UI.s)")
+        check(tag + ' tarayıcı yuvasına kayıt/yükleme aynı durumu verir', h0 == h1)
+        # Otomatik oynatma birkaç ay
+        pg.locator('#autoBtn').click(); pg.wait_for_timeout(4500); answer(); pg.locator('#autoBtn').click()
+        t = pg.evaluate("CW.UI.s.t")
+        check(tag + ' otomatik ilerleme çalışır ve durdurulur', t >= 2, 'ay ' + str(t))
+        pg.screenshot(path=os.path.join(os.path.dirname(__file__), 'ui-%s.png' % tag))
+        check(tag + ' JavaScript hatası yok', not errs, '; '.join(errs[:3]))
+        check(tag + ' V0.8.5: çevrimdışı — dosya dışı ağ isteği yok', not netreq, '; '.join(netreq[:3]))
+        b.close()
+
+run(1366, 768)
+run(1920, 1080)
+txt = '\n'.join(r[0].ljust(6) + ' ' + r[1] + (' — ' + r[2] if r[2] else '') for r in results)
+ok = sum(1 for r in results if r[0] == 'GEÇTİ')
+txt += '\n\nToplam: %d geçti, %d kaldı\n' % (ok, len(results) - ok)
+print(txt)
+open(os.path.join(os.path.dirname(__file__), 'ui-results.txt'), 'w', encoding='utf-8').write(txt)
+sys.exit(0 if ok == len(results) else 1)

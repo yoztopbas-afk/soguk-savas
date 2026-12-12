@@ -1,0 +1,330 @@
+// Aylık tur düzenleyicisi, raporlar, manşetler, çöküş/zafer koşulları, dönem özetleri, kayıt.
+(function () {
+  'use strict';
+  var T = CW.Turn = {};
+
+  // ---------- Zaman (V0.2) ----------
+  // Ay içi model: ay başında s.day=1 (ilk ay 5 Mart). Ay içindeki olaylar s.events.timed listesinde tarihli bekler.
+  // "Ayı ilerlet" önce kalan ay içi olayları gün sırasıyla işler. Kritik bir olay karar dosyası açarsa zaman o günde durur
+  // (partial). Karar verildikten sonra aynı günden devam edilir. Tüm ay içi olaylar bittiğinde aylık kapanış YALNIZCA BİR KEZ
+  // çalışır (ekonomi, borç, yatırım, ülkeler, savaşlar...) ve takvim bir sonraki ayın 1'ine geçer.
+  T.DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  T.advance = function (s) {
+    if (s.phase !== 'play') return CW.fail('Oyun sona erdi');
+    var crit = s.decisions.filter(function (d) { return d.critical; });
+    if (crit.length) return { ok: false, blocked: true, msg: 'Önce kritik kararları verin (' + crit.length + ')' };
+    s.pauseReq = false;
+    // 1) Ay içi tarihli olaylar
+    var due = T.dueTimed(s);
+    while (due.length) {
+      var ev = due[0];
+      s.events.timed = s.events.timed.filter(function (x) { return x !== ev; });
+      s.day = Math.max(s.day, ev.day);
+      CW.Events.queue(s, ev.id, ev.ctx || {});
+      if (s.phase !== 'play') return { ok: true, pause: true, msg: CW.dayStr(s.t, s.day) };
+      if (s.decisions.some(function (d) { return d.critical; })) return { ok: true, pause: true, partial: true, msg: CW.dayStr(s.t, s.day) };
+      due = T.dueTimed(s);
+    }
+    // 2) Aylık kapanış (bir kez)
+    return T.closeMonth(s);
+  };
+  T.dueTimed = function (s) {
+    return (s.events.timed || []).filter(function (x) { return x.t === s.t; }).sort(function (a, b) { return a.day - b.day || (a.id < b.id ? -1 : 1); });
+  };
+  T.closeMonth = function (s) {
+    if (s.closing === s.t) return CW.fail('Bu ayın kapanışı zaten yapıldı');
+    s.closing = s.t;
+    var prevT = s.t;
+    T.beginReview(s);
+    s.t++; s.day = 1; s._rep = s._rep || [];
+    var steps = [
+      ['Dünya ekonomisi', CW.World.world], ['Sovyet ekonomisi', CW.Economy.month], ['İç siyaset', CW.Politics.month], ['Bilim', CW.Science.month],
+      ['ABD', CW.US.month], ['Ülkeler', CW.World.countries], ['Üçüncü ülkeler', CW.World.thirdParties], ['Liderler', CW.Leaders.month], ['Nüfuz', CW.Influence.month], ['Birlik', CW.Empire.month], ['Rakipler', CW.Rivals.month], ['Geç dönem', CW.Late.month], ['Büyük aktörler', CW.Powers.month], ['ABD iç siyaseti', CW.USPol.month], ['Nükleer denge', CW.Nuke.month], ['Ekonomik katmanlar', CW.Real.month], ['Sömürgeler', CW.World.colonies], ['Savaşlar', CW.Military.month],
+      ['Anlaşmalar', CW.Diplomacy.monthTreaties], ['Kuruluşlar', CW.Diplomacy.monthOrgs], ['Ülke kararları', CW.Diplomacy.countryAI], ['İlişkiler', function (x) { CW.World.updateAllRelations(x, false); }],
+      ['Talepler', CW.Diplomacy.requests], ['İstihbarat', CW.Intel.month], ['Kültür', CW.Culture.month], ['Kapasite', CW.Cap.month], ['Olaylar', CW.Events.month]
+    ];
+    for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); }
+    if (s.phase === 'play') {
+      CW.Economy.computeBudget(s);
+      T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
+      if (s.phase === 'play') T.review(s, prevT);
+      if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)
+    }
+    return { ok: true, closed: true, pause: !!s.pauseReq || s.phase !== 'play', msg: CW.dateStr(s.t) };
+  };
+  // Tam bir ay ilerlet (testler ve otomatik oynatma için): kritik kararlar için karar fonksiyonu verilmelidir.
+  T.advanceMonth = function (s, decide) {
+    var t0 = s.t, g = 0;
+    while (s.t === t0 && s.phase === 'play' && g++ < 40) {
+      if (decide) decide(s);
+      var r = T.advance(s);
+      if (!r.ok && !r.blocked) return r;
+      if (r.blocked && !decide) return r;
+    }
+    return { ok: s.t > t0, msg: CW.dateStr(s.t) };
+  };
+
+  // ---------- Aylık değerlendirme ----------
+  T.beginReview = function (s) {
+    var rp = {}; Object.keys(s.rel).forEach(function (id) { if (s.countries[id] && s.countries[id].alive) rp[id] = Math.round(s.rel[id].SU.trust); });
+    s.reviewMark = { h: s.history.length, t: s.t, rel: rp, probs: (CW.Economy.analyze(s).problems || []).map(function (p) { return p.id; }), st: s.stats[s.stats.length - 1], mark: CW.Advisor ? CW.Advisor.markMonth(s) : null };
+  };
+  T.review = function (s, prevT) {
+    var m = s.reviewMark || { h: 0, rel: {}, probs: [] }, H = s.history.slice(m.h), e = s.econ;
+    var a = m.st || s.stats[s.stats.length - 2] || {}, b = s.stats[s.stats.length - 1] || {};
+    var R = { t: prevT, internal: [], econ: [], diplo: [], done: [], issues: [], chances: [] };
+    var byCat = function (cats, imp) { return H.filter(function (h) { return cats.indexOf(h.cat) >= 0 && h.imp >= (imp || 1); }).map(function (h) { return h.text; }); };
+    R.internal = byCat(['politics'], 1).slice(0, 5);
+    var A = CW.Economy.analyze(s);
+    var dg = (b.gr - a.gr) * 100, ds = b.sat - a.sat, df = (b.food - a.food) * 100, dr = b.res - a.res;
+    R.econ.push('Yıllık büyüme ' + CW.pct(e.growth) + (Math.abs(dg) >= 0.1 ? ' (' + (dg > 0 ? '+' : '−') + CW.fmt(Math.abs(dg), 1) + ' puan)' : '') + ', halk memnuniyeti ' + CW.fmt(s.satisfaction) + (Math.abs(ds) >= 0.5 ? ' (' + CW.sgn(ds, 1) + ')' : '') + '.');
+    var why = [];
+    if (Math.abs(df) >= 0.5) why.push('gıda dengesi ' + CW.sgn(df, 1) + ' puan' + (e.harvest < 0.95 ? ' (zayıf hasat)' : e.harvest > 1.05 ? ' (iyi hasat)' : ''));
+    if (Math.abs(dr) >= 20) why.push('döviz rezervi ' + CW.sgn(dr) + ' milyon $' + ((e.trade.grainImp || 0) > 400 ? ' (tahıl ithalatı)' : (e.trade.debtServ || 0) > 200 ? ' (borç servisi)' : ''));
+    if ((e.shock || 0) > 0.01) why.push('reform geçiş şoku sürüyor');
+    if (CW.Cap.speed(s) < 1) why.push('devlet aygıtı aşırı yüklü, uygulamalar yavaş');
+    if (why.length) R.econ.push('Değişimin nedenleri: ' + why.join('; ') + '.');
+    byCat(['economy'], 1).slice(0, 3).forEach(function (t) { R.econ.push(t); });
+    R.diplo = byCat(['diplomacy', 'world', 'military'], 2).slice(0, 6);
+    R.done = H.filter(function (h) { return /tamamlandı|yürürlüğe girdi|imzalandı/.test(h.text) && R.diplo.indexOf(h.text) < 0 && R.internal.indexOf(h.text) < 0; }).map(function (h) { return h.text; }).slice(0, 5);
+    A.problems.forEach(function (p) { if (m.probs.indexOf(p.id) < 0) R.issues.push(p.text + ' — ' + p.cause); });
+    if (!R.issues.length && A.problems.length) R.issues.push('Süren sorun: ' + A.problems[0].text);
+    var moves = Object.keys(m.rel).map(function (id) { return { id: id, d: s.rel[id] && s.countries[id] && s.countries[id].alive ? s.rel[id].SU.trust - m.rel[id] : 0 }; }).filter(function (x) { return Math.abs(x.d) >= 3; }).sort(function (x, y) { return Math.abs(y.d) - Math.abs(x.d); }).slice(0, 3);
+    moves.forEach(function (x) { (x.d > 0 ? R.chances : R.issues).push(CW.cname(s, x.id) + ' ile güven ' + CW.sgn(x.d) + ' (' + CW.World.relWhy(s, x.id) + ')'); });
+    s.decisions.filter(function (d) { return d.prop && !d.critical; }).slice(0, 2).forEach(function (d) { R.chances.push('Yanıt bekleyen teklif: ' + d.title); });
+    R.changes = CW.Advisor ? CW.Advisor.changes(s, a, b, m.mark) : [];
+    s.review = R;
+    s.reviews = s.reviews || []; s.reviews.unshift(R); if (s.reviews.length > 24) s.reviews.length = 24;
+  };
+
+  T.snapshot = function (s) {
+    var e = s.econ, u = s.us;
+    s.stats.push({ t: s.t, gdp: CW.round(e.gdp, 2), gr: CW.round(e.growth, 4), ls: CW.round(e.ls, 3), sat: CW.round(s.satisfaction, 1), unr: CW.round(s.unrest, 1), ctl: CW.round(s.control, 1), ps: CW.round(s.partySupport, 1),
+      inf: CW.round(e.inflY || 0, 4), sh: CW.round(e.shortage, 3), res: Math.round(e.reserves), dd: CW.round(e.domDebt, 1), ed: Math.round(e.extDebt || 0), bal: CW.round(e.budget.bal || 0, 2), soft: CW.round(s.culture.soft, 1), ten: CW.round(s.tension, 1),
+      ug: CW.round(u.growth, 4), ugdp: Math.round(u.gdp), heg: CW.round(u.hegemony, 3), uap: CW.round(u.approval, 3), pw: CW.round(s.power, 1), food: CW.round(e.foodBal, 3) });
+  };
+  T.statLine = function (s) {
+    return { t: s.t, gdp: s.econ.gdp, sat: s.satisfaction, soft: s.culture.soft, res: s.econ.reserves, dd: s.econ.domDebt, ed: s.econ.extDebt || 0, laws: CW.deep(s.laws), treaties: s.treaties.length, done: s.sci.done.length,
+      counters: CW.deep(s.counters), reps: Object.values(s.reps).filter(function (r) { return r.status === 'member'; }).length, allies: Object.values(s.countries).filter(function (c) { return c.alive && ['satellite', 'ally', 'dependent', 'strategic'].indexOf(c.suStatus) >= 0; }).length, ls: s.econ.ls };
+  };
+  CW.reportLine = function (s, txt) { (s._rep = s._rep || []).push(txt); };
+  T.report = function (s) {
+    var e = s.econ, items = [], A = CW.Economy.analyze(s);
+    items.push({ inst: 'economy', text: 'Yıllık büyüme ' + CW.pct(e.growth) + ', bütçe ' + (e.budget.bal >= 0 ? 'fazlası ' : 'açığı ') + CW.fmt(Math.abs(e.budget.bal), 1) + ' milyar ruble, döviz rezervi ' + CW.fmt(e.reserves) + ' milyon $. ' + (A.problems.length ? 'Öncelikli sorun: ' + A.problems[0].text + '.' : 'Ciddi bir sorun yok.') });
+    var wars = s.wars.filter(function (w) { return w.active && (w.suSide || w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0); });
+    items.push({ inst: 'defense', text: (wars.length ? wars.map(function (w) { return w.name + ': ' + CW.Military.summary(s, w); }).join('. ') : 'Sovyet birliklerinin dahil olduğu bir çatışma yok.') + ' Uluslararası gerilim ' + CW.fmt(s.tension) + '/100.' + (s.crisis ? ' KRİZ: ' + s.crisis.name + '.' : '') });
+    var props = s.decisions.filter(function (d) { return d.prop; }).length;
+    items.push({ inst: 'foreign', text: (props ? props + ' diplomatik teklif yanıt bekliyor. ' : '') + 'Yürürlükte ' + s.treaties.filter(function (t) { return t.status === 'active'; }).length + ' anlaşma var.' });
+    var est = s.intel.est.USA;
+    items.push({ inst: 'security', text: est ? 'ABD tahmini: büyüme ' + CW.pct(est.vals.growth.v) + ' (±' + CW.pct(est.vals.growth.sd) + '), stratejik duruş: ' + ({ containment: 'çevreleme', rollback: 'geri itme', detente: 'yumuşama' }[est.vals.posture.v]) + ' (güvenilirlik ' + CW.Intel.reliability(est.q) + ', ' + (s.t - est.t) + ' ay önce).' : 'ABD hakkında güncel tahmin yok.' });
+    if (s.sci.active.length) items.push({ inst: 'science', text: s.sci.active.map(function (p) { return CW.Science.def(p.id).name + ' %' + CW.fmt(p.prog * 100); }).join(', ') });
+    var worst = Object.values(s.reps).filter(function (r) { return r.status === 'member'; }).sort(function (a, b) { return a.sat - b.sat; })[0];
+    items.push({ inst: 'party', text: 'Parti desteği ' + CW.fmt(s.partySupport) + ', halk memnuniyeti ' + CW.fmt(s.satisfaction) + ' (açık protesto ' + CW.fmt(s.unrest, 1) + '). En hoşnutsuz bölge: ' + worst.name + ' (' + CW.fmt(worst.sat) + ').' });
+    (s._rep || []).forEach(function (x) { items.push({ inst: 'world', text: x }); });
+    s.reports.unshift({ t: s.t, items: items }); if (s.reports.length > 36) s.reports.length = 36;
+  };
+  T.headline = function (s) {
+    var e = s.econ;
+    if (s.t % 2) return;
+    var good = e.growth > 0.04, cr = s.culture.cred;
+    var su = good ? 'Sovyet halkı plan hedeflerini aşıyor: sanayi üretimi yükselişte.' : (s.culture.prop >= 2 ? 'Sovyet ekonomisi istikrarlı biçimde büyümeye devam ediyor.' : 'Parti, ekonomideki sorunları açıkça tartışıyor ve çözüm arıyor.');
+    var west = good ? 'Sovyet büyümesi Batılı ekonomistleri şaşırtıyor.' : 'Sovyet ekonomisinde durgunluk işaretleri: mağazalarda kuyruklar.';
+    if (!good && s.culture.prop >= 2 && cr < 0.4) west += ' Moskova\'nın resmî rakamlarına güven azaldı.';
+    CW.news(s, 'Ekonomi: SSCB büyüme ' + CW.pct(e.growth) + ', ABD ' + CW.pct(s.us.growth), { su: su, west: west, nam: 'İki modelin rekabeti kalkınmakta olan ülkelerin tercihlerini etkiliyor.' }, 1, 'economy');
+  };
+
+  // ---------- Çöküş ve zafer ----------
+  T.suStages = function (s) {
+    var e = s.econ;
+    return {
+      econ: CW.clamp((-e.growth) / 0.04 + e.shortage - 0.2, 0, 1),
+      fiscal: CW.clamp((e.arrears ? 0.6 : 0) + (e.defaulted ? 0.4 : 0) + Math.max(0, e.domDebt / (e.gdp * e.P) - 0.8), 0, 1),
+      influence: CW.clamp((25 - s.culture.soft) / 20 + (Object.values(s.countries).filter(function (c) { return c.alive && ['satellite', 'ally', 'dependent'].indexOf(c.suStatus) >= 0; }).length < 2 ? 0.4 : 0), 0, 1),
+      social: CW.clamp((35 - s.satisfaction) / 25 + s.unrest / 80, 0, 1),
+      political: CW.clamp((35 - s.partySupport) / 25 + (s.flags.secessions || 0) / 6, 0, 1),
+      central: CW.clamp((40 - s.control) / 30, 0, 1)
+    };
+  };
+  T.usStages = function (s) {
+    var u = s.us;
+    return {
+      econ: CW.clamp(-u.growth / 0.04 + Math.max(0, u.unemp - 0.08) * 5, 0, 1),
+      fiscal: CW.clamp((u.debt - 1.0) / 0.6 + (u.crisis.debt ? 0.3 : 0), 0, 1),
+      influence: CW.clamp((0.5 - u.hegemony) / 0.3, 0, 1),
+      social: CW.clamp((u.unrest - 0.25) / 0.4, 0, 1),
+      political: CW.clamp((0.35 - u.approval) / 0.2, 0, 1),
+      central: CW.clamp((u.weariness - 0.5) / 0.4 + (u.unrest - 0.5), 0, 1)
+    };
+  };
+  T.power = function (s) {
+    var tech = function (L) { return CW.sum(Object.values(L)) / Object.keys(L).length; };
+    var su = s.econ.gdp * 3.8 * (1 + tech(s.sci.lvl) / 8) * (1 + s.culture.soft / 200) + s.countries.SU.mil * 8;
+    var us = s.us.gdp * (1 + tech(s.sci.us) / 8) * (1 + CW.World.usSoft(s) / 200) * (0.6 + 0.6 * s.us.hegemony) + s.us.mil * 8;
+    return { su: su, us: us, ratio: su / us };
+  };
+  T.endgame = function (s) {
+    var k = s.collapse = s.collapse || { su: 0, us: 0, lead: 0 };
+    var sev = function (st) { return Object.values(st).filter(function (v) { return v >= 0.7; }).length; };
+    var su = sev(T.suStages(s)), us = sev(T.usStages(s));
+    k.su = su >= 4 ? k.su + 1 : Math.max(0, k.su - 1); k.us = us >= 4 ? k.us + 1 : Math.max(0, k.us - 1);
+    var pw = T.power(s); k.lead = (pw.ratio > 1.15 && s.us.hegemony < 0.42) ? k.lead + 1 : Math.max(0, k.lead - 2);
+    if (k.su === 6) CW.note(s, 'politics', 'Devlet çözülme belirtileri gösteriyor', 'Birden fazla alanda kriz eşiği aşıldı. Bu durum 18 ay sürerse merkezî yönetim geri dönülmez biçimde çökecek.', 'power', true);
+    var suEnd = (k.su >= 18 && s.control < 35) || (s.flags.secessions || 0) >= 8 || ((s.flags.erosion || 0) >= 30 && s.control < 30);
+    if (s.cont) { if (suEnd) T.finish(s, 'su_collapse'); return; } // V0.8.1: serbest oyunda da Sovyet çöküşü kontrol edilir
+    if ((k.su >= 18 && s.control < 35) || (s.flags.secessions || 0) >= 8 || ((s.flags.erosion || 0) >= 30 && s.control < 30)) return T.finish(s, 'su_collapse'); // V0.5.3: on yıllarca süren sefalet devleti içten çözer
+    if (k.us >= 18) return T.finish(s, 'us_collapse');
+    if (k.lead >= 120) return T.finish(s, 'us_eclipse');
+  };
+  T.finish = function (s, type) {
+    var map = {
+      su_collapse: ['Sovyet süper güç düzeninin çözülmesi', 'Ekonomik kriz, mali çöküş, nüfuz kaybı ve merkezî otoritenin dağılması birbirini besledi. Birlik artık bir süper güç olarak işlemiyor. Tarih, bu dönemi hangi kararların hızlandırdığını tartışacak.'],
+      us_collapse: ['ABD süper güç düzeninin çözülmesi', 'Washington; ekonomik bunalım, mali kriz, toplumsal çalkantı ve küresel nüfuz kaybını aynı anda yönetemedi. Amerikan düzeni geri dönülmez biçimde dağıldı ve Sovyetler Birliği dünyanın belirleyici gücü olarak kaldı.'],
+      us_eclipse: ['Barışçıl üstünlük', 'Sovyet ekonomisi, bilimi ve uluslararası ortaklıkları on yıl boyunca ABD\'yi geride bıraktı; dolar sisteminin çekim gücü azaldı. Washington hâlâ güçlü, ancak artık dünyanın tek ekonomik merkezi değil. Soğuk Savaş, nükleer felaket olmadan Moskova lehine sona erdi.']
+    }[type];
+    s.phase = 'over'; s.over = { type: type, t: s.t, title: map[0], text: map[1] };
+    CW.Politics.endTerm(s, 'oyun sonu');
+    CW.hist(s, map[0] + '.', 5, 'politics');
+  };
+  T.CONTINUABLE = { us_collapse: true, us_eclipse: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
+  T.continueAfter = function (s) { if (!s.over || !T.CONTINUABLE[s.over.type]) return CW.fail('Bu sondan sonra devam edilemez: ' + (s.over ? s.over.title : '')); s.contFrom = s.over.type; s.phase = 'play'; s.cont = true; s.over = null; var L = s.leaders[s.leaders.length - 1]; L.to = null; L.summary = null; return CW.ok('Serbest oyuna devam.'); };
+
+  // ---------- Dönem özetleri (gerçek verilere dayalı) ----------
+  T.termSummary = function (s, term) {
+    var a = s.stats.filter(function (x) { return x.t >= term.from; }), first = a[0], last = a[a.length - 1];
+    var L = s.chars[term.id], yrs = Math.max(0.1, (s.t - term.from) / 12);
+    if (!first || !last) return L.name + ' kısa bir süre görev yaptı.';
+    var gdpCh = last.gdp / first.gdp - 1, ann = Math.pow(1 + gdpCh, 1 / yrs) - 1;
+    var hist = s.history.filter(function (h) { return h.t >= term.from && h.imp >= 2; });
+    var reforms = hist.filter(function (h) { return / yürürlüğe girdi| kabul edildi/.test(h.text); }).length;
+    var wars = hist.filter(function (h) { return / başladı\.$/.test(h.text) && h.cat === 'military'; }).length;
+    var treaties = hist.filter(function (h) { return /^Anlaşma imzalandı/.test(h.text); }).length;
+    var firsts = hist.filter(function (h) { return /^SSCB: /.test(h.text) && /ilk/.test(h.text) && h.cat === 'science'; }).map(function (h) { return h.text.replace(/^SSCB: /, '').replace(/ — .*$/, ''); });
+    var st0 = term.start || {}, c0 = st0.counters || { purges: 0, interventions: 0, repression: 0 };
+    var purges = s.counters.purges - (c0.purges || 0), interv = s.counters.interventions - (c0.interventions || 0);
+    var y0 = CW.year(term.from), y1 = CW.year(s.t);
+    var tone = ann > 0.045 ? 'hızlı bir büyüme dönemine' : ann > 0.02 ? 'ölçülü bir büyümeye' : ann > 0 ? 'durgunluğa yakın bir döneme' : 'ekonomik gerilemeye';
+    var t = L.name + ', ' + y0 + '–' + y1 + ' yılları arasında ' + CW.fmt(yrs, 1) + ' yıl ülkeyi yönetti ve ' + tone + ' önderlik etti: ekonomi yıllık ortalama ' + CW.pct(ann) + ' ' + (ann >= 0 ? 'büyüdü' : 'küçüldü') + '. ';
+    t += 'Halk memnuniyeti ' + CW.fmt(first.sat) + '\'den ' + CW.fmt(last.sat) + '\'e ' + (last.sat >= first.sat ? 'yükseldi' : 'geriledi') + '; Sovyet modelinin dünyadaki çekiciliği ' + CW.fmt(first.soft) + '\'den ' + CW.fmt(last.soft) + '\'e ' + (last.soft >= first.soft ? 'çıktı' : 'indi') + '. ';
+    if (reforms) t += 'Dönemde ' + reforms + ' önemli yasa ve reform yürürlüğe girdi. ';
+    if (treaties) t += treaties + ' uluslararası anlaşma imzalandı. ';
+    if (wars) t += 'Sovyetler Birliği ' + wars + ' yeni çatışmayla yüz yüze geldi. ';
+    if (interv > 0) t += interv + ' askerî müdahale, dönemin karanlık sayfaları arasında kaldı. ';
+    if (purges > 0) t += purges + ' üst düzey yönetici tasfiye edildi. ';
+    if (firsts.length) t += 'Bilim tarihine geçen başarılar: ' + firsts.join(', ') + '. ';
+    t += 'Görevi ' + (term.how || 'sona erdi') + '.';
+    return t;
+  };
+
+  // ---------- Kayıt / yükleme ----------
+  var S = CW.Save = {};
+  S.VERSION = 2;
+  S.serialize = function (s) { var c = CW.deep(s); delete c._rep; return JSON.stringify({ app: 'soguk-savas', v: S.VERSION, state: c }); };
+  // Eski kayıtları yeni şemaya taşır. Bilinmeyen alanlara dokunmaz; eksik alanları güvenli varsayılanlarla doldurur.
+  S.migrate = function (st) {
+    if (st.v === 1) {
+      delete st.pc;
+      st.day = st.day || 1; st.events = st.events || { fired: {}, sched: [] }; st.events.timed = st.events.timed || [];
+      Object.values(st.reps || {}).forEach(function (r) { if (!r.terrs) r.terrs = [r.terr]; });
+      st.flags = st.flags || {}; st.flags.migratedFrom = 1;
+      st.v = 2;
+    }
+    if (!st.events.timed) st.events.timed = [];
+    if (typeof st.day !== 'number') st.day = 1;
+    return st;
+  };
+  // V0.3.1: V0.3 ve öncesinde Birliğe katılmış ülkeler ortak ekonomiye eklenmişti (sermaye çarpanı + tüm nüfus).
+  // Bunları yeni bölgesel hesaba taşır: eklenen sermaye geri alınır, nüfus Birlik ekonomisinden ayrılır.
+  S.fixUnion = function (st) {
+    var n = 0;
+    Object.values(st.reps || {}).forEach(function (r) {
+      if (r.joined === undefined || r.econ || r.status !== 'member') return;
+      var c = st.countries[r.id]; if (!c) return;
+      var add = c.gdp * 150 / 570, f = 1 + add / Math.max(50, st.econ.gdp - add) * 0.9;
+      CW.SECTORS.forEach(function (k) { st.econ.sec[k].K /= f; });
+      r.econ = { gdp0: c.gdp, gdp: c.gdp, pop0: r.pop, integ: Math.min(0.5, (st.t - r.joined) / 180), transfer: 1, ls: 1, expect: 1, how: r.how || 'voluntary', mil: c.mil, oil: CW.Union.OIL.indexOf(r.id) >= 0 };
+      r.sat = Math.max(r.sat, r.how === 'annex' ? 30 : 50); n++;
+    });
+    if (n) { st.flags = st.flags || {}; st.flags.unionFixed = n; }
+    return n;
+  };
+  // V0.4: eski kayıtlardaki kurala aykırı kuruluş üyeliklerini temizler (ör. İsveç'in Varşova Paktı üyeliği)
+  S.fixOrgs = function (st) {
+    var n = 0;
+    Object.values(st.orgs || {}).forEach(function (o) {
+      if (!CW.Diplomacy.ORG_RULE[o.id]) return;
+      var keep = o.members.filter(function (m) { return m === o.leader || m === 'SU' && o.leader === 'SU' || !CW.Diplomacy.orgRule(st, o.id, m); });
+      n += o.members.length - keep.length; o.members = keep;
+    });
+    if (st.flags && st.flags.austriaFree && st.countries.AUT) st.countries.AUT.name = 'Avusturya';
+    return n;
+  };
+  // V0.8.2: kayıt yapısının doğrulanması. Geçici listeler eksikse güvenle onarılır; çekirdek yapılar eksik ya da bozuksa kayıt reddedilir.
+  S.CORE = { econ: 'object', countries: 'object', rel: 'object', chars: 'object', reps: 'object', factions: 'object', laws: 'object', sci: 'object', us: 'object', culture: 'object', orgs: 'object', intel: 'object', terr: 'object' };
+  S.LISTS = ['decisions', 'news', 'notes', 'history', 'stats', 'wars', 'treaties', 'memory', 'reports', 'proposals', 'pendingLaws', 'presidium', 'leaders'];
+  S.LAZY = ['reviews', 'chron']; // sonradan oluşan listeler: yoksa sessizce oluşturulur
+  S.validate = function (st) {
+    var fixed = [], isObj = function (v) { return v && typeof v === 'object' && !Array.isArray(v); };
+    Object.keys(S.CORE).forEach(function (k) { if (!isObj(st[k])) throw new Error('çekirdek yapı eksik ya da bozuk: ' + k); });
+    if (!(typeof st.t === 'number' && isFinite(st.t) && st.t >= 0 && Math.round(st.t) === st.t)) throw new Error('oyun tarihi (t) geçersiz');
+    S.LAZY.forEach(function (k) { if (st[k] === undefined) st[k] = []; else if (!Array.isArray(st[k])) throw new Error(k + ' bir liste değil'); });
+    S.LISTS.forEach(function (k) { if (!Array.isArray(st[k])) { if (st[k] !== undefined) throw new Error(k + ' bir liste değil'); st[k] = []; fixed.push(k); } });
+    if (!st.leaders.length) throw new Error('lider kaydı yok');
+    if (!st.chars[st.leaderId]) throw new Error('lider karakteri bulunamadı');
+    var e = st.econ; ['sec', 'policy', 'budget'].forEach(function (k) { if (!isObj(e[k])) throw new Error('ekonomi yapısı eksik: econ.' + k); });
+    if (!Array.isArray(e.debt)) { e.debt = []; fixed.push('econ.debt'); } if (!Array.isArray(e.programs)) { e.programs = []; fixed.push('econ.programs'); } if (!Array.isArray(e.history)) { e.history = []; fixed.push('econ.history'); }
+    CW.SECTORS.forEach(function (k) { var x = e.sec[k]; if (!isObj(x) || !isFinite(x.K) || !isFinite(x.A0)) throw new Error('ekonomi sektörü bozuk: ' + k); });
+    ['gdp', 'reserves', 'P', 'M'].forEach(function (k) { if (typeof e[k] !== 'number' || !isFinite(e[k])) throw new Error('ekonomi değeri geçersiz: econ.' + k); });
+    ['satisfaction', 'control', 'partySupport', 'tension', 'power'].forEach(function (k) { if (typeof st[k] !== 'number' || !isFinite(st[k])) throw new Error('değer geçersiz: ' + k); });
+    if (!isObj(st.events)) { st.events = { fired: {}, sched: [], timed: [] }; fixed.push('events'); }
+    if (!isObj(st.events.fired)) { st.events.fired = {}; fixed.push('events.fired'); } ['sched', 'timed'].forEach(function (k) { if (!Array.isArray(st.events[k])) { st.events[k] = []; fixed.push('events.' + k); } });
+    if (!isObj(st.flags)) { st.flags = {}; fixed.push('flags'); } if (!isObj(st.counters)) { st.counters = { repression: 0, casualties: 0, interventions: 0, famine: 0, purges: 0 }; fixed.push('counters'); }
+    if (!isObj(st.sci.lvl) || !isObj(st.sci.us) || !Array.isArray(st.sci.active) || !Array.isArray(st.sci.done)) throw new Error('bilim yapısı bozuk');
+    if (st.warn !== undefined && (!isObj(st.warn) || !isObj(st.warn.list))) { st.warn = CW.Warn ? CW.Warn.fresh() : undefined; fixed.push('erken uyarı'); } // V0.8.4
+    if (!isObj(st.guide)) st.guide = { on: false, done: {} }; // rehber yoksa kapalı başlar (eski kayıt ya da elle silinmiş)
+    st.decisions = st.decisions.filter(function (d) { return d && d.id && (d.kind !== 'event' || CW.Events.DEFS[d.ev]); });
+    return fixed;
+  };
+  // V0.8.3: sürüm sürüm taşıma zinciri. Önceden tek uzun satırdaydı. Her adım bir kez, sırayla çalışır; uygulanan son adım
+  // kayıtta s.mig olarak saklanır. Adımlar idempotenttir (zinciri bilmeyen eski kayıtlarda hepsi yeniden çalışır ve zararsızdır).
+  // Yeni bir sürüm şema değiştiriyorsa listenin SONUNA yeni bir adım eklenir; mevcut adımların sırası değiştirilmez.
+  S.MIGRATIONS = [
+    { id: 1, ver: '0.3.1', why: 'eski usul Birlik ilhakları bölgesel hesaba', fn: function (s) { S.fixUnion(s); } },
+    { id: 2, ver: '0.4', why: 'kurala aykırı kuruluş üyelikleri', fn: function (s) { S.fixOrgs(s); } },
+    { id: 3, ver: '0.4', why: 'ölmüş Prezidyum üyeleri ve çekicilik sınırı', fn: function (s) { s.presidium = s.presidium.filter(function (id) { return s.chars[id] && s.chars[id].alive !== false; }); s.culture.soft = CW.clamp(s.culture.soft, 0, 100); } },
+    { id: 4, ver: '0.5.3', why: 'bilgisayar birikimi mevcut seviyeye eşitlenir', fn: function (s) { if (s.econ.digital === undefined && CW.Economy.digitalTarget) s.econ.digital = CW.Economy.digitalTarget(s); } },
+    { id: 5, ver: '0.7', why: 'petrol tükenmesi yükleme anından başlar; yeni modüller', fn: function (s) {
+      if (s.econ.oilCurve === undefined && s.t > 0) s.flags.oilFrom = CW.year(s.t);
+      CW.Powers.init(s); CW.USPol.init(s); CW.Nuke.init(s); CW.Real.init(s);
+      if (s.flags.wsib === undefined) s.history.forEach(function (h) { if (h.text === 'Batı Sibirya petrol sahaları tamamlandı.') { s.flags.wsib = h.t; s.econ.oilCurve = CW.Real.oilTarget(s); } });
+    } },
+    { id: 6, ver: '0.8', why: 'ilk yıl rehberi', fn: function (s) { if (!s.guide) s.guide = { on: false, done: {} }; } },
+    { id: 7, ver: '0.8.2', why: 'silah sınırlamada aşama yerine tarih yazılmıştı', fn: function (s) { if ((s.flags.armsControl || 0) > 3) { s.flags.armsTreatyT = s.flags.armsControl; s.flags.armsControl = 1; } } },
+    { id: 8, ver: '0.8.3', why: 'petrol çöküşü olayı teknoloji ithalatını kalıcı kapatmıştı', fn: function (s, fixed) {
+      var P = s.econ.policy;
+      if (s.events.fired.oil_price_collapse && P.techImports === 0 && !s.flags.importFreezeFixed) {
+        P.techImports = 1; s.flags.importFreezeFixed = s.t; fixed.push('teknoloji ithalatı');
+        CW.note(s, 'economy', 'Teknoloji ithalatı yeniden açıldı', 'Eski sürümde petrol çöküşündeki "ithalatı kıs" seçeneği teknoloji ithalatını kalıcı olarak kapatıyordu. Bu kayıtta politika açık hâle getirildi; istemiyorsanız Ekonomi ekranından kapatabilirsiniz.', 'economy');
+      }
+    } },
+    { id: 9, ver: '0.8.4', why: 'erken uyarı sistemi: boş başlar, bildirim üretmeden ilk değerlendirme', fn: function (s) { if (CW.Warn && (!s.warn || typeof s.warn !== 'object')) { s.warn = CW.Warn.fresh(); if (s.phase === 'play') CW.Warn.month(s, true); } } }
+  ];
+  S.runMigrations = function (s, fixed) {
+    var from = s.mig || 0;
+    S.MIGRATIONS.forEach(function (m) { if (m.id > from) m.fn(s, fixed || []); });
+    s.mig = S.MIGRATIONS[S.MIGRATIONS.length - 1].id;
+  };
+  S.deserialize = function (txt) {
+    var o; try { o = JSON.parse(txt); } catch (e) { return CW.fail('Kayıt dosyası okunamadı'); }
+    if (!o || o.app !== 'soguk-savas' || !o.state || !(o.state.v >= 1 && o.state.v <= S.VERSION)) return CW.fail('Bu dosya geçerli bir Soğuk Savaş kaydı değil (ya da daha yeni bir sürüme ait)');
+    var s = o.state;
+    if (typeof s.t !== 'number' || !s.econ || !s.countries || !s.rel) return CW.fail('Kayıt eksik veya bozuk');
+    var fixed;
+    try { if (!s.events || typeof s.events !== 'object' || Array.isArray(s.events)) s.events = { fired: {}, sched: [], timed: [], _fixed: 1 }; S.migrate(s); fixed = S.validate(s); if (s.events._fixed) { delete s.events._fixed; fixed.push('events'); }
+      S.runMigrations(s, fixed);
+    } catch (e) { return CW.fail('Kayıt yüklenemedi (bozuk ya da eksik): ' + e.message); }
+    // V0.8.2: deneme ayı — kaydın bir kopyası bir ay ilerletilir; ilerletilemeyen kayıt kabul edilmez
+    if (s.phase === 'play') { try { var c = CW.deep(s); CW.Turn.advanceMonth(c, function (x) { x.decisions = []; }); } catch (e2) { return CW.fail('Kayıt yüklenemedi: oyun bu kayıtla ilerletilemiyor (' + e2.message + ')'); } }
+    return CW.ok((s.flags && s.flags.migratedFrom === 1 ? 'Eski sürüm kaydı dönüştürülerek yüklendi' : 'Yüklendi') + (fixed && fixed.length ? ' (onarılan: ' + fixed.join(', ') + ')' : ''), { state: s });
+  };
+  S.hash = function (s) { var c = CW.deep(s); delete c._rep; delete c.notes; return CW.hashStr(JSON.stringify(c)); };
+})();

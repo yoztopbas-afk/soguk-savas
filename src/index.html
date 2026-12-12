@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soğuk Savaş — Kremlin 1953</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app" class="side-open bottom-open">
+  <header id="top">
+    <div class="brand" title="Sovyetler Birliği"><span class="bstar" id="brandStar"></span><span class="btxt"><span class="bname">SOĞUK SAVAŞ</span><span class="bsub">DEVLET YÖNETİM SİMÜLASYONU</span></span><span class="bcountry">SSCB</span></div>
+    <div id="res"></div>
+    <div class="tdate"><b id="date">—</b><span id="leaderName"></span></div>
+    <div class="tactions">
+      <button class="ibtn" data-a="decisions" title="Karar dosyaları"><span data-icon="folder"></span><span class="badge" id="decBadge" hidden>0</span></button>
+      <button class="ibtn" data-a="bell" title="Bildirim merkezi"><span data-icon="bell"></span><span class="badge" id="bellBadge" hidden>0</span></button>
+      <button class="tbtn" id="autoBtn" data-a="auto" title="Otomatik ilerleme (kritik olayda durur)"><span data-icon="play"></span><span class="lbl">Otomatik</span></button>
+      <button class="tbtn primary" id="advBtn" data-a="advance" title="Ayı ilerlet (Boşluk)"><span class="lbl">Ayı ilerlet</span><span data-icon="next"></span></button>
+    </div>
+  </header>
+  <nav id="nav"></nav>
+  <main id="mapwrap">
+    <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dünya haritası"></svg>
+    <div id="modebar"><span class="mlabel">Harita</span><div id="modes"></div></div>
+    <div id="zoom"><button data-a="zoomOut" title="Uzaklaştır"><span data-icon="minus"></span></button><button data-a="zoomIn" title="Yakınlaştır"><span data-icon="plus"></span></button><button data-a="zoomFit" title="Tüm dünya"><span data-icon="fit"></span></button></div>
+    <div id="legend"></div>
+    <div id="tip"></div>
+    <div id="review" hidden></div>
+  </main>
+  <aside id="side">
+    <header><h2 id="stitle"></h2><button class="x sm" data-a="sideClose" title="Paneli kapat"><span data-icon="close"></span></button></header>
+    <div id="sbody"></div>
+  </aside>
+  <div id="toast"></div>
+  <section id="panel" aria-live="polite">
+      <header><button class="back" id="pback" data-a="back" title="Geri"><span data-icon="back"></span></button><h2 id="ptitle"></h2><button class="x" data-a="close" title="Haritaya dön (Esc)"><span data-icon="close"></span></button></header>
+      <div id="pbody"></div>
+    </section>
+  <footer id="bottom">
+    <button id="bottomToggle" data-a="bottomToggle" title="Alt paneli küçült/büyüt"><span data-icon="chev"></span></button>
+    <div class="bcol" id="bNews"></div>
+    <div class="bcol" id="bCabinet"></div>
+    <div class="bcol" id="bAgenda"></div>
+  </footer>
+</div>
+<div id="modal"></div>
+<div id="start"></div>
+<div id="end"></div>
+<!-- SCRIPTS:BEGIN -->
+<script src="core/util.js"></script>
+<script src="data/tuning.js"></script>
+<script src="data/mapdata.js"></script>
+<script src="data/countries.js"></script>
+<script src="data/politics.js"></script>
+<script src="data/world.js"></script>
+<script src="sim/state.js"></script>
+<script src="sim/capacity.js"></script>
+<script src="sim/economy.js"></script>
+<script src="sim/politics.js"></script>
+<script src="sim/union.js"></script>
+<script src="sim/world.js"></script>
+<script src="sim/actors.js"></script>
+<script src="sim/leaders.js"></script>
+<script src="sim/diplomacy.js"></script>
+<script src="sim/military.js"></script>
+<script src="sim/warplan.js"></script>
+<script src="sim/science.js"></script>
+<script src="sim/events.js"></script>
+<script src="sim/events2.js"></script>
+<script src="sim/influence.js"></script>
+<script src="sim/empire.js"></script>
+<script src="sim/rivals.js"></script>
+<script src="sim/lategame.js"></script>
+<script src="sim/powers.js"></script>
+<script src="sim/uspolitics.js"></script>
+<script src="sim/nuclear.js"></script>
+<script src="sim/realism.js"></script>
+<script src="sim/advisor.js"></script>
+<script src="sim/warn.js"></script>
+<script src="sim/turn.js"></script>
+<script src="sim/forecast.js"></script>
+<script src="ui/icons.js"></script>
+<script src="ui/flags.js"></script>
+<script src="ui/portrait.js"></script>
+<script src="ui/portrait-assets.js"></script>
+<script src="ui/portrait-pack.js"></script>
+<script src="ui/mapcolor.js"></script>
+<script src="ui/map.js"></script>
+<script src="ui/app.js"></script>
+<script src="ui/panels.js"></script>
+<script src="ui/panels2.js"></script>
+<script src="ui/preview.js"></script>
+<script src="ui/warroom.js"></script>
+<script src="ui/dossier.js"></script>
+<script src="ui/panels3.js"></script>
+<script src="ui/helper.js"></script>
+<script src="ui/warnui.js"></script>
+<script src="ui/manual.js"></script>
+<!-- SCRIPTS:END -->
+<script>window.addEventListener('DOMContentLoaded', function () { CW.UI.init(); });</script>
+</body>
+</html>

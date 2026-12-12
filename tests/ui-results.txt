@@ -1,0 +1,56 @@
+GEÇTİ  1366x768 V0.8.5: lider seçim kartlarında paket portreleri — 4 kart
+GEÇTİ  1366x768 V0.8.2: oyun kılavuzu başlangıç ekranından açılır, bölümler arasında gezilir, Esc ile kapanır — 10 bölüm
+GEÇTİ  1366x768 başlangıç kritik dosyası açılır
+GEÇTİ  1366x768 V0.8: karar seçeneklerinde beklenen sonuç ve bakan görüşleri — 3 önizleme
+GEÇTİ  1366x768 ay içi kritik olayda durur ve devam eder — 14 Mart 1953 → 1 Nisan 1953
+GEÇTİ  1366x768 aylık değerlendirme kartı görünür
+GEÇTİ  1366x768 tüm menüler ve sekmeleri açılır, Esc ile kapanır — 14/14
+GEÇTİ  1366x768 haritadan ülke dosyası açılır/kapanır
+GEÇTİ  1366x768 Birlik yönetimi paneli, cumhuriyet kimliği ve temsil eylemi çalışır — True True True
+GEÇTİ  1366x768 alt şerit küçülür/büyür, menü daralır
+GEÇTİ  1366x768 harita modları farklı veri gösterir — 8 farklı renk (Hindistan)
+GEÇTİ  1366x768 ekonomi seçeneği arayüzden uygulanır
+GEÇTİ  1366x768 bütçe kaydırıcısı önce önizler, Uygula ile uygular — savunma 0.090 → 0.070
+GEÇTİ  1366x768 ekonomi seçeneklerinde tahmini etki görünür
+GEÇTİ  1366x768 memnuniyet dökümü ve artırma yolları görünür
+GEÇTİ  1366x768 savaş odası: Genelkurmay, Prezidyum ve engel gerekçesi görünür — Savaş odası — Türkiye
+GEÇTİ  1366x768 daraltılmış sol menü fareyle genişleyip adları gösterir — block / none
+GEÇTİ  1366x768 ülke iç siyaseti, blok gücü ve satır içi dosya seçenekleri — seçenek 4
+GEÇTİ  1366x768 anlaşma masası: madde ekle, değerlendir, sun — anlaşma sayısı 1 → 2
+GEÇTİ  1366x768 V0.7 blokları: nükleer denge, bilgi akışı, ABD iç siyaseti, uydu durumu, büyük aktörler — True True True True True True True
+GEÇTİ  1366x768 V0.8: öncelikler, tarih kıyası, eğilimler, neden penceresi, risk haritası, sözlük, haber filtresi, durma kuralları — True True True True True True
+GEÇTİ  1366x768 V0.8.4: erken uyarı kartı, öneriler ve tahmini etki, erteleme ve arşiv, bildirim bağlantısı — True True True True
+GEÇTİ  1366x768 V0.8.5: portre eşleştirme (44/44 karakter, 13/13 ABD), kabine, ABD lider değişimi, kurgusal başkan, Çin dosyası, olay kişileri, bildirim portreleri, kayıt/yükleme sonrası aynı kurgusal portre — {'ch': 44, 'nch': 44, 'us': 13, 'nus': 13, 'fict': True, 'lead': 19, 'label': True} kabine=True abd=True çin=True olay=True bildirim=True kalıcı=[True, True]
+GEÇTİ  1366x768 tarayıcı yuvasına kayıt/yükleme aynı durumu verir
+GEÇTİ  1366x768 otomatik ilerleme çalışır ve durdurulur — ay 2
+GEÇTİ  1366x768 JavaScript hatası yok
+GEÇTİ  1366x768 V0.8.5: çevrimdışı — dosya dışı ağ isteği yok
+GEÇTİ  1920x1080 V0.8.5: lider seçim kartlarında paket portreleri — 4 kart
+GEÇTİ  1920x1080 V0.8.2: oyun kılavuzu başlangıç ekranından açılır, bölümler arasında gezilir, Esc ile kapanır — 10 bölüm
+GEÇTİ  1920x1080 başlangıç kritik dosyası açılır
+GEÇTİ  1920x1080 V0.8: karar seçeneklerinde beklenen sonuç ve bakan görüşleri — 3 önizleme
+GEÇTİ  1920x1080 ay içi kritik olayda durur ve devam eder — 14 Mart 1953 → 1 Nisan 1953
+GEÇTİ  1920x1080 aylık değerlendirme kartı görünür
+GEÇTİ  1920x1080 tüm menüler ve sekmeleri açılır, Esc ile kapanır — 14/14
+GEÇTİ  1920x1080 haritadan ülke dosyası açılır/kapanır
+GEÇTİ  1920x1080 Birlik yönetimi paneli, cumhuriyet kimliği ve temsil eylemi çalışır — True True True
+GEÇTİ  1920x1080 alt şerit küçülür/büyür, menü daralır
+GEÇTİ  1920x1080 harita modları farklı veri gösterir — 8 farklı renk (Hindistan)
+GEÇTİ  1920x1080 ekonomi seçeneği arayüzden uygulanır
+GEÇTİ  1920x1080 bütçe kaydırıcısı önce önizler, Uygula ile uygular — savunma 0.090 → 0.070
+GEÇTİ  1920x1080 ekonomi seçeneklerinde tahmini etki görünür
+GEÇTİ  1920x1080 memnuniyet dökümü ve artırma yolları görünür
+GEÇTİ  1920x1080 savaş odası: Genelkurmay, Prezidyum ve engel gerekçesi görünür — Savaş odası — Türkiye
+GEÇTİ  1920x1080 daraltılmış sol menü fareyle genişleyip adları gösterir — block / none
+GEÇTİ  1920x1080 ülke iç siyaseti, blok gücü ve satır içi dosya seçenekleri — seçenek 4
+GEÇTİ  1920x1080 anlaşma masası: madde ekle, değerlendir, sun — anlaşma sayısı 1 → 2
+GEÇTİ  1920x1080 V0.7 blokları: nükleer denge, bilgi akışı, ABD iç siyaseti, uydu durumu, büyük aktörler — True True True True True True True
+GEÇTİ  1920x1080 V0.8: öncelikler, tarih kıyası, eğilimler, neden penceresi, risk haritası, sözlük, haber filtresi, durma kuralları — True True True True True True
+GEÇTİ  1920x1080 V0.8.4: erken uyarı kartı, öneriler ve tahmini etki, erteleme ve arşiv, bildirim bağlantısı — True True True True
+GEÇTİ  1920x1080 V0.8.5: portre eşleştirme (44/44 karakter, 13/13 ABD), kabine, ABD lider değişimi, kurgusal başkan, Çin dosyası, olay kişileri, bildirim portreleri, kayıt/yükleme sonrası aynı kurgusal portre — {'ch': 44, 'nch': 44, 'us': 13, 'nus': 13, 'fict': True, 'lead': 19, 'label': True} kabine=True abd=True çin=True olay=True bildirim=True kalıcı=[True, True]
+GEÇTİ  1920x1080 tarayıcı yuvasına kayıt/yükleme aynı durumu verir
+GEÇTİ  1920x1080 otomatik ilerleme çalışır ve durdurulur — ay 2
+GEÇTİ  1920x1080 JavaScript hatası yok
+GEÇTİ  1920x1080 V0.8.5: çevrimdışı — dosya dışı ağ isteği yok
+
+Toplam: 54 geçti, 0 kaldı

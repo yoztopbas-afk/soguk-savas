@@ -1,0 +1,202 @@
+// V0.4: Etki ve rekabet. Eylemlerin gerçek, birikimli sonuçları:
+//  - Her ülkede bir komünist parti (güç, yasallık, örgütlenme). Seçimlere girer, koalisyona/iktidara gelebilir; Batı karşı önlem alır.
+//  - Sovyet yardımı, kredisi, silahı ve danışmanları "bağımlılık" biriktirir: güveni, solu ve statü yolunu besler.
+//  - Dış tehdit (düşman komşular, ABD/Çin baskısı) ülkeleri Moskova'nın koruması altına iter; Sovyet askerî gücü güvence değerini belirler.
+//  - ABD ile nüfuz rekabeti: ortaklığı kaptırmanın bedeli var (ticaret, anlaşmalar, ABD'nin kazancı); kaptırmadan önce uyarı ve karşılık.
+//  - Blok ekonomisi: etki alanı pazar, hammadde ve döviz getirir; ABD'nin büyümesi kendi pazarlarına bağlıdır.
+//  - Kırmızı hat: Washington ile sürekli kanal (zirve, silah sınırlama, tahıl, esir takası).
+//  - İç muhalefet: eğitim ve refahla büyüyen aydın hoşnutsuzluğu; baskı bastırır ama bedeli var.
+// Katsayılar KALİBRASYON değerleridir.
+(function () {
+  'use strict';
+  var I = CW.Influence = {};
+  var STW = { none: 0, econ: 0.25, strategic: 0.4, ally: 0.55, dependent: 0.75, satellite: 0.9, soviet: 1 };
+  I.STW = STW;
+  // 1953'te komünist partisi yasaklı olan ülkeler (yaklaşık)
+  var BANNED53 = ['GRC', 'TUR', 'ESP', 'PRT', 'IRN', 'KOR', 'TWN', 'ZAF', 'EGY', 'IRQ', 'SAU', 'JOR', 'PAK', 'THA', 'PHL', 'ARG', 'BRA', 'VEN', 'COL', 'PER', 'GTM', 'NIC', 'HND', 'SLV', 'DOM', 'HTI', 'PRY', 'CUB', 'SYR', 'LBN', 'ETH', 'YEM', 'OMN', 'AFG', 'NPL', 'LBR'];
+  var CP0 = { ITA: 0.23, FRA: 0.26, FIN: 0.22, ISL: 0.16, IDN: 0.16, IND: 0.05, CHL: 0.1, GBR: 0.01, USA: 0.005, BRD: 0.02, BEL: 0.08, NLD: 0.06, LUX: 0.1, DNK: 0.05, NOR: 0.05, SWE: 0.04, AUT: 0.05, JPN: 0.05, LKA: 0.06, MMR: 0.05, IRN: 0.1, GRC: 0.1, CUB: 0.06, IRQ: 0.05, SYR: 0.05, SDN: 0.04 };
+
+  // ---------- Komünist parti ----------
+  I.cp = function (s, c) {
+    if (c.cp) return c.cp;
+    var legal = c.gov === 'democracy' && BANNED53.indexOf(c.id) < 0;
+    var str = CP0[c.id] !== undefined ? CP0[c.id] : c.left * 0.35;
+    c.cp = { str: str, legal: c.gov === 'communist' ? true : legal, org: CW.clamp(0.15 + c.left * 0.4 + str, 0.05, 0.8), ban: 0 };
+    return c.cp;
+  };
+  I.depOf = function (c) { return c.dep || 0; };
+  // Dış tehdit: düşman komşular, ABD/Çin baskısı (0–100)
+  I.threat = function (s, cid) {
+    var c = s.countries[cid]; if (!c) return 0;
+    var nb = 0; CW.neighbors(s, cid).forEach(function (n) { if (n !== 'SU') nb = Math.max(nb, s.pairs[CW.Diplomacy.pk(n, cid)] || 0); });
+    var us = s.rel[cid] && CW.orient(s, cid) > 0.1 ? s.rel[cid].USA.threat : 0;
+    var chn = s.flags.sinoSplit && cid !== 'CHN' && CW.neighbors(s, cid).indexOf('CHN') >= 0 ? 25 : 0;
+    var war = CW.World.atWar(s, cid) ? 30 : 0;
+    return CW.clamp(Math.max(nb, us, chn) + war * 0.5, 0, 100);
+  };
+  I.milRatio = function (s) { return s.countries.SU.mil / Math.max(1, s.us.mil) / (CW.Rivals ? CW.Rivals.sdiFactor(s) : 1); }; // 1953: 0,9 (SSCB 90 / ABD 100)
+
+  // ---------- Aylık ----------
+  I.month = function (s) {
+    var yr = CW.year(s.t);
+    s.bloc = s.bloc || { su0: null, us0: null };
+    var tot = 0, suW = 0, usW = 0, suFx = 0;
+    Object.values(s.countries).forEach(function (c) {
+      if (!c.alive || c.id === 'SU' || c.id === 'USA' || /^INS_|^REB_/.test(c.id)) return;
+      var cp = I.cp(s, c), rel = s.rel[c.id]; if (!rel) return;
+      // Bağımlılık: Sovyet yardımı, kredisi, silahı, üsleri ve ticaret
+      var depT = Math.min(100, (c.aidSU || 0) / Math.max(1, c.gdp) * 900 + (c.milAid || 0) * 1.5 + (c.bases.indexOf('SU') >= 0 ? 15 : 0) + rel.SU.econ * 0.25 + (c.suGuarantee ? 10 : 0) + (c.techGift || 0) * 2);
+      c.dep = (c.dep || 0) + (depT - (c.dep || 0)) * 0.03;
+      // Bağımlılık güveni ve solu besler (yavaş, birikimli)
+      rel.SU.trust += c.dep * 0.0015 - (c.dep > 60 && c.gov !== 'communist' ? 0.03 : 0);
+      // Parti: örgütlenme gizli/açık destekle büyür, baskıyla küçülür
+      var fund = c.leftFund || 0;
+      if (cp.base === undefined) cp.base = cp.str;
+      var orgT = 0.12 + c.left * 0.5 + cp.base * 0.6 + (cp.legal ? 0.06 : -0.04) - (!cp.legal && (c.gov === 'military' || c.gov === 'authoritarian') ? 0.06 : 0);
+      cp.org = CW.clamp(cp.org + (orgT - cp.org) * 0.01 + fund * 0.12 + c.dep * 0.00004, 0.02, 1);
+      cp.base *= 0.9995; // tarihsel taban zamanla aşınır (Moskova'nın çekiciliği yenilemezse)
+      var strT = CW.clamp(cp.base * 0.55 + c.left * 0.6 + cp.org * 0.12 + (s.culture.soft - 50) * 0.001 - (cp.legal ? 0 : 0.06), 0, 0.7);
+      cp.str += (strT - cp.str) * 0.02;
+      if (c.flags.leftLegal && !cp.legal && c.gov === 'democracy') { cp.legal = true; CW.news(s, c.name + ': komünist parti yeniden yasal', null, 1, 'world'); }
+      // Batı karşı önlemi: güçlenen partiyi yasaklatma (ABD'ye yakın demokrasilerde)
+      if (cp.legal && c.gov !== 'communist' && !(c.region === 'europe' && c.gov === 'democracy') && cp.str > 0.2 && rel.USA.trust > 15 && CW.orient(s, c.id) < 0 && (!cp.ban || s.t - cp.ban > 60) && CW.chance(s, 0.002 + (cp.str - 0.2) * 0.02)) {
+        cp.legal = false; cp.ban = s.t; cp.org *= 0.7;
+        if (c.flags.leftLegal) { CW.remember(s, 'SU', c.id, 'violation', -10, c.name + ' komünist partiyi yeniden yasakladı'); c.flags.leftLegal = false; }
+        CW.note(s, 'world', c.name + ' komünist partiyi yasakladı', 'Washington\'ın baskısıyla parti kapatıldı; örgüt yeraltına çekildi. Gizli finansman örgütü ayakta tutabilir.', 'country:' + c.id);
+        CW.hist(s, c.name + ' komünist partiyi yasakladı.', 1, 'world');
+      }
+      // Etki alanı ekonomisi
+      var w = STW[c.suStatus || 'none'] || 0, g = c.gdp;
+      tot += g; suW += g * w; if (w === 0 && CW.orient(s, c.id) < -0.25) usW += g;
+      suFx += g * w * 0.9; // milyon $/yıl: ticaret fazlası, hammadde, ödeme
+      // Kaptırma riski: ABD ortağımıza göz dikti
+      if (w > 0 && w < 0.75 && rel.USA.trust > rel.SU.trust + 12 && (!c.flags.rivalCd || s.t > c.flags.rivalCd)) { c.flags.rivalCd = s.t + 24; CW.Events.queue(s, 'rival_offer', { cid: c.id }); }
+      // Statü kaybının sonuçları
+      var last = c.flags.lastSt || c.suStatus || 'none';
+      if ((STW[last] || 0) > 0 && (STW[c.suStatus || 'none'] || 0) < (STW[last] || 0) && !c.flags.stDropOk) I.lost(s, c, last);
+      c.flags.lastSt = c.suStatus || 'none'; c.flags.stDropOk = false;
+    });
+    // Blok payları ve ekonomik etkileri
+    var su = tot ? suW / tot : 0, us = tot ? usW / tot : 0;
+    if (s.bloc.su0 === null) { s.bloc.su0 = su; s.bloc.us0 = us; }
+    s.bloc.su = su; s.bloc.us = us; s.bloc.fx = suFx;
+    s.econ.reserves += suFx / 12;
+    s.econ.blocFx = suFx;
+    // ABD'nin büyümesi pazarlarına bağlı (US.month'tan sonra uygulanır: bir sonraki ay hedefe girer)
+    s.us.blocAdj = CW.clamp((us - s.bloc.us0) * 0.05 - (su - s.bloc.su0) * 0.06, -0.012, 0.012);
+    s.us.growth += s.us.blocAdj * 0.12;
+    // Sovyet askerî gücü savunma harcamasına ve teknolojiye bağlı (V0.4 öncesi sabitti). Projeler ve katılımların eklediği güç korunur.
+    var SU = s.countries.SU, e = s.econ;
+    if (s.milLast === undefined) { s.milLast = SU.mil; s.milExtra = 0; s.milCore = SU.mil; }
+    s.milExtra += SU.mil - s.milLast;
+    var x = Math.max(0.2, e.gdp * e.policy.defense / (150 * 0.09)), dl = s.sci.lvl.defense - CW.DATA.fields.defense.start;
+    var coreT = 90 * Math.pow(x, 0.8) * (1 + 0.04 * Math.min(dl, s.sci.us.defense - CW.DATA.fields.defense.start + 1.5)) * (s.flags.armsControl ? 1 - 0.05 * s.flags.armsControl : 1) * (CW.Nuke ? CW.Nuke.convMult(s) : 1);
+    s.milCore += (coreT - s.milCore) * 0.02;
+    SU.mil = s.milCore + s.milExtra; s.milLast = SU.mil;
+    // Askerî zayıflık: ABD şahinleşir, müttefikler güvencenin değerini sorgular
+    var mr = I.milRatio(s);
+    if (mr < 0.6) { s.us.hawk = Math.min(0.8, s.us.hawk + 0.002); s.tension += 0.04; if (!s.flags.weakNote || s.t - s.flags.weakNote > 36) { s.flags.weakNote = s.t; CW.note(s, 'military', 'Genelkurmay: askerî denge aleyhimize', 'Kızıl Ordu\'nun gücü ABD\'nin gerisinde kaldı (oran ' + CW.fmt(mr * 100) + '%). Washington daha saldırgan davranıyor, müttefiklerimiz Sovyet güvencesinin değerini sorguluyor.', 'military'); } }
+    // İç muhalefet
+    I.dissent(s);
+    s.culture.soft = CW.clamp(s.culture.soft, 0, 100); // V0.4.1: olay ve projeler sınırı aşamaz
+    // Rezerv fazlası: kullanmak için karar dosyası
+    if (s.econ.reserves > 6000 + s.econ.gdp * 15 && (!s.flags.fxCd || s.t > s.flags.fxCd)) { s.flags.fxCd = s.t + 36; CW.Events.queue(s, 'fx_surplus'); }
+    // Bilim kurumu
+    I.science(s);
+  };
+  // Statü kaybı: ticaret anlaşmaları askıya alınır, ABD kazanır
+  I.lost = function (s, c, from) {
+    var n = 0;
+    s.treaties.forEach(function (t) { if (t.status === 'active' && t.parties.indexOf(c.id) >= 0 && t.parties.indexOf('SU') >= 0 && t.clauses.some(function (k) { return k.type === 'trade' || k.type === 'clearing'; })) { t.status = 'suspended'; n++; } });
+    s.us.hegemony = Math.min(1, s.us.hegemony + c.gdp / 40000);
+    CW.remember(s, 'SU', c.id, 'snub', -8, c.name + ' Moskova ile ortaklığı bitirdi');
+    CW.hist(s, c.name + ' Sovyet ' + CW.World.statusName(from).toLowerCase() + ' statüsünden çıktı' + (n ? '; ' + n + ' ticaret anlaşması askıya alındı' : '') + '.', 2, 'diplomacy');
+    CW.note(s, 'diplomacy', c.name + ' Moskova\'dan uzaklaştı', 'Statü: ' + CW.World.statusName(from) + ' → ' + CW.World.statusName(c.suStatus || 'none') + '. ' + (n ? n + ' ticaret anlaşması askıya alındı. ' : '') + 'Pazar ve hammadde payımız küçüldü; ABD nüfuzunu genişletti.', 'country:' + c.id);
+  };
+
+  // ---------- İç muhalefet (aydınlar, gençlik) ----------
+  I.dissent = function (s) {
+    var L = s.laws, e = s.econ, yr = CW.year(s.t);
+    var edu = CW.clamp((yr - 1953) / 35, 0, 1) * 0.6 + CW.clamp((e.policy.social - 0.04) * 5, 0, 0.4);
+    var dT = 6 + 34 * edu + 10 * CW.clamp(Math.log(Math.max(1, e.ls)) / Math.log(4), 0, 1) + 5 * L.press + 3 * (s.culture.exchange ? 1 : 0)
+      - (L.security === 0 ? 10 : L.security === 1 ? 4 : 0) - (L.press === 0 ? 4 : 0) + (s.counters.repression ? 2 : 0) + (e.growth < 0.02 ? 6 : 0) + (CW.USPol ? CW.USPol.infoDissent(s) - 4 : 0);
+    s.dissent = (s.dissent === undefined ? 5 : s.dissent);
+    s.dissent += (CW.clamp(dT, 0, 100) - s.dissent) * 0.02;
+    s.unrest += s.dissent / 900;
+    if (s.factions.reform) s.factions.reform.shock = (s.factions.reform.shock || 0) + s.dissent / 2000;
+  };
+
+  // ---------- Bilim kurumu: tavsiye ve yetki ----------
+  I.science = function (s) {
+    var Sc = CW.Science; if (!Sc || !CW.DATA.projects) return;
+    var avail = CW.DATA.projects.filter(function (p) { return s.sci.done.indexOf(p.id) < 0 && !s.sci.active.some(function (a) { return a.id === p.id; }) && !Sc.canStart(s, p.id); });
+    if (s.flags.sciAuto && s.sci.active.length < 3 && avail.length && s.t % 3 === 0) {
+      var pick = avail.sort(function (a, b) { return (a.race ? -1 : 0) - (b.race ? -1 : 0) || a.cost - b.cost; })[0];
+      var r = Sc.start(s, pick.id); if (r && r.ok) CW.news(s, 'Bilimler Akademisi yeni bir devlet projesi başlattı: ' + pick.name, null, 1, 'science');
+    } else if (!s.flags.sciAuto && avail.length && s.sci.active.length < 2 && (!s.flags.sciAdvice || s.t - s.flags.sciAdvice >= 12)) {
+      s.flags.sciAdvice = s.t;
+      CW.note(s, 'science', 'Bilimler Akademisi öneriyor: ' + avail.slice(0, 3).map(function (p) { return p.name; }).join(', '), 'Başlatılabilecek ' + avail.length + ' devlet projesi var. Bilim ekranından başlatabilir ya da "Akademiye yetki ver" ile uygun projeleri kurumun başlatmasına izin verebilirsiniz.', 'science');
+    }
+  };
+
+  // ---------- Kırmızı hat: Washington ile sürekli kanal ----------
+  I.HOT = {
+    summit: { name: 'Zirve önerisi', desc: 'Liderler buluşur. Gerilim −8, ABD\'nin güveni artar, şahinler yumuşar.', cd: 24 },
+    arms: { name: 'Silah sınırlama görüşmeleri', desc: 'İki taraf da silahlanma yükünü azaltır: ABD savunma harcaması düşer, biz de savunma bütçesini ordu tepkisi olmadan kısabiliriz. Ordu hizbi rahatsız olur.', cd: 48 },
+    grain: { name: 'Tahıl ve teknoloji alımı', desc: 'Washington\'dan uygun koşullu tahıl ve makine. Döviz −400 milyon $, gıda dengesi ve verimlilik artar.', cd: 12 },
+    swap: { name: 'Esir ve casus takası', desc: 'Küçük bir güven adımı; gerilim −3.', cd: 12 }
+  };
+  I.hotline = function (s, k) {
+    var H = I.HOT[k]; if (!H) return CW.fail('Bilinmeyen eylem');
+    if (!s.flags.hotline) return CW.fail('Kremlin–Beyaz Saray hattı henüz kurulmadı (ilk nükleer krizden sonra önerilir)');
+    var cd = s.flags['hot_' + k]; if (cd && s.t < cd) return CW.fail('Bu kanal ' + (cd - s.t) + ' ay sonra yeniden kullanılabilir');
+    var u = s.us, tr = s.rel.USA.SU.trust;
+    if (k === 'summit') { if (s.crisis) return CW.fail('Kriz sürerken zirve yapılamaz; kriz yönetimini kullanın'); s.tension -= 8; CW.remember(s, 'USA', 'SU', 'visit', 8, 'Zirve'); u.hawk = Math.max(-0.8, u.hawk - 0.05); }
+    if (k === 'arms') {
+      if (tr < -35) return CW.fail('Washington\'ın güveni çok düşük (' + CW.fmt(tr) + '); önce zirve ya da küçük adımlar gerekli');
+      if ((s.flags.armsControl || 0) >= 3) return CW.fail('Silah sınırlamanın bütün aşamaları tamamlandı'); s.flags.armsControl = Math.min(3, (s.flags.armsControl || 0) + 1); s.flags.armsTreatyT = s.t; u.defense = Math.max(0.04, u.defense - 0.006); s.tension -= 10;
+      CW.Politics.factionShock(s, { mil: -4, reform: 3, techno: 2 }); CW.remember(s, 'USA', 'SU', 'treaty', 10, 'Silah sınırlama anlaşması');
+      CW.hist(s, 'SSCB ve ABD silah sınırlama anlaşması imzaladı (aşama ' + s.flags.armsControl + ').', 2, 'diplomacy');
+    }
+    if (k === 'grain') { if (s.econ.reserves < 400) return CW.fail('Yetersiz döviz (400 milyon $ gerekli)'); if (u.cocom && tr < -20) return CW.fail('Washington ihracat kısıtlamaları nedeniyle reddediyor'); s.econ.reserves -= 400; s.econ.foodBal = Math.min(1.08, s.econ.foodBal + 0.04); s.econ.tfp *= 1.004; CW.remember(s, 'USA', 'SU', 'treaty', 3, 'Tahıl anlaşması'); }
+    if (k === 'swap') { s.tension -= 3; CW.remember(s, 'USA', 'SU', 'visit', 4, 'Esir takası'); }
+    s.flags['hot_' + k] = s.t + H.cd;
+    return CW.ok(H.name + ' gerçekleşti.');
+  };
+
+  // ---------- Statü yolu için yardımcılar (Diplomacy.statusParts kullanır) ----------
+  I.statusExtra = function (s, xid, st, add) {
+    var c = s.countries[xid]; if (!c) return;
+    var rank = CW.Diplomacy.RANK[st] || 0, dep = c.dep || 0, th = I.threat(s, xid), mr = I.milRatio(s), cp = I.cp(s, c);
+    if (rank >= 2 && rank <= 5) add('Sovyet yardımına bağımlılık (' + CW.fmt(dep) + ')', dep * (rank >= 4 ? 0.4 : 0.2));
+    if (rank >= 3 && rank <= 5) add('Dış tehdit (' + CW.fmt(th) + '): Moskova\'nın korumasına ihtiyaç', th * 0.3);
+    if (rank >= 3 && rank <= 5) add('Sovyet askerî gücünün güvenilirliği', CW.clamp((mr - 0.8) * 25, -20, 10));
+    if (rank >= 4 && c.gov !== 'communist') add('Komünist partinin gücü (%' + CW.fmt(cp.str * 100) + ')', cp.str * 30);
+    if (st === 'soviet' && c.region === 'europe') add('Avrupa\'da güçlü ulusal kimlik', -15);
+  };
+
+  // ---------- Karar dosyaları ----------
+  var def = function (d) { CW.Events.DEFS[d.id] = d; };
+  def({ id: 'rival_offer', cat: 'diplomacy', critical: false, repeat: true, title: 'Washington ortağımıza göz dikti',
+    cond: function () { return false; }, // yalnızca nüfuz modülü kuyruğa alır
+    text: function (s, x) { var c = s.countries[x.cid], r = s.rel[x.cid]; if (!c || !r) return 'Ortaklık tehlikede.'; return c.name + ' ile ortaklığımız (' + CW.World.statusName(c.suStatus) + ') tehlikede. ABD yardım ve pazar vaat ediyor; ' + c.name + '\'nin Washington\'a güveni ' + CW.fmt(r.USA.trust) + ', bize ' + CW.fmt(r.SU.trust) + '. Kaybedersek ticaret anlaşmaları askıya alınır, pazar ve hammadde payımız küçülür, ABD nüfuzunu genişletir.'; },
+    opts: function (s, x) {
+      var c = s.countries[x.cid], cost = Math.round(Math.max(60, c.gdp * 4));
+      return [
+        { t: 'Karşı teklif: kalkınma yardımı ve kredi (' + cost + ' milyon $)', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz'; }, eff: function (s2) { s2.econ.reserves -= cost; c.aidSU = (c.aidSU || 0) + cost / 1000 * 1.2; s2.rel[c.id].SU.trust += 14; c.dep = (c.dep || 0) + 8; CW.remember(s2, c.id, 'SU', 'aid', 10, 'Sovyet karşı teklifi'); } },
+        { t: 'Baskı: ticaret ayrıcalıklarını kesmekle tehdit et', eff: function (s2) { if (CW.chance(s2, 0.25 + (c.dep || 0) / 200)) { s2.rel[c.id].SU.trust += 4; CW.remember(s2, c.id, 'SU', 'threat', -6, 'Moskova\'nın ticaret baskısı'); } else { c.flags.stDropOk = false; c.suStatus = 'none'; CW.remember(s2, c.id, 'SU', 'threat', -14, 'Moskova\'nın ticaret baskısı'); } } },
+        { t: 'Bırak: zorlamayalım', eff: function (s2) { s2.rel[c.id].SU.trust -= 4; } }
+      ];
+    } });
+  // V0.8.3: seçeneklerin tutarı rezervle ölçeklenir (rezervin %25'i, en az 3–4 milyar $); etkiler tutarın kareköküyle büyür (azalan getiri)
+  var fxAmt = function (s, base) { return Math.round(Math.max(base, s.econ.reserves * CW.TUNE.fx.surplusShare) / 100) * 100; };
+  var fxK = function (s, base) { return Math.min(4, Math.sqrt(fxAmt(s, base) / base)); };
+  def({ id: 'fx_surplus', cat: 'economy', critical: false, repeat: true, title: 'Döviz rezervi birikti', cond: function () { return false; },
+    text: function (s) { return 'Döviz rezervimiz ' + CW.fmt(s.econ.reserves) + ' milyon $\'a ulaştı ve atıl duruyor. Gosplan ve Dış Ticaret Bakanlığı rezervin bir kısmını (yaklaşık dörtte birini) nasıl kullanacağımızı soruyor.'; },
+    opts: function (s) { var a1 = fxAmt(s, 4000), a2 = fxAmt(s, 3000), k1 = fxK(s, 4000), k2 = fxK(s, 3000); return [
+      { t: 'Batı\'dan tam donanımlı fabrikalar ve teknoloji satın al (−' + CW.fmt(a1) + ' milyon $)', ok: function (s2) { return s2.econ.reserves >= a1 ? (s2.us.cocom && s2.rel.USA.SU.trust < -30 ? 'Batı ihracat yasağı (CoCom) ve düşük güven' : null) : 'Yetersiz döviz'; }, eff: function (s2) { s2.econ.reserves -= a1; s2.econ.tfp *= 1 + 0.015 * k1; s2.econ.inv.consumer += 0.01 * k1; CW.hist(s2, 'Batı\'dan anahtar teslim fabrikalar satın alındı.', 1, 'economy'); } },
+      { t: 'Tüketim malı ithalatı kampanyası (−' + CW.fmt(a2) + ' milyon $): kuyruklar kısalır', ok: function (s2) { return s2.econ.reserves >= a2 ? null : 'Yetersiz döviz'; }, eff: function (s2) { s2.econ.reserves -= a2; s2.econ.shortage = Math.max(0, s2.econ.shortage - 0.08 * k2); Object.values(s2.reps).forEach(function (r) { r.shock = (r.shock || 0) + 4 * k2; }); } },
+      { t: 'Müttefikler için kalkınma fonu (−' + CW.fmt(a2) + ' milyon $): bağımlılık ve güven', ok: function (s2) { return s2.econ.reserves >= a2 ? null : 'Yetersiz döviz'; }, eff: function (s2) { s2.econ.reserves -= a2; Object.values(s2.countries).forEach(function (c) { if (c.alive && (STW[c.suStatus || 'none'] || 0) > 0) { c.dep = (c.dep || 0) + 10 * k2; c.aidSU = (c.aidSU || 0) + 0.3 * k2; s2.rel[c.id].SU.trust += 5 * Math.min(2, k2); } }); } },
+      { t: 'Rezervi koru', eff: function () { } }
+    ]; } });
+})();

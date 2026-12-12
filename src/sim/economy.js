@@ -1,0 +1,521 @@
+// Sovyet ekonomisi: sektörler, iş gücü, sermaye, enerji, gıda, para, fiyatlar, bütçe, borç, döviz.
+// Tüm katsayılar KALİBRASYON değerleridir; tarihsel istatistik değildir.
+(function () {
+  'use strict';
+  var S = CW.SECTORS;
+  var E = CW.Economy = {};
+  var FIELD = { agri: 'agri', energy: 'energy', heavy: 'industry', consumer: 'industry', defense: 'defense', infra: 'transport', housing: 'industry', social: 'medicine' };
+  E.PLAN_NAMES = ['Merkezî planlı ekonomi', 'Özerk işletmeli planlı ekonomi', 'Piyasa sosyalizmi', 'Piyasa ekonomisi'];
+  E.RUB_USD = 0.25; // 1 milyar ruble iç değerin dünya fiyatlarıyla ~250 milyon $ karşılığı (kalibrasyon)
+
+  E.model = function (s) {
+    var L = s.laws, n = E.PLAN_NAMES[L.planning];
+    if (L.planning === 0 && L.ownership >= 1) n = 'Kooperatif destekli planlı ekonomi';
+    if (L.planning >= 2 && L.ownership >= 3) n = 'Karma ekonomi';
+    return n;
+  };
+  // Birlik ekonomisinin nüfusu: 1953 cumhuriyetleri (sonradan katılanların ayrı bölgesel hesabı var: CW.Union)
+  E.pop = function (s) { return CW.sum(Object.values(s.reps).filter(function (r) { return r.status === 'member' && !r.econ; }), function (r) { return r.pop; }); };
+  E.popAll = function (s) { return CW.sum(Object.values(s.reps).filter(function (r) { return r.status === 'member'; }), function (r) { return r.pop; }); };
+  E.satellites = function (s) { return Object.values(s.countries).filter(function (c) { return c.alive && (c.suStatus === 'satellite' || c.suStatus === 'dependent'); }).length; };
+
+  // V0.5.3: ekonomik sistemin ulaşabileceği kişi başı gelir tavanı (ABD = 1).
+  // Plan ekonomisi ~0,45 (gerçekte en iyi sosyalist ekonomiler bunu geçemedi); piyasa reformları +0,40'a kadar (Japonya düzeyi ~0,85);
+  // bilgisayar ve otomasyon birikimi +0,30'a kadar. Hepsi birden: ~1,15 — çok iyi yönetilen SSCB ABD'yi kişi başında bile geçebilir.
+  E.ceilParts = function (s) {
+    var L = s.laws, d = s.sci.done, dg = s.econ.digital || 0;
+    return [
+      ['Ekonomik sistemin temeli (merkezî plan)', 0.45],
+      ['Planlama reformu', [0, 0.07, 0.14, 0.18][L.planning]],
+      ['Mülkiyet reformu', [0, 0.04, 0.08, 0.12][L.ownership]],
+      ['Fiyat reformu', [0, 0.03, 0.05][L.prices]],
+      ['Dış ticaretin açılması', [0, 0.02, 0.05][L.foreigntrade]],
+      ['Bilgisayar ve otomasyon birikimi', 0.3 * dg]
+    ].concat(CW.Late && CW.Late.infoGap(s) > 0 ? [['Bilgi devriminden geri kalma (ABD bilgisayarda önde)', -CW.Late.infoGap(s)]] : []);
+  };
+  E.catchNow = function (s) { var e = s.econ; if (e.catchRatio) return e.catchRatio; var usPc = s.us.gdp / (160 * Math.pow(1.012, s.t / 12)); return (e.gdp * 3.8 / Math.max(50, E.pop(s))) / usPc; };
+  E.ceiling = function (s) { return CW.sum(E.ceilParts(s), function (p) { return p[1]; }); };
+  // Dijital birikim: bilgisayar seviyesi, otomasyon ve OGAS ile hedeflenir; yerleşmesi yıllar sürer (yarı ömür ~5 yıl).
+  E.digitalTarget = function (s) {
+    var d = s.sci.done, c = CW.clamp((s.sci.lvl.computing - 1.5) / 6, 0, 1);
+    return CW.clamp(c * (0.45 + (d.indexOf('automation') >= 0 ? 0.25 : 0) + (d.indexOf('ogas') >= 0 ? 0.3 : 0)), 0, 1);
+  };
+  E.sysEff = function (s) {
+    var e = s.econ, L = s.laws, sl = s.sci.lvl;
+    var base = [1.0, 1.06, 1.12, 1.15][L.planning] + [0, 0.02, 0.035, 0.05][L.ownership] + L.foreigntrade * 0.01;
+    var planW = [1, 0.65, 0.35, 0.1][L.planning];
+    var compL = Math.min(sl.computing, s.sci.us.computing + 1);
+    var comp = Math.max(s.sci.done.indexOf('ogas') >= 0 ? 0.35 : 0.55, 1 - 0.05 * (compL - 0.5) - (s.sci.done.indexOf('ogas') >= 0 ? 0.25 : 0));
+    e.drag = 0.17 * planW * Math.log(Math.max(1, e.gdp / e.gdp0)) * comp;
+    var lastReform = s.flags.lastReform || 0;
+    e.stag = CW.clamp(0.004 * ((s.t - lastReform) / 12 - 10), 0, 0.06);
+    var gulag = L.security === 0 ? 0.02 : 0;
+    var head = s.chars[s.inst.economy.head]; var hs = head ? (head.sk.eco - 5) * 0.005 : 0;
+    var aut = (s.inst.economy.autonomy - 1) * 0.01;
+    // V0.8.1: kıtlığın gerçek sonuçları — alınacak mal yoksa çalışma isteği düşer; kronik kıtlık bunu kalıcılaştırır
+    var TS = CW.TUNE.short; e.shortDrag = Math.min(TS.dragMax, TS.dragSlope * Math.max(0, (e.shortage || 0) - TS.dragKnee) + TS.dragChronic * (e.shortAcc || 0)); // en fazla %6 (kalibrasyon: kıtlık sarmalı yaratmamalı)
+    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag;
+  };
+
+  E.techMult = function (s, k) {
+    var f = FIELD[k], us = s.sci.us[f], lv = Math.min(s.sci.lvl[f], us + 1.5), st = CW.DATA.fields[f].start; // sınırın ötesi üretime yavaş yansır
+    var m = 1 + 0.07 * (lv - st);
+    var gap = Math.max(0, us - lv - 0.5); m *= (1 - 0.05 * gap);
+    var d = s.sci.done;
+    if (k === 'agri' && d.indexOf('agrochem') >= 0) m *= 1.1;
+    if ((k === 'heavy' || k === 'consumer') && d.indexOf('automation') >= 0) m *= 1.08;
+    if ((k === 'heavy' || k === 'consumer') && d.indexOf('micro') >= 0) m *= 1.05;
+    if (k === 'energy') { if (d.indexOf('npp') >= 0) m *= 1.08; if (d.indexOf('hydro') >= 0) m *= 1.06; if (d.indexOf('fusion') >= 0) m *= 1.1; }
+    if (k === 'consumer') m *= [1, 1.05, 1.12, 1.15][s.laws.ownership];
+    if (k === 'agri') m *= [1, 1.1, 1.22, 1.3][s.laws.agri];
+    return m;
+  };
+
+  E.month = function (s) {
+    var e = s.econ, P = e.policy, L = s.laws;
+    var pop = E.pop(s); e.popTotal = pop;
+    e.labor = pop * 0.505 * (L.security === 0 ? 0.985 : 1) * (1 - Math.min(0.05, s.counters.casualtiesRecent || 0));
+    // Hasat (bölgesel) — ulusal tarım çarpanı
+    var wsum = 0, hs = 0; Object.values(s.reps).forEach(function (r) { if (r.status !== 'member' || r.econ) return; wsum += r.w.agri; hs += r.w.agri * r.harvest; });
+    var harvest = wsum ? hs / wsum : 1; e.harvest = harvest;
+    // İş gücü dağılımı (yapısal dönüşüm)
+    var years = s.t / 12, agriTarget = Math.max(0.17, 0.45 - years * 0.0075 * (1 + 0.3 * L.agri) - 0.03 * (s.sci.lvl.agri - 0.8)); // V0.7: tarihte 1980'de ~%20
+    var wk = {}; S.forEach(function (k) { if (k !== 'agri') wk[k] = e.lab0[k] * Math.pow(e.sec[k].K / e.sec[k].K0, 0.5); });
+    var Ksum = CW.sum(Object.keys(wk), function (k) { return wk[k]; });
+    S.forEach(function (k) {
+      var tgt = k === 'agri' ? agriTarget : (1 - agriTarget) * wk[k] / Ksum;
+      e.lab[k] += (tgt - e.lab[k]) * 0.02;
+    });
+    var ls = CW.sum(S, function (k) { return e.lab[k]; }); S.forEach(function (k) { e.lab[k] /= ls; });
+    // Üretim
+    // Teknoloji sınırına yakınsama: kişi başı gelir ABD'ye yaklaştıkça yakalama büyümesi azalır
+    var usPc = s.us.gdp / (160 * Math.pow(1.012, s.t / 12)), suPc = e.gdp * 3.8 / Math.max(50, pop);
+    e.catchRatio = suPc / usPc;
+    // V0.5.3: dijital birikim gecikmeyle yerleşir; sistem tavanını aşan gelir sürdürülemez (karışık strateji testi: tavansız SSCB 2003'te ABD'nin 2,4 katıydı)
+    var dT = E.digitalTarget(s); e.digital = (e.digital || 0) + (dT - (e.digital || 0)) * (dT > (e.digital || 0) ? 0.0115 : 0.004);
+    e.ceil = E.ceiling(s);
+    if (e.catchRatio > e.ceil) e.tfp *= 1 - Math.min(0.005, 0.024 * (e.catchRatio / e.ceil - 1)); // ayda en fazla %0,5
+    var eff = E.sysEff(s) - 0.3 * Math.max(0, e.catchRatio - Math.max(0.55, 0.75 * e.ceil)); e.sysEff = eff;
+    e.tfp = (e.tfp || 1) * (1 + ((-0.006 + 0.03 * Math.exp(-s.t / 200)) * CW.clamp(1.3 - (e.catchRatio || 0.3), -0.3, 1) + 0.004 * (P.techImports && !s.us.cocom ? 1 : P.techImports ? 0.4 : 0) + 0.002 * L.foreigntrade + 0.005 * (e.digital || 0)) / 12);
+    var ec = e.energyCon || 1;
+    var out = {};
+    S.forEach(function (k) {
+      var sec = e.sec[k];
+      var y = sec.A0 * e.tfp * E.techMult(s, k) * eff * Math.pow(sec.K, CW.ALPHA) * Math.pow(e.labor * e.lab[k], 1 - CW.ALPHA);
+      if (k === 'agri') y *= harvest * (1 + 0.027 * Math.min(years, 25) + 0.005 * Math.max(0, years - 25)); // V0.7: gübre, makineleşme, tohum ıslahı (gerçekte verim 1953–80 arası ikiye katlandı)
+      if (k === 'energy') y *= e.oilCurve || 1; // V0.7: petrol eğrisi (Batı Sibirya ve tükenme)
+      if (k === 'heavy' || k === 'consumer' || k === 'defense' || k === 'infra') y *= Math.pow(ec, 0.6);
+      sec.out = y; out[k] = y;
+    });
+    var repFx = CW.Union ? CW.Union.month(s, out) : 0; // V0.3.1: yeni cumhuriyetlerden mal/hammadde akışı ve döviz
+    S.forEach(function (k) { e.sec[k].out = out[k]; });
+    e.gdpPrev = e.gdp; e.gdp = CW.sum(S, function (k) { return out[k]; });
+    // Enerji dengesi
+    var sats = E.satellites(s);
+    var need = 0.15 * out.heavy + 0.1 * out.defense + 0.06 * out.consumer + 0.04 * out.agri + 0.06 * out.infra + 0.03 * out.housing;
+    var allied = 0.15 * sats * (s.flags.alliedEnergyCut ? 0.4 : 1);
+    var surplus = out.energy - need - allied;
+    e.energyBal = out.energy / (need + allied);
+    e.energyCon = surplus < 0 ? CW.clamp((out.energy - allied) / need, 0.6, 1) : 1;
+    // Gıda dengesi ve tahıl ithalatı
+    var foodNeed = 39 * (pop / 189) * (1 + 0.25 * (e.ls - 1));
+    var foodSup = out.agri * 0.98; var imp$ = 0; var importedFood = 0;
+    var deficit = foodNeed - foodSup;
+    if (deficit > 0 && P.grainAuto) {
+      var cost$ = deficit * 1000 * E.RUB_USD * e.grainPrice * (CW.Powers ? CW.Powers.grainMult(s) : 1) / 12;
+      var afford = Math.max(0, e.reserves - 150);
+      var buy = Math.min(cost$, afford);
+      importedFood = deficit * (cost$ > 0 ? buy / cost$ : 0); imp$ += buy; e.grainImport = buy * 12;
+    } else e.grainImport = 0;
+    var foodAvail = foodSup + importedFood;
+    e.foodBal = foodAvail / foodNeed;
+    var grainExp$ = e.foodBal > 1.06 ? (foodAvail - foodNeed * 1.04) * 1000 * E.RUB_USD * 0.8 * e.grainPrice / 12 : 0;
+    if (grainExp$ > 0) { foodAvail = foodNeed * 1.04; e.foodBal = 1.04; }
+    // Döviz (milyon $ / ay)
+    var energyRaw$ = Math.max(0, surplus) * 1000 * E.RUB_USD * 0.8 * e.oilIdx / 12 * (s.sci.done.indexOf('gasexport') >= 0 ? 1.6 : 1);
+    // V0.8.3: dünya enerji pazarı sınırsız değil — satış büyüdükçe fiyat düşer ve alıcı bulmak zorlaşır (KALİBRASYON: CW.TUNE.fx.energyMkt0, yılda %3 büyür)
+    var TF = CW.TUNE.fx, eCap = TF.energyMkt0 * Math.pow(1 + TF.energyMktGrow, Math.max(0, CW.year(s.t) - 1953)), energyExp$ = eCap * (1 - Math.exp(-energyRaw$ / eCap)); e.energyMkt = energyRaw$ > 0 ? energyExp$ / energyRaw$ : 1;
+    var rawExp$ = out.heavy * 0.02 * 1000 * E.RUB_USD / 12;
+    var gold$ = P.gold > 0 ? Math.min(P.gold, e.gold) * 1.15 : 0; if (gold$) { e.gold -= Math.min(P.gold, e.gold); P.gold = 0; }
+    var tradeT = E.treatyTrade(s);
+    var exp$ = energyExp$ + rawExp$ + grainExp$ + tradeT.exp + gold$ + (e.armsExp || 0) / 12 + repFx;
+    var machImp$ = (P.techImports ? 25 + 15 * L.foreigntrade : 0) * (s.us.cocom ? 0.6 : 1) * (1 + e.gdp / e.gdp0 * 0.3);
+    var consImp$ = P.consumerImports * 20 * (1 + L.foreigntrade * 0.5);
+    // Dış Ticaret Bakanlığı: rezerv hedefin üzerindeyse fazladan Batı malı ve makinesi ithal eder
+    var target = 1500 + 6 * (machImp$ + consImp$ + 30);
+    // V0.8.3: ithalat politikası kapalı olsa da bakanlık, rezerv hedefin 2 katını aşınca fazlayı yavaşça tüketim malı ve makineye harcar (atıl döviz birikmez)
+    var autoImp$ = P.techImports && e.reserves > target ? (e.reserves - target) * TF.absorbOn * CW.clamp(e.reserves / (3 * target), 1, TF.absorbOnMax) : (e.reserves > target * 2 ? (e.reserves - target * 2) * TF.absorbOff : 0); e.autoImp = autoImp$ * 12;
+    consImp$ += autoImp$ * 0.6; machImp$ += autoImp$ * 0.4; e.tfp = (e.tfp || 1) * (1 + autoImp$ * 0.4 / 1e6);
+    // V0.4.1: döviz yoksa makine ve tüketim malı ithalatı yapılamaz (rezerv 300 milyon $'ın altında orantılı kısılır)
+    if (s.flags.importFreeze !== undefined && s.t < s.flags.importFreeze) { machImp$ *= CW.TUNE.fx.freezeMult; consImp$ *= CW.TUNE.fx.freezeMult; }
+    var fxRoom = CW.clamp((e.reserves + exp$ - tradeT.imp) / 300, 0, 1);
+    if (fxRoom < 1) { machImp$ *= fxRoom; consImp$ *= fxRoom; e.importCut = 1 - fxRoom; } else e.importCut = 0;
+    imp$ += machImp$ + consImp$ + tradeT.imp;
+    // Dış borç servisi
+    var fserv = 0; e.debt.forEach(function (d) { if (d.kind !== 'ext' || d.left <= 0) return; var pay = d.principal * d.rate / 12 + d.principal / d.left; d.pay = pay; fserv += pay; });
+    e.trade = { exp: exp$ * 12, imp: imp$ * 12, energyExp: energyExp$ * 12, grainImp: e.grainImport, machImp: machImp$ * 12, consImp: consImp$ * 12, rawExp: rawExp$ * 12, treatyExp: tradeT.exp * 12, treatyImp: tradeT.imp * 12, debtServ: fserv * 12 };
+    e.reserves += exp$ - imp$;
+    if (e.reserves >= fserv) {
+      e.reserves -= fserv; e.arrears = 0;
+      e.debt.forEach(function (d) { if (d.kind !== 'ext' || d.left <= 0) return; d.principal -= d.principal / d.left; d.left--; });
+      e.rating = Math.min(85, (e.rating === undefined ? 70 : e.rating) + 0.1);
+    } else {
+      e.arrears = (e.arrears || 0) + 1;
+      // gecikme faizi: ödenmeyen taksit anaparaya eklenir (+2 puan ceza); kredi notu düşer
+      e.debt.forEach(function (d) { if (d.kind === 'ext' && d.left > 0) d.principal += d.principal * (d.rate + 0.02) / 12; });
+      e.rating = Math.max(0, (e.rating === undefined ? 70 : e.rating) - 6);
+      E.arrearsCrisis(s);
+    }
+    e.debt = e.debt.filter(function (d) { return d.left > 0 && d.principal > 0.001; });
+    // Tüketim ve yaşam standardı
+    var G = out.consumer + foodAvail * 0.6 + out.housing;
+    var ls0 = 1 / ((22 + 39 * 0.6 + 5 + 10 * 0.8) / 189);
+    e.ls = ls0 * (out.consumer + foodAvail * 0.6 + out.housing * 1.0 + out.social * 0.8 + consImp$ * 12 / 1000 / E.RUB_USD * 0.5) / pop;
+    // Para, fiyatlar, kıtlık
+    E.computeBudget(s, { out: out, foodAvail: foodAvail });
+    var B = e.budget;
+    var nomG = (e.gdp / e.gdpPrev - 1);
+    var wagePush = [-0.002, 0.0, 0.004][P.wages + 1];
+    var absorb = (P.rate - 0.03) * 0.25 / 12;
+    var emissionM = B.bal < 0 ? -B.bal / 12 * P.emission : 0;
+    var withdraw = B.bal > 0 ? -B.bal / 12 * 0.5 : 0;
+    e.M = Math.max(10, e.M * (1 + 0.85 * nomG + wagePush - absorb) + emissionM + withdraw);
+    var f = CW.clamp([0.05, 0.45, 0.9][L.prices] + 0.05 * L.ownership, 0, 0.95);
+    var O = e.M / (e.kM * G * e.P) - 1;
+    var Pprev = e.P;
+    e.P *= 1 + f * CW.clamp(O, -0.02, 0.5) * 0.25 + (s.econ.costPush || 0) / 12;
+    e.costPush = (e.costPush || 0) * 0.9;
+    e.overhang = e.M / (e.kM * G * e.P) - 1;
+    e.inflM = e.P / Pprev - 1;
+    e.shortage = CW.clamp((1 - f) * Math.max(0, e.overhang) * 2.2 + Math.max(0, 1 - e.foodBal) * 1.5 + Math.max(0, 1 - e.energyCon) * 0.5, 0, 1);
+    e.shortAcc = CW.clamp((e.shortAcc || 0) + (e.shortage > 0.4 ? 1 : -0.5) / 12, 0, 8); // kronik kıtlık (yıl)
+    e.blackMkt = 0.35 * Math.max(0, e.shortage - 0.25); // karaborsaya kaçan tüketim malı payı
+    // Finansman: emisyon / iç borçlanma
+    if (B.bal < 0) {
+      var bondNeed = -B.bal / 12 * (1 - P.emission) + B.principalDue / 12;
+      if (bondNeed > 0) E.addDomestic(s, bondNeed, 'Otomatik açık finansmanı (devlet tahvili)', 120);
+    } else if (B.principalDue > 0) { E.addDomestic(s, Math.max(0, B.principalDue / 12 - B.bal / 12 * 0.5), 'Tahvil çevirme', 120); }
+    e.debt.forEach(function (d) { if (d.kind !== 'dom' || d.left <= 0) return; d.principal -= d.principal / d.left; d.left--; });
+    e.domDebt = CW.sum(e.debt.filter(function (d) { return d.kind === 'dom'; }), function (d) { return d.principal; });
+    e.extDebt = CW.sum(e.debt.filter(function (d) { return d.kind === 'ext'; }), function (d) { return d.principal; });
+    // Sermaye birikimi
+    var entInv = 0.18 * (out.energy + out.heavy + out.consumer) * (1 - [0.8, 0.6, 0.45, 0.3][L.planning]) + 0.03 * out.agri;
+    var stateInv = P.invest * e.gdp * (B.cut ? 0.85 : 1);
+    var progInv = CW.sum(e.programs, function (p) { return p.inv || 0; });
+    var totInv = stateInv + entInv; e.totInv = totInv + progInv;
+    var ieff = CW.clamp(0.85 + 0.1 * eff - 0.05 * (L.planning === 0 ? 1 : 0), 0.6, 1.1);
+    var wsh = CW.sum(S, function (k) { return e.inv[k]; });
+    S.forEach(function (k) {
+      var inv = totInv * e.inv[k] / wsh;
+      e.programs.forEach(function (p) { if (p.sec === k) inv += p.inv; });
+      e.sec[k].K += (inv * ieff - 0.045 * e.sec[k].K) / 12;
+    });
+    // Programlar
+    var cspd = CW.Cap.speed(s);
+    e.programs.forEach(function (p) { p.left = CW.round(p.left - cspd, 2); if (p.onMonth) E.PROG[p.id].onMonth && E.PROG[p.id].onMonth(s, p); });
+    e.programs.filter(function (p) { return p.left <= 0; }).forEach(function (p) { E.PROG[p.id].done && E.PROG[p.id].done(s, p); CW.note(s, 'economy', 'Program tamamlandı: ' + E.PROG[p.id].name, ''); CW.hist(s, E.PROG[p.id].name + ' tamamlandı.', 1, 'economy'); });
+    e.programs = e.programs.filter(function (p) { return p.left > 0; });
+    e.shock *= 0.96; if (s.flags.festivalCost) { s.flags.festivalCost = s.flags.festivalCost * 0.5 < 0.005 ? 0 : s.flags.festivalCost * 0.5; }
+    // Yıllık büyüme
+    var h = e.history; h.push(e.gdp); if (h.length > 13) h.shift();
+    e.growth = h.length >= 13 ? h[12] / h[0] - 1 : (h.length >= 4 ? Math.pow(h[h.length - 1] / h[0], 12 / (h.length - 1)) - 1 : 0.05) * (h.length >= 4 ? 1 : 1);
+    if (h.length < 13) e.growth = CW.clamp(e.growth, -0.05, 0.12);
+    e.inflY = Math.pow(1 + e.inflM, 12) - 1;
+    // Nüfus
+    var gpop = 0.0145 - 0.006 * CW.clamp(e.ls - 1, 0, 1.5) + 0.002 * CW.clamp(s.sci.lvl.medicine - 1, 0, 1.5) - Math.min(0.011, 0.00035 * Math.max(0, CW.year(s.t) - 1955)) - // V0.5.2: tıbbın etkisi sınırlı, doğurganlık zamanla düşer (önceden aktif oyunda nüfus yılda %3 artıyordu)
+       (e.foodBal < 0.9 ? (0.9 - e.foodBal) * 0.2 : 0);
+    Object.values(s.reps).forEach(function (r) {
+      if (r.status !== 'member') return;
+      var extra = /Müslüman/.test(r.culture) ? 0.01 : (/Lüteriyen/.test(r.culture) ? -0.007 : 0);
+      r.pop *= 1 + (gpop + extra) / 12;
+    });
+    if (e.foodBal < 0.85) { s.counters.famine += 1; }
+  };
+
+  E.treatyTrade = function (s) {
+    var ex = 0, im = 0, seen = {};
+    s.treaties.forEach(function (t) {
+      if (t.status !== 'active') return;
+      t.clauses.forEach(function (c) {
+        if (!c.live || (c.type !== 'trade' && c.type !== 'clearing')) return;
+        if (c.from !== 'SU' && c.to !== 'SU') return; // V0.4.1: SSCB'nin taraf olmadığı anlaşmalar Sovyet ticaretini etkilemez
+        var other = c.from === 'SU' ? c.to : c.from; var oc = s.countries[other]; if (!oc) return;
+        var lv = c.lvl || 1; if (seen[other] !== undefined && seen[other] >= lv) return; // aynı ülkeyle birden fazla ticaret anlaşması toplanmaz: en yüksek düzey geçerli
+        var prev = seen[other] || 0; seen[other] = lv;
+        var vol = (lv - prev) * Math.sqrt(oc.gdp) * 1.5;
+        if (c.type === 'trade' && CW.inBloc(s, other) <= 0) { ex += vol * 1.1; im += vol; }
+      });
+    });
+    return { exp: ex / 12, imp: im / 12 };
+  };
+
+  E.computeBudget = function (s, ctx) {
+    var e = s.econ, P = e.policy, L = s.laws;
+    var o = ctx ? ctx.out : (function () { var r = {}; S.forEach(function (k) { r[k] = e.sec[k].out; }); return r; })();
+    var food = ctx ? ctx.foodAvail : o.agri;
+    var g = e.gdp * e.P;
+    var rev = {
+      turnover: 0.42 * (o.consumer + food) * e.P * (L.prices >= 2 ? 0.7 : 1) * (1 - (e.blackMkt || 0)), // V0.8.1: karaborsa devir vergisini düşürür
+      profit: 0.18 * (o.energy + o.heavy + o.consumer) * e.P * [0.8, 0.6, 0.45, 0.3][L.planning],
+      income: 0.075 * g, socialIns: 0.03 * g, private: 0.02 * L.ownership * g,
+      trade: (e.trade.exp || 0) * 0.0005
+    };
+    var UB = CW.Union ? CW.Union.budget(s) : { rev: 0, transfer: 0, sec: 0 };
+    if (UB.rev || UB.transfer) rev.republics = UB.rev;
+    var warCost = CW.sum(s.wars.filter(function (w) { return w.active; }), function (w) { return CW.Military.suCost(s, w); });
+    var projCost = CW.sum(s.sci.active, function (p) { var d = CW.DATA.projects.filter(function (x) { return x.id === p.id; })[0]; return d ? d.cost / d.months * 12 : 0; });
+    var aidCost = CW.Diplomacy ? CW.Diplomacy.suAidCost(s) : 0;
+    var regional = CW.sum(Object.values(s.reps), function (r) { return r.invest && r.status === 'member' ? 0.25 * r.invest * Math.max(0.5, r.pop / 10) : 0; });
+    var orgCost = CW.sum(Object.values(s.orgs), function (og) { return og.active && og.leader === 'SU' && og.ben.devfund ? 0.4 + 0.05 * og.members.length : 0; });
+    var exp = {
+      invest: P.invest * g, defense: P.defense * g + warCost, social: P.social * g * (1 + 0.15 * L.rights),
+      science: P.science * g + projCost, subsidy: [0, 1.5, 3.5][P.foodSub] * e.P + 0.8 * L.agri * e.P,
+      admin: 0.012 * g * (1 + 0.04 * E.satellites(s) + (L.federal === 0 ? 0.1 : 0)) + regional,
+      allies: 0.2 * E.satellites(s) * e.P * (s.flags.alliedEnergyCut ? 0.4 : 1) + aidCost + orgCost + (CW.Powers ? CW.Powers.extCost(s) : 0),
+      culture: P.culture * g + (s.culture.exchange ? 0.15 : 0) + (s.culture.fairs ? 0.1 : 0) + 0.12 * s.culture.sports + (s.flags.festivalCost || 0) * 12,
+      intel: P.intel * g, interest: CW.sum(e.debt.filter(function (d) { return d.kind === 'dom'; }), function (d) { return d.principal * d.rate; }),
+      programs: CW.sum(e.programs, function (p) { return p.cost; })
+    };
+    if (UB.rev || UB.transfer) { exp.repTransfer = UB.transfer; exp.repSec = UB.sec; }
+    if (CW.USPol) { var jc = CW.USPol.jamCost(s); if (jc > 0) exp.jamming = jc; }
+    if (CW.Empire) { var ac = CW.Empire.adminCost(s); if (ac > 0) exp.unionAdmin = ac; var ic = CW.Empire.insCost(s); if (ic > 0) exp.insurgency = ic; }
+    var R = CW.sum(Object.values(rev)), X = CW.sum(Object.values(exp));
+    var principalDue = CW.sum(e.debt.filter(function (d) { return d.kind === 'dom' && d.left > 0; }), function (d) { return d.principal / d.left * 12; });
+    e.budget = { rev: rev, exp: exp, R: R, X: X, bal: R - X, principalDue: principalDue, warCost: warCost };
+    return e.budget;
+  };
+
+  E.domRate = function (s) { var e = s.econ; return e.policy.rate + 0.01 + 0.05 * Math.max(0, e.domDebt / (e.gdp * e.P) - 0.25) + 0.5 * Math.max(0, e.inflY || 0); };
+  E.extRate = function (s, lender) {
+    var e = s.econ, ex = Math.max(1, e.trade.exp || 1);
+    var prem = 0.01 + 0.04 * Math.max(0, (e.extDebt || 0) / ex - 0.5) + (e.reserves < 500 ? 0.02 : 0) + (e.defaulted ? 0.05 : 0);
+    if (lender && s.rel[lender]) prem -= s.rel[lender].SU.trust / 2500;
+    return Math.max(0.01, s.us.rate + 0.01 + prem);
+  };
+  E.addDomestic = function (s, amt, label, term) {
+    var e = s.econ; if (amt <= 0) return;
+    var rate = E.domRate(s);
+    var last = e.debt[e.debt.length - 1];
+    var key = CW.year(s.t);
+    if (last && last.kind === 'dom' && last.auto === key && Math.abs(last.rate - rate) < 0.01) { last.principal += amt; return; }
+    e.debt.push({ id: CW.uid(s, 'd'), kind: 'dom', lender: label + ' ' + key, principal: amt, rate: rate, term: term, left: term, auto: key });
+  };
+  E.arrearsCrisis = function (s) {
+    var e = s.econ;
+    if (e.arrears === 1) {
+      CW.note(s, 'economy', 'Dış borç ödemesi yapılamadı', 'Döviz rezervleri dış borç servisini karşılamıyor. Alacaklılarla yapılandırma görüşülmeli; aksi hâlde temerrüt ilan edilecek.', 'economy', true);
+      CW.Events.queue(s, 'debt_arrears');
+    }
+    if (e.arrears >= 3 && !e.defaulted) {
+      e.defaulted = s.t; s.flags.defaulted = s.t;
+      var lenders = {}; e.debt.forEach(function (d) { if (d.kind === 'ext') lenders[d.lender] = 1; });
+      Object.keys(lenders).forEach(function (l) { if (s.countries[l]) CW.remember(s, l, 'SU', 'violation', -35, 'SSCB dış borçlarında temerrüde düştü'); });
+      CW.hist(s, 'SSCB dış borç ödemelerini durdurdu (temerrüt).', 3, 'economy');
+      CW.news(s, 'Moskova dış borç ödemelerini askıya aldı', { su: 'Emperyalist bankaların tefeci faizleri reddedildi.', west: 'Sovyet ekonomisinde döviz krizi: Moskova temerrüde düştü.', nam: 'SSCB\'nin döviz krizi kalkınma kredilerini tehlikeye atıyor.' }, 3, 'economy');
+    }
+  };
+
+  // --- Oyuncu eylemleri ---
+  var LIM = { invest: [0.05, 0.32], defense: [0.03, 0.3], social: [0.03, 0.16], science: [0.003, 0.05], culture: [0, 0.01], intel: [0.001, 0.02], rate: [0.005, 0.2], emission: [0, 1] };
+  E.setPolicy = function (s, key, val) {
+    var P = s.econ.policy, nc = s.flags.newCourse;
+    // V0.5.3: liderlik değişiminden sonra Prezidyum'un "yeni rota" kararı 3 yıl bağlayıcıdır
+    if (nc && s.t < nc.until) {
+      if (key === 'social' && +val < nc.social - 0.005) return CW.fail('Prezidyum\'un yeni rota kararı ' + (nc.until - s.t) + ' ay daha sosyal harcamaların kısılmasına izin vermiyor.');
+      if (key === 'defense' && +val > nc.defense + 0.005) return CW.fail('Prezidyum\'un yeni rota kararı ' + (nc.until - s.t) + ' ay daha savunma harcamasının artırılmasına izin vermiyor.');
+      if ((key === 'foodSub' && +val < 2) || (key === 'consumerImports' && +val < 2)) return CW.fail('Prezidyum\'un yeni rota kararı ' + (nc.until - s.t) + ' ay daha tüketimden kısılmasına izin vermiyor.');
+    }
+    if (LIM[key]) { val = +val; if (isNaN(val)) return CW.fail('Geçersiz değer'); P[key] = CW.clamp(val, LIM[key][0], LIM[key][1]); }
+    else if (key === 'foodSub') P.foodSub = CW.clamp(Math.round(+val), 0, 2);
+    else if (key === 'wages') P.wages = CW.clamp(Math.round(+val), -1, 1);
+    else if (key === 'consumerImports') P.consumerImports = CW.clamp(Math.round(+val), 0, 3);
+    else if (key === 'grainAuto' || key === 'techImports') P[key] = !!val;
+    else return CW.fail('Bilinmeyen politika');
+    E.computeBudget(s);
+    return CW.ok();
+  };
+  E.setShares = function (s, shares) {
+    var tot = 0; S.forEach(function (k) { var v = +shares[k]; if (!(v >= 0)) v = 0; tot += v; });
+    if (tot <= 0) return CW.fail('En az bir sektöre pay verilmeli');
+    S.forEach(function (k) { s.econ.inv[k] = Math.max(0, +shares[k] || 0) / tot; });
+    return CW.ok('Yatırım öncelikleri güncellendi');
+  };
+  E.issueBonds = function (s, amt, term) {
+    amt = +amt; term = +term;
+    if (!(amt > 0) || amt > s.econ.gdp * 0.2) return CW.fail('Tahvil tutarı GSYH\'nin %20\'sini aşamaz');
+    if ([60, 120, 240].indexOf(term) < 0) return CW.fail('Vade 60, 120 veya 240 ay olmalı');
+    var rate = E.domRate(s) + (term === 240 ? 0.005 : term === 60 ? -0.005 : 0);
+    s.econ.debt.push({ id: CW.uid(s, 'd'), kind: 'dom', lender: 'Devlet tahvili ' + CW.year(s.t), principal: amt, rate: rate, term: term, left: term });
+    s.econ.M = Math.max(10, s.econ.M - amt * 0.6); // halkın tasarrufunu emer
+    s.econ.domDebt += amt;
+    return CW.ok(CW.fmt(amt, 1) + ' milyar ruble tahvil %' + CW.fmt(rate * 100, 1) + ' faizle ihraç edildi. Piyasadaki para fazlası azaldı.');
+  };
+  E.repay = function (s, id) {
+    var d = s.econ.debt.filter(function (x) { return x.id === id; })[0]; if (!d) return CW.fail('Borç bulunamadı');
+    if (d.kind === 'ext') { var usd = d.principal; if (s.econ.reserves < usd + 100) return CW.fail('Yetersiz döviz rezervi'); s.econ.reserves -= usd; }
+    else { s.econ.M += d.principal * 0.5; s.flags.prepaid = (s.flags.prepaid || 0) + d.principal; }
+    d.principal = 0; d.left = 0; s.econ.debt = s.econ.debt.filter(function (x) { return x !== d; });
+    return CW.ok('Borç erken kapatıldı' + (d.kind === 'dom' ? ' (para basılarak finanse edildi; enflasyon/kıtlık baskısı)' : ''));
+  };
+  E.restructure = function (s, id) {
+    var d = s.econ.debt.filter(function (x) { return x.id === id; })[0]; if (!d) return CW.fail('Borç bulunamadı');
+    if (d.restructured) return CW.fail('Bu borç zaten yapılandırıldı');
+    d.left += 60; d.rate += 0.01; d.restructured = true;
+    if (d.kind === 'ext') {
+      if (s.countries[d.lenderId]) { CW.remember(s, d.lenderId, 'SU', 'restructure', -6, 'SSCB borç vadesini uzatmak zorunda kaldı'); }
+      s.econ.arrears = 0;
+    } else { s.satisfaction -= 1; }
+    return CW.ok('Vade 60 ay uzatıldı, faiz +1 puan.');
+  };
+  E.sellGold = function (s, tonnes) { tonnes = +tonnes; if (!(tonnes > 0) || tonnes > s.econ.gold) return CW.fail('Geçersiz altın miktarı'); s.econ.policy.gold = tonnes; return CW.ok(tonnes + ' ton altın bu ay satılacak (~' + CW.fmt(tonnes * 1.15) + ' milyon $)'); };
+  E.buyGrain = function (s, usd) {
+    usd = +usd; var e = s.econ; if (!(usd > 0) || usd > e.reserves) return CW.fail('Yetersiz döviz');
+    e.reserves -= usd; var amt = usd / (1000 * E.RUB_USD * e.grainPrice);
+    e.sec.agri.out += amt; e.foodBal = Math.min(1.1, e.foodBal + amt / 39); e.shortage = Math.max(0, e.shortage - amt / 39);
+    s.flags.grainStock = (s.flags.grainStock || 0) + amt;
+    return CW.ok('Tahıl alındı; stoklar ' + CW.fmt(amt, 2) + ' milyar ruble değerinde arttı.');
+  };
+
+  // Devlet ekonomik programları (Bakanlar Kurulu)
+  E.PROG = {
+    virgin: { name: 'Bakir Topraklar Kampanyası', months: 36, cost: 2.5, sec: 'agri', inv: 3, desc: 'Kazakistan ve Sibirya\'da milyonlarca hektar yeni ekim alanı. Kısa vadede büyük hasat, uzun vadede erozyon riski.',
+      start: function (s) { s.reps.KAZ.w.agri += 0.03; s.reps.R_WSB.w.agri += 0.015; s.reps.KAZ.pop += 0.4; s.flags.virgin = s.t; } },
+    housing: { name: 'Kitlesel konut programı', months: 60, cost: 3, sec: 'housing', inv: 4, desc: 'Prefabrik apartmanlarla şehirlerdeki konut sıkıntısını azaltır.' },
+    consumer: { name: 'Tüketim malları seferberliği', months: 24, cost: 1.5, sec: 'consumer', inv: 3, desc: 'Hafif sanayiye ek yatırım; kıtlıkları hızla azaltır.' },
+    chem: { name: 'Kimya sanayisi programı', months: 48, cost: 2, sec: 'heavy', inv: 3, desc: 'Gübre, plastik, sentetik elyaf.', done: function (s) { s.sci.lvl.agri += 0.15; s.sci.lvl.industry += 0.1; } },
+    rail: { name: 'Demiryolu elektrifikasyonu ve BAM', months: 60, cost: 2.5, sec: 'infra', inv: 3.5, desc: 'Ulaşım verimliliği, Sibirya kalkınması.', done: function (s) { s.sci.lvl.transport += 0.2; s.reps.R_ESB.wealth += 0.05; s.reps.R_FEA.wealth += 0.05; } },
+    oilfields: { name: 'Batı Sibirya petrol sahaları', months: 48, cost: 3, sec: 'energy', inv: 4, desc: 'Büyük enerji ihracatı potansiyeli.', req: function (s) { return CW.year(s.t) >= 1960; }, done: function (s) { s.reps.R_WSB.w.energy += 0.1; s.reps.R_WSB.wealth += 0.05; s.flags.wsib = s.t; } }
+  };
+  E.startProgram = function (s, id) {
+    var p = E.PROG[id]; if (!p) return CW.fail('Program yok');
+    if (s.econ.programs.some(function (x) { return x.id === id; })) return CW.fail('Program zaten yürütülüyor');
+    if (s.flags['prog_' + id] && id !== 'consumer' && id !== 'housing') return CW.fail('Bu program daha önce uygulandı');
+    if (p.req && !p.req(s)) return CW.fail('Koşullar henüz oluşmadı');
+    s.econ.programs.push({ id: id, left: p.months, cost: p.cost, inv: p.inv, sec: p.sec });
+    s.flags['prog_' + id] = s.t; if (p.start) p.start(s);
+    CW.hist(s, p.name + ' başlatıldı.', 2, 'economy');
+    E.computeBudget(s);
+    return CW.ok(p.name + ' başlatıldı.');
+  };
+
+  // --- Bakanlık analizi: sorunların nedenleri ve çözüm paketleri ---
+  E.analyze = function (s) {
+    var e = s.econ, B = e.budget, out = [], pk = [];
+    var add = function (id, sev, text, cause) { out.push({ id: id, sev: sev, text: text, cause: cause }); };
+    if (e.shortage > 0.15) add('short', e.shortage > 0.35 ? 3 : 2, 'Tüketim mallarında kıtlık (endeks ' + CW.fmt(e.shortage * 100) + ')', 'Nüfusun elindeki para (' + CW.fmt(e.M, 1) + ' milyar) satın alınabilir mal arzını aşıyor; sabit fiyatlar nedeniyle fazla talep kuyruklara dönüşüyor. ' + (e.policy.emission > 0.5 && B.bal < 0 ? 'Bütçe açığının çoğu para basılarak kapatılıyor.' : '') + (e.inv.consumer < 0.12 ? ' Tüketim malları yatırım payı düşük.' : ''));
+    if (e.foodBal < 0.98) add('food', e.foodBal < 0.9 ? 3 : 2, 'Gıda açığı (' + CW.pct(e.foodBal - 1) + ')', 'Tarım çıktısı ihtiyacın altında' + (e.harvest < 0.95 ? '; bu yıl hasat zayıf (çarpan ' + CW.fmt(e.harvest, 2) + ')' : '') + (s.laws.agri === 0 ? '; düşük alım fiyatları köylünün üretim teşvikini kırıyor' : '') + '.');
+    if (B.bal < -0.03 * e.gdp * e.P) add('deficit', 2, 'Bütçe açığı ' + CW.fmt(-B.bal, 1) + ' milyar ruble', 'Harcamalar gelirleri aşıyor: en büyük kalemler yatırım (' + CW.fmt(B.exp.invest, 1) + ') ve savunma (' + CW.fmt(B.exp.defense, 1) + ').');
+    if (e.reserves < 400) add('fx', 3, 'Döviz rezervleri kritik (' + CW.fmt(e.reserves) + ' milyon $)', 'İthalat ve dış borç servisi ihracat gelirlerini aşıyor.');
+    if (e.growth < 0.02) add('growth', 2, 'Büyüme yavaşladı (' + CW.pct(e.growth) + ')', 'Planlama karmaşıklığı (' + CW.pct(-e.drag) + '), bürokratik durgunluk (' + CW.pct(-e.stag) + ') ve azalan sermaye getirisi.' + (e.shock > 0.01 ? ' Reform geçiş şoku sürüyor.' : ''));
+    if (e.energyBal < 1) add('energy', 2, 'Enerji açığı', 'Sanayi talebi enerji üretimini aşıyor; sanayi çıktısı kısılıyor.');
+    if (e.inflY > 0.06) add('infl', 2, 'Enflasyon ' + CW.pct(e.inflY), 'Esnek fiyatlı sektörlerde para arzı mal arzından hızlı büyüyor.');
+    var debtGdp = (e.domDebt) / (e.gdp * e.P); if (debtGdp > 0.5) add('debt', 2, 'İç borç GSYH\'nin ' + CW.pct(debtGdp, 0) + '\'i', 'Faiz yükü ' + CW.fmt(B.exp.interest, 1) + ' milyar ruble.');
+    var has = function (id) { return out.some(function (p) { return p.id === id; }); };
+    if (has('short') || has('food')) pk.push({ id: 'consumer_push', name: 'Tüketime öncelik paketi', desc: 'Yatırımların %8\'i ağır sanayi ve savunmadan tüketim malları, konut ve tarıma kaydırılır. Etkisi 1–2 yılda görülür.' });
+    if (has('short') || has('infl')) pk.push({ id: 'tighten', name: 'Para sıkılaştırma', desc: 'Faiz +2 puan, açığın para basılarak finansmanı %20\'ye iner. Kıtlık/enflasyon azalır, borç faizi artar.' });
+    if (has('short') && s.laws.prices === 0) pk.push({ id: 'price_adjust', name: 'Resmî fiyat düzeltmesi', desc: 'Devlet fiyatları %10 artırılır: para fazlası emilir ama halk memnuniyeti düşer.' });
+    if (has('food')) pk.push({ id: 'grain_buy', name: 'Acil tahıl alımı', desc: 'Rezervlerden 300 milyon $ ile dış piyasadan tahıl alınır.' });
+    if (has('deficit') || has('debt')) pk.push({ id: 'austerity', name: 'Mali disiplin', desc: 'Devlet yatırımı −2 puan, savunma −1 puan. Açık kapanır, büyüme yavaşlar.' });
+    if (has('fx')) pk.push({ id: 'export_push', name: 'Döviz seferberliği', desc: '50 ton altın satışı, tüketim malı ithalatının durdurulması, enerji yatırımına öncelik.' });
+    if (has('growth') && s.laws.planning === 0) pk.push({ id: 'reform_hint', name: 'Ekonomik yönetim reformu öner', desc: 'İşletme özerkliği reformunu siyaset masasına taşı (Siyaset → Reform paketleri).' });
+    if (has('energy')) pk.push({ id: 'energy_push', name: 'Enerji önceliği', desc: 'Enerji sektörünün yatırım payı artırılır.' });
+    return { problems: out, packages: pk };
+  };
+  // ================= V0.2: Karar katmanı (lider bakışı) =================
+  // Ekonomi ekranının ilk katmanı: durum, ana sorun, nedeni ve uygulanabilir seçenekler (maliyet, süre, beklenen sonuç, risk).
+  // Yalnızca simülasyonun gerçekten desteklediği seçenekler sunulur; her seçenek E.applyOption ile gerçek bir değişiklik yapar.
+  var shiftPreview = function (s, from, to, amt) { var e = s.econ, take = 0; from.forEach(function (k) { take += Math.min(e.inv[k] * 0.5, amt / from.length); }); return take; };
+  var outGain = function (s, k, extraPerYear, years) { var e = s.econ, K = e.sec[k].K; return CW.ALPHA * (extraPerYear * years * 0.9) / K; };
+  E.brief = function (s) {
+    var e = s.econ, A = E.analyze(s), st = s.stats, prev = st[Math.max(0, st.length - 13)] || st[0], last3 = st[Math.max(0, st.length - 4)] || st[0];
+    var sev = A.problems.length ? Math.max.apply(null, A.problems.map(function (p) { return p.sev; })) : 0;
+    var tone = sev >= 3 ? 'bad' : (sev === 2 || e.growth < 0.03) ? 'mixed' : 'good';
+    var lines = [];
+    lines.push('Ekonomi yılda ' + CW.pct(e.growth) + ' ' + (e.growth >= 0 ? 'büyüyor' : 'küçülüyor') + (prev && st.length > 12 ? '; bir yıl önce ' + CW.pct(prev.gr) + ' idi.' : '.'));
+    var lsr = e.ls / e.expect;
+    lines.push('Yaşam standardı ' + CW.fmt(e.ls, 2) + ' (1953 = 1,00); halkın beklentisinin ' + (lsr >= 1 ? 'üzerinde' : lsr > 0.97 ? 'biraz altında' : 'belirgin biçimde altında') + '.');
+    lines.push('Bütçe ' + (e.budget.bal >= 0 ? 'fazla veriyor (' + CW.fmt(e.budget.bal, 1) : 'açık veriyor (' + CW.fmt(-e.budget.bal, 1)) + ' milyar ruble/yıl); döviz rezervi ' + CW.fmt(e.reserves) + ' milyon $' + (last3 ? ' (' + (e.reserves - last3.res >= 0 ? '+' : '−') + CW.fmt(Math.abs(e.reserves - last3.res)) + ', son 3 ay)' : '') + '.');
+    var head = tone === 'good' ? 'Ekonomi sağlıklı işliyor' : tone === 'mixed' ? 'Ekonomi çalışıyor ama sorunlar birikiyor' : 'Ekonomide acil müdahale gerektiren bir sorun var';
+    var main = A.problems.slice().sort(function (a, b) { return b.sev - a.sev; })[0] || null;
+    var opts = main ? E.options(s, main.id) : E.options(s, 'none');
+    return { tone: tone, head: head, lines: lines, main: main, problems: A.problems, options: opts };
+  };
+  E.options = function (s, pid) {
+    var e = s.econ, P = e.policy, o = [], tot = e.totInv || (P.invest * e.gdp * 1.6);
+    var keep = function (txt) { o.push({ id: 'keep', name: 'Mevcut politikayı sürdür', cost: 'Ek maliyet yok', time: '—', expect: txt, risk: 'Sorun kendiliğinden düzelmezse etkisi büyür.' }); };
+    if (pid === 'food') {
+      var mv = shiftPreview(s, ['heavy', 'defense'], ['agri'], 0.06) * tot;
+      o.push({ id: 'agri_invest', name: 'Tarıma yatırım yap', cost: 'Ağır sanayi ve savunma yatırımından yılda ~' + CW.fmt(mv, 1) + ' milyar ₽ kaydırılır', time: '12–24 ay', expect: 'İki yılda tarım çıktısı yaklaşık %' + CW.fmt(outGain(s, 'agri', mv, 2) * 100, 1) + ' artar (azalan getiriyle)', risk: 'Ordu ve ağır sanayi lobisi tepki gösterir; sanayi büyümesi yavaşlar.' });
+      if (s.laws.agri === 0 && !s.pendingLaws.some(function (p) { return p.law === 'agri'; })) { var sup = CW.Politics.lawSupport(s, 'agri', 1).total; o.push({ id: 'agri_prices', name: 'Planda tarıma öncelik: alım fiyatlarını yükselt', cost: 'Bütçeye yılda ~' + CW.fmt(0.8 * e.P, 1) + ' milyar ₽ ek yük', time: CW.DATA.laws.agri.months + ' ay (yasa)', expect: 'Köylünün üretim teşviki artar; gıda arzı kalıcı olarak iyileşir', risk: 'Merkez Komitesi desteği %' + CW.fmt(sup * 100) + (sup < 0.45 ? ' — yetersiz, önce hizipleri ikna etmek gerekir' : '') + '.', dis: sup < 0.45 ? 'Merkez Komitesi desteği yetersiz' : null }); }
+      o.push({ id: 'grain_buy', name: 'Dışarıdan tahıl ithal et', cost: '300 milyon $ döviz (rezerv ' + CW.fmt(e.reserves) + ')', time: 'Hemen', expect: 'Bu yılın açığı kapanır; üretim artmaz', risk: 'Döviz rezervi azalır; dış borç ödemeleri zorlaşabilir.', dis: e.reserves < 300 ? 'Döviz rezervi yetersiz' : null });
+      if (P.foodSub > 0) o.push({ id: 'food_dist', name: 'Tüketim ve dağıtımı değiştir: gıda sübvansiyonunu azalt', cost: 'Bütçede yılda ~' + CW.fmt(([0, 1.5, 3.5][P.foodSub] - [0, 1.5, 3.5][P.foodSub - 1]) * e.P, 1) + ' milyar ₽ tasarruf', time: 'Hemen', expect: 'Fiyatlar yükselir, talep ve kuyruklar azalır', risk: 'Halk memnuniyeti düşer; fiyat protestoları olabilir.' });
+      keep('Gıda açığı sürerse otomatik tahıl ithalatı ' + (P.grainAuto ? 'döviz harcamaya devam eder' : 'kapalı; kıtlık derinleşir') + '. Yeni hasat Haziran\'da.');
+    } else if (pid === 'short') {
+      var mv2 = shiftPreview(s, ['heavy', 'defense'], ['consumer', 'housing', 'agri'], 0.08) * tot;
+      o.push({ id: 'consumer_push', name: 'Tüketim mallarına öncelik ver', cost: 'Ağır sanayi/savunmadan yılda ~' + CW.fmt(mv2, 1) + ' milyar ₽ kayar', time: '12–24 ay', expect: 'Mal arzı artar, kıtlık azalır', risk: 'Ordu ve sanayi lobisi tepkili; savunma üretimi yavaşlar.' });
+      o.push({ id: 'tighten', name: 'Para basımını kıs, faizi artır', cost: 'Borçlanma maliyeti artar', time: '3–6 ay', expect: 'Halkın elindeki fazla para büyümez; kuyruklar kısalır', risk: 'Açık tahvillerle kapanır; faiz yükü artar.' });
+      if (s.laws.prices === 0) o.push({ id: 'price_adjust', name: 'Devlet fiyatlarını %10 artır', cost: 'Yok', time: 'Hemen', expect: 'Para fazlası emilir', risk: 'Memnuniyet hemen ~6 puan düşer; protesto riski.' });
+      if (P.consumerImports < 3) o.push({ id: 'cons_import', name: 'Tüketim malı ithalatını artır', cost: 'Yılda ~' + CW.fmt((P.consumerImports + 1) * 120) + ' milyon $ döviz', time: '1–3 ay', expect: 'Raflar hızla dolar', risk: 'Döviz rezervi erir; kalıcı çözüm değildir.', dis: e.reserves < 300 ? 'Döviz rezervi düşük' : null });
+      keep('Kıtlık sürerse memnuniyet aşınır ve kara borsa büyür.');
+    } else if (pid === 'deficit' || pid === 'debt') {
+      o.push({ id: 'austerity', name: 'Mali disiplin: yatırım ve savunmayı kıs', cost: 'Devlet yatırımı −2, savunma −1 puan', time: 'Hemen', expect: 'Açık yılda ~' + CW.fmt(0.03 * e.gdp * e.P, 1) + ' milyar ₽ azalır', risk: 'Büyüme yavaşlar; ordu ve teknokratlar tepkili.' });
+      o.push({ id: 'bonds', name: '5 milyar ₽ devlet tahvili ihraç et', cost: 'Faiz %' + CW.fmt(E.domRate(s) * 100, 1) + ', 120 ay', time: 'Hemen', expect: 'Açığın para basılarak finansmanı azalır; kıtlık baskısı düşer', risk: 'Borçlanma gelir değildir: faiz yükü sonraki yıllarda bütçeyi sıkıştırır.' });
+      keep('Açık ' + CW.pct(P.emission, 0) + ' oranında para basılarak kapanmaya devam eder; kıtlık ve fiyat baskısı birikir.');
+    } else if (pid === 'fx') {
+      o.push({ id: 'export_push', name: 'Döviz seferberliği', cost: e.gold >= 50 ? '50 ton altın satışı; tüketim ithalatı durur' : 'Tüketim ithalatı durur', time: '1–12 ay', expect: 'Rezerv ~' + CW.fmt(e.gold >= 50 ? 57 : 0) + ' milyon $ artar, ithalat gideri düşer; enerji ihracatı büyür', risk: 'Raflardaki ithal mallar azalır.' });
+      o.push({ id: 'loan', name: 'Dış kredi müzakere et', cost: 'Faiz ve vade; alacaklının şartları', time: 'Görüşmeye bağlı', expect: 'Rezerv sıkıntısı ertelenir', risk: 'Dış borç döviz rezervinden ödenir; erteleme kalıcı çözüm değildir.' });
+      keep('Rezerv tükenirse borç ödemeleri gecikir ve temerrüt riski doğar.');
+    } else if (pid === 'growth') {
+      o.push({ id: 'invest_up', name: 'Devlet yatırımını artır (+2 puan)', cost: 'Yılda ~' + CW.fmt(0.02 * e.gdp * e.P, 1) + ' milyar ₽', time: '12–36 ay', expect: 'Sermaye birikir; etkisi azalan getiriyle sınırlı', risk: 'Bütçe açığı ve kıtlık baskısı artar.' });
+      if (s.laws.planning === 0) { var ks = CW.Politics.packageInfo(s, 'kosygin'); if (ks && ks.changes.length) o.push({ id: 'reform', name: 'Ekonomik yönetim reformunu Merkez Komitesi\'ne sun', cost: 'Geçiş şoku (birkaç yıl)', time: ks.months + ' ay', expect: 'İşletme özerkliği verimliliği artırır', risk: 'Destek %' + CW.fmt(ks.support * 100) + '; aygıt ve sertlik yanlıları tepkili.', dis: ks.support < 0.42 ? 'Merkez Komitesi desteği yetersiz' : null }); }
+      if (!P.techImports) o.push({ id: 'tech_on', name: 'Batı makine ve teknoloji ithalatını aç', cost: 'Yılda döviz harcaması', time: '6–24 ay', expect: 'Teknolojik eskime yavaşlar', risk: 'Döviz rezervi; CoCom kısıtlamaları etkiyi sınırlar.' });
+      o.push({ id: 'sci_up', name: 'Bilim bütçesini artır', cost: 'GSYH\'nin +%0,2\'si', time: 'Yıllar', expect: 'Verimlilik uzun vadede artar', risk: 'Kısa vadede sonuç yok.' });
+      keep('Planlama yükü ve azalan getiri büyümeyi yavaşlatmaya devam eder.');
+    } else if (pid === 'energy') {
+      o.push({ id: 'energy_push', name: 'Enerji sektörüne öncelik', cost: 'Sanayi ve konut yatırımından kaydırma', time: '12–24 ay', expect: 'Enerji üretimi artar; sanayi kısıntısı biter', risk: 'Tüketim malı arzı yavaşlar.' });
+      keep('Enerji açığı sanayi çıktısını kısmaya devam eder.');
+    } else if (pid === 'infl') {
+      o.push({ id: 'tighten', name: 'Para basımını kıs, faizi artır', cost: 'Borçlanma maliyeti', time: '3–6 ay', expect: 'Enflasyon geriler', risk: 'Faiz yükü.' });
+      keep('Fiyatlar artmaya devam eder; reel ücretler düşer.');
+    } else {
+      o.push({ id: 'invest_up', name: 'Büyümeyi hızlandır: devlet yatırımını artır', cost: 'Yılda ~' + CW.fmt(0.02 * e.gdp * e.P, 1) + ' milyar ₽', time: '12–36 ay', expect: 'Sermaye birikimi', risk: 'Bütçe dengesi bozulabilir.' });
+      o.push({ id: 'consumer_push', name: 'Refahı artır: tüketim mallarına yatırım', cost: 'Ağır sanayiden kaydırma', time: '12–24 ay', expect: 'Yaşam standardı ve memnuniyet artar', risk: 'Ordu ve sanayi lobisi tepkili.' });
+      keep('Ekonomi mevcut rotasında ilerler.');
+    }
+    return o;
+  };
+  E.applyOption = function (s, id) {
+    var e = s.econ, P = e.policy;
+    switch (id) {
+      case 'keep': return CW.ok('Mevcut politika sürdürülüyor.');
+      case 'agri_invest': var sh = function (from, to, amt) { var take = 0; from.forEach(function (k) { var d = Math.min(e.inv[k] * 0.5, amt / from.length); e.inv[k] -= d; take += d; }); to.forEach(function (k) { e.inv[k] += take / to.length; }); }; sh(['heavy', 'defense'], ['agri'], 0.06); CW.Politics.factionShock(s, { mil: -3, hard: -2, techno: 1 }); E.computeBudget(s); return CW.ok('Yatırım tarıma kaydırıldı; sonuçlar 1–2 yıl içinde görülecek.');
+      case 'agri_prices': return CW.Politics.proposeLaw(s, 'agri', 1);
+      case 'food_dist': return E.setPolicy(s, 'foodSub', Math.max(0, P.foodSub - 1));
+      case 'cons_import': return E.setPolicy(s, 'consumerImports', Math.min(3, P.consumerImports + 1));
+      case 'bonds': return E.issueBonds(s, 5, 120);
+      case 'invest_up': return E.setPolicy(s, 'invest', Math.min(0.32, P.invest + 0.02));
+      case 'sci_up': return E.setPolicy(s, 'science', Math.min(0.05, P.science + 0.002));
+      case 'tech_on': return E.setPolicy(s, 'techImports', true);
+      case 'reform': return CW.Politics.enactPackage(s, 'kosygin');
+      case 'loan': return CW.ok('Diplomasi masasından kredi görüşmesi açın.', { openLoan: true });
+      default: return E.applyPackage(s, id);
+    }
+  };
+  E.applyPackage = function (s, id) {
+    var e = s.econ, P = e.policy;
+    var shift = function (from, to, amt) { var take = 0; from.forEach(function (k) { var d = Math.min(e.inv[k] * 0.5, amt / from.length); e.inv[k] -= d; take += d; }); to.forEach(function (k) { e.inv[k] += take / to.length; }); };
+    switch (id) {
+      case 'consumer_push': shift(['heavy', 'defense'], ['consumer', 'housing', 'agri'], 0.08); CW.Politics.factionShock(s, { mil: -4, hard: -3, reform: 3, techno: 1 }); break;
+      case 'tighten': P.rate = Math.min(0.2, P.rate + 0.02); P.emission = Math.min(P.emission, 0.2); break;
+      case 'price_adjust': e.P *= 1.1; s.satisfaction -= 6; Object.values(s.reps).forEach(function (r) { r.sat -= 6; }); CW.hist(s, 'Devlet perakende fiyatlarını %10 artırdı.', 2, 'economy'); break;
+      case 'grain_buy': return E.buyGrain(s, Math.min(300, e.reserves));
+      case 'austerity': P.invest = Math.max(0.05, P.invest - 0.02); P.defense = Math.max(0.03, P.defense - 0.01); CW.Politics.factionShock(s, { mil: -3, techno: -2 }); break;
+      case 'export_push': if (e.gold >= 50) P.gold = 50; P.consumerImports = 0; shift(['consumer', 'housing'], ['energy'], 0.04); break;
+      case 'energy_push': shift(['heavy', 'consumer', 'housing'], ['energy'], 0.06); break;
+      case 'reform_hint': return CW.ok('Siyaset panelinde "Ekonomik yönetim reformu" paketini inceleyebilirsiniz.');
+      default: return CW.fail('Paket yok');
+    }
+    E.computeBudget(s);
+    return CW.ok('Paket uygulandı.');
+  };
+})();

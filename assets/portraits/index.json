@@ -1,0 +1,2592 @@
+{
+  "version": "2.0",
+  "game": "Soğuk Savaş V0.8.1",
+  "note": "AI-generated illustrative portraits, not archival photographs. New small-cell images are upscaled; historical likeness not verified. V1 assets preserved.",
+  "count": 194,
+  "portraits": [
+    {
+      "id": "stalin",
+      "name": "Josef Stalin",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/stalin.png",
+      "source_px": [
+        275,
+        345
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "malenkov",
+      "name": "Georgi Malenkov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/malenkov.png",
+      "source_px": [
+        274,
+        345
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "khrushchev",
+      "name": "Nikita Kruşçev",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/khrushchev.png",
+      "source_px": [
+        274,
+        345
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "beria",
+      "name": "Lavrenti Beriya",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/beria.png",
+      "source_px": [
+        275,
+        345
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "molotov",
+      "name": "Vyaçeslav Molotov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/molotov.png",
+      "source_px": [
+        275,
+        344
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "bulganin",
+      "name": "Nikolay Bulganin",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/bulganin.png",
+      "source_px": [
+        274,
+        344
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "kaganovich",
+      "name": "Lazar Kaganoviç",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/kaganovich.png",
+      "source_px": [
+        274,
+        344
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "voroshilov",
+      "name": "Kliment Voroşilov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/voroshilov.png",
+      "source_px": [
+        275,
+        344
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "mikoyan",
+      "name": "Anastas Mikoyan",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/mikoyan.png",
+      "source_px": [
+        275,
+        344
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "zhukov",
+      "name": "Georgi Jukov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/zhukov.png",
+      "source_px": [
+        274,
+        344
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "suslov",
+      "name": "Mihail Suslov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/suslov.png",
+      "source_px": [
+        274,
+        344
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "kosygin",
+      "name": "Aleksey Kosıgin",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/kosygin.png",
+      "source_px": [
+        275,
+        344
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "brezhnev",
+      "name": "Leonid Brejnev",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/brezhnev.png",
+      "source_px": [
+        275,
+        345
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "gromyko",
+      "name": "Andrey Gromıko",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/gromyko.png",
+      "source_px": [
+        274,
+        345
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "shepilov",
+      "name": "Dmitri Şepilov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/shepilov.png",
+      "source_px": [
+        274,
+        345
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "saburov",
+      "name": "Maksim Saburov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/saburov.png",
+      "source_px": [
+        275,
+        345
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "andropov",
+      "name": "Yuri Andropov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/andropov.png",
+      "source_px": [
+        87,
+        118
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "chernenko",
+      "name": "Konstantin Çernenko",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/chernenko.png",
+      "source_px": [
+        88,
+        118
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "gorbachev",
+      "name": "Mihail Gorbaçov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/gorbachev.png",
+      "source_px": [
+        87,
+        118
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "ustinov",
+      "name": "Dmitri Ustinov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/ustinov.png",
+      "source_px": [
+        87,
+        104
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "korolev",
+      "name": "Sergey Korolyov",
+      "category": "ussr/scientists",
+      "path": "portraits/ussr/scientists/korolev.png",
+      "source_px": [
+        87,
+        104
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "nesmeyanov",
+      "name": "Aleksandr Nesmeyanov",
+      "category": "ussr/scientists",
+      "path": "portraits/ussr/scientists/nesmeyanov.png",
+      "source_px": [
+        87,
+        104
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "baibakov",
+      "name": "Nikolay Baybakov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/baibakov.png",
+      "source_px": [
+        88,
+        104
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "ponomarev",
+      "name": "Boris Ponomaryov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/ponomarev.png",
+      "source_px": [
+        87,
+        104
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "furtseva",
+      "name": "Yekaterina Furtseva",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/furtseva.png",
+      "source_px": [
+        87,
+        104
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "malinovsky",
+      "name": "Rodion Malinovski",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/malinovsky.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "konev",
+      "name": "İvan Konev",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/konev.png",
+      "source_px": [
+        88,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "meretskov",
+      "name": "Kirill Meretskov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/meretskov.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "vasilevsky",
+      "name": "Aleksandr Vasilevski",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/vasilevsky.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "chuikov",
+      "name": "Vasili Çuykov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/chuikov.png",
+      "source_px": [
+        88,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "batov",
+      "name": "Pavel Batov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/batov.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "krylov",
+      "name": "Nikolay Krılov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/krylov.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "sokolov",
+      "name": "Sergey Sokolov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/sokolov.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "yazov",
+      "name": "Dmitri Yazov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/yazov.png",
+      "source_px": [
+        88,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "kulikov",
+      "name": "Viktor Kulikov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/kulikov.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "akhromeyev",
+      "name": "Sergey Ahromeyev",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/akhromeyev.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "ogarkov",
+      "name": "Nikolay Ogarkov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/ogarkov.png",
+      "source_px": [
+        88,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "grechko",
+      "name": "Andrey Greçko",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/grechko.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "eisenhower",
+      "name": "Dwight D. Eisenhower",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/eisenhower.png",
+      "source_px": [
+        87,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "kennedy",
+      "name": "John F. Kennedy",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/kennedy.png",
+      "source_px": [
+        88,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "johnson",
+      "name": "Lyndon B. Johnson",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/johnson.png",
+      "source_px": [
+        87,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "nixon",
+      "name": "Richard Nixon",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/nixon.png",
+      "source_px": [
+        87,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "ford",
+      "name": "Gerald Ford",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/ford.png",
+      "source_px": [
+        88,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "carter",
+      "name": "Jimmy Carter",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/carter.png",
+      "source_px": [
+        87,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "reagan",
+      "name": "Ronald Reagan",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/reagan.png",
+      "source_px": [
+        87,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "bush",
+      "name": "George H. W. Bush",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/bush.png",
+      "source_px": [
+        87,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "kissinger",
+      "name": "Henry Kissinger",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/kissinger.png",
+      "source_px": [
+        88,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "mcnamara",
+      "name": "Robert McNamara",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/mcnamara.png",
+      "source_px": [
+        87,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "allen_dulles",
+      "name": "Allen Dulles",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/allen_dulles.png",
+      "source_px": [
+        87,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "colby",
+      "name": "William Colby",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/colby.png",
+      "source_px": [
+        88,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "marshall",
+      "name": "George C. Marshall",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/marshall.png",
+      "source_px": [
+        87,
+        82
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "mao",
+      "name": "Mao Zedong",
+      "category": "world",
+      "path": "portraits/world/mao.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "zhou",
+      "name": "Zhou Enlai",
+      "category": "world",
+      "path": "portraits/world/zhou.png",
+      "source_px": [
+        88,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "nehru",
+      "name": "Jawaharlal Nehru",
+      "category": "world",
+      "path": "portraits/world/nehru.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "indira_gandhi",
+      "name": "Indira Gandhi",
+      "category": "world",
+      "path": "portraits/world/indira_gandhi.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "nasser",
+      "name": "Cemal Abdünnasır",
+      "category": "world",
+      "path": "portraits/world/nasser.png",
+      "source_px": [
+        88,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "hoxha",
+      "name": "Enver Hoca",
+      "category": "world",
+      "path": "portraits/world/hoxha.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "tito",
+      "name": "Josip Broz Tito",
+      "category": "world",
+      "path": "portraits/world/tito.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "gomulka",
+      "name": "Władysław Gomułka",
+      "category": "world",
+      "path": "portraits/world/gomulka.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "kadar",
+      "name": "János Kádár",
+      "category": "world",
+      "path": "portraits/world/kadar.png",
+      "source_px": [
+        88,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "honecker",
+      "name": "Erich Honecker",
+      "category": "world",
+      "path": "portraits/world/honecker.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "de_gaulle",
+      "name": "Charles de Gaulle",
+      "category": "world",
+      "path": "portraits/world/de_gaulle.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "adenauer",
+      "name": "Konrad Adenauer",
+      "category": "world",
+      "path": "portraits/world/adenauer.png",
+      "source_px": [
+        88,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "macmillan",
+      "name": "Harold Macmillan",
+      "category": "world",
+      "path": "portraits/world/macmillan.png",
+      "source_px": [
+        87,
+        100
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "party_01",
+      "name": "Parti yöneticisi",
+      "category": "generic",
+      "path": "portraits/generic/party_01.png",
+      "source_px": [
+        87,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "party_02",
+      "name": "Yaşlı parti yöneticisi",
+      "category": "generic",
+      "path": "portraits/generic/party_02.png",
+      "source_px": [
+        88,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "techno_01",
+      "name": "Teknokrat",
+      "category": "generic",
+      "path": "portraits/generic/techno_01.png",
+      "source_px": [
+        87,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "economy_01",
+      "name": "Ekonomist",
+      "category": "generic",
+      "path": "portraits/generic/economy_01.png",
+      "source_px": [
+        87,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "science_01",
+      "name": "Bilim insanı",
+      "category": "generic",
+      "path": "portraits/generic/science_01.png",
+      "source_px": [
+        88,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "diplomat_01",
+      "name": "Diplomat",
+      "category": "generic",
+      "path": "portraits/generic/diplomat_01.png",
+      "source_px": [
+        87,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "female_01",
+      "name": "Kadın yönetici",
+      "category": "generic",
+      "path": "portraits/generic/female_01.png",
+      "source_px": [
+        87,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "military_01",
+      "name": "Askerî yetkili",
+      "category": "generic",
+      "path": "portraits/generic/military_01.png",
+      "source_px": [
+        87,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "military_02",
+      "name": "Genç general",
+      "category": "generic",
+      "path": "portraits/generic/military_02.png",
+      "source_px": [
+        88,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "military_03",
+      "name": "Amiral",
+      "category": "generic",
+      "path": "portraits/generic/military_03.png",
+      "source_px": [
+        87,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "republic_01",
+      "name": "Cumhuriyet yöneticisi",
+      "category": "generic",
+      "path": "portraits/generic/republic_01.png",
+      "source_px": [
+        87,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "security_01",
+      "name": "Güvenlik yetkilisi",
+      "category": "generic",
+      "path": "portraits/generic/security_01.png",
+      "source_px": [
+        88,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "press_01",
+      "name": "Basın yöneticisi",
+      "category": "generic",
+      "path": "portraits/generic/press_01.png",
+      "source_px": [
+        87,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "sokolovsky",
+      "name": "Vasili Sokolovski",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/sokolovsky.png",
+      "source_px": [
+        91,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "aleksandrov",
+      "name": "Anatoli Aleksandrov",
+      "category": "ussr/scientists",
+      "path": "portraits/ussr/scientists/aleksandrov.png",
+      "source_px": [
+        95,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "kuznetsov",
+      "name": "Vasili Kuznetsov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/kuznetsov.png",
+      "source_px": [
+        95,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "pospelov",
+      "name": "Pyotr Pospelov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/pospelov.png",
+      "source_px": [
+        94,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "solomentsev",
+      "name": "Mihail Solomentsev",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/solomentsev.png",
+      "source_px": [
+        95,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "hoover",
+      "name": "J. Edgar Hoover",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/hoover.png",
+      "source_px": [
+        95,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "rumsfeld",
+      "name": "Donald Rumsfeld",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/rumsfeld.png",
+      "source_px": [
+        95,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "liu_shaoqi",
+      "name": "Liu Shaoqi",
+      "category": "world",
+      "path": "portraits/world/liu_shaoqi.png",
+      "source_px": [
+        101,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "deng",
+      "name": "Deng Xiaoping",
+      "category": "world",
+      "path": "portraits/world/deng.png",
+      "source_px": [
+        102,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "castro",
+      "name": "Fidel Castro",
+      "category": "world",
+      "path": "portraits/world/castro.png",
+      "source_px": [
+        105,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "ho_chi_minh",
+      "name": "Ho Şi Minh",
+      "category": "world",
+      "path": "portraits/world/ho_chi_minh.png",
+      "source_px": [
+        105,
+        126
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "brandt",
+      "name": "Willy Brandt",
+      "category": "world",
+      "path": "portraits/world/brandt.png",
+      "source_px": [
+        90,
+        108
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "wilson",
+      "name": "Harold Wilson",
+      "category": "world",
+      "path": "portraits/world/wilson.png",
+      "source_px": [
+        89,
+        108
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "moro",
+      "name": "Aldo Moro",
+      "category": "world",
+      "path": "portraits/world/moro.png",
+      "source_px": [
+        90,
+        108
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "palme",
+      "name": "Olof Palme",
+      "category": "world",
+      "path": "portraits/world/palme.png",
+      "source_px": [
+        89,
+        108
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "zhivkov",
+      "name": "Todor Jivkov",
+      "category": "world",
+      "path": "portraits/world/zhivkov.png",
+      "source_px": [
+        88,
+        108
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "ceausescu",
+      "name": "Nicolae Ceaușescu",
+      "category": "world",
+      "path": "portraits/world/ceausescu.png",
+      "source_px": [
+        88,
+        108
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "ryzhkov",
+      "name": "Nikolay Rıjkov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/ryzhkov.png",
+      "source_px": [
+        94,
+        107
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "ligachev",
+      "name": "Yegor Ligaçov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/ligachev.png",
+      "source_px": [
+        93,
+        107
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "glushkov",
+      "name": "Viktor Gluşkov",
+      "category": "ussr/scientists",
+      "path": "portraits/ussr/scientists/glushkov.png",
+      "source_px": [
+        93,
+        107
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "kurchatov",
+      "name": "İgor Kurçatov",
+      "category": "ussr/scientists",
+      "path": "portraits/ussr/scientists/kurchatov.png",
+      "source_px": [
+        94,
+        107
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "rokossovsky",
+      "name": "Konstantin Rokossovski",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/rokossovsky.png",
+      "source_px": [
+        86,
+        93
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "bagramyan",
+      "name": "İvan Bagramyan",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/bagramyan.png",
+      "source_px": [
+        86,
+        93
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "shevardnadze",
+      "name": "Eduard Şevardnadze",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/shevardnadze.png",
+      "source_px": [
+        89,
+        62
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "nazarbayev",
+      "name": "Nursultan Nazarbayev",
+      "category": "world",
+      "path": "portraits/world/nazarbayev.png",
+      "source_px": [
+        89,
+        62
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "karimov",
+      "name": "İslam Karimov",
+      "category": "world",
+      "path": "portraits/world/karimov.png",
+      "source_px": [
+        90,
+        62
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "aliyev",
+      "name": "Haydar Aliyev",
+      "category": "world",
+      "path": "portraits/world/aliyev.png",
+      "source_px": [
+        89,
+        62
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "kebich",
+      "name": "Vyaçeslav Kebiç",
+      "category": "world",
+      "path": "portraits/world/kebich.png",
+      "source_px": [
+        89,
+        62
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "john_foster_dulles",
+      "name": "John Foster Dulles",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/john_foster_dulles.png",
+      "source_px": [
+        80,
+        78
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "haig",
+      "name": "Alexander Haig",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/haig.png",
+      "source_px": [
+        80,
+        78
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "weinberger",
+      "name": "Caspar Weinberger",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/weinberger.png",
+      "source_px": [
+        80,
+        78
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "brzezinski",
+      "name": "Zbigniew Brzezinski",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/brzezinski.png",
+      "source_px": [
+        80,
+        78
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "lin_biao",
+      "name": "Lin Biao",
+      "category": "world",
+      "path": "portraits/world/lin_biao.png",
+      "source_px": [
+        77,
+        78
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "hua",
+      "name": "Hua Guofeng",
+      "category": "world",
+      "path": "portraits/world/hua.png",
+      "source_px": [
+        77,
+        78
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "ulbricht",
+      "name": "Walter Ulbricht",
+      "category": "world",
+      "path": "portraits/world/ulbricht.png",
+      "source_px": [
+        79,
+        78
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "novotny",
+      "name": "Antonín Novotný",
+      "category": "world",
+      "path": "portraits/world/novotny.png",
+      "source_px": [
+        80,
+        78
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "attlee",
+      "name": "Clement Attlee",
+      "category": "world",
+      "path": "portraits/world/attlee.png",
+      "source_px": [
+        80,
+        78
+      ],
+      "generated": true,
+      "historical_photo": false
+    },
+    {
+      "id": "pervukhin",
+      "name": "Mihail Pervuhin",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/pervukhin.png",
+      "source_px": [
+        370,
+        463
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_grid"
+    },
+    {
+      "id": "serov",
+      "name": "İvan Serov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/serov.png",
+      "source_px": [
+        370,
+        463
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_grid"
+    },
+    {
+      "id": "kruglov",
+      "name": "Sergey Kruglov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/kruglov.png",
+      "source_px": [
+        370,
+        463
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_grid"
+    },
+    {
+      "id": "keldysh",
+      "name": "Mstislav Keldış",
+      "category": "ussr/scientists",
+      "path": "portraits/ussr/scientists/keldysh.png",
+      "source_px": [
+        370,
+        464
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_grid"
+    },
+    {
+      "id": "shelepin",
+      "name": "Aleksandr Şelepin",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/shelepin.png",
+      "source_px": [
+        370,
+        464
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_grid"
+    },
+    {
+      "id": "podgorny",
+      "name": "Nikolay Podgorni",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/podgorny.png",
+      "source_px": [
+        370,
+        464
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_grid"
+    },
+    {
+      "id": "kirichenko",
+      "name": "Aleksey Kiriçenko",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/kirichenko.png",
+      "source_px": [
+        370,
+        463
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_grid"
+    },
+    {
+      "id": "kozlov",
+      "name": "Frol Kozlov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/kozlov.png",
+      "source_px": [
+        370,
+        463
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_grid"
+    },
+    {
+      "id": "mazurov",
+      "name": "Kirill Mazurov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/mazurov.png",
+      "source_px": [
+        370,
+        463
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_grid"
+    },
+    {
+      "id": "sakharov",
+      "name": "Andrey Saharov",
+      "category": "ussr/scientists",
+      "path": "portraits/ussr/scientists/sakharov.png",
+      "source_px": [
+        76,
+        111
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "yakovlev",
+      "name": "Aleksandr Yakovlev",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/yakovlev.png",
+      "source_px": [
+        65,
+        111
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "romanov",
+      "name": "Grigori Romanov",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/romanov.png",
+      "source_px": [
+        66,
+        111
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "yeltsin",
+      "name": "Boris Yeltsin",
+      "category": "ussr/officials",
+      "path": "portraits/ussr/officials/yeltsin.png",
+      "source_px": [
+        66,
+        111
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "rogov",
+      "name": "İvan Rogov",
+      "category": "ussr/generals",
+      "path": "portraits/ussr/generals/rogov.png",
+      "source_px": [
+        66,
+        111
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "stevenson",
+      "name": "Adlai Stevenson",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/stevenson.png",
+      "source_px": [
+        70,
+        97
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "goldwater",
+      "name": "Barry Goldwater",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/goldwater.png",
+      "source_px": [
+        66,
+        97
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "humphrey",
+      "name": "Hubert Humphrey",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/humphrey.png",
+      "source_px": [
+        65,
+        97
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "rockefeller",
+      "name": "Nelson Rockefeller",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/rockefeller.png",
+      "source_px": [
+        66,
+        97
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "mcgovern",
+      "name": "George McGovern",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/mcgovern.png",
+      "source_px": [
+        68,
+        97
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "acheson",
+      "name": "Dean Acheson",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/acheson.png",
+      "source_px": [
+        70,
+        97
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "rusk",
+      "name": "Dean Rusk",
+      "category": "usa/officials",
+      "path": "portraits/usa/officials/rusk.png",
+      "source_px": [
+        68,
+        97
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "oppenheimer",
+      "name": "Robert Oppenheimer",
+      "category": "usa/scientists",
+      "path": "portraits/usa/scientists/oppenheimer.png",
+      "source_px": [
+        82,
+        97
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "truman",
+      "name": "Harry S. Truman",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/truman.png",
+      "source_px": [
+        65,
+        111
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "clinton",
+      "name": "Bill Clinton",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/clinton.png",
+      "source_px": [
+        59,
+        111
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "inonu",
+      "name": "İsmet İnönü",
+      "category": "world/turkey",
+      "path": "portraits/world/turkey/inonu.png",
+      "source_px": [
+        61,
+        91
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "menderes",
+      "name": "Adnan Menderes",
+      "category": "world/turkey",
+      "path": "portraits/world/turkey/menderes.png",
+      "source_px": [
+        56,
+        91
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "bayar",
+      "name": "Celal Bayar",
+      "category": "world/turkey",
+      "path": "portraits/world/turkey/bayar.png",
+      "source_px": [
+        58,
+        91
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "gursel",
+      "name": "Cemal Gürsel",
+      "category": "world/turkey",
+      "path": "portraits/world/turkey/gursel.png",
+      "source_px": [
+        59,
+        91
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "demirel",
+      "name": "Süleyman Demirel",
+      "category": "world/turkey",
+      "path": "portraits/world/turkey/demirel.png",
+      "source_px": [
+        59,
+        91
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "ecevit",
+      "name": "Bülent Ecevit",
+      "category": "world/turkey",
+      "path": "portraits/world/turkey/ecevit.png",
+      "source_px": [
+        59,
+        91
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "evren",
+      "name": "Kenan Evren",
+      "category": "world/turkey",
+      "path": "portraits/world/turkey/evren.png",
+      "source_px": [
+        59,
+        91
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "ozal",
+      "name": "Turgut Özal",
+      "category": "world/turkey",
+      "path": "portraits/world/turkey/ozal.png",
+      "source_px": [
+        59,
+        91
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "erbakan",
+      "name": "Necmettin Erbakan",
+      "category": "world/turkey",
+      "path": "portraits/world/turkey/erbakan.png",
+      "source_px": [
+        58,
+        91
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "turkes",
+      "name": "Alparslan Türkeş",
+      "category": "world/turkey",
+      "path": "portraits/world/turkey/turkes.png",
+      "source_px": [
+        57,
+        91
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "bierut",
+      "name": "Bolesław Bierut",
+      "category": "world/europe",
+      "path": "portraits/world/europe/bierut.png",
+      "source_px": [
+        60,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "rakosi",
+      "name": "Mátyás Rákosi",
+      "category": "world/europe",
+      "path": "portraits/world/europe/rakosi.png",
+      "source_px": [
+        59,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "nagy",
+      "name": "Imre Nagy",
+      "category": "world/europe",
+      "path": "portraits/world/europe/nagy.png",
+      "source_px": [
+        62,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "dubcek",
+      "name": "Alexander Dubček",
+      "category": "world/europe",
+      "path": "portraits/world/europe/dubcek.png",
+      "source_px": [
+        60,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "gierek",
+      "name": "Edward Gierek",
+      "category": "world/europe",
+      "path": "portraits/world/europe/gierek.png",
+      "source_px": [
+        59,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "churchill",
+      "name": "Winston Churchill",
+      "category": "world/europe",
+      "path": "portraits/world/europe/churchill.png",
+      "source_px": [
+        65,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "thatcher",
+      "name": "Margaret Thatcher",
+      "category": "world/europe",
+      "path": "portraits/world/europe/thatcher.png",
+      "source_px": [
+        61,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "mitterrand",
+      "name": "François Mitterrand",
+      "category": "world/europe",
+      "path": "portraits/world/europe/mitterrand.png",
+      "source_px": [
+        63,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "kohl",
+      "name": "Helmut Kohl",
+      "category": "world/europe",
+      "path": "portraits/world/europe/kohl.png",
+      "source_px": [
+        60,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "de_gasperi",
+      "name": "Alcide De Gasperi",
+      "category": "world/europe",
+      "path": "portraits/world/europe/de_gasperi.png",
+      "source_px": [
+        62,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "mossadegh",
+      "name": "Muhammed Musaddık",
+      "category": "world/middle_east",
+      "path": "portraits/world/middle_east/mossadegh.png",
+      "source_px": [
+        60,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "pahlavi",
+      "name": "Muhammed Rıza Pehlevi",
+      "category": "world/middle_east",
+      "path": "portraits/world/middle_east/pahlavi.png",
+      "source_px": [
+        58,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "sadat",
+      "name": "Enver Sedat",
+      "category": "world/middle_east",
+      "path": "portraits/world/middle_east/sadat.png",
+      "source_px": [
+        58,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "assad",
+      "name": "Hafız Esad",
+      "category": "world/middle_east",
+      "path": "portraits/world/middle_east/assad.png",
+      "source_px": [
+        59,
+        75
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "kim_il_sung",
+      "name": "Kim İl-sung",
+      "category": "world/asia",
+      "path": "portraits/world/asia/kim_il_sung.png",
+      "source_px": [
+        64,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "park_chung_hee",
+      "name": "Park Chung-hee",
+      "category": "world/asia",
+      "path": "portraits/world/asia/park_chung_hee.png",
+      "source_px": [
+        55,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "ngo_dinh_diem",
+      "name": "Ngô Đình Diệm",
+      "category": "world/asia",
+      "path": "portraits/world/asia/ngo_dinh_diem.png",
+      "source_px": [
+        57,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "sukarno",
+      "name": "Sukarno",
+      "category": "world/asia",
+      "path": "portraits/world/asia/sukarno.png",
+      "source_px": [
+        56,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "shastri",
+      "name": "Lal Bahadur Shastri",
+      "category": "world/asia",
+      "path": "portraits/world/asia/shastri.png",
+      "source_px": [
+        48,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "batista",
+      "name": "Fulgencio Batista",
+      "category": "world/latin_america",
+      "path": "portraits/world/latin_america/batista.png",
+      "source_px": [
+        55,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "che_guevara",
+      "name": "Che Guevara",
+      "category": "world/latin_america",
+      "path": "portraits/world/latin_america/che_guevara.png",
+      "source_px": [
+        57,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "allende",
+      "name": "Salvador Allende",
+      "category": "world/latin_america",
+      "path": "portraits/world/latin_america/allende.png",
+      "source_px": [
+        57,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "pinochet",
+      "name": "Augusto Pinochet",
+      "category": "world/latin_america",
+      "path": "portraits/world/latin_america/pinochet.png",
+      "source_px": [
+        56,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "peron",
+      "name": "Juan Perón",
+      "category": "world/latin_america",
+      "path": "portraits/world/latin_america/peron.png",
+      "source_px": [
+        52,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "lumumba",
+      "name": "Patrice Lumumba",
+      "category": "world/africa",
+      "path": "portraits/world/africa/lumumba.png",
+      "source_px": [
+        59,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "nkrumah",
+      "name": "Kwame Nkrumah",
+      "category": "world/africa",
+      "path": "portraits/world/africa/nkrumah.png",
+      "source_px": [
+        56,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "nyerere",
+      "name": "Julius Nyerere",
+      "category": "world/africa",
+      "path": "portraits/world/africa/nyerere.png",
+      "source_px": [
+        58,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "selassie",
+      "name": "Haile Selassie",
+      "category": "world/africa",
+      "path": "portraits/world/africa/selassie.png",
+      "source_px": [
+        56,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "mandela",
+      "name": "Nelson Mandela",
+      "category": "world/africa",
+      "path": "portraits/world/africa/mandela.png",
+      "source_px": [
+        55,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "arafat",
+      "name": "Yaser Arafat",
+      "category": "world/middle_east",
+      "path": "portraits/world/middle_east/arafat.png",
+      "source_px": [
+        56,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "ben_bella",
+      "name": "Ahmed Ben Bella",
+      "category": "world/africa",
+      "path": "portraits/world/africa/ben_bella.png",
+      "source_px": [
+        55,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "gaddafi",
+      "name": "Muammer Kaddafi",
+      "category": "world/africa",
+      "path": "portraits/world/africa/gaddafi.png",
+      "source_px": [
+        56,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "suharto",
+      "name": "Suharto",
+      "category": "world/asia",
+      "path": "portraits/world/asia/suharto.png",
+      "source_px": [
+        52,
+        73
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "bush_jr",
+      "name": "George W. Bush",
+      "category": "usa/presidents_candidates",
+      "path": "portraits/usa/presidents_candidates/bush_jr.png",
+      "source_px": [
+        79,
+        94
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "macarthur",
+      "name": "Douglas MacArthur",
+      "category": "usa/generals",
+      "path": "portraits/usa/generals/macarthur.png",
+      "source_px": [
+        76,
+        94
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "party_03",
+      "name": "Reformcu parti yöneticisi",
+      "category": "generic",
+      "path": "portraits/generic/party_03.png",
+      "source_px": [
+        100,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "party_04",
+      "name": "Sert çizgi parti yöneticisi",
+      "category": "generic",
+      "path": "portraits/generic/party_04.png",
+      "source_px": [
+        103,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "economy_02",
+      "name": "Ekonomist",
+      "category": "generic",
+      "path": "portraits/generic/economy_02.png",
+      "source_px": [
+        104,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "diplomat_02",
+      "name": "Diplomat",
+      "category": "generic",
+      "path": "portraits/generic/diplomat_02.png",
+      "source_px": [
+        108,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "military_04",
+      "name": "Modernist general",
+      "category": "generic",
+      "path": "portraits/generic/military_04.png",
+      "source_px": [
+        107,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "military_05",
+      "name": "Gelenekçi general",
+      "category": "generic",
+      "path": "portraits/generic/military_05.png",
+      "source_px": [
+        108,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "security_02",
+      "name": "İstihbarat yöneticisi",
+      "category": "generic",
+      "path": "portraits/generic/security_02.png",
+      "source_px": [
+        109,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "science_02",
+      "name": "Bilim insanı",
+      "category": "generic",
+      "path": "portraits/generic/science_02.png",
+      "source_px": [
+        110,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "female_02",
+      "name": "Kadın yönetici",
+      "category": "generic",
+      "path": "portraits/generic/female_02.png",
+      "source_px": [
+        110,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "party_05",
+      "name": "Genç reformcu",
+      "category": "generic",
+      "path": "portraits/generic/party_05.png",
+      "source_px": [
+        109,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    },
+    {
+      "id": "female_03",
+      "name": "Muhalefet lideri",
+      "category": "generic",
+      "path": "portraits/generic/female_03.png",
+      "source_px": [
+        111,
+        79
+      ],
+      "generated": true,
+      "historical_photo": false,
+      "source_kind": "generated_small_cell"
+    }
+  ],
+  "foreign_name_aliases": {
+    "Mao Zedong": "mao",
+    "Hua Guofeng": "hua",
+    "Deng Xiaoping": "deng",
+    "Ho Şi Minh": "ho_chi_minh",
+    "Cemal Abdünnasır": "nasser",
+    "Enver Hoca": "hoxha",
+    "Josip Broz Tito": "tito",
+    "Władysław Gomułka": "gomulka",
+    "János Kádár": "kadar",
+    "Erich Honecker": "honecker",
+    "Walter Ulbricht": "ulbricht",
+    "Antonín Novotný": "novotny",
+    "Nicolae Ceaușescu": "ceausescu",
+    "Todor Jivkov": "zhivkov",
+    "Fidel Castro": "castro",
+    "Charles de Gaulle": "de_gaulle",
+    "Jawaharlal Nehru": "nehru",
+    "Dwight D. Eisenhower": "eisenhower",
+    "Richard Nixon": "nixon",
+    "John F. Kennedy": "kennedy",
+    "Lyndon B. Johnson": "johnson",
+    "Ronald Reagan": "reagan",
+    "Jimmy Carter": "carter",
+    "Gerald Ford": "ford",
+    "George H. W. Bush": "bush",
+    "Josef Stalin": "stalin",
+    "Georgi Malenkov": "malenkov",
+    "Nikita Kruşçev": "khrushchev",
+    "Lavrenti Beriya": "beria",
+    "Vyaçeslav Molotov": "molotov",
+    "Nikolay Bulganin": "bulganin",
+    "Lazar Kaganoviç": "kaganovich",
+    "Kliment Voroşilov": "voroshilov",
+    "Anastas Mikoyan": "mikoyan",
+    "Georgi Jukov": "zhukov",
+    "Mihail Suslov": "suslov",
+    "Aleksey Kosıgin": "kosygin",
+    "Leonid Brejnev": "brezhnev",
+    "Andrey Gromıko": "gromyko",
+    "Dmitri Şepilov": "shepilov",
+    "Maksim Saburov": "saburov",
+    "Yuri Andropov": "andropov",
+    "Konstantin Çernenko": "chernenko",
+    "Mihail Gorbaçov": "gorbachev",
+    "Dmitri Ustinov": "ustinov",
+    "Sergey Korolyov": "korolev",
+    "Aleksandr Nesmeyanov": "nesmeyanov",
+    "Nikolay Baybakov": "baibakov",
+    "Boris Ponomaryov": "ponomarev",
+    "Yekaterina Furtseva": "furtseva",
+    "Rodion Malinovski": "malinovsky",
+    "İvan Konev": "konev",
+    "Kirill Meretskov": "meretskov",
+    "Aleksandr Vasilevski": "vasilevsky",
+    "Vasili Çuykov": "chuikov",
+    "Pavel Batov": "batov",
+    "Nikolay Krılov": "krylov",
+    "Sergey Sokolov": "sokolov",
+    "Dmitri Yazov": "yazov",
+    "Viktor Kulikov": "kulikov",
+    "Sergey Ahromeyev": "akhromeyev",
+    "Nikolay Ogarkov": "ogarkov",
+    "Andrey Greçko": "grechko",
+    "Henry Kissinger": "kissinger",
+    "Robert McNamara": "mcnamara",
+    "Allen Dulles": "allen_dulles",
+    "William Colby": "colby",
+    "George C. Marshall": "marshall",
+    "Zhou Enlai": "zhou",
+    "Indira Gandhi": "indira_gandhi",
+    "Konrad Adenauer": "adenauer",
+    "Harold Macmillan": "macmillan",
+    "Vasili Sokolovski": "sokolovsky",
+    "Anatoli Aleksandrov": "aleksandrov",
+    "Vasili Kuznetsov": "kuznetsov",
+    "Pyotr Pospelov": "pospelov",
+    "Mihail Solomentsev": "solomentsev",
+    "J. Edgar Hoover": "hoover",
+    "Donald Rumsfeld": "rumsfeld",
+    "Liu Shaoqi": "liu_shaoqi",
+    "Willy Brandt": "brandt",
+    "Harold Wilson": "wilson",
+    "Aldo Moro": "moro",
+    "Olof Palme": "palme",
+    "Nikolay Rıjkov": "ryzhkov",
+    "Yegor Ligaçov": "ligachev",
+    "Viktor Gluşkov": "glushkov",
+    "İgor Kurçatov": "kurchatov",
+    "Konstantin Rokossovski": "rokossovsky",
+    "İvan Bagramyan": "bagramyan",
+    "Eduard Şevardnadze": "shevardnadze",
+    "Nursultan Nazarbayev": "nazarbayev",
+    "İslam Karimov": "karimov",
+    "Haydar Aliyev": "aliyev",
+    "Vyaçeslav Kebiç": "kebich",
+    "John Foster Dulles": "john_foster_dulles",
+    "Alexander Haig": "haig",
+    "Caspar Weinberger": "weinberger",
+    "Zbigniew Brzezinski": "brzezinski",
+    "Lin Biao": "lin_biao",
+    "Clement Attlee": "attlee",
+    "Mihail Pervuhin": "pervukhin",
+    "İvan Serov": "serov",
+    "Sergey Kruglov": "kruglov",
+    "Mstislav Keldış": "keldysh",
+    "Aleksandr Şelepin": "shelepin",
+    "Nikolay Podgorni": "podgorny",
+    "Aleksey Kiriçenko": "kirichenko",
+    "Frol Kozlov": "kozlov",
+    "Kirill Mazurov": "mazurov",
+    "Andrey Saharov": "sakharov",
+    "Aleksandr Yakovlev": "yakovlev",
+    "Grigori Romanov": "romanov",
+    "Boris Yeltsin": "yeltsin",
+    "İvan Rogov": "rogov",
+    "Adlai Stevenson": "stevenson",
+    "Barry Goldwater": "goldwater",
+    "Hubert Humphrey": "humphrey",
+    "Nelson Rockefeller": "rockefeller",
+    "George McGovern": "mcgovern",
+    "Dean Acheson": "acheson",
+    "Dean Rusk": "rusk",
+    "Robert Oppenheimer": "oppenheimer",
+    "Harry S. Truman": "truman",
+    "Bill Clinton": "clinton",
+    "İsmet İnönü": "inonu",
+    "Adnan Menderes": "menderes",
+    "Celal Bayar": "bayar",
+    "Cemal Gürsel": "gursel",
+    "Süleyman Demirel": "demirel",
+    "Bülent Ecevit": "ecevit",
+    "Kenan Evren": "evren",
+    "Turgut Özal": "ozal",
+    "Necmettin Erbakan": "erbakan",
+    "Alparslan Türkeş": "turkes",
+    "Bolesław Bierut": "bierut",
+    "Mátyás Rákosi": "rakosi",
+    "Imre Nagy": "nagy",
+    "Alexander Dubček": "dubcek",
+    "Edward Gierek": "gierek",
+    "Winston Churchill": "churchill",
+    "Margaret Thatcher": "thatcher",
+    "François Mitterrand": "mitterrand",
+    "Helmut Kohl": "kohl",
+    "Alcide De Gasperi": "de_gasperi",
+    "Muhammed Musaddık": "mossadegh",
+    "Muhammed Rıza Pehlevi": "pahlavi",
+    "Enver Sedat": "sadat",
+    "Hafız Esad": "assad",
+    "Kim İl-sung": "kim_il_sung",
+    "Park Chung-hee": "park_chung_hee",
+    "Ngô Đình Diệm": "ngo_dinh_diem",
+    "Sukarno": "sukarno",
+    "Lal Bahadur Shastri": "shastri",
+    "Fulgencio Batista": "batista",
+    "Che Guevara": "che_guevara",
+    "Salvador Allende": "allende",
+    "Augusto Pinochet": "pinochet",
+    "Juan Perón": "peron",
+    "Patrice Lumumba": "lumumba",
+    "Kwame Nkrumah": "nkrumah",
+    "Julius Nyerere": "nyerere",
+    "Haile Selassie": "selassie",
+    "Nelson Mandela": "mandela",
+    "Yaser Arafat": "arafat",
+    "Ahmed Ben Bella": "ben_bella",
+    "Muammer Kaddafi": "gaddafi",
+    "Suharto": "suharto",
+    "George W. Bush": "bush_jr",
+    "Douglas MacArthur": "macarthur"
+  },
+  "missing_game_characters": {
+    "ussr": [],
+    "usa": []
+  }
+}

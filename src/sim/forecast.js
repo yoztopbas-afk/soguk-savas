@@ -1,0 +1,101 @@
+// V0.3: Karar önizlemesi. Bir kararın etkisini, durumun kopyası üzerinde yalnızca ekonomi, yasalar ve halk memnuniyeti
+// adımlarını işleterek tahmin eder. Hasat, dünya olayları, savaşlar ve diplomasi sabit varsayılır; rastgelelik kullanılmaz.
+// Gerçek oyun durumuna hiçbir şekilde dokunmaz.
+(function () {
+  'use strict';
+  var F = CW.Forecast = {};
+  F.MONTHS = 36;
+  // V0.8.4: erken uyarı sistemi F.step'i doğrudan kullanır (aylık iz için)
+  F.clone = function (s) { var c = JSON.parse(JSON.stringify(s)); c._fc = true; return c; };
+
+  // Bir aylık "sade" ilerleme: ekonomi → yasalar → beklentiler → cumhuriyet memnuniyeti
+  F.step = function (c) {
+    c.t++;
+    CW.Economy.month(c);
+    CW.Politics.tickLaws(c);
+    CW.Politics.expectStep(c);
+    var ctx = CW.Politics.satCtx(c), ps = 0, ss = 0;
+    Object.values(c.reps).forEach(function (r) {
+      if (r.status !== 'member') return;
+      r.sat += (CW.clamp(CW.Politics.repSatTarget(c, r, ctx), 0, 100) - r.sat) * 0.12; r.shock = (r.shock || 0) * 0.9;
+      ps += r.pop; ss += r.sat * r.pop;
+    });
+    c.satisfaction = ps ? ss / ps : c.satisfaction;
+  };
+  var snap = function (c, g0) {
+    var e = c.econ;
+    return { gdp: e.gdp, growth: e.growth, sat: c.satisfaction, bal: e.budget.bal, shortage: e.shortage, food: e.foodBal, res: e.reserves, ls: e.ls, infl: e.inflY || 0, avg: g0 ? Math.pow(e.gdp / g0, 12 / Math.max(1, c._m)) - 1 : 0 };
+  };
+  F.facTargets = function (c) { var o = {}; Object.keys(c.factions).forEach(function (f) { var r = CW.Politics.factionTarget(c, f); o[f] = { t: r.t + (c.factions[f].shock || 0), why: r.why }; }); return o; };
+  // Hizip tepkileri: 1 yıl sonraki hedef onay farkı (karar sonrası şok dahil) ve en büyük nedeni
+  F.factions = function (fc) {
+    var out = [], b = fc.base[12].fac, a = fc.alt[12].fac;
+    Object.keys(a).forEach(function (f) {
+      var d = a[f].t - b[f].t; if (Math.abs(d) < 1) return;
+      var best = null, bd = 0; a[f].why.forEach(function (w, i) { var x = w[1] - (b[f].why[i] ? b[f].why[i][1] : 0); if (Math.abs(x) > Math.abs(bd)) { bd = x; best = w[0]; } });
+      out.push({ f: f, name: CW.DATA.factions[f].name, d: d, why: best });
+    });
+    out.sort(function (x, y) { return Math.abs(y.d) - Math.abs(x.d); });
+    out.party = CW.sum(out, function (x) { return (fc.str[x.f] || 0) * x.d; });
+    return out;
+  };
+  F.run = function (c, months) {
+    var g0 = c.econ.gdp, marks = {}, M = months || F.MONTHS;
+    marks[0] = snap(c);
+    marks[0].fac = F.facTargets(c);
+    for (var m = 1; m <= M; m++) { F.step(c); c._m = m; if (m === 1 || m === 12 || m === 24 || m === M) marks[m] = snap(c, g0); if (m === 12) marks[12].fac = F.facTargets(c); }
+    return marks;
+  };
+  var keyOf = function (s) { var e = s.econ; return s.t + '|' + s.day + '|' + JSON.stringify(e.policy) + JSON.stringify(e.inv) + '|' + s.pendingLaws.length + '|' + e.programs.length + '|' + CW.round(e.reserves, 0) + '|' + CW.round(e.M, 2); };
+  var cache = { key: null, val: null };
+  F.baseline = function (s) {
+    var k = keyOf(s); if (cache.key === k) return cache.val;
+    var v = F.run(F.clone(s)); cache.key = k; cache.val = v; return v;
+  };
+  F.reset = function () { cache.key = null; cache.val = null; };
+
+  // apply(c) kopyaya kararı uygular ve CW.ok/fail döndürür (ya da hiçbir şey).
+  F.compare = function (s, apply) {
+    var base = F.baseline(s), c = F.clone(s), f0 = {};
+    Object.keys(c.factions).forEach(function (f) { f0[f] = c.factions[f].shock || 0; });
+    var bal0 = s.econ.budget.bal, res0 = s.econ.reserves, sat0 = s.satisfaction;
+    var r = apply(c);
+    if (r && r.ok === false) return { fail: r.msg };
+    CW.Economy.computeBudget(c);
+    var fac = {}; Object.keys(c.factions).forEach(function (f) { var d = (c.factions[f].shock || 0) - f0[f]; if (Math.abs(d) >= 0.5) fac[f] = d; });
+    var imm = { bal: c.econ.budget.bal - bal0, res: c.econ.reserves - res0, sat: c.satisfaction - sat0, fac: fac };
+    var alt = F.run(c);
+    var str = {}; Object.keys(s.factions).forEach(function (f) { str[f] = s.factions[f].str; });
+    return { base: base, alt: alt, imm: imm, str: str, msg: r && r.msg };
+  };
+
+  // Hazır kalıplar
+  F.policy = function (s, changes) {
+    return F.compare(s, function (c) {
+      var bad = null;
+      Object.keys(changes.policy || {}).forEach(function (k) { var r = CW.Economy.setPolicy(c, k, changes.policy[k]); if (!r.ok) bad = r; });
+      if (changes.inv) { var r2 = CW.Economy.setShares(c, changes.inv); if (!r2.ok) bad = r2; }
+      return bad || CW.ok();
+    });
+  };
+  F.option = function (s, id) { return F.compare(s, function (c) { return CW.Economy.applyOption(c, id); }); };
+  F.program = function (s, id) { return F.compare(s, function (c) { return CW.Economy.startProgram(c, id); }); };
+
+  // Okunabilir özet satırları (arayüz için)
+  F.lines = function (fc) {
+    if (!fc || fc.fail) return [];
+    var b1 = fc.base[12], a1 = fc.alt[12], b3 = fc.base[F.MONTHS], a3 = fc.alt[F.MONTHS];
+    var pp = function (x) { return (x >= 0 ? '+' : '−') + CW.fmt(Math.abs(x * 100), 1) + ' puan'; };
+    return [
+      { k: 'growth', label: 'Yıllık büyüme (1 yıl sonra)', from: b1.growth, to: a1.growth, d: a1.growth - b1.growth, fmt: 'pct', txt: CW.pct(b1.growth) + ' → ' + CW.pct(a1.growth) + ' (' + pp(a1.growth - b1.growth) + ')' },
+      { k: 'growth3', label: '3 yıllık ortalama büyüme', from: b3.avg, to: a3.avg, d: a3.avg - b3.avg, txt: CW.pct(b3.avg) + ' → ' + CW.pct(a3.avg) + ' (' + pp(a3.avg - b3.avg) + ')' },
+      { k: 'sat', label: 'Halk memnuniyeti (1 yıl sonra)', d: a1.sat - b1.sat, txt: CW.fmt(b1.sat) + ' → ' + CW.fmt(a1.sat) + ' (' + CW.sgn(a1.sat - b1.sat, 1) + ')' },
+      { k: 'sat3', label: 'Halk memnuniyeti (3 yıl sonra)', d: a3.sat - b3.sat, txt: CW.fmt(b3.sat) + ' → ' + CW.fmt(a3.sat) + ' (' + CW.sgn(a3.sat - b3.sat, 1) + ')' },
+      { k: 'bal', label: 'Bütçe dengesi (yıllık)', d: fc.alt[1].bal - fc.base[1].bal, txt: CW.sgn(fc.alt[1].bal - fc.base[1].bal, 1) + ' mlr ₽/yıl' },
+      { k: 'short', label: 'Kıtlık endeksi (1 yıl sonra)', d: -(a1.shortage - b1.shortage), txt: CW.fmt(b1.shortage * 100) + ' → ' + CW.fmt(a1.shortage * 100) },
+      { k: 'food', label: 'Gıda dengesi (1 yıl sonra)', d: a1.food - b1.food, txt: CW.pct(b1.food - 1) + ' → ' + CW.pct(a1.food - 1) },
+      { k: 'res', label: 'Döviz rezervi (1 yıl sonra)', d: (a1.res - b1.res) / 100, txt: CW.fmt(b1.res) + ' → ' + CW.fmt(a1.res) + ' mn $' },
+      { k: 'ls', label: 'Yaşam standardı (3 yıl sonra)', d: (a3.ls - b3.ls) * 10, txt: CW.fmt(b3.ls, 2) + ' → ' + CW.fmt(a3.ls, 2) }
+    ];
+  };
+})();
