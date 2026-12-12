@@ -27,6 +27,18 @@
       freezeMult: 0.4,     // kısıntı süresince makine ve tüketim malı ithalatı çarpanı
       surplusShare: 0.25   // "döviz birikti" dosyasında seçeneklerin rezervden aldığı pay
     },
+    // --- V0.8.6: Tarihin hükmü (legacy.js). "Tarihe yakın gidişat = 50" ölçeğinin referansları. KALİBRASYON ---
+    legacy: {
+      ecReal: [[1953, 0.36], [1960, 0.36], [1970, 0.38], [1980, 0.37], [1989, 0.35]],            // gerçek SSCB/ABD ekonomi oranı (advisor.js A.REAL ile aynı kaynak)
+      ecPassive: [[1989, 0.35], [1993, 0.32], [1998, 0.30], [2003, 0.27], [2050, 0.25]],           // 1989 sonrası: müdahalesiz oyunun gidişatı (Sovyet düzeni sürerse)
+      sat: [[1953, 46], [1963, 45.2], [1973, 42.8], [1983, 40.9], [1993, 35.7], [2003, 31.3], [2050, 30]], // müdahalesiz oyun, 10 yıllık ortalama memnuniyet (3 tohum, V0.8.6 ölçümü)
+      power: [[1953, 0.5], [1963, 0.52], [1973, 0.5], [1983, 0.48], [1988, 0.41], [1993, 0.37], [2003, 0.3], [2050, 0.28]], // müdahalesiz oyun, toplam güç oranı
+      control: [[1953, 79], [1963, 77.4], [1973, 76.4], [1983, 74.4], [1993, 66.2], [2003, 60.5], [2050, 58]],
+      allies: 10,                                                                                 // müdahalesiz oyunda uydu+müttefik+bağımlı+stratejik ortak (1958–2003 arası ~10)
+      costReal: [[1953, 0], [1956.8, 0], [1957, 3], [1968.5, 3], [1968.7, 6], [1979.9, 6], [1989, 9], [2050, 9]], // gerçek tarihin bedeli: 1956 ve 1968 müdahaleleri, Afganistan (~15 bin kayıp)
+      costW: { repression: 1, interventions: 3, casualties: 0.2, famine: 0.5, purges: 2 },          // bedel puanı: kayıplar bin kişi
+      weights: { eco: 20, people: 20, power: 15, reach: 15, state: 15, cost: 15 }
+    },
     // --- Diplomasi (diplomacy.js) ---
     dip: {
       refSD: 0.06,             // referandum sonucunun belirsizliği (standart sapma)

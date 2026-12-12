@@ -312,7 +312,7 @@
   };
   Po.endTerm = function (s, how) {
     var term = s.leaders[s.leaders.length - 1]; if (term.to !== null) return;
-    term.to = s.t; term.how = how; term.summary = CW.Turn.termSummary(s, term);
+    term.to = s.t; term.how = how; term.summary = CW.Turn.termSummary(s, term); term.end = CW.Turn.statLine(s); if (CW.Legacy) CW.Legacy.onTermEnd(s, term); // V0.8.6: bölüm sonu (yalnızca kayıt)
     CW.note(s, 'politics', 'Bir dönem kapandı: ' + term.name, term.summary, 'chronicle');
   };
   Po.setLeader = function (s, id, how) {

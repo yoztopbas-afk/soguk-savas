@@ -9,7 +9,8 @@
       'Mart 1953\'te Stalin öldü. Siz Sovyetler Birliği\'nin yeni liderisiniz. Oyun 1953\'ten başlar; 1991\'de zorunlu bir son yoktur, 2000\'lere kadar oynayabilirsiniz.',
       'Sabit bir kazanma koşulu yoktur. Halkın yaşamını iyileştirmek, ABD ile yarışmak, nüfuz alanınızı korumak ve devleti ayakta tutmak sizin hedeflerinizdir. Tarih açıktır: kararlarınız gerçek tarihten farklı bir yol çizebilir.',
       'Oyun dört biçimde sona erebilir: <b>Sovyet düzeninin çöküşü</b> (geri dönülmez), <b>ABD düzeninin çöküşü</b>, <b>barışçıl üstünlük</b> (on yıl boyunca ABD\'yi geride bırakmak) ve <b>nükleer savaş</b>. ABD\'nin çöküşünden ya da barışçıl üstünlükten sonra serbest oyuna devam edebilirsiniz.',
-      'Genel bakıştaki "Tarihle karşılaştırma" tablosu gerçek SSCB\'ye göre ne kadar iyi gittiğinizi gösterir. Gerçek tarihi geride bırakmak iyi bir ilk hedeftir.'
+      'Genel bakıştaki "Tarihle karşılaştırma" tablosu gerçek SSCB\'ye göre ne kadar iyi gittiğinizi gösterir. Gerçek tarihi geride bırakmak iyi bir ilk hedeftir.',
+      '<b>Tarihin hükmü (V0.8.6):</b> her on yılda bir yönetiminiz altı ölçüte göre puanlanır: ekonomi, halk, güç, nüfuz, devlet ve bedel. 50 puan gerçek tarihe yakın bir gidişattır. Genel bakışta güncel karneyi, sol menüdeki "Tarih kitabı" düğmesiyle de her liderin dönemini anlatan alternatif tarih kitabını görürsünüz. Kayıt ve ayarlar ekranından kampanyayı istediğiniz an bitirip hükmü alabilir, sonra devam edebilirsiniz.'
     ]],
     ['ekran', 'Ekran düzeni', [
       '<b>Üst çubuk:</b> bütçe, döviz, büyüme, memnuniyet, parti desteği, kontrol, devlet aygıtı, gerilim ve çekicilik. Oklar son 3 ayın eğilimini gösterir. Bir göstergeye tıklayın: "neden bu değer?" penceresi kalem kalem açıklar.',

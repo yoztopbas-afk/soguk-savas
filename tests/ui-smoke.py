@@ -238,6 +238,23 @@ def run(W, H):
           var a=CW.Portrait.char(s,f,30,36);var t=CW.Save.deserialize(CW.Save.serialize(s)).state;return [a===CW.Portrait.char(t,t.chars[f.id],30,36), a.indexOf('<img')===0];})()""")
         check(tag + ' V0.8.5: portre eşleştirme (44/44 karakter, 13/13 ABD), kabine, ABD lider değişimi, kurgusal başkan, Çin dosyası, olay kişileri, bildirim portreleri, kayıt/yükleme sonrası aynı kurgusal portre',
               ok_map and ok_cab and ok_us and ok_chn and ok_ev and ok_nt and fsrc[0] and fsrc[1], '%s kabine=%s abd=%s çin=%s olay=%s bildirim=%s kalıcı=%s' % (mp, ok_cab, ok_us, ok_chn, ok_ev, ok_nt, fsrc))
+        # V0.8.6: tarih kitabı (sol menüden), bölümler, indirilecek HTML, gönüllü son ve devam
+        pg.locator('#nav [data-a=book]').click(); pg.wait_for_timeout(250)
+        nb = pg.locator('#book .mnav button').count()
+        ok_b1 = pg.locator('#book.open').count() == 1 and nb >= 5 and 'Tarihin hükmü' in pg.evaluate("document.querySelector('#book article').textContent")
+        pg.locator('#book .mnav button').nth(1).click(); pg.wait_for_timeout(150)
+        ok_b2 = pg.locator('#book article .lghead').count() == 1 and 'Dönemin sayıları' in pg.evaluate("document.querySelector('#book article').textContent")
+        bh = pg.evaluate("(function(){var h=CW.UI.bookHTML(CW.UI.s);return [h.length, h.indexOf('http')<0 || h.indexOf('http://www.w3.org')>=0, /<section>/.test(h)];})()")
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        ok_b3 = pg.locator('#book.open').count() == 0
+        pg.evaluate("(function(){var s=CW.UI.s;s.decisions=s.decisions.filter(function(d){return !d.critical;});CW.UI.closeModal();var r=CW.Legacy.retire(s);CW.UI.res(r);CW.UI.endScreen();})()"); pg.wait_for_timeout(250)
+        ok_b4 = pg.locator('#end.open [data-a=book]').count() == 1 and 'Tarihin hükmü' in pg.evaluate("document.getElementById('end').textContent")
+        pg.locator('#end [data-a=book]').click(); pg.wait_for_timeout(200)
+        ok_b5 = pg.locator('#book.open').count() == 1 and 'Kampanya burada kapandı' in pg.evaluate("(function(){CW.UI.book('sonsoz');return document.querySelector('#book article').textContent;})()")
+        pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        pg.locator('#end [data-a=continue]').click(); pg.wait_for_timeout(200)
+        ok_b6 = pg.evaluate("CW.UI.s.phase") == 'play' and pg.locator('#end.open').count() == 0
+        check(tag + ' V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam', ok_b1 and ok_b2 and ok_b3 and bh[0] > 2000 and bh[2] and ok_b4 and ok_b5 and ok_b6, '%s %s %s %s %s %s %s' % (nb, ok_b1, ok_b2, ok_b3, bh, ok_b4, ok_b5) + ' devam=%s' % ok_b6)
         # Kayıt ve yükleme
         pg.locator('.nav[data-v=save]').click(); pg.wait_for_timeout(100)
         if pg.locator('#panel.open').count() == 0: pg.locator('.nav[data-v=save]').click(); pg.wait_for_timeout(100)

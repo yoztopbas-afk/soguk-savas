@@ -105,7 +105,7 @@
     CW.news(s, 'Çinhindi\'nde Fransız birlikleri Viet Minh karşısında zorlanıyor', null, 1, 'military');
     CW.news(s, 'Stalin\'in ölümü dünya basınında: Moskova\'da yeni liderlik arayışı', { su: 'Bütün Sovyet halkı derin yas içinde; parti ve hükümet birliğini koruyor.', west: 'Kremlin\'de iktidar boşluğu: halef kim olacak?', nam: 'Stalin sonrası Moskova\'nın dış politikası merakla izleniyor.' }, 3, 'politics');
     if (CW.Powers) { CW.Powers.init(s); CW.USPol.init(s); CW.Nuke.init(s); CW.Real.init(s); }
-    s.guide = { on: true, done: {} }; s.warn = CW.Warn ? CW.Warn.fresh() : undefined; s.mig = CW.Save && CW.Save.MIGRATIONS ? CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id : 0; // V0.8.3: yeni oyunda taşıma zinciri çalışmaz
+    s.guide = { on: true, done: {} }; s.warn = CW.Warn ? CW.Warn.fresh() : undefined; s.legacy = { decades: [] }; /* V0.8.6: ilk bölümün başlangıç verisi */ if (CW.Turn && !s.leaders[0].start) s.leaders[0].start = CW.Turn.statLine(s); s.mig = CW.Save && CW.Save.MIGRATIONS ? CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id : 0; // V0.8.3: yeni oyunda taşıma zinciri çalışmaz
     CW.World.updateAllRelations(s, true);
     CW.Economy.computeBudget(s);
     CW.Politics.recalc(s);

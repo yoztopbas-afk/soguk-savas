@@ -880,7 +880,7 @@ T('V0.8.4: Kayıt/yükleme uyumu: durumlar korunur; eski kayıtta sistem bildiri
   const w = JSON.parse(CW.Save.serialize(s)); delete w.state.warn; w.state.mig = 8; w.state.notes = w.state.notes.filter(n => n.kind !== 'warn');
   const r = CW.Save.deserialize(JSON.stringify(w)), s3 = r.state;
   const bad = JSON.parse(CW.Save.serialize(s)); bad.state.warn = [1, 2]; const r4 = CW.Save.deserialize(JSON.stringify(bad));
-  return { ok: e2.st === 'snooze' && e2.follow && e2.until === s.warn.list['fin:fx'].until && r.ok && s3.mig === 9 && s3.warn && Object.keys(s3.warn.list).length > 0 && !s3.notes.some(n => n.kind === 'warn') && r4.ok && /erken uyarı/.test(r4.msg),
+  return { ok: e2.st === 'snooze' && e2.follow && e2.until === s.warn.list['fin:fx'].until && r.ok && s3.mig === CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id && s3.warn && Object.keys(s3.warn.list).length > 0 && !s3.notes.some(n => n.kind === 'warn') && r4.ok && /erken uyarı/.test(r4.msg),
     info: 'eski kayıt: ' + Object.keys(s3.warn.list).length + ' dosya sessizce açıldı; bozuk alan: ' + r4.msg };
 });
 T('V0.8.4: Uyarı sistemi simülasyonu değiştirmez (36 ay, açık/kapalı aynı sonuç); hafif kopya aynı tahmini verir', () => {
@@ -904,6 +904,53 @@ T('V0.8.4: Dokuz alanın her birinde dedektörler belirlenen koşulda çalışı
   const need = ['eco', 'agri', 'energy', 'fin', 'dip', 'def', 'sci', 'pol', 'rep'], miss = need.filter(d => !doms[d]);
   const insts = Object.values(f).every(x => s.inst[x.inst] && x.dept);
   return { ok: !miss.length && insts, info: 'alanlar: ' + Object.keys(doms).join(', ') + (miss.length ? ' · eksik: ' + miss.join(', ') : '') + ' · ' + Object.keys(f).length + ' bulgu' };
+});
+// ---------- V0.8.6: Tarihin hükmü ve alternatif tarih kitabı ----------
+const LG = CW.Legacy;
+T('V0.8.6: Müdahalesiz oyun "tarihe yakın" (~50) puan alır; on yıllar bir kez kaydedilir ve bildirilir', () => {
+  const s = ng(7); AP.autoDecide(CW, s); run(s, 12 * 30 + 1);
+  const D = s.legacy.decades, ks = D.map(d => d.k).join(','), n = s.notes.filter(n => n.kind === 'legacy').length, last = s.notes.find(n => n.kind === 'legacy');
+  // not listesi 250 ile sınırlı: eski on yıl bildirimleri listeden düşebilir; son on yılınki bulunmalı
+  const ok = ks === '1,2,3' && n >= 1 && last && /1973–1983/.test(last.title) && D.every(d => d.total >= 42 && d.total <= 68 && d.views.length > 0 && Object.keys(d.sc).length === 6);
+  return { ok, info: 'on yıllar ' + D.map(d => LG.decadeName(d.k) + '=' + d.total).join(', ') + ' · bildirim ' + n };
+});
+T('V0.8.6: Karne gerçek değişikliklere tepki verir (bedel, ekonomi, kontrol)', () => {
+  const s = ng(71); AP.autoDecide(CW, s); run(s, 60); const a = LG.score(s);
+  s.counters.interventions += 4; s.counters.casualties += 30; const b = LG.score(s);
+  s.econ.gdp *= 1.5; const c = LG.score(s); s.control -= 20; s.flags.secessions = 1; const d = LG.score(s);
+  return { ok: b.sc.cost < a.sc.cost && c.sc.eco > b.sc.eco && d.sc.state < c.sc.state && a.total >= 0 && a.total <= 100, info: 'bedel ' + a.sc.cost + '→' + b.sc.cost + ', ekonomi ' + b.sc.eco + '→' + c.sc.eco + ', devlet ' + c.sc.state + '→' + d.sc.state };
+});
+T('V0.8.6: Kayıt modülü simülasyonu değiştirmez (36 ay, açık/kapalı aynı sonuç)', () => {
+  const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
+  const go = (off) => { const C = require('./load.cjs')(); C.Legacy.off = off; const s = C.newGame({ seed: 72 }); AP.autoDecide(C, s); for (let i = 0; i < 125; i++) C.Turn.advanceMonth(s, x => AP.autoDecide(C, x)); const c = JSON.parse(JSON.stringify(s)); delete c.legacy; delete c.notes; c.leaders.forEach(l => { delete l.score; }); return C.hashStr(canon(c)); };
+  return { ok: go(true) === go(false), info: '125 ay (ilk on yıl kapanışı dahil)' };
+});
+T('V0.8.6: Lider değişiminde bölüm kapanır: karne, dönem başlığı ve özet', () => {
+  const s = ng(73); AP.autoDecide(CW, s); run(s, 30); const c = CW.Politics.available(s).filter(x => x.id !== s.leaderId)[0];
+  CW.Politics.setLeader(s, c.id, 'görevden alındı'); const L0 = s.leaders[0], L1 = s.leaders[1];
+  const era = LG.eraTitle(s, L0, L0.end);
+  return { ok: L0.score && L0.score.total >= 0 && L0.end && L0.start && L1.start && typeof era === 'string' && era.length > 3 && L0.summary, info: L0.name + ': ' + era + ' · ' + L0.score.total + '/100' };
+});
+T('V0.8.6: Tarihten ayrılış noktaları yalnızca kayıtta karşılığı olanı yazar', () => {
+  const s = ng(74); AP.autoDecide(CW, s); const t0 = LG.turns(s);
+  s.chars.beria.arrested = s.t + 1; CW.Events.queue(s, 'hungary_crisis'); const d = s.decisions.find(x => x.ev === 'hungary_crisis'); const o = CW.Events.options(s, d)[0]; CW.Events.choose(s, d.id, 0);
+  const T1 = LG.turns(s), be = T1.find(x => x.y === 1953), hu = T1.find(x => /Macaristan/.test(x.real));
+  const early = t0.filter(x => x.y >= 1957).length === 0 || t0.every(x => !/1991/.test(x.real));
+  return { ok: be && /tutuklandı/.test(be.game) && hu && hu.game.indexOf(o.t) >= 0 && early, info: be && be.game + ' · ' + (hu && hu.game) };
+});
+T('V0.8.6: Gönüllü son: kampanya bitirilir, kitap açılır, devam edilebilir; kritik dosya varken bitirilemez', () => {
+  const s = ng(75); AP.autoDecide(CW, s); run(s, 6); CW.Events.queue(s, 'hungary_crisis'); const blocked = LG.retire(s).ok === false;
+  s.decisions = s.decisions.filter(d => !d.critical); const r = LG.retire(s); const over = s.phase === 'over' && s.over.type === 'retire' && s.leaders[s.leaders.length - 1].score;
+  const c = CW.Turn.continueAfter(s); run(s, 2);
+  return { ok: blocked && r.ok && over && c.ok && s.phase === 'play' && s.cont, info: 'son: ' + (over ? 'retire' : '-') + ', devam ' + c.ok };
+});
+T('V0.8.6: Kayıt/yükleme: on yıllar korunur; eski kayıtta geçmiş on yıllar bildirim üretmeden yaklaşık doldurulur', () => {
+  const s = ng(76); AP.autoDecide(CW, s); run(s, 245); const n0 = s.legacy.decades.length;
+  const s2 = CW.Save.deserialize(CW.Save.serialize(s)).state;
+  const w = JSON.parse(CW.Save.serialize(s)); delete w.state.legacy; w.state.mig = 9; w.state.notes = w.state.notes.filter(n => n.kind !== 'legacy');
+  const r = CW.Save.deserialize(JSON.stringify(w)), s3 = r.state;
+  return { ok: n0 === 2 && s2.legacy.decades.length === 2 && r.ok && s3.mig === 10 && s3.legacy.decades.length === 2 && s3.legacy.decades.every(d => d.partial && d.sc.people !== undefined) && !s3.notes.some(n => n.kind === 'legacy'),
+    info: 'eski kayıt: ' + s3.legacy.decades.map(d => d.total + ' (kısmi)').join(', ') };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

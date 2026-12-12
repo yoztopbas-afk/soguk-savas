@@ -40,11 +40,11 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # QUICK=1: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 143 test (V0.8.4), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 150 test (V0.8.6), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (54 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (56 kontrol), JS hatası olmamalı
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
 
@@ -63,4 +63,5 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - Kalibrasyon sayıları "KALİBRASYON" yorumuyla işaretlenir; tarihsel kesinlik iddia etme.
 - V0.8.3: yeni ya da yeniden ayarlanan denge katsayıları `src/data/tuning.js` (`CW.TUNE`) içine konur; modülde aynı sayıyı ayrıca tutma.
 - V0.8.4 erken uyarı (`sim/warn.js`) simülasyonu DEĞİŞTİRMEZ: oyunun RNG'sine ve `CW.uid` sayacına dokunmaz, yalnızca `s.warn` ve `s.notes`a yazar (testi var). Yeni öneri türü eklerken `W.exec` beyaz listesine gerçek bir motor işlemi bağlayın; sahte işlem eklemeyin.
+- V0.8.6 tarihin hükmü (`sim/legacy.js`) de yalnızca kayıt tutar: RNG'ye, `CW.uid`'ye ve oyun geçmişine dokunmaz; yalnızca `s.legacy`, dönem karnesi (`term.score`) ve kendi kimlikli bildirimini yazar (testi var). Prezidyum hizip görüşleri bilgi amaçlıdır, parti desteğini değiştirmez. Katsayılar `CW.TUNE.legacy` içinde.
 - Arayüz eklentileri çekirdek fonksiyonları sarmalamaz; `U.hook(ad, fn)` ile kaydolur (app.js başındaki listeye bak). Yeni bir kanca noktası gerekiyorsa app.js'ye `U.runHooks` çağrısı ekle.

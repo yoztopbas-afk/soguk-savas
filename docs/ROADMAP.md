@@ -29,6 +29,9 @@ Kurumlardan gelecek odaklı uyarı, fırsat ve öneriler; tahmin motorunun yenid
 ## V0.8.5 — Portre Paketi V2.0 (TAMAMLANDI, 12 Aralık 2026)
 194 portre; tarihsel karakterler, ABD başkanları ve eşleşen yabancı liderler; kurgusal kadroya dondurulmuş havuzdan kalıcı portre. Ayrıntı: GELISTIRME_RAPORU.md.
 
+## V0.8.6 — Tarihin hükmü ve alternatif tarih kitabı (TAMAMLANDI, 13 Aralık 2026)
+Altı ölçütlü karne (on yıllık ve dönemlik), Prezidyum hizip görüşleri, lider bölümleri, tarihten ayrılış noktaları, gönüllü son, indirilebilir kitap. Ayrıntı: GELISTIRME_RAPORU.md.
+
 ## Sıradaki adaylar (V1.0'a doğru)
 - Portreler: paketteki ama oyunda adı geçmeyen kişiler (de Gaulle, Thatcher, Türk siyasetçiler vb.) için demokrasilerde lider adlarının simülasyona eklenmesi (mekanik değişikliği; ayrı karar).
 - Erken uyarı: tahmin isabetinin daha çok gösterge için ölçülmesi; savaş ve dış politikada model tabanlı (eğilim dışı) tahmin.
@@ -40,7 +43,7 @@ Kurumlardan gelecek odaklı uyarı, fırsat ve öneriler; tahmin motorunun yenid
 - Bakanların kişisel hedefleri, siyasi ittifaklar ve gerçek halefiyet mücadelesi.
 - Görsel iyileştirme (mevcut yerleşim korunarak).
 - **Denge:** pasif oyunda savunma payı %9'da sabit (CIA tahmini %12–17); uydu krizlerinin sıklığı oynanışla izlenmeli.
-- **Anlam ve yön:** beş yıllık plan hedefleri, otomatik kayıt, aylık özetin önceliklendirilmesi, alternatif tarih özeti.
+- **Anlam ve yön:** beş yıllık plan hedefleri, otomatik kayıt, aylık özetin önceliklendirilmesi (alternatif tarih özeti V0.8.6'da eklendi).
 - **Geç oyun (GPT 50–62, 113–120):** 1970 sonrası durgunluk, yaşlanan liderlik, reform baskısı, pasif oyunda 1965–90 gıda kıtlığı dengesi.
 - **Karakterler:** halef mücadelesi, hizip liderlerinin kişisel hedefleri; kullanıcı portre yükleme (ertelendi).
 

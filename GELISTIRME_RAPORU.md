@@ -1,4 +1,34 @@
-# Geliştirme Raporu — V0.8.5, V0.8.4, V0.8.3, V0.8.2, V0.8.1, V0.8, V0.7, V0.6, V0.5.3, V0.5.2, V0.5.1, V0.5, V0.4.1, V0.4, V0.3.2, V0.3.1 ve V0.3
+# Geliştirme Raporu — V0.8.6, V0.8.5, V0.8.4, V0.8.3, V0.8.2, V0.8.1, V0.8, V0.7, V0.6, V0.5.3, V0.5.2, V0.5.1, V0.5, V0.4.1, V0.4, V0.3.2, V0.3.1 ve V0.3
+
+## V0.8.6 — Tarihin hükmü ve alternatif tarih kitabı (13 Aralık 2026; simülasyon değişmedi)
+
+Oyunun sabit bir kazanma koşulu yoktu; oyuncu ne kadar iyi oynadığını yalnızca "Tarihle karşılaştırma" tablosundan çıkarabiliyordu. Bu sürüm bir hüküm ve anlatı ekliyor, mekaniklere dokunmuyor.
+
+### Karne (`CW.Legacy.score`)
+- **Ekonomi:** GSYH'nin gerçek SSCB eğrisine (1989 sonrası müdahalesiz oyun eğrisine) oranı, logaritmik.
+- **Halk:** son 10 yılın ortalama memnuniyeti, referansa göre.
+- **Güç:** SSCB/ABD güç oranı, logaritmik.
+- **Nüfuz:** müttefik ve ortak sayısı (10 = tarihe yakın).
+- **Devlet:** devlet kontrolü; ayrılan her cumhuriyet −12, sonradan katılan cumhuriyetler en çok +10.
+- **Bedel:** baskı, müdahale, asker kaybı, kıtlık ve tasfiyelerin ağırlıklı toplamı, referansa göre (her iki katına −12).
+- Katsayılar `CW.TUNE.legacy` içinde, KALİBRASYON olarak işaretli. Müdahalesiz oyunda (tohum 7/11/23) on yıl toplamları 45–61.
+
+### Kayıt
+- `s.legacy.decades`: her on yıl bir kez (t % 120 = 0) kapanır; karne, lider ve Prezidyum hizip görüşleriyle.
+- Lider değişiminde `term.end` (dönem sonu sayıları) ve `term.score`. İlk liderin başlangıç sayıları yeni oyunda yazılıyor.
+- Modül RNG'ye, `CW.uid`'ye ve oyun geçmişine dokunmuyor; bildirim kimliği kendine ait. Test: 125 ay açık/kapalı birebir aynı sonuç.
+- Taşıma adımı 10: eski kayıtta geçmiş on yıllar istatistiklerden yaklaşık (kısmi: ekonomi, halk, devlet) doldurulur.
+
+### Kitap (`ui/book.js`)
+- Kapak ve hüküm, lider bölümleri (portre, dönem başlığı, özet, başlangıç/bitiş sayıları, önemli olaylar, karne), on yılların karnesi, tarihten ayrılış noktaları, sonsöz, kronoloji (en çok 400 satır).
+- Ayrılış noktaları yalnızca kayıtta karşılığı olan olayları yazar: XX. Kongre kararı, Macaristan, Berlin, Küba füzeleri, Prag Baharı, Afganistan, uzay yarışı, nükleer denge, savaşlar, katılan/ayrılan cumhuriyetler vb.
+- "Kitabı indir": dış bağlantısı olmayan tek HTML dosyası.
+- Gönüllü son (`retire`): devam edilebilen yeni bir son türü.
+
+### Bilinen sınırlar
+- Prezidyum görüşleri şimdilik yalnızca bilgi; bir sonraki sürümlerde (kişisel hırslar) mekaniğe bağlanabilir.
+- Eski kayıtlarda geçmiş on yılların güç, nüfuz ve bedel ölçütleri bilinmiyor; karne kısmi.
+- Karne referansları kalibrasyon değeridir, tarihsel kesinlik iddiası yok.
 
 ## V0.8.5 — Portre Paketi V2.0 (12 Aralık 2026; oyun mekaniği ve kayıt şeması değişmedi)
 

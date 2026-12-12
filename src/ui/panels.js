@@ -335,6 +335,7 @@
       var stateB = h;
       h = sec0 + U.ovSec('bloc', 'Blok gücü ve dünya', blocB + worldB, true) + U.ovSec('eco', 'Ekonomi', ecoB.replace('<h3>Ekonomi</h3>', ''), true) + U.ovSec('state', 'Devlet aygıtı ve nüfuz alanı', stateB.replace('<h3>Devlet aygıtı</h3>', ''), false);
       if (U.histBlock) h += U.ovSec('hist', 'Tarihle karşılaştırma', U.histBlock(s).replace('<h3>Tarihle karşılaştırma</h3>', ''), false);
+      if (U.legacyBlock) h += U.ovSec('legacy', 'Tarihin hükmü (şimdiye kadar)', U.legacyBlock(s), false); // V0.8.6
       if (U.trendBlock) h += U.ovSec('trend', 'Eğilimler (son 10 yıl)', U.trendBlock(s).replace(/^<h3>[^<]*<\/h3>/, ''), false);
     }
     if (T.cur === 'review') {
@@ -379,6 +380,7 @@
       h += spark(s, 'heg', 100, 'ABD hegemonyası') + spark(s, 'ug', 100, 'ABD büyümesi %');
     }
     if (T.cur === 'hist') h += '<div class="timeline" style="max-height:none">' + s.history.slice().reverse().filter(function (x) { return x.imp >= 2; }).map(function (x) { return '<div class="small"><b>' + CW.dateStr(x.t) + '</b> — ' + E(x.text) + '</div>'; }).join('') + '</div>';
+    if (T.cur === 'leaders' && U.book) h += '<div class="row" style="margin-bottom:6px">' + btn('Tarih kitabını aç', 'book', {}, null, 'sm') + '<span class="small muted">Her lider dönemi kitapta ayrı bir bölüm.</span></div>';
     if (T.cur === 'leaders') h += s.leaders.slice().reverse().map(function (L) { return '<div class="card"><b>' + E(L.name) + '</b> <span class="muted">' + CW.dateStr(L.from) + ' – ' + (L.to !== null ? CW.dateStr(L.to) : 'görevde') + '</span><p class="small">' + E(L.summary || 'Dönem sürüyor. ' + (L.log.slice(-3).map(function (x) { return x.text; }).join(' '))) + '</p></div>'; }).join('');
     if (T.cur === 'us') h += s.us.terms.slice().reverse().map(function (t) { var pid = (CW.DATA.usPool.filter(function (p) { return p.name === t.name; })[0] || {}).id; return '<div class="small"><span class="ptin">' + (CW.Portrait.usId ? CW.Portrait.byId(CW.Portrait.usId(null, pid || '', t.name), 22, 27) : '') + '</span>' + E(t.name) + ' (' + (t.party === 'R' ? 'Cumhuriyetçi' : 'Demokrat') + ') — ' + CW.dateStr(Math.max(0, t.from)) + ' – ' + (t.to !== null ? CW.dateStr(t.to) : 'görevde') + '</div>'; }).join('') + '<p class="muted small">Gerçek kişiler tarihsel adaylardır; seçim sonuçları simülasyona bağlıdır. "Kurgusal" işaretli adaylar oyun içinde üretilmiştir.</p>';
     return { title: 'Güç Dengesi ve Tarihçe', html: h };
@@ -391,6 +393,7 @@
     if (U.stopsBlock) h += U.stopsBlock();
     h += '<h3>Ayarlar</h3><label class="small"><input type="checkbox" data-c="reviewPref"' + (U.showReview ? ' checked' : '') + '> Ay sonunda aylık değerlendirme kartını göster</label>';
     h += '<div class="card small">Dünya tohumu: <b>' + s.seed + '</b>. Aynı tohum ve aynı kararlar aynı tarihi üretir (deterministik RNG; durum kayıtta saklanır).</div>';
+    if (U.book && s.phase === 'play') h += '<h3>Kampanyayı bitir</h3><p class="small">Oyunun zorunlu bir sonu yok. İstediğiniz an burada bitirip tarihin hükmünü ve alternatif tarih kitabını görebilir, sonra dilerseniz kaldığınız yerden devam edebilirsiniz.</p><div class="row">' + btn('Kampanyayı burada bitir', 'retire', {}, s.decisions.some(function (d) { return d.critical; }) ? 'Önce kritik karar dosyalarını sonuçlandırın' : null, 'sm sec') + btn('Tarih kitabını aç', 'book', {}, null, 'sm sec') + '</div>';
     h += '<div class="row" style="margin-top:6px">' + (U.guideBlock ? btn('İlk yıl rehberini göster', 'guideOn', {}, null, 'sm sec') : '') + (U.manual ? btn('Oyun kılavuzunu aç', 'manual', {}, null, 'sm sec') : '') + '</div>';
     return { title: 'Kayıt ve Yükleme', html: h };
   };

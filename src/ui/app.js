@@ -249,6 +249,7 @@
     if (p[0] === 'treaties') { U.tab.dip = 'treaties'; return U.open('diplomacy'); }
     if (p[0] === 'orgs') { U.tab.dip = 'orgs'; return U.open('diplomacy'); }
     if (p[0] === 'chronicle') { U.tab.power = 'leaders'; return U.open('power'); }
+    if (p[0] === 'book' && U.book) return U.book(p[1]);
     if (U.P[p[0]]) U.open(p[0]);
   };
   // ---------- Olay yönlendirme ----------
@@ -343,6 +344,7 @@
     var C = s.counters, kp = U.kpi;
     $('end').innerHTML = '<div class="startbox"><div class="sbanner"><h1 class="title">' + E(o.title) + '</h1><p class="subtitle">' + CW.dateStr(s.t) + ' · ' + CW.fmt(yrs, 1) + ' yıllık yönetim</p>' +
       '<div class="endtext">' + E(o.text) + '</div>' +
+      (CW.Legacy ? (function () { var sc = CW.Legacy.score(s); return '<h3>Tarihin hükmü: ' + E(sc.grade) + ' (' + sc.total + '/100)</h3><p class="small muted">Tarihe yakın gidişat = 50.</p>' + (U.legacyBars ? U.legacyBars(sc) : '') + '<div class="row" style="margin:8px 0"><button class="tbtn primary" data-a="book">Alternatif tarih kitabını oku</button></div>'; })() : '') +
       (o.type === 'nuclear' ? '' : '<h3>Ekonomik sonuçlar</h3><div class="grid3">' + kp('GSYH (1953=150)', CW.fmt(st1.gdp, 0)) + kp('Yıllık ort. büyüme', CW.pct(gdpAnn)) + kp('Yaşam standardı (1953=1)', CW.fmt(st1.ls, 2)) + '</div>') +
       '<h3>Toplumsal bedeller</h3><div class="grid3">' + kp('Baskı operasyonları', C.repression) + kp('Askerî müdahaleler', C.interventions) + kp('Sovyet asker kaybı (bin, model)', CW.fmt(C.casualties, 1)) + kp('Kıtlık ayları', C.famine) + kp('Tasfiyeler', C.purges) + kp('Ayrılan cumhuriyetler', s.flags.secessions || 0) + '</div>' +
       '<h3>Diplomatik miras</h3><p>' + (allies.length ? 'Müttefikler ve ortaklar: ' + E(allies.join(', ')) + '.' : 'Kalıcı müttefik kalmadı.') + ' ' + (orgs.length ? 'Üyesi olunan kuruluşlar: ' + E(orgs.join(', ')) + '.' : '') + '</p>' +

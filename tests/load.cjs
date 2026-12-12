@@ -1,6 +1,6 @@
 // Simülasyonu arayüz olmadan Node içinde yükler (tek iş parçacığı).
 const fs = require('fs'), vm = require('vm'), path = require('path');
-const FILES = ['core/util.js','data/tuning.js','data/mapdata.js','data/countries.js','data/politics.js','data/world.js','sim/state.js','sim/capacity.js','sim/economy.js','sim/politics.js','sim/union.js','sim/world.js','sim/actors.js','sim/leaders.js','sim/diplomacy.js','sim/military.js','sim/warplan.js','sim/science.js','sim/events.js','sim/events2.js','sim/influence.js','sim/empire.js','sim/rivals.js','sim/lategame.js','sim/powers.js','sim/uspolitics.js','sim/nuclear.js','sim/realism.js','sim/advisor.js','sim/warn.js','sim/turn.js','sim/forecast.js'];
+const FILES = ['core/util.js','data/tuning.js','data/mapdata.js','data/countries.js','data/politics.js','data/world.js','sim/state.js','sim/capacity.js','sim/economy.js','sim/politics.js','sim/union.js','sim/world.js','sim/actors.js','sim/leaders.js','sim/diplomacy.js','sim/military.js','sim/warplan.js','sim/science.js','sim/events.js','sim/events2.js','sim/influence.js','sim/empire.js','sim/rivals.js','sim/lategame.js','sim/powers.js','sim/uspolitics.js','sim/nuclear.js','sim/realism.js','sim/advisor.js','sim/warn.js','sim/legacy.js','sim/turn.js','sim/forecast.js'];
 module.exports = function load() {
   const ctx = { console, Math, JSON, Date };
   vm.createContext(ctx);

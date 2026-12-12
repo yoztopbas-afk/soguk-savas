@@ -480,3 +480,33 @@ img.pt{display:block;object-fit:cover;object-position:50% 20%;filter:sepia(.12) 
 .figs .fig{display:flex;gap:6px;align-items:center}
 .news.npt .ptin{float:left;margin:2px 8px 2px 0}
 .news.npt::after{content:'';display:block;clear:both}
+/* V0.8.6: Tarih kitabı (kılavuzla aynı pencere düzeni) ve karne çubukları */
+#book{position:fixed;inset:0;z-index:85;background:rgba(20,14,10,.6);display:none;align-items:center;justify-content:center;padding:14px}
+#book.open{display:flex}
+#book .mdlg{max-width:980px;width:100%;height:min(700px,94vh);display:flex;flex-direction:column}
+#book header{display:flex;align-items:center;gap:8px}
+#book .mbody{display:flex;flex:1;min-height:0}
+#book .mnav{width:250px;flex:none;border-right:1px solid var(--line);background:var(--paper2);overflow:auto;padding:6px 0}
+#book .mnav button{display:block;width:100%;text-align:left;background:none;border:0;padding:7px 12px;cursor:pointer;font-size:13px;color:var(--ink)}
+#book .mnav button:hover{background:var(--paper3)}
+#book .mnav button.on{background:var(--paper);border-left:3px solid var(--red);font-weight:600;color:var(--bord)}
+#book article{flex:1;overflow:auto;padding:12px 20px 16px;font-size:14px;line-height:1.6;font-family:var(--serif)}
+#book article h4{margin:12px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--bord);font-family:var(--sans,inherit)}
+#book article ul{margin:0 0 8px 18px;padding:0}
+@media (max-width:640px){#book .mbody{flex-direction:column}#book .mnav{width:auto;max-height:150px;border-right:0;border-bottom:1px solid var(--line)}}
+.lgcover{text-align:center;border-bottom:1px solid var(--line);padding:10px 0 12px;margin-bottom:10px}
+.lgcover h2{font-size:26px;letter-spacing:.04em;margin:4px 0;color:var(--bord)}
+.lgkick{text-transform:uppercase;letter-spacing:.1em;font-size:11px;color:var(--red)}
+.lgverdict{font-size:16px}
+.lghead{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.lghead h3{margin:2px 0}
+.lgbar{display:flex;gap:8px;align-items:center;font-size:12.5px;margin:2px 0}
+.lgbar .lgl{width:72px;flex:none}
+.lgbar .lgt{position:relative;flex:1;height:8px;background:var(--paper3);border:1px solid var(--line)}
+.lgbar .lgt i{position:absolute;left:0;top:0;bottom:0;background:var(--bord)}
+.lgbar .lgt b{position:absolute;top:-3px;bottom:-3px;width:1px;background:var(--anth)}
+.lgbar .lgv{width:28px;text-align:right;font-variant-numeric:tabular-nums}
+.lgtab{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}
+.lgtab td,.lgtab th{border-bottom:1px solid var(--line);padding:3px 6px;text-align:left;vertical-align:top}
+.lgtab .r{text-align:right}
+.lgturn td:first-child{width:44px;font-weight:600}

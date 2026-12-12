@@ -36,6 +36,7 @@ src/
   ui/portrait-assets.js V0.8.5: Portre Paketi V2.0 gömülü görselleri (paket dosyası, değiştirilmedi)
   ui/portrait-pack.js V0.8.5: portre eşleştirme (karakter kimliği, ABD başkanı, lider adı, dondurulmuş kurgusal havuz, olay kişileri); SVG yedek
   sim/warn.js         V0.8.4: CW.Warn — erken uyarı: dedektörler, eğilim ve tahmin (Forecast.step) tabanlı süre/güven, dosya yaşam döngüsü (s.warn), öneri beyaz listesi (W.exec). Simülasyonu değiştirmez.
+  sim/legacy.js       V0.8.6: CW.Legacy — tarihin hükmü: 6 ölçütlü karne (score), on yıl kapanışları (s.legacy.decades), dönem karnesi (onTermEnd), dönem başlıkları, tarihten ayrılış noktaları (turns), gönüllü son (retire), eski kayıtlar için yaklaşık doldurma (backfill). Yalnızca kayıt tutar.
   sim/turn.js         CW.Turn — zaman (advance/closeMonth/advanceMonth), aylık değerlendirme, raporlar, çöküş/zafer, dönem özetleri; CW.Save (sürüm 2, migrate)
   sim/forecast.js     CW.Forecast — V0.3 karar önizlemesi: durumun JSON kopyası üzerinde 36 ay yalnızca Economy.month + Politics.tickLaws + expectStep + cumhuriyet memnuniyeti işletilir; temel senaryo önbelleklenir (baseline), compare/policy/option/program, lines, factions
   ui/icons.js         SVG çizgi ikonları (CW.ICON)
@@ -49,6 +50,7 @@ src/
   ui/dossier.js       Sağ panel: SSCB özeti, ülke dosyası (özet/müzakere/eylemler/istihbarat), sömürge, cumhuriyet
   ui/panels3.js       V0.7 blokları: büyük aktörler, uydu durumu, ABD iç siyaseti, bilgi akışı, nükleer denge, rapor disiplini, Batı tahmini, demografi
   ui/manual.js        V0.8.2 oyun kılavuzu (U.MANUAL bölümleri, #manual katmanı; başlangıç ekranı, sol menü, rehber, kayıt ekranı ve ilk iki yılın karar dosyalarından erişim)
+  ui/book.js          V0.8.6: alternatif tarih kitabı (#book katmanı; kapak ve hüküm, lider bölümleri, on yıl karneleri, ayrılış noktaları, sonsöz, kronoloji), tek dosya HTML olarak indirme, Genel bakış karnesi, gönüllü son düğmesi
   ui/helper.js        V0.8 yardımcıları: öncelik kartı, üst çubuk eğilimi ve 'neden?' penceresi (#whypop), tarih kıyası, eğilim grafikleri, rehber, karar önizlemesi (U.decision sarmalayıcısı), Riskler harita modu, durma kuralları (U.advance sarmalayıcısı, localStorage), haber filtresi/gruplama, kavram ipuçları (U.gloss)
 ```
 

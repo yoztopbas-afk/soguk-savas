@@ -49,6 +49,7 @@
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
       if (s.phase === 'play') T.review(s, prevT);
       if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)
+      if (CW.Legacy) CW.Legacy.month(s); // V0.8.6: on yıllık değerlendirme (yalnızca kayıt)
     }
     return { ok: true, closed: true, pause: !!s.pauseReq || s.phase !== 'play', msg: CW.dateStr(s.t) };
   };
@@ -178,6 +179,7 @@
   T.finish = function (s, type) {
     var map = {
       su_collapse: ['Sovyet süper güç düzeninin çözülmesi', 'Ekonomik kriz, mali çöküş, nüfuz kaybı ve merkezî otoritenin dağılması birbirini besledi. Birlik artık bir süper güç olarak işlemiyor. Tarih, bu dönemi hangi kararların hızlandırdığını tartışacak.'],
+      retire: ['Kampanya burada kapandı', 'Moskova\'daki yönetim tarihin hükmünü bu noktada vermeyi seçti. Dünya durmuyor; kitabın son sayfası şimdilik burada yazıldı. Dilerseniz kaldığınız yerden devam edebilirsiniz.'],
       us_collapse: ['ABD süper güç düzeninin çözülmesi', 'Washington; ekonomik bunalım, mali kriz, toplumsal çalkantı ve küresel nüfuz kaybını aynı anda yönetemedi. Amerikan düzeni geri dönülmez biçimde dağıldı ve Sovyetler Birliği dünyanın belirleyici gücü olarak kaldı.'],
       us_eclipse: ['Barışçıl üstünlük', 'Sovyet ekonomisi, bilimi ve uluslararası ortaklıkları on yıl boyunca ABD\'yi geride bıraktı; dolar sisteminin çekim gücü azaldı. Washington hâlâ güçlü, ancak artık dünyanın tek ekonomik merkezi değil. Soğuk Savaş, nükleer felaket olmadan Moskova lehine sona erdi.']
     }[type];
@@ -185,7 +187,7 @@
     CW.Politics.endTerm(s, 'oyun sonu');
     CW.hist(s, map[0] + '.', 5, 'politics');
   };
-  T.CONTINUABLE = { us_collapse: true, us_eclipse: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
+  T.CONTINUABLE = { us_collapse: true, us_eclipse: true, retire: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
   T.continueAfter = function (s) { if (!s.over || !T.CONTINUABLE[s.over.type]) return CW.fail('Bu sondan sonra devam edilemez: ' + (s.over ? s.over.title : '')); s.contFrom = s.over.type; s.phase = 'play'; s.cont = true; s.over = null; var L = s.leaders[s.leaders.length - 1]; L.to = null; L.summary = null; return CW.ok('Serbest oyuna devam.'); };
 
   // ---------- Dönem özetleri (gerçek verilere dayalı) ----------
@@ -306,7 +308,8 @@
         CW.note(s, 'economy', 'Teknoloji ithalatı yeniden açıldı', 'Eski sürümde petrol çöküşündeki "ithalatı kıs" seçeneği teknoloji ithalatını kalıcı olarak kapatıyordu. Bu kayıtta politika açık hâle getirildi; istemiyorsanız Ekonomi ekranından kapatabilirsiniz.', 'economy');
       }
     } },
-    { id: 9, ver: '0.8.4', why: 'erken uyarı sistemi: boş başlar, bildirim üretmeden ilk değerlendirme', fn: function (s) { if (CW.Warn && (!s.warn || typeof s.warn !== 'object')) { s.warn = CW.Warn.fresh(); if (s.phase === 'play') CW.Warn.month(s, true); } } }
+    { id: 9, ver: '0.8.4', why: 'erken uyarı sistemi: boş başlar, bildirim üretmeden ilk değerlendirme', fn: function (s) { if (CW.Warn && (!s.warn || typeof s.warn !== 'object')) { s.warn = CW.Warn.fresh(); if (s.phase === 'play') CW.Warn.month(s, true); } } },
+    { id: 10, ver: '0.8.6', why: 'tarihin hükmü: geçmiş on yıllar istatistiklerden yaklaşık olarak doldurulur', fn: function (s) { if (CW.Legacy && (!s.legacy || typeof s.legacy !== 'object')) { CW.Legacy.init(s); CW.Legacy.backfill(s); } } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

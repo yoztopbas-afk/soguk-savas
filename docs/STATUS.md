@@ -1,9 +1,18 @@
-# Durum (STATUS) — V0.8.5
+# Durum (STATUS) — V0.8.6
 
-**Sürüm:** 0.8.5 · **Kayıt şeması:** 2 (v1 kayıtları otomatik dönüştürülür; V0.4 kayıtları değişmeden yüklenir) · **Tarih:** 12 Aralık 2026
-**Boyut:** 49 modül, tek HTML ~3,8 MB (portreler gömülü; çevrimdışı).
+**Sürüm:** 0.8.6 · **Kayıt şeması:** 2 (v1 kayıtları otomatik dönüştürülür; V0.4 kayıtları değişmeden yüklenir) · **Tarih:** 13 Aralık 2026
+**Boyut:** 51 modül, tek HTML ~3,9 MB (portreler gömülü; çevrimdışı).
 
 ## Tamamlanan özellikler (çalışıyor ve testli)
+
+### V0.8.6 — Tarihin hükmü ve alternatif tarih kitabı (`sim/legacy.js`, `ui/book.js`; simülasyon değişmedi)
+- Altı ölçütlü karne: ekonomi, halk, güç, nüfuz, devlet, bedel. 50 puan gerçek tarihe yakın gidişat. Toplam ağırlıklı (ekonomi ve halk 20, diğerleri 15); derece: Olağanüstü (>80), Başarılı (>62), Tarihe yakın (>42), Zayıf (>22), Felaket.
+- Her on yılda bir (Mart 1963, 1973, …) karne kaydedilir ve bildirim gelir; Prezidyum hiziplerinin görüşü (memnun/kararsız/hoşnutsuz) yazılır. Hizip görüşleri bilgi amaçlıdır, parti desteğini değiştirmez.
+- Lider değiştiğinde dönem kapanır: dönem karnesi, dönem başlığı (ör. "Reform yılları", "Durgunluk") ve başlangıç/bitiş sayıları.
+- Alternatif tarih kitabı (sol menü → Tarih kitabı; Genel bakış; Güç dengesi → liderler; son ekranı): kapak ve hüküm, her lider için bir bölüm (portre, özet, sayılar, önemli olaylar, karne), on yılların karnesi, tarihten ayrılış noktaları (yalnızca kayıtta karşılığı olan 14 tür), sonsöz, kronoloji. Tek HTML dosyası olarak indirilebilir.
+- Gönüllü son: Kayıt ve ayarlar → "Kampanyayı bitir". Kritik karar beklerken kapalı. Son ekranında karne ve kitap; ardından devam edilebilir.
+- Eski kayıtlar (taşıma adımı 10): geçmiş on yıllar istatistik geçmişinden yaklaşık ve kısmi (ekonomi, halk, devlet) doldurulur; bildirim üretilmez.
+- Kalibrasyon (`CW.TUNE.legacy`, müdahalesiz oyun, 3 tohum, 50 yıl): on yıl toplamları 45–61, hepsi "Tarihe yakın" bandında.
 
 ### V0.8.5 — Portre Paketi V2.0 (`ui/portrait-assets.js`, `ui/portrait-pack.js`; mekanik ve kayıt şeması değişmedi)
 - 194 yapay zekâ üretimi temsili portre (arşiv fotoğrafı değil; benzerlik doğrulanmadı). Tek HTML'e gömülü, harici bağlantı yok.
@@ -232,7 +241,19 @@
 - Batı bloğu tepkisi: 6 + ABD duruşu (0/4/7) + max(0, −güven)/7 (+15 askerî yardım).
 - Ekonomi seçenek tahminleri: Cobb-Douglas α = 0,35 ile kaba sermaye etkisi.
 
-## Gerçek test sonuçları (V0.8.5, bu oturumda çalıştırıldı)
+## Gerçek test sonuçları (V0.8.6, bu oturumda çalıştırıldı)
+
+| Komut | Sonuç |
+|---|---|
+| `node tests/run-tests.cjs` | **150/150 geçti** (143 + 7 V0.8.6 testi: kalibrasyon, karnenin tepkisi, simülasyonu değiştirmeme, lider bölümü, ayrılış noktaları, gönüllü son, kayıt/yükleme ve eski kayıt doldurma). |
+| `npm run test:quick` | 133/133 (17 yavaş test atlanır). |
+| `node tests/history.cjs` | **21/21**, çıkış kodu 0. |
+| `node tests/scenarios.cjs` | Çıkış kodu 0. |
+| `node tests/fuzz.cjs 3 420` | Uygulanamayan karar 0, hatalı tohum 0. |
+| `python3 tests/ui-smoke.py` | **56/56 geçti** (yeni: tarih kitabı menüden açılır, bölümler, Esc, indirilecek HTML, gönüllü son, son ekranında karne ve kitap, devam). |
+| Kullanıcının 2006 kaydı | Geliştirme sırasında tarayıcıda yüklendi: taşıma adımı 10 beş on yılı kısmi doldurdu, kitap 4 lider bölümüyle açıldı, JS hatası yok. Son derlemeyle yeniden denenmedi. |
+
+## Önceki test sonuçları (V0.8.5)
 
 | Komut | Sonuç |
 |---|---|
