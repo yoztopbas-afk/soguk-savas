@@ -81,5 +81,5 @@
   H.planO = function (el) { if (U.planPick) U.planPick.o = el.dataset.v; U.render(); };
   H.planA = function (el) { if (U.planPick) U.planPick.a = +el.dataset.v; U.render(); };
   H.planAdopt = function () { var p = U.planPick; if (!p) return; U.res(PL.adopt(U.s, p.o, p.a)); };
-  H.planRevise = function () { if (!window.confirm('Plan revize edilsin mi? Hedefler gerçekleşen düzeye düşer; Parti içinde zayıflık sayılır ve bu plan bir daha revize edilemez.')) return; U.res(PL.revise(U.s)); };
+  H.planRevise = function () { if (!U.conf('Plan revize edilsin mi? Hedefler gerçekleşen düzeye düşer; Parti içinde zayıflık sayılır ve bu plan bir daha revize edilemez.')) return; U.res(PL.revise(U.s)); };
 })();

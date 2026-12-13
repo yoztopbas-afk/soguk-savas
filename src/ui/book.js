@@ -101,12 +101,10 @@
       C.map(function (c) { return '<section><h2>' + E(c[1]) + '</h2>' + c[2]().replace(/<button[^>]*>.*?<\/button>/g, '') + '</section>'; }).join('') + '<p class="muted small">Soğuk Savaş oyunundan üretildi. Portreler yapay zekâ ile üretilmiş temsili illüstrasyonlardır.</p></body></html>';
   };
   H.bookSave = function () {
-    var s = U.s, html = U.bookHTML(s), b = new Blob([html], { type: 'text/html' }), a = document.createElement('a');
-    a.href = URL.createObjectURL(b); a.download = 'Alternatif-tarih-1953-' + CW.year(s.t) + '.html'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
-    U.toast('Kitap indirildi');
+    var s = U.s; U.saveFile('Alternatif-tarih-1953-' + CW.year(s.t) + '.html', U.bookHTML(s), 'text/html');
   };
   // Gönüllü son
-  H.retire = function () { if (!confirm('Kampanyayı burada bitirip tarih kitabını kapatmak istiyor musunuz? Dilerseniz sonra kaldığınız yerden devam edebilirsiniz.')) return; var r = Lg.retire(U.s); U.res(r); if (r.ok) U.endScreen(); };
+  H.retire = function () { if (!U.conf('Kampanyayı burada bitirip tarih kitabını kapatmak istiyor musunuz? Dilerseniz sonra kaldığınız yerden devam edebilirsiniz.')) return; var r = Lg.retire(U.s); U.res(r); if (r.ok) U.endScreen(); };
   // Erişim: sol menü
   U.hook('init', function () {
     var foot = document.querySelector('#nav .navfoot');

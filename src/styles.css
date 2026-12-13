@@ -515,3 +515,9 @@ img.pt{display:block;object-fit:cover;object-position:50% 20%;filter:sepia(.12) 
 .plbar{display:inline-block;position:relative;width:70px;height:7px;background:var(--paper3);border:1px solid var(--line);vertical-align:middle}
 .plbar i{position:absolute;left:0;top:0;bottom:0;background:var(--bord)}
 .plbar b{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--anth)}
+
+/* V0.8.8: sayfa içi onay */
+#ask{position:fixed;inset:0;background:rgba(20,14,10,.55);display:none;align-items:center;justify-content:center;z-index:60;padding:12px}
+#ask.open{display:flex}
+#ask .dlg{max-width:440px}
+#ask p{margin:0 0 10px}

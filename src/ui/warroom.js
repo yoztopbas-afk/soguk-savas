@@ -50,14 +50,14 @@
   H.warPrep = function (el) { U.res(WP.doPrep(U.s, el.dataset.v, el.dataset.k)); };
   H.warPropose = function (el) {
     var id = el.dataset.v, A = WP.assess(U.s, id, U.warGoal || 'regime');
-    if (A.ok && !confirm('SAVAŞ: ' + CW.cname(U.s, id) + ' — ' + WP.GOALS[A.goal] + '. Prezidyum çoğunluğu hazır. Bu karar geri alınamaz. Onaylıyor musunuz?')) return;
-    if (!A.ok && !confirm('Prezidyum çoğunluğu yok. Oylama kaybedilirse liderlik gücünüz 5 puan düşer. Yine de oylatılsın mı?')) return;
+    if (A.ok && !U.conf('SAVAŞ: ' + CW.cname(U.s, id) + ' — ' + WP.GOALS[A.goal] + '. Prezidyum çoğunluğu hazır. Bu karar geri alınamaz. Onaylıyor musunuz?')) return;
+    if (!A.ok && !U.conf('Prezidyum çoğunluğu yok. Oylama kaybedilirse liderlik gücünüz 5 puan düşer. Yine de oylatılsın mı?')) return;
     var r = WP.propose(U.s, id, U.warGoal || 'regime');
     U.res(r); if (r.ok) { var w = U.s.wars[U.s.wars.length - 1]; if (w) U.open('war', { id: w.id }); }
   };
   H.warForce = function (el) {
     var id = el.dataset.v;
-    if (!confirm('Savaşı Prezidyum\'a rağmen dayatmak liderlik gücünüzü 8 puan düşürür ve hizipleri kızdırır. Onaylıyor musunuz?')) return;
+    if (!U.conf('Savaşı Prezidyum\'a rağmen dayatmak liderlik gücünüzü 8 puan düşürür ve hizipleri kızdırır. Onaylıyor musunuz?')) return;
     var r = WP.propose(U.s, id, U.warGoal || 'regime', true); U.res(r); if (r.ok) { var w = U.s.wars[U.s.wars.length - 1]; if (w) U.open('war', { id: w.id }); }
   };
   H.warRoom = function (el) { U.open('warplan', { id: el.dataset.v }); };

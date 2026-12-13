@@ -43,10 +43,10 @@
     return '<div class="card ' + (t.status === 'broken' ? 'bad' : '') + '"><div class="row"><b>' + E(t.name) + '</b><span class="sp"></span><span class="small muted">' + CW.dateStr(t.start) + (t.months ? ' · ' + Math.max(0, t.months - el) + ' ay kaldı' : ' · süresiz') + '</span></div><ul class="small">' + t.clauses.map(function (c) { return '<li>' + E(Dp.clauseText(s, c)) + (c.broken ? ' <b class="neg">(ihlal edildi)</b>' : !c.live ? ' <span class="muted">(' + (c.phase - el) + ' ay sonra yürürlüğe girecek)</span>' : '') + '</li>'; }).join('') + '</ul>' + (act ? btn('Feshet', 'cancelTreaty', { v: t.id }, null, 'sm danger') : '<span class="pill">' + ({ expired: 'süresi doldu', broken: 'bozuldu', cancelled: 'feshedildi' }[t.status]) + '</span>') + '</div>';
   };
   H.dipSort = function (el) { U.dipSort = el.dataset.v; U.render(); };
-  H.cancelTreaty = function (el) { if (!confirm('Erken fesih, ortakların hafızasına söz ihlali olarak kaydedilir. Devam edilsin mi?')) return; U.res(Dp.cancel(U.s, el.dataset.v)); };
+  H.cancelTreaty = function (el) { if (!U.conf('Erken fesih, ortakların hafızasına söz ihlali olarak kaydedilir. Devam edilsin mi?')) return; U.res(Dp.cancel(U.s, el.dataset.v)); };
   H.orgInvite = function (el) { U.res(Dp.inviteOrg(U.s, el.dataset.v, document.getElementById('inv_' + el.dataset.v).value)); };
   H.orgBen = function (el) { U.res(Dp.setBenefit(U.s, el.dataset.k, el.dataset.v, el.checked)); };
-  H.orgDissolve = function (el) { if (!confirm('Kuruluş dağıtılsın mı?')) return; Dp.dissolve(U.s, el.dataset.v); U.res(CW.ok('Kuruluş dağıtıldı.')); };
+  H.orgDissolve = function (el) { if (!U.conf('Kuruluş dağıtılsın mı?')) return; Dp.dissolve(U.s, el.dataset.v); U.res(CW.ok('Kuruluş dağıtıldı.')); };
   H.orgCreate = function () {
     var inv = Array.prototype.slice.call(document.getElementById('noInv').selectedOptions).map(function (o) { return o.value; });
     var ben = Array.prototype.slice.call(document.querySelectorAll('.noBen:checked')).map(function (x) { return x.value; });
@@ -146,10 +146,10 @@
     return h;
   };
   H.watch = function (el) { U.res(CW.Intel.watch(U.s, el.dataset.v)); };
-  H.dipAct = function (el) { var k = el.dataset.k; if ((k === 'coup' || k === 'release') && !confirm('Bu stratejik bir karar. Emin misiniz?')) return; U.res(Dp.act(U.s, k, el.dataset.v)); };
-  H.status = function (el) { var k = el.dataset.k; if ((k === 'soviet' || k === 'satellite') && !confirm('Bu egemenlik değişikliği stratejik bir karardır. Teklif edilsin mi?')) return; U.res(Dp.proposeStatus(U.s, el.dataset.v, k)); };
+  H.dipAct = function (el) { var k = el.dataset.k; if ((k === 'coup' || k === 'release') && !U.conf('Bu stratejik bir karar. Emin misiniz?')) return; U.res(Dp.act(U.s, k, el.dataset.v)); };
+  H.status = function (el) { var k = el.dataset.k; if ((k === 'soviet' || k === 'satellite') && !U.conf('Bu egemenlik değişikliği stratejik bir karardır. Teklif edilsin mi?')) return; U.res(Dp.proposeStatus(U.s, el.dataset.v, k)); };
   H.orgInv2 = function (el) { U.res(Dp.inviteOrg(U.s, el.dataset.k, el.dataset.v)); };
-  H.declare = function (el) { var g = document.getElementById('warGoal').value; if (!confirm('SAVAŞ İLANI: ' + CW.cname(U.s, el.dataset.v) + '. Bu karar geri alınamaz. Onaylıyor musunuz?')) return; U.res(CW.Military.declareWar(U.s, el.dataset.v, g)); };
+  H.declare = function (el) { var g = document.getElementById('warGoal').value; if (!U.conf('SAVAŞ İLANI: ' + CW.cname(U.s, el.dataset.v) + '. Bu karar geri alınamaz. Onaylıyor musunuz?')) return; U.res(CW.Military.declareWar(U.s, el.dataset.v, g)); };
 
   H.colSup = function (el) { U.res(Dp.act(U.s, 'colony', el.dataset.v)); };
 
@@ -170,7 +170,7 @@
     if (w.active) h += '<h3>Genelkurmay seçenekleri</h3>' + CW.Military.options(s, w).map(function (o) { return '<button class="opt" data-a="warOpt" data-id="' + w.id + '" data-v="' + o.id + '">' + E(o.name) + (o.desc ? '<small>' + E(o.desc) + '</small>' : '') + '</button>'; }).join('');
     return { title: w.name, html: h };
   };
-  H.warOpt = function (el) { var v = el.dataset.v; if ((v === 'up' || v === 'withdraw') && !confirm('Stratejik karar onaylansın mı?')) return; U.res(CW.Military.act(U.s, el.dataset.id, v)); };
+  H.warOpt = function (el) { var v = el.dataset.v; if ((v === 'up' || v === 'withdraw') && !U.conf('Stratejik karar onaylansın mı?')) return; U.res(CW.Military.act(U.s, el.dataset.id, v)); };
   P.military = function (s) {
     var h = '<div class="grid3">' + kpi('Gerilim', CW.fmt(s.tension) + '/100', s.tension > 70 ? 'neg' : '') + kpi('Sovyet askerî gücü', CW.fmt(s.countries.SU.mil)) + kpi('ABD askerî gücü (gerçek)', '?', '', 'İstihbarat panelinde tahmin') + kpi('Savunma bütçesi', CW.pct(s.econ.policy.defense)) + kpi('Savunma teknolojisi', CW.fmt(s.sci.lvl.defense, 1)) + kpi('Caydırıcılık', s.sci.done.indexOf('icbm') >= 0 ? (s.sci.done.indexOf('nsub') >= 0 ? 'Kara + deniz' : 'Kıtalararası füze') : 'Bombardıman uçakları') + '</div>';
     if (s.crisis) h += '<div class="card bad"><b>' + E(s.crisis.name) + '</b> — seviye ' + s.crisis.level + '/5: ' + CW.Military.CRISIS_LVL[s.crisis.level] + '<div class="small">' + s.crisis.log.map(E).join('<br>') + '</div>' + btn('Kriz dosyasını aç', 'decisions') + '</div>';

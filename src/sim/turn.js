@@ -49,7 +49,9 @@
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
       if (s.phase === 'play') T.review(s, prevT);
       if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)
-      if (CW.Legacy) CW.Legacy.month(s); // V0.8.6: on yıllık değerlendirme (yalnızca kayıt)
+      if (CW.Legacy) CW.Legacy.month(s);
+      if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)
+      // V0.8.6: on yıllık değerlendirme (yalnızca kayıt)
     }
     return { ok: true, closed: true, pause: !!s.pauseReq || s.phase !== 'play', msg: CW.dateStr(s.t) };
   };
@@ -186,6 +188,7 @@
     s.phase = 'over'; s.over = { type: type, t: s.t, title: map[0], text: map[1] };
     CW.Politics.endTerm(s, 'oyun sonu');
     CW.hist(s, map[0] + '.', 5, 'politics');
+    if (CW.PlayLog) CW.PlayLog.end(s, type);
   };
   T.CONTINUABLE = { us_collapse: true, us_eclipse: true, retire: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
   T.continueAfter = function (s) { if (!s.over || !T.CONTINUABLE[s.over.type]) return CW.fail('Bu sondan sonra devam edilemez: ' + (s.over ? s.over.title : '')); s.contFrom = s.over.type; s.phase = 'play'; s.cont = true; s.over = null; var L = s.leaders[s.leaders.length - 1]; L.to = null; L.summary = null; return CW.ok('Serbest oyuna devam.'); };
@@ -310,7 +313,8 @@
     } },
     { id: 9, ver: '0.8.4', why: 'erken uyarı sistemi: boş başlar, bildirim üretmeden ilk değerlendirme', fn: function (s) { if (CW.Warn && (!s.warn || typeof s.warn !== 'object')) { s.warn = CW.Warn.fresh(); if (s.phase === 'play') CW.Warn.month(s, true); } } },
     { id: 10, ver: '0.8.6', why: 'tarihin hükmü: geçmiş on yıllar istatistiklerden yaklaşık olarak doldurulur', fn: function (s) { if (CW.Legacy && (!s.legacy || typeof s.legacy !== 'object')) { CW.Legacy.init(s); CW.Legacy.backfill(s); } } },
-    { id: 11, ver: '0.8.7', why: 'beş yıllık planlar: içinde bulunulan dönemin kalanı için gerçekçi bir plan başlar', fn: function (s) { if (CW.Plan && (!s.plan || typeof s.plan !== 'object')) { s.plan = undefined; CW.Plan.migrate(s); } } }
+    { id: 11, ver: '0.8.7', why: 'beş yıllık planlar: içinde bulunulan dönemin kalanı için gerçekçi bir plan başlar', fn: function (s) { if (CW.Plan && (!s.plan || typeof s.plan !== 'object')) { s.plan = undefined; CW.Plan.migrate(s); } } },
+    { id: 12, ver: '0.8.8', why: 'oynanış günlüğü: bu kayıttan itibaren tutulur', fn: function (s) { if (CW.PlayLog && (!s.plog || typeof s.plog !== 'object')) { s.plog = undefined; CW.PlayLog.init(s); } } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

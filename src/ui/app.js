@@ -234,7 +234,9 @@
     setTimeout(function () { t.remove(); }, kind === 'bad' ? 7000 : 3200);
   };
   U.res = function (r, keepPanel) {
-    if (!r) return; U.toast(r.msg || (r.ok ? 'Karar uygulandı' : 'Uygulanamadı'), r.ok ? 'good' : 'bad');
+    if (!r) return;
+    if (CW.PlayLog && U.s && U._cur && U.LOG_SKIP.indexOf(U._cur.a) < 0) CW.PlayLog.action(U.s, U._cur.a, r, U._cur.el && U._cur.el.dataset ? (U._cur.el.dataset.v || U._cur.el.dataset.k || '') : ''); // V0.8.8
+    U.toast(r.msg || (r.ok ? 'Karar uygulandı' : 'Uygulanamadı'), r.ok ? 'good' : 'bad');
     if (r.openLoan) { U.tab.dip = 'list'; U.open('diplomacy'); }
     CW.Map.recolor(); U.renderTop(); U.renderBottom(); if (U.cur && !keepPanel) U.render(); if (U.sideCur) U.renderSide();
     if (U.s.phase === 'over') return U.endScreen();
@@ -257,12 +259,44 @@
   U.onClick = function (e) {
     var el = e.target.closest('[data-a]'); if (!el) return;
     var a = el.dataset.a, h = U.H[a];
-    if (h) { e.preventDefault(); h(el, e); }
+    if (h) { e.preventDefault(); U._cur = { a: a, el: el }; try { h(el, e); } finally { U._cur = null; } }
   };
   U.onChange = function (e) {
     var el = e.target;
     if (el.id === 'importFile') return U.importFile(el.files[0]);
     var a = el.dataset.c; if (a && U.H[a]) U.H[a](el, e);
+  };
+  // V0.8.8: günlüğe yazılmayan (yalnızca gezinme/önizleme) eylemler
+  U.LOG_SKIP = ['nav', 'tab', 'goLink', 'planO', 'planA', 'warnImp', 'book', 'bookSec', 'bookClose', 'plogCopy', 'plogSave', 'plogSend', 'plogToggle'];
+  // V0.8.8: sayfa içi onay penceresi. window.confirm yayınlanan sayfada (sandbox) çalışmaz.
+  // Kullanım: if (!U.conf('…')) return;  İlk çağrı pencereyi açar ve false döner; "Evet" denince aynı eylem yeniden çalışır ve bu kez true döner.
+  U.conf = function (msg) {
+    if (U._pass === msg) { U._pass = null; return true; }
+    var cur = U._cur, box = document.getElementById('ask'); if (!box) return false;
+    box.innerHTML = '<div class="dlg ask"><div class="body"><p>' + CW.esc(msg) + '</p><div class="row"><button class="btn" id="askYes">Evet</button><button class="btn sec" id="askNo">Vazgeç</button></div></div></div>';
+    box.classList.add('open');
+    var close = function () { box.classList.remove('open'); box.innerHTML = ''; };
+    document.getElementById('askNo').onclick = close;
+    document.getElementById('askYes').onclick = function () { close(); if (cur && U.H[cur.a]) { U._pass = msg; U._cur = cur; try { U.H[cur.a](cur.el); } finally { U._pass = null; } } };
+    document.getElementById('askYes').focus();
+    return false;
+  };
+  // V0.8.8: dosya verme. Yayınlanan sayfada "downloads" yeteneği, yoksa olağan indirme bağlantısı.
+  U.saveFile = function (name, text, mime) {
+    var fallback = function () { var b = new Blob([text], { type: mime }), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); U.toast('Dosya indirildi: ' + name); };
+    var cl = window.claude;
+    if (cl && typeof cl.use === 'function') {
+      cl.use('downloads').then(function (d) {
+        if (!d) { U.toast('Bu görünümde dosya indirilemiyor; "Kopyala" düğmesini kullanın.', 'bad'); return; }
+        return d.save({ filename: name, data: text }).then(function () { U.toast('Dosya kaydedildi: ' + name, 'good'); });
+      }).catch(function () { U.toast('Dosya kaydedilmedi.', 'bad'); });
+      return;
+    }
+    fallback();
+  };
+  U.copyText = function (text, what) {
+    var done = function () { U.toast((what || 'Metin') + ' panoya kopyalandı', 'good'); };
+    try { navigator.clipboard.writeText(text).then(done, function () { U.toast('Kopyalanamadı', 'bad'); }); } catch (e) { U.toast('Kopyalanamadı', 'bad'); }
   };
   var H = U.H;
   H.nav = function (el) { var v = el.dataset.v; if (v === 'map') return U.close(); if (U.cur && U.cur.id === v) return U.close(); U.stack = []; U.open(v); };
@@ -324,16 +358,14 @@
   };
   H.delSlot = function (el) { try { localStorage.removeItem(KEY + el.dataset.v); localStorage.removeItem(KEY + el.dataset.v + '.meta'); } catch (e) { } U.render(); };
   H.exportSave = function () {
-    var blob = new Blob([CW.Save.serialize(U.s)], { type: 'application/json' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'soguk-savas-' + CW.year(U.s.t) + '-' + (CW.monthOf(U.s.t) + 1) + '.json'; document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+    U.saveFile('soguk-savas-' + CW.year(U.s.t) + '-' + (CW.monthOf(U.s.t) + 1) + '.json', CW.Save.serialize(U.s), 'application/json');
   };
   U.importFile = function (f) {
     if (!f) return; var rd = new FileReader();
     rd.onload = function () { var r = CW.Save.deserialize(rd.result); if (!r.ok) return U.toast(r.msg, 'bad'); U.stopAuto(); U.setState(r.state); $('start').classList.remove('open'); U.toast(r.msg, 'good'); U.checkDecisions(); };
     rd.readAsText(f);
   };
-  H.toStart = function () { if (!confirm('Mevcut oyun kaydedilmediyse kaybolacak. Yeni oyun ekranına dönülsün mü?')) return; U.stopAuto(); U.close(); U.startScreen(); };
+  H.toStart = function () { if (!U.conf('Mevcut oyun kaydedilmediyse kaybolacak. Yeni oyun ekranına dönülsün mü?')) return; U.stopAuto(); U.close(); U.startScreen(); };
   // ---------- Oyun sonu ----------
   U.endScreen = function () {
     var s = U.s, o = s.over; if (!o) return;

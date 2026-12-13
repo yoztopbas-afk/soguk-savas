@@ -182,10 +182,10 @@
     return h;
   };
   H.law = function (el) { U.res(CW.Politics.proposeLaw(U.s, el.dataset.k, +el.dataset.v)); };
-  H.lawForce = function (el) { if (!confirm('Bu yasa Merkez Komitesi çoğunluğuna rağmen dayatılacak. Karşı çıkan hizipler öfkelenecek. Emin misiniz?')) return; U.res(CW.Politics.proposeLaw(U.s, el.dataset.k, +el.dataset.v, true)); };
+  H.lawForce = function (el) { if (!U.conf('Bu yasa Merkez Komitesi çoğunluğuna rağmen dayatılacak. Karşı çıkan hizipler öfkelenecek. Emin misiniz?')) return; U.res(CW.Politics.proposeLaw(U.s, el.dataset.k, +el.dataset.v, true)); };
   H.pkg = function (el) { U.res(CW.Politics.enactPackage(U.s, el.dataset.v)); };
   H.demote = function (el) { U.res(CW.Politics.demote(U.s, el.dataset.v, false)); };
-  H.arrest = function (el) { if (!confirm('Siyasi tutuklama tüm kadrolarda korku ve kin yaratır. Devam edilsin mi?')) return; U.res(CW.Politics.demote(U.s, el.dataset.v, true)); };
+  H.arrest = function (el) { if (!U.conf('Siyasi tutuklama tüm kadrolarda korku ve kin yaratır. Devam edilsin mi?')) return; U.res(CW.Politics.demote(U.s, el.dataset.v, true)); };
   H.promote = function (el) { U.res(CW.Politics.promote(U.s, el.dataset.v)); };
 
   // ================= CUMHURİYETLER =================
@@ -395,6 +395,7 @@
     if (U.stopsBlock) h += U.stopsBlock();
     h += '<h3>Ayarlar</h3><label class="small"><input type="checkbox" data-c="reviewPref"' + (U.showReview ? ' checked' : '') + '> Ay sonunda aylık değerlendirme kartını göster</label>';
     h += '<div class="card small">Dünya tohumu: <b>' + s.seed + '</b>. Aynı tohum ve aynı kararlar aynı tarihi üretir (deterministik RNG; durum kayıtta saklanır).</div>';
+    if (U.plogBlock) h += U.plogBlock(s); // V0.8.8
     if (U.book && s.phase === 'play') h += '<h3>Kampanyayı bitir</h3><p class="small">Oyunun zorunlu bir sonu yok. İstediğiniz an burada bitirip tarihin hükmünü ve alternatif tarih kitabını görebilir, sonra dilerseniz kaldığınız yerden devam edebilirsiniz.</p><div class="row">' + btn('Kampanyayı burada bitir', 'retire', {}, s.decisions.some(function (d) { return d.critical; }) ? 'Önce kritik karar dosyalarını sonuçlandırın' : null, 'sm sec') + btn('Tarih kitabını aç', 'book', {}, null, 'sm sec') + '</div>';
     h += '<div class="row" style="margin-top:6px">' + (U.guideBlock ? btn('İlk yıl rehberini göster', 'guideOn', {}, null, 'sm sec') : '') + (U.manual ? btn('Oyun kılavuzunu aç', 'manual', {}, null, 'sm sec') : '') + '</div>';
     return { title: 'Kayıt ve Yükleme', html: h };

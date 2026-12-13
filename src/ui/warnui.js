@@ -83,7 +83,7 @@
   H.warnDo = function (el) {
     var s = U.s, k = el.dataset.k, i = +el.dataset.v, e = s.warn.list[k], r = e && e.recs[i]; if (!r) return;
     if (r.a === 'nav') return U.goLink(r.link);
-    if ((r.a === 'rep' && r.id === 'repress') || r.a === 'war' || r.a === 'appoint') { if (!confirm(r.name + ' — bu stratejik bir karar. Uygulansın mı?')) return; }
+    if ((r.a === 'rep' && r.id === 'repress') || r.a === 'war' || r.a === 'appoint') { if (!U.conf(r.name + ' — bu stratejik bir karar. Uygulansın mı?')) return; }
     var out = W.exec(s, k, i); U.warnImp = {}; res(out);
   };
   // Bildirimlerden ve önceliklerden gelen "warn:<anahtar>" bağlantıları
