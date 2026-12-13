@@ -206,10 +206,13 @@ T('V0.2: Tarihsel olay koşullar oluşmazsa gerçekleşmez (Prag Baharı)', () =
   s.rel.CSK.SU.trust = 70; let fired = 0; for (let i = 0; i < 40; i++) { s.events.timed = []; CW.Events.month(s); if (s.events.timed.some(x => x.id === 'prague')) fired++; }
   return { ok: !no && yes && fired === 0, info: 'iyi ilişkiler: koşul ' + no + ', kötüleşmiş ilişkiler: koşul ' + yes + ', 40 ayda tetiklenme ' + fired };
 });
-T('V0.2: Eski sürüm (v1) kayıtları dönüştürülerek yüklenir', () => {
-  const s = run(ng(31), 3); const o = JSON.parse(CW.Save.serialize(s)); o.v = 1; o.state.v = 1; o.state.pc = 77; delete o.state.day; delete o.state.events.timed; Object.values(o.state.reps).forEach(r => delete r.terrs);
-  const r = CW.Save.deserialize(JSON.stringify(o)); const s2 = r.state; const adv = r.ok && CW.Turn.advanceMonth(s2, x => AP.autoDecide(CW, x));
-  return { ok: r.ok && s2.v === 2 && s2.pc === undefined && Array.isArray(s2.events.timed) && s2.reps.UKR.terrs && adv.ok, info: r.msg };
+T('V0.9: Eski (v1/v2) kayıtlar açık mesajla reddedilir; dosya değiştirilmez; çökme olmaz', () => {
+  const s = run(ng(31), 3); const txt = CW.Save.serialize(s); const o = JSON.parse(txt);
+  const mk = (v, schema) => { const w = JSON.parse(txt); w.v = v; w.state.v = v; if (schema === null) delete w.schema; else w.schema = schema; return JSON.stringify(w); };
+  const t1 = mk(1, null), t2 = mk(2, null), t1c = t1, t2c = t2;
+  const r1 = CW.Save.deserialize(t1), r2 = CW.Save.deserialize(t2), r3 = CW.Save.deserialize(mk(3, '0.10')), r4 = CW.Save.deserialize('{bozuk'), r5 = CW.Save.deserialize(txt);
+  const untouched = t1 === t1c && t2 === t2c && JSON.parse(t2).state.v === 2;
+  return { ok: o.v === 3 && o.schema === '0.9' && !r1.ok && !r2.ok && r1.old && r2.old && /V0\.9/.test(r2.msg) && /değiştirilmedi/.test(r2.msg) && !r3.ok && !r3.old && /farklı bir sürüm/.test(r3.msg) && !r4.ok && r5.ok && untouched, info: r2.msg };
 });
 T('V0.2: Aylık değerlendirme gerçek verilerden üretilir', () => {
   const s = run(ng(12), 6); const R = s.review;
@@ -292,13 +295,10 @@ T('V0.3.1: Katılım zorluğu gerçekçi (Çin çok zor, Moğolistan mümkün, y
   const skip = D.statusParts(s, 'IRN', 'soviet').some(p => /basamak/i.test(p[0])), young = D.statusParts(s, 'IRN', 'soviet').some(p => /rejim/i.test(p[0]));
   return { ok: chn < -60 && mng > 0 && irnSoviet < -30 && irnSat < 0 && skip && young, info: 'Çin ' + chn.toFixed(0) + ', Moğolistan ' + mng.toFixed(0) + ', devrimden 10 ay sonra İran: cumhuriyet ' + irnSoviet.toFixed(0) + ', uydu ' + irnSat.toFixed(0) };
 });
-T('V0.3.1: V0.3 kaydındaki eski usul ilhaklar yeni bölgesel hesaba taşınır', () => {
-  const s = ng(24); AP.autoDecide(CW, s); const K0 = s.econ.sec.heavy.K;
-  // V0.3 davranışını taklit et: sermaye çarpanı + ortak nüfus
-  CW.Diplomacy.applyStatus(s, 'POL', 'soviet', 'voluntary'); delete s.reps.POL.econ; const add = s.countries.POL.gdp * 150 / 570; CW.SECTORS.forEach(k => { s.econ.sec[k].K *= 1 + add / s.econ.gdp * 0.9; });
-  delete s.mig; // V0.8.3: gerçek V0.3 kaydında taşıma zinciri kaydı yoktur
-  const r = CW.Save.deserialize(CW.Save.serialize(s)); const s2 = r.state;
-  return { ok: r.ok && s2.reps.POL.econ && Math.abs(s2.econ.sec.heavy.K / K0 - 1) < 0.02 && CW.Economy.pop(s2) < CW.Economy.popAll(s2), info: 'sermaye ' + K0.toFixed(1) + ' → ' + s2.econ.sec.heavy.K.toFixed(1) + ', düzeltilen ' + s2.flags.unionFixed };
+T('V0.9: Yüklemede tanımı olmayan karar dosyası sessizce silinmez; oyuncuya bildirilir', () => {
+  const s = run(ng(24), 2); const w = JSON.parse(CW.Save.serialize(s)); w.state.decisions.push({ id: 'x1', kind: 'event', ev: 'olmayan_dosya', ctx: {}, t: w.state.t });
+  const r = CW.Save.deserialize(JSON.stringify(w)); const s2 = r.state;
+  return { ok: r.ok && !s2.decisions.some(x => x.ev === 'olmayan_dosya') && /olmayan_dosya/.test(r.msg || '') && s2.notes.some(n => /olmayan_dosya/.test((n.title || '') + (n.text || ''))), info: r.msg };
 });
 T('V0.3.2: Başlangıçtaki tüm ülkelerin ve bağımsızlığa aday sömürgelerin dönem bayrağı var', () => {
   new Function('CW', require('fs').readFileSync(__dirname + '/../src/ui/flags.js', 'utf8'))(CW);
@@ -799,14 +799,11 @@ T('V0.8.3: Döviz birikti dosyası rezervle ölçeklenir; küçük rezervde eski
   const R0 = 80000; s.econ.reserves = R0; const r = CW.Events.choose(s, d.id, 1);
   return { ok: big && small && r.ok && s.econ.reserves === R0 - 20000, info: o[1].t + ' / ' + o2[1].t };
 });
-T('V0.8.3: Taşıma zinciri sırayla ve bir kez çalışır; eski kayıtta kapanmış teknoloji ithalatı açılır', () => {
-  const s = ng(64); AP.autoDecide(CW, s); const last = CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id;
+T('V0.9: Taşıma zinciri V0.9 şemasıyla başlar; yeni oyun en son kimliği taşır; kayıt-yükleme döngüsü durumu değiştirmez', () => {
+  const s = ng(64); AP.autoDecide(CW, s); run(s, 4); const last = CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id;
   const ids = CW.Save.MIGRATIONS.map(m => m.id), ordered = ids.every((v, i) => i === 0 || v > ids[i - 1]);
-  const w = JSON.parse(CW.Save.serialize(s)); delete w.state.mig; w.state.events.fired.oil_price_collapse = 1; w.state.econ.policy.techImports = 0;
-  const r = CW.Save.deserialize(JSON.stringify(w)), s2 = r.state;
-  const r3 = CW.Save.deserialize(CW.Save.serialize(s2)), again = r3.state.econ.policy.techImports;
-  const fresh = CW.Save.deserialize(CW.Save.serialize(s)).state.econ.policy.techImports;
-  return { ok: s.mig === last && ordered && r.ok && s2.mig === last && s2.econ.policy.techImports === 1 && /teknoloji ithalatı/.test(r.msg) && again === 1 && fresh === s.econ.policy.techImports, info: r.msg };
+  const a = CW.Save.serialize(s), r = CW.Save.deserialize(a), b = CW.Save.serialize(r.state);
+  return { ok: s.mig === last && ordered && CW.Save.MIGRATIONS[0].ver === '0.9' && r.ok && r.state.mig === last && a === b, info: 'zincir ' + ids.join(',') + ' · döngü aynı ' + (a === b) };
 });
 T('V0.8.3: Hafıza dizini ilişki güncellemesinde aynı sonucu verir', () => {
   const a = ng(65), b = ng(65); run(a, 30); run(b, 30);
@@ -874,14 +871,12 @@ T('V0.8.4: Bakanlar kurum çıkarı, hizip ve sadakate göre farklı öneriler s
   const eco = W84.view(s, 'defense', { a: 'eco', id: 'consumer_push' });
   return { ok: vs && vs.v > 0 && vf && vf.v < 0 && vf2 && vf2.v > 0 && (!vf3 || vf3.v <= 0) && eco && eco.v < 0, info: 'güvenlik baskıyı ' + vs.v + ', dışişleri ' + vf.v + '; dışişleri dil haklarını ' + vf2.v + ', sadakatsiz sertlik yanlısı olunca ' + (vf3 ? vf3.v : 0) + '; savunma tüketim paketini ' + eco.v };
 });
-T('V0.8.4: Kayıt/yükleme uyumu: durumlar korunur; eski kayıtta sistem bildirim üretmeden başlar', () => {
+T('V0.8.4: Kayıt/yükleme uyumu: durumlar korunur; bozuk alan onarılır', () => {
   const s = ng(97); AP.autoDecide(CW, s); s.econ.reserves = 300; run(s, 2); W84.snooze(s, 'fin:fx', 12); W84.follow(s, 'fin:fx', true);
   const s2 = CW.Save.deserialize(CW.Save.serialize(s)).state, e2 = s2.warn.list['fin:fx'];
-  const w = JSON.parse(CW.Save.serialize(s)); delete w.state.warn; w.state.mig = 8; w.state.notes = w.state.notes.filter(n => n.kind !== 'warn');
-  const r = CW.Save.deserialize(JSON.stringify(w)), s3 = r.state;
   const bad = JSON.parse(CW.Save.serialize(s)); bad.state.warn = [1, 2]; const r4 = CW.Save.deserialize(JSON.stringify(bad));
-  return { ok: e2.st === 'snooze' && e2.follow && e2.until === s.warn.list['fin:fx'].until && r.ok && s3.mig === CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id && s3.warn && Object.keys(s3.warn.list).length > 0 && !s3.notes.some(n => n.kind === 'warn') && r4.ok && /erken uyarı/.test(r4.msg),
-    info: 'eski kayıt: ' + Object.keys(s3.warn.list).length + ' dosya sessizce açıldı; bozuk alan: ' + r4.msg };
+  return { ok: e2.st === 'snooze' && e2.follow && e2.until === s.warn.list['fin:fx'].until && r4.ok && /erken uyarı/.test(r4.msg),
+    info: 'bozuk alan: ' + r4.msg };
 });
 T('V0.8.4: Uyarı sistemi simülasyonu değiştirmez (36 ay, açık/kapalı aynı sonuç); hafif kopya aynı tahmini verir', () => {
   const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, x) => (a[x] = v[x], a), {}) : v);
@@ -944,13 +939,10 @@ T('V0.8.6: Gönüllü son: kampanya bitirilir, kitap açılır, devam edilebilir
   const c = CW.Turn.continueAfter(s); run(s, 2);
   return { ok: blocked && r.ok && over && c.ok && s.phase === 'play' && s.cont, info: 'son: ' + (over ? 'retire' : '-') + ', devam ' + c.ok };
 });
-T('V0.8.6: Kayıt/yükleme: on yıllar korunur; eski kayıtta geçmiş on yıllar bildirim üretmeden yaklaşık doldurulur', () => {
+T('V0.8.6: Kayıt/yükleme: on yıllar korunur', () => {
   const s = ng(76); AP.autoDecide(CW, s); run(s, 245); const n0 = s.legacy.decades.length;
   const s2 = CW.Save.deserialize(CW.Save.serialize(s)).state;
-  const w = JSON.parse(CW.Save.serialize(s)); delete w.state.legacy; w.state.mig = 9; w.state.notes = w.state.notes.filter(n => n.kind !== 'legacy');
-  const r = CW.Save.deserialize(JSON.stringify(w)), s3 = r.state;
-  return { ok: n0 === 2 && s2.legacy.decades.length === 2 && r.ok && s3.mig === CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id && s3.legacy.decades.length === 2 && s3.legacy.decades.every(d => d.partial && d.sc.people !== undefined) && !s3.notes.some(n => n.kind === 'legacy'),
-    info: 'eski kayıt: ' + s3.legacy.decades.map(d => d.total + ' (kısmi)').join(', ') };
+  return { ok: n0 === 2 && s2.legacy.decades.length === 2 && JSON.stringify(s2.legacy) === JSON.stringify(s.legacy), info: s2.legacy.decades.map(d => d.total).join(', ') };
 });
 // ---------- V0.8.7: Beş yıllık planlar ----------
 const PL = CW.Plan;
@@ -999,26 +991,22 @@ T('V0.8.7: Geride kalan plan: karar dosyası, revizyon (bir kez), seferberlik ka
   run(st, 25); const stormEnd = st.plan.storm === null;
   return { ok: early && !!dec && storm && rev && stormEnd, info: 'dosya ' + CW.dateStr(dec ? dec.t : 0) + ', revizyon sonrası GSYH hedefi %' + CW.fmt(s.plan.cur.tg.gdp * 100, 1) + ', itibar ' + CW.fmt(cr0, 1) + '→' + CW.fmt(s.plan.cred, 1) };
 });
-T('V0.8.7: Kayıt/yükleme: plan korunur; eski kayıtta içinde bulunulan dönem için plan başlar', () => {
+T('V0.8.7: Kayıt/yükleme: plan korunur ve sonraki plan zamanında başlar', () => {
   const s = ng(86); AP.autoDecide(CW, s); run(s, 89); // Ağustos 1960
   const s2 = CW.Save.deserialize(CW.Save.serialize(s)).state; const same = JSON.stringify(s2.plan) === JSON.stringify(s.plan);
-  const w = JSON.parse(CW.Save.serialize(s)); delete w.state.plan; w.state.mig = 10; w.state.decisions = w.state.decisions.filter(d => !/^plan_/.test(d.ev || ''));
-  const r = CW.Save.deserialize(JSON.stringify(w)), s3 = r.state, c = s3.plan.cur;
-  const ok = r.ok && s3.mig === CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id && c && c.y0 === 1956 && c.y1 === 1960 && c.inherited && c.amb === 1 && s3.plan.draft && s3.plan.draft.y0 === 1961 && s3.decisions.some(d => d.ev === 'plan_draft');
-  run(s3, 6);
-  return { ok: same && ok && s3.plan.cur.y0 === 1961, info: 'eski kayıt: ' + PL.name(c.y0) + ' (kalan dönem), taslak ' + (s3.plan.draft ? s3.plan.draft.y0 : 'kapandı') + ' → ' + PL.name(s3.plan.cur.y0) };
+  run(s2, 6);
+  return { ok: same && s2.plan.cur.y0 === 1961, info: 'plan aynı ' + same + ' → ' + PL.name(s2.plan.cur.y0) };
 });
 T('V0.8.7: Müdahalesiz oyunda gerçekçi planlar ortalamada tutar (Gosplan tahmini kalibre)', () => {
   const s = ng(87); AP.autoDecide(CW, s); run(s, 12 * 30); const D = s.plan.done.filter(d => !d.partial), m = D.reduce((a, d) => a + d.F, 0) / D.length;
   return { ok: D.length >= 5 && m > 0.85 && m < 1.15 && D.every(d => d.F > 0.45 && d.F < 1.5), info: D.map(d => d.n + '.=%' + Math.round(d.F * 100)).join(', ') + ' · ortalama %' + Math.round(m * 100) };
 });
 // ---------- V0.8.8 ----------
-T('V0.8.8: Oynanış günlüğü yalnızca kayıt tutar; yıl özeti, eylem, metin ve eski kayıt taşıması', () => {
+T('V0.8.8: Oynanış günlüğü yalnızca kayıt tutar; yıl özeti, eylem ve metin', () => {
   const go = (on) => { const C = require('./load.cjs')(); const s = C.newGame({ seed: 91 }); s.plog.on = on; AP.autoDecide(C, s); for (let i = 0; i < 30; i++) { if (i % 7 === 0) C.PlayLog.action(s, 'deneme', { ok: true, msg: 'x' }); C.Turn.advanceMonth(s, x => AP.autoDecide(C, x)); } const w = JSON.parse(C.Save.serialize(s)); delete w.state.plog; return { s, j: JSON.stringify(w), C }; };
   const a = go(true), b = go(false), same = a.j === b.j;
   const P = a.s.plog, txt = a.C.PlayLog.text(a.s), doc = a.C.PlayLog.yearDoc(a.s, 1954);
-  const w = JSON.parse(a.C.Save.serialize(a.s)); delete w.state.plog; w.state.mig = 11; const r = a.C.Save.deserialize(JSON.stringify(w));
-  return { ok: same && P.yrs.length === 2 && P.acts.length === 5 && b.s.plog.acts.length === 0 && / — karar: /.test(txt) && /== 1954 ==/.test(txt) && doc.summary && doc.summary.y === 1954 && r.ok && r.state.plog && r.state.plog.on && r.state.mig === a.C.Save.MIGRATIONS[a.C.Save.MIGRATIONS.length - 1].id,
+  return { ok: same && P.yrs.length === 2 && P.acts.length === 5 && b.s.plog.acts.length === 0 && / — karar: /.test(txt) && /== 1954 ==/.test(txt) && doc.summary && doc.summary.y === 1954,
     info: 'simülasyon aynı: ' + same + ' · ' + P.yrs.length + ' yıl özeti, ' + P.acts.length + ' eylem, metin ' + txt.length + ' karakter' };
 });
 T('V0.8.8: Prezidyum hırsları: her üyenin hedefi var; zayıf liderlikte liderliğe oynayanın desteği büyür ve meydan okuma gelir', () => {
@@ -1057,6 +1045,65 @@ T('V0.8.8: Geride kalan plan erken uyarıda görünür ve uyarıdan revize edile
   const f = CW.Warn.scan(s), e = (Array.isArray(f) ? f : Object.values(f)).find(x => x.k === 'eco:plan');
   CW.Warn.month(s, true); const L = s.warn.list['eco:plan'], i = L ? L.recs.findIndex(r => r.a === 'planRev') : -1, r = i >= 0 ? CW.Warn.exec(s, 'eco:plan', i) : null;
   return { ok: !!e && !!L && r && r.ok && s.plan.cur.rev, info: e ? e.title : 'bulgu yok' };
+});
+// ---------- V0.9 aşama 1: zemin ----------
+const Dp9 = CW.Diplomacy;
+T('V0.9 hata 1: %0 faizli kredi %0 kalır; faizsiz madde varsayılanı kullanır', () => {
+  const s = ng(301); AP.autoDecide(CW, s); const n0 = s.econ.debt.length;
+  Dp9.sign(s, { parties: ['SU', 'FRA'], clauses: [{ type: 'credit', from: 'FRA', to: 'SU', amt: 100, rate: 0, term: 60 }], months: 60 });
+  const d0 = s.econ.debt[s.econ.debt.length - 1];
+  return { ok: Dp9.rate({ rate: 0 }) === 0 && Dp9.rate({}) === Dp9.DEF_RATE && s.econ.debt.length === n0 + 1 && d0.rate === 0, info: 'kayıtlı faiz ' + d0.rate + ', varsayılan ' + Dp9.DEF_RATE };
+});
+T('V0.9 hata 2–3: üçüncü ülkeler arası teknoloji ve kültür anlaşması SSCB\'ye yazılmaz', () => {
+  const s = ng(302); AP.autoDecide(CW, s); const lv = JSON.stringify(s.sci.lvl), soft = s.culture.soft, cul = s.countries.IND.cul || 0, budget = JSON.stringify(s.econ.budget || {});
+  const r = Dp9.sign(s, { parties: ['FRA', 'IND'], clauses: [{ type: 'tech', from: 'FRA', to: 'IND', field: 'defense' }, { type: 'cultural', from: 'FRA', to: 'IND' }], months: 60, proposer: 'FRA' });
+  for (let i = 0; i < 3; i++) Dp9.monthTreaties(s);
+  const t = s.treaties[s.treaties.length - 1];
+  return { ok: r.ok && JSON.stringify(s.sci.lvl) === lv && s.culture.soft === soft && (s.countries.IND.cul || 0) === cul && s.countries.IND.techRecv === 1 && !/Sovyet/.test(t.name) && t.status === 'active', info: t.name };
+});
+T('V0.9 hata 4–6: devam sonrası kapanış kaydı ve dönem kapanışı geri alınır; olağan sonlar çalışmaya devam eder', () => {
+  const s = ng(303); AP.autoDecide(CW, s); run(s, 6); const h0 = s.history.length, L = s.leaders[s.leaders.length - 1];
+  CW.Turn.finish(s, 'us_eclipse'); const closed = L.to === s.t && s.history.length === h0 + 1;
+  const r = CW.Turn.continueAfter(s);
+  const ok1 = r.ok && closed && s.history.length === h0 && L.to === null && !L.how && !L.score && !s.notes.some(n => /^Bir dönem kapandı/.test(n.title || '')) && s.contDone.indexOf('us_eclipse') >= 0;
+  s.collapse.us = 17; s.collapse.lead = 0; CW.Turn.endgame(s); const again = s.phase === 'play';
+  s.flags.secessions = 8; CW.Turn.endgame(s); const suEnd = s.phase === 'over' && s.over.type === 'su_collapse';
+  return { ok: ok1 && again && suEnd, info: 'devam ' + r.ok + ', dönem açık ' + (L.to === null) + ', yaşanmış son tekrar etmez ' + again + ', sonra: ' + (s.over ? s.over.type : 'oyun sürüyor') };
+});
+T('V0.9 hata 8: geçersizleşen öneri işaretlenir ve uygulanmaz', () => {
+  const s = ng(304); AP.autoDecide(CW, s); const W9 = CW.Warn; W9.init(s);
+  const rec = { a: 'dip', x: 'GHA', t: 'Gana ile ilişki' }; s.warn.list['test:x'] = { k: 'test:x', st: 'active', recs: [rec] };
+  const before = W9.recCheck(s, rec); s.countries.GHA = s.countries.GHA || { id: 'GHA', alive: true }; s.countries.GHA.alive = false; W9.revalidate(s);
+  const ex = W9.exec(s, 'test:x', 0);
+  return { ok: /Artık geçerli değil/.test(rec.dis || '') && !ex.ok && /artık uygulanamaz/.test(ex.msg), info: (before || 'önce geçerli') + ' → ' + rec.dis };
+});
+T('V0.9 hata 9 / savaş kapsamı: savunma paktı sömürge ve iç savaşta kendiliğinden devreye girmez; ana toprağa saldırıda girer', () => {
+  const s = ng(305); AP.autoDecide(CW, s);
+  const col = Object.keys(s.colonies).find(t => s.colonies[t].owner === 'FRA');
+  const w1 = CW.Military.startWar(s, 'GBR', 'FRA', { terr: [col] }); const w2 = CW.Military.startWar(s, 'ESP', 'FRA', { terr: s.countries.FRA.terr.slice(0, 1) });
+  const nato1 = w1.b.concat(w1.supB).filter(m => m !== 'FRA'), nato2 = w2.b.concat(w2.supB).filter(m => m !== 'FRA');
+  return { ok: nato1.length === 0 && nato2.indexOf('USA') >= 0, info: 'sömürge: ' + (nato1.join(',') || 'katılan yok') + ' · ana toprak: ' + nato2.join(',') };
+});
+T('V0.9: ortadan kalkan ülke kuruluşlardan düşer; ölü lider Prezidyum\'a geri girmez', () => {
+  const s = ng(306); AP.autoDecide(CW, s); const o = Object.values(s.orgs).find(x => x.members.length > 2); const id = o.members.find(m => m !== 'USA' && m !== 'SU');
+  s.countries[id].alive = false; CW.countryGone(s, id);
+  const L = CW.leader(s); CW.Politics.charDies(s, L); CW.Politics.month && CW.Politics.month(s);
+  return { ok: !Object.values(s.orgs).some(x => x.members.indexOf(id) >= 0) && s.presidium.indexOf(L.id) < 0, info: id + ' çıkarıldı; Prezidyum ' + s.presidium.length };
+});
+T('V0.9: Washington teklifleri tek Dışişleri dosyasında; yetki bütçeyi aşmaz; stratejik ülke oyuncuya kalır', () => {
+  const s = ng(307); AP.autoDecide(CW, s); const I9 = CW.Influence; s.decisions = [];
+  const ids = Object.values(s.countries).filter(c => c.alive && c.id !== 'SU' && c.id !== 'USA' && !/^(INS|REB)_/.test(c.id)).slice(0, 8).map(c => c.id);
+  ids.forEach(id => { s.countries[id].bases = s.countries[id].bases || []; });
+  I9.rivalMonth(s, ids); const one = s.decisions.filter(d => d.ev === 'rival_dossier').length === 1 && !s.decisions.some(d => d.ev === 'rival_offer');
+  s.decisions = []; const R = I9.fa(s).rival; R.mode = 'auto'; R.cap = 200; R.spent = 0; s.econ.reserves = 100000;
+  I9.rivalMonth(s, ids);
+  const strat = ids.filter(id => I9.strategic(s, s.countries[id])), dos = s.decisions.find(d => d.ev === 'rival_dossier');
+  return { ok: one && R.spent <= 200 && (strat.length ? dos && dos.ctx.ids.length === strat.length : !dos) && s.fa.log.length > 0, info: 'harcanan ' + R.spent + '/200 · stratejik ' + strat.length + ' · ' + s.fa.log[0].txt.slice(0, 80) };
+});
+T('V0.9 bekçi: test modunda 15 yıllık pasif oyunda aralık ve yapı ihlali yok', () => {
+  const C = require('./load.cjs')(); C.buildMapIndex(); C.Guard.test = true; C.Guard.reset();
+  const s = C.newGame({ seed: 308 }); AP.autoDecide(C, s); for (let i = 0; i < 180 && s.phase === 'play'; i++) C.Turn.advanceMonth(s, x => AP.autoDecide(C, x));
+  const e = C.Guard.errors; return { ok: e.length === 0, info: e.length ? e.slice(0, 3).map(x => x.step + ' ' + x.path + '=' + x.v).join('; ') : '0 ihlal, ' + C.dateStr(s.t) };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

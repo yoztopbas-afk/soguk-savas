@@ -91,7 +91,7 @@
     tgt = CW.clamp(tgt, 0, 5);
     if (s.t % 4 === 0 && tgt !== w.usLevel) {
       w.usLevel += Math.sign(tgt - w.usLevel);
-      if (w.usLevel === 5) { CW.hist(s, 'ABD ' + w.name + '\'na doğrudan askerî müdahalede bulundu.', 3, 'military'); CW.news(s, 'ABD birlikleri ' + w.name + '\'na girdi', null, 3); s.tension += 6; if (w.suLevel >= 5) Mi.crisisCheck(s, 'direct_' + w.id); }
+      if (w.usLevel === 5) { CW.hist(s, 'ABD ' + w.name + '\'na doğrudan askerî müdahalede bulundu.', 3, 'military'); CW.news(s, 'ABD birlikleri ' + w.name + '\'na girdi', null, 3); CW.tens(s, 6); if (w.suLevel >= 5) Mi.crisisCheck(s, 'direct_' + w.id); }
     }
   };
   Mi.setSupport = function (s, wid, side, lvl) {
@@ -105,7 +105,7 @@
     w.suSide = lvl ? side : 0; w.suLevel = lvl;
     var enemies = side > 0 ? w.b : w.a, friends = side > 0 ? w.a : w.b;
     if (lvl > old) {
-      s.tension += [0, 0, 1, 2, 4, 12][lvl] - [0, 0, 1, 2, 4, 12][old];
+      CW.tens(s, [0, 0, 1, 2, 4, 12][lvl] - [0, 0, 1, 2, 4, 12][old]);
       enemies.forEach(function (e) { if (s.countries[e] && e !== 'SU') CW.remember(s, e, 'SU', lvl >= 5 ? 'intervention' : 'war', -6 * lvl, 'Moskova ' + w.name + '\'nda düşmanımızı destekledi'); });
       friends.forEach(function (f) { if (s.countries[f]) CW.remember(s, f, 'SU', 'aid', 4 * lvl, w.name + '\'nda Sovyet desteği'); });
       if (lvl === 5) { s.counters.interventions++; CW.Politics.factionShock(s, { mil: 6, reform: -6 }); CW.hist(s, 'SSCB ' + w.name + '\'na doğrudan askerî müdahale başlattı.', 3, 'military'); if (enemies.some(function (e) { return CW.isMember(s, 'NATO', e) || e === 'USA'; }) || w.usLevel >= 5) Mi.crisisCheck(s, 'direct_' + w.id); }
@@ -158,14 +158,21 @@
     }
     return CW.fail('Geçersiz seçenek');
   };
+  Mi.pactCovers = function (s, w, att, def) {
+    if (w.type !== 'interstate' || /^(INS|REB)_/.test(att) || w.insurgent) return false;
+    var D = s.countries[def]; if (!D) return false;
+    return w.terr.some(function (t) { return t.own === def && !s.colonies[t.id] && D.terr.indexOf(t.id) >= 0; });
+  };
   Mi.startWar = function (s, att, def, opts) {
     opts = opts || {};
     var D2 = s.countries[def], A2 = s.countries[att]; if (!D2 || !A2) return null;
     var terr = opts.terr || D2.terr.slice(0, 3);
     var w = { id: CW.uid(s, 'w'), name: opts.name || (CW.cname(s, att) + '–' + CW.cname(s, def) + ' Savaşı'), type: opts.type || 'interstate', a: [att], b: [def], supA: [], supB: [], terr: terr.map(function (t) { return { id: t, ctrl: opts.ctrl0 === undefined ? 0.1 : opts.ctrl0, own: s.terr[t] }; }),
       moraleA: 0.7, moraleB: 0.7, months: 0, active: true, cas: { a: 0, b: 0, su: 0 }, suSide: 0, suLevel: 0, usSide: 0, usLevel: 0, start: s.t, stake: {}, goal: opts.goal || 'border', insurgent: opts.insurgent || null };
-    // Savunma paktları
-    Object.values(s.orgs).forEach(function (o) {
+    // Savunma paktları (V0.9): yalnızca kapsamdaki saldırıda otomatik devreye girer — devletlerarası savaş, saldıran bir devlet
+    // (isyancı ya da gerilla değil) ve saldırı savunanın ana toprağına (sömürgesine değil). Sömürge, iç savaş ve gerilla
+    // savaşlarına üyelerin katılımı kendi siyasi kararlarıdır (Mi.pactCovers; büyük güç müdahalesi ayrı karar).
+    if (Mi.pactCovers(s, w, att, def)) Object.values(s.orgs).forEach(function (o) {
       if (!o.active || !o.ben.defense || o.members.indexOf(def) < 0 || o.members.indexOf(att) >= 0) return;
       o.members.forEach(function (m) { if (m !== def && w.b.indexOf(m) < 0 && w.supB.indexOf(m) < 0 && m !== 'SU') (m === 'USA' || (s.countries[m] && s.countries[m].mil > 15) ? w.b : w.supB).push(m); });
     });
@@ -190,18 +197,18 @@
     if (!(opts && opts.approved) && s.power < 50 && (mil < 50 || sup < 45)) return CW.fail('Prezidyum savaş kararını desteklemiyor: liderlik gücü ' + CW.fmt(s.power) + ' (50 gerekli) ya da ordu onayı ' + CW.fmt(mil) + ' ve parti desteği ' + CW.fmt(sup) + ' (50/45 gerekli).');
     var w = Mi.startWar(s, 'SU', target, { goal: goal, name: 'Sovyet–' + c.name + ' Savaşı', ctrl0: 0.15 });
     s.counters.interventions++;
-    s.tension += CW.isMember(s, 'NATO', target) ? 30 : 10;
+    CW.tens(s, CW.isMember(s, 'NATO', target) ? 30 : 10);
     Object.keys(s.rel).forEach(function (o) { if (o !== target && s.countries[o] && s.countries[o].alive) CW.remember(s, o, 'SU', 'threat', -8, 'SSCB ' + c.name + '\'e savaş açtı'); });
     CW.Politics.factionShock(s, { mil: 8, reform: -10, techno: -4 });
-    if (CW.isMember(s, 'NATO', target)) Mi.crisisCheck(s, 'nato_' + target); else if (w.b.indexOf('USA') >= 0) { s.tension += 20; Mi.crisisCheck(s, 'direct_' + target); }
-    else if (Mi.guaranteed(s, target)) { s.tension += 12; Mi.crisisCheck(s, 'guarantee_' + target); }
+    if (CW.isMember(s, 'NATO', target)) Mi.crisisCheck(s, 'nato_' + target); else if (w.b.indexOf('USA') >= 0) { CW.tens(s, 20); Mi.crisisCheck(s, 'direct_' + target); }
+    else if (Mi.guaranteed(s, target)) { CW.tens(s, 12); Mi.crisisCheck(s, 'guarantee_' + target); }
     return CW.ok('Savaş ilan edildi: ' + w.name);
   };
   Mi.intervene = function (s, cid, why) { // kriz bölgesine hızlı askerî müdahale (uydu/müttefik)
     var c = s.countries[cid]; if (!c) return CW.fail('Geçersiz');
     c.stab = Math.min(0.6, c.stab + 0.3); c.left = Math.max(c.left, 0.5); c.gov = 'communist'; c.suStatus = 'satellite'; c.flags = c.flags || {}; c.flags.garrison = s.t + 36;
     var cas = 0.7 + c.mil * 0.05; s.counters.casHist = s.counters.casHist || []; s.counters.casHist.push(cas); s.counters.casualties += cas;
-    s.counters.interventions++; s.tension += 8; s.culture.soft -= 8; s.culture.cred -= 0.05;
+    s.counters.interventions++; CW.tens(s, 8); s.culture.soft -= 8; s.culture.cred -= 0.05;
     CW.remember(s, cid, 'SU', 'intervention', -45, 'Sovyet askerî müdahalesi (' + CW.year(s.t) + ')');
     Object.keys(s.rel).forEach(function (o) { if (o !== cid && s.countries[o] && s.countries[o].alive) CW.remember(s, o, 'SU', 'intervention', o === 'USA' ? -15 : (s.countries[o].region === 'europe' ? -10 : -5), 'SSCB ' + c.name + '\'e müdahale etti'); });
     CW.Politics.factionShock(s, { mil: 5, sec: 5, hard: 6, reform: -12 });
@@ -225,7 +232,7 @@
       var F = s.countries[w.b[0]], ins = s.countries[w.insurgent]; newOwners = [];
       F.gov = 'authoritarian'; F.ideo = -0.5; F.suStatus = 'none'; F.leader = ins ? ins.name.replace(/ direniş cephesi$/, '') + ' ulusal hükümeti' : 'Ulusal hükümet'; F.left = Math.min(F.left, 0.2); F.govSince = s.t; F.stab = 0.4;
       F.relBase = F.relBase || {}; F.relBase.SU = (F.relBase.SU || 0) - 30; F.relBase.USA = (F.relBase.USA || 0) + 30; if (F.cp) { F.cp.legal = false; F.cp.str *= 0.4; }
-      CW.remember(s, F.id, 'SU', 'occupation', -20, 'Sovyet destekli rejim dönemi'); if (ins) ins.alive = false;
+      CW.remember(s, F.id, 'SU', 'occupation', -20, 'Sovyet destekli rejim dönemi'); if (ins) { ins.alive = false; CW.countryGone(s, ins.id); }
       CW.hist(s, F.name + '\'da ABD destekli direniş Sovyet yanlısı hükümeti devirdi.', 3, 'world'); CW.news(s, F.name + '\'da hükümet düştü: direniş başkente girdi', { su: 'Emperyalizmin paralı askerleri meşru hükümeti devirdi.', west: 'Özgürlük savaşçıları zafer kazandı.', nam: 'Bir vekâlet savaşı daha sona erdi.' }, 3, 'world');
     }
     // Sovyet hedefleri
@@ -243,8 +250,8 @@
       s.flags.dienbienphu = s.t;
     }
     if (w.type === 'colonial' && w.colTerr) { var col = s.colonies[w.colTerr]; if (col) { col.war = false; col.warDone = true; if (res === 'A' || res === 'ceasefire') CW.World.independence(s, w.colTerr); else col.pr = 0.3; } }
-    if (w.insurgent && s.countries[w.insurgent] && !s.countries[w.insurgent].terr.length && res !== 'A') s.countries[w.insurgent].alive = false;
-    losers.forEach(function (id) { var c = s.countries[id]; if (c) { c.stab -= 0.15; c.recon = 36; } });
+    if (w.insurgent && s.countries[w.insurgent] && !s.countries[w.insurgent].terr.length && res !== 'A') { s.countries[w.insurgent].alive = false; CW.countryGone(s, w.insurgent); }
+    losers.forEach(function (id) { var c = s.countries[id]; if (c) { c.stab = Math.max(0.02, c.stab - 0.15); c.recon = 36; } });
     winners.forEach(function (id) { var c = s.countries[id]; if (c) c.recon = 24; });
     if (w.suSide) {
       var suWon = (res === 'A' && w.suSide > 0) || (res === 'B' && w.suSide < 0);
@@ -264,14 +271,14 @@
     if (s.countries[from]) s.countries[from].terr = s.countries[from].terr.filter(function (t) { return t !== terr; });
     if (s.countries[to]) s.countries[to].terr.push(terr);
     if (s.colonies[terr]) delete s.colonies[terr];
-    if (s.countries[from] && s.countries[from].alive && !s.countries[from].terr.length && from !== 'SU') { s.countries[from].alive = false; CW.hist(s, CW.cname(s, from) + ' devlet olarak varlığını yitirdi.', 3, 'world'); }
+    if (s.countries[from] && s.countries[from].alive && !s.countries[from].terr.length && from !== 'SU') { s.countries[from].alive = false; CW.countryGone(s, from); CW.hist(s, CW.cname(s, from) + ' devlet olarak varlığını yitirdi.', 3, 'world'); }
     CW.hist(s, terr + ' bölgesi ' + CW.cname(s, from) + ' yönetiminden ' + CW.cname(s, to) + ' yönetimine geçti (' + why + ').', 2, 'world');
     s.mapDirty = true;
   };
   Mi.colonialWar = function (s, t) {
     var col = s.colonies[t];
     var id = 'INS_' + t, nm = col.name.replace(/ \(.*\)/, '') + ' Ulusal Kurtuluş Cephesi';
-    s.countries[id] = { id: id, name: nm, terr: [], region: 'africa', gov: 'authoritarian', ideo: 0.2 + (col.suSupport || 0) * 0.2, gdp: 1, pop: 1, mil: 4, stab: 0.6, suStatus: 'none', leader: 'Ulusal kurtuluş önderliği', g: 0.03, left: 0.3, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
+    s.countries[id] = { id: id, name: nm, terr: [], region: 'africa', gov: 'authoritarian', ideo: CW.clamp(0.2 + CW.colSup(col) * 0.6, -1, 1), gdp: 1, pop: 1, mil: 4, stab: 0.6, suStatus: 'none', leader: 'Ulusal kurtuluş önderliği', g: 0.03, left: 0.3, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
     s.rel[id] = { SU: { trust: 20, econ: 0, mil: 0, threat: 0 }, USA: { trust: -10, econ: 0, mil: 0, threat: 0 } };
     var w = Mi.startWar(s, id, col.owner, { type: 'colonial', terr: [t], ctrl0: 0.3, name: col.name.replace(/ \(.*\)/, '') + ' Bağımsızlık Savaşı', insurgent: id });
     w.colTerr = t; w.stake = {}; w.stake[col.owner] = 25;

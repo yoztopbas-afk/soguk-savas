@@ -31,14 +31,14 @@
   def({ id: 'p91_balkans', title: 'Yugoslavya dağılıyor', cat: 'diplomacy', defIdx: 2,
     text: 'Tito sonrası federasyon ulusal çatışmalarla parçalanıyor. Cumhuriyetler bağımsızlık ilan ediyor; Batı Avrupa ve ABD barış gücü tartışıyor. Sırp yönetimi Moskova\'dan destek bekliyor; Batı ise ortak bir arabuluculuk öneriyor.',
     opts: [
-      { t: 'Batı ile ortak arabuluculuk ve barış gücü', eff: function (s) { s.tension -= 6; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Balkanlar\'da ortak arabuluculuk'); s.culture.prestige = (s.culture.prestige || 0) + 3; fac(s, { reform: 3, hard: -3, mil: -1 }); s.econ.domDebt += 3; } },
-      { t: 'Sırp yönetimini destekle: silah ve kredi', eff: function (s) { s.tension += 6; s.econ.reserves = Math.max(0, s.econ.reserves - 600); CW.remember(s, 'USA', 'SU', 'hostile', 8, 'Balkanlar\'da Sırp yönetimine destek'); fac(s, { hard: 3, mil: 2, reform: -3 }); } },
+      { t: 'Batı ile ortak arabuluculuk ve barış gücü', eff: function (s) { CW.tens(s, -(6)); CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Balkanlar\'da ortak arabuluculuk'); s.culture.prestige = (s.culture.prestige || 0) + 3; fac(s, { reform: 3, hard: -3, mil: -1 }); s.econ.domDebt += 3; } },
+      { t: 'Sırp yönetimini destekle: silah ve kredi', eff: function (s) { CW.tens(s, 6); s.econ.reserves = Math.max(0, s.econ.reserves - 600); CW.remember(s, 'USA', 'SU', 'hostile', 8, 'Balkanlar\'da Sırp yönetimine destek'); fac(s, { hard: 3, mil: 2, reform: -3 }); } },
       { t: 'Uzak dur: BM\'de çekimser kal', eff: function (s) { s.culture.prestige = (s.culture.prestige || 0) - 1; } }
     ] });
   def({ id: 'p91_station', title: 'Yörüngede kalıcı istasyon', cat: 'science', defIdx: 0,
     text: 'Uzun süreli insanlı uçuşlar için yörüngede büyük ve kalıcı bir istasyon gerekiyor. ABD ortak bir uluslararası istasyon öneriyor: maliyet paylaşılır, Sovyet roketleri ve deneyimi kilit rol oynar. Bilimler Akademisi kendi istasyonumuzu kurmayı da hesapladı.',
     opts: [
-      { t: 'Uluslararası ortak istasyon (ABD ile)', eff: function (s) { s.tension -= 5; s.econ.domDebt += 4; s.econ.reserves += 400; s.culture.prestige = (s.culture.prestige || 0) + 3; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Ortak uzay istasyonu'); fac(s, { techno: 4, mil: -2 }); } },
+      { t: 'Uluslararası ortak istasyon (ABD ile)', eff: function (s) { CW.tens(s, -(5)); s.econ.domDebt += 4; s.econ.reserves += 400; s.culture.prestige = (s.culture.prestige || 0) + 3; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Ortak uzay istasyonu'); fac(s, { techno: 4, mil: -2 }); } },
       { t: 'Kendi istasyonumuz', eff: function (s) { s.econ.domDebt += 12; s.culture.prestige = (s.culture.prestige || 0) + 6; fac(s, { techno: 2, mil: 2, hard: 2 }); } },
       { t: 'İnsanlı uzay programını küçült', eff: function (s) { s.culture.prestige = (s.culture.prestige || 0) - 5; fac(s, { techno: -5, mil: -2 }); } }
     ] });
@@ -52,7 +52,7 @@
   def({ id: 'p91_climate', title: 'Küresel iklim müzakereleri', cat: 'diplomacy', defIdx: 1,
     text: 'Sanayi ülkeleri sera gazı salımını sınırlayan bir anlaşma müzakere ediyor. 1990 yılı taban alınacak; ağır sanayimiz o yıldan bu yana küçüldüyse kota satabiliriz. Ağır sanayi ve enerji bakanlıkları bağlayıcı sınırlara karşı.',
     opts: [
-      { t: 'İmzala ve onayla: kota satışından gelir', eff: function (s) { s.econ.reserves += 500; s.culture.soft += 3; s.tension -= 2; fac(s, { techno: 2, hard: -2 }); } },
+      { t: 'İmzala ve onayla: kota satışından gelir', eff: function (s) { s.econ.reserves += 500; s.culture.soft += 3; CW.tens(s, -(2)); fac(s, { techno: 2, hard: -2 }); } },
       { t: 'İmzala ama onayı geciktir', eff: function (s) { s.culture.soft += 1; } },
       { t: 'Katılma: sanayimizi kısıtlamayız', eff: function (s) { s.culture.soft -= 3; fac(s, { hard: 2, techno: -2 }); } }
     ] });

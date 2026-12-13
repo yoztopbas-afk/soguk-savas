@@ -32,7 +32,7 @@
     }
     // 3) Çin'in atom bombası
     if (!F.bomb && yr >= (s.flags.chinaNuke ? 1961 : 1964) && s.t >= at(s, 'bomb', s.flags.chinaNuke ? 1961 : 1964, s.flags.chinaNuke ? 1963 : 1967)) {
-      F.bomb = s.t; C.mil += 4; s.tension += 2;
+      F.bomb = s.t; C.mil += 4; CW.tens(s, 2);
       CW.hist(s, 'Çin ilk atom bombasını denedi' + (s.flags.chinaNuke ? ' (Sovyet yardımıyla).' : '.'), 3, 'world');
       CW.news(s, 'Çin ilk atom bombasını denedi', { su: s.flags.chinaNuke ? 'Sosyalist kampın savunması güçlendi.' : 'Pekin\'in maceracı nükleer programı bölge barışını tehdit ediyor.', west: 'Dünyanın beşinci nükleer gücü: Pekin.', nam: 'Asya\'da nükleer çağ.' }, 2, 'world');
       if (!s.flags.chinaNuke && st !== 'ally') CW.remember(s, 'CHN', 'SU', 'snub', -3, 'Nükleer programa yardım edilmemesi');

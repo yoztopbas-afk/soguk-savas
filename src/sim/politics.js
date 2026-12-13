@@ -310,7 +310,7 @@
       var c = cand[0] || Po.genChar(s);
       s.presidium.push(c.id); CW.note(s, 'politics', c.name + ' Prezidyum\'a girdi', D.factions[c.faction].name, 'institutions');
     }
-    if (s.presidium.indexOf(s.leaderId) < 0) s.presidium.unshift(s.leaderId);
+    if (s.presidium.indexOf(s.leaderId) < 0 && CW.leader(s).alive !== false) s.presidium.unshift(s.leaderId); // V0.9: ölü lider halef seçilene kadar geri eklenmez
   };
   Po.endTerm = function (s, how) {
     var term = s.leaders[s.leaders.length - 1]; if (term.to !== null) return;

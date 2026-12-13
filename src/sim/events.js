@@ -53,14 +53,14 @@
     opts: [
       { t: 'Sovyet birlikleriyle düzeni sağla', eff: function (s) { CW.Military.intervene(s, 'DDR', 'işçi ayaklanması'); } },
       { t: '"Yeni Rota": normları geri al, ekonomik yardım ver', eff: function (s) { var d = C(s, 'DDR'); d.stab += 0.2; d.aidSU += 4; s.econ.reserves -= 100; CW.remember(s, 'DDR', 'SU', 'aid', 12, 'Ayaklanma sonrası Sovyet ekonomik desteği'); shock(s, { hard: -4, reform: 4 }); } },
-      { t: 'Doğu Alman güçleri halletsin', eff: function (s) { var d = C(s, 'DDR'); if (CW.chance(s, 0.5)) { d.stab += 0.05; } else { d.stab -= 0.15; CW.Military.intervene(s, 'DDR', 'kontrolden çıkan ayaklanma'); } } }
+      { t: 'Doğu Alman güçleri halletsin', eff: function (s) { var d = C(s, 'DDR'); if (CW.chance(s, 0.5)) { d.stab += 0.05; } else { d.stab = Math.max(0, d.stab - 0.15); CW.Military.intervene(s, 'DDR', 'kontrolden çıkan ayaklanma'); } } }
     ] });
   def({ id: 'korea_armistice', defIdx: 0, cat: 'military', critical: true, once: true, title: 'Kore\'de ateşkes görüşmeleri',
     cond: function (s) { return s.t >= 2 && s.wars.some(function (w) { return w.id === 'w_korea' && w.active; }); }, p: function () { return 0.5; },
     text: 'Panmunjom\'daki görüşmeler kritik aşamada. Pekin ve Pyongyang savaş yorgunu; Washington ateşkese yakın. Moskova\'nın tavrı belirleyici olacak.',
     opts: [
-      { t: 'Ateşkesi destekle: mevcut cephe hattında savaş bitsin', eff: function (s) { var w = s.wars.filter(function (x) { return x.id === 'w_korea'; })[0]; CW.Military.endWar(s, w, 'ceasefire'); CW.remember(s, 'USA', 'SU', 'treaty', 6, 'Kore ateşkesine destek'); s.tension -= 6; } },
-      { t: 'Savaşı sürdür: daha iyi koşullar için baskı yap', eff: function (s) { var w = s.wars.filter(function (x) { return x.id === 'w_korea'; })[0]; w.noCeasefire = true; s.tension += 3; CW.remember(s, 'CHN', 'SU', 'abandon', -5, 'Moskova savaşın uzamasını istedi'); } },
+      { t: 'Ateşkesi destekle: mevcut cephe hattında savaş bitsin', eff: function (s) { var w = s.wars.filter(function (x) { return x.id === 'w_korea'; })[0]; CW.Military.endWar(s, w, 'ceasefire'); CW.remember(s, 'USA', 'SU', 'treaty', 6, 'Kore ateşkesine destek'); CW.tens(s, -(6)); } },
+      { t: 'Savaşı sürdür: daha iyi koşullar için baskı yap', eff: function (s) { var w = s.wars.filter(function (x) { return x.id === 'w_korea'; })[0]; w.noCeasefire = true; CW.tens(s, 3); CW.remember(s, 'CHN', 'SU', 'abandon', -5, 'Moskova savaşın uzamasını istedi'); } },
       { t: 'Desteği artır: Sovyet hava birliklerini açıkça devreye sok', eff: function (s) { CW.Military.setSupport(s, 'w_korea', 1, 5); } }
     ] });
   def({ id: 'turkey_claims', cat: 'diplomacy', critical: false, once: true, title: 'Türkiye\'ye yönelik toprak talepleri',
@@ -98,14 +98,14 @@
     text: 'İstihbaratımız, petrolü millileştiren Musaddık hükümetine karşı İngiliz ve Amerikan servislerinin şah yanlısı subaylarla darbe hazırladığını bildiriyor. Tahran\'daki Tudeh Partisi güçlü ama bölünmüş.',
     opts: [
       { t: 'Musaddık\'ı gizlice uyar', eff: function (s) { var q = s.intel.q || 0.3; if (CW.chance(s, 0.3 + q * 0.5)) { C(s, 'IRN').stab += 0.1; CW.remember(s, 'IRN', 'SU', 'aid', 10, 'Moskova darbeye karşı uyardı'); CW.hist(s, 'İran\'da darbe girişimi önlendi.', 2, 'world'); } else CW.World.govChange(s, C(s, 'IRN'), 'right'); } },
-      { t: 'Tudeh Partisi\'ni harekete geçir', eff: function (s) { var c = C(s, 'IRN'); c.suBacked = 0.6; c.left += 0.1; if (CW.chance(s, 0.35)) CW.World.govChange(s, c, 'left'); else { CW.World.govChange(s, c, 'right'); CW.remember(s, 'IRN', 'SU', 'intervention', -15, 'Sovyet destekli Tudeh girişimi'); } s.tension += 4; } },
+      { t: 'Tudeh Partisi\'ni harekete geçir', eff: function (s) { var c = C(s, 'IRN'); c.suBacked = 0.6; c.left += 0.1; if (CW.chance(s, 0.35)) CW.World.govChange(s, c, 'left'); else { CW.World.govChange(s, c, 'right'); CW.remember(s, 'IRN', 'SU', 'intervention', -15, 'Sovyet destekli Tudeh girişimi'); } CW.tens(s, 4); } },
       { t: 'Karışma', eff: function (s) { CW.World.govChange(s, C(s, 'IRN'), 'right'); C(s, 'IRN').usBacked = 1; CW.remember(s, 'IRN', 'USA', 'coup', 8, 'ABD-İngiliz destekli darbe'); } }
     ] });
   def({ id: 'guatemala', cat: 'diplomacy', critical: false, once: true, title: 'Guatemala\'ya baskı',
     cond: function (s) { return s.t >= 10 && alive(s, 'GTM') && C(s, 'GTM').gov === 'democracy' && C(s, 'GTM').ideo > 0; }, p: function () { return 0.06; },
     text: 'Toprak reformu yapan Árbenz hükümeti Washington\'ın hedefinde. Guatemala silah satın almak için Doğu Bloku\'na başvurdu.',
     opts: [
-      { t: 'Çekoslovakya üzerinden silah gönder', eff: function (s) { var c = C(s, 'GTM'); c.milAid += 3; c.stab += 0.05; s.tension += 3; if (CW.chance(s, 0.55)) CW.World.govChange(s, c, 'right'); CW.remember(s, 'GTM', 'SU', 'aid', 8, 'Doğu Bloku silahları'); } },
+      { t: 'Çekoslovakya üzerinden silah gönder', eff: function (s) { var c = C(s, 'GTM'); c.milAid += 3; c.stab += 0.05; CW.tens(s, 3); if (CW.chance(s, 0.55)) CW.World.govChange(s, c, 'right'); CW.remember(s, 'GTM', 'SU', 'aid', 8, 'Doğu Bloku silahları'); } },
       { t: 'Diplomatik destek ve BM\'de kınama', eff: function (s) { if (CW.chance(s, 0.7)) CW.World.govChange(s, C(s, 'GTM'), 'right'); s.culture.soft += 1; } },
       { t: 'Karışma', eff: function (s) { CW.World.govChange(s, C(s, 'GTM'), 'right'); } }
     ] });
@@ -113,7 +113,7 @@
     cond: function (s) { var w = s.wars.filter(function (x) { return x.id === 'w_indochina' && x.active; })[0]; return w && s.t >= 12 && w.terr[0].ctrl > 0.6; }, p: function () { return 0.3; },
     text: 'Fransız kuvvetleri ağır kayıplar verdi. Cenevre\'de Vietnam\'ın geçici olarak 17. paralelden bölünmesi ve Laos ile Kamboçya\'nın bağımsızlığı görüşülüyor. Hanoi tam zafer istiyor; Pekin ve Moskova\'nın baskısı belirleyici.',
     opts: [
-      { t: '17. paralelde bölünmeyi destekle', eff: function (s) { var w = s.wars.filter(function (x) { return x.id === 'w_indochina'; })[0]; w.terr.forEach(function (t) { t.ctrl = t.id === 'VNN' ? 1 : 0; }); CW.Military.endWar(s, w, 'ceasefire'); s.tension -= 4; CW.remember(s, 'FRA', 'SU', 'treaty', 8, 'Cenevre uzlaşması'); CW.remember(s, 'DRV', 'SU', 'abandon', -6, 'Moskova bizi bölünmeye razı etti'); } },
+      { t: '17. paralelde bölünmeyi destekle', eff: function (s) { var w = s.wars.filter(function (x) { return x.id === 'w_indochina'; })[0]; w.terr.forEach(function (t) { t.ctrl = t.id === 'VNN' ? 1 : 0; }); CW.Military.endWar(s, w, 'ceasefire'); CW.tens(s, -(4)); CW.remember(s, 'FRA', 'SU', 'treaty', 8, 'Cenevre uzlaşması'); CW.remember(s, 'DRV', 'SU', 'abandon', -6, 'Moskova bizi bölünmeye razı etti'); } },
       { t: 'Tam zafer için Hanoi\'yi destekle', eff: function (s) { var w = s.wars.filter(function (x) { return x.id === 'w_indochina'; })[0]; w.noCeasefire = true; CW.Military.setSupport(s, w.id, 1, 3); } },
       { t: 'Kararı Hanoi ve Pekin\'e bırak', eff: function (s) { var w = s.wars.filter(function (x) { return x.id === 'w_indochina'; })[0]; if (CW.chance(s, 0.6)) { w.terr.forEach(function (t) { t.ctrl = t.id === 'VNN' ? 1 : 0; }); CW.Military.endWar(s, w, 'ceasefire'); } } }
     ] });
@@ -121,7 +121,7 @@
     cond: function (s) { return yr(s) >= 1955 && CW.leader(s).reform >= 0.15 && s.partySupport > 38; }, p: function () { return 0.06; },
     text: 'Kongre hazırlıkları sürerken, rehabilitasyon komisyonu Stalin döneminin kitlesel baskılarına ilişkin belgeleri sundu. Bunları partiye açıklamak sistemi meşrulaştırabilir — ya da temellerini sarsabilir.',
     opts: [
-      { t: 'Kapalı oturumda Stalin\'in suçlarını açıkla', eff: function (s) { s.flags.destalin = s.t; shock(s, { hard: -20, reform: 15, appar: -4 }); s.culture.soft += 5; ['POL', 'HUN', 'CSK', 'DDR', 'BGR', 'ROU'].forEach(function (id) { if (alive(s, id)) C(s, id).stab -= 0.12; }); CW.remember(s, 'CHN', 'SU', 'split', -15, 'Moskova\'nın Stalin\'i reddetmesi'); CW.remember(s, 'ALB', 'SU', 'split', -20, 'Destalinizasyon'); CW.remember(s, 'YUG', 'SU', 'treaty', 10, 'Destalinizasyon'); CW.hist(s, 'Stalin\'in suçları parti kongresinde açıklandı: Çözülme dönemi başladı.', 4, 'politics'); } },
+      { t: 'Kapalı oturumda Stalin\'in suçlarını açıkla', eff: function (s) { s.flags.destalin = s.t; shock(s, { hard: -20, reform: 15, appar: -4 }); s.culture.soft += 5; ['POL', 'HUN', 'CSK', 'DDR', 'BGR', 'ROU'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.12); }); CW.remember(s, 'CHN', 'SU', 'split', -15, 'Moskova\'nın Stalin\'i reddetmesi'); CW.remember(s, 'ALB', 'SU', 'split', -20, 'Destalinizasyon'); CW.remember(s, 'YUG', 'SU', 'treaty', 10, 'Destalinizasyon'); CW.hist(s, 'Stalin\'in suçları parti kongresinde açıklandı: Çözülme dönemi başladı.', 4, 'politics'); } },
       { t: 'Kişi kültünü genel ifadelerle eleştir', eff: function (s) { s.flags.destalinPartial = s.t; shock(s, { hard: -6, reform: 5 }); } },
       { t: 'Stalin\'in mirasını savun', eff: function (s) { shock(s, { hard: 12, reform: -12 }); CW.remember(s, 'CHN', 'SU', 'treaty', 6, 'İdeolojik süreklilik'); } }
     ] });
@@ -138,21 +138,21 @@
     text: 'Budapeşte\'de öğrenci gösterileri silahlı ayaklanmaya dönüştü. Reformcu bir başbakan çok partili sisteme dönüşü ve Varşova Paktı\'ndan (ya da Sovyet ittifakından) ayrılarak tarafsızlığı tartışıyor.',
     opts: [
       { t: 'Kapsamlı askerî müdahale', eff: function (s) { CW.Military.intervene(s, 'HUN', 'Macar devrimi'); s.counters.casHist.push(2); CW.remember(s, 'YUG', 'SU', 'intervention', -10, 'Macaristan müdahalesi'); } },
-      { t: 'Tarafsız ve çok partili Macaristan\'ı kabul et', eff: function (s) { var c = C(s, 'HUN'); c.suStatus = 'none'; c.gov = 'democracy'; c.ideo = -0.1; c.stab = 0.5; c.bases = (c.bases || []).filter(function (b) { return b !== 'SU'; }); s.mapDirty = true; ['WARSAW', 'COMECON'].forEach(function (o) { CW.Diplomacy.leaveOrg(s, o, 'HUN'); }); CW.remember(s, 'HUN', 'SU', 'treaty', 20, 'Moskova Macar tarafsızlığını tanıdı'); s.culture.soft += 6; shock(s, { hard: -15, mil: -10, sec: -8, reform: 8 }); ['POL', 'CSK', 'DDR', 'ROU', 'BGR'].forEach(function (id) { if (alive(s, id)) C(s, id).stab -= 0.08; }); CW.hist(s, 'Macaristan tarafsız ve çok partili bir devlet oldu.', 3, 'diplomacy'); } },
+      { t: 'Tarafsız ve çok partili Macaristan\'ı kabul et', eff: function (s) { var c = C(s, 'HUN'); c.suStatus = 'none'; c.gov = 'democracy'; c.ideo = -0.1; c.stab = 0.5; c.bases = (c.bases || []).filter(function (b) { return b !== 'SU'; }); s.mapDirty = true; ['WARSAW', 'COMECON'].forEach(function (o) { CW.Diplomacy.leaveOrg(s, o, 'HUN'); }); CW.remember(s, 'HUN', 'SU', 'treaty', 20, 'Moskova Macar tarafsızlığını tanıdı'); s.culture.soft += 6; shock(s, { hard: -15, mil: -10, sec: -8, reform: 8 }); ['POL', 'CSK', 'DDR', 'ROU', 'BGR'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.08); }); CW.hist(s, 'Macaristan tarafsız ve çok partili bir devlet oldu.', 3, 'diplomacy'); } },
       { t: 'Reformcu komünist hükümeti sınırlı tavizlerle destekle', eff: function (s) { var c = C(s, 'HUN'); if (CW.chance(s, 0.3 + c.stab)) { c.stab += 0.2; c.flags.national = true; CW.remember(s, 'HUN', 'SU', 'treaty', 10, 'Reformlara Moskova onayı'); } else CW.Military.intervene(s, 'HUN', 'kontrolden çıkan devrim'); } }
     ] });
   def({ id: 'suez', cat: 'diplomacy', critical: true, once: true, title: 'Süveyş Krizi',
     cond: function (s) { return yr(s) >= 1956 && alive(s, 'EGY') && C(s, 'EGY').gov !== 'monarchy' && CW.orient(s, 'EGY') > -0.3 && !CW.World.atWar(s, 'EGY'); }, p: function () { return 0.05; },
     text: 'Mısır Süveyş Kanalı\'nı millileştirdi. İngiltere, Fransa ve İsrail askerî harekât başlattı. Kahire Moskova\'dan destek istiyor; Washington müttefiklerinin bu girişiminden memnun değil.',
     opts: [
-      { t: 'Saldırganlara sert uyarı: müdahale tehdidi', eff: function (s) { var w = CW.Military.startWar(s, 'ISR', 'EGY', { name: 'Süveyş Savaşı', ctrl0: 0.1 }); w.a.push('GBR', 'FRA'); s.tension += 8; CW.remember(s, 'EGY', 'SU', 'aid', 25, 'Süveyş krizinde Sovyet desteği'); Object.values(s.countries).forEach(function (c) { if (c.alive && (c.region === 'mideast' || c.region === 'africa') && c.id !== 'ISR') CW.remember(s, c.id, 'SU', 'aid', 6, 'Süveyş\'te Arap dünyasına destek'); }); if (CW.chance(s, 0.75)) CW.Military.endWar(s, w, 'ceasefire'); s.culture.prestige += 4; } },
+      { t: 'Saldırganlara sert uyarı: müdahale tehdidi', eff: function (s) { var w = CW.Military.startWar(s, 'ISR', 'EGY', { name: 'Süveyş Savaşı', ctrl0: 0.1 }); w.a.push('GBR', 'FRA'); CW.tens(s, 8); CW.remember(s, 'EGY', 'SU', 'aid', 25, 'Süveyş krizinde Sovyet desteği'); Object.values(s.countries).forEach(function (c) { if (c.alive && (c.region === 'mideast' || c.region === 'africa') && c.id !== 'ISR') CW.remember(s, c.id, 'SU', 'aid', 6, 'Süveyş\'te Arap dünyasına destek'); }); if (CW.chance(s, 0.75)) CW.Military.endWar(s, w, 'ceasefire'); s.culture.prestige += 4; } },
       { t: 'Silah ve diplomatik destek', eff: function (s) { var w = CW.Military.startWar(s, 'ISR', 'EGY', { name: 'Süveyş Savaşı', ctrl0: 0.1 }); w.a.push('GBR', 'FRA'); CW.Military.setSupport(s, w.id, -1, 3); CW.remember(s, 'EGY', 'SU', 'aid', 12, 'Sovyet silahları'); } },
       { t: 'Uzak dur', eff: function (s) { var w = CW.Military.startWar(s, 'ISR', 'EGY', { name: 'Süveyş Savaşı', ctrl0: 0.1 }); w.a.push('GBR', 'FRA'); CW.remember(s, 'EGY', 'SU', 'abandon', -8, 'Moskova Süveyş\'te sessiz kaldı'); } }
     ] });
   def({ id: 'brd_nato', cat: 'diplomacy', critical: true, once: true, title: 'Batı Almanya NATO\'ya katıldı',
     text: 'Batı Almanya NATO\'ya katıldı ve yeniden silahlanıyor. Doğu Avrupa\'daki müttefikler ortak bir askerî çerçeve bekliyor.',
     opts: [
-      { t: 'Varşova Paktı\'nı kur', eff: function (s) { var mem = ['SU'].concat(Object.values(s.countries).filter(function (c) { return c.alive && c.suStatus === 'satellite' && c.region === 'europe'; }).map(function (c) { return c.id; })); CW.Diplomacy.foundOrg(s, 'WARSAW', 'SU', mem); s.tension += 3; } },
+      { t: 'Varşova Paktı\'nı kur', eff: function (s) { var mem = ['SU'].concat(Object.values(s.countries).filter(function (c) { return c.alive && c.suStatus === 'satellite' && c.region === 'europe'; }).map(function (c) { return c.id; })); CW.Diplomacy.foundOrg(s, 'WARSAW', 'SU', mem); CW.tens(s, 3); } },
       { t: 'Bunun yerine tüm Avrupa\'yı kapsayan güvenlik sistemi öner', eff: function (s) { s.culture.soft += 2; CW.remember(s, 'BRD', 'SU', 'visit', 4, 'Avrupa güvenlik sistemi önerisi'); s.flags.panEuro = s.t; } }
     ] });
   def({ id: 'cominform', cat: 'diplomacy', critical: false, once: true, title: 'Tito ile uzlaşma',
@@ -179,14 +179,14 @@
       { t: 'Sovyet uzmanlarını geri çek', eff: function (s) { CW.remember(s, 'CHN', 'SU', 'split', -25, 'Sovyet uzmanlarının geri çekilmesi'); C(s, 'CHN').flags.leap = s.t; Ev.schedule(s, 'leap_end', 36); } }
     ] });
   def({ id: 'leap_end', cat: 'diplomacy', title: 'Çin\'de kampanya sona erdi', text: 'Büyük İleri Atılım ağır bir kıtlık ve ekonomik çöküşle sona erdi; Pekin pragmatik bir rotaya dönüyor.',
-    eff: function (s) { var c = C(s, 'CHN'); c.flags.leap = false; c.pop *= 0.97; c.stab -= 0.1; CW.hist(s, 'Çin\'deki radikal kampanya kıtlıkla sonuçlandı.', 3, 'world'); } });
+    eff: function (s) { var c = C(s, 'CHN'); c.flags.leap = false; c.pop *= 0.97; c.stab = Math.max(0, c.stab - 0.1); CW.hist(s, 'Çin\'deki radikal kampanya kıtlıkla sonuçlandı.', 3, 'world'); } });
   def({ id: 'cuba_revolution', defIdx: 2, cat: 'diplomacy', critical: true, once: true, title: 'Küba\'da devrim',
     cond: function (s) { var c = C(s, 'CUB'); return c && c.alive && c.gov === 'military' && c.stab < 0.45 && yr(s) >= 1956; }, p: function () { return 0.05; },
     text: 'Havana\'da Batista rejimi devrildi. Yeni yönetim Amerikan şirketlerinin mülklerini millileştiriyor; Washington\'da siyasi fırtına koptu. Devrimciler henüz komünist değil, ama Moskova ile ilişki arıyorlar.',
     eff0: function (s) { var c = C(s, 'CUB'); CW.World.govChange(s, c, 'left'); c.gov = 'authoritarian'; c.leader = 'Devrimci hükümet'; c.flags.embargo_USA = true; s.rel.CUB.USA.trust -= 40; s.us.approval -= 0.03; CW.news(s, 'Küba devrimi Washington\'da siyasi krize yol açtı', null, 2); },
     opts: [
       { t: 'Şeker alım anlaşması ve kredi öner', eff: function (s) { CW.Diplomacy.sign(s, { parties: ['SU', 'CUB'], clauses: [{ type: 'trade', from: 'SU', to: 'CUB', lvl: 3 }, { type: 'credit', from: 'SU', to: 'CUB', amt: 200, rate: 0.02, term: 144 }], months: 60, name: 'Sovyet–Küba Ticaret Anlaşması' }); C(s, 'CUB').left += 0.2; } },
-      { t: 'Silah ve askerî danışman gönder', eff: function (s) { C(s, 'CUB').milAid += 4; CW.remember(s, 'CUB', 'SU', 'aid', 15, 'Sovyet askerî desteği'); s.tension += 4; C(s, 'CUB').left += 0.25; } },
+      { t: 'Silah ve askerî danışman gönder', eff: function (s) { C(s, 'CUB').milAid += 4; CW.remember(s, 'CUB', 'SU', 'aid', 15, 'Sovyet askerî desteği'); CW.tens(s, 4); C(s, 'CUB').left += 0.25; } },
       { t: 'Temkinli ol: yalnızca diplomatik tanıma', eff: function (s) { CW.remember(s, 'CUB', 'SU', 'treaty', 5, 'Tanınma'); } }
     ] });
   def({ id: 'cuba_missiles', defIdx: 2, cat: 'military', critical: true, once: true, title: 'Küba\'ya füze konuşlandırma önerisi',
@@ -194,17 +194,17 @@
     text: 'Savunma Bakanlığı, ABD\'nin Türkiye ve İtalya\'daki füzelerine karşılık Küba\'ya orta menzilli füzeler yerleştirilmesini öneriyor. Havana, ABD işgaline karşı güvence istiyor. Bu adım ciddi bir nükleer kriz doğurabilir.',
     opts: [
       { t: 'Füzeleri gizlice konuşlandır', eff: function (s) { CW.Diplomacy.sign(s, { parties: ['SU', 'CUB'], clauses: [{ type: 'base', from: 'CUB', to: 'SU' }, { type: 'security_guarantee', from: 'SU', to: 'CUB' }], months: 0, name: 'Sovyet–Küba Savunma Protokolü' }); CW.Military.crisisCheck(s, 'base_CUB'); } },
-      { t: 'Yalnızca konvansiyonel güvenlik garantisi ver', eff: function (s) { CW.Diplomacy.sign(s, { parties: ['SU', 'CUB'], clauses: [{ type: 'security_guarantee', from: 'SU', to: 'CUB' }], months: 0, name: 'Sovyet–Küba Güvenlik Garantisi' }); s.tension += 3; } },
+      { t: 'Yalnızca konvansiyonel güvenlik garantisi ver', eff: function (s) { CW.Diplomacy.sign(s, { parties: ['SU', 'CUB'], clauses: [{ type: 'security_guarantee', from: 'SU', to: 'CUB' }], months: 0, name: 'Sovyet–Küba Güvenlik Garantisi' }); CW.tens(s, 3); } },
       { t: 'Öneriyi reddet', eff: function (s) { shock(s, { mil: -3 }); } }
     ] });
   def({ id: 'berlin', cat: 'diplomacy', critical: true, once: true, title: 'Berlin sorunu',
     cond: function (s) { return yr(s) >= 1958 && alive(s, 'DDR') && C(s, 'DDR').stab < 0.6 && !s.flags.berlinOpen; }, p: function () { return 0.03; },
     text: 'Her ay on binlerce Doğu Alman, açık sektör sınırından Batı Berlin\'e geçiyor; mühendisler ve doktorlar kaybediliyor. Doğu Berlin yönetimi sınırın kapatılmasını istiyor.',
     opts: [
-      { t: 'Sınırı fiziksel bir duvarla kapat', eff: function (s) { s.flags.berlinWall = s.t; var d = C(s, 'DDR'); d.stab += 0.25; d.g += 0.01; s.culture.soft -= 6; CW.remember(s, 'BRD', 'SU', 'threat', -15, 'Berlin Duvarı'); s.tension += 6; CW.hist(s, 'Berlin\'de sektör sınırı duvarla kapatıldı.', 3, 'diplomacy'); } },
+      { t: 'Sınırı fiziksel bir duvarla kapat', eff: function (s) { s.flags.berlinWall = s.t; var d = C(s, 'DDR'); d.stab += 0.25; d.g += 0.01; s.culture.soft -= 6; CW.remember(s, 'BRD', 'SU', 'threat', -15, 'Berlin Duvarı'); CW.tens(s, 6); CW.hist(s, 'Berlin\'de sektör sınırı duvarla kapatıldı.', 3, 'diplomacy'); } },
       { t: 'Batı\'ya ültimatom: Berlin "serbest şehir" olsun', eff: function (s) { CW.Military.crisisCheck(s, 'berlin'); } },
       { t: 'Konfederasyon ve tarafsız Almanya müzakereleri öner', eff: function (s) { s.flags.germanNeutral = s.t; CW.remember(s, 'BRD', 'SU', 'visit', 10, 'Alman sorununda müzakere önerisi'); CW.remember(s, 'DDR', 'SU', 'abandon', -12, 'Moskova Doğu Almanya\'yı pazarlık konusu yaptı'); s.culture.soft += 3; } },
-      { t: 'Bir şey yapma', eff: function (s) { C(s, 'DDR').stab -= 0.1; C(s, 'DDR').gdp *= 0.98; } }
+      { t: 'Bir şey yapma', eff: function (s) { C(s, 'DDR').stab = Math.max(0, C(s, 'DDR').stab - 0.1); C(s, 'DDR').gdp *= 0.98; } }
     ] });
   def({ id: 'prague', defIdx: 1, cat: 'diplomacy', critical: true, once: true, title: 'Prag Baharı',
     cond: function (s) { var c = C(s, 'CSK'); return c && c.alive && c.suStatus === 'satellite' && yr(s) >= 1963 && s.rel.CSK.SU.trust < 45 && c.stab < 0.55 && s.laws.press <= 2; }, p: function () { return 0.05; },
@@ -218,7 +218,7 @@
     cond: function (s) { var c = C(s, 'AFG'); return c && c.alive && c.gov === 'communist' && c.stab < 0.4; }, p: function () { return 0.1; },
     text: 'Afganistan\'daki sosyalist hükümet kırsal isyanlarla sarsılıyor ve Sovyet birlikleri istiyor. Genelkurmay uzun ve pahalı bir gerilla savaşı konusunda uyarıyor.',
     opts: [
-      { t: 'Sınırlı birlik gönder', eff: function (s) { var c = C(s, 'AFG'); var id = 'REB_AFG'; s.countries[id] = { id: id, name: 'Afgan mücahit grupları', terr: [], region: 'asia', gov: 'authoritarian', ideo: -0.6, gdp: 0.5, pop: 2, mil: 6, stab: 0.6, suStatus: 'none', leader: 'Mücahit komutanları', g: 0, left: 0.05, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 }; s.rel[id] = { SU: { trust: -80, econ: 0, mil: 0, threat: 50 }, USA: { trust: 30, econ: 0, mil: 0, threat: 0 } }; var w = CW.Military.startWar(s, id, 'AFG', { type: 'civil', terr: ['AFG'], ctrl0: 0.35, name: 'Afganistan Savaşı', insurgent: id }); w.suSide = -1; w.suLevel = 5; w.suCap = 5; s.tension += 8; CW.remember(s, 'PAK', 'SU', 'threat', -15, 'Afganistan müdahalesi'); } },
+      { t: 'Sınırlı birlik gönder', eff: function (s) { var c = C(s, 'AFG'); var id = 'REB_AFG'; s.countries[id] = { id: id, name: 'Afgan mücahit grupları', terr: [], region: 'asia', gov: 'authoritarian', ideo: -0.6, gdp: 0.5, pop: 2, mil: 6, stab: 0.6, suStatus: 'none', leader: 'Mücahit komutanları', g: 0, left: 0.05, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 }; s.rel[id] = { SU: { trust: -80, econ: 0, mil: 0, threat: 50 }, USA: { trust: 30, econ: 0, mil: 0, threat: 0 } }; var w = CW.Military.startWar(s, id, 'AFG', { type: 'civil', terr: ['AFG'], ctrl0: 0.35, name: 'Afganistan Savaşı', insurgent: id }); w.suSide = -1; w.suLevel = 5; w.suCap = 5; CW.tens(s, 8); CW.remember(s, 'PAK', 'SU', 'threat', -15, 'Afganistan müdahalesi'); } },
       { t: 'Silah ve danışman gönder', eff: function (s) { C(s, 'AFG').milAid += 3; C(s, 'AFG').stab += 0.05; } },
       { t: 'Reddet ve uzlaşma öner', eff: function (s) { if (CW.chance(s, 0.5)) CW.World.govChange(s, C(s, 'AFG'), 'right'); } }
     ] });
@@ -283,7 +283,7 @@
     text: function (s, x) { return C(s, x.c).name + ' yönetimi döviz sıkıntısı ve tüketim malı kıtlığıyla boğuşuyor; Moskova\'dan ucuz enerji ve kredi istiyor.'; },
     opts: [
       { t: 'Ucuz enerji ve kredi sağla', eff: function (s, x) { var c = C(s, x.c); c.stab += 0.12; c.aidSU += 3; s.econ.reserves -= 60; CW.remember(s, x.c, 'SU', 'aid', 8, 'Moskova\'dan acil destek'); } },
-      { t: 'Kemer sıkma ve plan disiplini talep et', eff: function (s, x) { var c = C(s, x.c); c.stab -= 0.05; CW.remember(s, x.c, 'SU', 'snub', -6, 'Moskova kemer sıkma dayattı'); } },
+      { t: 'Kemer sıkma ve plan disiplini talep et', eff: function (s, x) { var c = C(s, x.c); c.stab = Math.max(0, c.stab - 0.05); CW.remember(s, x.c, 'SU', 'snub', -6, 'Moskova kemer sıkma dayattı'); } },
       { t: 'Batılı kredilere izin ver', eff: function (s, x) { var c = C(s, x.c); c.stab += 0.06; s.rel[x.c].USA.trust += 5; c.debt += 300; } }
     ] });
   def({ id: 'republic_demand', cat: 'politics', critical: false, title: 'Cumhuriyetten talep',
@@ -358,7 +358,7 @@
   def({ id: 'hotline_offer', cat: 'diplomacy', critical: false, once: true, title: 'Doğrudan iletişim hattı önerisi',
     text: 'Son krizde mesajların saatlerce gecikmesi iki tarafı da korkuttu. Washington, Kremlin ile Beyaz Saray arasında doğrudan bir iletişim hattı kurulmasını öneriyor.',
     opts: [
-      { t: 'Kabul et', eff: function (s) { s.flags.hotline = s.t; s.tension -= 5; CW.remember(s, 'USA', 'SU', 'treaty', 6, 'Doğrudan hat anlaşması'); CW.hist(s, 'Moskova–Washington doğrudan hattı kuruldu.', 2, 'diplomacy'); } },
+      { t: 'Kabul et', eff: function (s) { s.flags.hotline = s.t; CW.tens(s, -(5)); CW.remember(s, 'USA', 'SU', 'treaty', 6, 'Doğrudan hat anlaşması'); CW.hist(s, 'Moskova–Washington doğrudan hattı kuruldu.', 2, 'diplomacy'); } },
       { t: 'Reddet', eff: function (s) { shock(s, { hard: 2 }); } }
     ] });
   def({ id: 'moon_first', cat: 'science', critical: false, once: true, title: 'Ay\'da Sovyet bayrağı',
@@ -366,7 +366,7 @@
     opts: [
       { t: 'Ay örneklerini tüm dünya bilim insanlarıyla paylaş', eff: function (s) { s.culture.soft += 6; CW.remember(s, 'USA', 'SU', 'science', 6, 'Ay örneklerinin paylaşılması'); Object.values(s.countries).forEach(function (c) { if (c.alive && c.region === 'europe') CW.remember(s, c.id, 'SU', 'science', 4, 'Ay örnekleri'); }); } },
       { t: 'Sosyalizmin zaferi olarak propaganda seferberliği', eff: function (s) { s.culture.buzz += 8; s.culture.prestige += 5; s.us.approval -= 0.03; s.us.spaceBoost += 1; } },
-      { t: 'ABD\'ye ortak uzay görevi öner', eff: function (s) { s.tension -= 6; CW.remember(s, 'USA', 'SU', 'science', 10, 'Ortak uzay görevi önerisi'); s.us.approval += 0.02; } }
+      { t: 'ABD\'ye ortak uzay görevi öner', eff: function (s) { CW.tens(s, -(6)); CW.remember(s, 'USA', 'SU', 'science', 10, 'Ortak uzay görevi önerisi'); s.us.approval += 0.02; } }
     ] });
   def({ id: 'olympics_pre', cat: 'culture', critical: false, repeat: true, title: 'Olimpiyat Oyunları yaklaşıyor',
     text: function (s, x) { var bad = s.rel.USA.SU.trust < -60 || s.crisis; return x.yr + ' Yaz Olimpiyatları yaklaşıyor. ' + (bad ? 'Batı\'da Sovyet sporcularının katılımının engellenmesi tartışılıyor; Uluslararası Olimpiyat Komitesi baskı altında.' : 'Sovyet sporcular hazırlıklarını tamamladı.'); },
@@ -383,7 +383,7 @@
   def({ id: 'cia_op', cat: 'intel', critical: false, title: 'ABD gizli operasyonu tespit edildi',
     text: function (s, x) { return 'İstihbaratımız ' + C(s, x.c).name + '\'da Washington destekli muhalefet faaliyetlerini belgeledi.'; },
     opts: [
-      { t: 'Belgeleri dünya basınına sızdır', eff: function (s, x) { CW.remember(s, x.c, 'USA', 'intervention', -18, 'İfşa edilen ABD gizli operasyonu'); C(s, x.c).usBacked = 0; s.culture.soft += 2; s.us.approval -= 0.01; s.tension += 1; } },
+      { t: 'Belgeleri dünya basınına sızdır', eff: function (s, x) { CW.remember(s, x.c, 'USA', 'intervention', -18, 'İfşa edilen ABD gizli operasyonu'); C(s, x.c).usBacked = 0; s.culture.soft += 2; s.us.approval -= 0.01; CW.tens(s, 1); } },
       { t: 'Hükümeti gizlice uyar', eff: function (s, x) { C(s, x.c).usBacked = 0; C(s, x.c).subv = 0; CW.remember(s, x.c, 'SU', 'aid', 10, 'Moskova bizi uyardı'); } },
       { t: 'Bilgiyi sakla', eff: function () { } }
     ] });

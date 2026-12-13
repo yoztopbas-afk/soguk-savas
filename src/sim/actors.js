@@ -182,7 +182,7 @@
         c.leftGov = true; c.leader = hp ? hp[0] + ' (halk cephesi hükümeti)' : 'Halk cephesi hükümeti (komünistler dahil)'; s.rel[c.id].SU.trust += 8; s.rel[c.id].USA.trust -= 6;
         if (cp.str >= 0.42 && cp.org >= 0.5 && CW.rng(s) < 0.5) {
           c.gov = 'communist'; c.leader = 'Seçimle gelen sosyalist hükümet'; c.ideo = CW.clamp(c.ideo + 0.5, -1, 1); c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) + 20; c.relBase.USA = (c.relBase.USA || 0) - 25;
-          c.subv = (c.subv || 0) + 0.15; s.tension += 4; // Washington istikrarsızlaştırmaya çalışır
+          c.subv = (c.subv || 0) + 0.15; CW.tens(s, 4); // Washington istikrarsızlaştırmaya çalışır
           CW.hist(s, c.name + '\'da seçimle sosyalist hükümet iktidara geldi.', 3, 'world');
           CW.note(s, 'diplomacy', c.name + '\'da sosyalist zafer', 'Komünist parti seçimle iktidara geldi. Washington hükümeti istikrarsızlaştırmaya çalışacak; ekonomik destek ve danışmanlarla ayakta tutabiliriz.', 'country:' + c.id);
         } else CW.hist(s, c.name + '\'da komünistlerin katıldığı halk cephesi hükümeti kuruldu.', 2, 'world');

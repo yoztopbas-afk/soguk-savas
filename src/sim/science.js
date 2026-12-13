@@ -48,7 +48,7 @@
     var d = Sc.def(id); s.sci.done.push(id);
     var c = s.culture, su = s.countries.SU;
     switch (id) {
-      case 'icbm': su.mil += 8; s.tension += 4; break;
+      case 'icbm': su.mil += 8; CW.tens(s, 4); break;
       case 'nsub': su.mil += 8; break;
       case 'polio': s.sci.lvl.medicine += 0.2; Object.values(s.reps).forEach(function (r) { r.shock = (r.shock || 0) + 3; }); c.soft += 2; break;
       case 'tu104': s.sci.lvl.transport += 0.2; c.prestige += 2; break;
@@ -186,7 +186,7 @@
       case 'peace': s.tension = Math.max(0, s.tension - 3); CW.remember(s, 'USA', 'SU', 'visit', 3 * c.cred, 'Barış içinde bir arada yaşama mesajı'); CW.Politics.factionShock(s, { hard: -2, reform: 2 }); break;
       case 'antiimp': Object.values(s.countries).forEach(function (x) { if (x.alive && (x.flags.newState || ['africa', 'asia', 'mideast'].indexOf(x.region) >= 0) && x.id !== 'USA') CW.remember(s, x.id, 'SU', 'visit', 2 * c.cred, 'Sovyet sömürgecilik karşıtı tutumu'); }); ['GBR', 'FRA', 'PRT', 'BEL'].forEach(function (x) { CW.remember(s, x, 'SU', 'threat', -3, 'Moskova\'nın sömürge karşıtı propagandası'); }); break;
       case 'science': c.soft += 1; Object.values(s.countries).forEach(function (x) { if (x.alive && x.region === 'europe') CW.remember(s, x.id, 'SU', 'science', 1.5, 'Bilimsel işbirliği çağrısı'); }); break;
-      case 'hard': s.tension += 4; CW.Politics.factionShock(s, { mil: 3, hard: 3 }); CW.remember(s, 'USA', 'SU', 'threat', -5, 'Moskova\'nın sert uyarısı'); break;
+      case 'hard': CW.tens(s, 4); CW.Politics.factionShock(s, { mil: 3, hard: 3 }); CW.remember(s, 'USA', 'SU', 'threat', -5, 'Moskova\'nın sert uyarısı'); break;
       case 'festival': c.buzz += 5; c.soft += 2; s.econ.expect += 0.01; CW.hist(s, 'Moskova Uluslararası Gençlik ve Öğrenci Festivali\'ne ev sahipliği yaptı.', 2, 'culture'); break;
     }
     c.cred = fatigue < 1 ? cred0 : c.cred;

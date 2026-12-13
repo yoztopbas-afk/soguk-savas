@@ -95,8 +95,8 @@
   def({ id: 'terror_us', defIdx: 0, cat: 'diplomacy', critical: false, once: true, title: 'ABD\'ye büyük terör saldırısı', cond: no,
     text: 'Radikal bir İslamcı örgüt ABD\'de binlerce kişinin öldüğü saldırılar düzenledi. Washington "teröre karşı savaş" ilan ediyor ve dünyadan destek istiyor. Örgütün kökleri Afganistan ve Orta Asya\'ya uzanıyor.',
     opts: [
-      { t: 'Tam işbirliği: istihbarat paylaş, hava sahası aç', eff: function (s) { s.tension -= 10; CW.remember(s, 'USA', 'SU', 'treaty', 15, 'Teröre karşı işbirliği'); s.us.hawk = Math.max(0, s.us.hawk - 0.05); CW.Politics.factionShock(s, { sec: 2, hard: -2 }); } },
-      { t: 'Taziye ve sınırlı işbirliği', eff: function (s) { s.tension -= 3; CW.remember(s, 'USA', 'SU', 'treaty', 4, 'Sovyet taziyesi'); } },
-      { t: 'Mesafeli dur: ABD\'nin Orta Asya\'ya girmesine karşı çık', eff: function (s) { s.tension += 2; CW.Politics.factionShock(s, { mil: 2, reform: -2 }); } }
+      { t: 'Tam işbirliği: istihbarat paylaş, hava sahası aç', eff: function (s) { CW.tens(s, -(10)); CW.remember(s, 'USA', 'SU', 'treaty', 15, 'Teröre karşı işbirliği'); s.us.hawk = Math.max(0, s.us.hawk - 0.05); CW.Politics.factionShock(s, { sec: 2, hard: -2 }); } },
+      { t: 'Taziye ve sınırlı işbirliği', eff: function (s) { CW.tens(s, -(3)); CW.remember(s, 'USA', 'SU', 'treaty', 4, 'Sovyet taziyesi'); } },
+      { t: 'Mesafeli dur: ABD\'nin Orta Asya\'ya girmesine karşı çık', eff: function (s) { CW.tens(s, 2); CW.Politics.factionShock(s, { mil: 2, reform: -2 }); } }
     ] });
 })();

@@ -53,7 +53,7 @@
     } else if (K.parity && r < 0.55 && s.t - K.parity > 24) { K.parity = null; CW.note(s, 'military', 'Nükleer denge kaybedildi', 'Stratejik güç oranı 0,55\'in altına düştü. ABD krizlerde daha kararlı davranacak.', 'military', true); }
     // Gizli ihlal: yılda bir deşifre şansı
     if (K.cheat && ac > 0 && CW.monthOf(s.t) === 6 && CW.chance(s, 0.25)) {
-      s.flags.armsControl = ac - 1; K.cheat = false; s.tension += 8; u.hawk = Math.min(0.9, u.hawk + 0.08);
+      s.flags.armsControl = ac - 1; K.cheat = false; CW.tens(s, 8); u.hawk = Math.min(0.9, u.hawk + 0.08);
       CW.remember(s, 'USA', 'SU', 'violation', -12, 'Silah sınırlama anlaşmasının gizli ihlali');
       CW.hist(s, 'ABD uyduları Sovyet ihlalini belgeledi; ' + (N.STAGE[ac] || 'silah sınırlama anlaşması') + ' çöktü.', 3, 'military');
       CW.note(s, 'military', 'Gizli ihlal deşifre oldu', 'Silah sınırlama aşaması ' + ac + ' → ' + (ac - 1) + '. Gerilim +8, Washington şahinleşti.', 'military', true);

@@ -18,7 +18,7 @@
     switch (c.type) {
       case 'trade': return n(c.from) + ' ↔ ' + n(c.to) + ': ticaret anlaşması (düzey ' + (c.lvl || 1) + ')';
       case 'clearing': return n(c.from) + ' ↔ ' + n(c.to) + ': rubleyle takas ve ikili ödeme sistemi';
-      case 'credit': return n(c.from) + ' → ' + n(c.to) + ': ' + CW.fmt(c.amt) + ' milyon $ kredi, %' + CW.fmt((c.rate || 0.025) * 100, 1) + ' faiz, ' + (c.term || 120) + ' ay vade';
+      case 'credit': return n(c.from) + ' → ' + n(c.to) + ': ' + CW.fmt(c.amt) + ' milyon $ kredi, %' + CW.fmt(Dp.rate(c) * 100, 1) + ' faiz, ' + (c.term || 120) + ' ay vade';
       case 'aid': return n(c.from) + ' → ' + n(c.to) + ': yılda ' + CW.fmt(c.amt) + ' milyon $ karşılığı ekonomik yardım';
       case 'embargo_lift': return n(c.from) + ', ' + n(c.to) + '\'ye yönelik teknoloji/ticaret ambargosunu kaldırır';
       case 'embargo': return n(c.from) + ', ' + n(c.to) + '\'ye ambargo uygular';
@@ -55,9 +55,9 @@
       case 'trade': v = (6 + 6 * need + (X.region === 'europe' ? 3 : 0) - (nato && s.us.cocom ? 5 : 0) - (X.ideo < -0.8 ? 6 : 0)) * (0.7 + 0.3 * (cl.lvl || 1)); why = 'Ticaret kazancı'; break;
       case 'clearing': v = 4 + 10 * need - (CW.isMember(s, 'BW', xid) && CW.orient(s, xid) < -0.3 ? 12 : 0) - 6 * s.us.hegemony + (CW.isMember(s, 'BW', xid) ? 0 : 4); why = 'Dövizsiz ticaret imkânı vs. dolar sistemine bağlılık'; break;
       case 'credit':
-        if (cl.to === xid) { v = Math.min(40, 10 + ratio(cl.amt) * 600) - ((cl.rate || 0.025) - 0.02) * 300; why = 'Ucuz kalkınma kredisi'; }
+        if (cl.to === xid) { v = Math.min(40, 10 + ratio(cl.amt) * 600) - (Dp.rate(cl) - 0.02) * 300; why = 'Ucuz kalkınma kredisi'; }
         else {
-          v = -ratio(cl.amt) * 250 + ((cl.rate || 0.025) - 0.035) * 500 + rel.trust / 10 - (nato && s.us.posture === 'rollback' ? 6 : 0); why = 'Kredi riski ve faiz getirisi';
+          v = -ratio(cl.amt) * 250 + (Dp.rate(cl) - 0.035) * 500 + rel.trust / 10 - (nato && s.us.posture === 'rollback' ? 6 : 0); why = 'Kredi riski ve faiz getirisi';
           // V0.8.1: alacaklının kapasitesi ve SSCB'nin toplam borç yükü (aynı ay içinde sınırsız kredi alınamaz)
           var owed = CW.sum(s.econ.debt.filter(function (d) { return d.kind === 'ext' && d.lenderId === xid; }), function (d) { return d.principal; }) + cl.amt, cap = Math.max(200, X.gdp * CW.TUNE.dip.lenderCapGdp);
           var exposure = Math.max(0, owed / cap - 0.5) * 40, ex = Math.max(500, (s.econ.trade && s.econ.trade.exp) || 0), totExt = CW.sum(s.econ.debt.filter(function (d) { return d.kind === 'ext'; }), function (d) { return d.principal; }) + Math.max(cl.amt, Dp._draftSU || 0), load = Math.max(0, totExt / ex - 1.5) * 15;
@@ -240,20 +240,31 @@
     t.clauses.forEach(function (c) { c.live = false; c.phase = +c.phase || 0; });
     s.treaties.push(t);
     var dup = s.treaties.some(function (x) { return x !== t && x.name === t.name && s.t - x.start < 60; });
-    t.parties.forEach(function (p) { if (p !== 'SU' && s.countries[p]) CW.remember(s, p, 'SU', 'treaty', (6 + Math.min(10, Math.max(0, (ev && ev[p] ? ev[p].total : 5)) / 3)) / (1 + Dp.recent(s, p, 36)), 'Anlaşma: ' + t.name); });
+    var su = Dp.hasSU(t);
+    if (su) t.parties.forEach(function (p) { if (p !== 'SU' && s.countries[p]) CW.remember(s, p, 'SU', 'treaty', (6 + Math.min(10, Math.max(0, (ev && ev[p] ? ev[p].total : 5)) / 3)) / (1 + Dp.recent(s, p, 36)), 'Anlaşma: ' + t.name); });
+    else t.parties.forEach(function (p) { t.parties.forEach(function (q) { if (p !== q && s.countries[p] && s.countries[q]) CW.remember(s, p, q, 'treaty', 5, 'Anlaşma: ' + t.name); }); }); // V0.9: üçüncü taraf anlaşması
     Dp.tickTreaty(s, t);
-    if (!dup) CW.hist(s, 'Anlaşma imzalandı: ' + t.name + '.', 2, 'diplomacy');
-    CW.news(s, t.name + ' imzalandı', { su: 'Barışçıl bir arada yaşama politikası yeni bir başarı kazandı: ' + t.name + '.', west: 'Moskova ile ' + t.parties.filter(function (p) { return p !== 'SU'; }).map(function (p) { return CW.cname(s, p); }).join(', ') + ' arasında anlaşma; Batılı başkentler temkinli.', nam: 'Yeni anlaşma bloklar arası dengeyi etkileyebilir.' }, 2, 'diplomacy');
-    CW.Economy.computeBudget(s);
+    if (!dup) CW.hist(s, 'Anlaşma imzalandı: ' + t.name + '.', su ? 2 : 1, 'diplomacy');
+    if (su) CW.news(s, t.name + ' imzalandı', { su: 'Barışçıl bir arada yaşama politikası yeni bir başarı kazandı: ' + t.name + '.', west: 'Moskova ile ' + t.parties.filter(function (p) { return p !== 'SU'; }).map(function (p) { return CW.cname(s, p); }).join(', ') + ' arasında anlaşma; Batılı başkentler temkinli.', nam: 'Yeni anlaşma bloklar arası dengeyi etkileyebilir.' }, 2, 'diplomacy');
+    else CW.news(s, t.name + ' imzalandı', null, 1, 'diplomacy');
+    if (CW.Ties && CW.Ties.onEvent) CW.Ties.onEvent(s, 'treaty', t.parties);
+    if (su) CW.Economy.computeBudget(s);
     return CW.ok('Anlaşma imzalandı: ' + t.name, { treaty: t.id });
   };
   Dp.autoName = function (s, d) {
+    var main = Dp.TYPES[d.clauses[0].type], tail = ' ' + (d.clauses.length > 1 ? 'Kapsamlı Anlaşması' : main);
+    if (d.parties.indexOf('SU') < 0) return d.parties.map(function (p) { return CW.cname(s, p); }).join('–') + tail; // V0.9: üçüncü taraf anlaşması
     var o = d.parties.filter(function (p) { return p !== 'SU'; }).map(function (p) { return CW.cname(s, p); });
-    var main = Dp.TYPES[d.clauses[0].type];
-    return 'Sovyet–' + o.join('–') + ' ' + (d.clauses.length > 1 ? 'Kapsamlı Anlaşması' : main);
+    return 'Sovyet–' + o.join('–') + tail;
   };
 
-  // Madde başlangıcı (tek seferlik etkiler)
+  // V0.9: kredi faizi. %0 geçerli bir faizdir (eskiden `|| 0.04` sıfırı %4'e çeviriyordu); maddede faiz yoksa
+  // oyuncuya gösterilen ve değerlendirmede kullanılan varsayılan uygulanır (tek kaynak).
+  Dp.DEF_RATE = 0.025;
+  Dp.rate = function (c) { return c && typeof c.rate === 'number' && isFinite(c.rate) ? c.rate : Dp.DEF_RATE; };
+  Dp.hasSU = function (t) { return t.parties.indexOf('SU') >= 0; };
+  // Madde başlangıcı (tek seferlik etkiler). V0.9: etkiler veren/alan/yararlanan taraflara göre uygulanır;
+  // "SSCB her anlaşmanın tarafıdır" varsayımı yoktur.
   Dp.startClause = function (s, t, c) {
     c.live = true;
     var X = s.countries[c.to], F = s.countries[c.from];
@@ -261,18 +272,22 @@
       case 'credit':
         if (c.from === 'SU') { X.loansFromSU = (X.loansFromSU || 0) + 1; c.disb = 12; X.debt += c.amt; }
         else if (c.to !== 'SU') { if (X) X.debt = (X.debt || 0) + c.amt; } // V0.8.2: iki yabancı ülke arasındaki kredi SSCB'yi ilgilendirmez
-        else { s.econ.reserves += c.amt; s.econ.debt.push({ id: CW.uid(s, 'd'), kind: 'ext', lender: CW.cname(s, c.from), lenderId: c.from, principal: c.amt, rate: c.rate || 0.04, term: c.term || 120, left: c.term || 120 }); }
+        else { s.econ.reserves += c.amt; s.econ.debt.push({ id: CW.uid(s, 'd'), kind: 'ext', lender: CW.cname(s, c.from), lenderId: c.from, principal: c.amt, rate: Dp.rate(c), term: c.term || 120, left: c.term || 120 }); }
         break;
       case 'embargo_lift': if (c.to === 'SU') { F.flags.cocomExempt = true; if (c.from === 'USA') s.us.cocom = false; if (CW.isMember(s, 'NATO', c.from)) CW.remember(s, 'USA', c.from, 'violation', -3, CW.cname(s, c.from) + ' Sovyet ambargosunu deldi'); } else F.flags['embargo_' + c.to] = false; break;
       case 'embargo': F.flags['embargo_' + c.to] = true; break;
-      case 'tech': if (c.from === 'SU') { X.techGift = (X.techGift || 0) + 1; X.mil += c.field === 'defense' ? 3 : 0; if (c.to === 'CHN' && c.field === 'defense') s.flags.chinaNuke = s.t; } else { s.sci.lvl[c.field] += 0.1; s.flags['tech_' + c.from + '_' + c.field] = s.t; }5; break;
-      case 'security_guarantee': if (c.from === 'SU') X.suGuarantee = true; break;
+      case 'tech':
+        if (c.from === 'SU') { X.techGift = (X.techGift || 0) + 1; X.mil += c.field === 'defense' ? 3 : 0; if (c.to === 'CHN' && c.field === 'defense') s.flags.chinaNuke = s.t; }
+        else if (c.to === 'SU') { s.sci.lvl[c.field] += 0.1; s.flags['tech_' + c.from + '_' + c.field] = s.t; }
+        else if (X) { X.techRecv = (X.techRecv || 0) + 1; X.mil += c.field === 'defense' ? 1 : 0; } // iki yabancı ülke arasında: alıcı kazanır
+        break;
+      case 'security_guarantee': if (c.from === 'SU') X.suGuarantee = true; else if (X) { X.guar = X.guar || []; if (X.guar.indexOf(c.from) < 0) X.guar.push(c.from); } break;
       case 'concession':
         s.flags[Dp.concKey(c)] = s.t;
         if (c.kind === 'leftLegal') F.flags.leftLegal = true;
-        if (c.kind === 'berlin') { s.flags.berlinOpen = true; s.countries.DDR.stab -= 0.05; }
-        if (c.kind === 'withdrawClaims') { s.flags['claims_' + c.to] = false; CW.remember(s, c.to, 'SU', 'renounce', 18, 'Moskova toprak taleplerinden resmen vazgeçti'); }
-        if (c.kind === 'austriaNeutral') { s.flags.austriaFree = s.t; var A = s.countries.AUT; A.name = 'Avusturya'; A.stab += 0.15; }
+        if (c.kind === 'berlin' && (c.from === 'SU' || c.from === 'DDR')) { s.flags.berlinOpen = true; s.countries.DDR.stab = Math.max(0, s.countries.DDR.stab - 0.05); }
+        if (c.kind === 'withdrawClaims' && c.to && s.countries[c.to]) { if (c.from === 'SU') s.flags['claims_' + c.to] = false; CW.remember(s, c.to, c.from, 'renounce', 18, (c.from === 'SU' ? 'Moskova' : CW.cname(s, c.from)) + ' toprak taleplerinden resmen vazgeçti'); }
+        if (c.kind === 'austriaNeutral' && s.countries.AUT) { s.flags.austriaFree = s.t; var A = s.countries.AUT; A.name = 'Avusturya'; A.stab += 0.15; }
         if (c.kind === 'recognize' && c.to) CW.remember(s, c.to, c.from, 'treaty', 10, CW.cname(s, c.from) + ' bizi tanıdı');
         break;
       case 'territory': CW.Military.transfer(s, c.terr, c.to, 'anlaşma'); break;
@@ -280,10 +295,13 @@
       case 'ceasefire': var w = s.wars.filter(function (x) { return x.id === c.war; })[0]; if (w && w.active) CW.Military.endWar(s, w, 'ceasefire'); break;
       case 'neutrality': ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].forEach(function (o) { Dp.leaveOrg(s, o, c.from, true); }); F.flags.neutral = s.t; break;
       case 'org_join': Dp.joinOrg(s, c.org, c.from); break;
-      case 'reduce_presence': var w2 = s.wars.filter(function (x) { return x.id === c.war; })[0]; if (w2) { w2.suCap = Math.min(w2.suLevel, Math.max(1, w2.suLevel - 2)); w2.suLevel = w2.suCap; } break;
-      case 'armscontrol': s.tension = Math.max(0, s.tension - 10); s.flags.armsControl = Math.min(3, (s.flags.armsControl || 0) + 1); s.flags.armsTreatyT = s.t; s.flags.hot_arms = s.t + 48; s.us.defense = Math.max(0.04, s.us.defense - 0.006); break; // V0.8.2: aşama sayısı (0–3), taban %4
-      case 'cultural': if (X) X.cul = (X.cul || 0) + 1; break;
-      case 'status': Dp.applyStatus(s, c.to, c.status, 'treaty'); break;
+      case 'reduce_presence': var w2 = s.wars.filter(function (x) { return x.id === c.war; })[0];
+        if (w2 && c.from === 'SU') { w2.suCap = Math.min(w2.suLevel, Math.max(1, w2.suLevel - 2)); w2.suLevel = w2.suCap; }
+        else if (w2 && c.from === 'USA') { w2.usLevel = Math.max(0, (w2.usLevel || 0) - 2); }
+        break;
+      case 'armscontrol': if (!(Dp.hasSU(t) && t.parties.indexOf('USA') >= 0)) break; s.tension = Math.max(0, s.tension - 10); s.flags.armsControl = Math.min(3, (s.flags.armsControl || 0) + 1); s.flags.armsTreatyT = s.t; s.flags.hot_arms = s.t + 48; s.us.defense = Math.max(0.04, s.us.defense - 0.006); break; // V0.8.2: aşama sayısı (0–3), taban %4
+      case 'cultural': if (Dp.hasSU(t)) { var oth = c.to === 'SU' ? F : X; if (oth) oth.cul = (oth.cul || 0) + 1; } break;
+      case 'status': if (Dp.hasSU(t)) Dp.applyStatus(s, c.to, c.status, 'treaty'); break;
     }
   };
   Dp.tickTreaty = function (s, t) {
@@ -298,7 +316,7 @@
       if (c.type === 'credit' && c.from === 'SU' && c.disb > 0) { c.disb--; X.aidSU += c.amt / 1000 / 12 * 1.5; }
       if (c.type === 'credit' && c.from === 'SU' && !c.disb && X && el > 24 && el < 24 + (c.term || 120)) { s.econ.reserves += c.amt / (c.term || 120) * (X.stab > 0.3 ? 1 : 0.2); }
       if (c.type === 'mil_aid' && c.from === 'SU' && X) { X.milAid = (X.milAid || 0) + 0.15; }
-      if (c.type === 'cultural') { s.culture.soft += 0.01; }
+      if (c.type === 'cultural' && Dp.hasSU(t)) { s.culture.soft += 0.01; }
     });
     if (t.months && el >= t.months) {
       t.status = 'expired';
@@ -323,7 +341,8 @@
     s.treaties.forEach(function (t) {
       if (t.status !== 'active') return;
       Dp.tickTreaty(s, t);
-      // Uyum: yapay zekâ taraflarının taahhüt ihlali
+      // Uyum: yapay zekâ taraflarının taahhüt ihlali (V0.9: yalnızca SSCB'nin taraf olduğu anlaşmalarda; diğerleri ilişki motorunda)
+      if (!Dp.hasSU(t)) { t.parties.forEach(function (p) { if (s.countries[p] && !s.countries[p].alive) t.status = 'broken'; }); return; }
       t.parties.forEach(function (p) {
         if (p === 'SU' || p === 'USA' || !s.countries[p]) return;
         var X = s.countries[p];
@@ -493,16 +512,16 @@
         var rev = Math.round(40 + c.gdp * 1.5); s.econ.reserves += rev; c.milAid = (c.milAid || 0) + 2; CW.remember(s, cid, 'SU', 'aid', 4, 'Sovyet silah satışı');
         s.econ.armsExp = (s.econ.armsExp || 0) + rev * 0.2; holder.flags[cdKey] = s.t + A.cd;
         var nb = CW.neighbors(s, cid).filter(function (n) { return s.pairs[Dp.pk(n, cid)] > 40; }); nb.forEach(function (n) { if (s.rel[n]) CW.remember(s, n, 'SU', 'threat', -6, 'Moskova düşmanımızı silahlandırdı'); });
-        if (s.rel[cid] && CW.orient(s, cid) < 0) s.tension += 1;
+        if (s.rel[cid] && CW.orient(s, cid) < 0) CW.tens(s, 1);
         res = CW.ok(c.name + '\'e silah satıldı: +' + rev + ' milyon $.'); break;
       case 'threaten':
-        CW.remember(s, cid, 'SU', 'threat', -15, 'Moskova\'dan açık tehdit'); s.tension += 0.5;
+        CW.remember(s, cid, 'SU', 'threat', -15, 'Moskova\'dan açık tehdit'); CW.tens(s, 0.5);
         CW.neighbors(s, cid).forEach(function (n) { if (s.rel[n]) CW.remember(s, n, 'SU', 'threat', -4, 'Moskova komşumuzu tehdit etti'); });
-        if (CW.isMember(s, 'NATO', cid) || cid === 'USA') s.tension += 4;
+        if (CW.isMember(s, 'NATO', cid) || cid === 'USA') CW.tens(s, 4);
         res = CW.ok('Tehdit iletildi. Kısa vadede taviz olasılığı artabilir; uzun vadede güven kaybı.'); break;
       case 'fundLeft':
         c.leftFund = (c.leftFund || 0) + 0.05; c.suBacked = (c.suBacked || 0) + 0.3; holder.flags[cdKey] = s.t + A.cd;
-        if (CW.chance(s, 0.25 - (s.intel.q || 0.3) * 0.15)) { CW.remember(s, cid, 'SU', 'intervention', -15, 'Sovyet gizli finansmanı ifşa edildi'); CW.note(s, 'intel', 'Operasyon ifşa oldu: ' + c.name, 'Gizli finansman basına sızdı.', 'country:' + cid, true); s.tension += 1; }
+        if (CW.chance(s, 0.25 - (s.intel.q || 0.3) * 0.15)) { CW.remember(s, cid, 'SU', 'intervention', -15, 'Sovyet gizli finansmanı ifşa edildi'); CW.note(s, 'intel', 'Operasyon ifşa oldu: ' + c.name, 'Gizli finansman basına sızdı.', 'country:' + cid, true); CW.tens(s, 1); }
         res = CW.ok('Gizli finansman sağlandı.'); break;
       case 'coup':
         if (c.stab > 0.45) return CW.fail('Ülke istikrarlı; darbe girişimi başarısız olur (istikrar < 45 gerekli)');
@@ -512,8 +531,8 @@
         if (cpo < 0.2 && c.left < 0.35) return CW.fail('Ülkede örgütlü bir sol yok (parti örgütü %' + CW.fmt(cpo * 100) + '); önce gizli finansmanla örgütü büyütün');
         var p = 0.1 + (0.45 - c.stab) + c.left * 0.35 + cpo * 0.4 + (s.intel.q || 0.3) * 0.2 - (c.bases.indexOf('USA') >= 0 ? 0.25 : 0);
         s.econ.reserves -= 20;
-        if (CW.chance(s, p)) { c.suBacked = 1; CW.World.govChange(s, c, 'left'); CW.remember(s, 'USA', 'SU', 'intervention', -10, CW.cname(s, cid) + '\'de Sovyet destekli rejim değişikliği'); s.tension += 5; s.counters.interventions++; return CW.ok('Operasyon başarılı: ' + c.name + '\'da yönetim değişti.'); }
-        CW.remember(s, cid, 'SU', 'intervention', -30, 'Sovyet destekli başarısız darbe girişimi'); s.tension += 3; c.left *= 0.7;
+        if (CW.chance(s, p)) { c.suBacked = 1; CW.World.govChange(s, c, 'left'); CW.remember(s, 'USA', 'SU', 'intervention', -10, CW.cname(s, cid) + '\'de Sovyet destekli rejim değişikliği'); CW.tens(s, 5); s.counters.interventions++; return CW.ok('Operasyon başarılı: ' + c.name + '\'da yönetim değişti.'); }
+        CW.remember(s, cid, 'SU', 'intervention', -30, 'Sovyet destekli başarısız darbe girişimi'); CW.tens(s, 3); c.left *= 0.7;
         CW.hist(s, c.name + '\'da Sovyet destekli darbe girişimi başarısız oldu.', 2, 'world');
         return CW.ok('Darbe girişimi başarısız oldu ve ifşa edildi.');
       case 'embargo':
@@ -583,19 +602,19 @@
     if (st === 'soviet') { Dp.joinUnion(s, cid, how === 'annex' ? 'annex' : 'voluntary'); return; }
     if (old === 'satellite' && st !== 'satellite') { CW.remember(s, cid, 'SU', 'treaty', 20, 'Moskova egemenliğimizi iade etti'); s.culture.soft += 3; CW.hist(s, X.name + ' uydu statüsünden çıktı.', 2, 'diplomacy'); }
     if (st === 'satellite' && old !== 'satellite') { CW.remember(s, cid, 'SU', 'occupation', -12, 'Moskova denetimi'); }
-    if (st === 'ally') { s.tension += 2; CW.remember(s, 'USA', 'SU', 'threat', -3, X.name + ' Moskova ile ittifak kurdu'); }
+    if (st === 'ally') { CW.tens(s, 2); CW.remember(s, 'USA', 'SU', 'threat', -3, X.name + ' Moskova ile ittifak kurdu'); }
     CW.note(s, 'diplomacy', X.name + ': yeni statü — ' + CW.World.statusName(st), '', 'country:' + cid);
   };
   Dp.joinUnion = function (s, cid, how) {
     var X = s.countries[cid];
     CW.Politics.addRepublic(s, cid, how);
     X.terr.forEach(function (t) { s.terr[t] = 'SU'; s.countries.SU.terr.push(t); });
-    X.alive = false; X.suStatus = 'soviet'; X.terr = [];
+    X.alive = false; X.suStatus = 'soviet'; X.terr = []; CW.countryGone(s, X.id);
     Object.values(s.orgs).forEach(function (o) { o.members = o.members.filter(function (m) { return m !== cid; }); });
     s.wars.forEach(function (w) { ['a', 'b'].forEach(function (k) { w[k] = w[k].map(function (x) { return x === cid ? 'SU' : x; }); }); });
     var vol = how === 'voluntary';
     Object.keys(s.rel).forEach(function (o) { if (s.countries[o] && s.countries[o].alive && o !== cid) CW.remember(s, o, 'SU', vol ? 'integration' : 'annex', vol ? -3 : -25, X.name + (vol ? ' gönüllü olarak SSCB\'ye katıldı' : ' SSCB tarafından ilhak edildi')); });
-    s.tension += vol ? 3 : 10;
+    CW.tens(s, vol ? 3 : 10);
     CW.hist(s, X.name + (vol ? ' halkoylamasıyla Sovyetler Birliği\'ne katıldı.' : ' Sovyetler Birliği\'ne ilhak edildi.'), 3, 'diplomacy');
     CW.news(s, X.name + (vol ? ' SSCB\'ye katıldı' : ' ilhak edildi'), { su: vol ? 'Kardeş halk özgür iradesiyle Sovyet ailesine katıldı.' : 'Sovyet birlikleri düzeni yeniden sağladı.', west: vol ? 'Moskova\'nın sınırları genişliyor; Batı başkentlerinde kaygı.' : 'Uluslararası hukukun açık ihlali: ilhak kınanıyor.', nam: 'Egemenlik ilkesi tartışma konusu.' }, 3);
   };

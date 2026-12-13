@@ -2,7 +2,7 @@
 var CW = (typeof CW !== 'undefined') ? CW : {};
 (function () {
   'use strict';
-  CW.VERSION = '0.8.8';
+  CW.VERSION = '0.9-dev';
   // mulberry32 — durum oyun kaydında tutulur, böylece kayıt/yükleme deterministiktir
   CW.rng = function (s) {
     var t = (s.rng = (s.rng + 0x6D2B79F5) >>> 0);
@@ -34,6 +34,6 @@ var CW = (typeof CW !== 'undefined') ? CW : {};
   CW.esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   CW.deep = function (o) { return JSON.parse(JSON.stringify(o)); };
   CW.ok = function (msg, extra) { var r = { ok: true, msg: msg || '' }; if (extra) for (var k in extra) r[k] = extra[k]; return r; };
-  CW.fail = function (msg) { return { ok: false, msg: msg }; };
+  CW.fail = function (msg, extra) { var r = { ok: false, msg: msg }; if (extra) for (var k in extra) r[k] = extra[k]; return r; };
 })();
 if (typeof module !== 'undefined') module.exports = CW;

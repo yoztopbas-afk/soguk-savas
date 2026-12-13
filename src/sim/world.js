@@ -197,7 +197,7 @@
     } else {
       c.gov = 'military'; c.ideo = CW.clamp(c.ideo - 0.5, -1, 1); c.leader = 'Askerî cunta';
       c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) - 20; c.relBase.USA = (c.relBase.USA || 0) + 15;
-      if (c.usBacked > 0.3) { CW.remember(s, c.id, 'USA', 'coup', 10, 'ABD destekli darbe yeni rejimi iktidara getirdi'); s.tension += 2; }
+      if (c.usBacked > 0.3) { CW.remember(s, c.id, 'USA', 'coup', 10, 'ABD destekli darbe yeni rejimi iktidara getirdi'); CW.tens(s, 2); }
       if (c.suStatus === 'satellite') c.suStatus = 'none';
     }
     c.stab = 0.45; c.govSince = s.t; c.suBacked = 0; c.usBacked = 0;
@@ -239,7 +239,7 @@
       var col = s.colonies[t]; if (GROUP[t] || t === 'VNN' || t === 'VNS') return;
       if (s.terr[t] !== col.owner) { delete s.colonies[t]; return; }
       var owner = s.countries[col.owner];
-      var gr = 0.0015 + (yr >= 1955 ? 0.0025 : 0) + (yr >= 1958 ? 0.002 : 0) + (owner && owner.stab < 0.5 ? 0.002 : 0) + (col.suSupport || 0) * 0.003 + (W.atWar(s, col.owner) ? 0.001 : 0);
+      var gr = 0.0015 + (yr >= 1955 ? 0.0025 : 0) + (yr >= 1958 ? 0.002 : 0) + (owner && owner.stab < 0.5 ? 0.002 : 0) + CW.colSup(col) * 0.009 + (W.atWar(s, col.owner) ? 0.001 : 0);
       if (col.owner === 'PRT' || col.owner === 'ESP') gr *= 0.6;
       if (t === 'FLK') gr = 0;
       col.pr += gr;
@@ -257,7 +257,7 @@
     var owner = s.countries[col.owner];
     var terrs = [t].concat(Object.keys(GROUP).filter(function (k) { return GROUP[k] === t; }));
     var id = t;
-    var left = 0.15 + (col.suSupport || 0) * 0.2 + (s.culture.soft - 45) * 0.004;
+    var sup = CW.colSup(col), left = CW.clamp(0.15 + sup * 0.45 + (s.culture.soft - 45) * 0.004, 0.02, 0.9);
     var ideo = CW.clamp(-0.2 + left * 0.8 + CW.rnd(s, -0.25, 0.25), -0.8, 0.8);
     var c = { id: id, name: col.name.replace(/ \(.*\)/, ''), terr: [], region: COLREG[t] || 'africa', gov: gov || (ideo > 0.35 ? 'authoritarian' : 'democracy'), ideo: ideo, gdp: 0, pop: 0, mil: 0.5, stab: 0.5, suStatus: 'none', leader: 'Bağımsızlık önderleri',
       g: 0.035, left: left, debt: 0, bases: [], flags: { newState: s.t }, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
@@ -269,7 +269,7 @@
     });
     if (owner) { owner.gdp *= 0.995; }
     s.countries[id] = c;
-    s.rel[id] = { SU: { trust: 10 + (col.suSupport || 0) * 15, econ: 5, mil: 0, threat: 10 }, USA: { trust: 10, econ: 15, mil: 0, threat: 5 } };
+    s.rel[id] = { SU: { trust: 10 + sup * 50, econ: 5, mil: 0, threat: 10 }, USA: { trust: 10, econ: 15, mil: 0, threat: 5 } };
     if (owner) CW.remember(s, id, col.owner, col.war ? 'war' : 'occupation', col.war ? -30 : -12, 'Sömürge yönetimi');
     if (col.suSupport) CW.remember(s, id, 'SU', 'aid', 15, 'Bağımsızlık mücadelesine Sovyet desteği');
     if (s.orgs.UN) s.orgs.UN.members.push(id);
@@ -387,7 +387,7 @@
       var nm = { detente: 'yumuşama (détente)', rollback: 'geri itme (rollback)', containment: 'çevreleme' }[u.posture];
       CW.hist(s, 'ABD stratejik duruşunu değiştirdi: ' + nm + '.', 2, 'world');
       CW.note(s, 'intel', 'ABD stratejisi değişti', 'İstihbarat değerlendirmesi: Washington ' + nm + ' politikasına geçiyor.', 'intel');
-      if (u.posture === 'detente') { s.tension -= 5; }
+      if (u.posture === 'detente') { CW.tens(s, -(5)); }
     }
   };
   U.crisisResponse = function (s) {
@@ -433,6 +433,6 @@
     // 4) Silah kontrolü teklifleri
     if (u.posture === 'detente' && s.tension > 45 && CW.chance(s, 0.04) && !s.proposals.some(function (p) { return p.from === 'USA'; }) && !s.decisions.some(function (d) { return d.prop && d.prop.from === 'USA'; })) CW.Diplomacy.usArmsOffer(s);
     // 5) Rollback döneminde baskı
-    if (u.posture === 'rollback' && CW.chance(s, 0.02)) { s.tension += 2; CW.news(s, 'Washington Doğu Avrupa yayınlarını ve askerî tatbikatları artırdı', null, 1); }
+    if (u.posture === 'rollback' && CW.chance(s, 0.02)) { CW.tens(s, 2); CW.news(s, 'Washington Doğu Avrupa yayınlarını ve askerî tatbikatları artırdı', null, 1); }
   };
 })();

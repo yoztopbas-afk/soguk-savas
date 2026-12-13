@@ -123,7 +123,7 @@
     if (kind === 'mob') {
       if (P.mob) return CW.fail(s.t < P.mob ? 'Seferberlik hazırlığı sürüyor (' + (P.mob - s.t) + ' ay kaldı)' : 'Seferberlik hazırlığı tamamlandı');
       if (s.econ.policy.defense < 0.06) return CW.fail('Savunma bütçesi seferberlik için çok düşük (en az %6)');
-      P.mob = s.t + 3; CW.Economy.addDomestic(s, 1.5, 'Seferberlik hazırlığı', 60); s.tension += 4;
+      P.mob = s.t + 3; CW.Economy.addDomestic(s, 1.5, 'Seferberlik hazırlığı', 60); CW.tens(s, 4);
       CW.remember(s, target, 'SU', 'threat', -12, 'Sovyet birlikleri sınıra yığıldı');
       CW.Politics.factionShock(s, { mil: 3, reform: -2 });
       CW.hist(s, 'Genelkurmay ' + T.name + ' sınırında seferberlik hazırlığına başladı.', 2, 'military');

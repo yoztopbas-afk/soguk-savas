@@ -117,7 +117,7 @@
     if (k === 'election') P.signal = { t: s.t, backfire: exposed };
     if (k === 'civil') { P.civBoost = (P.civBoost || 0) + 0.08; s.culture.soft += 2; Object.values(s.countries).forEach(function (c) { if (c.alive && c.region === 'africa' && s.rel[c.id]) CW.remember(s, c.id, 'USA', 'snub', -2, 'Amerika\'da ırk ayrımcılığı'); }); }
     if (exposed) {
-      P.exposed++; u.hawk = Math.min(0.9, u.hawk + 0.06); s.tension += 2; P.hawkC = Math.min(1, P.hawkC + 0.05);
+      P.exposed++; u.hawk = Math.min(0.9, u.hawk + 0.06); CW.tens(s, 2); P.hawkC = Math.min(1, P.hawkC + 0.05);
       CW.remember(s, 'USA', 'SU', 'subversion', -6, O.name + ' deşifre oldu');
       if (k === 'peace') P.peaceBoost *= 0.5;
       CW.news(s, 'FBI: Sovyet ' + O.name.toLowerCase() + ' ortaya çıkarıldı', { su: 'Amerikan istihbaratı yine düzmece bir "Kızıl tehlike" kampanyası yürütüyor.', west: 'Moskova\'nın Amerikan iç siyasetine müdahalesi belgelendi.', nam: null }, 2, 'world');

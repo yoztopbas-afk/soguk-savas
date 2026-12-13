@@ -43,7 +43,8 @@
       ['Anlaşmalar', CW.Diplomacy.monthTreaties], ['Kuruluşlar', CW.Diplomacy.monthOrgs], ['Ülke kararları', CW.Diplomacy.countryAI], ['İlişkiler', function (x) { CW.World.updateAllRelations(x, false); }],
       ['Talepler', CW.Diplomacy.requests], ['İstihbarat', CW.Intel.month], ['Kültür', CW.Culture.month], ['Kapasite', CW.Cap.month], ['Olaylar', CW.Events.month]
     ];
-    for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); }
+    if (CW.Guard) CW.Guard.step(s, 'Oyuncu kararları ve ay içi olaylar'); // V0.9: test modunda adım adım sınır denetimi
+    for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); if (CW.Guard) CW.Guard.step(s, steps[i][0]); }
     if (s.phase === 'play') {
       CW.Economy.computeBudget(s);
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
@@ -51,6 +52,7 @@
       if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)
       if (CW.Legacy) CW.Legacy.month(s);
       if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)
+      if (CW.Guard) CW.Guard.month(s); // V0.9: ay sonu kenetleme ve tanılama kaydı
       // V0.8.6: on yıllık değerlendirme (yalnızca kayıt)
     }
     return { ok: true, closed: true, pause: !!s.pauseReq || s.phase !== 'play', msg: CW.dateStr(s.t) };
@@ -173,7 +175,14 @@
     var pw = T.power(s); k.lead = (pw.ratio > 1.15 && s.us.hegemony < 0.42) ? k.lead + 1 : Math.max(0, k.lead - 2);
     if (k.su === 6) CW.note(s, 'politics', 'Devlet çözülme belirtileri gösteriyor', 'Birden fazla alanda kriz eşiği aşıldı. Bu durum 18 ay sürerse merkezî yönetim geri dönülmez biçimde çökecek.', 'power', true);
     var suEnd = (k.su >= 18 && s.control < 35) || (s.flags.secessions || 0) >= 8 || ((s.flags.erosion || 0) >= 30 && s.control < 30);
-    if (s.cont) { if (suEnd) T.finish(s, 'su_collapse'); return; } // V0.8.1: serbest oyunda da Sovyet çöküşü kontrol edilir
+    // V0.9: devam modunda normal bitiş koşulları açık kalır; yalnızca zaten yaşanmış son (ör. ABD'nin çöküşünden sonra devam) yeniden tetiklenmez
+    if (s.cont) {
+      var done = s.contDone || [];
+      if (suEnd) return T.finish(s, 'su_collapse');
+      if (k.us >= 18 && done.indexOf('us_collapse') < 0) return T.finish(s, 'us_collapse');
+      if (k.lead >= 120 && done.indexOf('us_eclipse') < 0) return T.finish(s, 'us_eclipse');
+      return;
+    }
     if ((k.su >= 18 && s.control < 35) || (s.flags.secessions || 0) >= 8 || ((s.flags.erosion || 0) >= 30 && s.control < 30)) return T.finish(s, 'su_collapse'); // V0.5.3: on yıllarca süren sefalet devleti içten çözer
     if (k.us >= 18) return T.finish(s, 'us_collapse');
     if (k.lead >= 120) return T.finish(s, 'us_eclipse');
@@ -187,11 +196,24 @@
     }[type];
     s.phase = 'over'; s.over = { type: type, t: s.t, title: map[0], text: map[1] };
     CW.Politics.endTerm(s, 'oyun sonu');
-    CW.hist(s, map[0] + '.', 5, 'politics');
+    CW.hist(s, map[0] + '.', 5, 'politics'); s.over.hidx = s.history.length - 1; // V0.9: devam edilirse bu geçici kapanış kaydı kaldırılır
     if (CW.PlayLog) CW.PlayLog.end(s, type);
   };
   T.CONTINUABLE = { us_collapse: true, us_eclipse: true, retire: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
-  T.continueAfter = function (s) { if (!s.over || !T.CONTINUABLE[s.over.type]) return CW.fail('Bu sondan sonra devam edilemez: ' + (s.over ? s.over.title : '')); s.contFrom = s.over.type; s.phase = 'play'; s.cont = true; s.over = null; var L = s.leaders[s.leaders.length - 1]; L.to = null; L.summary = null; return CW.ok('Serbest oyuna devam.'); };
+  // V0.9: devam, geçici kapanışın bütün izlerini geri alır (tarihçe kaydı, dönem kapanış notu, dönem karnesi);
+  // liderin dönemi kesintisiz sürer. Yaşanmış ABD sonları tekrar tetiklenmesin diye kaydedilir.
+  T.continueAfter = function (s) {
+    if (!s.over || !T.CONTINUABLE[s.over.type]) return CW.fail('Bu sondan sonra devam edilemez: ' + (s.over ? s.over.title : ''));
+    var o = s.over, L = s.leaders[s.leaders.length - 1];
+    if (typeof o.hidx === 'number' && s.history[o.hidx] && s.history[o.hidx].t === o.t && s.history[o.hidx].text === o.title + '.') s.history.splice(o.hidx, 1);
+    if (L && L.how === 'oyun sonu' && L.to === o.t) {
+      s.notes = s.notes.filter(function (n) { return !(n.t === o.t && n.title === 'Bir dönem kapandı: ' + L.name); });
+      L.to = null; L.summary = null; delete L.how; delete L.end; delete L.score;
+    }
+    if (o.type !== 'retire') { s.contDone = s.contDone || []; if (s.contDone.indexOf(o.type) < 0) s.contDone.push(o.type); }
+    s.contFrom = o.type; s.phase = 'play'; s.cont = true; s.over = null;
+    return CW.ok('Serbest oyuna devam.');
+  };
 
   // ---------- Dönem özetleri (gerçek verilere dayalı) ----------
   T.termSummary = function (s, term) {
@@ -222,17 +244,12 @@
 
   // ---------- Kayıt / yükleme ----------
   var S = CW.Save = {};
-  S.VERSION = 2;
-  S.serialize = function (s) { var c = CW.deep(s); delete c._rep; return JSON.stringify({ app: 'soguk-savas', v: S.VERSION, state: c }); };
-  // Eski kayıtları yeni şemaya taşır. Bilinmeyen alanlara dokunmaz; eksik alanları güvenli varsayılanlarla doldurur.
+  // V0.9: yeni kayıt şeması (v3, şema '0.9'). V0.8.x ve öncesinin kayıtları (v1–v2) taşınmaz (kullanıcı kararı):
+  // tanınır, dosyaya dokunulmaz, anlaşılır bir mesajla reddedilir. Taşıma zinciri (MIGRATIONS) bu şemadan yeniden başlar.
+  S.VERSION = 3; S.SCHEMA = '0.9';
+  S.serialize = function (s) { var c = CW.deep(s); delete c._rep; return JSON.stringify({ app: 'soguk-savas', v: S.VERSION, schema: S.SCHEMA, ver: CW.VERSION, state: c }); };
+  S.OLD_MSG = 'Bu kayıt V0.8.x ya da daha eski bir sürüme ait; V0.9 ile uyumlu değil. Dosya değiştirilmedi. Eski kayıtlar için V0.8.8 sürümünü kullanın; V0.9 ile yeni bir oyun başlatabilirsiniz.';
   S.migrate = function (st) {
-    if (st.v === 1) {
-      delete st.pc;
-      st.day = st.day || 1; st.events = st.events || { fired: {}, sched: [] }; st.events.timed = st.events.timed || [];
-      Object.values(st.reps || {}).forEach(function (r) { if (!r.terrs) r.terrs = [r.terr]; });
-      st.flags = st.flags || {}; st.flags.migratedFrom = 1;
-      st.v = 2;
-    }
     if (!st.events.timed) st.events.timed = [];
     if (typeof st.day !== 'number') st.day = 1;
     return st;
@@ -286,13 +303,19 @@
     if (!isObj(st.sci.lvl) || !isObj(st.sci.us) || !Array.isArray(st.sci.active) || !Array.isArray(st.sci.done)) throw new Error('bilim yapısı bozuk');
     if (st.warn !== undefined && (!isObj(st.warn) || !isObj(st.warn.list))) { st.warn = CW.Warn ? CW.Warn.fresh() : undefined; fixed.push('erken uyarı'); } // V0.8.4
     if (!isObj(st.guide)) st.guide = { on: false, done: {} }; // rehber yoksa kapalı başlar (eski kayıt ya da elle silinmiş)
-    st.decisions = st.decisions.filter(function (d) { return d && d.id && (d.kind !== 'event' || CW.Events.DEFS[d.ev]); });
+    // V0.9: tanımı bulunmayan karar dosyaları sessizce silinmez: neden ve başlıkla onarım listesine ve bildirimlere yazılır
+    var bad = st.decisions.filter(function (d) { return !(d && d.id && (d.kind !== 'event' || CW.Events.DEFS[d.ev])); });
+    if (bad.length) {
+      st.decisions = st.decisions.filter(function (d) { return bad.indexOf(d) < 0; });
+      bad.forEach(function (d) { var nm = (d && d.title) || (d && d.ev) || 'adsız dosya'; fixed.push('kaldırılan karar dosyası: ' + nm + (d && d.critical ? ' (kritik)' : ''));
+        if (Array.isArray(st.notes)) st.notes.unshift({ id: 'load' + st.notes.length, t: st.t, kind: 'politics', title: 'Karar dosyası kaldırıldı: ' + nm, text: 'Bu karar dosyasının tanımı bu sürümde bulunmadığı için uygulanamıyor; kayıt yüklenirken kaldırıldı' + (d && d.critical ? '. Dosya kritikti; sonucu oyuna uygulanmadı.' : '.'), link: null, read: false, critical: !!(d && d.critical) }); });
+    }
     return fixed;
   };
   // V0.8.3: sürüm sürüm taşıma zinciri. Önceden tek uzun satırdaydı. Her adım bir kez, sırayla çalışır; uygulanan son adım
   // kayıtta s.mig olarak saklanır. Adımlar idempotenttir (zinciri bilmeyen eski kayıtlarda hepsi yeniden çalışır ve zararsızdır).
   // Yeni bir sürüm şema değiştiriyorsa listenin SONUNA yeni bir adım eklenir; mevcut adımların sırası değiştirilmez.
-  S.MIGRATIONS = [
+  S.MIGRATIONS_V08 = [
     { id: 1, ver: '0.3.1', why: 'eski usul Birlik ilhakları bölgesel hesaba', fn: function (s) { S.fixUnion(s); } },
     { id: 2, ver: '0.4', why: 'kurala aykırı kuruluş üyelikleri', fn: function (s) { S.fixOrgs(s); } },
     { id: 3, ver: '0.4', why: 'ölmüş Prezidyum üyeleri ve çekicilik sınırı', fn: function (s) { s.presidium = s.presidium.filter(function (id) { return s.chars[id] && s.chars[id].alive !== false; }); s.culture.soft = CW.clamp(s.culture.soft, 0, 100); } },
@@ -315,6 +338,10 @@
     { id: 10, ver: '0.8.6', why: 'tarihin hükmü: geçmiş on yıllar istatistiklerden yaklaşık olarak doldurulur', fn: function (s) { if (CW.Legacy && (!s.legacy || typeof s.legacy !== 'object')) { CW.Legacy.init(s); CW.Legacy.backfill(s); } } },
     { id: 11, ver: '0.8.7', why: 'beş yıllık planlar: içinde bulunulan dönemin kalanı için gerçekçi bir plan başlar', fn: function (s) { if (CW.Plan && (!s.plan || typeof s.plan !== 'object')) { s.plan = undefined; CW.Plan.migrate(s); } } },
     { id: 12, ver: '0.8.8', why: 'oynanış günlüğü: bu kayıttan itibaren tutulur', fn: function (s) { if (CW.PlayLog && (!s.plog || typeof s.plog !== 'object')) { s.plog = undefined; CW.PlayLog.init(s); } } }
+  ]; // V0.8.x zinciri: yalnızca başvuru için tutulur, V0.9 kayıtlarında çalışmaz
+  // V0.9 şemasının taşıma zinciri. Yeni bir onarım gerekirse listenin SONUNA yeni id ile eklenir; adımlar idempotenttir.
+  S.MIGRATIONS = [
+    { id: 1, ver: '0.9', why: 'V0.9 şemasının başlangıcı', fn: function () {} }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;
@@ -323,7 +350,9 @@
   };
   S.deserialize = function (txt) {
     var o; try { o = JSON.parse(txt); } catch (e) { return CW.fail('Kayıt dosyası okunamadı'); }
-    if (!o || o.app !== 'soguk-savas' || !o.state || !(o.state.v >= 1 && o.state.v <= S.VERSION)) return CW.fail('Bu dosya geçerli bir Soğuk Savaş kaydı değil (ya da daha yeni bir sürüme ait)');
+    if (!o || o.app !== 'soguk-savas' || !o.state) return CW.fail('Bu dosya geçerli bir Soğuk Savaş kaydı değil');
+    if (o.state.v === 1 || o.state.v === 2) return CW.fail(S.OLD_MSG, { old: true });
+    if (o.state.v !== S.VERSION || o.schema !== S.SCHEMA) return CW.fail('Bu kayıt farklı bir sürüme ait (şema ' + (o.schema || o.state.v) + '); bu sürümle yüklenemiyor. Dosya değiştirilmedi.');
     var s = o.state;
     if (typeof s.t !== 'number' || !s.econ || !s.countries || !s.rel) return CW.fail('Kayıt eksik veya bozuk');
     var fixed;
@@ -332,7 +361,7 @@
     } catch (e) { return CW.fail('Kayıt yüklenemedi (bozuk ya da eksik): ' + e.message); }
     // V0.8.2: deneme ayı — kaydın bir kopyası bir ay ilerletilir; ilerletilemeyen kayıt kabul edilmez
     if (s.phase === 'play') { try { var c = CW.deep(s); CW.Turn.advanceMonth(c, function (x) { x.decisions = []; }); } catch (e2) { return CW.fail('Kayıt yüklenemedi: oyun bu kayıtla ilerletilemiyor (' + e2.message + ')'); } }
-    return CW.ok((s.flags && s.flags.migratedFrom === 1 ? 'Eski sürüm kaydı dönüştürülerek yüklendi' : 'Yüklendi') + (fixed && fixed.length ? ' (onarılan: ' + fixed.join(', ') + ')' : ''), { state: s });
+    return CW.ok('Yüklendi' + (fixed && fixed.length ? ' (onarılan: ' + fixed.join(', ') + ')' : ''), { state: s, fixed: fixed || [] });
   };
   S.hash = function (s) { var c = CW.deep(s); delete c._rep; delete c.notes; return CW.hashStr(JSON.stringify(c)); };
 })();

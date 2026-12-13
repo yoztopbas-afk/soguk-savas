@@ -1,0 +1,743 @@
+# Soğuk Savaş V0.9 — Tasarım belgesi (3. sürüm, onaylandı)
+
+Bu belge V0.9'u kodlamadan önce neyin, neden ve nasıl yapılacağını sabitler. Kodlamaya başlamadan burada düzeltmek ucuzdur; kod yazıldıktan sonra yön değiştirmek pahalıdır. Kodlama bittiğinde bu belge test listesinin de kaynağıdır.
+
+**Nihai hedef:** daha fazla düğmeye sahip bir oyun değil, gerçekten yaşayan, değişen ve kendi alternatif tarihini üreten bir dünya. Sovyetler Birliği'nin yönetildiği bir oyun değil, Sovyetler Birliği'nin içinde bulunduğu bir dünya simülasyonu.
+
+**Kaynaklar:** `docs/OYUN_TESTI_0.8.8.md` (proje belgesi); GPT incelemesi (13 Aralık 2026); kullanıcıyla tasarım konuşması; kullanıcının "Ek öneriler ve revizyon talepleri" belgesi (13 Aralık 2026, tam metin, 24 bölüm).
+
+**Sürüm geçmişi:**
+- 1. sürüm: üç katman (zemin, ülkeler arası, iç siyaset ve istihbarat).
+- 2. sürüm: üç eksen, ülkeye özgü güç odakları, açık sonuçlu geçiş, yönlü ilişkiler, 46 gündem, kademeli sis, otomasyon, kuruluşlar, teçhizat.
+- 3. sürüm: ekonomi (nüfuz maliyeti, ticari bağımlılık, yabancı ekonomiler, teknolojik yaygınlaşma, geç oyun kaynakları), planlar ve uzun vadeli uyarı, koşullu tarih ve olay zincirleri, bakanlar ve iç rekabet, statü süreçleri, savaş ve barış, bildirim yükü, arayüz, tarih kitabı, veri bütünlüğü ve eski hatalar, modül sözleşmeleri, performans raporu, tasarım felsefesi, genişletilmiş test planı; bütün çelişkilerin açık çözümü (§27).
+
+**Onay (13 Aralık 2026):** kullanıcı belgeyi onayladı; §16.1'de A yaklaşımı seçildi; §21'deki "arşivler açıldı" eki kabul edildi. Kodlama `v0.9` dalında başladı.
+
+---
+
+## 1. Değişmeyecek tasarım felsefesi (kullanıcı)
+1. Dünya SSCB'nin etrafında dönmemeli.
+2. İdeolojik yakınlık siyasi itaat anlamına gelmemeli.
+3. Bir ülkenin liderini değiştirmek o ülkenin bütün ekonomik, kültürel ve ulusal çıkarlarını değiştirmemeli.
+4. Ülkeler oyuncudan bağımsız hedeflere ve siyasi iradeye sahip olmalı.
+5. Oyunun karmaşıklığı arttıkça oyuncunun yapması gereken rutin işlem sayısı azalmalı.
+6. Oyuncu devlet lideri olmalı; muhasebeci, fabrika müdürü, istihbarat memuru ya da birlik komutanı olmamalı.
+7. Başarı beraberinde yeni fırsatlar ve sorumluluklar getirmeli.
+8. Güçlü bir devlet sırf oyun zorlaşsın diye yapay cezalarla karşılaşmamalı.
+9. Krizler, savaşlar, rejim değişiklikleri ve ekonomik sorunlar gerçek mekanik koşullardan doğmalı.
+10. Tarihsel gelişmeler mümkün olmalı ama tarihsel sonuçlar zorunlu olmamalı.
+11. Oyuncu başarılı yönetimle SSCB'yi ayakta tutabilmeli, geliştirebilmeli ve gerçek tarihten farklı bir dünya oluşturabilmeli.
+12. Başarılı ekonomik büyüme, barışçıl diplomasi ve siyasi istikrar geçerli ve ödüllendirilen stratejiler olmalı.
+13. Zorluk yapay sınırlar ve zorunlu felaketlerden değil, kaynakların sınırlılığından, farklı çıkarların çatışmasından ve dünyanın doğal gelişiminden doğmalı.
+14. Arka planda derin simülasyon, ön planda sade ve anlamlı kararlar.
+15. 1953'teki, 1980'deki ve 2000'deki SSCB aynı siyasi, ekonomik ve diplomatik sorunlarla karşılaşmamalı.
+
+Her yeni sistemin diğer sistemlerle gerçek bağlantısı, oyuncuya anlamlı bir sonucu ve doğrulanabilir bir testi olmalı. Yalnızca özellik eklemiş görünmek için yüzeysel mekanik eklenmez.
+
+## 2. Sabit kararlar (kullanıcı)
+1. V0.9 tek sürümdür. Kod modüler yazılır (§25); oynanabilir ara derlemeler test için paylaşılabilir.
+2. İç siyaset bütün ülkelerde tam çalışır; motor ortak, ülkeler veriyle farklılaşır.
+3. İstihbarat önemlidir; sis bütün arayüzlerde geçerlidir.
+4. Batı Avrupa'da darbe mümkündür ama yalnızca mekanikler koşulu oluşturursa.
+5. Darbe ve devrimin sonucu ve sonrası iç dinamiklere bağlıdır; yönetimi değiştirmek kontrol etmek değildir.
+6. "Milliyetçi-solcu" ayrı bir yönetim türüdür.
+7. Bölgesel savaşlar olur ve toprak değiştirebilir; toprak değişikliğinin sonuçları vardır.
+8. 46 ülke için özel bölgesel gündem; bölgesel güç statüsü dinamiktir.
+9. Dünya iki kutba mahkûm değildir.
+10. Yeni sistem yeni mikro yönetim yükü getirmez.
+11. Eski kayıtlar V0.9'a taşınmaz; V0.8.x kaydı yüklenirse oyun çökmez, dosya değiştirilmez, anlaşılır mesaj verilir.
+12. Önceki kararlar geçerlidir: emoji ve altın renk yok; aşırı modern kart tasarımı ve yapay görsel kalabalık yok; sade atlas görünümü korunur; tek çevrimdışı HTML, harici ağ yok; deterministik RNG; ikili gerçekçilik ayarı yok; oyuncu ekranlarında resmî/gerçek ikili sayı yok; bakan farkları yalnızca öneri ve güven düzeyinde görünür (§16); dış maliyetler bütçede görünür; gerçekçi ama aşırı Sovyet deneyimi yaşatmayan bir oyun.
+13. V0.8.8'de düzgün çalışan mekanikler gereksiz yere yeniden yazılmaz.
+
+## 3. Neden: bugünkü sorunlar
+- Ülkelerin iç siyaseti tek bir "sol" sayısına ve istikrara indirgenmiş; müdahaleler bu sayıları oynatan düğmeler.
+- Ülkeler arası ilişki yalnızca seyrek bir düşmanlık listesi (`s.pairs`, başlangıçta 23 çift).
+- İdeoloji ile dış yönelim aynı sayı (`ideo`); sosyalist = Moskova'ya yakın varsayılıyor.
+- Tıklama sayısı ödüllendiriliyor: 675 sömürge desteği, 179 "Washington ortağımıza göz dikti" kararı.
+- Veri bütünlüğü bozuluyor: sol 3,08'e, güven 188'e, ideoloji 2,5'e çıkabiliyor.
+- Savunma paktları sömürge ve iç savaşlara otomatik giriyor.
+- Rejim değişikliği ittifakı değiştirmiyor; yeni rejimin türünü gizli bir sayaç belirliyor.
+- Yabancı ekonomiler sabite yakın hızla büyüyor; bilimsel düzey üretime hemen yansıyor; yatırım neredeyse etkisiz.
+- Liderlik gücü 100'e ulaşınca iç siyaset donuyor.
+- Birçok modülde SSCB'nin her anlaşmanın tarafı olduğu varsayılıyor (§22.2).
+
+---
+
+## 4. Katman A — Zemin düzeltmeleri
+### 4.1 Savaşlar ve ittifaklar
+- Savunma paktı yalnızca kapsamındaki saldırıda otomatik devreye girer: üyenin ana toprağına, anlaşmanın coğrafi kapsamı içinde, devletlerarası saldırı. Diğer durumlar §18.3.
+- Bitmiş savaşa bağlı erken uyarı önerileri kendiliğinden düşer.
+
+### 4.2 Statüler
+Ayrıntı §17. Özet: anlaşmadaki statü maddesi doğrudan teklifle aynı kurallarla değerlenir; birbirine karşı bağlayıcı savunma yükümlülükleri tutarlılık denetiminden geçer; statü koşullara bağlıdır ve yeniden değerlendirilir.
+
+### 4.3 Denge (özet; ayrıntılar ilgili bölümlerde)
+- ABD büyümesinin blok payına duyarlılığı azalır; ABD'nin kendi büyüme ivmesi olur (§13.3).
+- ABD biliminin kendi ivmesi olur: bilgisayar, tıp, tarım ve sanayide tarihsel başlangıç üstünlüğü ve SSCB'den bağımsız bir hız.
+- Yatırım ve teknolojik yaygınlaşma (§13.4), teçhizat (§13.6), borç (§13.7), geç oyun kaynakları (§13.8).
+- Liderlik gücü ve iç rekabet: §16.
+- Bilim projesi havuzu genişler (1970–2020 projeleri; içerik 2020'ye kadar tükenmemeli).
+
+### 4.4 Görünürlük ve teknik
+- Oynanış günlüğü: boş satırlar düzelir; eylem satırları hedef ülkeyi yazar; yıllık özete seçili ülke durumları.
+- Türkçe ek uyumu: ekleri ünlü ve ünsüz uyumuna göre üreten tek bir yardımcı ("Kıbrıs'ta", "Fas'ta", "Çad'da").
+- `CW.fmt` aylık döngüden çıkar; metin gösterilirken üretilir.
+- Yabancı liderlerin görev ve halefiyet kayıtları: her ülkede lider geçmişi; hükümet değişikliği güç odaklarından türetilir.
+
+## 5. Üç siyasi eksen
+Her ülke ve her güç odağı üç bağımsız eksende konumlanır. İdeolojik benzerlik güveni artırır ama dış yönelimi belirlemez.
+
+| Eksen | Değer | Anlamı |
+|---|---|---|
+| Ekonomik ideoloji `eco` | −1 … +1 | serbest piyasa (−1), karma (−0,3…0,3), devletçi (0,3…0,7), merkezî planlama (+0,7…+1) |
+| Dış yönelim | kutuplara yakınlık | ABD, SSCB ve ortaya çıkan diğer kutuplara yakınlık; tarafsızlık, hiçbir kutba yakın olmamak |
+| Egemenlik `sov` | 0 … 1 | bütünleşmeye açıklık (0) … bağımsız dış politika isteği ve yabancı müdahaleye hassasiyet (1) |
+
+- Dış yönelim kutup başına ayrı sayı tutmaz; ülkenin her kutupla ikili ilişkisinden (§6) türetilir. Yeni bir kutup ortaya çıktığında veri yapısı değişmez.
+- Bugünkü `ideo` alanı `eco` ile değiştirilir; `CW.orient` ABD–SSCB yönelimini türeten geriye dönük yardımcı olarak kalır.
+- Yüksek egemenlik uydu ve bağımlı statüye direnir; üslere ve yabancı operasyonlara sert tepki verir.
+- Örnekler: Yugoslavya sosyalist ve bağımsız; Çin sosyalist ve SSCB'nin rakibi olabilir; Mısır devletçi-milliyetçi ve Washington'a yaklaşabilir; Hindistan SSCB ile ekonomik işbirliği yapıp askerî bakımdan bağlantısız kalabilir; Fransa kapitalist ve ABD nüfuzuna karşı olabilir; Türkiye Moskova'ya yaklaşırken ulusal çıkarından vazgeçmeyebilir.
+
+### 5.1 Kutuplar
+- Kutup: geniş etki alanı ve bağımsız dış politikası olan güç. Başlangıçta ABD ve SSCB.
+- Bir ülke güç puanı (§10.1) yüksek, egemenliği yüksek ve kendi etki alanı oluştuğunda kutup olur; koşullar kaybolursa kutupluğu düşer.
+- Adaylar (liste değil, örnek): Çin, bağımsız sosyalist Fransa ya da Avrupa, Hindistan, Japonya (geç dönem ekonomik), Brezilya.
+- Harita "Nüfuz alanları" katmanı kutupları ayrı renklerle gösterir.
+
+## 6. Katman B — Ülkeler arası ilişkiler
+### 6.1 İlişki kaydı
+| Alan | Yön | Saklanır mı | Kaynak |
+|---|---|---|---|
+| Düşmanlık (tarihsel ve güncel) | simetrik | evet | bugünkü `s.pairs` taşınır |
+| Toprak anlaşmazlığı | simetrik | evet (liste) | `s.disputes` genişler |
+| Ticaret yoğunluğu | simetrik | evet | anlaşmalar ve ekonomik büyüklük |
+| Askerî ittifak ve güvenlik yükümlülüğü | yönlü | anlaşmalardan türetilir | anlaşmalar, kuruluşlar |
+| Güven | yönlü | evet | hafıza, ideolojik yakınlık, kuruluşlar, anlaşmalar, tehdit |
+| Ekonomik bağımlılık | yönlü | evet | ticaret payı, kritik ithalat, kredi, yardım |
+| Silah ve teknoloji tedarik bağımlılığı | yönlü | evet | silah satışları, teknoloji anlaşmaları |
+| Tehdit algısı | yönlü | türetilir | askerî denge, düşmanlık, yakınlık, büyüklük farkı |
+| Siyasi nüfuz | yönlü | türetilir | güven + bağımlılık + iç güç odaklarındaki yakınlık |
+
+- Bütün ilişkiler tek bir dostluk puanına indirgenmez; düşmanlık, ticaret ve güven birbirinden bağımsız değişebilir.
+- Bugünkü `s.rel[cid].SU/USA` alanları bu yapının SSCB ve ABD çiftleri olur (geriye dönük yardımcılar korunur).
+
+### 6.2 İzlenen çiftler
+- Hedef ~2.000 çift; katı üst sınır yok.
+- Başlangıçta: komşular, tarihsel rakipler, büyük ticaret ortakları, aynı kuruluş üyeleri, eski sömürgeci–sömürge, bölgesel güç–etki alanı, kutuplarla bütün ülkeler.
+- Dinamik oluşturma: savaş, anlaşma, ittifak, kriz, yeni bağımsızlık ya da bölgesel güç ortaya çıktığında gerekli çift anında açılır.
+- Uyku: uzun süre etkisiz kalan çiftler seyrek güncellenir (ör. 12 ayda bir), silinmez.
+
+### 6.3 Güncelleme
+- Rutin: aylık dilimler, önem sırasına göre.
+- Anında (aynı ay): savaş ilanı, barış, rejim değişikliği, ittifaka katılma veya ayrılma, önemli ekonomik anlaşma, toprak değişikliği, büyük diplomatik kriz. İlgili çiftler ve etkilenen üçüncü taraflar güncellenir.
+
+### 6.4 Üçüncü taraf diplomasisi
+- SSCB taraf olmadan da ülkeler anlaşma yapabilir: ticaret, kredi, yardım, silah, güvenlik garantisi, saldırmazlık, kuruluş kurma.
+- Her anlaşma maddesinin sonucu veren, alan, yararlanan ve yükümlülük üstlenen taraflara göre uygulanır (§22.2).
+
+### 6.5 "Düşmanımın dostu"
+- Bir ülkeye yapılan yardım, silah, anlaşma, statü değişikliği ve gizli destek o ülkenin rakiplerinin hafızasına yazılır; bütün aktörler için.
+- Eylem önizlemesi rakiplerdeki bedeli gösterir (sise tabi).
+
+### 6.6 Silahlanma ve güvenlik ikilemi
+- Ülkelerin askerî gücü komşularının tehdidine göre büyür ya da küçülür.
+- Silah tedarikçisi tedarik bağımlılığı üretir.
+
+## 7. Katman C — İç siyaset
+### 7.1 Güç odakları: ortak motor, ülkeye özgü profil
+- Her ülkede 4–6 güç odağı. Odağın türü davranışını belirler.
+- Türler: ordu, güvenlik kurumları, parti bürokrasisi, ideolojik/devrimci kadrolar, ekonomik reformcular, sol hareketler ve sendikalar, milliyetçiler, dinî çevreler, monarşi yanlıları, iş dünyası, toprak sahipleri ve kırsal güçler, kent orta sınıfı, öğrenciler ve aydınlar, bölgesel ve etnik hareketler.
+- Milliyetçilik ve dinî hareketler ayrı türdür; bir ülkede birleşik, başka bir ülkede karşıt olabilir.
+- Ülke profilleri veridir. Örnekler:
+  - Türkiye: ordu ve laik bürokrasi; muhafazakâr ve dinî çevreler; milliyetçi hareketler; sol hareketler ve sendikalar; iş dünyası ve şehirli orta sınıf.
+  - İran: monarşi yanlıları; dinî çevreler; ordu; milliyetçiler; sol hareketler; çarşı ve iş dünyası.
+  - Fransa: ordu ve güvenlik kurumları; komünist hareketler ve sendikalar; Gaullist ve milliyetçi çevreler; iş dünyası; öğrenciler ve aydınlar.
+  - Çin: parti bürokrasisi; devrimci ve ideolojik kadrolar; ordu; ekonomik reformcular; bölgesel ve yerel yönetimler.
+  - Hindistan: ulusal siyasi hareket; bölgesel ve etnik hareketler; kırsal nüfus ve toprak sahipleri; sanayi ve ticaret çevreleri; sol hareketler.
+- 46 gündem ülkesinin ayrıntılı profili olur; diğerleri yönetim türü, bölge ve gelir düzeyine göre şablon profil alır. Şablon profil de aynı motorla tam çalışır.
+- Tarihsel, ekonomik, kültürel ve kurumsal yapı başlangıç değerlerini ve davranış katsayılarını gerçekten değiştirir; aynı rakamlar farklı isimlerle verilmez.
+
+### 7.2 Odak değerleri
+| Değer | Aralık | Anlamı |
+|---|---|---|
+| Toplumsal destek | 0–1 | nüfus içindeki ağırlığı; ülkedeki odakların toplamı 1 |
+| Örgütlenme | 0–1 | parti, sendika, ağ; eyleme dönüştürme gücü |
+| Kurumsal güç | 0–1 | devlet içindeki etkisi |
+| Memnuniyet | 0–1 | mevcut yönetimden |
+| Eksen konumu | eco, kutup eğilimi, sov | odağın üç eksendeki tercihi |
+
+- Etkili siyasi güç = destek, örgütlenme ve kurumsal gücün birleşimi; üçü ayrı tutulur. Hoşnutsuzluk ile örgütlenme farklı sonuç üretir.
+- Ülke başına yaklaşık 40 sayı.
+- Bugünkü `left` ve `cp` sol odaklardan türetilir; geriye dönük yardımcılar korunur.
+
+### 7.3 Hükümet koalisyonu, meşruiyet, istikrar, dış politika
+- Hükümet bir ya da birkaç odağa dayanır.
+- Meşruiyet: seçim, tanınma, gelenek, performans ve baskıdan oluşan ayrı bir değer.
+- İstikrar = koalisyonun etkili gücü ve memnuniyeti + meşruiyet − dışarıdaki güçlü ve memnuniyetsiz odakların etkili gücü − savaş, kriz ve ekonomi etkileri.
+- Dış politika gündemi koalisyondan ve üç eksenden çıkar.
+
+### 7.4 Yönetim türleri
+Demokrasi, monarşi, askerî yönetim, sağ otoriter, milliyetçi-solcu, sosyalist (tek parti), dinî-milliyetçi, sömürge.
+- Yönetim türü ekonomik ideolojiyi, dış yönelimi, ittifakları ya da Bağlantısızlar üyeliğini belirlemez; olasılıklarını etkiler.
+- Milliyetçi-solcu: tipik olarak devletçi ekonomi ve yüksek egemenlik; uydu olamaz; zamanla sosyalistleşebilir ya da Batı'ya dönebilir. Bağlantısızlar üyeliği ve askerî ittifakları kendi güvenlik yükümlülüklerinden ve tercihinden çıkar.
+
+### 7.5 Rejim değişikliği
+- Yollar: seçim, darbe, devrim (kitle hareketi), iç savaş, dış müdahale.
+- Sonucu eylemi yapan odak(lar) ve diğer odakların tepkisi belirler: sol güçlü ve örgütlüyse sosyalist; milliyetçiler öndeyse milliyetçi-solcu; ordu yalnız kalırsa cunta; iş dünyası ve orta sınıf öndeyse liberal ya da muhafazakâr yönetim; dinî çevreler öndeyse dinî-milliyetçi yönetim. Güçlü sol yoksa sosyalist rejim çıkmaz.
+- Dış destek olasılığı artırır, sonucu belirlemez.
+- Seçimde yazı-tura yerine odakların etkili gücüyle artan olasılık; sıradaki seçim tarihi görünür.
+- Yönetim değişince ülkenin ekonomik ve ulusal çıkarları sıfırlanmaz: ticaret bağları, toprak anlaşmazlıkları, tarihsel rakiplikler ve bölgesel gündem sürer; yalnızca koalisyonun ağırlıkları değişir.
+- Aynı anda birden fazla ülke siyasi kriz yaşayabilir.
+
+### 7.6 Geçiş dönemi
+Otomatik geri sayım değildir; süresi ve sonucu açıktır. Her ay bir "kurumsallaşma" değeri artar ya da azalır.
+
+Belirleyenler: halk desteği, siyasi meşruiyet, ordunun tutumu, devlet kurumlarının sadakati, ekonomik durum, uluslararası tanınma, süren savaşlar, eski rejimin gücü, dış ekonomik ve diplomatik destek, yeni yönetim içindeki anlaşmazlıklar.
+
+Olası sonuçlar: kalıcılık; ılımlı koalisyon; eski rejimin dönüşü; yeni askerî yönetim; uzun süreli istikrarsızlık; iç savaş; ideolojik çizgiden uzaklaşma.
+
+### 7.7 Rejim değişikliği ≠ kontrol
+- SSCB'nin desteklediği değişiklik ülkeyi otomatik müttefik yapmaz.
+- Örnek, sosyalist Fransa: NATO üyeliğini yeniden değerlendirebilir; nükleer gücünü koruyabilir; Afrika çıkarlarını sürdürebilir; bağımsız bir sosyalist güç merkezi kurabilir; Moskova ile ekonomik işbirliği yaparken bağımsız kalabilir; zamanla SSCB'nin ideolojik rakibi olabilir.
+- Her yükümlülüğün kendi geçişi vardır: ittifak üyeliği (gözden geçirme 6–18 ay; askerî kanattan çekilme, tam ayrılma ya da kalma), yabancı üsler (bildirim ve 12–36 aylık takvim), ticaret (kademeli yön değişimi), savaş katılımları (çekilme takvimi ya da sürdürme), diğer yükümlülükler (yeniden müzakere).
+- Yönetim değişikliği ilişkilerde kalıcı bir "rejim değişikliği" kaydı bırakır.
+
+### 7.8 Savaş yorgunluğu
+Uzun süren savaş kayıp, askere alma ve bütçe yükü üzerinden memnuniyetsizlik biriktirir; sol, öğrenciler ve aydınlar radikalleşir ve örgütlenir; ordu bölünebilir; ekonomi yavaşlar.
+
+### 7.9 Bağımsızlık ve yeni devletler
+- Yeni devletin karakterini bağımsızlık hareketinin odakları belirler: SSCB desteğiyle silahlı mücadele ve güçlü sol → sosyalist; destek var, barışçıl bağımsızlık → milliyetçi-solcu; destek yok → Batı yanlısı ya da tarafsız.
+- Yeni devlet yüksek egemenlikle doğar; SSCB'ye otomatik bağlı olmaz.
+
+### 7.10 Sovyet bloku
+- Uydularda da güç odakları vardır. Reform hareketleri (Polonya 1956 ve 1980, Macaristan 1956, Prag 1968) odakların dengesinden doğar.
+- Seçenekler: tolere et, baskı uygula, müdahale et; hangisinin işe yarayacağını odaklar ve egemenlik hassasiyeti belirler.
+
+## 8. Katman D — İstihbarat
+### 8.1 Rezidentüralar
+- Her ülkede bir KGB istasyonu: yok, küçük, orta, güçlü. Kurmak zaman (6–24 ay), para ve devlet aygıtı kapasitesi ister; büyükelçiliği olmayan ülkede kurulamaz ya da zayıf kalır.
+- Karşı istihbarat istasyonu çökertebilir (1971 İngiltere örneği).
+- Bugünkü küresel ajan ağı ve 7 öncelikli hedef bu sisteme dönüşür.
+
+### 8.2 Kademeli sis
+| İstasyon | Görülen |
+|---|---|
+| Yok | kamuya açık bilgi: yönetim türü, hükümet ve lider, resmî seçim sonuçları, kamuya açık protestolar, resmî açıklamalar, açık diplomatik ilişkiler. Gizli güç dengeleri ve yabancı istihbarat faaliyeti görünmez. |
+| Küçük | siyasi huzursuzluğa genel değerlendirme; bazı odakların geniş aralıklı tahmini; düşük–orta güvenli raporlar |
+| Orta | odakların ayrıntılı tahmini; koalisyon içi anlaşmazlıklar; ordunun tahminî tutumu; yabancı faaliyetin bir kısmı; daha güvenilir fırsat ve risk değerlendirmeleri |
+| Güçlü | dar aralıklar; yüksek güvenilirlik; hükümet içi dengeler; önemli gizli faaliyetler; krizlerin erken tespiti. Geleceği kesin bilmez. |
+
+Aralık genişliği simülasyondan türetilir: istasyon düzeyi, ülkenin kapalılığı, karşı istihbaratın gücü, bilgi toplama programı. KGB başkanının etkisi §16.3'te tanımlıdır.
+
+### 8.3 Bilginin eskimesi
+Her tahmin bir rapor anına bağlıdır. İstasyon kapanırsa eski bilgi kaybolmaz: son güvenilir raporun tarihi gösterilir, güven düzeyi zamanla düşer, aralık genişler ("Bu değerlendirme 14 ay önce hazırlanmıştır; güncelliği düşüktür").
+
+### 8.4 "Bilinen dünya" katmanı
+- Yabancı ülkeler hakkında bütün ekranlar tek bir katmandan okur: ülke dosyası, erken uyarı, diplomatik önizlemeler, savaş odası, bakan önerileri, istihbarat ekranı, risk haritaları, ülkeler arası ilişkiler, olay açıklamaları, tarih kitabı (oyun sürerken).
+- Ülke dosyasında gizli olan bilgi başka bir ekranda kesin rakamla görünmez. Tahmin ve uyarı sistemleri oyuncunun erişebildiği bilgiden hareket eder.
+- Determinizm: tahmin gürültüsü oyunun RNG akışını kullanmaz; ülke, alan ve rapor anından türetilen sabit bir karmayla üretilir. Arayüzü açıp kapatmak tahmini değiştirmez.
+- SSCB'nin kendi verileri sise tabi değildir. Sovyet bloku ülkeleri güvenlik servisleriyle işbirliği nedeniyle güçlü istasyon sayılır; egemenliği yüksek blok ülkeleri (ör. Yugoslavya, Arnavutluk, ayrılık sonrası Çin) istisna.
+
+## 9. İstihbarat programları ve otomasyon
+### 9.1 İlke
+Oyuncu KGB'ye politika verir; KGB rutin işi kendisi planlar. Önemli gelişmeler aylık ya da üç aylık raporlarda birleşir.
+
+### 9.2 Bölgesel öncelikler
+Bölgeler: Batı Avrupa, Doğu Avrupa, Orta Doğu, Asya, Afrika, Latin Amerika, Kuzey Amerika. Her biri için öncelik (düşük / orta / yüksek) ve odak (bilgi toplama; bağımsızlık hareketlerini izleme ve destekleme; dost yönetimlerin korunması; siyasi gelişmelerin izlenmesi; etki operasyonları; mevcut ağların korunması).
+
+### 9.3 Yetki sınırları
+Oyuncunun belirlediği: aylık toplam bütçe, bölgesel öncelikler, izin verilen faaliyet kategorileri, kabul edilen siyasi risk düzeyi, onay gerektiren işlemler.
+- Varsayılan otomatik: bilgi toplama, istasyon bakımı, mevcut programların sürdürülmesi.
+- Her zaman oyuncu onayı: darbe, kompromat, gerilla eğitimi, seçim müdahalesi, NATO ülkesinde yüksek riskli operasyon, ciddi uluslararası kriz riski taşıyan işlem, büyük bütçe değişikliği.
+- Otomasyon bütçe ve yetkiyi aşmaz.
+
+### 9.4 Programlar
+- Aynı ülkede aynı türden mükerrer program açılamaz; farklı programlar kapasite ve bütçe dahilinde birlikte yürür.
+- Her program: başlangıç tarihi, hedef, öncelik, düzey, aylık maliyet, ilerleme, kullanılan kapasite, risk düzeyi, son değerlendirme; durdurma ve azaltma seçenekleri.
+- Getiri azalır; ifşa riski düzey ve süreyle artar.
+
+| Program | Gerekli istasyon | Hedef | Etki |
+|---|---|---|---|
+| Bilgi toplama | küçük | — | aralıkları daraltır, raporları sıklaştırır |
+| Siyasi gelişmeleri izleme | küçük | — | fırsat ve riskleri erken gösterir |
+| Parti ve hareket finansmanı | küçük | bir odak | örgütlenme ve seçim gücü |
+| Sendika ve grev desteği | küçük | sol, orta sınıf | istikrar düşer, sol radikalleşir; savaş yorgunluğunda çok etkili |
+| Basın ve propaganda | küçük | orta sınıf, öğrenciler | kamuoyu, Sovyet modelinin çekiciliği, ABD'ye güven |
+| Bağımsızlık hareketine destek | küçük | sömürge | bağımsızlığı hızlandırır, hareketin karakterini belirler |
+| Güvenlik servisi eğitimi | küçük | dost rejim | CIA darbelerine ve karşı darbeye direnç |
+| Seçim müdahalesi | orta | seçmen | seçimden önceki aylarda; pahalı, ifşa riski yüksek |
+| Subay ağı | orta | ordu | yavaş (5 yıl üstü); darbeyi mümkün kılan asıl araç |
+| Kompromat ve dezenformasyon | orta | lider ya da koalisyon | hükümeti skandalla düşürebilir |
+| Gerilla eğitimi ve silah | orta | sol ya da bağımsızlık hareketi | iç savaş yolu; geri tepebilir |
+| Darbe (tek seferlik operasyon) | güçlü | ordu | subay ağı ve fırsat penceresi gerektirir |
+
+- Bugünkü "sol hareketlere gizli finansman", "darbe/devrim desteği", "bağımsızlık hareketini destekle" ve "ajan ağını genişlet" düğmeleri kaldırılır.
+- Bir programın hedef ülkesinin ya da sömürgecinin hafızasına ayda en çok bir, sınırlı kayıt yazılır.
+- Maliyet bütçede "dış operasyonlar" satırında görünür (§25 ortak muhasebe).
+
+### 9.5 Fırsat pencereleri
+Ekonomik kriz, savaş yorgunluğu, yaklaşan seçim, lider ölümü, skandal ve kıtlık operasyonların etkisini katlar. Erken uyarı bunları "fırsat" olarak gösterir; sise tabidir.
+
+### 9.6 CIA ve diğer servisler
+- ABD aynı programları yürütür; hedefini kendi çıkar hesabıyla seçer. Bölgesel güçlerin servisleri (ör. İsrail, Mısır, Güney Afrika, Küba) kendi bölgelerinde sınırlı programlar yürütür.
+- Oyuncu bunları istasyonu ölçüsünde görür. Karşı hamleler: hükümeti uyarmak, güvenlik servisini eğitmek, ifşa etmek, karşı istihbarat.
+- Bugünkü dağınık parçalar (`usBacked`, `subv`, ABD gizli operasyonu olayı, partiyi yasaklatma) bu sisteme bağlanır.
+
+### 9.7 Bedeller ve geri tepme
+- İfşa: hedef ülkenin hafızası, dünyadaki müdahale sicili, ABD ile gerginlik, BM ve Bağlantısızlarda itibar; egemenliği yüksek ülkelerde daha ağır.
+- Moskova'da hizipler: güvenlik ve sertlik yanlıları operasyonları sever, reformcular sevmez.
+- Kurulan rejim bağımsızlaşabilir; eğitilen gerillalar sonradan sorun çıkarabilir.
+- Bir NATO ülkesinde darbe büyük bir Batı krizi başlatır.
+
+## 10. Bölgesel güçler
+### 10.1 Dinamik güç statüsü
+- Güç puanı: ekonomik büyüklük, nüfus, teknoloji, askerî güç, siyasi istikrar, diplomatik ilişkiler, bölgesel ticaret, uluslararası itibar.
+- Bölgesel güç statüsü bölgedeki göreli puandan çıkar; kazanılır ve kaybedilir.
+- 46 ülkelik liste özel gündemlerin başlangıç kümesidir; bölgesel güç olabilecek ülkelerin kesin listesi değildir. Listede olmayan ülke bölgesel güç olursa şablon gündem alır.
+- 1953'te hepsi aynı düzeyde değildir.
+
+### 10.2 Eylemler
+Bölgesel güçler birbirlerine ve küçük ülkelere ekonomik yardım, ticaret, silah, güvenlik garantisi ve diplomatik işbirliği önerir; etki alanı kurar; SSCB, ABD ve birbirleriyle yarışır. Ülke henüz yoksa gündem bağımsızlıkla devreye girer.
+
+### 10.3 Gündem listesi (46 ülke)
+Gündem yönetim koalisyonuyla değişir. Tarihî kancalar koşul ve olasılık penceresidir (§15).
+
+| Bölge | Ülke | Gündem | Başlıca rakipler | Tarihî kancalar (koşullu) |
+|---|---|---|---|---|
+| Avrupa | Fransa | Bağımsız güç, Afrika'daki eski sömürgeler, kendi nükleer gücü | İngiltere, ABD (rekabet) | NATO askerî kanadından çıkış, Afrika müdahaleleri |
+| Avrupa | İngiltere | Commonwealth, Süveyş doğusu, ABD ile özel ilişki | Fransa | Süveyş doğusundan çekilme, Rodezya |
+| Avrupa | Batı Almanya | Yeniden birleşme, güvenlik, ticaret | Doğu Almanya | Doğu politikası |
+| Avrupa | İtalya | Avrupa siyaseti, Akdeniz, güçlü sol, sanayi | — | Komünistlerle "tarihî uzlaşma", sol ve sağ terör |
+| Avrupa | İspanya | Akdeniz, rejimin geleceği, Avrupa'ya bütünleşme | Fas, İngiltere (Cebelitarık) | Franco sonrası geçiş |
+| Avrupa | Portekiz | Afrika sömürgeleri, rejimin sürekliliği | sömürge hareketleri | Karanfil Devrimi |
+| Avrupa | Yunanistan | Türkiye, Kıbrıs, Balkanlar | Türkiye | Albaylar cuntası, Kıbrıs krizi |
+| Avrupa | Yugoslavya | Bağlantısızlar önderliği, bağımsızlık | Arnavutluk | Tito sonrası ayrışma |
+| Avrupa | Polonya | Doğu Bloku içinde özerklik, ekonomi | Batı Almanya (sınır) | 1956 Ekim, 1970 ve 1980 işçi hareketleri |
+| Kuzey Amerika | Kanada | NATO, ABD ile ilişki, tahıl ve enerji, bağımsız dış politika | — | Quebec, bağımsız dış politika dönemleri |
+| Orta Doğu | Mısır | Arap birliği, Süveyş, kalkınma | İsrail, Suudi Arabistan | Birleşik Arap Cumhuriyeti, Yemen iç savaşı |
+| Orta Doğu | İsrail | Güvenlik, toprak, nükleer belirsizlik | Mısır, Suriye, Ürdün | Önleyici savaş, işgal edilen topraklar |
+| Orta Doğu | Suudi Arabistan | Monarşilerin korunması, petrol | Mısır (Nasır dönemi), İran | Yemen'de Mısır'a karşı, petrol ambargosu |
+| Orta Doğu | İran | Bölgesel jandarma, Körfez | Irak | Şattülarap, devrim |
+| Orta Doğu | Irak | Arap birliğinde liderlik, Körfez | İran, Kuveyt | Kürt sorunu, Kuveyt iddiası |
+| Orta Doğu | Suriye | Golan, Lübnan üzerinde etki | İsrail, Irak | Lübnan müdahalesi |
+| Orta Doğu | Türkiye | Güvenlik, Kıbrıs, Boğazlar | Yunanistan, Suriye | Kıbrıs çıkarması, darbeler |
+| Asya | Çin | Kendi kutbu, Asya'da önderlik | Hindistan, Vietnam (geç), SSCB | Kültür Devrimi, ABD ile yakınlaşma |
+| Asya | Hindistan | Bağlantısızlar, Güney Asya'da üstünlük | Pakistan, Çin | 1962 Çin savaşı, 1971 Bangladeş |
+| Asya | Pakistan | Keşmir, ABD ve Çin ile ittifak | Hindistan, Afganistan | 1965 ve 1971 savaşları |
+| Asya | Afganistan | Tarafsızlık, Puştunistan | Pakistan | 1973 Davud darbesi, 1978 Saur devrimi |
+| Asya | Endonezya | Bölgesel önderlik, Bağlantısızlar | Malezya | Konfrontasi, 1965 olayları |
+| Asya | Malezya | Güneydoğu Asya güvenliği, ticaret | Endonezya | Singapur'un ayrılması |
+| Asya | Japonya | Ticaret, Kuril adaları | Çin, SSCB | Ekonomik yükseliş |
+| Asya | Güney Kore | ABD güvencesi, sanayileşme | Kuzey Kore | 1961 darbesi, hızlı sanayileşme |
+| Asya | Tayvan | Çin ile rekabet, ABD ilişkisi, teknoloji | Çin | BM koltuğunun kaybı |
+| Asya | Kuzey Vietnam | Birleşme, Laos ve Kamboçya | Güney Vietnam, Çin (geç) | Birleşme savaşı, Kamboçya |
+| Asya | Kuzey Kore | Birleşme, rejimin sürekliliği | Güney Kore | Sınır kışkırtmaları |
+| Pasifik | Avustralya | Pasifik güvenliği, Asya siyaseti, Commonwealth | Endonezya (sınırlı) | ANZUS, Vietnam'a asker |
+| Afrika | Güney Afrika | Beyaz azınlık yönetimi, Namibya | cephe ülkeleri | Angola müdahalesi |
+| Afrika | Nijerya | Batı Afrika önderliği, birlik | bölücü hareketler | Biafra savaşı |
+| Afrika | Etiyopya | Toprak bütünlüğü, Eritre | Somali | Ogaden savaşı |
+| Afrika | Somali | Büyük Somali, Afrika Boynuzu | Etiyopya, Kenya | Ogaden, büyük güç değişimi |
+| Afrika | Cezayir | Devrimci önderlik, Batı Sahra | Fas | Polisario desteği |
+| Afrika | Fas | Batı Sahra, monarşinin sürekliliği | Cezayir | Kum Savaşı, Yeşil Yürüyüş |
+| Afrika | Libya | Pan-Arabizm, Sahel'de etki | Mısır (geç), Çad | Çad müdahalesi |
+| Afrika | Gana | Pan-Afrikanizm | Fildişi Sahili | Afrika birliği girişimleri |
+| Afrika | Kongo | Orta Afrika, doğal kaynaklar, birlik | bölücü hareketler | Kongo krizi, Katanga |
+| Afrika | Angola | Bağımsızlık, iç rekabet, Güney Afrika | Güney Afrika, Zaire | Üç hareketli bağımsızlık ve iç savaş |
+| Latin Amerika | Küba | Devrim ihracı, ABD'ye karşı varlık | ABD | Afrika'ya asker |
+| Latin Amerika | Brezilya | Bölgesel güç, kalkınma | Arjantin | Askerî yönetim |
+| Latin Amerika | Arjantin | Falkland, bölgesel prestij | İngiltere, Şili, Brezilya | Falkland savaşı, Beagle krizi |
+| Latin Amerika | Meksika | Bağımsız dış politika | ABD (sınırlı) | Devrimci hareketlere sempati |
+| Latin Amerika | Şili | Bakır, siyasi dönüşüm | Arjantin, Peru | Allende, 1973 darbesi |
+| Latin Amerika | Venezuela | Petrol, OPEC, bölgesel önderlik | Kolombiya, Guyana | OPEC'in kuruluşu, petrol devletleştirme |
+| Latin Amerika | Kolombiya | Bölgesel güvenlik, iç çatışma | Venezuela | Gerilla hareketleri |
+
+## 11. Büyük güçlerin savaşlara katılımı
+### 11.1 Düzeyler
+1. Diplomatik destek
+2. Ekonomik destek
+3. Silah ve malzeme yardımı
+4. Askerî danışmanlık
+5. Sınırlı askerî müdahale
+6. Doğrudan savaşa katılım
+
+Güçler katılım düzeyini savaşın gidişatına göre değiştirir. Bugünkü SSCB destek düzeyleri bu ölçeğe taşınır.
+
+### 11.2 Karar etkenleri
+Stratejik önem, güvenlik garantileri, ekonomik çıkarlar, rakip gücün faaliyeti, tahminî maliyet, başarı ihtimali, lojistik, iç kamuoyu, süren savaşlar, savaş deneyimi, nükleer tırmanma riski, hükümetin yaklaşımı. Eşik yüksek ama sabit değil; Kore ve Vietnam tipi müdahaleler mümkün; her küçük sömürge savaşına doğrudan katılım yok.
+
+### 11.3 Savaş deneyimi
+Her müdahale edebilen gücün savaş deneyimi kaydı: ağır başarısızlık isteksizlik (Vietnam sendromu); başarı şahin politikaları ve ordunun siyasi gücünü artırır. SSCB için Moskova'daki hizipleri ve Prezidyum'un savaş kararlarına desteğini etkiler.
+
+## 12. Yaşayan uluslararası kuruluşlar
+### 12.1 Ortak motor
+Her kuruluşun gündemi olur: maddeler doğar, üyeler çıkarlarına göre tutum alır, karar, anlaşmazlık ya da liderlik mücadelesi çıkar; sonuç uyumu, üyeliği ve somut etkileri (bütçe, ticaret, fiyat, yaptırım) değiştirir. SSCB üye olduğu kuruluşlarda tutum alır, lider olduklarında gündem önerebilir. Gündemler 3–6 ayda bir.
+
+### 12.2 Kuruluşlar
+- NATO: savunma harcaması paylaşımı, ABD liderliğine itiraz, ortak askerî politika, üslerin geleceği, üyeler arası anlaşmazlıklar, askerî ve siyasi üyeliğin ayrışması.
+- Varşova Paktı: ortak komuta, özerklik talepleri, müdahale kararları.
+- COMECON: uzmanlaşma, ortak yatırımlar, enerji fiyatları, ticaret müzakereleri, zengin–fakir üye aktarımı, Moskova'nın hâkimiyetine itiraz.
+- Bağlantısızlar: bağımsız dış politika, liderlik rekabeti, büyük güç müdahalelerine ortak tepki, ortak ekonomik girişimler, farklı yönelimler. Üyelik yönetim türünden değil güvenlik yükümlülükleri ve tercihten çıkar.
+- Birleşmiş Milletler: önemli oylamalar, arabuluculuk, barış görüşmeleri, yaptırımlar, gözlemci ve barışı koruma, itibarı etkileyen kararlar.
+- OPEC: ortak petrol politikası, üretim anlaşmazlıkları, üyelerin ihtiyaçları, fiyatlar, koşullu ambargolar, tüketicilerin alternatif enerji politikaları.
+- AET ve Avrupa bütünleşmesi: ticari bütünleşme, ortak çıkarlar, üyelik müzakereleri, anlaşmazlıklar, Avrupa'nın bağımsızlığı.
+
+### 12.3 Yeni kuruluşlar
+Koşullar oluşursa kurulur (zorunlu değil): bağımsız Avrupa savunma örgütü, Akdeniz ekonomik işbirliği, Güney Asya ekonomik birliği, Latin Amerika ortak pazarı, Afrika bölgesel güvenlik örgütü, bağımsız sosyalist devletler ekonomik birliği. Şablonlar veridir; kuruluşlar dağılabilir de.
+
+## 13. Ekonomi ve uzun vadeli sonuçlar
+### 13.1 Nüfuz alanını korumanın maliyeti
+- Maliyet müttefik sayısından değil, her müttefikin somut durumundan doğar: ekonomik yardım beklentisi (krizdeki bağımlı müttefik ister, kendine yeten ortak istemez), güvenlik garantilerinin gerektirdiği askerî taahhüt, ticaret ayrıcalıkları, askerî danışmanlık, diplomatik krizler, müttefiklerin kendi aralarındaki anlaşmazlıklar, devlet aygıtı yükü, küresel itibar.
+- Başarılı ilişkiler kazanç da getirir: hammadde, pazar, döviz, üs, oy desteği.
+- Sayıya bağlı yapay ceza yok.
+
+### 13.2 Ticari karşılıklı bağımlılık
+- Ticaret kalem kalem izlenir: tahıl, petrol ve enerji, makine ve teknoloji, hammadde, tüketim malı.
+- Önemli bir ortak kaybedildiğinde: ihracat geliri düşer; kritik ithalat kesilebilir; alternatif tedarikçi gerekir; enerji ve hammadde maliyetleri yükselebilir; ilgili sektörler yavaşlar.
+- Oyuncuya hangi ülkelerle hangi alanlarda bağımlılık olduğu açıkça gösterilir (ekonomi ekranında bağımlılık tablosu).
+- Ekonomik nüfuz alanı ile askerî nüfuz alanı ayrıdır.
+
+### 13.3 Yabancı ülkelerin ekonomik gelişimi
+- Her ülkenin büyümesi şunlardan doğar: yatırım, siyasi istikrar, ticaret, eğitim, teknoloji, doğal kaynaklar, borç, savaşlar, ekonomik reformlar, uluslararası işbirliği.
+- Japonya, Çin, Hindistan, Brezilya, Güney Kore ya da başkaları başarılı politikalarla ekonomik güç olabilir; kötü yönetimle tarihsel performansın gerisinde kalabilir.
+- Ekonomik politika güç odaklarından ve yönetimden çıkar (ör. reformcuların güçlenmesi Çin'de piyasa reformu).
+- ABD de bu modele bağlanır; büyümesi SSCB'nin blok payından değil kendi dinamiklerinden doğar (blok payı ticaret ve pazar üzerinden sınırlı bir etki olarak kalır).
+
+### 13.4 Teknolojik yaygınlaşma
+- Keşif ile ekonomide kullanım ayrı süreçlerdir. Her bilim alanı için iki değer: araştırma düzeyi (bugünkü) ve yaygınlaşma düzeyi (yeni).
+- Yaygınlaşma araştırma düzeyini gecikmeyle izler; hızı yatırım (ilgili sektörlere), eğitim ve sosyal harcama, bilgisayar altyapısı, ithal teknoloji ve planlama yasalarına bağlıdır.
+- Üretim verimliliği yaygınlaşma düzeyinden hesaplanır, araştırma düzeyinden değil. Böylece yatırım büyümenin gerçek bir kaynağı olur ve bilimsel başarı anında bütün ekonomiye bonus vermez.
+- Ayrı bir ekran yok: bilim ekranında her alan için "yaygınlaşma" çubuğu, ekonomi ekranında bunun açıklaması.
+
+### 13.5 Ekonomi stratejilerinin çeşitliliği
+Tek bir strateji her koşulda en iyi olmamalı: yatırım ağırlıklı, tüketim ağırlıklı, bilim ağırlıklı, ithalat ağırlıklı ve askerî ağırlıklı stratejilerin farklı kazanç ve bedelleri olur. Test: §28.7.
+
+### 13.6 Askerî teçhizatın eskimesi
+- Ayrı tutulanlar: savunma bütçesi (personel ve bakım, tedarik, araştırma), teçhizat stoku, teçhizatın teknolojik düzeyi, harbe hazırlık, savaş harcamaları.
+- Bugün askerî güç doğrudan savunma payından hesaplanıyor. Yeni model: güç = teçhizat stoku × teknolojik düzey (rakibe göre) × hazırlık. Teçhizat yaşlanır; tedarik olmadan stok erir, bakım maliyeti artar, hazırlık düşer; rakiplerin modernizasyonu göreceli gücü azaltır.
+- Sonuçlar: ordu hizbinin memnuniyetsizliği, ABD'nin şahinleşmesi, müttefiklerin Sovyet güvencesine güveninin azalması, kriz merdiveninde zayıf konum.
+- Savunmayı kısmak geçerli strateji olarak kalır ama bedelsiz optimum olmaz. Aynı model ABD ve diğer ülkeler için basitleştirilmiş katsayılarla.
+
+### 13.7 İç borç sürdürülebilirliği
+- Borç tek başına çöküş yaratmaz; borcun büyüklüğü kadar büyüme, gelirler, faiz oranları ve finansman yapısı (vade, para basma payı) belirleyicidir.
+- Sonuçlar: yeni borçlanma koşullarının kötüleşmesi; faiz yükünün yatırıma ayrılabilecek kaynağı azaltması; bütçe esnekliğinin düşmesi; para basma baskısı; enflasyon ve satın alma gücü etkisi; mali disiplin ile halk refahı arasında tercih.
+- Toparlanma mümkündür: mali disiplin, büyüme, yeniden yapılandırma, vade uzatma.
+- Erken uyarıda borç ve faiz kartopu dedektörü; uzun vadeli öngörüde borç patikası (§14.4).
+
+### 13.8 Geç oyunda kaynakların kullanımı
+- Yeni kullanım alanları: teknoloji ithalat programları, sanayi modernizasyonu, ulaşım altyapısı, konut seferberliği, sağlık ve eğitim, bilimsel araştırma, stratejik dış yatırımlar, ekonomik yardım programları.
+- Bunlar mevcut ekonomi programları altyapısına eklenir.
+- Harcamak zorunlu değildir: tasarruf, kriz yedeği ve mali güvenlik geçerli tercihlerdir (yedek, kriz anlarında görünür fayda sağlar).
+
+## 14. Beş yıllık planlar ve erken uyarı
+### 14.1 Stratejik hedefler
+- Hazır yönelimlere ek olarak oyuncu stratejik hedef koyabilir: yaşam standardını %X artır; gıda ithalatına bağımlılığı azalt; enerji kapasitesini %X artır; konut yetersizliğini azalt; iç borç/GSYH oranını düşür; bilgisayar ve otomasyonun yaygınlaşmasını hızlandır.
+- Gosplan hedeflere göre uygulanabilir yatırım dağılımı önerir; oyuncu isterse ayrıntıya girer, zorunlu değil.
+
+### 14.2 İlk ve revize hedefler
+- İlk hedefler silinmez. Revizyonda ayrı saklanır: ilk hedefler, revizyon tarihi ve nedeni, yeni hedefler, ilk hedefe göre başarı, revize hedefe göre başarı.
+- Prestij, hedefin iddiasıyla ölçeklenir: düşük hedefi aşmak olumlu ama sınırlı prestij getirir; hedef düşürmek otomatik başarıya dönüşmez.
+
+### 14.3 Gösterim
+- Dönem tamamlanması ile hedef performansı ayrı: "Plan süresi %40 tamamlandı; sanayi hedefinde şu ana kadarki performans %112; tarım %78; plan sonu tahmini gerçekleşme %94."
+- Planın başında eksi ya da %150 gibi kafa karıştırıcı değerler açıklamayla gösterilir.
+
+### 14.4 Uzun vadeli erken uyarı
+- 3–5 yıllık öngörüler: mevcut durum, temel nedenler, tahminî süre, güven düzeyi, politikalar sürerse beklenen sonuç, alternatif çözümler ve bunların ekonomik ve siyasi bedelleri.
+- Uzmanlar geleceği kesin bilmez. Geçmiş tahminlerin isabeti ölçülür; güven düzeyi gerçek isabet oranına göre kalibre edilir.
+- Oyuncu önlem aldığında sistem riskin neden azaldığını ya da sürdüğünü açıklar.
+- Ekonomik tahminler, beş yıllık planlar ve erken uyarılar aynı ekonomi modelini kullanır (bugün `forecast.js`, `plan.js`, `warn.js` ayrı hesaplamalar içeriyor; ortak tahmin çekirdeğine bağlanır).
+- Yabancı ülkelerle ilgili öngörüler bilinen dünya katmanından beslenir.
+
+## 15. Koşullu tarih ve olay zincirleri
+### 15.1 Tarihsel kancalar
+- Tarih uygunluk ya da olasılık penceresi açar; olayın gerçekleşmesi ve sonucu mevcut dünya durumuna bağlıdır.
+- Koşul oluşmamışsa olay gerçekleşmez ya da farklı biçimde ortaya çıkar. Örnekler: Fransa sömürge savaşına girmediyse sömürge krizi aynı biçimde yaşanmaz; Türkiye NATO'ya girmediyse NATO kaynaklı olaylar tetiklenmez; Çin–SSCB anlaşmazlığı oluşmadıysa ayrılık sırf tarih geldiği için yaşanmaz; Mısır'ın yönetimi değiştiyse Nasır dönemi olayları aynı sonucu üretmez; Almanya erken birleştiyse iki Almanya'nın sonraki olayları geçersizleşir.
+- Mevcut olay kütüphanesi denetlenir: yalnızca tarihe bağlı tetiklenen olaylar listelenir ve koşullu hale getirilir (kodlamanın ilk adımlarından biri).
+
+### 15.2 Dinamik zincirler
+- Bir gelişme yıllar sonra başka gelişmelerin nedeni olabilir. Zincirler önceden yazılmaz; koalisyonlar, ilişkiler, ekonomik çıkarlar ve geçmiş olaylardan doğar.
+- Örnek zincir: Mısır bölgesel gücünü artırır → Suriye ve Irak'ta Arap birliği fikri güçlenir → Suudi Arabistan karşı işbirliği başlatır → Mısır SSCB desteğine rağmen kendi dış politikasını sürdürür → yeni bölgesel güç merkezi iki kutupla bağımsız müzakere eder.
+- Ortak olay şablonları (her ülkede çalışır): sınır krizi, darbe girişimi, seçim krizi, bölgesel birlik girişimi, liderlik rekabeti, ekonomik kriz, kıtlık, toprak iddiası, mülteci akını, kuruluş krizi. Tarihin farklılaştığı yerde içerik tükenmez.
+
+## 16. Bakanlar, kurumlar ve iç rekabet
+### 16.1 Kurum kapasitesi ile bakan tavsiyesinin ayrımı
+**Tanım:**
+- **Kurum kapasitesi** (sayısal): bütçe, personel, iş yükü, bilgisayar altyapısı, devlet kontrolü, yetki devri ayarı. Kurumun ne kadar iş yapabildiğini belirler.
+- **Bakanın etkisi** (sayısal değil): tavsiyelerin kalitesi ve güven düzeyi; raporların sıklığı ve güvenilirliği; yetki devredildiğinde kurumun yaptığı seçimlerin kalitesi (hangi hedef, hangi program, hangi yanıt); siyasi ağırlığı ve hizip bağları.
+
+**Çelişki:** Bugünkü kodda bakan yeteneği altı alanda (yedi yerde) doğrudan sayı değiştiriyor:
+1. devlet aygıtı kapasitesi (`capacity.js`)
+2. istihbarat kapasitesi (`science.js`, güvenlik başkanı)
+3. bilim üretimi (`science.js`, iki yer)
+4. ekonomi verimliliği (`economy.js`, ekonomi başkanı)
+5. dış ülkelerin anlaşmaları kabulü (`diplomacy.js`, Dışişleri bakanı)
+6. dış ülkelerin SSCB'ye güveni (`world.js`, Dışişleri yönetimi)
+
+**Karar (kullanıcı, 13 Aralık 2026): A.** Değerlendirilen iki yaklaşım:
+- **A (seçildi):** Yukarıdaki sayısal etkiler kaldırılır; kurum kapasitesi yalnızca kurumsal unsurlardan hesaplanır. Bakanın yeteneği seçim kalitesi, tavsiye ve güven düzeyiyle görünür. Bakan atamanın önemi hizipler ve kurumun aldığı kararların kalitesi üzerinden sürer.
+- **B (seçilmedi):** Karar yalnızca danışmanlık sistemleri için geçerli sayılır; kurum performansına sayısal etki V0.2'den beri olduğu gibi kalır.
+
+### 16.2 Bakan sağlığı
+Sağlığı çok kötü bakan: daha seyrek ve daha az güvenilir değerlendirme sunar; emeklilik ister; halefiyet tartışması başlatır; kurum içi yetki devrini gündeme getirir. Kurumun sayısal kapasitesi etkilenmez.
+
+### 16.3 İstihbaratta uygulama
+KGB başkanının yeteneği: tahmin aralıklarının genişliği değil, raporların güven düzeyi ve hatalı değerlendirme olasılığı; otomasyonda program ve hedef seçiminin kalitesi.
+
+### 16.4 Güçlü liderde bile siyasi rekabet
+- Prezidyum kişisel hedef sistemi korunur; ama bakanların gündemleri yalnızca liderlik gücü düşünce çalışmaz.
+- Rekabet kaynakları: liderin yaşlanması, sağlığının bozulması, halefiyet belirsizliği, başarısız planlar, uluslararası krizler, bakanlar arası anlaşmazlıklar, uzun süre iktidarda kalma, kurumsal çıkar çatışmaları, yeni nesil kadroların yükselişi.
+- Bu, güçlü liderin zorla düşürülmesi değildir: iyi yönetilen ve meşruiyeti yüksek bir devlet uzun süre istikrarlı kalabilir. Liderlik gücü 100'de iken de rekabet gündemi, hizip talepleri ve halefiyet tartışmaları canlı kalır; güç 90'ın üstünde yavaş aşınır.
+
+## 17. Statüler ve ittifaklar
+### 17.1 Statü değişikliği bir süreçtir
+- Statü yalnızca teklif ve kabul puanından oluşmaz; değerlendirilenler: hükümetin dış politika çizgisi, halk desteği (güç odakları), mevcut ittifaklar, egemenlik hassasiyeti, ekonomik bağımlılık, askerî ihtiyaçlar, rakip güçlerin tepkileri, diplomatik hafıza.
+- Statü yükseltme müzakere süreci ister (birkaç ay, ara adımlarla).
+- Oyuncunun başlattığı statü değişikliği aynı ülke için ayda en çok bir. Savaş, rejim değişikliği, darbe, ittifakın dağılması ya da büyük diplomatik kriz nedeniyle oluşan zorunlu değişiklikler bu sınıra takılmaz.
+- Statü koşullara bağlıdır ve yılda bir yeniden değerlendirilir; koşul yoksa aşamalı düşer. Bağımlılığı eşik altında olan ülke "bağımlı müttefik" olmaz.
+- Aşırı katılık yok: koşullar sınırdaysa statü hemen düşmez, gerileme süreci ve uyarı vardır.
+
+### 17.2 İttifaklar ideolojiden ayrıdır
+- Sosyalist ya da milliyetçi-solcu bir hükümetin Batı ittifakı üyeliği otomatik imkânsız değildir; çoğunlukla gerilim ve üyeliğin yeniden değerlendirilmesine yol açar; sonuç çıkarlardan ve koalisyondan doğar.
+- Kapitalist bir ülkenin SSCB ile askerî işbirliği teorik olarak mümkündür.
+- Ekonomik işbirliği, stratejik ortaklık ve askerî ittifak ayrı kavramlardır.
+- Tutarlılık denetimi yalnızca birbirine karşı bağlayıcı savunma yükümlülükleri için: bir ülke aynı anda NATO/SEATO/CENTO üyesi ve SSCB askerî müttefiki, ya da aynı anda iki karşıt savunma paktında olamaz. Bu durumda hangi yükümlülüğün bırakılacağı ülkenin kararıyla belirlenir.
+- Bağlantısızlar üyeliği güvenlik yükümlülüklerine ve siyasi tercihe bağlıdır.
+
+## 18. Savaş ve barış
+### 18.1 Toprak değişikliğinin sonuçları
+Yeni sınır anlaşmazlığı, diplomatik düşmanlık, uluslararası tanınma sorunu (BM ve ülkelerin tutumu), yerel nüfusun tutumu (direniş ya da uyum), mülteci akını ve ekonomik zarar, askerî işgal maliyeti, sonraki barış müzakereleri. Toprak sahipliği ortak toprak motorundan yönetilir ve kayıtta korunur.
+
+### 18.2 Barış konferansları
+- Maddeler: ateşkes, kademeli geri çekilme, toprakların iadesi, toprak değişikliğinin tanınması, uluslararası gözlem, sınır hakemliği, bağımsızlık takvimi, güvenlik garantileri, ekonomik tavizler, savaş sonrası yeniden inşa yardımı.
+- Taraflar maddeleri kendi çıkarlarına göre değerlendirir.
+- Arabulucu oyuncu, başka bir güç ya da BM olabilir. Başarılı arabuluculuk itibar kazandırır; başarısız ya da taraflı arabuluculuk güven kaybettirir.
+
+### 18.3 Savaşın kapsamı ve türleri
+- Türler: devletlerarası savaş, sınır çatışması, sömürge savaşı, iç savaş, vekâlet savaşı.
+- Savunma ittifakları her savaşı toplu savaşa dönüştürmez: ittifakın coğrafi kapsamı, anlaşma şartları, saldırının niteliği ve üyelerin siyasi kararları dikkate alınır. Bir üyenin bütün savaşları diğer üyelerin savaşı olmaz.
+
+### 18.4 Mikro yönetim yok
+Oyuncu birlik yönetmez. Belirledikleri: stratejik hedef, müdahale düzeyi, siyasi sınırlar, ayrılan kaynak, kabul edilen maliyet, barış koşulları. Genelkurmay uygular ve raporlar.
+
+## 19. Oynanış yükü ve kurum raporları
+- Benzer gelişmeler tek kurumsal raporda birleşir. Dışişleri raporu örneği: "Washington bu ay altı ortağımıza teklif sundu; Hindistan ve Mısır'ın kaybı önemli sonuçlar doğurabilir; diğer dört ülkeye rutin yanıtların bakanlığa bırakılması öneriliyor."
+- Seçenekler: stratejik öneme sahip ülkeleri ayrı değerlendir; bakanlığa belirlenen yetki çerçevesinde karar yetkisi ver; ekonomik karşılık için azami bütçe belirle; mevcut politikayı koru; müdahale etme.
+- Aynı yaklaşım: ticaret anlaşmalarının yenilenmesi, küçük yardım programları, istihbarat istasyonlarının rutin faaliyeti, müttefiklerin önemsiz talepleri, küçük diplomatik krizler, önemsiz erken uyarılar.
+- Bakanlık yaptığı rutin işlemleri aylık raporda gösterir. Otomasyon oyuncunun bütçesini ve yetkisini aşmaz. Büyük ve geri dönüşü zor kararlar her zaman oyuncunundur.
+
+## 20. Arayüz
+- Önce karar için gerekli bilgi, sonra isteğe bağlı ayrıntı; bütün değişkenler aynı anda gösterilmez.
+- Ülke dosyası bölümleri:
+  - **Genel durum:** lider ve portresi, yönetim türü, ekonomik ve askerî durum, Moskova ile ilişkiler, önemli riskler ve fırsatlar.
+  - **İç siyaset:** güç odakları, hükümet koalisyonu, siyasi meşruiyet, istikrar, sıradaki seçim, mevcut anlaşmazlıklar; geçiş dönemindeyse kurumsallaşma tahmini.
+  - **Bölgesel ilişkiler:** dostlar, rakipler, ticaret ortakları, tehditler, kuruluşlar, toprak anlaşmazlıkları.
+  - **İstihbarat:** bilgi güvenilirliği, son güvenilir raporun tarihi, istasyon durumu, programların genel durumu, tespit edilen yabancı faaliyetler, önemli değerlendirmeler.
+  - **Diplomatik seçenekler:** müzakere konuları, anlaşmalar, ekonomik işbirliği, arabuluculuk, stratejik ortaklıklar.
+- İstihbarat ekranı: bölgesel öncelikler ve yetki sınırları, istasyon haritası, program listesi, üç aylık KGB raporu.
+- Ekonomi ekranında ticari bağımlılık tablosu; bilim ekranında yaygınlaşma çubukları; plan ekranında stratejik hedefler ve iki ayrı performans.
+- Kuruluşlar ekranı: gündem maddeleri, üyelerin tutumları, kararlar.
+- Harita: mevcut 7 modun yanına "Bölgesel ilişkiler" modu (seçili ülkenin dostları, rakipleri, bağımlılıkları harita üzerinde; ör. Türkiye seçilince Yunanistan, SSCB, İran, ABD); "Nüfuz alanları" çok kutuplu. Sade atlas görünümü korunur.
+- Emoji, altın renkli dekorasyon, aşırı modern kart tasarımı, yapay görsel kalabalık yok.
+
+## 21. Tarih kitabı
+- Mevcut alternatif tarih kitabı korunur; dünyanın dönüşümü de anlatılır: önemli rejim değişiklikleri, yeni güç merkezleri, büyük savaşlar ve barışlar, kuruluşların kuruluşu ve dağılması, bağımsızlıklar, ekonomik güç dengesindeki değişim, bilimsel başarılar, büyük diplomatik dönüşümler, ittifak değişiklikleri, Sovyet dış politikasının uzun vadeli sonuçları.
+- Lider biyografileri neden-sonuç ilişkileriyle: hangi politikalar büyüme getirdi, hangi diplomatik tercihler ortaklık kurdu, hangi gelişmeler bedel doğurdu, hangi sorunlar çözülemedi, halefe nasıl bir ülke kaldı.
+- Anlatım yalnızca gerçek oyun geçmişinden türetilir; olay uydurulmaz. Bunun için tarihçe kayıtlarına neden bilgisi eklenir (hangi karar, hangi olay).
+- Sis: oyun sürerken kitap gizli gerçekleri sızdırmaz; yabancı ülkeler hakkında oyuncunun o anki bilgisi kullanılır. **Karar (kullanıcı onayladı):** Kampanya kapandığında kitaba "arşivler açıldı" eki gelir ve gerçek dünya durumu gösterilir; gerekçe: gerçek tarihte de arşivler sonradan açıldı ve oyuncu kendi kararlarının gerçek sonuçlarını görebilir.
+
+## 22. Veri bütünlüğü ve eski hatalar
+### 22.1 Hata yakalama
+- Test modunda: sınır dışı değer oluştuğu an kaydedilir (modül, değişken, değer, ay); düzeltilmeden önce hata kaydı oluşur; test başarısız sayılır. Denetim her modül adımından sonra çalışır, böylece hatayı üreten modül bulunur.
+- Normal oyunda: güvenlik için kenetleme uygulanır ama her düzeltme bir tanılama kaydına yazılır (gizlenmez; geliştirici görünümünde ve oynanış günlüğünde görünür).
+- Denetlenenler: güç odaklarının toplam gücü; siyasi destek ve istikrar aralıkları; eksen değerleri; güven ve düşmanlık; ekonomik bağımlılık; negatif olmaması gereken ekonomik değerler; geçerli ülke ve karakter kimlikleri; ölmüş karakterlerin aktif görevde olmaması; bitmiş savaşların işlem kabul etmemesi; geçersiz ittifak üyelikleri; toprak sahipliği tutarlılığı.
+
+### 22.2 Önceki sürümlerde tespit edilen hatalar (V0.8.8 kodunda kontrol edildi, 13 Aralık 2026)
+| # | Hata | Durum | Kanıt |
+|---|---|---|---|
+| 1 | %0 faizli kredinin %4'e dönmesi | sürüyor | `diplomacy.js` `startClause`: `rate: c.rate \|\| 0.04` (0 yanlış sayılıyor) |
+| 2 | Üçüncü ülkeler arası teknoloji transferinin SSCB'ye uygulanması | sürüyor | `startClause` `tech`: SSCB vermiyorsa SSCB'nin bilim düzeyi artıyor |
+| 3 | Kültürel anlaşmanın taraflardan bağımsız Sovyet nüfuzu artırması | sürüyor | `tickTreaty`: her kültürel madde Sovyet çekiciliğini artırıyor |
+| 4 | Gönüllü kampanya sonrası devamda normal bitiş koşullarının kapanması | sürüyor | `T.endgame`: devam modunda yalnızca Sovyet çöküşü denetleniyor |
+| 5 | Gönüllü sonun liderin gerçek görev süresiyle karışması | kısmen düzeltilmiş | gönüllü son liderin dönemini kapatıyor, devamda yeniden açılıyor; dönem özeti ve kitap bölümü ayrıca doğrulanacak |
+| 6 | Devamda geçici kapanış olaylarının tarihçede kalması | sürüyor | `T.finish` tarihçeye "Kampanya burada kapandı" yazıyor; devam bunu kaldırmıyor |
+| 7 | Eksik kritik karar dosyalarının yüklemede sessizce silinmesi | sürüyor | yükleme doğrulaması tanımı bulunmayan olay dosyalarını sessizce eliyor |
+| 8 | Geçersiz erken uyarı önerilerinin uygulanabilir görünmesi | sürüyor | "Savaş bulunamadı" hatası (Mart 1967) |
+| 9 | Anlaşma maddelerinin sonuçlarının yanlış ülkeye uygulanması | sürüyor (birden çok madde) | `withdrawClaims` hafızayı her durumda SSCB'ye yazıyor; `reduce_presence` her durumda SSCB'nin katılım düzeyini düşürüyor; `armscontrol` taraflardan bağımsız SSCB–ABD etkisi; `cultural` (#3) |
+
+- Bütün anlaşma türleri veren, alan, yararlanan ve yükümlülük üstlenen taraflar açısından denetlenir; "SSCB her zaman taraftır" varsayımı bütün modüllerde aranır ve kaldırılır.
+- Bu dokuz hata V0.9'a dahildir ve her biri için gerileme testi yazılır.
+
+## 23. Kayıt şeması
+- V0.9 yeni bir kayıt şemasıyla başlar: `{ app: 'soguk-savas', v: 2, schema: '0.9', state }`; yeni alanlar (ilişkiler, güç odakları, istasyonlar, programlar, kuruluş gündemleri, teçhizat, yaygınlaşma, bilinen dünya raporları) şemada tanımlıdır ve yükleme doğrulaması bunları denetler.
+- V0.8.x kaydı tanınır: dosya değiştirilmez, oyun çökmez, "Bu kayıt V0.8.x sürümüne ait; V0.9 ile uyumlu değil" mesajı gösterilir.
+- Kayıt taşıma zinciri V0.9 şemasından yeniden başlar.
+
+## 24. Performans ve test kaynakları
+### 24.1 Hedefler
+- 1953'te aylık işlem ≤ 25 ms; 1990'larda ≤ 45 ms.
+- 2006 kayıt boyutu ≤ 1,5 MB.
+- Tek çevrimdışı HTML; harici ağ yok; deterministik.
+- Hedef aşılırsa sessizce gevşetilmez; ölçümler ve nedeni raporlanır, kullanıcıyla karar verilir.
+
+### 24.2 Performans raporu
+Ortalama aylık süre, en yavaş aylar, yüzdelik dilimler (p50, p90, p99), tepe bellek, kayıt boyutu, aktif ülke sayısı, ilişki çifti sayısı, aktif program sayısı, savaş ve olay sayısı; ölçüm donanımı ve koşulları (işlemci, çekirdek, eşzamanlı yük, Node sürümü).
+
+### 24.3 Yöntem
+Sıcak döngülerde metin üretimi yok; tekrarlı hesaplar önbellekte; ilişkiler önem sırasına göre; olay olduğunda yalnızca ilgili sistemler güncellenir; dünya durumu gereksiz kopyalanmaz (V0.8 öneri sistemindeki tam kopya simülasyonları gözden geçirilir); arayüz aynı hesabı tekrarlamaz.
+
+### 24.4 Testlerin yürütülmesi
+- Testler tek işlemde, sıralı ve kontrollü (V0.8.8 analizinde dört paralel süreç ölçümleri ikiye katlamıştı).
+- Her modül bitince hızlı ve hedefli testler; katman bitince entegrasyon testleri; en sonda uzun kampanyalar. Her küçük değişiklikte uzun kampanyalar yeniden çalıştırılmaz; tamamlanan testler gereksiz yere tekrarlanmaz.
+- Başarısız test atlanarak başarılı rapor yazılmaz.
+
+## 25. Uygulama yöntemi ve modül sözleşmeleri
+### 25.1 Tek yetkili kaynaklar
+| Veri | Tek yetkili modül | Diğerleri |
+|---|---|---|
+| Rejim durumu (yönetim türü, koalisyon, meşruiyet, odaklar) | iç siyaset motoru (`sim/polity.js`) | okur; değişikliği iç siyaset motorunun işlemleriyle ister |
+| İttifak ve kuruluş üyeliği, statüler | diplomasi motoru (`sim/diplomacy.js`) | ayrılma/katılma isteği gönderir |
+| Toprak sahipliği | savaş ve toprak motoru (`Military.transfer`) | doğrudan `s.terr` yazmaz |
+| İkili ilişkiler | ilişki motoru (`sim/ties.js`) | olay bildirir (savaş, barış, anlaşma) |
+| Oyuncunun yabancı ülkeler hakkındaki bilgisi | bilinen dünya katmanı (`sim/know.js`) | arayüz ve tahminler yalnızca buradan okur |
+| Bütçe kalemleri | ortak ekonomik muhasebe (bugünkü `econ.budget`) | maliyet kaydı ekler; bütçeyi kendisi değiştirmez |
+| Tarihçe ve bildirimler | gerçek işlemlerden üretilir | metin, işlemi yapan fonksiyonun sonucundan |
+
+### 25.2 Yeni modüller
+`sim/guard.js` (veri bütünlüğü), `sim/polity.js` (güç odakları, koalisyon, rejim, geçiş), `sim/ties.js` (ilişkiler), `sim/know.js` (bilinen dünya ve sis), `sim/kgb.js` (istasyonlar, programlar, otomasyon, CIA), `sim/regional.js` (güç puanı, kutuplar, gündemler, müdahale kararları), `sim/orgs.js` (kuruluş gündemleri), `sim/arms.js` (teçhizat), `sim/diffusion.js` (teknolojik yaygınlaşma), `data/profiles.js` (ülke profilleri ve şablonlar), `data/agendas.js` (46 gündem), `data/orgtemplates.js`.
+
+### 25.3 Kurallar
+- Aynı değeri birden fazla modül bağımsız hesaplamaz.
+- V0.8.8'de düzgün çalışan mekanikler yeniden yazılmaz; yeni katmanlara uyarlanır (ör. ekonomi çekirdeği, beş yıllık planlar, cumhuriyetler, nükleer kriz merdiveni, tarih kitabı, portreler).
+- Her modülün girdisi, çıktısı ve testleri belgelenir (`docs/ARCHITECTURE.md`).
+
+## 26. Uygulama sırası (tek sürüm içinde)
+1. Zemin: §22.2'deki dokuz hata, test modunda hata yakalama, savaş kapsamı kuralları, dosya birleştirme, kayıt şeması.
+2. Olay kütüphanesi denetimi (tarihe bağlı olayların listesi) ve koşullu kanca altyapısı.
+3. Üç eksen ve ilişki motoru (yönlü alanlar, dinamik çiftler, anlık güncellemeler, üçüncü taraf anlaşmaları, "düşmanımın dostu").
+4. İç siyaset motoru: odak türleri, profiller ve şablonlar, koalisyon, meşruiyet, istikrar, yönetim türleri. **Ara derleme 1.**
+5. Rejim değişikliği, açık sonuçlu geçiş, yükümlülük geçişleri, savaş yorgunluğu, bağımsızlık karakteri, Sovyet bloku reform hareketleri.
+6. Bilinen dünya katmanı ve sis; mevcut ekranların ve tahmin sistemlerinin bu katmana bağlanması. **Ara derleme 2.**
+7. İstasyonlar, programlar, KGB otomasyonu ve yetki sınırları; CIA ve diğer servisler; fırsat pencereleri; eski düğmelerin kaldırılması.
+8. Güç puanı, kutuplar, 46 gündem, bölgesel savaşlar, müdahale düzeyleri, savaş deneyimi, barış konferansları, toprak sonuçları. **Ara derleme 3.**
+9. Yaşayan kuruluşlar ve yeni kuruluşlar; Dışişleri otomasyonu ve kurum raporları.
+10. Ekonomi: yabancı ekonomiler, ticari bağımlılık, teknolojik yaygınlaşma, teçhizat, borç, nüfuz maliyeti, geç oyun kaynakları, ABD dinamikleri. **Ara derleme 4.**
+11. Planlar ve uzun vadeli erken uyarı (ortak tahmin çekirdeği); bakanlar ve iç rekabet (§16).
+12. Arayüz, el kitabı, rehber, tarih kitabı, oynanış günlüğü.
+13. Testler, uzun kampanyalar, performans raporu; yayın.
+
+Her aşama sonunda o aşamanın hedefli testleri ve mevcut hızlı test seti çalışır; bozulan kalmadan sonraki aşamaya geçilmez.
+
+## 27. Çelişkiler ve çözümleri
+| # | Çelişki | Çözüm |
+|---|---|---|
+| A | Bakan farkları yalnızca öneride görünür (karar) ↔ kodda bakan yeteneği kapasite ve kabul gibi sayıları değiştiriyor; 2. sürümde "bakan sağlığı kapasiteye yansır" önerisi | Tanım §16.1. "Sağlık kapasiteye yansır" maddesi kaldırıldı. Kullanıcı A'yı seçti: bakanın sayısal etkileri kaldırılır. |
+| B | Milliyetçi-solcu yönetimin Bağlantısızlarda yer aldığı ve "askerî müttefik olabilir" tanımı (2. sürüm) ↔ üyelik yönetim türünden çıkmamalı | Tanım düzeltildi (§7.4): üyelikler güvenlik yükümlülüğü ve tercihten çıkar; yalnızca "uydu olamaz" kuralı kalır. |
+| C | Sosyalist ↔ SSCB müttefiki, kapitalist ↔ ABD müttefiki varsayımı | Üç eksen (§5); ittifaklar ideolojiden ayrı (§17.2). |
+| D | "Aynı ülkeye ikinci program açılamaz" (1. sürüm testi) | Kural: aynı türden mükerrer program yasak; farklı programlar kapasite dahilinde (§9.4). |
+| E | Ayda bir statü değişikliği sınırı ↔ dünya olaylarından doğan zorunlu değişiklikler | Sınır yalnızca oyuncunun başlattığı değişikliklere (§17.1). |
+| F | Ay sonu kenetleme ↔ testlerde hataların gizlenmesi | Test modunda modül adımı sonrası yakalama ve başarısızlık; normal oyunda tanılama kayıtlı kenetleme (§22.1). |
+| G | Tarihî kancaların tarihe bağlı tetiklenmesi | Tarih yalnızca uygunluk/olasılık penceresi; sonuç dünya durumundan (§15.1). |
+| H | Eski kayıtlar | Yeni şema, anlaşılır mesaj, dosya değiştirilmez, zincir yeni şemadan (§23). |
+| I | 2. sürümde performans hedefi gevşetilmişti | Kullanıcının değerleri geçerli (§24.1). |
+| J | 1. sürümde "sosyalist yönetim Batı ittifakında ve Batılıların savaşında olamaz" değişmezi | Kaldırıldı; tek değişmez bağlayıcı karşıt savunma yükümlülükleri (§17.2). |
+| K | 2. sürümde "rejim oturursa ittifaktan ayrılır" | Kaldırıldı; yükümlülük başına geçiş (§7.7). |
+| L | "Bütün ülkelerde tam sistem" ↔ "mikro yönetim yok" | KGB ve Dışişleri otomasyonu, yetki sınırları, kurum raporları (§9, §19). |
+| M | Sis ↔ mevcut erken uyarı, savaş odası, bakan önerileri ve tahminlerin gerçek değerleri kullanması | Bilinen dünya katmanı (§8.4). |
+| N | Mevcut tahminler RNG akışını kullanıyor (`In.estimate`) | Karma tabanlı, RNG'siz tahmin (§8.4); test §28.1. |
+| O | Teknolojik yaygınlaşma ↔ bilim düzeyinin doğrudan üretime yansıması (`economy.js`) | Üretim yaygınlaşmadan hesaplanır (§13.4). |
+| P | ABD'nin blok payıyla boğulması ↔ başarılı ABD ile başarılı SSCB aynı anda | ABD büyümesi kendi dinamiklerinden (§13.3). |
+| Q | Ortak tahmin çekirdeği ↔ `forecast.js`, `plan.js`, `warn.js` ayrı hesaplamaları | Ortak çekirdeğe bağlanır; arayüzleri korunur (§14.4). |
+| R | Tarih kitabında sis ↔ kampanya sonunda gerçeklerin görünmesi | Oyun sürerken sis; kapanışta "arşivler açıldı" eki (§21; kullanıcı onayladı). |
+
+## 28. Test planı
+### 28.1 Determinizm ve teknik güvenilirlik
+- Aynı tohum ve aynı kararlar aynı oyun durumunu üretir.
+- Arayüz açma, kapatma ve önizlemeler RNG durumunu değiştirmez.
+- Erken uyarı ve tarih kitabının bilgi amaçlı işlemleri simülasyonu değiştirmez.
+- Kayıt ve yükleme sonrasında deterministik devam korunur; programlar, ilişkiler ve koalisyonlar eksiksiz korunur.
+- Hiçbir testte NaN, Infinity ya da geçersiz nesne oluşmaz.
+- Uygulanamayan kritik karar dosyaları sessizce silinmez.
+- Test modunda sınır dışı değer oluşursa test başarısız olur ve kaynağı raporlanır.
+- V0.8.x kaydı reddedilir, dosya değişmez, oyun çökmez.
+
+### 28.2 İdeoloji ve dış politika
+- Sosyalist ama Moskova'dan bağımsız bir devlet oluşabilir.
+- Kapitalist ama SSCB ile yakın ekonomik ilişkili bir devlet oluşabilir.
+- Çin bağımsız bir güç merkezi olabilir.
+- Yeni rejimler otomatik SSCB'ye bağlanmaz.
+- Yönetim değişince ekonomik ve ulusal çıkarlar sıfırlanmaz.
+
+### 28.3 İç siyaset
+- Güç odaklarının toplam desteği tanımlı aralıkta.
+- Hoşnutsuzluk ile örgütlenme farklı sonuçlar üretir.
+- Rejim değişiklikleri gerçek iç dengeye dayanır; güçlü sol yoksa sosyalist rejim çıkmaz.
+- Rejim değişikliği sonrası kalıcılık ve başarısızlık ikisi de mümkün; aynı başlangıçtan farklı koşullarla en az üç farklı geçiş sonucu.
+- Aynı anda birden fazla ülke siyasi kriz yaşayabilir.
+- Üç sömürge savaşındaki Fransa'da savaş yorgunluğu sol ve öğrencilerin örgütlenmesini büyütür; grev desteği ve subay ağıyla darbe mümkün, bunlar olmadan değil.
+- Yoğun Sovyet desteğiyle silahlı bağımsızlık sosyalist devlet doğurur; desteksiz bağımsızlık doğurmaz.
+
+### 28.4 İstihbarat
+- İstasyon yokken gizli bilgi arayüzden öğrenilemez (arayüz testi: yabancı ülke için arayüze giden hiçbir değer bilinen dünya katmanını atlamaz).
+- Güçlü istasyon daha güvenilir değerlendirme üretir.
+- İstasyon kaybından sonra bilgi zamanla eskir.
+- Erken uyarı ve diplomatik önizlemeler sisi aşmaz.
+- Aynı türden mükerrer program açılamaz; farklı programlar kapasite dahilinde çalışır.
+- Program maliyetleri ve kapasite kullanımı bütçeye ve devlet aygıtı yüküne yansır.
+- KGB ve Dışişleri otomasyonu verilen yetkiyi ve bütçeyi aşmaz; onay gerektiren işlem onaysız yapılmaz.
+- CIA bir müttefikte operasyon yürütür; güçlü istasyon tespit eder, zayıf istasyon etmez.
+
+### 28.5 Diplomasi
+- SSCB taraf olmadan ülkeler anlaşma yapabilir.
+- İkili ilişkilerin yönlü değerleri doğru uygulanır.
+- Ekonomik ortağın kaybı gerçek sonuç üretir.
+- Anlaşma sonuçları doğru taraflara uygulanır (her madde türü için veren/alan/yararlanan/yükümlü testi; §22.2'deki dokuz hata için gerileme testi).
+- Statü ve ittifak çelişkisi oluşmaz; bağımlılığı olmayan devlet bağımlı statüsüne geçmez.
+- Düşmanlık, ticaret ve güven bağımsız değişebilir.
+- Oyuncunun aynı ülke için aynı ayda ikinci statü değişikliği reddedilir; dünya olayından doğan zorunlu değişiklik reddedilmez.
+
+### 28.6 Savaş
+- Bölgesel savaşlar toprak değiştirir; sahiplik kayıt ve yükleme sonrası korunur; toprak değişikliği anlaşmazlık ve düşmanlık üretir.
+- İttifaklar kapsam dışındaki savaşlara otomatik katılmaz.
+- Büyük güç müdahaleleri stratejik çıkara bağlı; ABD küçük sömürge savaşına doğrudan girmez, Kore/Vietnam tipi koşulda girebilir; ağır başarısızlık sonraki eşiği yükseltir.
+- Başarılı arabuluculuk savaşı bitirir.
+- Savaş yorgunluğu ekonomiyi ve iç siyaseti etkiler.
+- Bitmiş savaşa eski erken uyarıdan müdahale edilemez.
+
+### 28.7 Ekonomi
+- Uzun süre sıfır savunma yatırımında modernizasyon açığı oluşur.
+- Yüksek iç borç mali esnekliği azaltır; uygun politikalarla çözülebilir.
+- Çok sayıda müttefikin maliyeti somut durumlarından doğar, sayıdan değil.
+- Bilimsel keşfin üretime yayılması zaman alır; yatırım yaygınlaşmayı hızlandırır.
+- Farklı ekonomik stratejiler farklı avantaj ve dezavantaj üretir; tek bir strateji her koşulda en iyi değildir (5 strateji × 3 tohum karşılaştırması).
+- Beş yıllık planın ilk ve revize hedefleri ayrı tutulur; hedef düşürmek otomatik prestije dönüşmez.
+- Yabancı ekonomiler politikaya ve koşullara göre ayrışır (aynı ülke farklı tohumlarda farklı patikalar).
+
+### 28.8 Oynanış ve uzun kampanya
+- 1953–1991 pasif kampanyalar tarihsel kalibrasyon bandında: yakınsama 0,30–0,40, kıtlık var, ABD büyümesi yılda %2,5–3,5; dünyada Batı yanlısı, bağımsız ve Moskova'ya yakın rejimler bir arada; en az bir bölgesel savaş ve rejim değişikliği.
+- Aktif oyuncu başarılı politikalarla tarihten iyi sonuç alabilir.
+- ABD'nin başarısızlığı yalnızca SSCB blok payından kaynaklanmaz; başarılı ABD ile başarılı SSCB aynı anda var olabilir.
+- Çin ve diğer güç merkezleri dinamik yükselebilir.
+- 1953–2020 arasında bilimsel ve siyasi içerik tükenmez.
+- Çok güçlü SSCB'nin geç oyunda anlamlı sorunları ve fırsatları vardır.
+- Kötü yönetim krize yol açar; toparlanma mümkündür.
+- Tekrarlanan karar ve tıklama sayısı gerçek oyuncu kampanyasına göre belirgin düşer. Gerileme testleri: Ocak 1968 kampanyasındaki yüzlerce sömürge desteği ve "Washington ortağımıza göz dikti" tekrarı aynı stratejiyle yeniden üretilemez.
+- 3 tohum × 1953–2006 fuzz: çökme ve NaN yok.
+
+Mevcut testlerin hepsi (run-tests, history, scenarios, fuzz, ui-smoke) geçmeye devam eder; yeni sisteme göre değişen beklentiler belgelenir.
+
+## 29. Açık noktalar
+- Karar verildi: §16.1 A; §21 arşiv eki.
+- Kutup olma eşikleri ve 46 ülkenin odak profilleri kodlama sırasında veri olarak hazırlanır; ara derlemelerde gözden geçirilir.
+
+## 30. Uygulama günlüğü
+Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapmalar.
+
+### Aşama 1 — Zemin (tamamlandı)
+- Dokuz eski hata: %0 kredi (`Dp.rate`); üçüncü taraf teknoloji/kültür/statü/çekilme/silah denetimi maddeleri tarafa göre; devam modunda olağan sonlar açık, yaşanmış son tekrarlanmaz; devamda kapanış kaydı, dönem kapanış notu ve karne geri alınır; tanımsız karar dosyası bildirilir; geçersizleşen öneriler işaretlenir ve uygulanmaz.
+- Savaş kapsamı: savunma paktı sömürge, iç savaş ve gerilla savaşlarında kendiliğinden devreye girmez (`pactCovers`).
+- Kayıt şeması v3/'0.9'; eski kayıtlar açık mesajla reddedilir, dosya değişmez.
+- Bekçi (`guard.js`) ve kaynak düzeltmeleri: SSCB güveni >100 (nüfuz), ölü kuruluş üyeleri (`countryGone`), negatif ülke çifti gerilimi (powers.js), negatif istikrar (savaş sonu ve 9 olay), gerilim 300'e kadar (78 yazım `CW.tens`'e taşındı), bağımsızlıkta sol >1 / güven >100 / isyancı ideo >1 (`colSup` doygunluğu), ölü liderin Prezidyum'a geri eklenmesi.
+- Saldırgan oyuncu stratejisiyle (her ay bütün sömürgelere 5 destek, her ülkeye sol finansman, uygun darbeler) 1978'e kadar komünist ülke sayısı 84'ten 49'a indi: eski sayı büyük ölçüde sol >1 taşmasından geliyordu.
+- "Washington ortağımıza göz dikti" aylık tek Dışişleri dosyasında birleşti (`rival_dossier`): stratejik ülkeleri ayrı değerlendir / hepsine karşı teklif / bakanlığa yıllık bütçeyle yetki / mevcut politika / müdahale etme. Stratejik ülkeler (GSYH ≥45 veya Sovyet üssü) her zaman oyuncuya gelir.
+- Testler: hızlı 150/150, tam 171/171, tarih 21 bant 0 sapma, senaryolar 0 uygulanamayan karar, fuzz 3 tohum geçerli, arayüz 60/60. Bekçi: 3 tohum pasif 1991'e kadar ve 2 saldırgan kampanya (1978, 1988) 0 ihlal.
+- Açık kalan: bağımsızlık karakteri aşama 5'te yeniden yazılacak (şimdilik geçici doygunluk); bakan sayısal etkileri aşama 11'de kaldırılacak.

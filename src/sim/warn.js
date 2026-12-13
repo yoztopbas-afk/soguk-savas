@@ -431,7 +431,24 @@
     });
     var res = Object.keys(L).filter(function (k) { return L[k].st === 'resolved'; }).sort(function (a, b) { return L[a].resolvedT - L[b].resolvedT; });
     while (res.length > 30) delete L[res.shift()];
+    W.revalidate(s);
     w.last = s.t;
+  };
+  // V0.9: önerinin hâlâ uygulanabilir olup olmadığı (bitmiş savaş, ölmüş aday, yok olmuş ülke, bitmiş proje). Neden döner; geçerliyse null.
+  W.recCheck = function (s, r) {
+    if (!r) return 'öneri yok';
+    switch (r.a) {
+      case 'war': return s.wars.some(function (w) { return w.id === r.x && w.active; }) ? null : 'savaş sona erdi';
+      case 'dip': return r.x && (!s.countries[r.x] || !s.countries[r.x].alive) ? 'ülke artık yok' : null;
+      case 'appoint': var c = s.chars[r.x]; return !c || !c.alive || c.arrested || c.retired ? 'aday artık görevlendirilemez' : null;
+      case 'proj': return s.sci.active.some(function (p) { return p.id === r.id; }) ? null : 'proje artık yürümüyor';
+      case 'rep': case 'repInv': case 'repTr': return r.x && !s.reps[r.x] ? 'cumhuriyet bulunamadı' : null;
+    }
+    return null;
+  };
+  W.revalidate = function (s) {
+    var L = W.init(s).list;
+    Object.keys(L).forEach(function (k) { var e = L[k]; if (e.st === 'resolved') return; (e.recs || []).forEach(function (r) { var why = W.recCheck(s, r); if (why) r.dis = 'Artık geçerli değil: ' + why; }); });
   };
   var resolve = function (s, e, quiet) {
     var was = e.st; e.lastPeak = e.peak; e.st = 'resolved'; e.resolvedT = s.t; e.calm = 0; e.r = 0; e.band = 0;
@@ -442,6 +459,7 @@
   W.refresh = function (s) {
     if (W.off) return; var w = W.init(s); W.forecast(s); var found = W.scan(s);
     Object.keys(w.list).forEach(function (k) { var e = w.list[k]; if (e.st === 'resolved') return; if (found[k]) { var seen = e.seen, peak = e.peak; copyIn(e, found[k], s); e.hist.pop(); e.seen = seen; e.peak = Math.max(peak, e.band); } else { e.calming = true; e.eta = null; } });
+    W.revalidate(s);
   };
   W.ensure = function (s) { var w = W.init(s); if (w.last < 0 && !W.off) W.month(s, true); return w; };
 
@@ -453,6 +471,7 @@
   // Önerinin uygulanması: yalnızca bu beyaz listedeki gerçek motor işlemleri
   W.exec = function (s, k, i) {
     var e = W.init(s).list[k]; if (!e || e.st === 'resolved') return CW.fail('Uyarı bulunamadı'); var r = e.recs[+i]; if (!r) return CW.fail('Öneri bulunamadı');
+    var why = W.recCheck(s, r); if (why) { r.dis = 'Artık geçerli değil: ' + why; return CW.fail('Bu öneri artık uygulanamaz: ' + why + '.'); } // V0.9
     var out;
     switch (r.a) {
       case 'eco': out = CW.Economy.applyOption(s, r.id); break;

@@ -50,11 +50,19 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 
 ## Kayıt uyumluluğu kuralları
 
-- Kayıt şeması sürümü `CW.Save.VERSION` (şu an 2) ve `s.v`. Şema v1→v2 dönüşümü `CW.Save.migrate` içinde.
-- V0.8.3: sürümler arası onarımlar `CW.Save.MIGRATIONS` zincirinde (turn.js). Yeni bir onarım gerekiyorsa listenin SONUNA yeni `id` ile ekle; adımlar idempotent olmalı. Uygulanan son adım `s.mig`'de tutulur, yeni oyunlar en son `id` ile başlar. Yükleme sırası: `migrate` → `validate` (bozuk çekirdek yapıyı reddeder, geçici listeleri onarır) → zincir → deneme ayı.
-- V0.3 yeni alan: `s.warPrep` (isteğe bağlı; yoksa `WarPlan.prep` boş kabul eder). Şema sürümü değişmedi (2).
+- V0.9 şeması: `CW.Save.VERSION = 3`, `CW.Save.SCHEMA = '0.9'`; dosyada `{app, v, schema, ver, state}`. V0.8.x ve öncesi (v1/v2) kayıtlar TAŞINMAZ: `CW.Save.OLD_MSG` ile açık mesaj, `{ok:false, old:true}`; dosyaya dokunulmaz, çökme olmaz. Farklı şema da reddedilir. (Oyuncu kararı: eski kayıtların yeni sisteme taşınması gerekmiyor.)
+- V0.8 taşıma zinciri yalnızca başvuru için `CW.Save.MIGRATIONS_V08` olarak durur, çalışmaz. V0.9 zinciri `CW.Save.MIGRATIONS` (ilk id 1). Yeni bir onarım gerekirse listenin SONUNA yeni `id` ile ekle; adımlar idempotent. Yükleme sırası: `migrate` (yalnız küçük varsayılanlar) → `validate` → zincir → deneme ayı.
+- Tanımı bulunmayan karar dosyası sessizce silinmez: onarım listesine ve oyuncu bildirimine yazılır.
 - Yeni durum alanlarını okurken her zaman varsayılan kullan (`s.flags.x || 0`, `(s.events.timed || [])`).
-- `tests/run-tests.cjs` içindeki "Eski sürüm (v1) kayıtları dönüştürülerek yüklenir" testi korunmalı; yeni sürüm için benzer test ekle.
+- Testler: "Eski (v1/v2) kayıtlar açık mesajla reddedilir" ve "kayıt-yükleme döngüsü durumu değiştirmez" korunmalı.
+
+## Veri bütünlüğü (V0.9)
+
+- `sim/guard.js` (`CW.Guard`): aralık ve yapı bekçisi. Test modunda (`CW.Guard.test = true`) her aylık adımdan sonra ihlali adım adıyla kaydeder (`CW.Guard.errors`), oyunda ay sonunda sessizce onarır ve `s.diag`'a yazar. Bekçi ihlali bir hatadır: kaynağı düzeltilir, bekçiye yaslanılmaz.
+- Ortak sınırlayıcılar: küresel gerilim yalnız `CW.tens(s, d)` ile değişir (0–100); ortadan kalkan ülke `CW.countryGone(s, id)` ile kuruluşlardan düşer; sömürge desteği `CW.colSup(col)` ile doyar (0–1).
+- Anlaşma maddeleri taraflara göre uygulanır; "SSCB her anlaşmanın tarafıdır" varsayımı yapılmaz (`Dp.hasSU`). Faiz `Dp.rate(c)` (%0 geçerlidir).
+- Savunma paktı yalnızca kapsamdaki saldırıda kendiliğinden devreye girer (`Military.pactCovers`): devletlerarası savaş, saldıran devlet, savunanın ana toprağı.
+- Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.
 
 ## Kod stili
 
