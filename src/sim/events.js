@@ -102,7 +102,7 @@
       { t: 'Karışma', eff: function (s) { CW.World.govChange(s, C(s, 'IRN'), 'right'); C(s, 'IRN').usBacked = 1; CW.remember(s, 'IRN', 'USA', 'coup', 8, 'ABD-İngiliz destekli darbe'); } }
     ] });
   def({ id: 'guatemala', cat: 'diplomacy', critical: false, once: true, title: 'Guatemala\'ya baskı',
-    cond: function (s) { return s.t >= 10 && alive(s, 'GTM') && C(s, 'GTM').gov === 'democracy' && C(s, 'GTM').ideo > 0; }, p: function () { return 0.06; },
+    cond: function (s) { return s.t >= 10 && alive(s, 'GTM') && C(s, 'GTM').gov === 'democracy' && C(s, 'GTM').eco > 0; }, p: function () { return 0.06; },
     text: 'Toprak reformu yapan Árbenz hükümeti Washington\'ın hedefinde. Guatemala silah satın almak için Doğu Bloku\'na başvurdu.',
     opts: [
       { t: 'Çekoslovakya üzerinden silah gönder', eff: function (s) { var c = C(s, 'GTM'); c.milAid += 3; c.stab += 0.05; CW.tens(s, 3); if (CW.chance(s, 0.55)) CW.World.govChange(s, c, 'right'); CW.remember(s, 'GTM', 'SU', 'aid', 8, 'Doğu Bloku silahları'); } },
@@ -138,7 +138,7 @@
     text: 'Budapeşte\'de öğrenci gösterileri silahlı ayaklanmaya dönüştü. Reformcu bir başbakan çok partili sisteme dönüşü ve Varşova Paktı\'ndan (ya da Sovyet ittifakından) ayrılarak tarafsızlığı tartışıyor.',
     opts: [
       { t: 'Kapsamlı askerî müdahale', eff: function (s) { CW.Military.intervene(s, 'HUN', 'Macar devrimi'); s.counters.casHist.push(2); CW.remember(s, 'YUG', 'SU', 'intervention', -10, 'Macaristan müdahalesi'); } },
-      { t: 'Tarafsız ve çok partili Macaristan\'ı kabul et', eff: function (s) { var c = C(s, 'HUN'); c.suStatus = 'none'; c.gov = 'democracy'; c.ideo = -0.1; c.stab = 0.5; c.bases = (c.bases || []).filter(function (b) { return b !== 'SU'; }); s.mapDirty = true; ['WARSAW', 'COMECON'].forEach(function (o) { CW.Diplomacy.leaveOrg(s, o, 'HUN'); }); CW.remember(s, 'HUN', 'SU', 'treaty', 20, 'Moskova Macar tarafsızlığını tanıdı'); s.culture.soft += 6; shock(s, { hard: -15, mil: -10, sec: -8, reform: 8 }); ['POL', 'CSK', 'DDR', 'ROU', 'BGR'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.08); }); CW.hist(s, 'Macaristan tarafsız ve çok partili bir devlet oldu.', 3, 'diplomacy'); } },
+      { t: 'Tarafsız ve çok partili Macaristan\'ı kabul et', eff: function (s) { var c = C(s, 'HUN'); c.suStatus = 'none'; c.gov = 'democracy'; c.eco = -0.1; c.stab = 0.5; c.bases = (c.bases || []).filter(function (b) { return b !== 'SU'; }); s.mapDirty = true; ['WARSAW', 'COMECON'].forEach(function (o) { CW.Diplomacy.leaveOrg(s, o, 'HUN'); }); CW.remember(s, 'HUN', 'SU', 'treaty', 20, 'Moskova Macar tarafsızlığını tanıdı'); s.culture.soft += 6; shock(s, { hard: -15, mil: -10, sec: -8, reform: 8 }); ['POL', 'CSK', 'DDR', 'ROU', 'BGR'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.08); }); CW.hist(s, 'Macaristan tarafsız ve çok partili bir devlet oldu.', 3, 'diplomacy'); } },
       { t: 'Reformcu komünist hükümeti sınırlı tavizlerle destekle', eff: function (s) { var c = C(s, 'HUN'); if (CW.chance(s, 0.3 + c.stab)) { c.stab += 0.2; c.flags.national = true; CW.remember(s, 'HUN', 'SU', 'treaty', 10, 'Reformlara Moskova onayı'); } else CW.Military.intervene(s, 'HUN', 'kontrolden çıkan devrim'); } }
     ] });
   def({ id: 'suez', cat: 'diplomacy', critical: true, once: true, title: 'Süveyş Krizi',
@@ -218,7 +218,7 @@
     cond: function (s) { var c = C(s, 'AFG'); return c && c.alive && c.gov === 'communist' && c.stab < 0.4; }, p: function () { return 0.1; },
     text: 'Afganistan\'daki sosyalist hükümet kırsal isyanlarla sarsılıyor ve Sovyet birlikleri istiyor. Genelkurmay uzun ve pahalı bir gerilla savaşı konusunda uyarıyor.',
     opts: [
-      { t: 'Sınırlı birlik gönder', eff: function (s) { var c = C(s, 'AFG'); var id = 'REB_AFG'; s.countries[id] = { id: id, name: 'Afgan mücahit grupları', terr: [], region: 'asia', gov: 'authoritarian', ideo: -0.6, gdp: 0.5, pop: 2, mil: 6, stab: 0.6, suStatus: 'none', leader: 'Mücahit komutanları', g: 0, left: 0.05, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 }; s.rel[id] = { SU: { trust: -80, econ: 0, mil: 0, threat: 50 }, USA: { trust: 30, econ: 0, mil: 0, threat: 0 } }; var w = CW.Military.startWar(s, id, 'AFG', { type: 'civil', terr: ['AFG'], ctrl0: 0.35, name: 'Afganistan Savaşı', insurgent: id }); w.suSide = -1; w.suLevel = 5; w.suCap = 5; CW.tens(s, 8); CW.remember(s, 'PAK', 'SU', 'threat', -15, 'Afganistan müdahalesi'); } },
+      { t: 'Sınırlı birlik gönder', eff: function (s) { var c = C(s, 'AFG'); var id = 'REB_AFG'; s.countries[id] = { id: id, name: 'Afgan mücahit grupları', terr: [], region: 'asia', gov: 'authoritarian', eco: -0.6, gdp: 0.5, pop: 2, mil: 6, stab: 0.6, suStatus: 'none', leader: 'Mücahit komutanları', g: 0, left: 0.05, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 }; s.rel[id] = { SU: { trust: -80, econ: 0, mil: 0, threat: 50 }, USA: { trust: 30, econ: 0, mil: 0, threat: 0 } }; var w = CW.Military.startWar(s, id, 'AFG', { type: 'civil', terr: ['AFG'], ctrl0: 0.35, name: 'Afganistan Savaşı', insurgent: id }); w.suSide = -1; w.suLevel = 5; w.suCap = 5; CW.tens(s, 8); CW.remember(s, 'PAK', 'SU', 'threat', -15, 'Afganistan müdahalesi'); } },
       { t: 'Silah ve danışman gönder', eff: function (s) { C(s, 'AFG').milAid += 3; C(s, 'AFG').stab += 0.05; } },
       { t: 'Reddet ve uzlaşma öner', eff: function (s) { if (CW.chance(s, 0.5)) CW.World.govChange(s, C(s, 'AFG'), 'right'); } }
     ] });
@@ -435,7 +435,7 @@
     var terrs = r.terrs || [r.terr];
     // V0.5.1: sonradan katılan ülke ayrılırsa eski devlet (bölgesi, adı, liderleri) yeniden kurulur; ekonomisi zaten ayrı hesapta olduğu için Birlik sermayesi düşülmez
     if (r.econ && s.countries[rid]) {
-      var o = s.countries[rid]; o.alive = true; o.terr = []; o.gov = 'authoritarian'; o.ideo = -0.2; o.gdp = Math.max(1, r.econ.gdp || o.gdp); o.pop = r.pop; o.mil = Math.max(2, r.pop / 8); o.stab = 0.45; o.suStatus = 'none'; o.leader = 'Ulusal kurtuluş hükümeti'; o.left = 0.15; o.bases = [];
+      var o = s.countries[rid]; o.alive = true; o.terr = []; o.gov = 'authoritarian'; o.eco = -0.2; o.gdp = Math.max(1, r.econ.gdp || o.gdp); o.pop = r.pop; o.mil = Math.max(2, r.pop / 8); o.stab = 0.45; o.suStatus = 'none'; o.leader = 'Ulusal kurtuluş hükümeti'; o.left = 0.15; o.bases = [];
       o.flags = o.flags || {}; o.flags.newState = s.t; o.flags.stSince = s.t; o.govSince = s.t; if (o.ldr) o.ldr.idx = 99; if (o.cp) { o.cp.str *= 0.5; o.cp.org *= 0.5; }
       s.rel[rid] = s.rel[rid] || {}; s.rel[rid].SU = { trust: -40 + r.trust / 3, econ: 10, mil: 0, threat: 60 }; s.rel[rid].USA = s.rel[rid].USA || { trust: 30, econ: 10, mil: 0, threat: 5 };
       terrs.forEach(function (t) { s.terr[t] = rid; o.terr.push(t); s.countries.SU.terr = s.countries.SU.terr.filter(function (x) { return x !== t; }); });
@@ -448,7 +448,7 @@
       s.mapDirty = true; return;
     }
     var id = r.id.replace(/^R_/, 'RX_');
-    var c = { id: id, name: r.name.replace(/ SSC$/, '').replace('RSFSR — ', ''), terr: [], region: /KAZ|UZB|TKM|KGZ|TJK|R_/.test(rid) ? 'asia' : (/GEO|ARM|AZE/.test(rid) ? 'mideast' : 'europe'), gov: 'democracy', ideo: -0.1, gdp: CW.sum(['agri', 'energy', 'heavy', 'consumer'], function (k) { return r.w[k] * s.econ.sec[k].out; }) * 3.8, pop: r.pop, mil: r.pop / 10, stab: 0.5, suStatus: 'none', leader: 'Ulusal hükümet', g: 0.02, left: 0.2, debt: 0, bases: [], flags: { newState: s.t }, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
+    var c = { id: id, name: r.name.replace(/ SSC$/, '').replace('RSFSR — ', ''), terr: [], region: /KAZ|UZB|TKM|KGZ|TJK|R_/.test(rid) ? 'asia' : (/GEO|ARM|AZE/.test(rid) ? 'mideast' : 'europe'), gov: 'democracy', eco: -0.1, gdp: CW.sum(['agri', 'energy', 'heavy', 'consumer'], function (k) { return r.w[k] * s.econ.sec[k].out; }) * 3.8, pop: r.pop, mil: r.pop / 10, stab: 0.5, suStatus: 'none', leader: 'Ulusal hükümet', g: 0.02, left: 0.2, debt: 0, bases: [], flags: { newState: s.t }, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
     s.countries[id] = c; s.rel[id] = { SU: { trust: -10 + r.trust / 3, econ: 40, mil: 0, threat: 30 }, USA: { trust: 20, econ: 10, mil: 0, threat: 5 } };
     terrs.forEach(function (t) { s.terr[t] = id; c.terr.push(t); s.countries.SU.terr = s.countries.SU.terr.filter(function (x) { return x !== t; }); });
     var shareGDP = c.gdp / 3.8 / s.econ.gdp;

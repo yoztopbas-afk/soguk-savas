@@ -11,9 +11,10 @@
     var age = s.t - m.t, tau = (m.type === 'war' || m.type === 'occupation' || m.type === 'annex') ? 300 : 180;
     return Math.exp(-Math.max(0, age) / tau) * Math.pow(0.85, Math.min(6, m.lc || 0));
   };
-  M.sum = function (s, a, b) { var t = 0; for (var i = 0; i < s.memory.length; i++) { var m = s.memory[i]; if (m.a === a && m.b === b) t += m.mag * M.weight(s, m); } return t; };
+  var BIG2 = { SU: 1, USA: 1 }; M.list = function (s, a, b) { return BIG2[a] || BIG2[b] ? s.memory : (s.tmem || []); }; // V0.9: üçüncü ülke hafızası ayrı listede
+  M.sum = function (s, a, b) { var L = M.list(s, a, b), t = 0; for (var i = 0; i < L.length; i++) { var m = L[i]; if (m.a === a && m.b === b) t += m.mag * M.weight(s, m); } return t; };
   M.top = function (s, a, b, n) {
-    return s.memory.filter(function (m) { return m.a === a && m.b === b; }).map(function (m) { return { m: m, w: m.mag * M.weight(s, m) }; })
+    return M.list(s, a, b).filter(function (m) { return m.a === a && m.b === b; }).map(function (m) { return { m: m, w: m.mag * M.weight(s, m) }; })
       .filter(function (x) { return Math.abs(x.w) > 1; }).sort(function (x, y) { return Math.abs(y.w) - Math.abs(x.w); }).slice(0, n || 5);
   };
   M.reputation = function (s, b) { // b'nin dünya genelindeki saldırganlık sicili
@@ -26,7 +27,7 @@
     var c = s.countries[cid], r = s.rel[cid][sp], su = sp === 'SU';
     var tr = [], ec = [], mi = [], th = [];
     var spIdeo = su ? CW.Politics.suIdeo(s) : -0.8;
-    tr.push(['İdeolojik yakınlık', (1 - Math.abs(c.ideo - spIdeo)) * 35 - 8]);
+    tr.push(['İdeolojik yakınlık', (1 - Math.abs(c.eco - spIdeo)) * 35 - 8]);
     var bloc = CW.inBloc(s, cid); if (bloc) tr.push([bloc > 0 ? 'Doğu Bloku üyeliği' : 'Batı ittifakı üyeliği', (bloc > 0) === su ? 20 : -25]);
     var shared = Object.values(s.orgs).filter(function (o) { return o.active && o.id !== 'UN' && o.members.indexOf(cid) >= 0 && o.members.indexOf(sp) >= 0; }).length;
     if (shared) tr.push(['Ortak kuruluşlar (' + shared + ')', Math.min(18, shared * 6)]);
@@ -34,7 +35,7 @@
     if (tre) tr.push(['Yürürlükteki anlaşmalar (' + tre + ')', Math.min(21, tre * 7)]);
     var ix = W._ix && W._ix.s === s && W._ix.t === s.t && W._ix.n === s.memory.length ? W._ix : null; // V0.8.3: aylık ilişki güncellemesinde hafıza bir kez taranır
     var mem = ix ? (ix.sum[cid + '|' + sp] || 0) : M.sum(s, cid, sp); if (Math.abs(mem) > 0.5) tr.push(['Devlet hafızası', mem]);
-    var soft = su ? (s.culture.soft - 45) * 0.3 * (1 - 0.5 * Math.abs(c.ideo)) : (W.usSoft(s) - 50) * 0.3 * (1 - 0.5 * Math.abs(c.ideo));
+    var soft = su ? (s.culture.soft - 45) * 0.3 * (1 - 0.5 * Math.abs(c.eco)) : (W.usSoft(s) - 50) * 0.3 * (1 - 0.5 * Math.abs(c.eco));
     tr.push([su ? 'Sovyet modelinin çekiciliği' : 'Amerikan modelinin çekiciliği', soft]);
     var aid = su ? c.aidSU : c.aidUS; if (aid > 0.1) tr.push(['Son yardımlar', Math.min(20, aid * 2)]);
     tr.push(['Tehdit algısı', -r.threat * 0.25]);
@@ -189,12 +190,12 @@
     var left = forced ? forced === 'left' : CW.rng(s) * (leftP + rightP) < leftP;
     if (c.suStatus === 'satellite' && !forced) left = CW.rng(s) < 0.3; // uydu ülkede reformcu-milliyetçi çıkış
     if (left) {
-      c.gov = c.left > 0.45 || c.suBacked > 0.5 ? 'communist' : 'authoritarian'; c.ideo = CW.clamp(c.ideo + 0.6, -1, 1);
+      c.gov = c.left > 0.45 || c.suBacked > 0.5 ? 'communist' : 'authoritarian'; c.eco = CW.clamp(c.eco + 0.6, -1, 1);
       c.leader = c.gov === 'communist' ? 'Devrimci yönetim' : 'Milliyetçi-solcu yönetim';
       c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) + 25; c.relBase.USA = (c.relBase.USA || 0) - 25;
-      if (c.suStatus === 'satellite') { c.gov = 'communist'; c.leader = 'Reformcu-milliyetçi parti yönetimi'; c.ideo = 0.5; c.relBase.SU -= 40; }
+      if (c.suStatus === 'satellite') { c.gov = 'communist'; c.leader = 'Reformcu-milliyetçi parti yönetimi'; c.eco = 0.5; c.relBase.SU -= 40; }
     } else {
-      c.gov = 'military'; c.ideo = CW.clamp(c.ideo - 0.5, -1, 1); c.leader = 'Askerî cunta';
+      c.gov = 'military'; c.eco = CW.clamp(c.eco - 0.5, -1, 1); c.leader = 'Askerî cunta';
       c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) - 20; c.relBase.USA = (c.relBase.USA || 0) + 15;
       if (c.usBacked > 0.3) { CW.remember(s, c.id, 'USA', 'coup', 10, 'ABD destekli darbe yeni rejimi iktidara getirdi'); CW.tens(s, 2); }
       if (c.suStatus === 'satellite') c.suStatus = 'none';
@@ -258,8 +259,8 @@
     var id = t;
     var sup = CW.colSup(col), left = CW.clamp(0.15 + sup * 0.45 + (s.culture.soft - 45) * 0.004, 0.02, 0.9);
     var ideo = CW.clamp(-0.2 + left * 0.8 + CW.rnd(s, -0.25, 0.25), -0.8, 0.8);
-    var c = { id: id, name: col.name.replace(/ \(.*\)/, ''), terr: [], region: COLREG[t] || 'africa', gov: gov || (ideo > 0.35 ? 'authoritarian' : 'democracy'), ideo: ideo, gdp: 0, pop: 0, mil: 0.5, stab: 0.5, suStatus: 'none', leader: 'Bağımsızlık önderleri',
-      g: 0.035, left: left, debt: 0, bases: [], flags: { newState: s.t }, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
+    var c = { id: id, name: col.name.replace(/ \(.*\)/, ''), terr: [], region: COLREG[t] || 'africa', gov: gov || (ideo > 0.35 ? 'authoritarian' : 'democracy'), eco: ideo, gdp: 0, pop: 0, mil: 0.5, stab: 0.5, suStatus: 'none', leader: 'Bağımsızlık önderleri',
+      g: 0.035, left: left, from: col.owner, sov: 0.75, debt: 0, bases: [], flags: { newState: s.t }, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
     terrs.forEach(function (x) {
       if (s.terr[x] !== col.owner && x !== t) return;
       var md = CW.MAPIDX[x]; var share = md ? md.a : 100;
@@ -422,7 +423,7 @@
     }
     // 2) Gizli operasyonlar
     if (u.posture !== 'detente' && CW.chance(s, (0.03 + u.hawk * 0.03) * (CW.Rivals ? CW.Rivals.mult(s, 'covert') : 1))) {
-      var tg = Object.values(s.countries).filter(function (c) { return c.alive && c.id !== 'SU' && c.suStatus !== 'satellite' && c.suStatus !== 'soviet' && (c.gov === 'communist' || c.ideo > 0.15) && c.stab < 0.62 && ['americas', 'mideast', 'asia', 'africa'].indexOf(c.region) >= 0; });
+      var tg = Object.values(s.countries).filter(function (c) { return c.alive && c.id !== 'SU' && c.suStatus !== 'satellite' && c.suStatus !== 'soviet' && (c.gov === 'communist' || c.eco > 0.15) && c.stab < 0.62 && ['americas', 'mideast', 'asia', 'africa'].indexOf(c.region) >= 0; });
       if (tg.length) { var c = CW.pick(s, tg); c.usBacked = (c.usBacked || 0) + 0.6; c.subv = (c.subv || 0) + 0.12; if (CW.chance(s, 0.15 + 0.35 * (1 - (s.intel.q || 0.3)))) { } else CW.Intel.leak(s, c.id); }
     }
     // 3) Bölgesel ittifaklar

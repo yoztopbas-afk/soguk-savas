@@ -40,7 +40,7 @@
     var steps = [
       ['Dünya ekonomisi', CW.World.world], ['Sovyet ekonomisi', CW.Economy.month], ['Beş yıllık plan', function (x) { if (CW.Plan) CW.Plan.month(x); }], ['İç siyaset', CW.Politics.month], ['Prezidyum hırsları', function (x) { if (CW.Ambition) CW.Ambition.month(x); }], ['Bilim', CW.Science.month],
       ['ABD', CW.US.month], ['Ülkeler', CW.World.countries], ['Üçüncü ülkeler', CW.World.thirdParties], ['Liderler', CW.Leaders.month], ['Nüfuz', CW.Influence.month], ['Birlik', CW.Empire.month], ['Rakipler', CW.Rivals.month], ['Geç dönem', CW.Late.month], ['Büyük aktörler', CW.Powers.month], ['ABD iç siyaseti', CW.USPol.month], ['Nükleer denge', CW.Nuke.month], ['Ekonomik katmanlar', CW.Real.month], ['Sömürgeler', CW.World.colonies], ['Savaşlar', CW.Military.month],
-      ['Anlaşmalar', CW.Diplomacy.monthTreaties], ['Kuruluşlar', CW.Diplomacy.monthOrgs], ['Tarih kancaları', function (x) { if (CW.Hooks) CW.Hooks.month(x); }], ['Ülke kararları', CW.Diplomacy.countryAI], ['İlişkiler', function (x) { CW.World.updateAllRelations(x, false); }],
+      ['Anlaşmalar', CW.Diplomacy.monthTreaties], ['Kuruluşlar', CW.Diplomacy.monthOrgs], ['İlişki ağı', function (x) { if (CW.Ties) CW.Ties.month(x); }], ['Tarih kancaları', function (x) { if (CW.Hooks) CW.Hooks.month(x); }], ['Ülke kararları', CW.Diplomacy.countryAI], ['İlişkiler', function (x) { CW.World.updateAllRelations(x, false); }],
       ['Talepler', CW.Diplomacy.requests], ['İstihbarat', CW.Intel.month], ['Kültür', CW.Culture.month], ['Kapasite', CW.Cap.month], ['Olaylar', CW.Events.month]
     ];
     if (CW.Guard) CW.Guard.step(s, 'Oyuncu kararları ve ay içi olaylar'); // V0.9: test modunda adım adım sınır denetimi
@@ -282,7 +282,7 @@
   };
   // V0.8.2: kayıt yapısının doğrulanması. Geçici listeler eksikse güvenle onarılır; çekirdek yapılar eksik ya da bozuksa kayıt reddedilir.
   S.CORE = { econ: 'object', countries: 'object', rel: 'object', chars: 'object', reps: 'object', factions: 'object', laws: 'object', sci: 'object', us: 'object', culture: 'object', orgs: 'object', intel: 'object', terr: 'object' };
-  S.LISTS = ['decisions', 'news', 'notes', 'history', 'stats', 'wars', 'treaties', 'memory', 'reports', 'proposals', 'pendingLaws', 'presidium', 'leaders'];
+  S.LISTS = ['decisions', 'news', 'notes', 'history', 'stats', 'wars', 'treaties', 'memory', 'tmem', 'reports', 'proposals', 'pendingLaws', 'presidium', 'leaders'];
   S.LAZY = ['reviews', 'chron']; // sonradan oluşan listeler: yoksa sessizce oluşturulur
   S.validate = function (st) {
     var fixed = [], isObj = function (v) { return v && typeof v === 'object' && !Array.isArray(v); };

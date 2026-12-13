@@ -138,7 +138,7 @@
   ];
   CW.DATA = CW.DATA || {};
   CW.DATA.countries = C.map(function (r) {
-    return { id: r[0], name: r[1], terr: r[2] ? r[2].split(',') : [], region: r[3], gov: r[4], ideo: r[5], gdp: r[6], pop: r[7], mil: r[8], stab: r[9], suStatus: r[10], leader: r[11] };
+    return { id: r[0], name: r[1], terr: r[2] ? r[2].split(',') : [], region: r[3], gov: r[4], eco: r[5], gdp: r[6], pop: r[7], mil: r[8], stab: r[9], suStatus: r[10], leader: r[11] };
   });
   CW.DATA.colonies = COL;
   CW.DATA.republics = REP.map(function (r) {

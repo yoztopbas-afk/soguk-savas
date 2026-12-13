@@ -52,7 +52,7 @@
     var ratio = function (amt) { return (amt || 0) / Math.max(1, X.gdp * 1000); };
     var v = 0, why = '';
     switch (cl.type) {
-      case 'trade': v = (6 + 6 * need + (X.region === 'europe' ? 3 : 0) - (nato && s.us.cocom ? 5 : 0) - (X.ideo < -0.8 ? 6 : 0)) * (0.7 + 0.3 * (cl.lvl || 1)); why = 'Ticaret kazancı'; break;
+      case 'trade': v = (6 + 6 * need + (X.region === 'europe' ? 3 : 0) - (nato && s.us.cocom ? 5 : 0) - (X.eco < -0.8 ? 6 : 0)) * (0.7 + 0.3 * (cl.lvl || 1)); why = 'Ticaret kazancı'; break;
       case 'clearing': v = 4 + 10 * need - (CW.isMember(s, 'BW', xid) && CW.orient(s, xid) < -0.3 ? 12 : 0) - 6 * s.us.hegemony + (CW.isMember(s, 'BW', xid) ? 0 : 4); why = 'Dövizsiz ticaret imkânı vs. dolar sistemine bağlılık'; break;
       case 'credit':
         if (cl.to === xid) { v = Math.min(40, 10 + ratio(cl.amt) * 600) - (Dp.rate(cl) - 0.02) * 300; why = 'Ucuz kalkınma kredisi'; }
@@ -75,10 +75,10 @@
       case 'nonaggression': v = 5 + rel.threat / 4 - (nato ? 8 : 0); why = 'Tehdit azalması'; break;
       case 'reduce_presence': var side = Dp.atWarSides(s, cl.war, xid), w = s.wars.filter(function (x) { return x.id === cl.war; })[0];
         if (w) { var suSide = w.suSide || 0; v = side && suSide ? (side === suSide ? -20 : 25) : (w.stake && w.stake[xid] ? w.stake[xid] : 3); } else v = 4; why = 'Çatışmadaki çıkarlar'; break;
-      case 'cultural': v = 3 - ((X.gov === 'military' || X.gov === 'authoritarian') && X.ideo < -0.7 ? 5 : 0); why = 'Kültürel yakınlaşma'; break;
+      case 'cultural': v = 3 - ((X.gov === 'military' || X.gov === 'authoritarian') && X.eco < -0.7 ? 5 : 0); why = 'Kültürel yakınlaşma'; break;
       case 'concession':
         if (cl.from === xid) {
-          if (cl.kind === 'leftLegal') { v = -10 - (X.ideo < -0.6 ? 15 : 5) - X.left * 20; why = 'İç siyasi risk'; }
+          if (cl.kind === 'leftLegal') { v = -10 - (X.eco < -0.6 ? 15 : 5) - X.left * 20; why = 'İç siyasi risk'; }
           else if (cl.kind === 'recognize') { v = -4 - (s.pairs[Dp.pk(xid, cl.to)] || 0) / 5; why = 'Tanıma maliyeti'; }
           else if (cl.kind === 'austriaNeutral') { v = 15; why = 'İşgalin sona ermesi'; }
           else { v = -6; why = 'Taviz'; }
@@ -115,7 +115,7 @@
     if (viol) parts.push(['Geçmişte bozulan sözler', viol]);
     if (fm) parts.push(['Dışişleri bakanı', (fm.sk.dip - 5) * 1.2 + (s.inst.foreign.autonomy - 1) * 1.5]);
     if (X.suStatus === 'satellite') parts.push(['Moskova\'ya bağımlılık', 14]);
-    if (X.ideo < -0.75) parts.push(['Antikomünist yönetim', -6]);
+    if (X.eco < -0.75) parts.push(['Antikomünist yönetim', -6]);
     var fear = s.memory.filter(function (m) { return m.a === xid && m.b === 'SU' && m.type === 'threat' && s.t - m.t < 6; }).length;
     if (fear && X.mil < 10 && CW.neighbors(s, xid).indexOf('SU') >= 0) parts.push(['Baskı altında boyun eğme', 6]);
     return { v: CW.sum(parts, function (p) { return p[1]; }), parts: parts };
@@ -147,7 +147,7 @@
         var has = function (t) { return draft.clauses.some(function (c) { return c.type === t && c.to === xid; }); };
         if (top === 'tech' && !has('tech')) counter = { type: 'tech', from: 'SU', to: xid, field: 'industry', phase: 0 };
         else if (top === 'security' && !has('nonaggression') && !CW.isMember(s, 'NATO', xid)) counter = { type: 'nonaggression', from: 'SU', to: xid, phase: 0 };
-        else if ((top === 'trade' || (X.gdp > 60 && X.ideo < 0)) && !has('trade')) counter = { type: 'trade', from: 'SU', to: xid, lvl: 2, phase: 0, note: 'ek ticaret' };
+        else if ((top === 'trade' || (X.gdp > 60 && X.eco < 0)) && !has('trade')) counter = { type: 'trade', from: 'SU', to: xid, lvl: 2, phase: 0, note: 'ek ticaret' };
         else { var amt = Math.ceil(Math.max(50, (gap - 10) / 600 * X.gdp * 1000) / 50) * 50; counter = { type: 'credit', from: 'SU', to: xid, amt: Math.min(amt, 2000), rate: 0.02, term: 144, phase: 0 }; }
       }
       res[xid] = { accept: accept, total: total, items: items, rejected: rejected, mods: gm.parts, counter: counter };
@@ -248,6 +248,11 @@
     if (su) CW.news(s, t.name + ' imzalandı', { su: 'Barışçıl bir arada yaşama politikası yeni bir başarı kazandı: ' + t.name + '.', west: 'Moskova ile ' + t.parties.filter(function (p) { return p !== 'SU'; }).map(function (p) { return CW.cname(s, p); }).join(', ') + ' arasında anlaşma; Batılı başkentler temkinli.', nam: 'Yeni anlaşma bloklar arası dengeyi etkileyebilir.' }, 2, 'diplomacy');
     else CW.news(s, t.name + ' imzalandı', null, 1, 'diplomacy');
     if (CW.Ties && CW.Ties.onEvent) CW.Ties.onEvent(s, 'treaty', t.parties);
+    // V0.9 "düşmanımın dostu": güvenlik, silah, üs ve statü maddeleri karşı tarafın rakiplerince hatırlanır
+    if (CW.Ties) t.clauses.forEach(function (c) {
+      var heavy = { security_guarantee: 8, alliance: 8, base: 6, status: 6, arms: 6, tech: c.field === 'defense' ? 5 : 0, aid: 2, credit: 1 }[c.type] || 0;
+      if (heavy && c.from && c.to && c.from !== c.to) CW.Ties.backing(s, c.from, c.to, heavy, CW.cname(s, c.from) + ' rakibimiz ' + CW.cname(s, c.to) + ' ile ' + (Dp.TYPES[c.type] || 'anlaşma').toLowerCase() + ' yaptı');
+    });
     if (su) CW.Economy.computeBudget(s);
     return CW.ok('Anlaşma imzalandı: ' + t.name, { treaty: t.id });
   };
@@ -346,7 +351,7 @@
       t.parties.forEach(function (p) {
         if (p === 'SU' || p === 'USA' || !s.countries[p]) return;
         var X = s.countries[p];
-        var hostile = (s.rel[p].SU.trust < -40) || (X.govSince === s.t && Math.sign(X.ideo) !== Math.sign(CW.Politics.suIdeo(s) - 0.5));
+        var hostile = (s.rel[p].SU.trust < -40) || (X.govSince === s.t && Math.sign(X.eco) !== Math.sign(CW.Politics.suIdeo(s) - 0.5));
         if (hostile && CW.chance(s, 0.08) || !X.alive) {
           var own = t.clauses.filter(function (c) { return c.from === p && !c.broken; });
           if (!own.length) return;
@@ -511,7 +516,7 @@
         if (s.rel[cid].SU.trust < 0) return CW.fail(c.name + ' Sovyet silahı almaya yanaşmıyor (güven < 0)');
         var rev = Math.round(40 + c.gdp * 1.5); s.econ.reserves += rev; c.milAid = (c.milAid || 0) + 2; CW.remember(s, cid, 'SU', 'aid', 4, 'Sovyet silah satışı');
         s.econ.armsExp = (s.econ.armsExp || 0) + rev * 0.2; holder.flags[cdKey] = s.t + A.cd;
-        var nb = CW.neighbors(s, cid).filter(function (n) { return s.pairs[Dp.pk(n, cid)] > 40; }); nb.forEach(function (n) { if (s.rel[n]) CW.remember(s, n, 'SU', 'threat', -6, 'Moskova düşmanımızı silahlandırdı'); });
+        CW.Ties.backing(s, 'SU', cid, 8, 'Moskova düşmanımız ' + c.name + '\'i silahlandırdı'); // V0.9: bütün rakipler (komşu olmasa da), düşmanlık derecesine göre
         if (s.rel[cid] && CW.orient(s, cid) < 0) CW.tens(s, 1);
         res = CW.ok(c.name + '\'e silah satıldı: +' + rev + ' milyon $.'); break;
       case 'threaten':
@@ -561,15 +566,16 @@
   // basamak atlamak mümkün ama pahalı; mevcut statü yeniyse karşı taraf acele etmez.
   Dp.RANK = { none: 0, econ: 1, strategic: 2, ally: 3, dependent: 4, satellite: 5, soviet: 6 };
   Dp.PRIDE = { CHN: 40, IND: 40, YUG: 30, FRA: 60, GBR: 60, BRD: 30, JPN: 30, EGY: 15, IDN: 15, TUR: 20, IRN: 10, POL: 30, HUN: 25, CSK: 20, DDR: 35, ROU: 20, ALB: 20, BGR: 5, PRK: 15, DRV: 20, CUB: 15, FIN: 30, AUT: 25 };
+  Dp.sov = function (X) { return X && X.sov !== undefined ? X.sov : 0.5; }; // V0.9: egemenlik ekseni
   Dp.statusParts = function (s, xid, st, noGlobal) {
     var X = s.countries[xid], r = s.rel[xid].SU, nato = CW.isMember(s, 'NATO', xid), cur = X.suStatus || 'none', p = [];
     var add = function (t, v) { if (Math.abs(v) >= 0.5) p.push([t, v]); };
     if (st === 'none') add('Bağımsızlık', 5);
     else if (st === 'econ') { add('Temel ilgi', 5); add('Ekonomik bağlar', r.econ / 5); add('Moskova\'ya güven', r.trust / 10); }
     else if (st === 'strategic') { add('Temel çekince', -5); add('Moskova\'ya güven', r.trust / 3); if (nato) add('NATO üyeliği', -25); }
-    else if (st === 'ally') { add('İttifakın bedeli', -20); add('Moskova\'ya güven', r.trust / 2); add('ABD\'den tehdit algısı', s.rel[xid].USA.threat / 3); if (nato) add('NATO üyeliği', -50); if (X.gov !== 'communist') add('Sosyalist olmayan yönetim', -8); }
-    else if (st === 'dependent') { add('Egemenlik kaybı', -25); add('Moskova\'ya güven', r.trust / 2); if (X.aidSU > 3) add('Sovyet yardımına bağımlılık', 10); add('Ekonomik büyüklük', -X.gdp / 10); }
-    else if (st === 'satellite') { add('Egemenlik kaybı', -60); add('Moskova\'ya güven', r.trust / 2); add(X.gov === 'communist' ? 'Sosyalist yönetim' : 'Sosyalist olmayan yönetim', X.gov === 'communist' ? 10 : -30); if (cur === 'dependent') add('Zaten bağımlı müttefik', 10); }
+    else if (st === 'ally') { add('İttifakın bedeli', -20); add('Bağımsız dış politika geleneği', -Math.max(0, Dp.sov(X) - 0.5) * 30); add('Moskova\'ya güven', r.trust / 2); add('ABD\'den tehdit algısı', s.rel[xid].USA.threat / 3); if (nato) add('NATO üyeliği', -50); if (X.gov !== 'communist') add('Sosyalist olmayan yönetim', -8); }
+    else if (st === 'dependent') { add('Egemenlik kaybı', -(10 + 30 * Dp.sov(X))); add('Moskova\'ya güven', r.trust / 2); if (X.aidSU > 3) add('Sovyet yardımına bağımlılık', 10); add('Ekonomik büyüklük', -X.gdp / 10); }
+    else if (st === 'satellite') { add('Egemenlik kaybı', -(30 + 60 * Dp.sov(X))); add('Moskova\'ya güven', r.trust / 2); add(X.gov === 'communist' ? 'Sosyalist yönetim' : 'Sosyalist olmayan yönetim', X.gov === 'communist' ? 10 : -30); if (cur === 'dependent') add('Zaten bağımlı müttefik', 10); }
     else if (st === 'soviet') { add('Devletin sona ermesi', -70); add('Moskova\'ya güven', r.trust * 0.5); add(X.gov === 'communist' ? 'Sosyalist yönetim' : 'Sosyalist olmayan yönetim', X.gov === 'communist' ? 15 : -50); add('Solun toplumsal desteği', X.left * 30); if (s.laws.federal >= 2) add('Gerçek federalizm (geniş özerklik)', 10); add('İç istikrar (bağımsız yaşayabilir)', -X.stab * 10); }
     else add('Geçersiz', -50);
     var up = (Dp.RANK[st] || 0) > (Dp.RANK[cur] || 0);
@@ -673,7 +679,7 @@
       v += (lead === 'SU' ? s.rel[xid].USA.threat : lead ? s.rel[xid].SU.threat : 10) / 3;
       var opp = lead === 'SU' ? ['NATO', 'SEATO', 'CENTO', 'ANZUS'] : ['WARSAW'];
       if (opp.some(function (k) { return CW.isMember(s, k, xid); })) v -= 60;
-      if (['IND', 'EGY', 'YUG', 'IDN', 'MMR', 'SWE', 'CHE', 'AUT', 'FIN', 'IRL'].indexOf(xid) >= 0) v -= 20;
+      v -= Math.max(0, Dp.sov(X) - 0.5) * 55; // V0.9: bağlantısızlık sabit listeden değil egemenlik ekseninden
     }
     if (o.id === 'NAM') v = 10 - Math.abs(CW.orient(s, xid)) * 40 - (CW.inBloc(s, xid) ? 30 : 0);
     if (o.id === 'EEC') v = X.region === 'europe' && CW.orient(s, xid) < -0.2 ? 20 : -20;
@@ -710,7 +716,7 @@
     var declined = inv.filter(function (x) { return o.members.indexOf(x) < 0; });
     return CW.ok(o.name + ' kuruldu. Üyeler: ' + o.members.map(function (m) { return CW.cname(s, m); }).join(', ') + (declined.length ? '. Reddedenler: ' + declined.map(function (m) { return CW.cname(s, m); }).join(', ') : ''));
   };
-  Dp.joinOrg = function (s, oid, cid) { var o = s.orgs[oid]; if (!o || !o.active || o.members.indexOf(cid) >= 0) return; if (Dp.orgRule && Dp.orgRule(s, oid, cid)) return; if (['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0 && s.orgs.NAM) s.orgs.NAM.members = s.orgs.NAM.members.filter(function (m) { return m !== cid; }); o.members.push(cid); CW.hist(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı.', 1, 'diplomacy'); CW.news(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı', null, 1); };
+  Dp.joinOrg = function (s, oid, cid) { var o = s.orgs[oid]; if (!o || !o.active || o.members.indexOf(cid) >= 0) return; if (Dp.orgRule && Dp.orgRule(s, oid, cid)) return; if (CW.Ties && s.ties && o.members.length <= 25) CW.Ties.onEvent(s, 'org', o.members.concat([cid])); if (['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0 && s.orgs.NAM) s.orgs.NAM.members = s.orgs.NAM.members.filter(function (m) { return m !== cid; }); o.members.push(cid); CW.hist(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı.', 1, 'diplomacy'); CW.news(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı', null, 1); };
   Dp.leaveOrg = function (s, oid, cid, quiet) { var o = s.orgs[oid]; if (!o || o.members.indexOf(cid) < 0) return; o.members = o.members.filter(function (m) { return m !== cid; }); if (!quiet) CW.hist(s, CW.cname(s, cid) + ' ' + o.name + '\'ndan ayrıldı.', 2, 'diplomacy'); CW.news(s, CW.cname(s, cid) + ' ' + o.name + '\'ndan ayrıldı', null, 2); if (o.members.length < 2) Dp.dissolve(s, oid); };
   Dp.dissolve = function (s, oid) { var o = s.orgs[oid]; if (!o || !o.active) return; o.active = false; o.dissolved = s.t; CW.hist(s, o.name + ' dağıldı.', 2, 'diplomacy'); CW.news(s, o.name + ' dağıldı', null, 2); };
   Dp.inviteOrg = function (s, oid, cid) {

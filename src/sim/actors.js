@@ -68,7 +68,7 @@
       independence: 0.8 + (nonal ? 0.4 : 0) + (c.flags.newState ? 0.4 : 0) - (c.suStatus === 'satellite' ? 0.3 : 0),
       trade: 0.8 + (c.region === 'europe' ? 0.25 : 0) + Math.min(0.4, c.gdp / 400),
       tech: 0.7 + (need > 0.4 && need < 0.9 ? 0.4 : 0.1),
-      ideology: 0.4 + Math.abs(c.ideo) * 0.8,
+      ideology: 0.4 + Math.abs(c.eco) * 0.8,
       prestige: 0.9,
       territory: 0.8
     };
@@ -172,7 +172,7 @@
       var cp = CW.Influence ? CW.Influence.cp(s, c) : { str: 0, legal: false, org: 0 };
       var swing = (c.g - 0.03) * 5 + (c.left - 0.25) + (cp.legal ? cp.str * 0.5 : 0), leftWin = CW.rng(s) < CW.clamp(0.45 + swing * 0.6, 0.15, 0.85);
       var old = c.leader, wasLeft = !!c.leftGov;
-      c.leader = leftWin ? (c.left > 0.35 ? DEM_GOV[0] : DEM_GOV[3]) : (c.ideo < -0.6 ? DEM_GOV[2] : DEM_GOV[1]);
+      c.leader = leftWin ? (c.left > 0.35 ? DEM_GOV[0] : DEM_GOV[3]) : (c.eco < -0.6 ? DEM_GOV[2] : DEM_GOV[1]);
       if (CW.rng(s) < 0.15) c.leader = DEM_GOV[4];
       c.leftGov = false;
       // V0.8.8: tarihsel lider (kazanan kanadın o yıla en yakın hükümet başkanı)
@@ -181,13 +181,13 @@
       if (leftWin && cp.legal && cp.str >= 0.3) {
         c.leftGov = true; c.leader = hp ? hp[0] + ' (halk cephesi hükümeti)' : 'Halk cephesi hükümeti (komünistler dahil)'; s.rel[c.id].SU.trust += 8; s.rel[c.id].USA.trust -= 6;
         if (cp.str >= 0.42 && cp.org >= 0.5 && CW.rng(s) < 0.5) {
-          c.gov = 'communist'; c.leader = 'Seçimle gelen sosyalist hükümet'; c.ideo = CW.clamp(c.ideo + 0.5, -1, 1); c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) + 20; c.relBase.USA = (c.relBase.USA || 0) - 25;
+          c.gov = 'communist'; c.leader = 'Seçimle gelen sosyalist hükümet'; c.eco = CW.clamp(c.eco + 0.5, -1, 1); c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) + 20; c.relBase.USA = (c.relBase.USA || 0) - 25;
           c.subv = (c.subv || 0) + 0.15; CW.tens(s, 4); // Washington istikrarsızlaştırmaya çalışır
           CW.hist(s, c.name + '\'da seçimle sosyalist hükümet iktidara geldi.', 3, 'world');
           CW.note(s, 'diplomacy', c.name + '\'da sosyalist zafer', 'Komünist parti seçimle iktidara geldi. Washington hükümeti istikrarsızlaştırmaya çalışacak; ekonomik destek ve danışmanlarla ayakta tutabiliriz.', 'country:' + c.id);
         } else CW.hist(s, c.name + '\'da komünistlerin katıldığı halk cephesi hükümeti kuruldu.', 2, 'world');
       }
-      c.ideo = CW.clamp(c.ideo + (leftWin ? 0.06 : -0.06), -1, 1); c.govSince = s.t;
+      c.eco = CW.clamp(c.eco + (leftWin ? 0.06 : -0.06), -1, 1); c.govSince = s.t;
       if (old !== c.leader) { CW.Memory.leaderChanged(s, c.id); CW.news(s, c.name + '\'da seçim: ' + c.leader + ' iktidarda', null, 1, 'world'); if (c.gdp > 250 && !c.leftGov) CW.hist(s, c.name + '\'da seçimler: ' + c.leader + '.', 1, 'world'); }
     });
     // 3) Çin'in bağımsız kutup davranışı

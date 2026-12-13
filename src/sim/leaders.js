@@ -112,8 +112,8 @@
   };
   L.replace = function (s, c, how) {
     var d = L.init(s, c), old = c.leader, n = L.next(s, c, how), yr = CW.year(s.t);
-    if (n) { c.leader = n.name; d.born = n.born; if (n.gov && n.gov !== c.gov) { c.gov = n.gov; c.govSince = s.t; d.gov0 = n.gov; c.ideo = CW.clamp(c.ideo + (n.gov === 'democracy' ? 0.1 : -0.1), -1, 1); } }
-    else { if (how === 'coup' && c.gov !== 'military' && c.gov !== 'communist') { c.gov = 'military'; c.govSince = s.t; d.gov0 = 'military'; c.ideo = CW.clamp(c.ideo - 0.2, -1, 1); } c.leader = GEN[c.gov] || 'Yeni yönetim'; d.born = yr - 48 - (CW.hashStr(c.id + s.t) % 15); }
+    if (n) { c.leader = n.name; d.born = n.born; if (n.gov && n.gov !== c.gov) { c.gov = n.gov; c.govSince = s.t; d.gov0 = n.gov; c.eco = CW.clamp(c.eco + (n.gov === 'democracy' ? 0.1 : -0.1), -1, 1); } }
+    else { if (how === 'coup' && c.gov !== 'military' && c.gov !== 'communist') { c.gov = 'military'; c.govSince = s.t; d.gov0 = 'military'; c.eco = CW.clamp(c.eco - 0.2, -1, 1); } c.leader = GEN[c.gov] || 'Yeni yönetim'; d.born = yr - 48 - (CW.hashStr(c.id + s.t) % 15); }
     if (c.id === 'CHN' && old === 'Mao Zedong') { s.flags.maoDead = s.t; CW.hist(s, 'Mao Zedong öldü.', 3, 'world'); }
     d.since = s.t; CW.Memory.leaderChanged(s, c.id);
     var txt = how === 'death' ? (old + ' öldü; yerine ' + c.leader + ' geçti.') : how === 'coup' ? (c.name + '\'da darbe: ' + old + ' devrildi, iktidarda ' + c.leader + '.') : (c.name + '\'da iktidar değişti: ' + c.leader + '.');

@@ -1130,6 +1130,38 @@ T('V0.9 savaş: sınır savaşı bir devleti haritadan silemez (tek bölgeli Mı
   const w = CW.Military.startWar(s, 'ISR', 'EGY', { name: 'Deneme savaşı' }); CW.Military.endWar(s, w, 'A');
   return { ok: s.countries.EGY.alive && s.countries.EGY.terr.length >= 1 && (n0 > 1 || s.countries.EGY.terr.length === n0), info: 'Mısır bölgeleri ' + n0 + ' → ' + s.countries.EGY.terr.length + ', hayatta ' + s.countries.EGY.alive };
 });
+// ---------- V0.9 aşama 3: üç eksen ve ilişki motoru ----------
+T('V0.9 ilişki: başlangıç ağı komşuları, rakipleri ve ittifakları kapsar; tek dostluk puanı yok', () => {
+  const s = ng(321); const n = Object.keys(s.ties).length, Ti = CW.Ties;
+  const ie = Ti.trust(s, 'EGY', 'ISR'), nato = Ti.trust(s, 'BEL', 'NLD'), r = Ti.get(s, 'FRA', 'BRD');
+  const nb = CW.neighbors(s, 'TUR').filter(x => Ti.real(s, x)).every(x => Ti.get(s, 'TUR', x));
+  return { ok: n > 400 && ie < -20 && nato > 20 && r && r.trade > 0 && r.dep[0] !== r.dep[1] && nb && Object.values(s.countries).every(c => c.eco !== undefined && c.ideo === undefined && c.sov >= 0 && c.sov <= 1),
+    info: n + ' çift · Mısır→İsrail ' + CW.fmt(ie) + ' · Belçika→Hollanda ' + CW.fmt(nato) + ' · Fransa–Batı Almanya ticaret ' + CW.fmt(r.trade) };
+});
+T('V0.9 ilişki: düşmanımın dostu — silah satışı alıcının bütün rakiplerinde düşmanlıkla orantılı iz bırakır', () => {
+  const s = ng(322); AP.autoDecide(CW, s); s.rel.ISR.SU.trust = 20; const before = (id) => CW.Memory.sum(s, id, 'SU');
+  const e0 = before('EGY'), j0 = before('JOR'), f0 = before('FRA');
+  const r = CW.Diplomacy.act(s, 'arms', 'ISR'); const de = before('EGY') - e0, dj = before('JOR') - j0, df = before('FRA') - f0;
+  const cost = CW.Ties.rivalCost(s, 'ISR', 8);
+  return { ok: r.ok && de < -3 && dj < 0 && de < dj && df === 0 && cost.some(x => x.id === 'EGY'), info: 'Mısır ' + CW.fmt(de, 1) + ', Ürdün ' + CW.fmt(dj, 1) + ', Fransa ' + df + ' · önizleme: ' + cost.map(x => x.name + ' ' + x.mag).join(', ') };
+});
+T('V0.9 ilişki: üçüncü ülke hafızası ayrı listede; SSCB hafızasını taşırmaz', () => {
+  const s = ng(323); const m0 = s.memory.length; for (let i = 0; i < 3000; i++) CW.remember(s, 'FRA', 'BRD', 'treaty', 1, 'x');
+  return { ok: s.memory.length === m0 && s.tmem.length <= 2000 && CW.Memory.sum(s, 'FRA', 'BRD') > 0, info: 'SSCB/ABD hafızası ' + m0 + ' → ' + s.memory.length + ', üçüncü ülke ' + s.tmem.length };
+});
+T('V0.9 eksen: egemenlik uydu statüsüne direnci ve müdahaleye tepkiyi büyütür', () => {
+  const s = ng(324); const X = s.countries.EGY; X.sov = 0.2; const lo = CW.Diplomacy.statusValue(s, 'EGY', 'satellite'); X.sov = 0.9; const hi = CW.Diplomacy.statusValue(s, 'EGY', 'satellite');
+  X.sov = 0.2; let a = CW.Memory.sum(s, 'EGY', 'SU'); CW.remember(s, 'EGY', 'SU', 'intervention', -10, 'x'); const d1 = CW.Memory.sum(s, 'EGY', 'SU') - a;
+  X.sov = 0.9; a = CW.Memory.sum(s, 'EGY', 'SU'); CW.remember(s, 'EGY', 'SU', 'intervention', -10, 'x'); const d2 = CW.Memory.sum(s, 'EGY', 'SU') - a;
+  return { ok: hi < lo - 30 && d2 < d1 * 1.5, info: 'uydu değeri ' + CW.fmt(lo) + ' → ' + CW.fmt(hi) + ' · müdahale izi ' + CW.fmt(d1, 1) + ' → ' + CW.fmt(d2, 1) };
+});
+T('V0.9 ilişki: üçüncü taraf anlaşması ilişkiyi aynı ay günceller; birbirine güvenen ülkeler kendiliğinden anlaşır', () => {
+  const s = ng(325); AP.autoDecide(CW, s); const r = CW.Ties.ensure(s, 'IND', 'EGY') || CW.Ties.get(s, 'IND', 'EGY'); const t0 = r.trade;
+  CW.Diplomacy.sign(s, { parties: ['IND', 'EGY'], clauses: [{ type: 'trade', from: 'IND', to: 'EGY', lvl: 2 }], months: 60, proposer: 'IND' });
+  const t1 = CW.Ties.get(s, 'IND', 'EGY').trade; run(s, 60);
+  const third = s.treaties.filter(t => t.parties.indexOf('SU') < 0 && t.proposer !== 'SU').length;
+  return { ok: t1 > t0 && third >= 3, info: 'ticaret ' + CW.fmt(t0, 1) + ' → ' + CW.fmt(t1, 1) + ' · 5 yılda ' + third + ' üçüncü taraf anlaşması' };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

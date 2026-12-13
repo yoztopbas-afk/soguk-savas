@@ -13,11 +13,13 @@
     ['satisfaction', 'control', 'partySupport', 'power'].forEach(function (k) { if (s[k] !== undefined) add(k, s[k], 0, 100); });
     if (s.tension !== undefined) add('tension', s.tension, 0, 100);
     var e = s.econ; if (e) { add('econ.gdp', e.gdp, 0, 1e7); add('econ.P', e.P, 0, 1e6); add('econ.shortage', e.shortage, 0, 1); add('econ.reserves', e.reserves, -1e7, 1e9); }
+    Object.keys(s.ties || {}).forEach(function (k) { var r = s.ties[k]; [0, 1].forEach(function (i) { add('ties.' + k + '.tr.' + i, r.tr[i], -100, 100); add('ties.' + k + '.dep.' + i, r.dep[i], 0, 100); }); add('ties.' + k + '.trade', r.trade, 0, 100); }); // V0.9
     Object.keys(s.countries).forEach(function (id) {
       var c = s.countries[id]; if (!c || !c.alive || id === 'SU') return;
       add('countries.' + id + '.left', c.left, 0, 1);
-      add('countries.' + id + '.ideo', c.ideo, -1, 1);
+      add('countries.' + id + '.eco', c.eco, -1, 1);
       add('countries.' + id + '.stab', c.stab, 0, 1);
+      if (c.sov !== undefined) add('countries.' + id + '.sov', c.sov, 0, 1);
       if (c.dep !== undefined) add('countries.' + id + '.dep', c.dep, 0, 100);
       add('countries.' + id + '.gdp', c.gdp, 0, 1e6);
       add('countries.' + id + '.mil', c.mil, 0, 1e6);

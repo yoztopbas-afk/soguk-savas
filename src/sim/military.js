@@ -178,6 +178,7 @@
     });
     if (att === 'SU') { w.suSide = 1; w.suLevel = 5; w.suCap = 5; if (Mi.usProtects(s, def) && w.b.indexOf('USA') < 0) w.b.push('USA'); }
     s.wars.push(w);
+    if (CW.Ties) CW.Ties.onEvent(s, 'war', [att, def]);
     s.pairs[CW.Diplomacy.pk(att, def)] = Math.min(100, (s.pairs[CW.Diplomacy.pk(att, def)] || 0) + 30);
     CW.remember(s, def, att, 'war', -40, att === 'SU' ? 'Sovyet saldırısı' : CW.cname(s, att) + ' saldırısı');
     CW.hist(s, w.name + ' başladı.', 3, 'military');
@@ -230,7 +231,7 @@
     // V0.6: ABD destekli direniş kazanırsa hükümet devrilir (toprak bölünmez)
     if (w.flip && res === 'A' && s.countries[w.b[0]]) {
       var F = s.countries[w.b[0]], ins = s.countries[w.insurgent]; newOwners = [];
-      F.gov = 'authoritarian'; F.ideo = -0.5; F.suStatus = 'none'; F.leader = ins ? ins.name.replace(/ direniş cephesi$/, '') + ' ulusal hükümeti' : 'Ulusal hükümet'; F.left = Math.min(F.left, 0.2); F.govSince = s.t; F.stab = 0.4;
+      F.gov = 'authoritarian'; F.eco = -0.5; F.suStatus = 'none'; F.leader = ins ? ins.name.replace(/ direniş cephesi$/, '') + ' ulusal hükümeti' : 'Ulusal hükümet'; F.left = Math.min(F.left, 0.2); F.govSince = s.t; F.stab = 0.4;
       F.relBase = F.relBase || {}; F.relBase.SU = (F.relBase.SU || 0) - 30; F.relBase.USA = (F.relBase.USA || 0) + 30; if (F.cp) { F.cp.legal = false; F.cp.str *= 0.4; }
       CW.remember(s, F.id, 'SU', 'occupation', -20, 'Sovyet destekli rejim dönemi'); if (ins) { ins.alive = false; CW.countryGone(s, ins.id); }
       CW.hist(s, F.name + '\'da ABD destekli direniş Sovyet yanlısı hükümeti devirdi.', 3, 'world'); CW.news(s, F.name + '\'da hükümet düştü: direniş başkente girdi', { su: 'Emperyalizmin paralı askerleri meşru hükümeti devirdi.', west: 'Özgürlük savaşçıları zafer kazandı.', nam: 'Bir vekâlet savaşı daha sona erdi.' }, 3, 'world');
@@ -239,7 +240,7 @@
     if (w.a[0] === 'SU' && res === 'A') {
       var tg = w.b[0], T = s.countries[tg];
       if (w.goal === 'annex' && T && T.alive) { CW.Diplomacy.joinUnion(s, tg, 'annex'); newOwners = []; }
-      else if (w.goal === 'regime' && T) { T.flags = T.flags || {}; T.flags.garrison = s.t + 60; T.left = Math.max(T.left, 0.4); T.stab = Math.max(T.stab, 0.45); T.gov = 'communist'; T.ideo = 0.8; T.suStatus = 'satellite'; T.leader = 'Moskova destekli hükümet'; T.relBase = T.relBase || {}; T.relBase.SU = 20; newOwners = []; }
+      else if (w.goal === 'regime' && T) { T.flags = T.flags || {}; T.flags.garrison = s.t + 60; T.left = Math.max(T.left, 0.4); T.stab = Math.max(T.stab, 0.45); T.gov = 'communist'; T.eco = 0.8; T.suStatus = 'satellite'; T.leader = 'Moskova destekli hükümet'; T.relBase = T.relBase || {}; T.relBase.SU = 20; newOwners = []; }
     }
     // V0.9: devletlerarası sınır savaşı bir devleti haritadan silemez — kaybedenin son toprağı (başkent bölgesi) el değiştirmez.
     // Bütün bir devletin ilhakı yalnızca açık ilhak hedefli savaşta, iç savaşta ve sömürge savaşında olur (aşama 8: barış koşulları).
@@ -250,7 +251,7 @@
     newOwners.forEach(function (p) { if (p[1] === 'SU' || (w.id === 'w_indochina' && p[0] === 'LAO')) return; Mi.transfer(s, p[0], p[1], w.name); });
     // Çinhindi: güney Vietnam ayrı devlet olur
     if (w.id === 'w_indochina') {
-      if (s.terr.VNS === 'FRA') { var svn = CW.World.independence(s, 'VNS', 'authoritarian'); if (svn) { svn.name = 'Vietnam Devleti (Güney)'; svn.ideo = -0.7; svn.gov = 'authoritarian'; svn.relBase = { SU: -40, USA: 30 }; s.rel.VNS.SU.trust = -40; s.rel.VNS.USA.trust = 40; s.pairs[CW.Diplomacy.pk('DRV', 'VNS')] = 70; } }
+      if (s.terr.VNS === 'FRA') { var svn = CW.World.independence(s, 'VNS', 'authoritarian'); if (svn) { svn.name = 'Vietnam Devleti (Güney)'; svn.eco = -0.7; svn.gov = 'authoritarian'; svn.relBase = { SU: -40, USA: 30 }; s.rel.VNS.SU.trust = -40; s.rel.VNS.USA.trust = 40; s.pairs[CW.Diplomacy.pk('DRV', 'VNS')] = 70; } }
       ['LAO', 'KHM'].forEach(function (t) { if (s.terr[t] === 'FRA' && s.colonies[t]) CW.World.independence(s, t); });
       if (s.terr.VNN === 'DRV') { var dv = s.countries.DRV; dv.name = 'Kuzey Vietnam (VDC)'; }
       s.flags.dienbienphu = s.t;
@@ -270,6 +271,7 @@
     CW.hist(s, w.name + ' ' + rt + ' sona erdi.', 3, 'military');
     CW.news(s, w.name + ' sona erdi', { su: w.suSide ? 'Barışsever güçlerin kararlılığı ' + w.name + '\'nın sona ermesini sağladı.' : w.name + ' sona erdi.', west: w.name + ' ' + rt + ' bitti; bölgede yeni dengeler.', nam: 'Savaşın bitişi yeniden inşa yardımları tartışmasını başlattı.' }, 3, 'military');
     if (w.id === 'w_korea') s.flags.koreaDone = s.t;
+    if (CW.Ties) CW.Ties.onEvent(s, 'peace', w.a.concat(w.b));
   };
   Mi.transfer = function (s, terr, to, why) {
     var from = s.terr[terr]; if (from === to) return;
@@ -279,12 +281,12 @@
     if (s.colonies[terr]) delete s.colonies[terr];
     if (s.countries[from] && s.countries[from].alive && !s.countries[from].terr.length && from !== 'SU') { s.countries[from].alive = false; CW.countryGone(s, from); CW.hist(s, CW.cname(s, from) + ' devlet olarak varlığını yitirdi.', 3, 'world'); }
     CW.hist(s, terr + ' bölgesi ' + CW.cname(s, from) + ' yönetiminden ' + CW.cname(s, to) + ' yönetimine geçti (' + why + ').', 2, 'world');
-    s.mapDirty = true;
+    s.mapDirty = true; if (CW.Ties && s.ties) CW.Ties.onEvent(s, 'terr', [from, to]);
   };
   Mi.colonialWar = function (s, t) {
     var col = s.colonies[t];
     var id = 'INS_' + t, nm = col.name.replace(/ \(.*\)/, '') + ' Ulusal Kurtuluş Cephesi';
-    s.countries[id] = { id: id, name: nm, terr: [], region: 'africa', gov: 'authoritarian', ideo: CW.clamp(0.2 + CW.colSup(col) * 0.6, -1, 1), gdp: 1, pop: 1, mil: 4, stab: 0.6, suStatus: 'none', leader: 'Ulusal kurtuluş önderliği', g: 0.03, left: 0.3, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
+    s.countries[id] = { id: id, name: nm, terr: [], region: 'africa', gov: 'authoritarian', eco: CW.clamp(0.2 + CW.colSup(col) * 0.6, -1, 1), gdp: 1, pop: 1, mil: 4, stab: 0.6, suStatus: 'none', leader: 'Ulusal kurtuluş önderliği', g: 0.03, left: 0.3, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
     s.rel[id] = { SU: { trust: 20, econ: 0, mil: 0, threat: 0 }, USA: { trust: -10, econ: 0, mil: 0, threat: 0 } };
     var w = Mi.startWar(s, id, col.owner, { type: 'colonial', terr: [t], ctrl0: 0.3, name: col.name.replace(/ \(.*\)/, '') + ' Bağımsızlık Savaşı', insurgent: id });
     w.colTerr = t; w.stake = {}; w.stake[col.owner] = 25;
@@ -296,12 +298,13 @@
       var h = s.pairs[CW.Diplomacy.pk(c.id, n)] || 0; if (h < 50) return;
       if (c.mil < R.mil * 1.3 || CW.World.atWar(s, n)) return;
       if (R.suGuarantee || R.suStatus === 'satellite' || (CW.isMember(s, 'NATO', n) && !CW.isMember(s, 'NATO', c.id))) return;
-      if (CW.chance(s, 0.006 * (h / 60))) Mi.startWar(s, c.id, n, { terr: R.terr.slice(0, 1), ctrl0: 0.15 });
+      var tr = CW.Ties ? CW.Ties.trust(s, c.id, n) : 0; // V0.9: güven savaşı frenler, güvensizlik hızlandırır
+      if (CW.chance(s, 0.006 * (h / 60) * CW.clamp(1 - tr / 60, 0.25, 2))) Mi.startWar(s, c.id, n, { terr: R.terr.slice(0, 1), ctrl0: 0.15 });
     });
     if (c.stab < 0.22 && c.left > 0.3 && c.gov !== 'communist' && CW.chance(s, 0.02)) {
       var id = 'REB_' + c.id;
       if (s.countries[id] && s.countries[id].alive) return;
-      s.countries[id] = { id: id, name: c.name + ' devrimci gerillaları', terr: [], region: c.region, gov: 'communist', ideo: 0.8, gdp: 0.5, pop: 0.5, mil: Math.max(2, c.mil * 0.4), stab: 0.6, suStatus: 'none', leader: 'Gerilla önderliği', g: 0, left: 0.8, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
+      s.countries[id] = { id: id, name: c.name + ' devrimci gerillaları', terr: [], region: c.region, gov: 'communist', eco: 0.8, gdp: 0.5, pop: 0.5, mil: Math.max(2, c.mil * 0.4), stab: 0.6, suStatus: 'none', leader: 'Gerilla önderliği', g: 0, left: 0.8, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
       s.rel[id] = { SU: { trust: 40, econ: 0, mil: 0, threat: 0 }, USA: { trust: -50, econ: 0, mil: 0, threat: 0 } };
       var w = Mi.startWar(s, id, c.id, { type: 'civil', terr: c.terr.slice(0, 1), ctrl0: 0.2, name: c.name + ' İç Savaşı', insurgent: id });
       w.goal = 'revolution';

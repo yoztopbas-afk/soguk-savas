@@ -751,3 +751,14 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - Yan etki (kaotik sistem): Mısır yaşadığı için dünya yolu değişti; zorunlu destalinizasyonla 1978'e kadar Çin–Sovyet ayrılığı 20 tohumda 14 → 10. Zincirin kendisi değişmedi; test zincirin çalıştığı tohumla sürüyor. Aşama 3–5'te Çin ilişkisi ilişki motoruna taşınınca yeniden ölçülecek.
 - İki rastlantıya duyarlı test sağlamlaştırıldı: Birliğe katılım (3 tohum ortalaması), silah denetimi ihlalinin deşifresi (20 yıl).
 - Testler: hızlı 153/153, tam 175/175, tarih 21 bant 0 sapma, senaryolar 0 uygulanamayan karar, fuzz 3 tohum geçerli, arayüz 60/60; bekçi 2 tohum 1991'e kadar ve saldırgan kampanya 1978'e kadar 0 ihlal.
+
+### Aşama 3 — Üç eksen ve ilişki motoru (tamamlandı)
+- Eksenler: ülke `ideo` alanı `eco` oldu (−1 serbest piyasa … +1 merkezî planlama); yeni `sov` (0–1, egemenlik). Dış yönelim kutuplarla ikili ilişkiden türetilir (`CW.orient` korundu).
+- Egemenliğin etkileri: bağımlı ve uydu statüsüne direnç (ölçekli "Egemenlik kaybı" kalemi), müttefiklikte "Bağımsız dış politika geleneği", müdahale/tehdit/üs/ambargo hafızasının şiddeti (0,6 + 0,8 × sov), savunma kuruluşlarına katılım isteksizliği (sabit bağlantısızlar listesi kaldırıldı).
+- `sim/ties.js` (`CW.Ties`): üçüncü ülke çiftleri `s.ties` — yönlü güven, yönlü ekonomik ve silah bağımlılığı, simetrik ticaret, yönlü tehdit; düşmanlık `s.pairs`'te. Başlangıçta 570 çift (komşular, rakipler, küçük kuruluş üyeleri, bölgesel büyük güçler, sömürgeci–sömürge); yeni devletler, savaşlar, anlaşmalar ve kuruluş üyelikleri çiftleri dinamik açar. Aylık dilimler (6 ayda bir, uyuyan 12), rejim değişikliğinde ve olaylarda aynı ay güncelleme.
+- Üçüncü ülke hafızası ayrı listede (`s.tmem`, 2000); SSCB/ABD hafızasını taşırmaz.
+- "Düşmanımın dostu": silah satışı ve güvenlik/üs/statü/silah/yardım maddeleri, alıcının bütün rakiplerine düşmanlık derecesiyle orantılı hafıza yazar (eskiden yalnızca komşular). Önizleme fonksiyonu `Ties.rivalCost`.
+- Üçüncü taraf diplomasisi: birbirine güvenen ülkeler ticaret anlaşması yapar (ayda en çok 2); ortak tehdit altındaki küçük ülkeye bölgesel güç güvenlik garantisi verir. Güven savaş olasılığını etkiler (güven frenler, güvensizlik hızlandırır). Güvenlik ikilemi: ciddi tehdit altındaki ülke yavaşça silahlanır.
+- Bekçi: çift güveni, bağımlılık, ticaret ve egemenlik aralıkları.
+- Maliyet: ilişki ağı ~2,2 ms/ay; ölçülen ay ortalamaları 19,6 / 26,3 / 22,9 / 27,0 ms (1953–93, tohum 3; önceki aşama 19,2 / 22,3 / 19,4 / 19,8). 1993'te kayıt 989 KB.
+- Testler: hızlı 157/157, tam 180/180, tarih 21 bant 0 sapma, senaryolar 0, fuzz 0, arayüz 60/60, bekçi 0 ihlal.

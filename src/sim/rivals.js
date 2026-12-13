@@ -87,7 +87,7 @@
     });
     if (!tg.length) return null;
     var c = CW.pick(s, tg), id = 'MUJ_' + c.id;
-    s.countries[id] = { id: id, name: c.name + ' direniş cephesi', terr: [], region: c.region, gov: 'authoritarian', ideo: -0.6, gdp: 0.4, pop: 0.5, mil: Math.max(2, c.mil * 0.35), stab: 0.6, suStatus: 'none', leader: 'Direniş komutanlığı', g: 0, left: 0.05, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
+    s.countries[id] = { id: id, name: c.name + ' direniş cephesi', terr: [], region: c.region, gov: 'authoritarian', eco: -0.6, gdp: 0.4, pop: 0.5, mil: Math.max(2, c.mil * 0.35), stab: 0.6, suStatus: 'none', leader: 'Direniş komutanlığı', g: 0, left: 0.05, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
     s.rel[id] = { SU: { trust: -60, econ: 0, mil: 0, threat: 0 }, USA: { trust: 50, econ: 0, mil: 0, threat: 0 } };
     var w = CW.Military.startWar(s, id, c.id, { type: 'civil', terr: c.terr.slice(0, 1), ctrl0: 0.15, name: c.name + ' iç savaşı (ABD destekli direniş)', insurgent: id });
     if (!w) return null;
