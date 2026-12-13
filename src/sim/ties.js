@@ -113,6 +113,7 @@
     var c = s.countries[id]; if (!real(s, id)) return;
     CW.neighbors(s, id).forEach(function (n) { T.ensure(s, id, n); });
     if (c.from) T.ensure(s, id, c.from);
+    if (CW.Region) CW.Region.newState(s, id);
     Object.keys(s.countries).forEach(function (o) { var O = s.countries[o]; if (o !== id && real(s, o) && O.gdp >= 60 && O.region === c.region) T.ensure(s, id, o); });
   };
   // ---------- Aylık ----------

@@ -55,7 +55,7 @@ T('Savaşlar ve harita durumları değişir', () => {
 });
 T('Sovyet desteği ve doğrudan müdahale bütçeyi ve gerilimi etkiler', () => {
   const s = ng(); AP.autoDecide(CW, s); CW.Economy.computeBudget(s); const d0 = s.econ.budget.exp.defense, t0 = s.tension;
-  const r = CW.Military.setSupport(s, 'w_indochina', 1, 5); CW.Economy.computeBudget(s);
+  const r = CW.Military.setSupport(s, 'w_indochina', 1, 6); CW.Economy.computeBudget(s); // V0.9: doğrudan katılım düzey 6
   return { ok: r.ok && s.econ.budget.exp.defense > d0 + 5 && s.tension > t0, info: 'savunma ' + d0.toFixed(1) + ' → ' + s.econ.budget.exp.defense.toFixed(1) };
 });
 T('Bilimsel projeler tamamlanır', () => {
@@ -1295,6 +1295,33 @@ T('V0.9 KGB: bağımsızlık hareketine destek programı sömürgede birikir, et
   const s = ng(367); AP.autoDecide(CW, s); s.econ.reserves = 5000; const t = Object.keys(s.colonies).find(x => s.colonies[x].owner === 'PRT' && !s.countries[x]);
   const col = s.colonies[t]; s.colonies[t].pr = 0; KG.open(s, t, 'indep', { lvl: 3 }); KG.open(s, t, 'guerrilla', { lvl: 3 }); let war = false; for (let i = 0; i < 60 && !war; i++) { KG.month(s); col.pr = Math.min(col.pr, 0.5); war = !!col.war; if (!war && !KG.has(s, t, 'guerrilla')) KG.open(s, t, 'guerrilla', { lvl: 3 }); if (!KG.has(s, t, 'indep')) KG.open(s, t, 'indep', { lvl: 3 }); } // ifşa olursa yeniden açılır
   return { ok: war && CW.colSup(col) > 0.3 && CW.colSup(col) < 1 && s.wars.some(w => w.active && w.colTerr === t), info: col.name + ': Sovyet desteği (doygun) %' + CW.fmt(CW.colSup(col) * 100) + ', silahlı mücadele ' + war };
+});
+// ---------- V0.9 aşama 8: bölgesel güçler, katılım düzeyleri, savaş deneyimi, işgal ve barış ----------
+const RG = CW.Region;
+T('V0.9 bölge: gündem rakiplikleri başlangıçta kurulur; güç puanından bölgesel güçler çıkar', () => {
+  const s = ng(371); AP.autoDecide(CW, s); RG.year(s);
+  const h = k => s.pairs[CW.Diplomacy.pk(...k)] || 0, reg = Object.keys(s.rpow.reg);
+  return { ok: h(['IND', 'PAK']) >= 70 && h(['KOR', 'PRK']) >= 85 && h(['GRC', 'TUR']) >= 40 && reg.length >= 4 && reg.every(id => s.countries[id].alive) && RG.score(s, 'IND') > RG.score(s, 'NPL'), info: 'bölgesel güçler: ' + reg.map(id => CW.cname(s, id)).join(', ') };
+});
+T('V0.9 bölge: altı katılım düzeyi; sınırlı müdahale doğrudan savaştan ayrı', () => {
+  const s = ng(372); AP.autoDecide(CW, s); const w = CW.Military.startWar(s, 'ISR', 'EGY', { name: 'Deneme' }); s.power = 80;
+  const a = CW.Military.setSupport(s, w.id, -1, 5), lim = w.suLevel, t5 = s.tension; const b = CW.Military.setSupport(s, w.id, -1, 6);
+  return { ok: CW.Military.LEVELS.length === 7 && a.ok && lim === 5 && b.ok && w.suLevel === 6 && s.tension > t5, info: CW.Military.LEVELS.slice(1).join(' · ') };
+});
+T('V0.9 bölge: tek bölgeli ülkede kazanan tartışmalı kesimi işgal eder; kaybeden sonradan savaşla geri alabilir', () => {
+  const s = ng(373); AP.autoDecide(CW, s); const w = CW.Military.startWar(s, 'ISR', 'SYR', { name: 'Deneme' }); CW.Military.endWar(s, w, 'A');
+  const o = (s.occ || []).find(x => x.by === 'ISR' && x.from === 'SYR'); const w2 = CW.Military.startWar(s, 'SYR', 'ISR', { name: 'Karşı savaş' }); CW.Military.endWar(s, w2, 'A');
+  return { ok: o && o.name === 'Golan Tepeleri' && s.countries.SYR.alive && o.done !== undefined && /savaşla/.test(o.how), info: (o ? o.name + ': ' + CW.cname(s, o.by) + ' işgali, sonra ' + o.how : 'işgal yok') };
+});
+T('V0.9 bölge: savaş deneyimi kaydedilir; ağır başarısızlık müdahale isteğini düşürür', () => {
+  const s = ng(374); AP.autoDecide(CW, s); const w = CW.Military.startWar(s, 'DRV', 'THA', { name: 'Deneme' }); w.usSide = -1; w.usLevel = 6; const m0 = RG.expMod(s, 'USA');
+  CW.Military.endWar(s, w, 'A'); const m1 = RG.expMod(s, 'USA');
+  return { ok: m1 < m0 - 0.5, info: 'ABD deneyim etkisi ' + m0 + ' → ' + m1 };
+});
+T('V0.9 bölge: bölgesel savaş kancası koşul tutmazsa gerekçesiyle kapanır', () => {
+  const s = ng(375); AP.autoDecide(CW, s); s.pairs[CW.Diplomacy.pk('ARG', 'GBR')] = 10; s.t = (1966 - 1953) * 12; CW.Hooks.month(s); const w = s.hooks.war_falkland.why;
+  s.t = (1991 - 1953) * 12; CW.Hooks.month(s);
+  return { ok: s.hooks.war_falkland.st === 'missed' && /düşmanlık|cunta|savaşta/.test(w), info: w };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

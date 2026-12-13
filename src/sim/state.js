@@ -110,6 +110,7 @@
     s.guide = { on: true, done: {} }; s.warn = CW.Warn ? CW.Warn.fresh() : undefined; s.legacy = { decades: [] }; /* V0.8.6: ilk bölümün başlangıç verisi */ if (CW.Turn && !s.leaders[0].start) s.leaders[0].start = CW.Turn.statLine(s); s.mig = CW.Save && CW.Save.MIGRATIONS ? CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id : 0; // V0.8.3: yeni oyunda taşıma zinciri çalışmaz
     CW.World.updateAllRelations(s, true);
     if (CW.Ties) CW.Ties.seed(s); // V0.9: üçüncü ülke ilişki ağı
+    if (CW.Region) CW.Region.seedRivals(s); // V0.9: gündem ülkelerinin tarihsel rakiplikleri
     if (CW.Polity) CW.Polity.init(s); // V0.9: dünya ülkelerinde güç odakları
     if (CW.Know) { CW.Know.seed(s); CW.Know.month(s); } // V0.9: KGB istasyonları ve ilk raporlar
     if (CW.KGB) CW.KGB.init(s); // V0.9: KGB politikası, programlar, CIA
