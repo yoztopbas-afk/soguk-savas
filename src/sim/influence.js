@@ -84,18 +84,26 @@
     s.econ.reserves += suFx / 12;
     s.econ.blocFx = suFx;
     // ABD'nin büyümesi pazarlarına bağlı (US.month'tan sonra uygulanır: bir sonraki ay hedefe girer)
-    s.us.blocAdj = CW.clamp((us - s.bloc.us0) * 0.05 - (su - s.bloc.su0) * 0.06, -0.012, 0.012);
+    // V0.9 (§13.3): ABD'nin büyümesi kendi dinamiklerinden; blok payı yalnızca ticaret ve pazar üzerinden sınırlı etki
+    s.us.blocAdj = CW.clamp((us - s.bloc.us0) * 0.03 - (su - s.bloc.su0) * 0.03, -0.004, 0.004);
     s.us.growth += s.us.blocAdj * 0.12;
     // Sovyet askerî gücü savunma harcamasına ve teknolojiye bağlı (V0.4 öncesi sabitti). Projeler ve katılımların eklediği güç korunur.
     var SU = s.countries.SU, e = s.econ;
     if (s.milLast === undefined) { s.milLast = SU.mil; s.milExtra = 0; s.milCore = SU.mil; }
     s.milExtra += SU.mil - s.milLast;
     var x = Math.max(0.2, e.gdp * e.policy.defense / (150 * 0.09)), dl = s.sci.lvl.defense - CW.DATA.fields.defense.start;
-    var coreT = 90 * Math.pow(x, 0.8) * (1 + 0.04 * Math.min(dl, s.sci.us.defense - CW.DATA.fields.defense.start + 1.5)) * (s.flags.armsControl ? 1 - 0.05 * s.flags.armsControl : 1) * (CW.Nuke ? CW.Nuke.convMult(s) : 1);
+    var coreT = 90 * Math.pow(x, 0.8) * (1 + 0.04 * Math.min(dl, s.sci.us.defense - CW.DATA.fields.defense.start + 1.5)) * (1 + 0.04 * CW.clamp((CW.Economy.useLvl ? CW.Economy.useLvl(s, 'defense') : s.sci.lvl.defense) - s.sci.us.defense, -2, 1)) /* V0.9: teçhizatın rakibe göre teknolojik düzeyi */ * (s.flags.armsControl ? 1 - 0.05 * s.flags.armsControl : 1) * (CW.Nuke ? CW.Nuke.convMult(s) : 1);
+    // V0.9 (§13.6): teçhizat yaşlanır. Ortalama yaş her ay bir ay artar; alım (savunma harcamasıyla orantılı) stoğu yeniler.
+    // Varsayılan harcamada yaş ~8 yılda dengelenir (çarpan 1); alım kısılırsa ordu kâğıt üstünde büyük ama eski kalır.
+    if (s.milAge === undefined) s.milAge = 8;
+    s.milAge = CW.round(s.milAge + 1 / 12 - 0.125 / 12 * Math.pow(x, 0.7) * s.milAge, 4);
+    var ageM = CW.clamp(1 - 0.025 * (s.milAge - 8), 0.75, 1.08); s.milAgeM = CW.round(ageM, 3); coreT *= ageM;
     s.milCore += (coreT - s.milCore) * 0.02;
     SU.mil = s.milCore + s.milExtra; s.milLast = SU.mil;
     // Askerî zayıflık: ABD şahinleşir, müttefikler güvencenin değerini sorgular
     var mr = I.milRatio(s);
+    // V0.9 (§13.6): zayıflığın bedeli — ordu hizbi hoşnutsuz, müttefikler Sovyet güvencesine güvenmez
+    if (mr < 0.7) { CW.Politics.factionShock && s.t % 6 === 0 && CW.Politics.factionShock(s, { mil: -1.5 * (0.7 - mr) * 10 }); Object.keys(s.countries).forEach(function (id) { var c = s.countries[id]; if (c.alive && (c.suStatus === 'ally' || c.suStatus === 'dependent' || c.suGuarantee) && s.rel[id]) s.rel[id].SU.trust = CW.clamp(s.rel[id].SU.trust - (0.7 - mr) * 0.15, -100, 100); }); }
     if (mr < 0.6) { s.us.hawk = Math.min(0.8, s.us.hawk + 0.002); CW.tens(s, 0.04); if (!s.flags.weakNote || s.t - s.flags.weakNote > 36) { s.flags.weakNote = s.t; CW.note(s, 'military', 'Genelkurmay: askerî denge aleyhimize', 'Kızıl Ordu\'nun gücü ABD\'nin gerisinde kaldı (oran ' + CW.fmt(mr * 100) + '%). Washington daha saldırgan davranıyor, müttefiklerimiz Sovyet güvencesinin değerini sorguluyor.', 'military'); } }
     // İç muhalefet
     I.dissent(s);

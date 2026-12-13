@@ -146,6 +146,11 @@
       if (c.gov === 'communist') g = 0.05 - Math.min(0.025, (yr - 1953) * 0.0007) + (c.flags.reformed ? 0.02 : 0);
       if (c.id === 'CHN') g = c.flags.reformed ? 0.078 : (c.flags.leap ? -0.06 : 0.042);
       if (['SAU', 'IRN', 'IRQ', 'KWT', 'LBY', 'VEN', 'ARE', 'QAT'].indexOf(c.id) >= 0) g += (s.econ.oilIdx - 1) * 0.02;
+      if (CW.Polity && c.pol) { // V0.9 (§13.3): yatırım ortamı, eğitim, borç ve reformlar güç odaklarından ve yönetimden
+        var bz = CW.Polity.get(c, 'biz'), rf = CW.Polity.get(c, 'reform'), mid = CW.Polity.get(c, 'mid');
+        g += (bz && c.pol.coal.indexOf('biz') >= 0 ? 0.004 : 0) + (rf && c.pol.coal.indexOf('reform') >= 0 ? (c.gov === 'communist' ? 0.006 : 0.003) : 0) + (mid ? mid.sup * 0.01 : 0) - Math.min(0.01, (c.debt || 0) / Math.max(1, c.gdp) * 0.02) - (c.flags.unSanction && s.t - c.flags.unSanction < 24 ? 0.005 : 0);
+        if (c.id === 'CHN' && !c.flags.reformed && rf && c.pol.coal.indexOf('reform') >= 0 && rf.inst > 0.45 && CW.year(s.t) > 1965 && CW.chance(s, 0.01)) c.flags.reformed = s.t; // reformcular güçlenirse piyasa reformu
+      }
       g += w.cycle * 0.6 + (c.stab - 0.6) * 0.04 + Math.min(0.015, (c.aidSU + c.aidUS) / Math.max(1, c.gdp) * 0.5) - c.warDamage * 0.1 + (c.recon > 0 ? 0.02 : 0);
       g += Math.min(0.006, 0.002 * s.treaties.filter(function (t) { return t.status === 'active' && t.parties.indexOf(c.id) >= 0; }).length);
       if (Object.values(s.orgs).some(function (o) { return o.active && (o.ben.customs || o.ben.clearing) && o.members.indexOf(c.id) >= 0; })) g += 0.004;
@@ -298,6 +303,7 @@
     var social = 0.06 + Math.min(0.05, Math.max(0, yr - 1960) * 0.0018);
     var gT = 0.033 + w.cycle - 0.05 * Math.max(0, u.defense - 0.10) - 0.3 * Math.max(0, u.infl - 0.05) - 0.005 * u.weariness + 0.012 * (u.hegemony - 0.7) - 0.006 * Math.max(0, s.econ.oilIdx - 1) - (u.crisis.recession ? 0.04 : 0) + (u.crisis.stimulus ? 0.01 : 0) - u.unrest * 0.01;
     if (yr > 1970) gT -= 0.002;
+    gT += 0.003 * CW.clamp(s.sci.us.computing - 4, 0, 2) + 0.002 * CW.clamp(u.hegemony - 0.5, 0, 0.5) * 2; // V0.9 (§13.3): ABD'nin kendi verimlilik dinamiği (bilgi teknolojisi, dünya pazarı)
     if (yr < 1961 && u.growth > 0.015) gT -= 0.014;
     if (yr >= 1961 && yr <= 1969) gT += 0.008; // V0.7: 1960'ların uzun genişlemesi (tarih çizgisi testi)
     if (yr >= 1983 && yr <= 1989) gT += 0.005; // V0.7: 1980'lerin toparlanması // V0.7: 1954, 1958 ve 1960 durgunlukları (tarih çizgisi testi)
@@ -332,7 +338,8 @@
     u.mil += (u.gdp * u.defense / (1600 * 0.13) * 100 * (0.7 + 0.15 * s.sci.us.defense) - u.mil) * 0.02;
     // Bilim
     var boost = u.spaceBoost || 0;
-    Object.keys(s.sci.us).forEach(function (f) { s.sci.us[f] += (0.075 + 0.06 * CW.clamp(s.sci.lvl[f] - s.sci.us[f], 0, 2) + (f === 'space' ? 0.03 + boost * 0.08 : 0) + (f === 'computing' ? 0.025 : 0)) / 12 * (u.gdp / 1600) ** 0.3; });
+    var USB = { computing: 0.095, industry: 0.085, agri: 0.08, medicine: 0.085, transport: 0.08, energy: 0.078, space: 0.07, defense: 0.08 }; // V0.9: ABD biliminin kendi ivmesi (KALİBRASYON)
+    Object.keys(s.sci.us).forEach(function (f) { s.sci.us[f] += ((USB[f] || 0.075) + 0.06 * CW.clamp(s.sci.lvl[f] - s.sci.us[f], 0, 2) + (f === 'space' ? 0.03 + boost * 0.08 : 0) + (f === 'computing' ? 0.025 : 0)) / 12 * (u.gdp / 1600) ** 0.3; });
     Object.keys(D.usRace).forEach(function (k) {
       var R = s.sci.race[k]; if (R.us !== null) return; var d = D.usRace[k];
       var lvl = k === 'network' ? s.sci.us.computing : s.sci.us.space;
