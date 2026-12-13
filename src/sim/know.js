@@ -71,8 +71,10 @@
     if (!snap || w === null) return { hidden: true, why: K.lvl(s, id) ? 'Henüz rapor yok' : 'Bu ülkede istasyonumuz yok: yalnızca kamuya açık bilgi' };
     var v = snap[field]; if (v === undefined || v === null) return { hidden: true, why: 'Bu konuda rapor yok' };
     if (scale === 'rel') w = w * Math.max(1, Math.abs(v)); else if (scale) w = w * scale;
-    var est = CW.clamp(v + K.noise(id, field, snap.t) * w * 0.7, lo0 === undefined ? 0 : lo0, hi0 === undefined ? 1 : hi0);
-    return { v: est, lo: CW.clamp(est - w, lo0 === undefined ? 0 : lo0, hi0 === undefined ? 1 : hi0), hi: CW.clamp(est + w, lo0 === undefined ? 0 : lo0, hi0 === undefined ? 1 : hi0), w: w, age: s.t - snap.t, t: snap.t, conf: K.conf(w) };
+    // V0.9 (§16.3): KGB başkanı aralığın genişliğini değil, raporun güven düzeyini ve hatalı değerlendirme olasılığını belirler
+    var Mi = CW.Ministers, mj = Mi ? Mi.misjudge(s, 'security', id + '|' + field + '|' + snap.t) : false, q = Mi ? Mi.q(s, 'security') : 0.6;
+    var est = CW.clamp(v + K.noise(id, field, snap.t) * w * (mj ? 1.8 : 0.7), lo0 === undefined ? 0 : lo0, hi0 === undefined ? 1 : hi0);
+    return { v: est, lo: CW.clamp(est - w, lo0 === undefined ? 0 : lo0, hi0 === undefined ? 1 : hi0), hi: CW.clamp(est + w, lo0 === undefined ? 0 : lo0, hi0 === undefined ? 1 : hi0), w: w, age: s.t - snap.t, t: snap.t, conf: CW.round(K.conf(w) * (0.75 + 0.25 * q), 3), mj: mj };
   };
   // Güç odakları: ayrıntı istasyon düzeyine bağlı (küçük: yalnızca destek, geniş aralık; orta: örgüt ve memnuniyet; güçlü: devletteki güç)
   K.focs = function (s, id) {

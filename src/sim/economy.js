@@ -51,7 +51,7 @@
   // Dijital birikim: bilgisayar seviyesi, otomasyon ve OGAS ile hedeflenir; yerleşmesi yıllar sürer (yarı ömür ~5 yıl).
   E.digitalTarget = function (s) {
     var d = s.sci.done, c = CW.clamp((s.sci.lvl.computing - 1.5) / 6, 0, 1);
-    return CW.clamp(c * (0.45 + (d.indexOf('automation') >= 0 ? 0.25 : 0) + (d.indexOf('ogas') >= 0 ? 0.3 : 0)), 0, 1);
+    return CW.clamp(c * (0.45 + (d.indexOf('automation') >= 0 ? 0.25 : 0) + (d.indexOf('ogas') >= 0 ? 0.3 : 0) + (s.flags.microelec ? 0.15 : 0)), 0, 1);
   };
   E.sysEff = function (s) {
     var e = s.econ, L = s.laws, sl = s.sci.lvl;
@@ -63,7 +63,7 @@
     var lastReform = s.flags.lastReform || 0;
     e.stag = CW.clamp(0.004 * ((s.t - lastReform) / 12 - 10), 0, 0.06);
     var gulag = L.security === 0 ? 0.02 : 0;
-    var head = s.chars[s.inst.economy.head]; var hs = head ? (head.sk.eco - 5) * 0.005 : 0;
+    var hs = 0.01; // V0.9 karar A: ekonomi başkanının yeteneği verimliliği değiştirmez; 1953 değeri sabit (KALİBRASYON)
     var aut = (s.inst.economy.autonomy - 1) * 0.01;
     // V0.8.1: kıtlığın gerçek sonuçları — alınacak mal yoksa çalışma isteği düşer; kronik kıtlık bunu kalıcılaştırır
     var TS = CW.TUNE.short; e.shortDrag = Math.min(TS.dragMax, TS.dragSlope * Math.max(0, (e.shortage || 0) - TS.dragKnee) + TS.dragChronic * (e.shortAcc || 0)); // en fazla %6 (kalibrasyon: kıtlık sarmalı yaratmamalı)
@@ -451,7 +451,7 @@
     pipeline: { name: 'Avrupa\'ya doğal gaz boru hattı', months: 54, cost: 2.5, sec: 'energy', inv: 4, desc: 'Batı Avrupa\'ya uzun vadeli gaz ihracatı: enerji pazarını genişletir, Avrupa ile bağımlılığı karşılıklı hale getirir. ABD itiraz eder.', req: function (s) { return CW.year(s.t) >= 1968 && !!s.flags.wsib; }, start: function (s) { s.us.hawk = Math.min(0.8, s.us.hawk + 0.02); }, done: function (s) { s.flags.pipeline = s.t; ['BRD', 'FRA', 'ITA', 'AUT'].forEach(function (id) { var c = s.countries[id]; if (c && c.alive && s.rel[id]) { s.rel[id].SU.econ = Math.min(100, s.rel[id].SU.econ + 8); CW.remember && CW.remember(s, id, 'SU', 'aid', 3, 'Uzun vadeli gaz anlaşması'); } }); } },
     nuclear: { name: 'Nükleer enerji programı', months: 72, cost: 2.5, sec: 'energy', inv: 4.5, desc: 'Santral zinciri: petrol ve gazı ihracata bırakır, enerji teknolojisini ilerletir.', req: function (s) { return CW.year(s.t) >= 1965 && s.sci.lvl.energy >= 3; }, done: function (s) { s.sci.lvl.energy += 0.2; s.reps.UKR.w.energy += 0.03; s.reps.R_MOS.w.energy += 0.02; } },
     agrocomplex: { name: 'Tarım-sanayi kompleksleri', months: 48, cost: 2, sec: 'agri', inv: 3, desc: 'Kolhozların depolama, işleme ve ulaşımla birleştirilmesi: hasat kaybını azaltır, tahıl ithalatını düşürür.', req: function (s) { return CW.year(s.t) >= 1972; }, done: function (s) { s.sci.lvl.agri += 0.25; if (s.sci.dif) s.sci.dif.agri += 0.2; } },
-    microelec: { name: 'Mikroelektronik ve kişisel bilgisayar programı', months: 60, cost: 3, sec: 'heavy', inv: 4, desc: 'Yarı iletken fabrikaları ve okullara bilgisayar: yeni teknolojinin ekonomide yaygınlaşmasını hızlandırır.', req: function (s) { return CW.year(s.t) >= 1978 && s.sci.lvl.computing >= 4; }, done: function (s) { s.sci.lvl.computing += 0.3; s.econ.digitalTarget = Math.min(1, (s.econ.digitalTarget || 0) + 0.15); s.flags.microelec = s.t; } },
+    microelec: { name: 'Mikroelektronik ve kişisel bilgisayar programı', months: 60, cost: 3, sec: 'heavy', inv: 4, desc: 'Yarı iletken fabrikaları ve okullara bilgisayar: yeni teknolojinin ekonomide yaygınlaşmasını hızlandırır.', req: function (s) { return CW.year(s.t) >= 1978 && s.sci.lvl.computing >= 4; }, done: function (s) { s.sci.lvl.computing += 0.3; s.flags.microelec = s.t; } },
     oilfields: { name: 'Batı Sibirya petrol sahaları', months: 48, cost: 3, sec: 'energy', inv: 4, desc: 'Büyük enerji ihracatı potansiyeli.', req: function (s) { return CW.year(s.t) >= 1960; }, done: function (s) { s.reps.R_WSB.w.energy += 0.1; s.reps.R_WSB.wealth += 0.05; s.flags.wsib = s.t; } }
   };
   E.startProgram = function (s, id) {

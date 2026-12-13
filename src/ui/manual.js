@@ -50,7 +50,7 @@
       '<b>Yasalar:</b> basın, güvenlik, planlama, mülkiyet gibi alanlarda kademeli reformlar. Her reform bazı hizipleri memnun, bazılarını rahatsız eder; önizlemede görünür.',
       '<b>Devlet kontrolü:</b> devletin kararlarını uygulatma gücü. Düşerse raporlar güvenilmezleşir ve ayaklanma riski artar.',
       '<b>Cumhuriyetler:</b> her cumhuriyetin kendi kimliği, memnuniyeti ve Moskova\'ya güveni vardır. Ulusal hareket güçlenip güven düşerse ayrılık gündeme gelir.',
-      '<b>Bakanlar ve kurumlar:</b> kurum başkanlarının yeteneği devlet aygıtının kapasitesini belirler. Görevden alma ve tutuklama mümkündür ama hizip tepkisi doğurur.'
+      '<b>Bakanlar ve kurumlar:</b> devlet aygıtının kapasitesi kurumsaldır (devlet kontrolü, yetki devri, bilgisayar altyapısı). Bakanın yeteneği tavsiyelerinin kalitesinde, raporlarının güvenilirliğinde ve yetki devredildiğinde kurumun yaptığı seçimlerde görünür; sağlığı bozulan bakan seyrek ve daha az güvenilir rapor verir, emekliliğini ister. Görevden alma ve tutuklama mümkündür ama hizip tepkisi doğurur.'
     ]],
     ['dunya', 'Diplomasi ve dünya', [
       '<b>Güven:</b> her ülke geçmişi hatırlar. Ziyaret, yardım ve anlaşmalar güveni artırır; tehdit, müdahale ve bozulan sözler azaltır.',

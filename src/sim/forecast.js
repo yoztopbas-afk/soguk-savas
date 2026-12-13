@@ -9,8 +9,31 @@
   F.clone = function (s) { var c = JSON.parse(JSON.stringify(s)); c._fc = true; return c; };
 
   // Bir aylık "sade" ilerleme: ekonomi → yasalar → beklentiler → cumhuriyet memnuniyeti
+  // V0.9 (§14.4): ortak tahmin çekirdeğinde dünya akışları. Rastgelelik yok: dünya döngüsü (şok söner), petrol fiyatı
+  // gerçek oyunla aynı hedefe (CW.World.oilTarget) yaklaşır, tahıl fiyatı ortalamaya döner; etki alanından döviz bugünkü
+  // düzeyde sürer; anlaşmalardan gelen yardım ve kredi geri ödemeleri işler; süresi dolan anlaşmalar (Dışişleri yenileme
+  // yetkisi yoksa) sona erer. Ülkelerin kendisi, savaşlar ve olaylar sabit varsayılır.
+  F.world = function (c) {
+    var w = c.world, e = c.econ;
+    if (w) { w.cycle = 0.012 * Math.sin(2 * Math.PI * c.t / 96 + (w.phase || 0)) + (w.shock || 0); w.shock = (w.shock || 0) * 0.95; }
+    if (CW.World && CW.World.oilTarget) e.oilIdx += (CW.World.oilTarget(c) - e.oilIdx) * 0.05;
+    e.grainPrice = CW.clamp(e.grainPrice + (1 - e.grainPrice) * 0.03, 0.7, 1.8);
+    e.reserves += (e.blocFx || 0) / 12;
+    var renew = c.fa && c.fa.pol && c.fa.pol.renew;
+    (c.treaties || []).forEach(function (t) {
+      if (t.status !== 'active') return;
+      if (t.months && c.t - t.start >= t.months && !(renew && t.clauses.every(function (x) { return ['trade', 'clearing', 'cultural', 'science'].indexOf(x.type) >= 0; }))) { t.status = 'expired'; return; }
+      var el = c.t - t.start;
+      t.clauses.forEach(function (x) {
+        if (!x.live || x.broken) return; var X = c.countries[x.to];
+        if (x.type === 'aid' && x.to === 'SU') e.reserves += x.amt / 12;
+        if (x.type === 'credit' && x.from === 'SU' && !x.disb && X && el > 24 && el < 24 + (x.term || 120)) e.reserves += x.amt / (x.term || 120) * (X.stab > 0.3 ? 1 : 0.2);
+      });
+    });
+  };
   F.step = function (c) {
     c.t++;
+    F.world(c);
     CW.Economy.month(c);
     CW.Politics.tickLaws(c);
     CW.Politics.expectStep(c);

@@ -235,6 +235,8 @@
       if (R.foc === 'influence' && pol.allow.influence && pol.risk >= 1 && L >= 1 && !G.has(s, id, 'press')) cand.push({ id: id, k: 'press', w: imp * 0.8 });
     });
     Object.keys(s.colonies).forEach(function (t) { if (s.countries[t]) return; var R = pol.reg[G.region(s, t)] || {}; if (R.foc === 'indep' && pol.allow.indep && R.pri && !G.has(s, t, 'indep')) cand.push({ id: t, k: 'indep', w: 40 * R.pri }); });
+    // V0.9 (§16.3): KGB başkanının yeteneği otomasyonda hedef seçiminin kalitesidir (zayıf başkan önemsiz hedeflere de kaynak ayırır)
+    if (CW.Ministers) cand.forEach(function (x) { x.w *= Math.max(0.2, 1 + 0.8 * CW.Ministers.noise(s, 'security', x.id + x.k)); });
     cand.sort(function (a, b) { return b.w - a.w; });
     for (var i = 0; i < cand.length && room > 0; i++) {
       var x = cand[i], cost = G.costOf(s, x.id, x.k, 1); if (cost > room) continue;

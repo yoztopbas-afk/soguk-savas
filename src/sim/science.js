@@ -8,7 +8,7 @@
   Sc.rp = function (s) {
     var e = s.econ, head = s.chars[s.inst.science.head];
     var spend = e.policy.science * e.gdp;
-    return spend * 6 * (0.6 + 0.08 * (head ? head.sk.sci : 5)) * (0.7 + 5 * e.policy.social) * (1 + 0.04 * s.sci.lvl.computing) * (s.laws.press >= 2 ? 1.05 : 1) * (s.inst.science.autonomy === 2 ? 1.06 : s.inst.science.autonomy === 0 ? 0.95 : 1) * (s.flags.lysenko ? 1 : 1);
+    return spend * 6 * 1.32 /* V0.9 karar A: bakan yeteneği çarpanı yok; 1953 değeri sabit (KALİBRASYON) */ * (0.7 + 5 * e.policy.social) * (1 + 0.04 * s.sci.lvl.computing) * (s.laws.press >= 2 ? 1.05 : 1) * (s.inst.science.autonomy === 2 ? 1.06 : s.inst.science.autonomy === 0 ? 0.95 : 1) * (s.flags.lysenko ? 1 : 1);
   };
   // V0.4: dünya sınırının (ABD) ötesindeki öncü araştırma katlanarak pahalılaşır
   Sc.cost = function (s, f) { var l = s.sci.lvl[f]; return 10 * Math.pow(1.3, l) * Math.pow(3, Math.max(0, l - s.sci.us[f] - 0.5)) * (s.us.cocomPlus && (f === 'computing' || f === 'industry') ? 1.15 : 1) * (f === 'agri' && s.flags.lysenkoism !== false && !s.flags.lysenkoEnd ? 1.4 : 1); };
@@ -19,7 +19,7 @@
     // Projeler
     var act = s.sci.active, n = act.length, heavyIdx = s.econ.sec.heavy.out / 35;
     act.forEach(function (p) {
-      var d = Sc.def(p.id); var f = Math.min(1, heavyIdx / d.ind) * Math.min(1, 3 / Math.max(1, n)) * (0.8 + 0.04 * ((s.chars[s.inst.science.head] || { sk: { sci: 5 } }).sk.sci));
+      var d = Sc.def(p.id); var f = Math.min(1, heavyIdx / d.ind) * Math.min(1, 3 / Math.max(1, n)) * 1.16 /* V0.9 karar A */;
       if (p.id === 'icbm' || p.id === 'sputnik' || p.id === 'manned' || p.id === 'lunar') { var kor = s.chars.korolev; if (kor && kor.alive) f *= 1.12; }
       p.prog += f / d.months * CW.Cap.speed(s);
     });
@@ -79,7 +79,7 @@
   // ---------- İstihbarat ----------
   In.capacity = function (s) {
     var e = s.econ, h = s.chars[s.inst.security.head];
-    return e.policy.intel * e.gdp * (0.5 + 0.1 * (h ? h.sk.sec : 5)) * (1 + 0.08 * s.sci.lvl.computing) + (s.intel.netBonus || 0);
+    return e.policy.intel * e.gdp * 1.2 /* V0.9 karar A: güvenlik başkanı kapasiteyi değil rapor güvenilirliğini etkiler (Know) */ * (1 + 0.08 * s.sci.lvl.computing) + (s.intel.netBonus || 0);
   };
   // V0.9: tahminler "bilinen dünya" katmanından (CW.Know) okunur; oyunun RNG akışını kullanmaz
   In.month = function (s) {

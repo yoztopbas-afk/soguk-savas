@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # QUICK=1: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 215 test (V0.9 aşama 10), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 223 test (V0.9 aşama 11), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -70,6 +70,8 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.9 KGB: gizli işler yalnız `CW.KGB` programlarıyla (`KGB.open/stop/setLvl`, istasyon `KGB.build`). Eski `fundLeft`/`coup`/`colony` eylemleri ve `Intel.network` kaldırıldı. Yüksek riskli programlar (`PROGS[k].ok`) otomasyonla açılmaz. CIA programları `s.cia.prog`; oyuncuya `KGB.ciaSeen` ile.
 - V0.9 savaş katılımı 0–6 (`Military.LEVELS`; 5 sınırlı müdahale, 6 doğrudan savaş). Diğer güçlerin katılımı `w.ext`, savaş deneyimi `s.wexp` (`Region.expMod`), işgaller `s.occ` (`Region.afterWar`). Bölgesel gündem ve rakiplikler `Region.AGENDA`.
 - V0.9 kuruluş gündemleri `CW.Orgs.ITEMS` (kuruluş başına madde listesi; `cond`, `run`); yeni kuruluş şablonları `CW.Orgs.TPL`. Oyuncuya giden kuruluş dosyası `org_item`.
+- V0.9 bakanlar (karar A): bakan yeteneği hiçbir kurum kapasitesini ya da dış ülke kararını sayısal değiştirmez; yalnızca `CW.Ministers` üzerinden tavsiye/rapor güveni, hatalı değerlendirme ve otomasyon seçim kalitesi. Yeni bir yetenek çarpanı eklemeyin.
+- V0.9 tahmin: ekonomik tahminler, planlar ve uyarılar tek çekirdeği (`CW.Forecast.step`, dünya akışları `Forecast.world`) kullanır; ayrı tahmin hesabı yazmayın.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.
 

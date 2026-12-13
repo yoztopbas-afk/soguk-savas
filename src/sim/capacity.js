@@ -11,15 +11,15 @@
   'use strict';
   var C = CW.Cap = {};
 
-  // Kapasite: kurum başkanlarının yeteneği, devlet kontrolü, yetki devri ayarları, bilgisayar teknolojisi.
+  // Kapasite: devlet kontrolü, yetki devri ayarları, bilgisayar teknolojisi. V0.9 (§16.1, karar A): bakan yeteneği
+  // kapasiteyi sayısal olarak değiştirmez (CW.Ministers.CAP_HEADS: 1953 kadrosunun ortalaması, KALİBRASYON).
   C.capacity = function (s) {
     var D = CW.DATA, heads = 0, n = 0, deleg = 0;
     Object.keys(s.inst).forEach(function (k) {
       var I = s.inst[k], h = s.chars[I.head], sk = D.institutions[k] ? D.institutions[k].skill : 'adm';
-      if (h) { heads += (h.sk[sk] + h.sk.adm) / 2; n++; }
       deleg += I.autonomy === 2 ? 0.8 : I.autonomy === 0 ? -0.4 : 0;
     });
-    var avg = n ? heads / n : 5;
+    var avg = CW.Ministers ? CW.Ministers.CAP_HEADS : 7;
     var cap = 8 + avg * 0.9 + (s.control - 50) / 12 + deleg + (s.sci.lvl.computing || 0) * 0.6 - (s.unrest || 0) / 25 + (s.laws.planning >= 2 ? 1 : 0);
     return CW.round(CW.clamp(cap, 6, 30), 1);
   };

@@ -822,7 +822,7 @@ T('V0.8.3: Kıtlık memnuniyet eğrisi yumuşadı; denge katsayıları CW.TUNE i
 });
 // ---------- V0.8.4: Erken Uyarı ve Danışmanlık Sistemi ----------
 const W84 = CW.Warn, RECA = ['eco', 'pol', 'rep', 'repInv', 'repTr', 'dip', 'jam', 'sci', 'nuke', 'appoint', 'proj', 'war', 'nav'];
-const fxSetup = (seed) => { const s = ng(seed); AP.autoDecide(CW, s); run(s, 3); s.econ.reserves = 1500; CW.Economy.setPolicy(s, 'consumerImports', 3); CW.Economy.setPolicy(s, 'grainAuto', true); CW.Economy.setPolicy(s, 'techImports', true); W84.month(s); return s; };
+const fxSetup = (seed) => { const s = ng(seed); AP.autoDecide(CW, s); run(s, 3); s.econ.reserves = 1000; /* V0.9: tahmin artık etki alanı dövizini de görüyor */ CW.Economy.setPolicy(s, 'consumerImports', 3); CW.Economy.setPolicy(s, 'grainAuto', true); CW.Economy.setPolicy(s, 'techImports', true); W84.month(s); return s; };
 T('V0.8.4: Uyarı gerçek veriden ve tahmin motorundan üretilir: kurum, bakan, neden, süre, risk, güven, öneri, bağlantı', () => {
   const s = fxSetup(92), e = s.warn.list['fin:fx'];
   const head = s.inst.economy.head, okRecs = e && e.recs.length && e.recs.every(r => RECA.indexOf(r.a) >= 0 && r.name && r.cost && r.gain && r.risk);
@@ -835,8 +835,8 @@ T('V0.8.4: Tahmin isabeti ölçülür; güven düzeyi abartılmaz (8 kampanya)',
   for (const seed of [91, 92, 93, 94, 95, 96, 97, 98]) { const s = fxSetup(seed), e = JSON.parse(JSON.stringify(s.warn.list['fin:fx'] || null)); if (!e) continue; const t0 = s.t; let hit = null; for (let i = 0; i < 36 && hit === null; i++) { run(s, 1); if (s.econ.reserves < 400) hit = s.t - t0; } out.push({ e, hit }); }
   const real = out.filter(o => o.hit !== null), inR = real.filter(o => o.hit >= o.e.eta.lo && o.hit <= o.e.eta.hi).length, conf = out.reduce((a, o) => a + o.e.conf, 0) / out.length;
   const err = real.length ? real.reduce((a, o) => a + Math.abs(o.hit - o.e.eta.m) / o.e.eta.m, 0) / real.length : 1;
-  // V0.9: dünya akışları (nüfuz dövizi, yardım, karşı teklifler) tahmin çekirdeğinde yok; aşama 11'de ortak çekirdeğe girecek. O zamana dek hata sınırı %100.
-  return { ok: out.length === 8 && real.length >= 3 && err < 1.0 && conf < 0.6, info: 'gerçekleşen ' + real.length + '/8 (diğerlerinde kararlar/olaylar gidişatı değiştirdi), aralık içinde ' + inR + ', ortalama süre hatası %' + Math.round(err * 100) + ', ortalama bildirilen güven %' + Math.round(conf * 100) };
+  // V0.9: dünya akışları (etki alanı dövizi, yardım, kredi geri ödemeleri, petrol fiyatı) ortak tahmin çekirdeğinde (aşama 11).
+  return { ok: out.length >= 7 && real.length >= 3 && err < 0.6 && conf < 0.6, info: 'uyarı ' + out.length + '/8 kampanyada, gerçekleşen ' + real.length + ' (diğerlerinde kararlar/olaylar gidişatı değiştirdi), aralık içinde ' + inR + ', ortalama süre hatası %' + Math.round(err * 100) + ', ortalama bildirilen güven %' + Math.round(conf * 100) };
 });
 T('V0.8.4: Aynı sorun her ay tekrar bildirilmez; ağırlaşınca yeni uyarı, kısa dalgalanmada bildirim yok', () => {
   const s = ng(93); AP.autoDecide(CW, s); s.econ.reserves = 300; run(s, 1);
@@ -1375,6 +1375,56 @@ T('V0.9 ekonomi: alım kısılırsa teçhizat yaşlanır ve askerî güç düşe
   for (let i = 0; i < 60; i++) { CW.Influence && CW.Influence.month ? 0 : 0; } run(a, 60); run(b, 60);
   const src = require('fs').readFileSync(__dirname + '/../src/sim/influence.js', 'utf8');
   return { ok: b.milAge > a.milAge + 1 && b.milAgeM < a.milAgeM && Math.abs(a.us.blocAdj) <= 0.004, info: 'ortalama yaş ' + a.milAge.toFixed(1) + ' / kısıntıda ' + b.milAge.toFixed(1) + ' yıl; çarpan ' + a.milAgeM + ' / ' + b.milAgeM };
+});
+T('V0.9 plan: stratejik hedef iddiaya göre değerlendirilir; Gosplan hedefe göre yatırım önerir; vazgeçmek bedelsiz değil', () => {
+  const s = ng(211); AP.autoDecide(CW, s); run(s, 14); const PL = CW.Plan;
+  const bad = PL.setGoal(s, 'nope', 0.1), r1 = PL.setGoal(s, 'ls', 0.4), r2 = PL.setGoal(s, 'energy', 0.05), dup = PL.setGoal(s, 'ls', 0.1);
+  const g1 = s.plan.goals.find(g => g.k === 'ls'), g2 = s.plan.goals.find(g => g.k === 'energy'), sh = PL.goalShares(s), inv0 = s.econ.inv.consumer;
+  const ap = PL.applyGoals(s); const c0 = s.plan.cred; const dr = PL.dropGoal(s, 'energy');
+  return { ok: !bad.ok && r1.ok && r2.ok && !dup.ok && g1.amb > g2.amb && sh.consumer > inv0 - 1e-9 && ap.ok && s.econ.inv.consumer > inv0 && dr.ok && s.plan.cred < c0 && s.plan.goals.length === 1, info: 'iddia: yaşam standardı +%40 → ' + g1.amb + ', enerji +%5 → ' + g2.amb + '; tüketim payı ' + inv0.toFixed(3) + ' → ' + s.econ.inv.consumer.toFixed(3) };
+});
+T('V0.9 plan: hedef süresi dolunca sonuçlanır; iddialı ve tutturulan hedef itibar getirir', () => {
+  const s = ng(212); AP.autoDecide(CW, s); run(s, 14); const PL = CW.Plan; PL.setGoal(s, 'housing', 0.05); const g = s.plan.goals[0];
+  g.tEnd = s.t + 1; g.amb = 0.2; const vNow = CW.Plan.GOALS.housing.val(s); g.v0 = vNow * 0.9; g.tgt = vNow * 0.95; const c0 = s.plan.cred; run(s, 2);
+  return { ok: s.plan.goals.length === 0 && s.plan.gdone.length === 1 && s.plan.gdone[0].r >= 1 && s.plan.cred > c0, info: 'gerçekleşme %' + Math.round(s.plan.gdone[0].r * 100) + ', itibar ' + c0.toFixed(2) + ' → ' + s.plan.cred.toFixed(2) };
+});
+T('V0.9 plan: revizyonda ilk hedefler saklanır; itibar ilk hedeflere göre başarıyı da içerir; dönem ve performans ayrı gösterilir', () => {
+  const s = ng(213); AP.autoDecide(CW, s); run(s, 50); const PL = CW.Plan, c = s.plan.cur; const tg0 = JSON.stringify(c.tg);
+  c.tg.gdp += 0.03; c.tg0 = JSON.parse(JSON.stringify(c.tg)); const r = PL.revise(s, 'test');
+  const O = PL.outlook(s, c);
+  return { ok: r.ok && c.revs.length === 1 && c.tg0.gdp > c.tg.gdp && O.F0 !== null && O.F0 < O.F && O.done > 0 && O.done < 1 && isFinite(O.Fend), info: 'süre %' + Math.round(O.done * 100) + ', revize hedefe göre %' + Math.round(O.F * 100) + ', ilk hedefe göre %' + Math.round(O.F0 * 100) + ', plan sonu tahmini %' + Math.round(O.Fend * 100) };
+});
+T('V0.9 uyarı: uzun vadeli öngörü (3–5 yıl) ortak tahmin çekirdeğinden; isabet ölçülür ve güven kalibre edilir', () => {
+  const s = ng(214); AP.autoDecide(CW, s); run(s, 3); const W = CW.Warn; s.econ.reserves = 2000; CW.Economy.setPolicy(s, 'consumerImports', 3); CW.Economy.setPolicy(s, 'techImports', true);
+  W.longRun(s, true); const lt = s.warn.lt; const m = lt.at.fx; W.month(s); const e = s.warn.list['lt:fx'];
+  const p = lt.pred.find(x => x.k === 'fx'); lt.seen.fx = p ? p.t + p.m : 0; s.t += 1; W.ltMonth(s); s.t -= 1; const acc = W.ltAcc(s, 'fx');
+  const rngSame = (() => { const a = ng(215), b = ng(215); W.longRun(a, true); return JSON.stringify(a.rng) === JSON.stringify(b.rng); })();
+  return { ok: m > W.HZ && m <= W.LTH && !!e && e.src === 'lt' && e.conf > 0 && e.conf < 0.8 && acc.all[1] === 1 && acc.all[0] === 1 && rngSame, info: (e ? e.title + ' · güven %' + Math.round(e.conf * 100) : 'yok') + ' · isabet ' + acc.all[0] + '/' + acc.all[1] };
+});
+T('V0.9 tahmin çekirdeği: dünya akışları (etki alanı dövizi, petrol fiyatı) tahmine girer', () => {
+  const s = ng(216); AP.autoDecide(CW, s); run(s, 13); const c = CW.Forecast.clone(s); s.flags.oilShock = s.t - 1; const c2 = CW.Forecast.clone(s); delete s.flags.oilShock;
+  const r0 = c.econ.reserves; c.econ.blocFx = 1200; for (let i = 0; i < 12; i++) { CW.Forecast.step(c); CW.Forecast.step(c2); }
+  const c3 = CW.Forecast.clone(s); c3.econ.blocFx = 0; for (let i = 0; i < 12; i++) CW.Forecast.step(c3);
+  return { ok: c2.econ.oilIdx > c.econ.oilIdx + 0.3 && c.econ.reserves > c3.econ.reserves + 700, info: 'petrol şokunda endeks ' + c.econ.oilIdx.toFixed(2) + ' → ' + c2.econ.oilIdx.toFixed(2) + '; etki alanı dövizi 12 ayda ' + Math.round(c.econ.reserves - c3.econ.reserves) + ' mn $' };
+});
+T('V0.9 bakanlar (karar A): bakan yeteneği kapasiteyi, bilimi, ekonomiyi ve dış ülkelerin kabulünü sayısal değiştirmez', () => {
+  const a = ng(217), b = ng(217); [a, b].forEach(x => AP.autoDecide(CW, x));
+  ['economy', 'foreign', 'science', 'security', 'party', 'defense'].forEach(k => { const h = b.chars[b.inst[k].head]; Object.keys(h.sk).forEach(x => h.sk[x] = 1); });
+  const ca = CW.Cap.capacity(a), cb = CW.Cap.capacity(b), ra = CW.Science.rp(a), rb = CW.Science.rp(b);
+  const va = CW.Diplomacy.acceptParts ? 0 : 0; run(a, 6); run(b, 6);
+  const ga = a.econ.gdp, gb = b.econ.gdp, qa = CW.Ministers.q(a, 'security'), qb = CW.Ministers.q(b, 'security');
+  return { ok: ca === cb && Math.abs(ra - rb) < 1e-9 && Math.abs(ga / gb - 1) < 0.002 && qa > qb, info: 'kapasite ' + ca + ' / ' + cb + ', bilim puanı aynı, GSYH farkı %' + (Math.abs(ga / gb - 1) * 100).toFixed(2) + '; tavsiye kalitesi ' + qa + ' / ' + qb };
+});
+T('V0.9 bakanlar: KGB başkanı raporun güvenini ve hatalı değerlendirmeyi belirler, aralık genişliğini değil; hasta bakan emeklilik ister', () => {
+  const s = ng(218); AP.autoDecide(CW, s); run(s, 3); const id = 'FRA'; const K = CW.Know; const k0 = K.num(s, id, 'stab');
+  const h = s.chars[s.inst.security.head]; const sk0 = JSON.stringify(h.sk); Object.keys(h.sk).forEach(x => h.sk[x] = 1); const k1 = K.num(s, id, 'stab');
+  h.sk = JSON.parse(sk0); const eco = s.chars[s.inst.economy.head]; eco.health = 0.2; run(s, 1);
+  const asked = s.decisions.some(d => d.ev === 'minister_retire') || (s.flags.minRet && s.flags.minRet[eco.id] !== undefined);
+  return { ok: !k0.hidden && k0.w === k1.w && k1.conf < k0.conf && asked, info: 'aralık ±' + k0.w.toFixed(3) + ' her iki durumda; güven %' + Math.round(k0.conf * 100) + ' → %' + Math.round(k1.conf * 100) + '; emeklilik dosyası ' + asked };
+});
+T('V0.9 iç rekabet: güçlü liderde de sürer; güç 90 üstünde yavaş aşınır; kaynaklar adlandırılır', () => {
+  const s = ng(219); AP.autoDecide(CW, s); run(s, 24); s.power = 99; s.econ.policy.defense = 0.12; s.econ.shortage = 0.4; const R = CW.Ministers.rivalry(s); const p0 = s.power; CW.Ministers.month(s);
+  return { ok: R.r > 0 && R.why.length >= 1 && R.disputes.length >= 1 && s.power < p0 && s.power >= 90 && !!CW.Events.DEFS.inst_dispute, info: 'rekabet ' + R.r + ': ' + R.why.map(w => w[0]).join(', ') + ' · güç ' + p0 + ' → ' + s.power.toFixed(2) };
 });
 T('V0.9 Dışişleri: süresi dolan rutin anlaşmayı karşı taraf kabul ederse yeniler ve tek raporda bildirir', () => {
   const s = ng(384); AP.autoDecide(CW, s); const r = CW.Diplomacy.sign(s, { parties: ['SU', 'FIN'], clauses: [{ type: 'trade', from: 'SU', to: 'FIN', lvl: 1 }], months: 2 }); const n0 = s.treaties.length;

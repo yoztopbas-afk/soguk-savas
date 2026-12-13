@@ -113,7 +113,7 @@
     parts.push(['Güven', rel.trust / 6]);
     var viol = CW.sum(s.memory.filter(function (m) { return m.a === xid && m.b === 'SU' && m.type === 'violation'; }), function (m) { return m.mag * CW.Memory.weight(s, m); }) / 2;
     if (viol) parts.push(['Geçmişte bozulan sözler', viol]);
-    if (fm) parts.push(['Dışişleri bakanı', (fm.sk.dip - 5) * 1.2 + (s.inst.foreign.autonomy - 1) * 1.5]);
+    if (fm) parts.push(['Dışişleri aygıtı', 2 + (s.inst.foreign.autonomy - 1) * 1.5]); // V0.9 karar A: kurumsal, bakan yeteneğinden bağımsız
     if (X.suStatus === 'satellite') parts.push(['Moskova\'ya bağımlılık', 14]);
     if (X.eco < -0.75) parts.push(['Antikomünist yönetim', -6]);
     var fear = s.memory.filter(function (m) { return m.a === xid && m.b === 'SU' && m.type === 'threat' && s.t - m.t < 6; }).length;

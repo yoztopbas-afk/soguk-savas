@@ -39,7 +39,7 @@
     tr.push([su ? 'Sovyet modelinin çekiciliği' : 'Amerikan modelinin çekiciliği', soft]);
     var aid = su ? c.aidSU : c.aidUS; if (aid > 0.1) tr.push(['Son yardımlar', Math.min(20, aid * 2)]);
     tr.push(['Tehdit algısı', -r.threat * 0.25]);
-    if (su) { var fm = s.chars[s.inst.foreign.head]; if (fm) tr.push(['Dışişleri yönetimi (' + fm.name + ')', (fm.sk.dip - 5) * 1.5]); }
+    if (su) { var fm = s.chars[s.inst.foreign.head]; if (fm) tr.push(['Dışişleri aygıtı', 3]); /* V0.9 karar A (KALİBRASYON) */ }
     else tr.push(['ABD yönetimi', (s.us.skill - 6) * 1.0]);
     var base = c.relBase && c.relBase[sp] ? c.relBase[sp] * Math.exp(-s.t / 240) : 0; if (Math.abs(base) > 0.5) tr.push(['Tarihsel arka plan (1953 öncesi)', base]);
     if (su && c.suStatus === 'satellite') tr.push(['Uydu statüsü (dayatılan yakınlık)', 8]);
@@ -126,11 +126,15 @@
     var w = s.world = s.world || { phase: CW.rnd(s, 0, 6.28), shock: 0 };
     w.cycle = 0.012 * Math.sin(2 * Math.PI * s.t / 96 + w.phase) + w.shock; w.shock *= 0.95;
     var e = s.econ;
+    e.oilIdx += (W.oilTarget(s) - e.oilIdx) * 0.05;
+    e.grainPrice = CW.clamp(e.grainPrice + 0.01 * CW.gauss(s) + (1 - e.grainPrice) * 0.03, 0.7, 1.8);
+  };
+  // V0.9: petrol fiyatı hedefi ayrı işlev — tahmin çekirdeği (CW.Forecast.world) aynı hedefi kullanır
+  W.oilTarget = function (s) {
     var oilT = (s.flags.oilShock ? 1 + 2.2 * Math.exp(-(s.t - s.flags.oilShock) / 150) : 1) * (CW.isMember(s, 'OPEC', 'SAU') ? 1.15 : 1)
       * (s.flags.oilWar !== undefined ? 1 - 0.5 * Math.exp(-(s.t - s.flags.oilWar) / 90) : 1) * (s.flags.oilShock2 !== undefined ? 1 + 1.2 * Math.exp(-(s.t - s.flags.oilShock2) / 60) : 1) * (s.flags.oilBoom !== undefined ? 1 + 0.12 * Math.min(8, (s.t - s.flags.oilBoom) / 12) : 1); // V0.6: petrol savaşı, ikinci şok, 2000'ler patlaması
     if (s.orgs.OPEC && s.orgs.OPEC.active && s.orgs.OPEC.pricePol) oilT *= 1 + s.orgs.OPEC.pricePol; // V0.9: OPEC'in fiyat politikası (kuruluş gündemi)
-    e.oilIdx += (oilT - e.oilIdx) * 0.05;
-    e.grainPrice = CW.clamp(e.grainPrice + 0.01 * CW.gauss(s) + (1 - e.grainPrice) * 0.03, 0.7, 1.8);
+    return oilT;
   };
 
   // ---------- Hafif ülke modelleri ----------
