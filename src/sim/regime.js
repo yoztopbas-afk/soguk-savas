@@ -16,20 +16,25 @@
     var pol = c.pol, out = [];
     pol.f.forEach(function (x) {
       var T = P().TYPES[x.k] || { pole: 0 }, inC = pol.coal.indexOf(x.k) >= 0, w;
-      if (x.k === 'army' || x.k === 'sec') w = (x.inst * 0.7 + x.org * 0.3) * Math.max(0.05, 1 - x.sat) * (x.k === 'army' ? 1.2 : 0.6);
+      if (x.k === 'army' || x.k === 'sec') w = (x.inst * 0.7 + x.org * 0.3) * Math.max(0.05, 1 - x.sat) * (x.k === 'army' ? 1.2 : 0.6) * (c.gov === 'communist' ? 0.3 : 1); // tek parti rejiminde ordu partinin denetiminde
       else w = P().pow(x) * Math.max(0.05, 1 - x.sat) * (0.3 + x.org) * (inC ? 0.25 : 1);
       if (c.suBacked) w *= 1 + c.suBacked * Math.max(0, T.pole + 0.2) * 2;
-      if (c.usBacked) w *= 1 + c.usBacked * Math.max(0, 0.2 - T.pole) * 2;
+      if (c.usBacked) w *= 1 + c.usBacked * Math.max(0, 0.2 - T.pole) * 2 * (1 - (c.shield || 0));
+      if ((x.k === 'army' || x.k === 'sec') && c.shield) w *= 1 - c.shield * 0.5; // eğitilmiş güvenlik servisi darbeleri zorlaştırır
       out.push({ k: x.k, w: w });
     });
     return out.sort(function (a, b) { return b.w - a.w; });
   };
-  R.leftStrong = function (c) { var L = P().get(c, 'left'); return !!(L && L.sup >= 0.25 && L.org >= 0.35); };
+  // Güçlü sol: geniş ve örgütlü sol hareket + kayda değer bir komünist parti (ya da güçlü Sovyet desteği)
+  R.leftStrong = function (c) { var L = P().get(c, 'left'), cp = c.cp || { str: 0 }; return !!(L && L.sup >= 0.25 && L.org >= 0.35 && (cp.str >= 0.15 || (c.suBacked || 0) > 0.5)); };
   // Sonuç yönetim türü: önde olan odak + diğerlerinin gücü
   R.outcome = function (s, c, lead) {
     var pw = function (k) { var x = P().get(c, k); return x ? P().pow(x) : 0; }, L = P().get(c, 'left');
     var armyStrong = pw('army') > 0.45;
-    if (c.gov === 'communist') { // sosyalist yönetimden çıkış
+    if (c.gov === 'communist') { // sosyalist yönetimden çıkış yalnızca tek parti düzeni gerçekten çözülürken; aksi halde parti içi değişim
+      var x0 = P().get(c, lead), all = 0; c.pol.f.forEach(function (y) { all += P().pow(y); });
+      var collapse = x0 && all && P().pow(x0) / all > 0.3 && (CW.year(s.t) >= 1985 || (s.flags.erosion || 0) > 10 || c.stab < 0.08);
+      if (!collapse) return 'communist';
       if (lead === 'rel' || lead === 'mid' || lead === 'biz' || lead === 'stu') return 'democracy';
       if (lead === 'nat' || lead === 'reform' || lead === 'reg') return 'natleft';
       if (lead === 'army' || lead === 'sec') return 'military';
@@ -64,13 +69,15 @@
     opts = opts || {}; if (!c.pol) P().newPol(s, c);
     var old = c.gov, lead = opts.lead || leadOf(s, c, opts.forced), gov = opts.gov || R.outcome(s, c, lead);
     if (c.suStatus === 'satellite' && gov === 'natleft') gov = 'communist'; // uydu: reformcu-milliyetçi parti yönetimi
-    if (gov === old && !opts.gov) gov = lead === 'army' ? (old === 'military' ? 'authoritarian' : 'military') : old;
+    var inner = gov === old && old === 'communist' && !opts.gov; // parti içi değişim: rejim aynı, çizgi ve kadro değişir
+    if (gov === old && !opts.gov && !inner) gov = lead === 'army' ? (old === 'military' ? 'authoritarian' : 'military') : old;
     var T = P().TYPES[lead] || { eco: 0, pole: 0, sov: 0.5 };
     var path = opts.path || (lead === 'army' || lead === 'sec' ? 'coup' : 'revolution');
     c.gov = gov; c.govSince = s.t; c.stab = 0.45;
     c.eco = CW.clamp((c.eco || 0) * 0.5 + T.eco * 0.5 + (gov === 'communist' ? 0.3 : 0), -1, 1);
     c.sov = CW.clamp((c.sov || 0.5) * 0.7 + T.sov * 0.3, 0.05, 0.98);
-    c.leader = c.suStatus === 'satellite' && gov === 'communist' && old === 'communist' ? 'Reformcu-milliyetçi parti yönetimi' : LEADER[gov] || 'Yeni yönetim';
+    c.leader = inner ? (lead === 'reform' ? 'Reformcu parti yönetimi' : lead === 'nat' || lead === 'reg' ? 'Milliyetçi parti yönetimi' : lead === 'cadre' ? 'Radikal parti yönetimi' : 'Yeni parti yönetimi') : c.suStatus === 'satellite' && gov === 'communist' && old === 'communist' ? 'Reformcu-milliyetçi parti yönetimi' : LEADER[gov] || 'Yeni yönetim';
+    if (inner && lead === 'reform' && c.flags && !c.flags.reformed) c.flags.reformed = s.t;
     c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) + T.pole * 35; c.relBase.USA = (c.relBase.USA || 0) - T.pole * 35;
     if (c.suStatus === 'satellite' && gov !== 'communist') c.suStatus = 'none';
     if (c.suStatus === 'satellite' && old === 'communist' && gov === 'communist') c.relBase.SU -= 40;
@@ -80,6 +87,7 @@
     CW.Memory.leaderChanged(s, c.id);
     c.pol.gov = gov; P().regime(s, c);
     R.begin(s, c, old, lead, path);
+    if (inner) { CW.hist(s, c.name + '\'da parti içi değişim: ' + c.leader.toLowerCase() + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLowerCase() : lead) + ').', 2, 'world'); CW.news(s, c.name + '\'da parti yönetimi değişti', null, 1, 'world'); return gov; }
     var how = { coup: 'askerî darbe', revolution: lead === 'left' || lead === 'cadre' ? 'devrim' : 'ayaklanma', foreign: 'dış müdahale', counter: 'karşı darbe', election: 'seçim' }[path] || 'yönetim değişikliği';
     CW.hist(s, c.name + '\'da ' + how + ': ' + (GOVTXT[old] || old) + ' yerine ' + (GOVTXT[gov] || gov) + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLowerCase() : lead) + ').', 2, 'world');
     CW.news(s, c.name + '\'da ' + how, {

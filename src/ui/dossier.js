@@ -93,7 +93,7 @@
       else {
         var pub = CW.Intel.public(s, c.id), est = s.intel.est[c.id];
         h += '<h3>Kamuya açık bilgiler</h3><div class="grid2">' + kpi('GSYH', CW.fmt(c.gdp, 0) + ' mlr $') + kpi('Nüfus', CW.fmt(c.pop, 1) + ' mn') + kpi('Resmî büyüme', CW.pct(pub.growth)) + kpi('İstikrar (resmî)', CW.fmt(pub.stab * 100)) + '</div>' + (pub.closed ? '<div class="muted small">Kapalı rejim: resmî veriler güvenilir olmayabilir.</div>' : '');
-        h += U.knowBlock(s, c) + btn(s.intel.watch.indexOf(c.id) >= 0 ? 'Öncelikli hedeften çıkar' : 'Öncelikli istihbarat hedefi yap', 'watch', { v: c.id }, null, 'sm sec');
+        h += U.knowBlock(s, c) + U.kgbStationBlock(s, c.id) + U.kgbProgBlock(s, c.id) + btn(s.intel.watch.indexOf(c.id) >= 0 ? 'Öncelikli hedeften çıkar' : 'Öncelikli istihbarat hedefi yap', 'watch', { v: c.id }, null, 'sm sec');
         if (R) { var x = CW.World.explain(s, c.id, 'SU'); h += '<details><summary>Güven neden bu düzeyde?</summary>' + whyList(x.trust) + '</details><details><summary>Tehdit algısının nedenleri</summary>' + whyList(x.threat) + '</details>'; }
       }
     }
@@ -110,10 +110,9 @@
   S.colony = function (s, a) {
     var col = s.colonies[a.id]; if (!col) { var o = s.terr[a.id]; return S.country(s, { id: o }); }
     var h = '<div class="dhead">' + flag(s, col.owner) + '<div class="dmeta"><b>' + E(CW.cname(s, col.owner)) + ' yönetiminde</b><br>Sömürge / vesayet bölgesi</div></div>';
-    h += '<h3>Bağımsızlık baskısı</h3>' + rel('Baskı', col.pr * 100, 0, 100) + rel('Sovyet desteği', (col.suSupport || 0) * 100, 0, 100, 'c');
-    h += '<p class="small">Baskı 100\'e ulaştığında bölge barışçıl yoldan ya da savaşla bağımsız olur. Yeni devletler otomatik olarak sosyalist olmaz; kendi çıkarlarına göre karar verir.</p>';
-    var cd = col.flags && col.flags.cd_colony && s.t < col.flags.cd_colony;
-    h += btn('Bağımsızlık hareketini destekle (5 mn $)', 'colSup', { v: a.id }, cd ? 'Süreç sürüyor' : null) + '<p class="muted small">Destek, bağımsızlık sonrası yeni devletin Moskova\'ya güvenini artırır; ' + E(CW.cname(s, col.owner)) + ' ile ilişkiyi bozar.</p>';
+    h += '<h3>Bağımsızlık baskısı</h3>' + rel('Baskı', col.pr * 100, 0, 100) + rel('Sovyet desteği (doygun ölçek)', CW.colSup(col) * 100, 0, 100, 'c');
+    h += '<p class="small">Baskı 100\'e ulaştığında bölge barışçıl yoldan ya da savaşla bağımsız olur. Yeni devletin karakterini hareket belirler: Sovyet desteğiyle silahlı mücadele ve güçlü sol sosyalist, destek ya da silahlı mücadele milliyetçi-solcu, destek yoksa Batı yanlısı ya da tarafsız bir yönetim doğurur. Yeni devlet yüksek egemenlikle doğar ve Moskova\'ya otomatik bağlanmaz.</p>';
+    h += U.kgbProgBlock(s, a.id);
     h += btn(E(CW.cname(s, col.owner)) + ' dosyasını aç', 'side', { v: 'country', id: col.owner }, null, 'sm sec');
     return { title: col.name, html: h };
   };
@@ -163,7 +162,7 @@
 // V0.4: ülkenin iç siyaseti (komünist parti, bağımlılık, dış tehdit) ve kırmızı hat
 (function () {
   'use strict';
-  var U = CW.UI, E = CW.esc, IN = CW.Influence;
+  var U = CW.UI, E = CW.esc, IN = CW.Influence, H = U.H;
   var bar = function (lbl, v, max, cls, note) { var p = CW.clamp(v / max, 0, 1) * 100; return '<div class="relrow wide"><span>' + lbl + '</span><div class="dbar ' + (cls || '') + '"><i style="left:0;width:' + p.toFixed(0) + '%"></i></div><span class="v">' + note + '</span></div>'; };
   U.innerBlock = function (s, c) {
     if (!IN) return '';
@@ -199,6 +198,34 @@
     h += '<div class="muted small">KGB tahmini · istasyon ' + E(KN.LVL[KF.lvl]) + ' · güven ' + E(KN.CONFTXT(KF.conf)) + ' · ' + E(KN.ageTxt(KF.age)) + '. Kalın yazılı odaklar hükümeti taşır; dışarıdaki örgütlü ve memnuniyetsiz odaklar istikrarı aşındırır.</div>';
     return h;
   };
+  // V0.9: KGB istasyonu ve programlar (ülke ve sömürge dosyası)
+  U.kgbStationBlock = function (s, id) {
+    var G = CW.KGB, KN = CW.Know; if (!G) return ''; G.init(s); var st = s.kgb.st[id] || { lvl: 0 }, L = Math.min(3, KN.lvl(s, id)), why = G.buildCheck(s, id), to = Math.min(3, st.lvl + 1), B = G.STBUILD[to];
+    var h = '<h3>KGB istasyonu</h3><div class="small">Düzey: <b>' + E(KN.LVL[L]) + '</b>' + (st.build ? ' · ' + E(KN.LVL[st.build.to]) + ' düzeyine çıkarılıyor (' + st.build.left + ' ay)' : '') + ' · bakım ' + CW.fmt(G.STLVL[st.lvl] || 0, 1) + ' mn $/ay</div>';
+    if (st.lvl < 3 && !st.build) h += U.btn('İstasyonu ' + KN.LVL[to] + ' düzeyine çıkar (' + B[0] + ' mn $, ~' + B[1] + ' ay)', 'kgbBuild', { v: id }, why, 'sm');
+    var ci = G.ciaSeen(s, id); if (ci) h += '<div class="small neg" style="margin-top:4px">Tespit edilen CIA faaliyeti: ' + E(CW.Polity.TYPES[ci.fund] ? CW.Polity.TYPES[ci.fund].n.toLowerCase() : ci.fund) + ' finanse ediliyor (' + E(CW.dateStr(ci.since)) + '\'den beri)' + (ci.off !== null ? ', subay ağı %' + CW.fmt(ci.off * 100) : '') + '.</div>' + U.btn('CIA operasyonunu ifşa et', 'kgbExposeCIA', { v: id }, null, 'sm sec');
+    return h;
+  };
+  U.kgbProgBlock = function (s, id) {
+    var G = CW.KGB; if (!G) return ''; G.init(s); var cur = s.kgb.prog[id] || {}, c = s.countries[id], E2 = E;
+    var h = '<h3>KGB programları</h3>';
+    var win = G.window(s, id); if (win.length) h += '<div class="small pos">Fırsat penceresi: ' + E(win.join(', ')) + ' (etki ×' + CW.fmt(G.winMult(s, id), 1) + ')</div>';
+    var ks = Object.keys(cur);
+    if (ks.length) h += ks.map(function (k) { var p = cur[k], D = G.PROGS[k]; return '<div class="topic"><span class="tt"><b>' + E2(D.n) + '</b> · düzey ' + p.lvl + (p.foc && CW.Polity.TYPES[p.foc] ? ' · hedef: ' + E2(CW.Polity.TYPES[p.foc].n.toLowerCase()) : '') + (p.auto ? ' · KGB planı' : '') + '<br><span class="muted">' + E2(CW.dateStr(p.t0)) + '\'den beri · ' + CW.fmt(G.costOf(s, id, k, p.lvl), 1) + ' mn $/ay · ifşa riski ~%' + CW.fmt((p.heat || 0) * 100, 1) + '/ay' + (k === 'coup' ? ' · hazırlık %' + CW.fmt(p.p * 100) : '') + (p.paused ? ' · <b class="neg">döviz yetersiz, duraklatıldı</b>' : '') + '</span></span>' + (p.lvl > 1 ? U.btn('Azalt', 'kgbLvl', { v: id, k: k, n: p.lvl - 1 }, null, 'sm sec') : '') + (p.lvl < 3 && k !== 'coup' ? U.btn('Artır', 'kgbLvl', { v: id, k: k, n: p.lvl + 1 }, null, 'sm sec') : '') + U.btn('Durdur', 'kgbStop', { v: id, k: k }, null, 'sm sec') + '</div>'; }).join('');
+    else h += '<div class="small muted">Bu hedefte yürüyen program yok.</div>';
+    var avail = Object.keys(G.PROGS).filter(function (k) { return !cur[k] && k !== 'coup' || (k === 'coup' && !cur[k] && c && (c.offNet || 0) >= 0.6); });
+    h += '<details><summary>Yeni program aç</summary>' + avail.map(function (k) {
+      var D = G.PROGS[k], why = G.openCheck(s, id, k, {}), foc = '';
+      if (D.foc && c && c.pol && !why) { var opts = (Array.isArray(D.foc) ? D.foc : c.pol.f.map(function (x) { return x.k; })).filter(function (f) { return CW.Polity.get(c, f); }); foc = '<select data-kgbfoc="' + k + '">' + opts.map(function (f) { return '<option value="' + f + '">' + E2(CW.Polity.TYPES[f].n) + '</option>'; }).join('') + '</select> '; }
+      return '<div class="topic"><span class="tt"><b>' + E2(D.n) + '</b>' + (D.ok ? ' <span class="pill red">onay ve yüksek risk</span>' : '') + '<br><span class="muted">' + E2(D.d) + ' Gerekli istasyon: ' + E2(CW.Know.LVL[D.req] || 'yok') + '. Düzey 1: ' + CW.fmt(G.costOf(s, id, k, 1), 1) + ' mn $/ay.</span></span>' + foc + U.btn('Aç', 'kgbOpen', { v: id, k: k }, why, 'sm') + '</div>';
+    }).join('') + '</details>';
+    return h;
+  };
+  H.kgbBuild = function (el) { U.res(CW.KGB.build(U.s, el.dataset.v)); };
+  H.kgbOpen = function (el) { var k = el.dataset.k, sel = document.querySelector('[data-kgbfoc="' + k + '"]'); if (CW.KGB.PROGS[k].ok && !U.conf(CW.KGB.PROGS[k].n + ': yüksek riskli operasyon. İfşa olursa ağır siyasi bedeli olur. Onaylıyor musunuz?')) return; U.res(CW.KGB.open(U.s, el.dataset.v, k, { lvl: 1, foc: sel ? sel.value : null })); };
+  H.kgbLvl = function (el) { U.res(CW.KGB.setLvl(U.s, el.dataset.v, el.dataset.k, +el.dataset.n)); };
+  H.kgbStop = function (el) { U.res(CW.KGB.stop(U.s, el.dataset.v, el.dataset.k)); };
+  H.kgbExposeCIA = function (el) { U.res(CW.KGB.exposeCIA(U.s, el.dataset.v)); };
   // V0.9: istihbarat sekmesi — bilinen dünya katmanından
   U.knowBlock = function (s, c) {
     var kpi = U.kpi, KN = CW.Know, L = Math.min(3, KN.lvl(s, c.id)), st = KN.num(s, c.id, 'stab'), lf = KN.num(s, c.id, 'left'), ml = KN.num(s, c.id, 'mil', 0, 1e6, 'rel'), gr = KN.num(s, c.id, 'g', -1, 1, 0.15), cr = KN.coupRisk(s, c.id), fo = KN.foreignOps(s, c.id);

@@ -233,7 +233,7 @@
   };
 
   // ---------- Sömürgeler ve bağımsızlık ----------
-  var COLREG = { KHM: 'asia', LAO: 'asia', VNN: 'asia', VNS: 'asia', MYS: 'asia', BRN: 'asia', TLS: 'asia', CYP: 'mideast', NCY: 'mideast', KWT: 'mideast', ARE: 'mideast', QAT: 'mideast', BLZ: 'americas', GUY: 'americas', JAM: 'americas', TTO: 'americas', BHS: 'americas', SUR: 'americas', FLK: 'americas', NCL: 'oceania', VUT: 'oceania', FJI: 'oceania', SLB: 'oceania' };
+  var COLREG = W.COLREG = { KHM: 'asia', LAO: 'asia', VNN: 'asia', VNS: 'asia', MYS: 'asia', BRN: 'asia', TLS: 'asia', CYP: 'mideast', NCY: 'mideast', KWT: 'mideast', ARE: 'mideast', QAT: 'mideast', BLZ: 'americas', GUY: 'americas', JAM: 'americas', TTO: 'americas', BHS: 'americas', SUR: 'americas', FLK: 'americas', NCL: 'oceania', VUT: 'oceania', FJI: 'oceania', SLB: 'oceania' };
   var GROUP = { NCY: 'CYP', SSD: 'SDN', SML: 'SOM' };
   W.colonies = function (s) {
     var yr = CW.year(s.t);
@@ -435,7 +435,7 @@
     // 2) Gizli operasyonlar
     if (u.posture !== 'detente' && CW.chance(s, (0.03 + u.hawk * 0.03) * (CW.Rivals ? CW.Rivals.mult(s, 'covert') : 1))) {
       var tg = Object.values(s.countries).filter(function (c) { return c.alive && c.id !== 'SU' && c.suStatus !== 'satellite' && c.suStatus !== 'soviet' && (c.gov === 'communist' || c.eco > 0.15) && c.stab < 0.62 && ['americas', 'mideast', 'asia', 'africa'].indexOf(c.region) >= 0; });
-      if (tg.length) { var c = CW.pick(s, tg); c.usBacked = (c.usBacked || 0) + 0.6; c.subv = (c.subv || 0) + 0.12; if (CW.chance(s, 0.15 + 0.35 * (1 - (s.intel.q || 0.3)))) { } else CW.Intel.leak(s, c.id); }
+      if (tg.length) { var c = CW.pick(s, tg); if (CW.KGB) CW.KGB.ciaOpen(s, c); else { c.usBacked = (c.usBacked || 0) + 0.6; c.subv = (c.subv || 0) + 0.12; } } // V0.9: CIA programı (KGB modülü)
     }
     // 3) Bölgesel ittifaklar
     var yr = CW.year(s.t);

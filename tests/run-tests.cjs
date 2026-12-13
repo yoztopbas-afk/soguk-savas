@@ -707,7 +707,8 @@ T('V0.8.1: Kıtlığın sonuçları — çalışma isteği, karaborsa (vergi kay
 T('V0.8.1 kötüye kullanım: aynı ay içinde aynı eylemi tekrar tekrar yapmak', () => {
   const s = ng(107); AP.autoDecide(CW, s); run(s, 30); s.econ.reserves = 50000;
   const tg = Object.keys(s.countries).find(id => s.countries[id].alive && id !== 'SU' && id !== 'USA' && !CW.isMember(s, 'NATO', id) && s.rel[id] && s.rel[id].SU.trust > 5);
-  const res = {}; ['visit', 'arms', 'fundLeft'].forEach(k => { let ok = 0; for (let i = 0; i < 6; i++) if (CW.Diplomacy.act(s, k, tg).ok) ok++; res[k] = ok; });
+  const res = {}; ['visit', 'arms'].forEach(k => { let ok = 0; for (let i = 0; i < 6; i++) if (CW.Diplomacy.act(s, k, tg).ok) ok++; res[k] = ok; });
+  let fo = 0; for (let i = 0; i < 6; i++) if (CW.KGB.open(s, tg, 'fund', { foc: CW.Polity.get(s.countries[tg], 'left') ? 'left' : null }).ok) fo++; res.fundLeft = fo; // V0.9: aynı ülkede aynı program bir kez
   const m0 = s.memory.length; for (let i = 0; i < 10; i++) CW.Diplomacy.act(s, 'aid', tg); const mags = s.memory.slice(m0).filter(m => m.a === tg).map(m => m.mag);
   const aidTot = mags.reduce((x, y) => x + y, 0), first = mags[0] || 1;
   return { ok: res.visit <= 1 && res.arms <= 1 && res.fundLeft <= 1 && aidTot < first * 3.5, info: CW.cname(s, tg) + ': ziyaret ' + res.visit + '/6, silah ' + res.arms + '/6, gizli finansman ' + res.fundLeft + '/6; 10 yardım paketinin güven etkisi ilkinin ' + (aidTot / first).toFixed(1) + ' katı' };
@@ -899,6 +900,7 @@ T('V0.8.4: Dokuz alanın her birinde dedektörler belirlenen koşulda çalışı
   const s = ng(120); AP.autoDecide(CW, s); run(s, 70); const H = s.warn.h, ser = (a, b) => Array.from({ length: 10 }, (_, i) => a + (b - a) * i / 9);
   H['sg:computing'] = ser(-0.2, -1.2); s.sci.lvl.computing = s.sci.us.computing - 1.2; H.nuke = ser(0.7, 0.55); s.nuke.su = s.nuke.us * 0.55;
   H.dis = ser(20, 35); s.dissent = 35; s.flags.chronic = 15; s.satisfaction = 15; H.en = ser(1.15, 1.03); s.econ.energyBal = 1.03; s.warn.fc = null;
+  H.sh = ser(0.1, 0.3); s.econ.shortage = 0.3; // V0.9: ekonomi alanı da koşulla zorlanır (önceden kampanyanın gidişatına bırakılmıştı)
   s.econ.reserves = 300; s.econ.foodBal = 0.9; const r = Object.values(s.reps).find(x => x.status === 'member' && !/^R_/.test(x.id)); H['rn:' + r.id] = ser(50, 75); H['rt:' + r.id] = ser(45, 25); r.nat = 75; r.trust = 25;
   const f = W84.scan(s), doms = {}; Object.values(f).forEach(x => { doms[x.dom] = 1; });
   const need = ['eco', 'agri', 'energy', 'fin', 'dip', 'def', 'sci', 'pol', 'rep'], miss = need.filter(d => !doms[d]);
@@ -1188,7 +1190,7 @@ T('V0.9 iç siyaset: seçim olasılığı odakların gücünden; örgütlü memn
 T('V0.9 rejim: güçlü ve örgütlü sol yoksa sosyalist rejim çıkmaz; dış destek sonucu değil olasılığı değiştirir', () => {
   const s = ng(341); AP.autoDecide(CW, s); const R9 = CW.Regime, P = CW.Polity;
   const a = s.countries.TUR; a.left = 0.08; P.syncLeft(s, a); a.suBacked = 1; const g1 = R9.change(s, a, { forced: 'left' });
-  const b = s.countries.CHL; b.left = 0.4; P.syncLeft(s, b); b.cp = b.cp || CW.Influence.cp(s, b); b.cp.org = 0.6; P.syncLeft(s, b); const g2 = R9.change(s, b, { forced: 'left' });
+  const b = s.countries.CHL; b.left = 0.4; P.syncLeft(s, b); b.cp = b.cp || CW.Influence.cp(s, b); b.cp.org = 0.6; b.cp.str = 0.25; P.syncLeft(s, b); const g2 = R9.change(s, b, { forced: 'left' });
   const e = s.countries.IRQ; P.get(e, 'nat').sup = 0.3; P.get(e, 'nat').sat = 0.2; e.eco = 0.2; P.norm(e.pol.f, 'nat'); const g3 = R9.change(s, e, { lead: 'army' });
   return { ok: g1 !== 'communist' && g2 === 'communist' && g3 === 'natleft' && a.pol.tr && a.pol.hist.length === 1, info: 'Türkiye (zayıf sol, Sovyet destekli): ' + g1 + ' · Şili (güçlü sol): ' + g2 + ' · Irak (milliyetçi subaylar): ' + g3 };
 });
@@ -1247,6 +1249,52 @@ T('V0.9 sis: darbe önizlemesi gerçek şansı değil KGB tahminini gösterir; i
   const s = ng(354); AP.autoDecide(CW, s); const c = s.countries.GTM; c.stab = 0.3; CW.Know.month(s); s.kgb.snap.GTM = CW.Know.snapshot(s, 'GTM');
   const p1 = CW.Diplomacy.preview(s, 'coup', 'GTM').join(' '); s.kgb.st.GTM.lvl = 0; const p2 = CW.Diplomacy.preview(s, 'coup', 'GTM').join(' ');
   return { ok: /%\d+–%\d+ \(KGB tahmini/.test(p1) && /Tahmin yok/.test(p2), info: p1 + ' | ' + p2 };
+});
+// ---------- V0.9 aşama 7: KGB, programlar, otomasyon, CIA ----------
+const KG = CW.KGB;
+T('V0.9 KGB: istasyon kurmak zaman ve döviz ister; büyükelçilik yoksa küçük kalır; başarısız işlem bir şey harcamaz', () => {
+  const s = ng(361); AP.autoDecide(CW, s); s.econ.reserves = 1000; const r0 = s.econ.reserves;
+  const a = KG.build(s, 'IND'), cost = r0 - s.econ.reserves, months = s.kgb.st.IND.build.left; for (let i = 0; i < months; i++) KG.month(s);
+  s.kgb.st.ESP = { lvl: 1, since: 0 }; const r1 = s.econ.reserves, b = KG.build(s, 'ESP');
+  return { ok: a.ok && cost === 30 && CW.Know.lvl(s, 'IND') === 2 && !b.ok && /Büyükelçilik/.test(b.msg) && s.econ.reserves === r1 && CW.Diplomacy.act(s, 'fundLeft', 'IND').ok === false && !CW.Diplomacy.ACTIONS.coup, info: 'Hindistan orta istasyon: ' + cost + ' mn $, ' + months + ' ay · İspanya: ' + b.msg };
+});
+T('V0.9 KGB: program istasyon ister, aynı türden ikinci program açılmaz; sol finansmanı partiyi örgütler', () => {
+  const s = ng(362); AP.autoDecide(CW, s); s.econ.reserves = 5000; const c = s.countries.TUR, cp = CW.Influence.cp(s, c);
+  const no = KG.open(s, 'TUR', 'elect'), a = KG.open(s, 'TUR', 'fund', { foc: 'left', lvl: 2 }), dup = KG.open(s, 'TUR', 'fund', { foc: 'left' });
+  const o0 = cp.org, l0 = c.left; for (let i = 0; i < 24; i++) { KG.month(s); if (!KG.has(s, 'TUR', 'fund')) break; }
+  return { ok: !no.ok && /İstasyon yetersiz|seçim/.test(no.msg) && a.ok && !dup.ok && (cp.org > o0 + 0.03 || !KG.has(s, 'TUR', 'fund')), info: 'parti örgütü %' + CW.fmt(o0 * 100) + '→%' + CW.fmt(cp.org * 100) + ' · sol %' + CW.fmt(l0 * 100) + '→%' + CW.fmt(c.left * 100) + (KG.has(s, 'TUR', 'fund') ? '' : ' (program ifşa oldu)') };
+});
+T('V0.9 KGB: subay ağı yavaş kurulur; hazır olunca KGB onay ister; darbe kendi tahminiyle sonuçlanır', () => {
+  const s = ng(363); AP.autoDecide(CW, s); s.econ.reserves = 50000; const c = s.countries.SYR; s.kgb.st.SYR.lvl = 3;
+  KG.open(s, 'SYR', 'officers', { lvl: 2 }); let m = 0; while ((c.offNet || 0) < 0.6 && m < 120) { KG.month(s); m++; if (!KG.has(s, 'SYR', 'officers')) KG.open(s, 'SYR', 'officers', { lvl: 2 }); }
+  c.stab = 0.2; s.kgb.snap.SYR = CW.Know.snapshot(s, 'SYR'); s.t = 6 * Math.ceil((s.t + 1) / 6); s.decisions = []; KG.proposals(s); const prop = s.decisions.some(d => d.ev === 'kgb_proposal');
+  const g0 = c.gov; KG.open(s, 'SYR', 'coup'); for (let i = 0; i < 7; i++) KG.month(s);
+  return { ok: m >= 30 && prop && !KG.has(s, 'SYR', 'coup') && (c.gov !== g0 || c.offNet < 0.3), info: 'subay ağı ' + m + ' ayda %60 · öneri ' + prop + ' · sonuç: ' + (c.gov !== g0 ? 'darbe başarılı → ' + c.gov : 'başarısız, ağ çöktü') };
+});
+T('V0.9 KGB: otomasyon bütçe tavanını aşmaz ve onay gerektiren program açmaz', () => {
+  const s = ng(364); AP.autoDecide(CW, s); s.econ.reserves = 50000; const pol = s.kgb.pol; pol.budget = 30; Object.keys(pol.reg).forEach(r => { pol.reg[r] = { pri: 3, foc: 'influence' }; });
+  for (let i = 0; i < 24; i++) KG.month(s);
+  const bad = Object.keys(s.kgb.prog).some(id => Object.keys(s.kgb.prog[id]).some(k => KG.PROGS[k].ok));
+  let n = 0, auto = 0; Object.keys(s.kgb.prog).forEach(id => Object.keys(s.kgb.prog[id]).forEach(k => { n++; const p = s.kgb.prog[id][k]; if (p.auto) auto += KG.costOf(s, id, k, p.lvl); }));
+  return { ok: !bad && n > 0 && s.kgb.spent <= pol.budget + 1e-6, info: n + ' program · aylık harcama ' + CW.fmt(s.kgb.spent, 1) + ' / tavan ' + pol.budget + ' mn $ (otomasyonun programları ' + CW.fmt(auto, 1) + ')' };
+});
+T('V0.9 KGB: ifşa hedefin hafızasına ayda en çok bir kayıt yazar, programı durdurur, Moskova\'da reformcuları kızdırır', () => {
+  const s = ng(365); AP.autoDecide(CW, s); KG.open(s, 'ITA', 'press'); KG.open(s, 'ITA', 'fund', { foc: 'left' });
+  const m0 = s.memory.filter(m => m.a === 'ITA' && m.b === 'SU' && m.type === 'intervention').length; KG.expose(s, 'ITA', 'press'); KG.expose(s, 'ITA', 'fund');
+  const m1 = s.memory.filter(m => m.a === 'ITA' && m.b === 'SU' && m.type === 'intervention').length;
+  return { ok: m1 - m0 === 1 && !KG.has(s, 'ITA', 'press'), info: 'aynı ayda iki ifşa → ' + (m1 - m0) + ' hafıza kaydı' };
+});
+T('V0.9 CIA: programı istasyon ölçüsünde görülür; ifşa edilince biter; güvenlik servisi eğitimi etkisini azaltır', () => {
+  const s = ng(366); AP.autoDecide(CW, s); const c = s.countries.EGY, d = s.countries.IRQ;
+  s.kgb.st.EGY.lvl = 3; s.kgb.st.IRQ.lvl = 0; KG.ciaOpen(s, c); KG.ciaOpen(s, d); const seen = KG.ciaSeen(s, 'EGY'), hidden = KG.ciaSeen(s, 'IRQ');
+  const e2 = s.countries.SYR; KG.ciaOpen(s, e2); e2.shield = 0.6; const sh0 = (c.subv || 0), sh1 = (e2.subv || 0); for (let i = 0; i < 12; i++) KG.cia(s);
+  const ex = KG.exposeCIA(s, 'EGY');
+  return { ok: seen && !hidden && ex.ok && !s.cia.prog.EGY && (e2.subv || 0) < 0.2 && (e2.usBacked || 0) < (s.countries.IRQ.usBacked || 0), info: 'Mısır (güçlü istasyon) görüldü · Irak (istasyon yok) görünmedi · eğitilmiş Suriye ABD desteği ' + CW.fmt((e2.usBacked || 0) * 100) + ' vs Irak ' + CW.fmt((d.usBacked || 0) * 100) };
+});
+T('V0.9 KGB: bağımsızlık hareketine destek programı sömürgede birikir, etkisi doyar; gerilla eğitimi silahlı mücadele başlatır', () => {
+  const s = ng(367); AP.autoDecide(CW, s); s.econ.reserves = 5000; const t = Object.keys(s.colonies).find(x => s.colonies[x].owner === 'PRT' && !s.countries[x]);
+  const col = s.colonies[t]; s.colonies[t].pr = 0; KG.open(s, t, 'indep', { lvl: 3 }); KG.open(s, t, 'guerrilla', { lvl: 3 }); let war = false; for (let i = 0; i < 60 && !war; i++) { KG.month(s); col.pr = Math.min(col.pr, 0.5); war = !!col.war; if (!war && !KG.has(s, t, 'guerrilla')) KG.open(s, t, 'guerrilla', { lvl: 3 }); if (!KG.has(s, t, 'indep')) KG.open(s, t, 'indep', { lvl: 3 }); } // ifşa olursa yeniden açılır
+  return { ok: war && CW.colSup(col) > 0.3 && CW.colSup(col) < 1 && s.wars.some(w => w.active && w.colTerr === t), info: col.name + ': Sovyet desteği (doygun) %' + CW.fmt(CW.colSup(col) * 100) + ', silahlı mücadele ' + war };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

@@ -464,8 +464,6 @@
     aid: { name: 'Hızlı yardım paketi (3 yıl, 100 milyon $/yıl)', desc: 'Döviz rezervinden ödenir; alıcının kabulü gerekir. Aynı ülkeye en sık 12 ayda bir.', cd: 12 },
     arms: { name: 'Silah satışı (döviz karşılığı)', desc: 'Döviz geliri; komşuların tepkisi. Teslimat 12 ay sürer.', cd: 12 },
     threaten: { name: 'Baskı ve tehdit', desc: 'Kısa vadeli baskı; kalıcı güven kaybı ve komşu tepkisi.' },
-    fundLeft: { name: 'Sol hareketlere gizli finansman', desc: '5 milyon $; ifşa riski. Kanal 6 ayda bir yenilenir.', cd: 6, cost: 0.1 },
-    coup: { name: 'Darbe/devrim desteği', desc: '20 milyon $; başarısızlık ağır itibar kaybı. Hazırlık 24 ay.', cd: 24, cost: 0.4 },
     embargo: { name: 'Ambargo uygula / kaldır', desc: 'Ticaret ilişkisini keser ya da yeniden açar.' },
     recognize: { name: 'Diplomatik tanıma ve büyükelçilik', desc: 'Tek seferlik.' },
     colony: { name: 'Bağımsızlık hareketini destekle', desc: 'Sömürgeci güçle ilişkiyi bozar; 5 milyon $.', cost: 0.1 },
@@ -497,6 +495,8 @@
     return out;
   };
   Dp.act = function (s, kind, cid) {
+    // V0.9: gizli finansman, darbe ve bağımsızlık desteği KGB programlarına dönüştü (sim/kgb.js)
+    if (kind === 'fundLeft' || kind === 'coup' || kind === 'colony') return CW.fail('Bu işlem artık KGB programıdır: ülke dosyasının İstihbarat bölümünden program açın.');
     var A = Dp.ACTIONS[kind], c = s.countries[cid];
     if (!A) return CW.fail('Geçersiz eylem');
     if (kind !== 'colony' && (!c || !c.alive || cid === 'SU')) return CW.fail('Geçersiz ülke');

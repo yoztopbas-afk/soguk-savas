@@ -229,14 +229,30 @@
   // ================= İSTİHBARAT =================
   P.intel = function (s) {
     var q = s.intel.q || 0.3, h = '<div class="grid3">' + kpi('Kapasite', CW.fmt(s.intel.cap || 0, 2)) + kpi('Rapor kalitesi', CW.Intel.reliability(q)) + kpi('Kurum', E(s.inst.security.name)) + '</div><p class="muted small">Kapasite; istihbarat bütçesi, kurum başkanının yeteneği, bilgisayar teknolojisi ve ajan ağlarından oluşur. Kalite asla %85\'i aşamaz: tahminler her zaman belirsizlik içerir.</p>';
-    h += '<div class="row">' + btn('Ajan ağını genişlet (30 mn $)', 'intelNet') + '</div>';
+    h += U.kgbPolicyBlock(s);
     h += '<h3>ABD</h3>' + U.usBlock(s) + (U.westLine ? U.westLine(s) : '');
     h += '<h3>Öncelikli hedefler (' + s.intel.watch.length + '/7)</h3>' + s.intel.watch.map(function (id) { var e = s.intel.est[id], c = s.countries[id]; if (!c) return ''; return '<div class="card small click" data-a="open" data-v="country" data-id="' + id + '"><b>' + E(c.name) + '</b> ' + (e && e.vals.stab ? '— istikrar ~' + CW.fmt(e.vals.stab.v * 100) + ', darbe riski ~%' + CW.fmt(CW.clamp(e.vals.coup.v, 0, 1) * 100) + (e.vals.usOps.v ? ', <b class="neg">ABD operasyonu tespit edildi</b>' : '') + ' (' + (s.t - e.t) + ' ay önce)' : '— veri bekleniyor') + '</div>'; }).join('');
     var risk = Object.keys(s.intel.est).filter(function (id) { var e = s.intel.est[id]; return id !== 'USA' && e.vals && e.vals.coup && e.vals.coup.v > 0.35; });
     if (risk.length) h += '<h3>İstikrarsızlık uyarıları</h3>' + risk.map(function (id) { return '<div class="small">' + E(CW.cname(s, id)) + ': darbe/devrim riski yüksek (tahmini)</div>'; }).join('');
     return { title: 'İstihbarat', html: h };
   };
-  H.intelNet = function () { U.res(CW.Intel.network(U.s)); };
+  // V0.9: KGB politikası — bütçe tavanı, risk, izinler, bölgesel öncelik ve odak, otomasyon; aylık rapor
+  U.kgbPolicyBlock = function (s) {
+    var G = CW.KGB; if (!G) return ''; G.init(s); var pol = s.kgb.pol, sm = G.summary(s), sel = function (name, v, opts) { return '<select data-c="kgbPol" data-kgbpol="' + name + '">' + opts.map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join('') + '</select>'; };
+    var h = '<h3>KGB politikası</h3><div class="grid3">' + kpi('Bu ay harcama', CW.fmt(sm.spent, 1) + ' mn $') + kpi('Programlar', sm.progs) + kpi('İstasyonlar', 'güçlü ' + sm.stations[3] + ' · orta ' + sm.stations[2] + ' · küçük ' + sm.stations[1]) + '</div>';
+    h += '<div class="small">Otomasyon için aylık bütçe tavanı: <input type="number" min="0" max="500" step="5" value="' + pol.budget + '" data-c="kgbPol" data-kgbpol="budget" style="width:70px"> mn $ · Kabul edilen risk: ' + sel('risk', pol.risk, [[0, 'düşük'], [1, 'orta'], [2, 'yüksek']]) + ' · Otomasyon: ' + sel('auto', pol.auto ? 1 : 0, [[1, 'açık'], [0, 'kapalı']]) + '</div>';
+    h += '<div class="small">İzin verilen faaliyetler: ' + [['collect', 'bilgi toplama'], ['influence', 'etki operasyonları'], ['indep', 'bağımsızlık hareketleri'], ['protect', 'dost yönetimlerin korunması']].map(function (a) { return '<label><input type="checkbox" data-c="kgbAllow" data-kgballow="' + a[0] + '"' + (pol.allow[a[0]] ? ' checked' : '') + '> ' + E(a[1]) + '</label>'; }).join(' ') + '</div>';
+    h += '<table class="small"><tr><th>Bölge</th><th>Öncelik</th><th>Odak</th></tr>' + Object.keys(G.REG).map(function (r) { var R = pol.reg[r]; return '<tr><td>' + E(G.REG[r]) + '</td><td>' + sel('pri:' + r, R.pri, [[0, 'yok'], [1, 'düşük'], [2, 'orta'], [3, 'yüksek']]) + '</td><td>' + sel('foc:' + r, R.foc, Object.keys(G.FOCUS).map(function (k) { return [k, G.FOCUS[k]]; })) + '</td></tr>'; }).join('') + '</table>';
+    h += '<div class="muted small">KGB rutin işleri (bilgi toplama, izleme, istasyon bakımı ve izin verilen düşük riskli programlar) bu çerçevede kendisi planlar; bütçeyi ve yetkiyi aşmaz. Darbe, kompromat, gerilla eğitimi ve seçim müdahalesi her zaman sizin onayınızı ister. İstasyon ve programlar ülke dosyasının İstihbarat bölümündedir.</div>';
+    if (sm.log.length) h += '<h3>KGB aylık raporu</h3>' + sm.log.map(function (l) { return '<div class="small"><span class="muted">' + E(CW.dateStr(l.t)) + '</span> ' + E(l.txt) + '</div>'; }).join('');
+    return h;
+  };
+  H.kgbPol = function (el) {
+    var s = U.s, pol = s.kgb && s.kgb.pol; if (!pol) return; var k = el.dataset.kgbpol, v = el.value;
+    if (k === 'budget') pol.budget = CW.clamp(+v || 0, 0, 500); else if (k === 'risk') pol.risk = +v; else if (k === 'auto') pol.auto = v === '1'; else { var p = k.split(':'); if (p[0] === 'pri') pol.reg[p[1]].pri = +v; else pol.reg[p[1]].foc = v; }
+    U.toast('KGB politikası güncellendi', 'good');
+  };
+  H.kgbAllow = function (el) { var pol = U.s.kgb && U.s.kgb.pol; if (!pol) return; pol.allow[el.dataset.kgballow] = !!el.checked; U.toast('KGB izinleri güncellendi', 'good'); };
 
   // ================= KÜLTÜR =================
   P.culture = function (s) {

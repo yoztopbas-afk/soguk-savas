@@ -119,7 +119,7 @@
     var w = s.intel.watch; if (w.indexOf(id) >= 0) { s.intel.watch = w.filter(function (x) { return x !== id; }); return CW.ok('Öncelikli hedeflerden çıkarıldı'); }
     if (w.length >= 7) return CW.fail('En fazla 7 öncelikli hedef'); w.push(id); return CW.ok('Öncelikli istihbarat hedefi eklendi');
   };
-  In.network = function (s) { if (s.econ.reserves < 30) return CW.fail('Yetersiz döviz (30 milyon $)'); s.econ.reserves -= 30; s.intel.netBonus = (s.intel.netBonus || 0) + 0.15; return CW.ok('Yurt dışı ajan ağı genişletildi (kalıcı kapasite +).'); };
+  In.network = function () { return CW.fail('Ajan ağı artık ülke ülke KGB istasyonlarıyla kurulur (ülke dosyası → İstihbarat).'); }; // V0.9
   In.leak = function (s, cid) {
     if (CW.rng(s) > (s.intel.q || 0.3)) return;
     var c = s.countries[cid];

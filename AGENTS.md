@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # QUICK=1: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 193 test (V0.9 aşama 6), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 200 test (V0.9 aşama 7), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -67,6 +67,7 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.9 iç siyaset: dünya ülkelerinde `c.pol = {f: odaklar, coal, leg}` (`CW.Polity`). Sol odağın desteği `c.left`'e, örgütü `c.cp.org`'a bağlı; istikrar tabanı `Polity.stabBase`. Yeni yönetim türleri `natleft`, `relnat`: `gov` üzerinde switch yazarken bunları da ele alın.
 - V0.9 rejim değişikliği yalnız `CW.Regime.change` ile (ya da `World.govChange` üzerinden); başka modül `c.gov`'u doğrudan değiştirirse Polity bunu algılar ve geçiş/yükümlülük sürecini başlatır. Güçlü sol yoksa sosyalist rejim çıkmaz.
 - V0.9 sis: yabancı ülkelerin gizli değerlerini (odaklar, gerçek istikrar, sol, parti örgütü, darbe riski, yabancı faaliyet) arayüzde, önizlemede ve uyarıda yalnız `CW.Know` üzerinden gösterin (`Know.num`, `Know.focs`, `Know.coupRisk`). Gerçek değer ekrana yazılmaz. Know RNG kullanmaz.
+- V0.9 KGB: gizli işler yalnız `CW.KGB` programlarıyla (`KGB.open/stop/setLvl`, istasyon `KGB.build`). Eski `fundLeft`/`coup`/`colony` eylemleri ve `Intel.network` kaldırıldı. Yüksek riskli programlar (`PROGS[k].ok`) otomasyonla açılmaz. CIA programları `s.cia.prog`; oyuncuya `KGB.ciaSeen` ile.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.
 

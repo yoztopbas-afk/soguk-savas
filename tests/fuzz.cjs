@@ -17,8 +17,8 @@ for (let k = 0; k < N; k++) {
       if (i % 7 === 0) { // rastgele oyuncu eylemleri
         const ids = Object.keys(s.countries).filter(c => s.countries[c].alive && c !== 'SU');
         const c = ids[rnd(ids.length)];
-        const acts = ['visit', 'aid', 'arms', 'fundLeft', 'embargo', 'recognize'];
-        CW.Diplomacy.act(s, acts[rnd(acts.length)], c);
+        const acts = ['visit', 'aid', 'arms', 'embargo', 'recognize', 'kgb'];
+        const ak = acts[rnd(acts.length)]; if (ak === 'kgb') { const ks = Object.keys(CW.KGB.PROGS); CW.KGB.open(s, c, ks[rnd(ks.length)], { lvl: 1 + rnd(3) }); if (rnd(4) === 0) CW.KGB.build(s, c); } else CW.Diplomacy.act(s, ak, c);
         CW.Economy.setPolicy(s, 'invest', 0.08 + rnd(15) / 100);
         if (rnd(10) === 0) CW.Politics.proposeLaw(s, Object.keys(CW.DATA.laws)[rnd(12)], rnd(3));
         if (rnd(12) === 0) { const p = CW.DATA.projects[rnd(CW.DATA.projects.length)]; CW.Science.start(s, p.id); }

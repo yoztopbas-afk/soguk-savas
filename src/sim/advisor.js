@@ -220,13 +220,15 @@
   A.risk = function (s, owner, metric) {
     if (metric === 'secession') { return null; }
     var c = s.countries[owner]; if (!c || !c.alive || owner === 'SU') return null;
-    if (metric === 'coup') return CW.clamp((1 - c.stab) * 0.9 + (c.subv || 0) * 0.6 + (c.usBacked || 0) * 0.08 + (CW.World.atWar(s, owner) ? 0.15 : 0) - 0.2, 0, 1);
+    // V0.9: risk haritası bilinen dünyadan (istasyon yoksa resmî istikrar; gizli yabancı faaliyet yalnızca görülürse)
+    if (metric === 'coup') { var ks = CW.Know ? CW.Know.num(s, owner, 'stab') : null, st = ks && !ks.hidden ? ks.v : CW.Intel.public(s, owner).stab, ops = CW.KGB && CW.KGB.ciaSeen(s, owner) ? 0.15 : 0; return CW.clamp((1 - st) * 0.9 + ops + (CW.World.atWar(s, owner) ? 0.15 : 0) - 0.2, 0, 1); }
     if (metric === 'sat') { if (!(CW.Powers && CW.Powers.isSat(s, owner))) return null; return CW.clamp((60 - s.sats[owner].mood) / 30, 0, 1); }
     if (metric === 'us') {
       if (owner === 'USA' || CW.inBloc(s, owner) < 0) return null;
       var o = CW.orient(s, owner); if (o < 0.1 && c.gov !== 'communist') return 0;
       var covert = CW.Rivals ? CW.Rivals.mult(s, 'covert') : 1;
-      return CW.clamp((o + 0.2) * (1.1 - c.stab) * 0.9 * covert * (c.region === 'europe' ? 0.4 : 1) * (s.us.posture === 'detente' ? 0.6 : 1), 0, 1);
+      var kst = CW.Know ? CW.Know.num(s, owner, 'stab') : null, stb = kst && !kst.hidden ? kst.v : CW.Intel.public(s, owner).stab;
+      return CW.clamp((o + 0.2) * (1.1 - stb) * 0.9 * covert * (c.region === 'europe' ? 0.4 : 1) * (s.us.posture === 'detente' ? 0.6 : 1), 0, 1);
     }
     return null;
   };

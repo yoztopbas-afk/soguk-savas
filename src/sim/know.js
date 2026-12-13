@@ -46,7 +46,7 @@
       var c = s.countries[id]; if (!c.alive || id === 'SU' || /^(INS|REB|MUJ)_/.test(id)) return;
       if (!G.st[id]) G.st[id] = { lvl: K.embassy(s, id) ? 1 : 0, since: s.t }; // yeni devlet: büyükelçilik açılır
       var L = K.lvl(s, id); if (!L) return;
-      var per = K.PERIOD[Math.min(3, L)]; if ((CW.hashStr(id) + s.t) % per !== 0 && G.snap[id]) return;
+      var per = K.PERIOD[Math.min(3, L)], PR = G.prog && G.prog[id]; if (PR && (PR.collect || PR.watch)) per = Math.max(1, Math.ceil(per / 2)); if ((CW.hashStr(id) + s.t) % per !== 0 && G.snap[id]) return;
       G.snap[id] = K.snapshot(s, id);
     });
   };

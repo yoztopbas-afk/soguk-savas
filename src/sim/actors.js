@@ -171,11 +171,11 @@
       if ((CW.hashStr(c.id) + s.t) % 54 !== 0) return;
       var cp = CW.Influence ? CW.Influence.cp(s, c) : { str: 0, legal: false, org: 0 };
       // V0.9: kazanma olasılığı odakların etkili gücünden ve ekonominin iktidara etkisinden (Polity.vote); yasal parti sol bloğu güçlendirir
-      var pL = CW.Polity ? CW.Polity.vote(s, c) + (cp.legal ? cp.str * 0.25 : 0) : 0.45 + ((c.g - 0.03) * 5 + (c.left - 0.25) + (cp.legal ? cp.str * 0.5 : 0)) * 0.6, leftWin = CW.rng(s) < CW.clamp(pL, 0.12, 0.88);
+      var pL = CW.Polity ? CW.Polity.vote(s, c) + (cp.legal ? cp.str * 0.25 : 0) + (c.elecSU || 0) : 0.45 + ((c.g - 0.03) * 5 + (c.left - 0.25) + (cp.legal ? cp.str * 0.5 : 0)) * 0.6, leftWin = CW.rng(s) < CW.clamp(pL, 0.12, 0.88);
       var old = c.leader, wasLeft = !!c.leftGov;
       c.leader = leftWin ? (c.left > 0.35 ? DEM_GOV[0] : DEM_GOV[3]) : (c.eco < -0.6 ? DEM_GOV[2] : DEM_GOV[1]);
       if (CW.rng(s) < 0.15) c.leader = DEM_GOV[4];
-      c.leftGov = false;
+      c.leftGov = false; c.elecSU = 0;
       // V0.8.8: tarihsel lider (kazanan kanadın o yıla en yakın hükümet başkanı)
       var hp = CW.Leaders && CW.Leaders.demPick ? CW.Leaders.demPick(c, CW.year(s.t), leftWin ? 'L' : 'R') : null; c.demSide = leftWin ? 'L' : 'R'; if (hp) c.leader = hp[0];
       // V0.4: yasal ve güçlü komünist parti koalisyona, çok güçlüyse iktidara girer (Şili 1970 benzeri)
