@@ -55,6 +55,7 @@
     t += add('Sovyet modelinin çekiciliği', (s.culture.soft - 45) * 0.15);
     if (s.laws.press >= 3) t += add('Moskova\'da açıklık (glasnost)', S.lt === 'hard' ? -6 : 3);
     if (S.crushed && s.t - S.crushed < 120) t += add('Ezilmiş ayaklanmanın sessizliği', 8);
+    if (CW.Polity && c.pol) t += add('Toplumsal güç odaklarının hoşnutsuzluğu', -Math.min(12, CW.Polity.discontent(s, c).v * 60)); // V0.9 (§7.10)
     return { t: CW.clamp(t, 0, 100), parts: parts };
   };
   P.monthSats = function (s) {
@@ -74,7 +75,9 @@
       // Kriz
       var scr = SCRIPT[id], lastScr = scr ? s.events['last_' + scr] : undefined;
       if (S.mood < 36 && s.t - S.last > 60 && (lastScr === undefined || s.t - lastScr > 60) && !s.decisions.some(function (d) { return d.ev === 'sat_crisis'; }) && CW.chance(s, 0.08)) {
-        S.last = s.t; CW.Events.queue(s, 'sat_crisis', { cid: id, kind: S.lt === 'reform' ? 'reform' : (S.wdebt > 0.18 || y >= 1975) ? 'strikes' : 'national' });
+        var dk = CW.Polity && c.pol ? CW.Polity.discontent(s, c).k : null; // V0.9: krizin türünü en hoşnutsuz güçlü odak belirler
+        var kind = S.wdebt > 0.18 ? 'strikes' : dk === 'rel' || dk === 'nat' ? 'national' : dk === 'reform' || dk === 'stu' ? 'reform' : S.lt === 'reform' ? 'reform' : y >= 1975 ? 'strikes' : 'national'; // borç krizi önce gelir
+        S.last = s.t; CW.Events.queue(s, 'sat_crisis', { cid: id, kind: kind });
       }
     });
   };

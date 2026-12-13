@@ -46,7 +46,7 @@
     PRT: 'army:.2/.7/.7 sec:.05/.7/.6 rel:.25/.5/.5 biz:.15/.5/.5 land:.2/.4/.4 left:.1/.3/.02 stu:.05/.3/.02',
     GRC: 'army:.15/.8/.7 mon:.1/.5/.5 rel:.2/.5/.4 left:.2/.5/.05 mid:.2/.4/.3 biz:.15/.5/.4',
     YUG: 'party:.35/.8/.8 army:.15/.8/.6 sec:.08/.8/.6 reform:.12/.5/.3 reg:.3/.5/.1',
-    POL: 'party:.3/.7/.8 army:.1/.7/.5 sec:.07/.7/.6 rel:.38/.7/.05 reform:.15/.4/.2',
+    POL: 'party:.3/.7/.8 army:.1/.7/.5 sec:.07/.7/.6 rel:.3/.7/.05 reform:.12/.4/.2 nat:.06/.4/.05 stu:.05/.4/.02',
     CAN: 'army:.04/.5/.3 biz:.3/.7/.6 mid:.35/.5/.5 left:.15/.5/.2 reg:.16/.5/.2',
     EGY: 'army:.2/.8/.8 nat:.25/.6/.5 rel:.25/.6/.2 land:.15/.5/.4 mon:.05/.3/.2 left:.1/.4/.05',
     ISR: 'army:.15/.9/.7 left:.35/.8/.6 rel:.15/.6/.3 nat:.2/.7/.3 biz:.15/.6/.4',
@@ -91,7 +91,7 @@
   P.template = function (c) {
     var rich = CW.clamp((c.gdp / Math.max(0.1, c.pop)) / 6, 0, 1), L = c.left || 0.1, f;
     switch (c.gov) {
-      case 'communist': f = 'party:.35/.8/.8 cadre:.2/.8/.6 army:.15/.8/.6 sec:.08/.8/.6 reform:.12/.4/.2'; break;
+      case 'communist': f = 'party:.35/.8/.8 cadre:.2/.8/.6 army:.15/.8/.6 sec:.08/.8/.6 reform:.12/.4/.2' + (c.suStatus === 'satellite' ? ' nat:.1/.3/.05 stu:.05/.3/.02' : ''); break;
       case 'monarchy': f = 'mon:.25/.6/.8 land:.25/.5/.5 rel:.2/.6/.4 army:.15/.6/.5 mid:.1/.3/.1'; break;
       case 'military': f = 'army:.2/.8/.8 sec:.05/.7/.6 land:.2/.5/.4 biz:.15/.5/.4 rel:.15/.5/.2 stu:.1/.4/.02'; break;
       case 'authoritarian': f = 'army:.15/.7/.7 sec:.05/.7/.6 biz:.2/.5/.5 land:.25/.5/.5 nat:.15/.5/.3 stu:.1/.4/.02'; break;
@@ -105,7 +105,7 @@
   };
   P.newPol = function (s, c) {
     var F = PROF[c.id] && c.gov !== 'communist' === !/party/.test(PROF[c.id]) ? parse(PROF[c.id]) : P.template(c);
-    c.pol = { f: F, coal: [], leg: P.LEG0[c.gov] || 0.4, since: s.t };
+    c.pol = { f: F, coal: [], leg: P.LEG0[c.gov] || 0.4, since: s.t, gov: c.gov };
     if (c.gov !== 'communist') P.syncLeft(s, c);
     P.norm(c.pol.f); P.coalition(s, c);
     P.resat(s, c);
@@ -133,6 +133,7 @@
       if (leftSide && !(c.leftGov) && out.indexOf('left') >= 0 && out.length > 1) out = out.filter(function (k) { return k !== 'left'; }).concat(['mid']).filter(has); // komünistsiz merkez-sol
       if (leftSide && c.leftGov && out.indexOf('left') < 0 && has('left')) out.push('left');
     } else out = (P.COAL[c.gov] || []).filter(has);
+    if (c.pol.extra) out = out.concat(c.pol.extra.filter(has)); // geçişte genişletilmiş koalisyon
     out = out.filter(function (k, i) { return out.indexOf(k) === i; });
     if (!out.length) out = F.slice().sort(function (a, b) { return P.pow(b) - P.pow(a); }).slice(0, 2).map(function (x) { return x.k; });
     c.pol.coal = out;
@@ -149,7 +150,8 @@
     if (!cx) cx = P.cx(s, c);
     var v = 0.55 + (inC ? 0.15 : -0.05) - Math.abs(T.eco - (c.eco || 0)) * 0.18 - Math.abs(T.pole - cx.lean) * 0.08 + CW.clamp((c.g - 0.03) * 1.5, -0.08, 0.08); // ekonominin istikrara doğrudan etkisi World.countries'te
     if (x.k === 'nat' || x.k === 'mov' || x.k === 'stu') v -= cx.foreign; // yabancı varlık
-    if (war) v -= x.k === 'stu' || x.k === 'left' ? 0.12 : x.k === 'army' ? -0.03 : 0.05;
+    if (war) v -= x.k === 'stu' || x.k === 'left' ? 0.06 : x.k === 'army' ? -0.03 : 0.03;
+    if (CW.Regime) v += CW.Regime.wwSat(c, x.k); // savaş yorgunluğu
     if (x.k === 'left' && c.cp && !c.cp.legal && c.gov !== 'communist') v -= 0.1;
     return CW.clamp(v, 0.02, 0.98);
   };
@@ -162,6 +164,8 @@
     if (c.gov === 'democracy') disc *= 0.4; // demokraside muhalefet sandığa yönelir
     return 0.245 + 0.5 * coal / all + 0.3 * c.pol.leg - 0.45 * disc / all; // KALİBRASYON: V0.8.8 ortalama istikrarına denk
   };
+  // Dışarıdaki örgütlü hoşnutsuzluk (0…~0,4) ve en hoşnutsuz güçlü odak
+  P.discontent = function (s, c) { if (!c.pol) return { v: 0, k: null }; var all = 0, d = 0, top = null, tv = 0; c.pol.f.forEach(function (x) { var p = P.pow(x); all += p; if (c.pol.coal.indexOf(x.k) >= 0) return; var v = p * Math.max(0, 0.5 - x.sat) * 2 * x.org; d += v; if (v > tv) { tv = v; top = x.k; } }); return { v: all ? d / all : 0, k: top }; };
   P.legTarget = function (s, c) {
     var v = (P.LEG0[c.gov] || 0.4) + (c.g - 0.03) * 3 - (c.warDamage || 0) * 0.002 + (s.t - (c.govSince || 0) > 120 && c.gov !== 'democracy' ? 0.05 : 0);
     var r = s.rel[c.id]; if (r && c.gov !== 'democracy') v += (Math.max(r.SU.trust, r.USA.trust) > 30 ? 0.03 : 0); // büyük güç tanıması
@@ -180,8 +184,12 @@
       var c = s.countries[id]; if (!real(c)) return;
       if (!c.pol) P.newPol(s, c);
       var pol = c.pol;
-      if (pol.gov !== c.gov) { pol.gov = c.gov; pol.since = s.t; P.regime(s, c); }
+      if (pol.gov !== c.gov) { var oldG = pol.gov; pol.gov = c.gov; pol.since = s.t; P.regime(s, c); if (CW.Regime && oldG) CW.Regime.begin(s, c, oldG, null, c.gov === 'democracy' || c.leftGov ? 'election' : null); } // başka modülün yaptığı değişiklik (seçim, liderler, olaylar)
       if (c.gov !== 'communist') P.syncLeft(s, c);
+      // Sovyet bloku (§7.10): Moskova'nın tavrı odak dengesine yansır — reform ya da ulusal çizgi o odağı yönetime taşır,
+      // bastırılmış ayaklanma dışarıdaki odakların örgütünü kırar ama meşruiyeti de aşındırır
+      var SS = s.sats && s.sats[id], crushed = SS && SS.crushed && s.t - SS.crushed < 120;
+      if (SS && c.suStatus === 'satellite') { var want = SS.lt === 'reform' ? 'reform' : SS.lt === 'national' ? 'nat' : null; var ex = want ? [want] : null; if (JSON.stringify(pol.extra || null) !== JSON.stringify(ex)) { if (ex) pol.extra = ex; else delete pol.extra; P.coalition(s, c); } }
       var war = CW.World.atWar(s, id), rich = CW.clamp((c.gdp / Math.max(0.1, c.pop)) / 6, 0, 1), cx = P.cx(s, c), presence = cx.foreign > 0.05;
       var sig = c.gov + (c.demSide || '') + (c.leftGov ? 1 : 0); if (pol.sig !== sig || s.t % 12 === 0) { pol.sig = sig; P.coalition(s, c); } // seçim ya da hükümet değişince
       pol.f.forEach(function (x) {
@@ -197,16 +205,16 @@
         var instT = inC ? 0.75 : x.k === 'army' ? 0.45 : x.k === 'sec' ? 0.35 : x.k === 'left' && c.cp && !c.cp.legal ? 0.01 : 0.12;
         if (x.k !== 'left' || c.gov === 'communist') x.inst = CW.round(x.inst + (instT - x.inst) * 0.01, 3);
         // Örgütlenme: baskıcı rejimlerde dışarıdaki odaklar zayıflar (sol odağın örgütü komünist partiden gelir)
-        if (x.k !== 'left' || c.gov === 'communist') { var orgT = inC ? 0.7 : (c.gov === 'democracy' ? 0.55 : 0.35); x.org = CW.round(x.org + (orgT - x.org) * 0.005, 3); }
+        if (x.k !== 'left' || c.gov === 'communist') { var orgT = inC ? 0.7 : (c.gov === 'democracy' ? 0.55 : crushed ? 0.15 : 0.35); x.org = CW.round(x.org + (orgT - x.org) * 0.005, 3); }
         x.sat = CW.round(x.sat + (P.satTarget(s, c, x, inC, war, cx) - x.sat) * 0.05, 3);
       });
       if (c.gov !== 'communist') P.norm(pol.f, 'left'); else P.norm(pol.f);
-      pol.leg = CW.round(pol.leg + (P.legTarget(s, c) - pol.leg) * 0.03, 3);
+      pol.leg = CW.round(pol.leg + (P.legTarget(s, c) - (crushed ? 0.1 : 0) - pol.leg) * 0.03, 3);
     });
   };
   // Rejim değişti: koalisyon yeniden kurulur, yeni yönetimin meşruiyeti düşük başlar, eski koalisyon kurumsal güç kaybeder
   P.regime = function (s, c) {
-    var pol = c.pol, old = pol.coal.slice();
+    var pol = c.pol, old = pol.coal.slice(); delete pol.extra;
     if (c.gov === 'communist' && !pol.f.some(function (x) { return x.k === 'party'; })) {
       var L = P.get(c, 'left'); pol.f = pol.f.filter(function (x) { return x.k !== 'left' && x.k !== 'biz' && x.k !== 'mon'; });
       pol.f.push({ k: 'party', sup: Math.max(0.2, L ? L.sup : 0.2), org: L ? L.org : 0.5, inst: 0.5, sat: 0.7 }, { k: 'cadre', sup: 0.1, org: 0.7, inst: 0.4, sat: 0.7 });

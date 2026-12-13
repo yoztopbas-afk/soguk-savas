@@ -1184,6 +1184,48 @@ T('V0.9 iç siyaset: seçim olasılığı odakların gücünden; örgütlü memn
   const k = s.countries.KOR, b0 = P.stabBase(s, k); const st = P.get(k, 'stu'); st.sup = 0.3; st.org = 0.9; st.sat = 0.05; P.norm(k.pol.f, 'stu'); const b1 = P.stabBase(s, k);
   return { ok: v1 > v0 + 0.03 && b1 < b0 - 0.05 && P.nextElection(s, c) >= s.t, info: 'İtalya sol kazanma olasılığı %' + CW.fmt(v0 * 100) + '→%' + CW.fmt(v1 * 100) + ' · Güney Kore istikrar tabanı ' + CW.fmt(b0, 2) + '→' + CW.fmt(b1, 2) };
 });
+// ---------- V0.9 aşama 5: rejim değişikliği, geçiş, yükümlülükler, savaş yorgunluğu, bağımsızlık ----------
+T('V0.9 rejim: güçlü ve örgütlü sol yoksa sosyalist rejim çıkmaz; dış destek sonucu değil olasılığı değiştirir', () => {
+  const s = ng(341); AP.autoDecide(CW, s); const R9 = CW.Regime, P = CW.Polity;
+  const a = s.countries.TUR; a.left = 0.08; P.syncLeft(s, a); a.suBacked = 1; const g1 = R9.change(s, a, { forced: 'left' });
+  const b = s.countries.CHL; b.left = 0.4; P.syncLeft(s, b); b.cp = b.cp || CW.Influence.cp(s, b); b.cp.org = 0.6; P.syncLeft(s, b); const g2 = R9.change(s, b, { forced: 'left' });
+  const e = s.countries.IRQ; P.get(e, 'nat').sup = 0.3; P.get(e, 'nat').sat = 0.2; e.eco = 0.2; P.norm(e.pol.f, 'nat'); const g3 = R9.change(s, e, { lead: 'army' });
+  return { ok: g1 !== 'communist' && g2 === 'communist' && g3 === 'natleft' && a.pol.tr && a.pol.hist.length === 1, info: 'Türkiye (zayıf sol, Sovyet destekli): ' + g1 + ' · Şili (güçlü sol): ' + g2 + ' · Irak (milliyetçi subaylar): ' + g3 };
+});
+T('V0.9 rejim: yeni yönetim otomatik müttefik olmaz; ittifak, üs ve savaş katılımı kendi takvimiyle gözden geçirilir', () => {
+  const s = ng(342); AP.autoDecide(CW, s); const c = s.countries.FRA; c.bases = c.bases.concat(['USA']); s.rel.FRA.SU.trust = 30; s.rel.FRA.USA.trust = -10;
+  c.left = 0.4; CW.Polity.syncLeft(s, c); c.cp.org = 0.7; CW.Polity.syncLeft(s, c); CW.Regime.change(s, c, { forced: 'left' });
+  const obl = c.pol.obl.map(o => o.k + ':' + o.id), stillNato0 = CW.isMember(s, 'NATO', 'FRA');
+  run(s, 40);
+  const out = !CW.isMember(s, 'NATO', 'FRA') || c.flags.partial_NATO !== undefined;
+  return { ok: stillNato0 && obl.includes('org:NATO') && obl.includes('base:USA') && out && c.bases.indexOf('USA') < 0 && c.suStatus !== 'satellite', info: 'takvim: ' + obl.join(', ') + ' · 40 ay sonra: ' + (CW.isMember(s, 'NATO', 'FRA') ? (c.flags.partial_NATO !== undefined ? 'askerî kanattan çekildi' : 'NATO\'da') : 'NATO\'dan ayrıldı') + ', ABD üssü ' + (c.bases.indexOf('USA') < 0 ? 'kapatıldı' : 'duruyor') };
+});
+T('V0.9 rejim: geçiş dönemi açık sonuçlu — eski rejim güçlüyse karşı darbe, aksi halde kurumsallaşma', () => {
+  const s = ng(343); AP.autoDecide(CW, s); const P = CW.Polity, R9 = CW.Regime;
+  const c = s.countries.ESP; R9.change(s, c, { lead: 'mid', gov: 'democracy', path: 'revolution' }); c.pol.f.forEach(x => { if (c.pol.tr.oldCoal.includes(x.k)) { x.sup = 0.3; x.org = 0.9; x.inst = 0.8; x.sat = 0.05; } }); P.norm(c.pol.f); c.pol.tr.v = 0.01;
+  let back = false; for (let i = 0; i < 24 && !back; i++) { c.pol.f.forEach(x => { if (['army', 'rel', 'land', 'biz'].includes(x.k) && !c.pol.coal.includes(x.k)) x.sat = 0.05; }); R9.monthTr(s, c); back = c.gov !== 'democracy'; }
+  const d = s.countries.AUS; R9.change(s, d, { lead: 'biz', gov: 'authoritarian' }); d.pol.tr.v = 0.95; d.pol.f.forEach(x => x.sat = 0.8); R9.monthTr(s, d); R9.monthTr(s, d); R9.monthTr(s, d);
+  return { ok: back && !d.pol.tr, info: 'İspanya: ' + (back ? 'eski düzen geri döndü (' + c.gov + ')' : 'geçiş sürüyor') + ' · Avustralya: ' + (d.pol.tr ? 'geçiş sürüyor' : 'kurumsallaştı') };
+});
+T('V0.9 savaş yorgunluğu: aynı anda birden çok savaş solu ve öğrencileri büyütür, istikrar tabanını düşürür', () => {
+  const s = ng(344); AP.autoDecide(CW, s); const c = s.countries.FRA, P = CW.Polity; const l0 = c.left, b0 = P.stabBase(s, c);
+  const cols = Object.keys(s.colonies).filter(t => s.colonies[t].owner === 'FRA').slice(0, 3); cols.forEach(t => { s.colonies[t].war = true; CW.Military.colonialWar(s, t); });
+  for (let i = 0; i < 36; i++) { s.wars.forEach(w => { if (w.colTerr && cols.includes(w.colTerr)) w.active = true; }); CW.Regime.monthWW(s, c); CW.Polity.month(s); }
+  const b1 = P.stabBase(s, c);
+  return { ok: c.ww > 0.3 && c.left > l0 + 0.01 && b1 < b0, info: 'yorgunluk ' + CW.fmt(c.ww, 2) + ' · sol %' + CW.fmt(l0 * 100) + '→%' + CW.fmt(c.left * 100) + ' · istikrar tabanı ' + CW.fmt(b0, 2) + '→' + CW.fmt(b1, 2) };
+});
+T('V0.9 bağımsızlık: hareketin karakteri yeni devleti belirler; kurtuluş cephesi toprağı devlet olarak tutmaz', () => {
+  const s = ng(345); AP.autoDecide(CW, s); const W9 = CW.World;
+  const t1 = Object.keys(s.colonies).find(t => s.colonies[t].owner === 'PRT'), t2 = Object.keys(s.colonies).find(t => s.colonies[t].owner === 'GBR' && t !== t1 && !['NCY', 'SSD', 'SML'].includes(t));
+  s.colonies[t1].suSupport = 6; s.colonies[t1].war = true; CW.Military.colonialWar(s, t1); const w = s.wars.find(x => x.colTerr === t1); const ins = w.insurgent; s.countries[ins].left = 0.6; CW.Military.endWar(s, w, 'A');
+  const a = s.countries[t1], b = W9.independence(s, t2);
+  return { ok: a && a.alive && a.gov === 'communist' && a.suStatus === 'none' && a.sov > 0.8 && !s.countries[ins].alive && s.terr[t1] === t1 && b && b.gov !== 'communist', info: a.name + ': ' + a.gov + ' (egemenlik ' + a.sov + ') · ' + b.name + ': ' + b.gov };
+});
+T('V0.9 blok: uydu krizinin türünü ve havayı odakların hoşnutsuzluğu belirler', () => {
+  const s = ng(346); AP.autoDecide(CW, s); const c = s.countries.POL, P = CW.Polity; const t0 = CW.Powers.satTarget(s, 'POL').t;
+  const r = P.get(c, 'rel'); r.sat = 0.02; r.org = 0.95; r.sup = 0.4; P.norm(c.pol.f, 'rel'); const t1 = CW.Powers.satTarget(s, 'POL').t;
+  return { ok: P.discontent(s, c).k === 'rel' && t1 < t0 - 3, info: 'hava hedefi ' + CW.fmt(t0) + '→' + CW.fmt(t1) + ' · en hoşnutsuz odak ' + P.discontent(s, c).k };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

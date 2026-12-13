@@ -226,7 +226,7 @@
       var aSide = res === 'A' || (res === 'ceasefire' && t.ctrl > 0.5);
       var owner = aSide ? (w.insurgent && w.a.indexOf(w.insurgent) >= 0 ? w.insurgent : w.a[0]) : (w.b[0] === 'USA' ? cur : (w.type === 'colonial' ? cur : w.b[0]));
       if (w.type === 'colonial' && !aSide) owner = cur;
-      if (owner !== cur) newOwners.push([t.id, owner]);
+      if (owner !== cur && !(w.type === 'colonial' && w.colTerr === t.id && s.colonies[t.id])) newOwners.push([t.id, owner]); // V0.9: sömürge bağımsızlığı World.independence ile (eskiden toprak 'kurtuluş cephesi'ne geçiyor, yeni devlet hiç kurulmuyordu)
     });
     // V0.6: ABD destekli direniş kazanırsa hükümet devrilir (toprak bölünmez)
     if (w.flip && res === 'A' && s.countries[w.b[0]]) {
@@ -256,7 +256,8 @@
       if (s.terr.VNN === 'DRV') { var dv = s.countries.DRV; dv.name = 'Kuzey Vietnam (VDC)'; }
       s.flags.dienbienphu = s.t;
     }
-    if (w.type === 'colonial' && w.colTerr) { var col = s.colonies[w.colTerr]; if (col) { col.war = false; col.warDone = true; if (res === 'A' || res === 'ceasefire') CW.World.independence(s, w.colTerr); else col.pr = 0.3; } }
+    if (w.type === 'colonial' && w.colTerr) { var col = s.colonies[w.colTerr]; if (col) { col.war = false; col.warDone = true; if (res === 'A' || res === 'ceasefire') CW.World.independence(s, w.colTerr, null, { armed: true, ins: s.countries[w.insurgent], won: res === 'A' }); else col.pr = 0.3; } }
+    if (w.type === 'colonial' && w.insurgent && s.countries[w.insurgent] && s.countries[w.insurgent].alive && (res === 'A' || res === 'ceasefire')) { s.countries[w.insurgent].alive = false; CW.countryGone(s, w.insurgent); }
     if (w.insurgent && s.countries[w.insurgent] && !s.countries[w.insurgent].terr.length && res !== 'A') { s.countries[w.insurgent].alive = false; CW.countryGone(s, w.insurgent); }
     losers.forEach(function (id) { var c = s.countries[id]; if (c) { c.stab = Math.max(0.02, c.stab - 0.15); c.recon = 36; } });
     winners.forEach(function (id) { var c = s.countries[id]; if (c) c.recon = 24; });

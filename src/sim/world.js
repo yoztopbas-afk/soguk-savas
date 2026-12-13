@@ -185,6 +185,7 @@
   W.atWar = function (s, id) { return s.wars.some(function (w) { return w.active && (w.a.indexOf(id) >= 0 || w.b.indexOf(id) >= 0); }); };
   W.govChange = function (s, c, forced) {
     if (!forced && c.suStatus === 'satellite' && c.flags && c.flags.garrison > s.t) { c.stab = Math.max(c.stab, 0.32); return; } // V0.5.1: Sovyet garnizonu kukla yönetimi ayakta tutar
+    if (CW.Regime && CW.Polity && CW.Polity.real(c)) return CW.Regime.change(s, c, { forced: forced }); // V0.9: sonucu odaklar belirler
     var oldGov = c.gov, us = s.us;
     var leftP = c.left * (1 + (c.suBacked || 0)) * (c.region === 'europe' && c.suStatus === 'none' ? 0.5 : 1);
     var rightP = (1 - c.left) * 0.5 * (1 + (c.usBacked || 0) + (c.bases.indexOf('USA') >= 0 ? 0.5 : 0));
@@ -253,15 +254,22 @@
     if (violent && !col.warDone) { col.war = true; CW.Military.colonialWar(s, t); return; }
     W.independence(s, t);
   };
-  W.independence = function (s, t, gov) {
+  // V0.9 (§7.9): yeni devletin karakterini bağımsızlık hareketi belirler. SSCB desteğiyle silahlı mücadele ve güçlü sol →
+  // sosyalist; destek ya da silahlı mücadele → milliyetçi-solcu; destek yok → Batı yanlısı ya da tarafsız. Yeni devlet yüksek
+  // egemenlikle doğar ve SSCB'ye otomatik bağlanmaz. o: { armed, ins (kurtuluş cephesi), won }
+  W.independence = function (s, t, gov, o) {
+    o = o || {};
     var col = s.colonies[t]; if (!col) return null;
     var owner = s.countries[col.owner];
     var terrs = [t].concat(Object.keys(GROUP).filter(function (k) { return GROUP[k] === t; }));
     var id = t;
     var sup = CW.colSup(col), left = CW.clamp(0.15 + sup * 0.45 + (s.culture.soft - 45) * 0.004, 0.02, 0.9);
+    var armed = !!(o.armed || (s.colonies[t] && s.colonies[t].warDone)), insL = o.ins ? (o.ins.left || 0) : 0;
+    if (armed) left = CW.clamp(left + 0.1 + insL * 0.3, 0.02, 0.9);
     var ideo = CW.clamp(-0.2 + left * 0.8 + CW.rnd(s, -0.25, 0.25), -0.8, 0.8);
-    var c = { id: id, name: col.name.replace(/ \(.*\)/, ''), terr: [], region: COLREG[t] || 'africa', gov: gov || (ideo > 0.35 ? 'authoritarian' : 'democracy'), eco: ideo, gdp: 0, pop: 0, mil: 0.5, stab: 0.5, suStatus: 'none', leader: 'Bağımsızlık önderleri',
-      g: 0.035, left: left, from: col.owner, sov: 0.75, debt: 0, bases: [], flags: { newState: s.t }, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
+    var char = gov || (armed && sup > 0.4 && left >= 0.35 ? 'communist' : (sup > 0.25 || armed) && ideo > -0.1 ? 'natleft' : ideo > 0.35 ? 'natleft' : (COLREG[t] === 'mideast' && CW.rng(s) < 0.4 ? 'monarchy' : CW.rng(s) < 0.6 ? 'democracy' : 'authoritarian'));
+    var c = { id: id, name: col.name.replace(/ \(.*\)/, ''), terr: [], region: COLREG[t] || 'africa', gov: char, eco: char === 'communist' ? Math.max(ideo, 0.6) : ideo, gdp: 0, pop: 0, mil: 0.5, stab: 0.5, suStatus: 'none', leader: 'Bağımsızlık önderleri',
+      g: 0.035, left: left, from: col.owner, sov: armed ? 0.88 : 0.75, debt: 0, bases: [], flags: { newState: s.t }, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
     terrs.forEach(function (x) {
       if (s.terr[x] !== col.owner && x !== t) return;
       var md = CW.MAPIDX[x]; var share = md ? md.a : 100;
@@ -270,7 +278,9 @@
     });
     if (owner) { owner.gdp *= 0.995; }
     s.countries[id] = c;
-    s.rel[id] = { SU: { trust: 10 + sup * 50, econ: 5, mil: 0, threat: 10 }, USA: { trust: 10, econ: 15, mil: 0, threat: 5 } };
+    s.rel[id] = { SU: { trust: Math.min(45, 10 + sup * 50 + (char === 'communist' ? 10 : 0)), econ: 5, mil: 0, threat: 10 }, USA: { trust: char === 'communist' ? -15 : char === 'natleft' ? 0 : 10, econ: 15, mil: 0, threat: 5 } };
+    if (o.ins && s.rel[o.ins.id]) s.rel[id].SU.trust = Math.max(s.rel[id].SU.trust, Math.min(45, s.rel[o.ins.id].SU.trust));
+    if (char === 'communist') { c.leader = 'Ulusal kurtuluş cephesinin parti yönetimi'; } else if (char === 'natleft') c.leader = armed ? 'Kurtuluş cephesi hükümeti' : 'Bağımsızlık hareketinin hükümeti';
     if (owner) CW.remember(s, id, col.owner, col.war ? 'war' : 'occupation', col.war ? -30 : -12, 'Sömürge yönetimi');
     if (col.suSupport) CW.remember(s, id, 'SU', 'aid', 15, 'Bağımsızlık mücadelesine Sovyet desteği');
     if (s.orgs.UN) s.orgs.UN.members.push(id);
