@@ -283,6 +283,19 @@
     var recs = [dipRec(s, 'visit', 'USA', 'Gerilim −2, ABD\'nin güveni artar')];
     return { k: 'dip:tension', dom: 'dip', kind: 'risk', title: 'Uluslararası gerilim tırmanıyor (' + f0(s.tension) + ' → 72)', r: 0.65 * (eta.m === 0 ? 0.9 : 0.35 + 0.6 * prox(eta.m, H)), eta: eta, src: 'trend', conf: mkConf(s, 'foreign', 0.5, eta), causes: ['Yüksek gerilim süper güç krizi ve silahlanma yarışı olasılığını artırır.'], recs: recs, link: 'military' };
   });
+  // V0.9: ortak ve büyük ülkelerde rejim değişikliği riski — yalnızca KGB'nin bildiği değerlerden (bilinen dünya)
+  det(function (s) {
+    if (!CW.Know) return null; var out = [];
+    W.KEYP(s).forEach(function (id) {
+      var c = s.countries[id]; if (!c || !c.alive || id === 'USA') return; var cr = CW.Know.coupRisk(s, id); if (cr.hidden || cr.v < 0.3) return;
+      var st = CW.Know.num(s, id, 'stab'), dk = CW.Know.focs(s, id), top = null;
+      if (!dk.hidden) dk.f.forEach(function (x) { if (dk.coal.indexOf(x.k) >= 0 || !x.sat) return; var v = x.sup.v * (1 - x.sat.v) * (x.org ? x.org.v : 0.5); if (!top || v > top.v) top = { k: x.k, v: v }; });
+      out.push({ k: 'dip:regime:' + id, dom: 'dip', kind: 'risk', title: CW.cname(s, id) + ': rejim değişikliği riski (tahmin %' + f0(cr.lo * 100) + '–%' + f0(cr.hi * 100) + ')', r: 0.45 + 0.4 * cr.v * (c.gdp > 30 ? 1.1 : 1), eta: null, src: 'now', conf: mkConf(s, 'foreign', cr.conf, null),
+        causes: ['KGB tahmini: istikrar %' + f0(st.lo * 100) + '–%' + f0(st.hi * 100) + ' (' + CW.Know.ageTxt(st.age) + ').' + (top ? ' En hoşnutsuz güçlü kesim: ' + CW.Polity.TYPES[top.k].n.toLowerCase() + '.' : '')],
+        recs: [dipRec(s, 'aid', id, 'Ekonomik destek yönetimin tabanını güçlendirir'), { a: 'nav', link: 'country:' + id, name: 'Ülke dosyasında güç odaklarını incele', cost: '—', gain: 'Kimin harekete geçebileceğini görürsünüz', risk: 'Tahmin aralığı istasyon düzeyine bağlı.', time: '—' }], link: 'country:' + id });
+    });
+    return out.sort(function (a, b) { return b.r - a.r; }).slice(0, 2);
+  });
   det(function (s) { // fırsat: güveni yüksek, ekonomik bağı zayıf ülke
     var best = null; Object.keys(s.rel).forEach(function (id) { var c = s.countries[id]; if (!c || !c.alive || id === 'USA' || id === 'SU') return; var R = s.rel[id].SU; if (R.trust > 35 && R.econ < 30 && c.gdp > 8) { var sc = R.trust + c.gdp / 5 - R.econ; if (!best || sc > best.sc) best = { id: id, sc: sc }; } });
     if (!best) return null; var c = s.countries[best.id];

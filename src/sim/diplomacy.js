@@ -473,6 +473,12 @@
   };
   // V0.6: eylem önizlemesi — uygulamadan önce beklenen sonuçlar (koddaki gerçek değerlerden)
   Dp.coupChance = function (s, c) { var cpo = CW.Influence ? CW.Influence.cp(s, c).org : 0.3; return CW.clamp(0.1 + (0.45 - c.stab) + c.left * 0.35 + cpo * 0.4 + (s.intel.q || 0.3) * 0.2 - (c.bases.indexOf('USA') >= 0 ? 0.25 : 0), 0, 0.95); };
+  // V0.9: darbe şansının oyuncunun bildiği değerlerden tahmini (gerçek şans Dp.coupChance)
+  Dp.coupKnown = function (s, c) {
+    var K = CW.Know, st = K.num(s, c.id, 'stab'), lf = K.num(s, c.id, 'left'), co = K.num(s, c.id, 'cpo'); if (st.hidden || lf.hidden || co.hidden) return { hidden: true, why: st.why || lf.why };
+    var f = function (sv, lv, ov) { return CW.clamp(0.1 + (0.45 - sv) + lv * 0.35 + ov * 0.4 + (s.intel.q || 0.3) * 0.2 - (c.bases.indexOf('USA') >= 0 ? 0.25 : 0), 0, 0.95); };
+    return { lo: f(st.hi, lf.lo, co.lo), hi: f(st.lo, lf.hi, co.hi), v: f(st.v, lf.v, co.v), stLo: st.lo, conf: st.conf };
+  };
   Dp.preview = function (s, kind, cid) {
     var c = s.countries[cid]; if (!c) return [];
     var out = [], f = c.flags || {}, nb = CW.neighbors(s, cid).filter(function (n) { return s.rel[n] && s.countries[n] && s.countries[n].alive; });
@@ -483,7 +489,7 @@
       case 'arms': var rev = Math.round(40 + c.gdp * 1.5), foes = nb.filter(function (n) { return s.pairs[Dp.pk(n, cid)] > 40; }); out.push('Döviz geliri +' + rev + ' milyon $'); out.push('Güven +4, askerî bağımlılık artar'); if (foes.length) out.push('Düşman komşular kızar (güven −6): ' + foes.map(function (n) { return CW.cname(s, n); }).join(', ')); if (proUS) out.push('Gerilim +1'); out.push('Bekleme 12 ay'); break;
       case 'threaten': out.push('Güven −15 (kalıcı hafıza)'); if (nb.length) out.push(nb.length + ' komşu ülkede güven −4'); out.push('Gerilim +' + (nato ? '4,5' : '0,5')); out.push('Kısa vadede taviz olasılığı artar'); break;
       case 'fundLeft': var ex = CW.clamp(0.25 - (s.intel.q || 0.3) * 0.15, 0, 1); out.push('Maliyet 5 milyon $; sol örgütlenme güçlenir'); out.push('İfşa riski %' + CW.fmt(ex * 100) + ' (ifşa olursa güven −15)'); out.push('Bekleme 6 ay'); break;
-      case 'coup': if (c.stab > 0.45) { out.push('Ülke istikrarlı: girişim yapılamaz (istikrar < 45 gerekli)'); break; } var p = Dp.coupChance(s, c); out.push('Başarı şansı ~%' + CW.fmt(p * 100) + ' (istihbarat tahmini)'); out.push('Maliyet 20 milyon $; hazırlık 24 ay'); out.push('Başarı: sosyalist yönetim, gerilim +5, ABD ile güven −10'); out.push('Başarısızlık: güven −30, sol hareket zayıflar'); break;
+      case 'coup': var kc = Dp.coupKnown(s, c); if (kc.hidden) { out.push('Tahmin yok: ' + kc.why); break; } if (kc.stLo > 0.45) { out.push('Tahminimize göre ülke istikrarlı: girişim büyük olasılıkla yapılamaz (istikrar < 45 gerekli)'); break; } out.push('Başarı şansı %' + CW.fmt(kc.lo * 100) + '–%' + CW.fmt(kc.hi * 100) + ' (KGB tahmini, güven ' + CW.Know.CONFTXT(kc.conf) + ')'); out.push('Maliyet 20 milyon $; hazırlık 24 ay'); out.push('Başarı: sol güçlü ve örgütlüyse sosyalist, değilse milliyetçi-solcu yönetim; gerilim +5, ABD ile güven −10'); out.push('Başarısızlık: güven −30, sol hareket zayıflar'); break;
       case 'embargo': out.push(f.embargo_SU ? 'Ticaret yeniden açılır' : 'Ticaret kesilir; güven −12'); break;
       case 'recognize': out.push('Güven +8 (tek seferlik)'); break;
       case 'release': out.push('Uydu statüsü biter, stratejik ortak olarak kalır'); out.push('Dünya kamuoyunda itibar; ordu ve sertlik yanlıları hoşnutsuz'); break;

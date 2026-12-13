@@ -232,7 +232,7 @@
     h += '<div class="row">' + btn('Ajan ağını genişlet (30 mn $)', 'intelNet') + '</div>';
     h += '<h3>ABD</h3>' + U.usBlock(s) + (U.westLine ? U.westLine(s) : '');
     h += '<h3>Öncelikli hedefler (' + s.intel.watch.length + '/7)</h3>' + s.intel.watch.map(function (id) { var e = s.intel.est[id], c = s.countries[id]; if (!c) return ''; return '<div class="card small click" data-a="open" data-v="country" data-id="' + id + '"><b>' + E(c.name) + '</b> ' + (e && e.vals.stab ? '— istikrar ~' + CW.fmt(e.vals.stab.v * 100) + ', darbe riski ~%' + CW.fmt(CW.clamp(e.vals.coup.v, 0, 1) * 100) + (e.vals.usOps.v ? ', <b class="neg">ABD operasyonu tespit edildi</b>' : '') + ' (' + (s.t - e.t) + ' ay önce)' : '— veri bekleniyor') + '</div>'; }).join('');
-    var risk = Object.keys(s.intel.est).filter(function (id) { var e = s.intel.est[id]; return id !== 'USA' && e.vals.coup && e.vals.coup.v > 0.35; });
+    var risk = Object.keys(s.intel.est).filter(function (id) { var e = s.intel.est[id]; return id !== 'USA' && e.vals && e.vals.coup && e.vals.coup.v > 0.35; });
     if (risk.length) h += '<h3>İstikrarsızlık uyarıları</h3>' + risk.map(function (id) { return '<div class="small">' + E(CW.cname(s, id)) + ': darbe/devrim riski yüksek (tahmini)</div>'; }).join('');
     return { title: 'İstihbarat', html: h };
   };

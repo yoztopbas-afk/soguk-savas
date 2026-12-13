@@ -93,7 +93,7 @@
       else {
         var pub = CW.Intel.public(s, c.id), est = s.intel.est[c.id];
         h += '<h3>Kamuya açık bilgiler</h3><div class="grid2">' + kpi('GSYH', CW.fmt(c.gdp, 0) + ' mlr $') + kpi('Nüfus', CW.fmt(c.pop, 1) + ' mn') + kpi('Resmî büyüme', CW.pct(pub.growth)) + kpi('İstikrar (resmî)', CW.fmt(pub.stab * 100)) + '</div>' + (pub.closed ? '<div class="muted small">Kapalı rejim: resmî veriler güvenilir olmayabilir.</div>' : '');
-        h += '<h3>İstihbarat tahmini</h3>' + (est ? '<div class="grid2">' + kpi('İstikrar', CW.fmt(est.vals.stab.v * 100) + ' ±' + CW.fmt(est.vals.stab.sd * 100)) + kpi('Sol hareket', '%' + CW.fmt(est.vals.left.v * 100) + ' ±' + CW.fmt(est.vals.left.sd * 100)) + kpi('Askerî güç', CW.fmt(est.vals.mil.v) + ' ±' + CW.fmt(est.vals.mil.sd)) + kpi('Darbe riski', '%' + CW.fmt(CW.clamp(est.vals.coup.v, 0, 1) * 100)) + kpi('Gerçek büyüme', CW.pct(est.vals.growth.v)) + kpi('ABD faaliyeti', est.vals.usOps.v ? 'Tespit edildi' : 'Tespit yok') + '</div><div class="muted small">Güvenilirlik: ' + CW.Intel.reliability(est.q) + ' · ' + (s.t - est.t) + ' ay önce</div>' : '<p class="muted small">Güncel tahmin yok. Öncelikli hedeflere ekleyin.</p>') + btn(s.intel.watch.indexOf(c.id) >= 0 ? 'Öncelikli hedeften çıkar' : 'Öncelikli istihbarat hedefi yap', 'watch', { v: c.id }, null, 'sm sec');
+        h += U.knowBlock(s, c) + btn(s.intel.watch.indexOf(c.id) >= 0 ? 'Öncelikli hedeften çıkar' : 'Öncelikli istihbarat hedefi yap', 'watch', { v: c.id }, null, 'sm sec');
         if (R) { var x = CW.World.explain(s, c.id, 'SU'); h += '<details><summary>Güven neden bu düzeyde?</summary>' + whyList(x.trust) + '</details><details><summary>Tehdit algısının nedenleri</summary>' + whyList(x.threat) + '</details>'; }
       }
     }
@@ -169,13 +169,14 @@
     if (!IN) return '';
     var cp = IN.cp(s, c), dep = c.dep || 0, th = IN.threat(s, c.id);
     var h = '<h3>İç siyaset ve Moskova\'ya bağlılık</h3>';
-    h += bar('Komünist parti (oy gücü)', cp.str, 0.6, 'r', '%' + CW.fmt(cp.str * 100) + (c.gov === 'communist' ? ' · iktidarda' : cp.legal ? ' · yasal' : ' · yasaklı'));
-    h += bar('Parti örgütlenmesi', cp.org, 1, 'r', '%' + CW.fmt(cp.org * 100));
+    var KN = CW.Know, ks = KN.num(s, c.id, 'cps', 0, 1), ko = KN.num(s, c.id, 'cpo', 0, 1), legal = c.gov === 'communist' ? ' · iktidarda' : cp.legal ? ' · yasal' : ' · yasaklı';
+    if (ks.hidden) h += '<div class="small"><span class="muted">Komünist parti:</span> ' + E(legal.replace(' · ', '')) + ' · gücü ve örgütü bilinmiyor (' + E(ks.why) + ')</div>';
+    else { h += bar('Komünist parti (oy gücü)', ks.v, 0.6, 'r', KN.rangeTxt(ks, true) + legal); h += bar('Parti örgütlenmesi', ko.v, 1, 'r', KN.rangeTxt(ko, true)); }
     h += bar('Sovyet yardımına bağımlılık', dep, 100, 'r', CW.fmt(dep));
     h += bar('Dış tehdit', th, 100, '', CW.fmt(th));
     var tips = [];
     if (c.gov === 'democracy') tips.push(cp.legal ? (cp.str >= 0.3 ? 'Parti seçimlerde halk cephesi hükümetine girebilir; %42 ve güçlü örgütle iktidara gelebilir.' : 'Parti %30 oy gücüne ulaşırsa seçimlerde koalisyona girebilir.') : 'Parti yasaklı: "sol partilere yasakların gevşetilmesi" maddesiyle yasallaştırılabilir.');
-    if (cp.org < 0.25 && c.gov !== 'communist') tips.push('Örgüt zayıf: gizli finansman örgütü büyütür; darbe/devrim desteği için en az %20 örgüt gerekir.');
+    if (!ko.hidden && ko.hi < 0.25 && c.gov !== 'communist') tips.push('Örgüt zayıf: gizli finansman örgütü büyütür; darbe/devrim desteği için en az %20 örgüt gerekir.');
     if (dep < 30) tips.push('Bağımlılık yardım, kredi, silah, danışman, üs ve ticaretle birikir; statü yolunu açar.');
     if (c.leftGov) tips.push('Komünistlerin katıldığı halk cephesi hükümeti iktidarda.');
     h += '<div class="muted small">' + tips.map(E).join(' ') + '</div>';
@@ -185,11 +186,26 @@
   // V0.9: güç odakları, koalisyon, meşruiyet ve sıradaki seçim
   U.polityBlock = function (s, c) {
     var PS = CW.Polity && CW.Polity.summary(s, c); if (!PS) return '';
-    var pct = function (v) { return '%' + CW.fmt(v * 100); };
-    var h = '<h3>Güç odakları</h3><table class="small"><tr><th></th><th>Destek</th><th>Örgüt</th><th>Devlette</th><th>Memnuniyet</th></tr>';
-    PS.focs.forEach(function (f) { h += '<tr><td>' + (f.inC ? '<b>' + E(f.n) + '</b>' : E(f.n)) + '</td><td>' + pct(f.sup) + '</td><td>' + pct(f.org) + '</td><td>' + pct(f.inst) + '</td><td class="' + (f.sat < 0.3 ? 'neg' : f.sat > 0.6 ? 'pos' : '') + '">' + pct(f.sat) + '</td></tr>'; });
-    h += '</table><div class="small"><span class="muted">Yönetimin dayandığı odaklar:</span> ' + E(PS.coal.join(', ') || 'belirsiz') + ' · <span class="muted">meşruiyet</span> ' + pct(PS.leg) + (PS.next !== null ? ' · <span class="muted">sıradaki seçim</span> ' + E(CW.dateStr(PS.next)) : '') + '</div>';
-    h += '<div class="muted small">Kalın yazılı odaklar hükümeti taşır. Dışarıdaki örgütlü ve memnuniyetsiz odaklar istikrarı aşındırır; seçimde kanatların gücü belirleyicidir.</div>';
+    var KN = CW.Know, KF = KN.focs(s, c.id), TY = CW.Polity.TYPES, nm = function (k) { return TY[k] ? TY[k].n : k; };
+    var h = '<h3>Güç odakları</h3>';
+    if (KF.hidden) {
+      h += '<div class="small"><span class="muted">Yönetimin dayandığı kesimler (resmî görünüm):</span> ' + E(KF.coal.map(nm).join(', ') || 'belirsiz') + (PS.next !== null ? ' · <span class="muted">sıradaki seçim</span> ' + E(CW.dateStr(PS.next)) : '') + '</div><div class="muted small">' + E(KF.why) + '. Bir KGB istasyonu kurulursa odakların gücü ve tutumu tahmin edilebilir.</div>';
+      return h;
+    }
+    var rg = function (x) { return x ? KN.rangeTxt(x, true) : '—'; };
+    h += '<table class="small"><tr><th></th><th>Destek</th><th>Örgüt</th><th>Devlette</th><th>Memnuniyet</th></tr>';
+    KF.f.slice().sort(function (a, b) { return b.sup.v - a.sup.v; }).forEach(function (f) { var inC = KF.coal.indexOf(f.k) >= 0; h += '<tr><td>' + (inC ? '<b>' + E(nm(f.k)) + '</b>' : E(nm(f.k))) + '</td><td>' + rg(f.sup) + '</td><td>' + rg(f.org) + '</td><td>' + rg(f.inst) + '</td><td class="' + (f.sat && f.sat.hi < 0.3 ? 'neg' : f.sat && f.sat.lo > 0.6 ? 'pos' : '') + '">' + rg(f.sat) + '</td></tr>'; });
+    h += '</table><div class="small"><span class="muted">Yönetimin dayandığı odaklar:</span> ' + E(KF.coal.map(nm).join(', ') || 'belirsiz') + (KF.leg ? ' · <span class="muted">meşruiyet</span> ' + rg(KF.leg) : '') + (KF.tr !== null && KF.tr !== undefined ? ' · <span class="muted">geçiş dönemi sürüyor</span>' : '') + (PS.next !== null ? ' · <span class="muted">sıradaki seçim</span> ' + E(CW.dateStr(PS.next)) : '') + '</div>';
+    h += '<div class="muted small">KGB tahmini · istasyon ' + E(KN.LVL[KF.lvl]) + ' · güven ' + E(KN.CONFTXT(KF.conf)) + ' · ' + E(KN.ageTxt(KF.age)) + '. Kalın yazılı odaklar hükümeti taşır; dışarıdaki örgütlü ve memnuniyetsiz odaklar istikrarı aşındırır.</div>';
+    return h;
+  };
+  // V0.9: istihbarat sekmesi — bilinen dünya katmanından
+  U.knowBlock = function (s, c) {
+    var kpi = U.kpi, KN = CW.Know, L = Math.min(3, KN.lvl(s, c.id)), st = KN.num(s, c.id, 'stab'), lf = KN.num(s, c.id, 'left'), ml = KN.num(s, c.id, 'mil', 0, 1e6, 'rel'), gr = KN.num(s, c.id, 'g', -1, 1, 0.15), cr = KN.coupRisk(s, c.id), fo = KN.foreignOps(s, c.id);
+    var h = '<h3>İstihbarat tahmini</h3><div class="small"><span class="muted">KGB istasyonu:</span> <b>' + E(KN.LVL[L]) + '</b>' + (!KN.embassy(s, c.id) ? ' · büyükelçilik yok' : '') + '</div>';
+    if (st.hidden) return h + '<p class="muted small">' + E(st.why) + '. Gizli güç dengeleri, gerçek istikrar ve yabancı istihbarat faaliyeti görünmez.</p>';
+    h += '<div class="grid2">' + kpi('İstikrar', KN.rangeTxt(st, true)) + kpi('Sol hareket', KN.rangeTxt(lf, true)) + kpi('Askerî güç', ml.hidden ? '—' : CW.fmt(ml.lo) + '–' + CW.fmt(ml.hi)) + kpi('Darbe/rejim değişikliği riski', KN.rangeTxt(cr, true)) + kpi('Gerçek büyüme', gr.hidden ? '—' : CW.pct(gr.lo) + ' … ' + CW.pct(gr.hi)) + kpi('ABD gizli faaliyeti', fo ? (fo.seen ? 'Tespit edildi' : 'Tespit yok') : 'İzlenemiyor (orta istasyon gerekir)') + '</div>';
+    h += '<div class="muted small">Güven ' + E(KN.CONFTXT(st.conf)) + ' · ' + E(KN.ageTxt(st.age)) + '. Aralık; istasyon düzeyi, ülkenin kapalılığı, karşı istihbarat ve raporun yaşıyla genişler.</div>';
     return h;
   };
   // V0.9: bölgesel ilişkiler (dostlar, rakipler, ticaret ortakları, tehditler)

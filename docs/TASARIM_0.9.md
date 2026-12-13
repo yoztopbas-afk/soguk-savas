@@ -790,3 +790,13 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - Ölçümler: pasif 2 tohumda 1991'e kadar rejim değişikliği 12 (V0.8.8 kodunda 11), ortalama istikrar 0,636 (0,631). Saldırgan kampanyada 1978'de komünist ülke 36 (aşama 4'te 60, V0.8.8'de 84): Sovyet desteğiyle bağımsızlığını kazanan ülkelerin çoğu artık milliyetçi-solcu. Sömürgelere yoğun destekle 62 yeni devletin 6'sı sosyalist, 45'i milliyetçi-solcu; desteksiz pasif oyunda sosyalist yok.
 - Performans 17,1 / 19,6 / 23,1 / 22,2 ms/ay; 1993 kaydı 1.056 KB.
 - Testler: hızlı 157/157, tam 189/189, tarih 21 bant 0 sapma, senaryolar 0, fuzz 0, arayüz 60/60, bekçi 0 ihlal.
+
+### Aşama 6 — Bilinen dünya ve kademeli sis (tamamlandı) · Ara derleme 2
+- `sim/know.js` (`CW.Know`): her ülkede KGB istasyonu düzeyi (yok/küçük/orta/güçlü; `s.kgb.st`). Başlangıç: blok ülkeleri güçlü (egemenliği yüksek blok ülkesi küçük: Yugoslavya, Arnavutluk), ABD ve öncelikli hedefler orta, büyükelçilik olan her yer küçük; Moskova ile ilişkisi olmayanlar (İspanya, Portekiz, Suudi Arabistan, Tayvan, Güney Kore, Güney Afrika) yok. Yeni devletler büyükelçilikle küçük istasyon alır. Kurma ve programlar aşama 7'de.
+- Raporlar: düzeye göre 6/3/1 ayda bir gerçek değerlerin anlık görüntüsü (`s.kgb.snap`, ~28 KB). İstasyon kapanırsa eski rapor kalır; aralık yaşla genişler, güven düşer ("18 ay önceki rapor; güncelliği düşük").
+- Aralık genişliği: istasyon düzeyi, ülkenin kapalılığı, karşı istihbarat (güvenlik kurumlarının örgüt × devlet gücü), raporun yaşı, toplama programı (aşama 7). Gürültü ülke, alan ve rapor anından karmayla; oyunun RNG'sine dokunmaz (test).
+- Bağlanan ekranlar ve sistemler: ülke dosyasının "Güç odakları" tablosu (istasyon yoksa yalnızca resmî görünüm; küçük istasyonda yalnızca destek, ortada örgüt ve memnuniyet, güçlüde devletteki güç), komünist partinin gücü ve örgütü, istihbarat sekmesi (istikrar, sol, askerî güç, darbe riski, gerçek büyüme, ABD gizli faaliyeti; aralık + güven + rapor yaşı), kriz haritası, darbe önizlemesi (gerçek şans yerine KGB tahmini aralığı), istihbarat paneli tahminleri (`Intel.estimate` artık bilinen dünyadan; ABD tahmini de RNG yerine karmayla). Yeni erken uyarı: ortak ve büyük ülkelerde rejim değişikliği riski (yalnızca bilinen değerlerden, en hoşnutsuz güçlü kesimle).
+- Hata düzeltmesi: darbe önizlemesindeki "Başarı: sosyalist yönetim" metni artık odaklara göre sonucu söylüyor.
+- Performans 21,0 / 23,5 / 23,8 / 28,9 ms/ay; 1993 kaydı 1.114 KB.
+- Ara derleme 2: `dist/soguk-savas.html` üretildi, bütün testler geçti (yayın V0.8.8'de bırakıldı).
+- Testler: hızlı 167/167, tam 193/193, tarih 21 bant 0 sapma, senaryolar 0, fuzz 0, arayüz 60/60, bekçi 0 ihlal.

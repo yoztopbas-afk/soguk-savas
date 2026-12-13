@@ -111,6 +111,7 @@
     CW.World.updateAllRelations(s, true);
     if (CW.Ties) CW.Ties.seed(s); // V0.9: üçüncü ülke ilişki ağı
     if (CW.Polity) CW.Polity.init(s); // V0.9: dünya ülkelerinde güç odakları
+    if (CW.Know) { CW.Know.seed(s); CW.Know.month(s); } // V0.9: KGB istasyonları ve ilk raporlar
     CW.Economy.computeBudget(s);
     CW.Politics.recalc(s);
     CW.Events.seedInitial(s);

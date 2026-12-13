@@ -81,33 +81,32 @@
     var e = s.econ, h = s.chars[s.inst.security.head];
     return e.policy.intel * e.gdp * (0.5 + 0.1 * (h ? h.sk.sec : 5)) * (1 + 0.08 * s.sci.lvl.computing) + (s.intel.netBonus || 0);
   };
+  // V0.9: tahminler "bilinen dünya" katmanından (CW.Know) okunur; oyunun RNG akışını kullanmaz
   In.month = function (s) {
     var cap = In.capacity(s), q = CW.clamp(1 - Math.exp(-cap / 1.2), 0.1, 0.85); s.intel.q = q; s.intel.cap = cap;
     var targets = ['USA'].concat(s.intel.watch.filter(function (x) { return x !== 'USA'; }).slice(0, 7));
     s.wars.forEach(function (w) { if (w.active && w.suSide) w.a.concat(w.b).forEach(function (x) { if (targets.indexOf(x) < 0 && s.countries[x]) targets.push(x); }); });
-    targets.forEach(function (id) {
-      var watch = s.intel.watch.indexOf(id) >= 0 || id === 'USA';
-      var e0 = s.intel.est[id];
-      if (e0 && CW.rng(s) > q * 0.7 + (watch ? 0.2 : 0)) return;
-      In.estimate(s, id, q);
-    });
+    targets.forEach(function (id) { if (id !== 'SU') In.estimate(s, id, q); });
   };
   In.estimate = function (s, id, q) {
-    var sd = (1 - q) * 0.35 + (id === 'USA' ? 0.08 : 0), vals = {};
-    var n = function (v, scale) { var e = sd * (scale || Math.abs(v) || 1); return { v: v + CW.gauss(s) * e, sd: e }; };
+    var K = CW.Know, vals = {};
     if (id === 'USA') {
-      var u = s.us;
-      vals.growth = n(u.growth, 0.03); vals.defense = n(u.defense, 0.04); vals.approval = n(u.approval, 0.2); vals.mil = n(u.mil, 30);
-      vals.space = n(Math.max.apply(null, Object.values(s.sci.usProg)), 0.4); vals.hawk = n(u.hawk, 0.5); vals.debt = n(u.debt, 0.3); vals.hegemony = n(u.hegemony, 0.2);
-      var right = CW.rng(s) < 0.45 + q * 0.55; var ps = ['containment', 'rollback', 'detente'];
-      vals.posture = { v: right ? u.posture : CW.pick(s, ps.filter(function (p) { return p !== u.posture; })), sd: right ? 0 : 1 };
+      var u = s.us, tt = Math.floor(s.t / 3) * 3, sd = (1 - q) * 0.35 + 0.08;
+      var n = function (f, v, scale) { var e = sd * (scale || Math.abs(v) || 1); return { v: v + K.noise('USA', f, tt) * e, sd: e }; };
+      vals.growth = n('g', u.growth, 0.03); vals.defense = n('d', u.defense, 0.04); vals.approval = n('a', u.approval, 0.2); vals.mil = n('m', u.mil, 30);
+      vals.space = n('sp', Math.max.apply(null, Object.values(s.sci.usProg)), 0.4); vals.hawk = n('h', u.hawk, 0.5); vals.debt = n('db', u.debt, 0.3); vals.hegemony = n('hg', u.hegemony, 0.2);
+      var right = (CW.hashStr('USApost' + tt) % 1000) / 1000 < 0.45 + q * 0.55; var ps = ['containment', 'rollback', 'detente'].filter(function (p) { return p !== u.posture; });
+      vals.posture = { v: right ? u.posture : ps[CW.hashStr('USApw' + tt) % ps.length], sd: right ? 0 : 1 };
     } else {
       var c = s.countries[id]; if (!c) return;
-      vals.stab = n(c.stab, 0.3); vals.left = n(c.left, 0.25); vals.mil = n(c.mil, Math.max(5, c.mil)); vals.growth = n(c.g, 0.03);
-      vals.coup = { v: CW.clamp((0.35 - c.stab) * 2 + (c.usBacked || 0) * 0.3, 0, 1) + CW.gauss(s) * sd * 0.5, sd: sd * 0.5 };
-      vals.usOps = { v: (c.usBacked || 0) > 0.2 && CW.rng(s) < q ? 1 : 0, sd: 0 };
+      var st = K.num(s, id, 'stab'), lf = K.num(s, id, 'left'), ml = K.num(s, id, 'mil', 0, 1e6, 'rel'), gr = K.num(s, id, 'g', -1, 1, 0.15), cr = K.coupRisk(s, id), fo = K.foreignOps(s, id);
+      if (st.hidden) { delete s.intel.est[id]; return; }
+      var half = function (x) { return x.hidden ? null : { v: x.v, sd: (x.hi - x.lo) / 2 }; };
+      vals.stab = half(st); vals.left = half(lf); vals.mil = ml.hidden ? null : { v: ml.v, sd: (ml.hi - ml.lo) / 2 }; vals.growth = half(gr);
+      vals.coup = half(cr); vals.usOps = { v: fo && fo.seen ? 1 : 0, sd: 0 };
+      q = st.conf;
     }
-    s.intel.est[id] = { t: s.t, q: q, vals: vals };
+    s.intel.est[id] = { t: id === 'USA' ? s.t : st.t, q: q, vals: vals };
   };
   In.public = function (s, id) { // kamuya açık resmi veriler
     if (id === 'USA') { var u = s.us; return { growth: u.growth, approval: u.approval, defense: u.defense * 0.9, debt: u.debt, infl: u.infl, unemp: u.unemp }; }

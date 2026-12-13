@@ -1226,6 +1226,28 @@ T('V0.9 blok: uydu krizinin türünü ve havayı odakların hoşnutsuzluğu beli
   const r = P.get(c, 'rel'); r.sat = 0.02; r.org = 0.95; r.sup = 0.4; P.norm(c.pol.f, 'rel'); const t1 = CW.Powers.satTarget(s, 'POL').t;
   return { ok: P.discontent(s, c).k === 'rel' && t1 < t0 - 3, info: 'hava hedefi ' + CW.fmt(t0) + '→' + CW.fmt(t1) + ' · en hoşnutsuz odak ' + P.discontent(s, c).k };
 });
+// ---------- V0.9 aşama 6: bilinen dünya ve sis ----------
+T('V0.9 sis: istasyon yoksa gizli değerler görünmez; düzey arttıkça aralık daralır ve gerçek değeri içerir', () => {
+  const s = ng(351); AP.autoDecide(CW, s); const K = CW.Know; const id = 'EGY', c = s.countries[id];
+  const ws = [0, 1, 2, 3].map(l => { s.kgb.st[id].lvl = l; s.kgb.snap[id] = K.snapshot(s, id); const x = K.num(s, id, 'stab'); return x.hidden ? null : x; });
+  const inside = ws.slice(1).every(x => x.lo <= c.stab + 1e-9 && x.hi >= c.stab - 1e-9), narrowing = ws[1].w > ws[2].w && ws[2].w > ws[3].w;
+  return { ok: ws[0] === null && inside && narrowing && K.lvl(s, 'POL') === 3 && K.lvl(s, 'YUG') < 3 && K.lvl(s, 'ESP') === 0, info: 'yarı genişlik: küçük ' + CW.fmt(ws[1].w * 100) + ', orta ' + CW.fmt(ws[2].w * 100) + ', güçlü ' + CW.fmt(ws[3].w * 100) + ' puan · Polonya ' + K.LVL[K.lvl(s, 'POL')] + ', Yugoslavya ' + K.LVL[K.lvl(s, 'YUG')] + ', İspanya ' + K.LVL[K.lvl(s, 'ESP')] };
+});
+T('V0.9 sis: istasyon kapanırsa son rapor kalır, yaşlandıkça güven düşer ve aralık genişler', () => {
+  const s = ng(352); AP.autoDecide(CW, s); const K = CW.Know; s.kgb.st.TUR.lvl = 2; K.month(s); s.kgb.snap.TUR = K.snapshot(s, 'TUR'); const a = K.num(s, 'TUR', 'left');
+  s.kgb.st.TUR.lvl = 1; const t0 = s.t; s.t += 18; const b = K.num(s, 'TUR', 'left'); s.t = t0;
+  return { ok: !a.hidden && !b.hidden && b.w > a.w && b.age === 18 && b.conf <= a.conf && /güncelliği düşük/.test(K.ageTxt(b.age)), info: 'yarı genişlik ' + CW.fmt(a.w * 100) + ' → ' + CW.fmt(b.w * 100) + ' puan; ' + K.ageTxt(b.age) };
+});
+T('V0.9 sis: tahmin gürültüsü oyunun RNG akışına dokunmaz ve tekrar çağrıda değişmez', () => {
+  const s = ng(353); AP.autoDecide(CW, s); run(s, 3); const r0 = s.rng; const K = CW.Know;
+  const a = JSON.stringify(K.num(s, 'FRA', 'stab')), b = JSON.stringify(K.num(s, 'FRA', 'stab')); CW.Intel.month(s); const f = JSON.stringify(K.focs(s, 'ITA'));
+  return { ok: s.rng === r0 && a === b && f === JSON.stringify(K.focs(s, 'ITA')), info: 'RNG değişmedi: ' + (s.rng === r0) + ' · aynı tahmin: ' + (a === b) };
+});
+T('V0.9 sis: darbe önizlemesi gerçek şansı değil KGB tahminini gösterir; istasyon yoksa tahmin yok', () => {
+  const s = ng(354); AP.autoDecide(CW, s); const c = s.countries.GTM; c.stab = 0.3; CW.Know.month(s); s.kgb.snap.GTM = CW.Know.snapshot(s, 'GTM');
+  const p1 = CW.Diplomacy.preview(s, 'coup', 'GTM').join(' '); s.kgb.st.GTM.lvl = 0; const p2 = CW.Diplomacy.preview(s, 'coup', 'GTM').join(' ');
+  return { ok: /%\d+–%\d+ \(KGB tahmini/.test(p1) && /Tahmin yok/.test(p2), info: p1 + ' | ' + p2 };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
