@@ -1426,6 +1426,12 @@ T('V0.9 iç rekabet: güçlü liderde de sürer; güç 90 üstünde yavaş aşı
   const s = ng(219); AP.autoDecide(CW, s); run(s, 24); s.power = 99; s.econ.policy.defense = 0.12; s.econ.shortage = 0.4; const R = CW.Ministers.rivalry(s); const p0 = s.power; CW.Ministers.month(s);
   return { ok: R.r > 0 && R.why.length >= 1 && R.disputes.length >= 1 && s.power < p0 && s.power >= 90 && !!CW.Events.DEFS.inst_dispute, info: 'rekabet ' + R.r + ': ' + R.why.map(w => w[0]).join(', ') + ' · güç ' + p0 + ' → ' + s.power.toFixed(2) };
 });
+T('V0.9 istihbarat: üç aylık KGB raporu tek bildirimde; CIA operasyonları arşive yazılır', () => {
+  const s = ng(221); AP.autoDecide(CW, s); CW.KGB.open(s, 'FRA', 'collect', {}); run(s, 7);
+  const q = s.notes.filter(n => n.title === 'KGB üç aylık raporu');
+  const c = s.countries.GTM; delete s.cia.prog.GTM; CW.KGB.ciaOpen(s, c); const ar = s.cia.arch || [];
+  return { ok: q.length >= 2 && q.length <= 3 && ar.some(x => x.id === 'GTM' && x.t0 === s.t), info: q.length + ' rapor (7 ayda); CIA arşivi ' + ar.length + ' kayıt' };
+});
 T('V0.9 Dışişleri: süresi dolan rutin anlaşmayı karşı taraf kabul ederse yeniler ve tek raporda bildirir', () => {
   const s = ng(384); AP.autoDecide(CW, s); const r = CW.Diplomacy.sign(s, { parties: ['SU', 'FIN'], clauses: [{ type: 'trade', from: 'SU', to: 'FIN', lvl: 1 }], months: 2 }); const n0 = s.treaties.length;
   for (let i = 0; i < 4; i++) run(s, 1);

@@ -211,6 +211,7 @@
     });
     G.auto(s, spend);
     G.proposals(s);
+    if (s.t % 3 === 2 && !s._fc) G.quarter(s);
     G.cia(s);
     G.regional(s);
     // Yavaş sönümlenmeler
@@ -257,6 +258,7 @@
     var C = G.init(s) && s.cia; if (!P().real(c) || C.prog[c.id]) return;
     var right = ['army', 'biz', 'rel', 'mon', 'land'].filter(function (k) { return P().get(c, k); })[0] || 'army';
     C.prog[c.id] = { t0: s.t, fund: right, off: 0 };
+    C.arch = C.arch || []; C.arch.push({ id: c.id, t0: s.t, fund: right }); if (C.arch.length > 200) C.arch.splice(0, 50); // V0.9: arşivler açıldığında gösterilir
     if (K().lvl(s, c.id) >= 2 || G.has(s, c.id, 'watch')) CW.Intel.leak(s, c.id); // izleyebildiğimiz ülkede tespit şansı
   };
   G.cia = function (s) {
@@ -293,6 +295,16 @@
   };
 
   // ---------- Rapor özeti ----------
+  // V0.9 (§20): üç aylık KGB raporu — tek bildirim: harcama, programlar, ifşalar, tespit edilen yabancı faaliyet, istasyonlar
+  G.quarter = function (s) {
+    var g = G.init(s), since = s.t - 3, lg = g.log.filter(function (l) { return l.t > since; }), sm = G.summary(s);
+    var cia = Object.keys(s.cia && s.cia.prog || {}).filter(function (id) { return !!G.ciaSeen(s, id); });
+    if (!sm.progs && !lg.length && !cia.length) return;
+    var txt = 'Son üç ayda dış operasyonlara ayda ortalama ~' + CW.fmt(g.spent || 0, 1) + ' milyon $ harcandı (otomasyon tavanı ' + g.pol.budget + '). Yürüyen program: ' + sm.progs + '; istasyonlar: güçlü ' + sm.stations[3] + ', orta ' + sm.stations[2] + ', küçük ' + sm.stations[1] + '.' +
+      (lg.length ? ' Önemli gelişmeler: ' + lg.slice(0, 4).map(function (l) { return l.txt; }).join(' ') : '') +
+      (cia.length ? ' Tespit edilen CIA faaliyeti: ' + cia.slice(0, 5).map(function (id) { return CW.cname(s, id); }).join(', ') + '.' : '');
+    CW.note(s, 'intel', 'KGB üç aylık raporu', txt, 'intel');
+  };
   G.summary = function (s) {
     var g = G.init(s), n = 0, st = [0, 0, 0, 0]; Object.keys(g.prog).forEach(function (id) { n += Object.keys(g.prog[id]).length; }); Object.keys(g.st).forEach(function (id) { st[g.st[id].lvl]++; });
     return { progs: n, stations: st, spent: g.spent || 0, budget: g.pol.budget, log: g.log.slice(0, 12) };

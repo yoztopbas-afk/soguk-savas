@@ -28,7 +28,7 @@ def run(W, H):
         check(tag + ' V0.8.5: lider seçim kartlarında paket portreleri', ok_lc, '%d kart' % pg.locator('#start .lc').count())
         pg.locator('#start [data-a=manual]').click(); pg.wait_for_timeout(200)
         n_sec = pg.locator('#manual .mnav button').count(); pg.locator('#manual [data-a=manualSec][data-v=eko]').click(); pg.wait_for_timeout(100)
-        ok_m = n_sec == 10 and 'Ekonominin temelleri' in pg.evaluate("document.querySelector('#manual article').textContent")
+        ok_m = n_sec == 11 and 'Ekonominin temelleri' in pg.evaluate("document.querySelector('#manual article').textContent")
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
         check(tag + ' V0.8.2: oyun kılavuzu başlangıç ekranından açılır, bölümler arasında gezilir, Esc ile kapanır', ok_m and pg.evaluate("!document.getElementById('manual').classList.contains('open')"), '%d bölüm' % n_sec)
         pg.locator('button', has_text='Yönetimi devral').click(); pg.wait_for_timeout(400)
@@ -87,6 +87,13 @@ def run(W, H):
         for i in range(modes.count()):
             modes.nth(i).click(); pg.wait_for_timeout(80); fills.add(pg.evaluate("CW.Map.el.IND.getAttribute('fill')"))
         check(tag + ' harita modları farklı veri gösterir', len(fills) >= 5, '%d farklı renk (Hindistan)' % len(fills))
+        # V0.9: bölgesel ilişkiler ve kutuplar katmanları
+        pg.evaluate("CW.Map.setMode('regional'); CW.Map.click('TUR')"); pg.wait_for_timeout(120)
+        lg = pg.evaluate("document.getElementById('legend').textContent"); f_tur = pg.evaluate("CW.Map.el.TUR.getAttribute('fill')")
+        pg.evaluate("CW.Map.setMode('poles')"); pg.wait_for_timeout(80); lg2 = pg.evaluate("document.getElementById('legend').textContent")
+        check(tag + ' V0.9: harita "Bölgesel ilişkiler" seçili ülkeye göre, "Kutuplar" çok kutuplu nüfuzu gösterir', 'Türkiye için' in lg and f_tur == '#3A3F44' and 'Batı ittifakları' in lg2, f_tur)
+        bk = pg.evaluate("(()=>{const U=CW.UI;const ids=U.bookChapters(U.s).map(x=>x[0]);const live=ids.indexOf('arsiv')<0&&ids.indexOf('dunya')>=0;const keep=U.s.over;U.s.over={title:'t',text:'t'};const ids2=U.bookChapters(U.s).map(x=>x[0]);const a=U.archBook(U.s);U.s.over=keep;return live&&ids2.indexOf('arsiv')>=0&&a.indexOf('arşivler açıldı')>=0;})()")
+        check(tag + ' V0.9: tarih kitabında "Dünyanın dönüşümü"; "Arşivler açıldı" eki yalnız kampanya kapanınca', bk)
         pg.locator('.mode[data-v=influence]').click()
         # Ekonomi kararı
         pg.locator('.nav[data-v=economy]').click(); pg.wait_for_timeout(150)

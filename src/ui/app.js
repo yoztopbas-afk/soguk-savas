@@ -9,7 +9,7 @@
   var E = CW.esc;
   var KEY = 'sogukSavas.slot';
   // V0.8.3: arayüz kancaları. Yardımcı modüller (helper, manual, preview) çekirdek fonksiyonları sarmalamak yerine
-  // buraya kaydolur. Olay adları: init, start, setState, top, render, side, open, decision, review, preAdvance, postAdvance, legend.
+  // buraya kaydolur. Olay adları: init, start, setState, top, render, side, open, decision, review, preAdvance, postAdvance, legend, mapSelect (V0.9).
   // Süzgeçler (değer döndürür): mapInfo. Bir kancadaki hata diğerlerini durdurmaz; konsola yazılır.
   U.hooks = {};
   U.hook = function (name, fn) { (U.hooks[name] = U.hooks[name] || []).push(fn); };

@@ -41,7 +41,7 @@
         var ev = s.history.filter(function (h) { return h.t >= L.from && h.t <= t1 && h.imp >= 3; }).slice(0, 16);
         var sc = L.score || (cur ? { total: now.total, grade: now.grade, sc: now.sc } : null);
         return '<div class="lghead">' + (ch && CW.Portrait ? '<span class="pframe">' + CW.Portrait.char(s, ch, 64, 78) + '</span>' : '') + '<div><div class="lgkick">Bölüm ' + (i + 1) + '</div><h3>' + E(L.name) + ': ' + E(era) + '</h3><div class="muted">' + CW.dateStr(L.from) + ' – ' + (cur ? 'bugün' : CW.dateStr(L.to)) + ' · ' + f1((t1 - L.from) / 12) + ' yıl' + (L.how ? ' · ' + E(L.how) : '') + '</div></div></div>' +
-          (sum ? '<p>' + E(sum) + '</p>' : '') +
+          (sum ? '<p>' + E(sum) + '</p>' : '') + (U.leaderCauses ? U.leaderCauses(s, L, st, end, t1) : '') +
           '<h4>Dönemin sayıları</h4>' + statRows({ gdp: st.gdp, ls: st.ls, sat: st.sat, res: st.res, allies: st.allies, reps: st.reps, treaties: st.treaties, done: st.done }, end) +
           '<h4>Dönemin olayları</h4>' + (ev.length ? '<ul>' + ev.map(function (h) { return '<li><b>' + CW.dateStr(h.t) + '</b> — ' + E(h.text) + '</li>'; }).join('') + '</ul>' : '<p class="muted">Bu dönemde kayda geçen büyük bir olay yok.</p>') +
           (sc ? '<h4>Dönem sonundaki karne' + (cur ? ' (şimdilik)' : '') + '</h4><p><b>' + E(sc.grade) + '</b> (' + sc.total + '/100)</p>' + U.legacyBars(sc) : '');
@@ -70,7 +70,9 @@
         '<p class="lgverdict">Tarihin hükmü: <b>' + E(now.grade) + '</b> (' + now.total + '/100)</p>';
     }]);
     // Kronoloji
+    if (U.worldBook) out.push(['dunya', 'Dünyanın dönüşümü', function () { return U.worldBook(s); }]); // V0.9 (§21)
     if (U.planBook) out.push(['planlar', 'Ek: Beş yıllık planlar', function () { return U.planBook(s); }]); // V0.8.7
+    if (U.archBook && over) out.push(['arsiv', 'Ek: Arşivler açıldı', function () { return U.archBook(s); }]); // V0.9 (§21): yalnız kampanya kapanınca
     out.push(['kronoloji', 'Ek: Kronoloji', function () {
       var hs = s.history.filter(function (h) { return h.imp >= 2; }); var cut = hs.length > 400;
       return (cut ? '<p class="muted small">En önemli ' + 400 + ' kayıt (toplam ' + hs.length + ').</p>' : '') + '<div class="timeline">' + (cut ? hs.filter(function (h) { return h.imp >= 3; }).slice(0, 400) : hs).map(function (h) { return '<div class="small"><b>' + CW.dateStr(h.t) + '</b> — ' + E(h.text) + '</div>'; }).join('') + '</div>';
