@@ -39,7 +39,7 @@
 - Eşleşenler: 44/44 tarihsel Sovyet karakteri, 13/13 ABD başkanı ve adayı, oyunun üretebildiği 115 lider adından 34'ü (1953'te 19 ülke). Eşleşmeyen kişiler ve yönetim etiketleri eski SVG portreyi koruyor.
 - Kurgusal Sovyet kadrosu ve kurgusal ABD başkanları dondurulmuş havuzdan kimliğe bağlı kalıcı portre alıyor; kayda bir şey yazılmıyor. Lider değişimlerinde portre kendiliğinden güncelleniyor.
 - Kullanıldığı yerler: lider seçimi, Bakanlar Kurulu, Prezidyum, kurumlar, ülke dosyası (ABD dahil), diplomasi listesi, savaş odası, ABD yönetimi ve başkanlık dönemleri, ABD seçim bildirimleri, erken uyarı kartları ve bildirimleri, adı geçen kişilerin olduğu tarihsel karar dosyaları.
-- Paketteki bazı kişiler (de Gaulle, Thatcher, Türk siyasetçilerin çoğu vb.) oyunun lider adlarında ya da olay metinlerinde geçmediği için şimdilik görünmüyor.
+- V0.8.8'den beri Batı demokrasilerinde tarihsel hükümet başkanları geldiği için paketteki de Gaulle, Thatcher, Brandt, Türk siyasetçiler vb. de görünüyor.
 
 ### V0.8.4 — Erken Uyarı ve Danışmanlık Sistemi (`sim/warn.js`, `ui/warnui.js`)
 - Kurumlar her ay sonunda uyarı, fırsat ve öneri bildiriyor (Dosyalar → Erken uyarı). 9 alanda 26 tür bulgu var: ekonomi, tarım, enerji, maliye, dış politika, savunma, bilim, iç siyaset, cumhuriyetler.
@@ -215,9 +215,9 @@
 ## Kısmen tamamlanan
 
 - **Önizleme kapsamı:** diplomatik eylemlerin sonuç önizlemesi var (V0.6). Ekonomi tahmini hasadı, savaşları ve dünya olaylarını sabit varsayar.
-- **Bakanların kişiliği:** bakanlar ekonomi, diplomasi, savaş ve kriz kararlarında kurumsal çıkar ve hiziplerine göre görüş bildiriyor (V0.6). Kişisel hedefleri ve ittifakları yok.
+- **Bakanların kişiliği:** bakanlar ekonomi, diplomasi, savaş ve kriz kararlarında kurumsal çıkar ve hiziplerine göre görüş bildiriyor (V0.6). V0.8.8'den beri Prezidyum üyelerinin kişisel hedefleri var; üyeler arası ittifak yok.
 - **Cephe hatları:** bölge düzeyinde kontrol oranından düz bir kesim çiziliyor. Gerçek alt bölge (vilayet) geometrisi yok.
-- **Çin üçüncü kutup:** kendi nüfuz alanı ve V0.6 stratejisi (ayrılık, sınır çatışması, ABD'ye açılım, normalleşme) var. Çin'in kendi savaş ve ittifak kararları hâlâ yüzeysel.
+- **Çin üçüncü kutup:** kendi nüfuz alanı ve V0.6 stratejisi (ayrılık, sınır çatışması, ABD'ye açılım, normalleşme) var. V0.8.8'den beri kendi savaş ve ittifak kararları var (Hindistan, Vietnam, Pakistan, atom bombası); ABD ve SSCB dışındaki ülkelerle genel diplomasisi hâlâ yüzeysel.
 - **Mobil:** düzen dar ekranda yeniden yerleşiyor ve çalışıyor (412×860'ta denendi). Dokunmatik deneyim ayrıntılı test edilmedi.
 - **Ülke davranış farklılığı:** 32 ülkeye özel çıkar profili var, diğerleri genel formülden türetiliyor.
 - **Portreler:** V0.8.5'ten beri Portre Paketi V2.0 (yapay zekâ üretimi temsili illüstrasyonlar, arşiv fotoğrafı değil); paketi olmayanlarda özgün SVG.
@@ -226,7 +226,6 @@
 
 - Çok partili sistemde parti ve seçim simülasyonu (yasal düzey var; partiler ve seçim sonuçları yüzeysel).
 - Bölgesel (alt bölge) savaş geometrisi.
-- Ekonomi ekranındaki seçenekler için senaryo karşılaştırmalı tahmin ("şu seçimle 2 yıl sonra").
 
 ## Bilinen hatalar ve sınırlamalar
 
@@ -236,7 +235,7 @@
 
 - V0.5 imparatorluk katsayıları (anlaşmazlık artış hızı, çevreleme sönümü 0,025/ay, yönetim gideri 0,0005 × GSYH × n^1,2) aktif genişleyen test oyuncusuyla 1953–1990 arası ayarlandı (2 tohum, özenli/özensiz). İnsan oyuncuyla uzun kampanyada denenmedi.
 - Bölgesel ekonomi kalibrasyonu ilk sürüm; uzun oyunda milliyetçilik ve maliyet dengesi izlenmeli.
-- `CW.TUNE` kısmi: V0.1–V0.8 katsayılarının çoğu hâlâ modüllerde ("KALİBRASYON" notuyla).
+- `CW.TUNE` kısmi: V0.1–V0.8 katsayılarının çoğu hâlâ modüllerde ("KALİBRASYON" notuyla); V0.8.8'de yabancı liderler ve geç dönem taşındı.
 - Eski olay metinlerinin taraması otomatik bir aramaydı; her olay tek tek oynanarak doğrulanmadı.
 - Erken uyarı: dış politika, savunma, bilim ve iç siyasette süreler eğilim tahminidir (model değil). Enerji ve bilim uyarıları iki uzun pasif kampanyada hiç çıkmadı; yalnızca hazırlanmış koşullarla test edildi. Tahmin isabeti yalnızca döviz tükenmesi için ölçüldü.
 - Erken uyarı: Merkez Komitesi desteği ve aydın muhalefeti (karıştırma zaten açıksa) için motorda doğrudan bir işlem olmadığından öneri listesi boş kalabiliyor; kart bunu açıkça yazıyor.
