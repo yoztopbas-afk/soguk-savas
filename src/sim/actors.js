@@ -170,7 +170,8 @@
       if (!c.alive || c.id === 'SU' || c.id === 'USA' || c.gov !== 'democracy') return;
       if ((CW.hashStr(c.id) + s.t) % 54 !== 0) return;
       var cp = CW.Influence ? CW.Influence.cp(s, c) : { str: 0, legal: false, org: 0 };
-      var swing = (c.g - 0.03) * 5 + (c.left - 0.25) + (cp.legal ? cp.str * 0.5 : 0), leftWin = CW.rng(s) < CW.clamp(0.45 + swing * 0.6, 0.15, 0.85);
+      // V0.9: kazanma olasılığı odakların etkili gücünden ve ekonominin iktidara etkisinden (Polity.vote); yasal parti sol bloğu güçlendirir
+      var pL = CW.Polity ? CW.Polity.vote(s, c) + (cp.legal ? cp.str * 0.25 : 0) : 0.45 + ((c.g - 0.03) * 5 + (c.left - 0.25) + (cp.legal ? cp.str * 0.5 : 0)) * 0.6, leftWin = CW.rng(s) < CW.clamp(pL, 0.12, 0.88);
       var old = c.leader, wasLeft = !!c.leftGov;
       c.leader = leftWin ? (c.left > 0.35 ? DEM_GOV[0] : DEM_GOV[3]) : (c.eco < -0.6 ? DEM_GOV[2] : DEM_GOV[1]);
       if (CW.rng(s) < 0.15) c.leader = DEM_GOV[4];

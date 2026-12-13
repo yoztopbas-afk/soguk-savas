@@ -161,7 +161,8 @@
       // İstikrar
       var legit = { democracy: 0.08, monarchy: 0.0, communist: 0.02, military: -0.05, authoritarian: -0.02, colonial: 0 }[c.gov] || 0;
       var polar = c.gov !== 'communist' ? Math.max(0, c.left - 0.3) * 0.5 : Math.max(0, 0.6 - c.left) * 0.3;
-      var stT = 0.55 + (c.g - 0.03) * 4 + legit - polar - (c.subv || 0) - (W.atWar(s, c.id) ? 0.15 : 0) + (c.suStatus === 'satellite' ? -0.05 + s.control / 1000 : 0);
+      var base = CW.Polity && c.pol ? CW.Polity.stabBase(s, c) : 0.55 + legit - polar; // V0.9: odaklar, koalisyon ve meşruiyet
+      var stT = base + (c.g - 0.03) * 4 - (c.subv || 0) - (W.atWar(s, c.id) ? 0.15 : 0) + (c.suStatus === 'satellite' ? -0.05 + s.control / 1000 : 0);
       // V0.4: uydu ülkelerde destalinizasyon sarsıntısı ve ulusal tepki; Küba'da 26 Temmuz hareketi
       if (c.suStatus === 'satellite') stT -= (yr < 1957 ? 0.14 : yr < 1962 ? 0.08 : 0.04) + (s.flags.destalin && s.t - s.flags.destalin < 36 ? 0.18 : 0) + Math.max(0, (CW.Diplomacy.PRIDE[c.id] || 0) - 15) * 0.003;
       if (c.id === 'CUB' && c.gov === 'military' && yr >= 1956 && yr <= 1960) stT -= 0.22;

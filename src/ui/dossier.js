@@ -179,7 +179,25 @@
     if (dep < 30) tips.push('Bağımlılık yardım, kredi, silah, danışman, üs ve ticaretle birikir; statü yolunu açar.');
     if (c.leftGov) tips.push('Komünistlerin katıldığı halk cephesi hükümeti iktidarda.');
     h += '<div class="muted small">' + tips.map(E).join(' ') + '</div>';
+    h += U.polityBlock(s, c) + U.tiesBlock(s, c);
     return h;
+  };
+  // V0.9: güç odakları, koalisyon, meşruiyet ve sıradaki seçim
+  U.polityBlock = function (s, c) {
+    var PS = CW.Polity && CW.Polity.summary(s, c); if (!PS) return '';
+    var pct = function (v) { return '%' + CW.fmt(v * 100); };
+    var h = '<h3>Güç odakları</h3><table class="small"><tr><th></th><th>Destek</th><th>Örgüt</th><th>Devlette</th><th>Memnuniyet</th></tr>';
+    PS.focs.forEach(function (f) { h += '<tr><td>' + (f.inC ? '<b>' + E(f.n) + '</b>' : E(f.n)) + '</td><td>' + pct(f.sup) + '</td><td>' + pct(f.org) + '</td><td>' + pct(f.inst) + '</td><td class="' + (f.sat < 0.3 ? 'neg' : f.sat > 0.6 ? 'pos' : '') + '">' + pct(f.sat) + '</td></tr>'; });
+    h += '</table><div class="small"><span class="muted">Yönetimin dayandığı odaklar:</span> ' + E(PS.coal.join(', ') || 'belirsiz') + ' · <span class="muted">meşruiyet</span> ' + pct(PS.leg) + (PS.next !== null ? ' · <span class="muted">sıradaki seçim</span> ' + E(CW.dateStr(PS.next)) : '') + '</div>';
+    h += '<div class="muted small">Kalın yazılı odaklar hükümeti taşır. Dışarıdaki örgütlü ve memnuniyetsiz odaklar istikrarı aşındırır; seçimde kanatların gücü belirleyicidir.</div>';
+    return h;
+  };
+  // V0.9: bölgesel ilişkiler (dostlar, rakipler, ticaret ortakları, tehditler)
+  U.tiesBlock = function (s, c) {
+    var T = CW.Ties && CW.Ties.summary(s, c.id); if (!T) return '';
+    var L = function (a) { return a.length ? a.map(function (x) { return E(CW.cname(s, x.id)); }).join(', ') : 'yok'; };
+    if (!T.friends.length && !T.rivals.length && !T.trade.length && !T.threats.length) return '';
+    return '<h3>Bölgesel ilişkiler</h3><div class="small"><span class="muted">Dostlar:</span> ' + L(T.friends) + '<br><span class="muted">Rakipler:</span> ' + L(T.rivals) + '<br><span class="muted">Ticaret ortakları:</span> ' + L(T.trade) + '<br><span class="muted">Tehdit algıladığı:</span> ' + L(T.threats) + '</div>';
   };
   U.hotBlock = function (s) {
     var h = '<h3>Kremlin–Beyaz Saray hattı</h3>';

@@ -762,3 +762,18 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - Bekçi: çift güveni, bağımlılık, ticaret ve egemenlik aralıkları.
 - Maliyet: ilişki ağı ~2,2 ms/ay; ölçülen ay ortalamaları 19,6 / 26,3 / 22,9 / 27,0 ms (1953–93, tohum 3; önceki aşama 19,2 / 22,3 / 19,4 / 19,8). 1993'te kayıt 989 KB.
 - Testler: hızlı 157/157, tam 180/180, tarih 21 bant 0 sapma, senaryolar 0, fuzz 0, arayüz 60/60, bekçi 0 ihlal.
+
+### Aşama 4 — Dünyada iç siyaset motoru (tamamlandı) · Ara derleme 1
+- `sim/polity.js` (`CW.Polity`): her ülkede 4–7 güç odağı (15 tür: ordu, güvenlik, parti bürokrasisi, devrimci kadrolar, ekonomik reformcular, sol ve sendikalar, milliyetçiler, dinî çevreler, monarşi yanlıları, iş dünyası, toprak sahipleri ve kırsal güçler, kent orta sınıfı, öğrenciler ve aydınlar, bölgesel ve etnik hareketler, ulusal siyasi hareket); her odakta destek, örgüt, devlet içindeki güç, memnuniyet ve üç eksende tercih. 46 gündem ülkesi kendi profilini, diğerleri yönetim türü ve gelirden şablon profil alır.
+- Koalisyon yönetim türünden ya da demokraside seçimi kazanan kanattan; meşruiyet ayrı bir değer (yönetim türü, performans, süre, büyük güç tanıması). İstikrarın yapısal tabanı artık "koalisyonun gücü ve memnuniyeti + meşruiyet − dışarıdaki örgütlü hoşnutsuzluk" (demokraside muhalefet sandığa yönelir); World.countries ekonomi, savaş ve yıkıcı faaliyet etkilerini ekler.
+- Toplumsal değişim: kalkınma iş dünyasını, orta sınıfı ve üniversiteyi büyütür, kırsal güçleri küçültür; yabancı üs ve bağımlılık milliyetçileri büyütür; savaş öğrencileri ve solu kızdırır.
+- Seçimler: kanatların etkili gücü + ekonominin iktidara etkisi + yasal partinin gücü (yazı-tura değil); sıradaki seçim tarihi hesaplanır.
+- Geriye dönük bağ: sol odağın desteği `c.left`, örgütü komünist partinin örgütü; finansman, yasaklama ve seçim kodu odaklara yansır. Yeni yönetim türleri adlandırıldı (milliyetçi-solcu, dinî-milliyetçi; kullanımları aşama 5).
+- Rejim değişince koalisyon yeniden kurulur, meşruiyet düşer, eski koalisyon devletteki gücünü kaybeder; sosyalist rejimde parti ve kadrolar oluşur, iş dünyası dağılır.
+- Ülke dosyası: "Güç odakları" tablosu (destek, örgüt, devlette, memnuniyet; koalisyon kalın), meşruiyet, sıradaki seçim; "Bölgesel ilişkiler" (dostlar, rakipler, ticaret ortakları, tehditler).
+- Kalibrasyon: 2 tohumda 1991'e kadar rejim değişikliği 11 (V0.9 aşama 3) → 13; ortalama istikrar 0,631 → 0,632; 1991'de komünist ülke 25 → 26.
+- Performans: `CW.fmt` biçimlendiricisi önbelleğe alındı (aylık hesabın ~%20'si buydu; çıktı aynı). Ay ortalamaları 16,7 / 23,7 / 25,7 / 23,6 ms (1953–93, tohum 3; hedef 1953'te ≤25, 1990'larda ≤45). 1993 kaydı 1.053 KB.
+- Kırılgan iki test: Çin–Sovyet ayrılık zinciri tohum arar (en çok 6); döviz tahmin isabeti hata sınırı %100 — tahmin çekirdeği dünya akışlarını (nüfuz dövizi, yardım, karşı teklif) içermiyor, aşama 11'de ortak çekirdeğe girecek.
+- Açık: Çin–Sovyet ayrılığı aşamalar ilerledikçe seyrekleşti ve gecikti; aşama 8'de (kutuplar, Çin) yeniden ölçülecek.
+- Ara derleme 1: `dist/soguk-savas.html` üretildi, bütün testler geçti. Yayındaki oyun V0.8.8 olarak bırakıldı (oyuncunun süren kampanyası ve kaydı V0.9'da açılmaz).
+- Testler: hızlı 151/151, tam 183/183, tarih 21 bant 0 sapma, senaryolar 0, fuzz 0, arayüz 60/60, bekçi (saldırgan kampanya 1978) 0 ihlal.

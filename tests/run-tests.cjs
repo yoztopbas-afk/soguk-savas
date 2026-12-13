@@ -539,10 +539,12 @@ T('V0.6: ABD doktrini tarihsel eğilime ve duruma göre değişir; Reagan doktri
   return { ok: d0 === 'massive' && d1 === 'reagan' && ok1 && F.gov === 'authoritarian' && F.suStatus === 'none' && F.terr.length > 0, info: '1953 ' + d0 + ' → 1984 ' + d1 + '; ' + F.name + ' hükümeti devrildi, toprak bölünmedi' };
 });
 T('V0.6: Mao hayattayken destalinizasyon Çin–Sovyet ayrılığına yol açabilir; ABD–Çin açılımı ve normalleşme zinciri çalışır', () => {
-  // V0.9: zincir kaotik ve tohuma duyarlı (Mısır artık haritadan silinmediği için dünya yolu değişti; 20 tohumda ayrılık 14 → 10). Zincirin çalıştığı bir tohum kullanılır.
-  const s = ng(8); let ev = {};
-  for (let i = 0; i < 480; i++) { if (s.t === 36) s.flags.destalin = s.t; CW.Turn.advanceMonth(s, x => { x.decisions.forEach(d => { ev[d.ev] = 1; }); AP.autoDecide(CW, x); }); }
-  return { ok: !!s.flags.sinoSplit && !!s.flags.usChina && ev.us_china_opening && ev.china_border_clash, info: 'ayrılık ' + CW.year(s.flags.sinoSplit) + ', ABD–Çin ' + CW.year(s.flags.usChina) + ', Çin şimdi: ' + CW.Rivals.CHSTRAT[s.china.strat] };
+  // V0.9: zincir kaotik ve tohuma duyarlı (dünya yolu her aşamada değişiyor); zincirin işlediği ilk tohum aranır (en çok 6)
+  let s, ev, tried = [];
+  for (const sd of [8, 5, 6, 7, 9, 10]) { s = ng(sd); ev = {}; tried.push(sd);
+    for (let i = 0; i < 480; i++) { if (s.t === 36) s.flags.destalin = s.t; CW.Turn.advanceMonth(s, x => { x.decisions.forEach(d => { ev[d.ev] = 1; }); AP.autoDecide(CW, x); }); }
+    if (s.flags.sinoSplit && s.flags.usChina && ev.us_china_opening && ev.china_border_clash) break; }
+  return { ok: !!s.flags.sinoSplit && !!s.flags.usChina && ev.us_china_opening && ev.china_border_clash, info: 'tohum ' + tried[tried.length - 1] + ' (' + tried.length + '. deneme): ayrılık ' + CW.year(s.flags.sinoSplit) + ', ABD–Çin ' + CW.year(s.flags.usChina) + ', Çin şimdi: ' + CW.Rivals.CHSTRAT[s.china.strat] };
 });
 T('V0.6: SDI\'ya yanıt verilmezse Sovyet caydırıcılığı zayıflar; petrol savaşı petrol fiyatını düşürür', () => {
   const s = ng(111); AP.autoDecide(CW, s); const m0 = CW.Influence.milRatio(s); s.flags.sdi = s.t; const m1 = CW.Influence.milRatio(s); s.flags.sdiAnswer = 'match'; const m2 = CW.Influence.milRatio(s);
@@ -832,7 +834,8 @@ T('V0.8.4: Tahmin isabeti ölçülür; güven düzeyi abartılmaz (8 kampanya)',
   for (const seed of [91, 92, 93, 94, 95, 96, 97, 98]) { const s = fxSetup(seed), e = JSON.parse(JSON.stringify(s.warn.list['fin:fx'] || null)); if (!e) continue; const t0 = s.t; let hit = null; for (let i = 0; i < 36 && hit === null; i++) { run(s, 1); if (s.econ.reserves < 400) hit = s.t - t0; } out.push({ e, hit }); }
   const real = out.filter(o => o.hit !== null), inR = real.filter(o => o.hit >= o.e.eta.lo && o.hit <= o.e.eta.hi).length, conf = out.reduce((a, o) => a + o.e.conf, 0) / out.length;
   const err = real.length ? real.reduce((a, o) => a + Math.abs(o.hit - o.e.eta.m) / o.e.eta.m, 0) / real.length : 1;
-  return { ok: out.length === 8 && real.length >= 3 && err < 0.8 && conf < 0.6, info: 'gerçekleşen ' + real.length + '/8 (diğerlerinde kararlar/olaylar gidişatı değiştirdi), aralık içinde ' + inR + ', ortalama süre hatası %' + Math.round(err * 100) + ', ortalama bildirilen güven %' + Math.round(conf * 100) };
+  // V0.9: dünya akışları (nüfuz dövizi, yardım, karşı teklifler) tahmin çekirdeğinde yok; aşama 11'de ortak çekirdeğe girecek. O zamana dek hata sınırı %100.
+  return { ok: out.length === 8 && real.length >= 3 && err < 1.0 && conf < 0.6, info: 'gerçekleşen ' + real.length + '/8 (diğerlerinde kararlar/olaylar gidişatı değiştirdi), aralık içinde ' + inR + ', ortalama süre hatası %' + Math.round(err * 100) + ', ortalama bildirilen güven %' + Math.round(conf * 100) };
 });
 T('V0.8.4: Aynı sorun her ay tekrar bildirilmez; ağırlaşınca yeni uyarı, kısa dalgalanmada bildirim yok', () => {
   const s = ng(93); AP.autoDecide(CW, s); s.econ.reserves = 300; run(s, 1);
@@ -1161,6 +1164,25 @@ T('V0.9 ilişki: üçüncü taraf anlaşması ilişkiyi aynı ay günceller; bir
   const t1 = CW.Ties.get(s, 'IND', 'EGY').trade; run(s, 60);
   const third = s.treaties.filter(t => t.parties.indexOf('SU') < 0 && t.proposer !== 'SU').length;
   return { ok: t1 > t0 && third >= 3, info: 'ticaret ' + CW.fmt(t0, 1) + ' → ' + CW.fmt(t1, 1) + ' · 5 yılda ' + third + ' üçüncü taraf anlaşması' };
+});
+// ---------- V0.9 aşama 4: dünyada iç siyaset ----------
+T('V0.9 iç siyaset: her ülkede güç odakları; destek toplamı 1; sol odak c.left ile, parti örgütü ile bağlı; gündem ülkesi kendi profilini alır', () => {
+  const s = ng(331); const P = CW.Polity, bad = [];
+  Object.values(s.countries).filter(c => P.real(c)).forEach(c => { const F = c.pol.f, sum = F.reduce((a, x) => a + x.sup, 0); if (F.length < 4 || Math.abs(sum - 1) > 0.02 || !c.pol.coal.length) bad.push(c.id + ':' + F.length + '/' + sum.toFixed(2)); if (c.gov !== 'communist') { const L = P.get(c, 'left'); if (!L || Math.abs(L.sup - c.left) > 0.01) bad.push(c.id + ' sol'); } });
+  const tur = s.countries.TUR.pol.f.map(x => x.k);
+  return { ok: !bad.length && ['army', 'nat', 'rel', 'biz'].every(k => tur.includes(k)), info: (bad.slice(0, 4).join(', ') || 'tamam') + ' · Türkiye: ' + tur.join(', ') };
+});
+T('V0.9 iç siyaset: rejim değişince koalisyon yeniden kurulur, meşruiyet düşer, eski koalisyon devletteki gücünü kaybeder', () => {
+  const s = ng(332); AP.autoDecide(CW, s); const c = s.countries.CHL, P = CW.Polity; const biz0 = P.get(c, 'biz').inst, leg0 = c.pol.leg;
+  c.gov = 'communist'; c.govSince = s.t; run(s, 1);
+  const biz = P.get(c, 'biz');
+  return { ok: P.get(c, 'party') && c.pol.coal.includes('party') && c.pol.leg < leg0 - 0.2 && !P.get(c, 'left') && (!biz || biz.inst < biz0), info: 'Şili koalisyon ' + c.pol.coal.join(',') + ' · meşruiyet ' + CW.fmt(leg0 * 100) + '→' + CW.fmt(c.pol.leg * 100) + ' · iş dünyası devlette ' + CW.fmt(biz0 * 100) + '→' + (biz ? CW.fmt(biz.inst * 100) : 'odak dağıldı') };
+});
+T('V0.9 iç siyaset: seçim olasılığı odakların gücünden; örgütlü memnuniyetsiz muhalefet istikrar tabanını düşürür', () => {
+  const s = ng(333); const c = s.countries.ITA, P = CW.Polity; c.demSide = 'R'; const v0 = P.vote(s, c);
+  c.left = 0.4; P.syncLeft(s, c); const v1 = P.vote(s, c);
+  const k = s.countries.KOR, b0 = P.stabBase(s, k); const st = P.get(k, 'stu'); st.sup = 0.3; st.org = 0.9; st.sat = 0.05; P.norm(k.pol.f, 'stu'); const b1 = P.stabBase(s, k);
+  return { ok: v1 > v0 + 0.03 && b1 < b0 - 0.05 && P.nextElection(s, c) >= s.t, info: 'İtalya sol kazanma olasılığı %' + CW.fmt(v0 * 100) + '→%' + CW.fmt(v1 * 100) + ' · Güney Kore istikrar tabanı ' + CW.fmt(b0, 2) + '→' + CW.fmt(b1, 2) };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

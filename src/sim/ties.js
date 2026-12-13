@@ -195,7 +195,7 @@
     var out = { friends: [], rivals: [], trade: [], threats: [] }; if (!real(s, id)) return out;
     Object.keys(T.init(s)).forEach(function (k) {
       var p = k.split('|'); if (p.indexOf(id) < 0) return; var o = p[0] === id ? p[1] : p[0], r = s.ties[k], i = side(id, o);
-      if (r.tr[i] >= 30) out.friends.push({ id: o, v: r.tr[i] });
+      if (r.tr[i] >= 25) out.friends.push({ id: o, v: r.tr[i] });
       if ((s.pairs[k] || 0) >= 40 || r.tr[i] <= -30) out.rivals.push({ id: o, v: Math.max(s.pairs[k] || 0, -r.tr[i]) });
       if (r.trade >= 20) out.trade.push({ id: o, v: r.trade });
       var th = T.threat(s, id, o); if (th >= 30) out.threats.push({ id: o, v: CW.round(th) });
