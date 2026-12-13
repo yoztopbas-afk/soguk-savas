@@ -270,13 +270,27 @@
 - V0.3 memnuniyet kalemleri: sosyal harcama 150 × (pay − 0,06); gıda desteği −4/0/+3; ücret −3/0/+2.
 - V0.3 Prezidyum savaş puanı: hizip eğilimi (ordu +15, sertlik +10, güvenlik +5, aygıt 0, cumhuriyet −5, teknokrat −10, reformcu −15), lidere bağlılık (değer − 50) × 0,4, başarı (olasılık − 0,5) × 24, savaş yorgunluğu −10, kışkırtma yoksa −8, NATO −25, ABD karşı tarafta −15; evet ≥ +5, hayır ≤ −5.
 
-- `sim/capacity.js`: kapasite = 8 + 0,9 × kurum başkanı yetenek ortalaması + (kontrol − 50)/12 + yetki devri + 0,6 × bilgisayar seviyesi − protesto/25; yükler: yasa 1,5 (dayatılan 2,5), program 2, proje 1, savaş taahhüdü (düzey − 2), yardım maddesi 0,3, yönetilen kuruluş 0,5.
+- `sim/capacity.js`: kapasite = 8 + 0,9 × 7 (V0.9 karar A: 1953 kadrosunun ortalaması sabit; bakan yeteneği girmez) + (kontrol − 50)/12 + yetki devri + 0,6 × bilgisayar seviyesi − protesto/25; yükler: yasa 1,5 (dayatılan 2,5), program 2, proje 1, savaş taahhüdü (düzey − 2), yardım maddesi 0,3, yönetilen kuruluş 0,5.
 - `sim/actors.js`: ülke çıkar ağırlıkları (OVR tablosu) tasarım değerleridir.
 - `Politics.controversy`: tartışma ağırlığı = yasa maliyeti / 10; 12 ayda 3'ten fazla reform → aygıt −2/ek reform.
 - Batı bloğu tepkisi: 6 + ABD duruşu (0/4/7) + max(0, −güven)/7 (+15 askerî yardım).
 - Ekonomi seçenek tahminleri: Cobb-Douglas α = 0,35 ile kaba sermaye etkisi.
 
-## Gerçek test sonuçları (V0.8.8, bu oturumda çalıştırıldı)
+## Gerçek test sonuçları (V0.9, 14 Aralık 2026)
+
+| Komut | Sonuç |
+|---|---|
+| `node tests/run-tests.cjs` | **225/225 geçti** (163 V0.8.8 + 62 V0.9 testi; bazı eski testler V0.9 modeline göre güncellendi: bakan çarpanı yok, döviz uyarısı dünya akışlarıyla). |
+| `node tests/history.cjs` | **21/21**, 0 sapma. |
+| `node tests/scenarios.cjs` | Uygulanamayan karar 0, geçersiz sayı yok. |
+| `node tests/fuzz.cjs 3 420` | Uygulanamayan karar 0, hatalı tohum 0. |
+| `python3 tests/ui-smoke.py` | **64/64 geçti**, sayfa JS hatası yok. |
+| `node tools/longrun.cjs . 3,7 2006` | İki kampanya 1953–2006; bekçi açıkken 0 ihlal, 0 geçersiz sayı; performans hedefleri karşılandı (`docs/PERFORMANS_0.9.md`). |
+
+Ölçülen tahmin isabeti (döviz tükenmesi, 8 kampanya): 7'sinde uyarı, ortalama süre hatası %39 (V0.8.8'de %57).
+Bilinen sınırlamalar (V0.9): kutuplar pasif oyunda nadir (yalnız Fransa 1990 civarı, sonra düşüyor); Asya'da üçüncü ülke ilişkileri seyrek olduğundan Çin ve Hindistan'ın etki alanı sıfır görünüyor. Uzun vadeli uyarının isabeti oyun içinde ölçülüyor ama oturumda kalibre edilecek kadar veri birikmedi. Yayınlanan sayfada veri deposu ve indirme yeteneği bu ortamda denenemedi.
+
+## Gerçek test sonuçları (V0.8.8, önceki sürüm)
 
 | Komut | Sonuç |
 |---|---|
