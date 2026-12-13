@@ -35,19 +35,23 @@ Altı ölçütlü karne (on yıllık ve dönemlik), Prezidyum hizip görüşleri
 ## V0.8.7 — Beş yıllık planlar (TAMAMLANDI, 13 Aralık 2026)
 Oyuncu yönelim ve hedef düzeyini seçer, Gosplan uygular, oyuncu izler; seferberlik, acele üretim, revizyon; sonuç Parti içi itibarı ve halkın güvenini etkiler. Ayrıntı: GELISTIRME_RAPORU.md.
 
+## V0.8.8 — Oynanış günlüğü, Prezidyum hırsları, Batı liderleri, Çin, 1991 sonrası (TAMAMLANDI, 13 Aralık 2026)
+Ayrıntı: GELISTIRME_RAPORU.md.
+
 ## Sıradaki adaylar (V1.0'a doğru)
-- Portreler: paketteki ama oyunda adı geçmeyen kişiler (de Gaulle, Thatcher, Türk siyasetçiler vb.) için demokrasilerde lider adlarının simülasyona eklenmesi (mekanik değişikliği; ayrı karar).
+- Oynanış günlüğüne göre denge ayarı (V0.8.8 günlüğü toplanınca).
+- Arayüz sadeleştirme (yeni ekran eklemek yerine; oynanış günlüğüne dayanarak).
 - Erken uyarı: tahmin isabetinin daha çok gösterge için ölçülmesi; savaş ve dış politikada model tabanlı (eğilim dışı) tahmin.
-- Eski (V0.1–V0.8) denge katsayılarını `CW.TUNE`'a taşımaya devam etmek.
+- Eski (V0.1–V0.8) denge katsayılarını `CW.TUNE`'a taşımaya devam etmek (V0.8.8'de liderler ve geç dönem taşındı).
 - Eski olayların oynanarak (yalnızca metin taraması değil) tek tek doğrulanması.
 - Bilim projelerinin genişletilmesi (17 proje 2006'ya yetmiyor; geç dönem ve tekrarlanabilir hedefler).
 - Ülkeler arası genel diplomasi (yapay zekâ devletlerin kendi ihtiyaçlarına göre anlaşma yapması).
-- Bakanların kişisel hedefleri, siyasi ittifaklar ve gerçek halefiyet mücadelesi.
+- Prezidyum: kişisel hedefler V0.8.8'de eklendi; üyeler arası ittifaklar henüz yok.
 - Görsel iyileştirme (mevcut yerleşim korunarak).
 - **Denge:** pasif oyunda savunma payı %9'da sabit (CIA tahmini %12–17); uydu krizlerinin sıklığı oynanışla izlenmeli.
-- **Anlam ve yön:** beş yıllık plan hedefleri, otomatik kayıt, aylık özetin önceliklendirilmesi (alternatif tarih özeti V0.8.6'da eklendi).
+- **Anlam ve yön:** otomatik kayıt, aylık özetin önceliklendirilmesi (alternatif tarih özeti V0.8.6'da eklendi).
 - **Geç oyun (GPT 50–62, 113–120):** 1970 sonrası durgunluk, yaşlanan liderlik, reform baskısı, pasif oyunda 1965–90 gıda kıtlığı dengesi.
-- **Karakterler:** halef mücadelesi, hizip liderlerinin kişisel hedefleri; kullanıcı portre yükleme (ertelendi).
+- **Karakterler:** kullanıcı portre yükleme (ertelendi).
 
 ## 1953–1957 dönemi içerik derinleştirmesi
 - Tarihe yakın, koşullu ve diplomatik yollarla çözülebilen zincirler: Beriya'nın düşüşü (Haziran 1953), Doğu Berlin ayaklanması (Haziran 1953), Kore ateşkesi (Temmuz 1953), Bakir Topraklar, Avusturya Devlet Antlaşması (1955), Varşova Paktı (1955), Cenevre Zirvesi (1955), Yugoslavya ile barışma (1955), 20. Kongre ve Gizli Konuşma (1956), Polonya Ekimi ve Macaristan (1956), Süveyş (1956), Parti karşıtı grup (1957), Sputnik (1957).

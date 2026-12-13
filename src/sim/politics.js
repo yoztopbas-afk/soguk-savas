@@ -118,7 +118,7 @@
 
   Po.charLoyalty = function (s, c) {
     var L = CW.leader(s); if (c.id === L.id) return 100;
-    var v = 45 + (c.faction === L.faction ? 15 : 0) + (c.appointedBy === L.id ? 15 : 0) + (1 - Math.abs(c.reform - L.reform)) * 15 - c.amb * 20 * (s.power < 45 ? 1.5 : 1) + (s.power - 50) * 0.2 + (c.grudge || 0);
+    var v = 45 + (c.faction === L.faction ? 15 : 0) + (c.appointedBy === L.id ? 15 : 0) + (1 - Math.abs(c.reform - L.reform)) * 15 - c.amb * 20 * (s.power < 45 ? 1.5 : 1) + (s.power - 50) * 0.2 + (c.grudge || 0) + (CW.Ambition ? CW.Ambition.loyalPart(c) : 0); // V0.8.8: kişisel hedef
     return CW.clamp(v, 0, 100);
   };
 
@@ -332,7 +332,7 @@
   };
   Po.successionCandidates = function (s) {
     return s.presidium.map(function (id) { return s.chars[id]; }).filter(function (c) { return c && c.alive && !c.retired && c.id !== s.leaderId && CW.age(s, c) < 82; })
-      .map(function (c) { var f = s.factions[c.faction]; return { c: c, score: f.str * 100 * (f.app / 50) + c.sk.adm * 2 + c.amb * 10 }; })
+      .map(function (c) { var f = s.factions[c.faction]; return { c: c, score: f.str * 100 * (f.app / 50) + c.sk.adm * 2 + c.amb * 10 + (c.goal && c.goal.k === 'throne' ? c.goal.prog * 0.3 : 0) }; })
       .sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
   };
 

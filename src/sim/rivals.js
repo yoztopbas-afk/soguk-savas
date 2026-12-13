@@ -103,6 +103,7 @@
   R.china = function (s) {
     var c = s.countries.CHN; if (!c || !c.alive) return;
     var ch = s.china = s.china || { strat: c.suStatus === 'ally' ? 'ally' : 'pragmatic', since: s.t };
+    if (CW.ChinaAI) CW.ChinaAI.month(s); // V0.8.8: Çin'in kendi savaş ve ittifak kararları
     var yr = CW.year(s.t), mao = !s.flags.maoDead, tr = s.rel.CHN.SU.trust;
     c.relBase = c.relBase || {};
     // İdeolojik sürtünme: Mao hayattayken destalinizasyon, liberalleşme ve ABD ile yumuşama "revizyonizm" sayılır

@@ -1012,6 +1012,52 @@ T('V0.8.7: Müdahalesiz oyunda gerçekçi planlar ortalamada tutar (Gosplan tahm
   const s = ng(87); AP.autoDecide(CW, s); run(s, 12 * 30); const D = s.plan.done.filter(d => !d.partial), m = D.reduce((a, d) => a + d.F, 0) / D.length;
   return { ok: D.length >= 5 && m > 0.85 && m < 1.15 && D.every(d => d.F > 0.45 && d.F < 1.5), info: D.map(d => d.n + '.=%' + Math.round(d.F * 100)).join(', ') + ' · ortalama %' + Math.round(m * 100) };
 });
+// ---------- V0.8.8 ----------
+T('V0.8.8: Oynanış günlüğü yalnızca kayıt tutar; yıl özeti, eylem, metin ve eski kayıt taşıması', () => {
+  const go = (on) => { const C = require('./load.cjs')(); const s = C.newGame({ seed: 91 }); s.plog.on = on; AP.autoDecide(C, s); for (let i = 0; i < 30; i++) { if (i % 7 === 0) C.PlayLog.action(s, 'deneme', { ok: true, msg: 'x' }); C.Turn.advanceMonth(s, x => AP.autoDecide(C, x)); } const w = JSON.parse(C.Save.serialize(s)); delete w.state.plog; return { s, j: JSON.stringify(w), C }; };
+  const a = go(true), b = go(false), same = a.j === b.j;
+  const P = a.s.plog, txt = a.C.PlayLog.text(a.s), doc = a.C.PlayLog.yearDoc(a.s, 1954);
+  const w = JSON.parse(a.C.Save.serialize(a.s)); delete w.state.plog; w.state.mig = 11; const r = a.C.Save.deserialize(JSON.stringify(w));
+  return { ok: same && P.yrs.length === 2 && P.acts.length === 5 && b.s.plog.acts.length === 0 && / — karar: /.test(txt) && /== 1954 ==/.test(txt) && doc.summary && doc.summary.y === 1954 && r.ok && r.state.plog && r.state.plog.on && r.state.mig === a.C.Save.MIGRATIONS[a.C.Save.MIGRATIONS.length - 1].id,
+    info: 'simülasyon aynı: ' + same + ' · ' + P.yrs.length + ' yıl özeti, ' + P.acts.length + ' eylem, metin ' + txt.length + ' karakter' };
+});
+T('V0.8.8: Prezidyum hırsları: her üyenin hedefi var; zayıf liderlikte liderliğe oynayanın desteği büyür ve meydan okuma gelir', () => {
+  const s = ng(92); run(s, 6); const M = CW.Ambition.members(s), all = M.every(c => c.goal && CW.Ambition.NAMES[c.goal.k]);
+  const c = M.find(x => x.goal.k !== 'retire'); c.amb = 0.9; c.sk.adm = 8; c.goal.k = null; CW.Ambition.assign(s, c);
+  const t0 = CW.Ambition.throneTarget(s, c); s.power = 22; s.partySupport = 28; const t1 = CW.Ambition.throneTarget(s, c);
+  c.goal.prog = 66; s.flags.ambCd = 0; s.decisions = s.decisions.filter(d => !d.critical);
+  CW.Ambition.month(s); const dec = s.decisions.find(d => d.ev === 'amb_challenge' && d.ctx.c === c.id);
+  const lo = CW.Politics.charLoyalty(s, c); const g0 = c.goal.prog; const p0 = s.power;
+  if (dec) CW.Events.choose(s, dec.id, 0);
+  return { ok: all && c.goal.k === 'throne' && t1 > t0 + 20 && !!dec && c.goal.prog < g0 - 30 && s.power < p0 && lo < 50,
+    info: 'hedefler: ' + M.map(x => x.goal.k).join(',') + ' · destek hedefi ' + Math.round(t0) + '→' + Math.round(t1) + ' · uzlaşma sonrası destek ' + Math.round(c.goal.prog) };
+});
+T('V0.8.8: Meydan okumaya karşı koymanın sonucu önceden bellidir; başarısız plan liderliğe oynayanlara koz verir', () => {
+  const s = ng(93); run(s, 6); const c = CW.Ambition.members(s).find(x => x.goal.k !== 'retire'); c.amb = 0.9; c.sk.adm = 8; c.goal.k = null; CW.Ambition.assign(s, c);
+  const strong = (() => { const x = cloneS(s), m = x.chars[c.id]; x.power = 80; x.partySupport = 70; m.goal.prog = 60; const ch = CW.Ambition.chance(x, m); CW.Events.fire(x, 'amb_challenge', { c: m.id }); const d = x.decisions.find(d => d.ev === 'amb_challenge'); CW.Events.choose(x, d.id, 1); return ch.win && x.presidium.indexOf(m.id) < 0; })();
+  const weak = (() => { const x = cloneS(s), m = x.chars[c.id]; x.power = 30; x.partySupport = 35; m.goal.prog = 80; const ch = CW.Ambition.chance(x, m), p0 = x.power; CW.Events.fire(x, 'amb_challenge', { c: m.id }); const d = x.decisions.find(d => d.ev === 'amb_challenge'); CW.Events.choose(x, d.id, 1); return !ch.win && x.presidium.indexOf(m.id) >= 0 && x.power < p0; })();
+  const b0 = c.goal.boost || 0; CW.Ambition.planFailed(s, -6); const boosted = c.goal.boost >= b0 + 11;
+  return { ok: strong && weak && boosted, info: 'güçlü lider kazanır: ' + strong + ' · zayıf lider kaybeder: ' + weak + ' · plan kozu +' + CW.fmt(c.goal.boost - b0, 0) };
+});
+T('V0.8.8: Batı demokrasilerinde tarihsel hükümet başkanları; Çin kendi savaş ve ittifak kararlarını verir', () => {
+  const s = ng(94); const seen = {}; for (let i = 0; i < 12 * 14 && s.phase === 'play'; i++) { CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x)); ['GBR', 'BRD', 'JPN', 'TUR', 'IND'].forEach(id => { const c = s.countries[id]; if (c) (seen[id] = seen[id] || new Set()).add(c.leader); }); }
+  const hist = id => [...(seen[id] || [])].filter(n => CW.Leaders.DEMHIST[id].some(x => x[0] === n || n.indexOf(x[0]) === 0)).length;
+  const F = s.flags.cnai || {}, india = F.india && (s.history.some(h => /Çin–Hindistan/.test(h.text)) || s.history.some(h => /Pekin Hindistan/.test(h.text)) || !s.countries.IND.alive || s.countries.IND.suStatus === 'satellite');
+  return { ok: hist('GBR') >= 3 && hist('BRD') >= 1 && hist('JPN') >= 2 && india && F.bomb, info: 'İngiltere ' + [...seen.GBR].join(' / ') + ' · Çin: ' + JSON.stringify(F) };
+});
+T('V0.8.8: 1991 sonrası olaylar bir kez, zamanında gelir', () => {
+  const s = ng(95); const ids = CW.Post91.LIST.map(x => x[0]); s.flags.p91 = {};
+  CW.Post91.LIST.map(x => CW.Post91.when(s, x[0], x[1], x[2])).sort((a, b) => a - b).forEach(tt => { s.t = tt; CW.Post91.month(s); });
+  const got = s.decisions.filter(d => ids.indexOf(d.ev) >= 0).map(d => d.ev); CW.Post91.month(s); const again = s.decisions.filter(d => ids.indexOf(d.ev) >= 0).length;
+  const fired = ids.filter(id => s.flags.p91[id] !== undefined).length;
+  return { ok: fired === ids.length && got.length >= 4 && again === got.length, info: got.join(', ') };
+});
+T('V0.8.8: Geride kalan plan erken uyarıda görünür ve uyarıdan revize edilebilir', () => {
+  const s = ng(96); AP.autoDecide(CW, s); run(s, 48); const c = s.plan.cur; PL.KEYS.forEach(k => { c.tg[k] = 0.09; }); c.lastF = 0.5;
+  const f = CW.Warn.scan(s), e = (Array.isArray(f) ? f : Object.values(f)).find(x => x.k === 'eco:plan');
+  CW.Warn.month(s, true); const L = s.warn.list['eco:plan'], i = L ? L.recs.findIndex(r => r.a === 'planRev') : -1, r = i >= 0 ? CW.Warn.exec(s, 'eco:plan', i) : null;
+  return { ok: !!e && !!L && r && r.ok && s.plan.cur.rev, info: e ? e.title : 'bulgu yok' };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

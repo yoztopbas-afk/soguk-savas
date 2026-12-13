@@ -1,4 +1,23 @@
-# Geliştirme Raporu — V0.8.7, V0.8.6, V0.8.5, V0.8.4, V0.8.3, V0.8.2, V0.8.1, V0.8, V0.7, V0.6, V0.5.3, V0.5.2, V0.5.1, V0.5, V0.4.1, V0.4, V0.3.2, V0.3.1 ve V0.3
+# Geliştirme Raporu — V0.8.8, V0.8.7, V0.8.6, V0.8.5, V0.8.4, V0.8.3, V0.8.2, V0.8.1, V0.8, V0.7, V0.6, V0.5.3, V0.5.2, V0.5.1, V0.5, V0.4.1, V0.4, V0.3.2, V0.3.1 ve V0.3
+
+## V0.8.8 — Oynanış günlüğü, Prezidyum hırsları, Batı liderleri, Çin, 1991 sonrası (13 Aralık 2026)
+
+- **Oynanış günlüğü** (`sim/playlog.js`, `ui/playlogui.js`): oyuncunun eylemleri, karar dosyalarındaki seçimler ve her yılın özeti. Yalnızca kayıt tutar (açık/kapalı birebir aynı simülasyon, test). Yayınlanan sayfada her Ocak biten yıl sayfanın veri deposuna gider; Kayıt ve ayarlar'da aç/kapat, şimdi gönder, kopyala, indir.
+- **Yayınlanan sayfada çalışma:** tarayıcı onay pencereleri yerine sayfa içi onay (16 yer); kitap ve kayıt indirme sayfanın indirme yeteneğiyle.
+- **Prezidyum'da kişisel hırslar** (`sim/ambition.js`): her üyenin hedefi var (liderlik, kurum, rakip, emeklilik, kariyer). Liderliğe oynayanların desteği zayıf liderlik, düşük parti desteği, başarısız beş yıllık plan ve on yıl karnesinde hoşnutsuz hizipler ile büyür; destek 65'i ve liderlik gücü 50'nin altına inince açık meydan okuma (uzlaş / karşı koy, sonucu önceden belli / tasfiye). İhbar ve onurlu emeklilik dosyaları. Hedef, sadakate adlandırılmış bir bileşen olarak girer; halef adaylığında destek sayılır. Prezidyum tablosunda "Kişisel hedef" (bir yıl sonra ya da güvenlik başkanı sadıksa görünür).
+- **Batı'da tarihsel liderler:** 14 demokraside (İngiltere, Fransa, Batı Almanya, İtalya, Japonya, Kanada, Avustralya, Türkiye, Hindistan, İsrail, Yunanistan, İsveç, Avusturya, Şili) seçimi kazanan kanadın o yıla en yakın tarihsel hükümet başkanı gelir; seçimsiz el değiştirmeler tarihindeki yıl içinde. Portre paketindeki de Gaulle, Thatcher, Brandt, Türk siyasetçiler vb. artık görünür.
+- **Çin'in kendi kararları** (`sim/chinaai.js`): Hindistan sınır savaşı (müttefikse Moskova'ya danışır), Vietnam'a karşı savaş (Mao sonrası, koşullu), Pakistan ortaklığı, kendi atom bombası.
+- **1991 sonrası** (`sim/post91.js`): Yugoslavya'nın dağılması, uzay istasyonu ortaklığı, Asya mali krizi, iklim müzakereleri, teknoloji borsası çöküşü.
+- **Daha küçük:** geride kalan beş yıllık plan erken uyarıda (uyarıdan revize edilebilir); ekonomi seçeneklerini 2 yıl sonrası için yan yana karşılaştırma; yabancı liderler ve geç dönem katsayıları `CW.TUNE`'a taşındı (değerler aynı).
+- Aylık süre: 1953'te ~13,5 ms, 1998–2003'te ~16,5 ms. 2003 kaydı ~880 KB.
+
+### Kararlar ve sınırlar
+- Yeni modüllerin hiçbiri rastgelelik kullanmaz; olayların zamanı yıl aralığı içinde kampanya tohumuna bağlı sabit aydır. Bu yüzden tarih bantları (21/21) değişmedi.
+- Meydan okumaya karşı koymanın sonucu belirlenimci ve önceden yazılıdır (liderlik gücü × 0,6 + parti desteği × 0,4 − destek × 0,5 ≥ 15).
+- Müdahalesiz oyunda (2 tohum, 40 yıl) açık meydan okuma çıkmadı; yalnızca zayıf liderlikte gelir. İhbar ve emeklilik dosyaları gelir.
+- Batı liderlerinde tarih ayrışırsa "tarihsel ama başka yılın" lideri gelebilir (ör. 1959'da İşçi Partisi kazanırsa Harold Wilson). Kasıtlı bir alternatif tarih tercihidir.
+- Çin–Hindistan savaşının sonucunu savaş motoru belirler; tarihtekinden farklı bitebilir.
+- Prezidyum üyeleri arasında ittifak yok (bir sonraki adım olabilir).
 
 ## V0.8.7 — Beş yıllık planlar (13 Aralık 2026)
 

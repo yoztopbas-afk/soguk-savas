@@ -1,9 +1,19 @@
-# Durum (STATUS) — V0.8.7
+# Durum (STATUS) — V0.8.8
 
-**Sürüm:** 0.8.7 · **Kayıt şeması:** 2 (v1 kayıtları otomatik dönüştürülür; V0.4 kayıtları değişmeden yüklenir) · **Tarih:** 13 Aralık 2026
-**Boyut:** 53 modül, tek HTML ~3,9 MB (portreler gömülü; çevrimdışı).
+**Sürüm:** 0.8.8 · **Kayıt şeması:** 2 (v1 kayıtları otomatik dönüştürülür; V0.4 kayıtları değişmeden yüklenir) · **Tarih:** 13 Aralık 2026
+**Boyut:** 58 modül, tek HTML ~3,9 MB (portreler gömülü; çevrimdışı).
 
 ## Tamamlanan özellikler (çalışıyor ve testli)
+
+### V0.8.8 — Oynanış günlüğü, Prezidyum hırsları, Batı liderleri, Çin, 1991 sonrası
+- **Oynanış günlüğü** (`sim/playlog.js`, `ui/playlogui.js`): oyuncunun eylemleri, karar dosyalarındaki seçimler ve her yılın özeti. Yalnızca kayıt tutar (açık/kapalı birebir aynı simülasyon, test). Yayınlanan sayfada her Ocak biten yıl sayfanın veri deposuna gider; Kayıt ve ayarlar'da aç/kapat, şimdi gönder, kopyala, indir.
+- **Yayınlanan sayfada çalışma:** tarayıcı onay pencereleri yerine sayfa içi onay (16 yer); kitap ve kayıt indirme sayfanın indirme yeteneğiyle.
+- **Prezidyum'da kişisel hırslar** (`sim/ambition.js`): her üyenin hedefi var (liderlik, kurum, rakip, emeklilik, kariyer). Liderliğe oynayanların desteği zayıf liderlik, düşük parti desteği, başarısız beş yıllık plan ve on yıl karnesinde hoşnutsuz hizipler ile büyür; destek 65'i ve liderlik gücü 50'nin altına inince açık meydan okuma (uzlaş / karşı koy, sonucu önceden belli / tasfiye). İhbar ve onurlu emeklilik dosyaları. Hedef, sadakate adlandırılmış bir bileşen olarak girer; halef adaylığında destek sayılır. Prezidyum tablosunda "Kişisel hedef" (bir yıl sonra ya da güvenlik başkanı sadıksa görünür).
+- **Batı'da tarihsel liderler:** 14 demokraside (İngiltere, Fransa, Batı Almanya, İtalya, Japonya, Kanada, Avustralya, Türkiye, Hindistan, İsrail, Yunanistan, İsveç, Avusturya, Şili) seçimi kazanan kanadın o yıla en yakın tarihsel hükümet başkanı gelir; seçimsiz el değiştirmeler tarihindeki yıl içinde. Portre paketindeki de Gaulle, Thatcher, Brandt, Türk siyasetçiler vb. artık görünür.
+- **Çin'in kendi kararları** (`sim/chinaai.js`): Hindistan sınır savaşı (müttefikse Moskova'ya danışır), Vietnam'a karşı savaş (Mao sonrası, koşullu), Pakistan ortaklığı, kendi atom bombası.
+- **1991 sonrası** (`sim/post91.js`): Yugoslavya'nın dağılması, uzay istasyonu ortaklığı, Asya mali krizi, iklim müzakereleri, teknoloji borsası çöküşü.
+- **Daha küçük:** geride kalan beş yıllık plan erken uyarıda (uyarıdan revize edilebilir); ekonomi seçeneklerini 2 yıl sonrası için yan yana karşılaştırma; yabancı liderler ve geç dönem katsayıları `CW.TUNE`'a taşındı (değerler aynı).
+- Aylık süre: 1953'te ~13,5 ms, 1998–2003'te ~16,5 ms. 2003 kaydı ~880 KB.
 
 ### V0.8.7 — Beş yıllık planlar (`sim/plan.js`, `ui/planui.js`)
 - Oyun 5. planın (1951–1955, Stalin döneminde kabul edilmiş, iddialı) kalan döneminde başlar. Sonraki planlar 1956, 1961, … Ocak'ında yürürlüğe girer.
@@ -216,7 +226,6 @@
 
 - Çok partili sistemde parti ve seçim simülasyonu (yasal düzey var; partiler ve seçim sonuçları yüzeysel).
 - Bölgesel (alt bölge) savaş geometrisi.
-- Beş yıllık plan: yeni plan bir uyarı dosyası olarak Erken uyarı sistemine bağlı değil (taslak ve geride kalma karar dosyası olarak gelir).
 - Ekonomi ekranındaki seçenekler için senaryo karşılaştırmalı tahmin ("şu seçimle 2 yıl sonra").
 
 ## Bilinen hatalar ve sınırlamalar
@@ -251,12 +260,23 @@
 - Batı bloğu tepkisi: 6 + ABD duruşu (0/4/7) + max(0, −güven)/7 (+15 askerî yardım).
 - Ekonomi seçenek tahminleri: Cobb-Douglas α = 0,35 ile kaba sermaye etkisi.
 
-## Gerçek test sonuçları (V0.8.7, bu oturumda çalıştırıldı)
+## Gerçek test sonuçları (V0.8.8, bu oturumda çalıştırıldı)
+
+| Komut | Sonuç |
+|---|---|
+| `node tests/run-tests.cjs` | **163/163 geçti** (157 + 6 V0.8.8 testi: günlük yalnızca kayıt, Prezidyum hedefleri ve meydan okuma, karşı koymanın sonucu ve plan kozu, Batı liderleri ve Çin kararları, 1991 sonrası olaylar, plan erken uyarısı). |
+| `node tests/history.cjs` | **21/21**, çıkış kodu 0. |
+| `node tests/scenarios.cjs` | Çıkış kodu 0; uygulanamayan karar 0. |
+| `node tests/fuzz.cjs 3 420` | Uygulanamayan karar 0, hatalı tohum 0. |
+| `python3 tests/ui-smoke.py` | **60/60 geçti** (yeni: Prezidyum hedefleri, seçenek karşılaştırması, günlük aç/kapat, sayfa içi onay). |
+
+Yayınlanan sayfada veri deposuna yazma ve indirme yeteneği bu ortamda denenemedi (sayfa görüntüleyicisi gerekiyor); günlük deposunun boş olduğu ve okunabildiği doğrulandı.
+
+## Test sonuçları (V0.8.7)
 
 | Komut | Sonuç |
 |---|---|
 | `node tests/run-tests.cjs` | **157/157 geçti** (150 + 7 V0.8.7 testi: plan döngüsü, onay ve uygulama, seferberlik ve yol gösterici plan, itibar ve memnuniyet, geride kalan plan ve revizyon, kayıt/yükleme ve eski kayıt, kalibrasyon). |
-| `npm run test:quick` | 135/135 (22 yavaş test atlanır). |
 | `node tests/history.cjs` | **21/21**, çıkış kodu 0. |
 | `node tests/scenarios.cjs` | Çıkış kodu 0; uygulanamayan karar 0. |
 | `node tests/fuzz.cjs 3 420` | Uygulanamayan karar 0, hatalı tohum 0. |

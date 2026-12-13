@@ -13,34 +13,35 @@
   LG.infoGap = function (s) {
     if (CW.year(s.t) < 1975) return 0;
     var gap = s.sci.us.computing - s.sci.lvl.computing;
-    return CW.clamp(gap - 0.5, 0, 3) * 0.05 * (1 - (s.econ.digital || 0));
+    var T = CW.TUNE.late; return CW.clamp(gap - T.infoGapFree, 0, 3) * T.infoGapK * (1 - (s.econ.digital || 0));
   };
   LG.geroLoad = function (s) { var a = LG.avgAge(s); return a > 64 ? CW.round((a - 64) * 0.4, 1) : 0; };
 
   LG.month = function (s) {
-    var yr = CW.year(s.t), e = s.econ, L = s.late = s.late || { g5: e.growth || 0.04 };
+    var yr = CW.year(s.t), e = s.econ, L = s.late = s.late || { g5: e.growth || 0.04 }, T = CW.TUNE.late;
     L.g5 += ((e.growth || 0) - L.g5) / 60;
     // ABD'de mikroelektronik devrimi (kişisel bilgisayar, ağlar)
-    if (yr >= 1975 && yr < 2005) s.sci.us.computing += 0.035 / 12;
+    if (yr >= 1975 && yr < 2005) s.sci.us.computing += T.usComputing / 12;
     // Gerontokrasi: kuşak değişimi
     var age = LG.avgAge(s);
-    if (yr >= 1965 && age > 67 && (!s.flags.geroCd || s.t > s.flags.geroCd) && CW.chance(s, 0.02)) { s.flags.geroCd = s.t + 60; CW.Events.queue(s, 'generation_change'); }
+    if (yr >= 1965 && age > 67 && (!s.flags.geroCd || s.t > s.flags.geroCd) && CW.chance(s, T.pGero)) { s.flags.geroCd = s.t + 60; CW.Events.queue(s, 'generation_change'); }
     // Durgunluk tartışması
-    if (yr >= 1968 && L.g5 < 0.025 && (!s.flags.stagCd || s.t > s.flags.stagCd) && CW.chance(s, 0.03)) { s.flags.stagCd = s.t + 72; CW.Events.queue(s, 'stagnation_debate'); }
+    if (yr >= 1968 && L.g5 < 0.025 && (!s.flags.stagCd || s.t > s.flags.stagCd) && CW.chance(s, T.pStag)) { s.flags.stagCd = s.t + 72; CW.Events.queue(s, 'stagnation_debate'); }
     // Alkolizm ve sağlık
-    if (yr >= 1972 && !s.flags.alcohol && e.ls < 2.2 && L.g5 < 0.035 && CW.chance(s, 0.006)) { s.flags.alcohol = s.t; CW.Events.queue(s, 'alcohol_crisis'); }
+    if (yr >= 1972 && !s.flags.alcohol && e.ls < 2.2 && L.g5 < 0.035 && CW.chance(s, T.pAlcohol)) { s.flags.alcohol = s.t; CW.Events.queue(s, 'alcohol_crisis'); }
     // Batı kredileri
-    if (yr >= 1970 && yr <= 1986 && !s.flags.westCredit && (s.us.posture === 'detente' || s.us.doctrine === 'detente') && e.reserves < 4000 && CW.chance(s, 0.02)) { s.flags.westCredit = s.t; CW.Events.queue(s, 'western_credits'); }
+    if (yr >= 1970 && yr <= 1986 && !s.flags.westCredit && (s.us.posture === 'detente' || s.us.doctrine === 'detente') && e.reserves < 4000 && CW.chance(s, T.pCredit)) { s.flags.westCredit = s.t; CW.Events.queue(s, 'western_credits'); }
     // İkinci petrol şoku (İran'da devrim ya da Körfez savaşı)
     if (yr >= 1977 && !s.flags.oilShock2 && s.flags.oilShock && (s.countries.IRN && s.countries.IRN.govSince > s.t - 6 || CW.chance(s, 0.004))) {
       s.flags.oilShock2 = s.t; s.world.shock = -0.01; CW.hist(s, 'İkinci petrol şoku: fiyatlar yeniden ikiye katlandı.', 3, 'economy');
       CW.news(s, 'Körfez\'de kriz: petrol fiyatları yeniden fırladı', { su: 'Kapitalist dünyanın enerji krizi derinleşiyor.', west: 'Benzin kuyrukları geri döndü.', nam: 'Petrol ithalatçısı yoksul ülkeler borç batağında.' }, 3, 'economy');
     }
     // 1991 sonrası dünya
-    if (yr >= 1993 && !s.flags.internet && CW.chance(s, 0.03)) { s.flags.internet = s.t; CW.Events.queue(s, 'internet_age'); }
-    if (yr >= 1992 && !s.flags.wto && CW.chance(s, 0.015)) { s.flags.wto = s.t; CW.Events.queue(s, 'world_trade'); }
-    if (yr >= 1999 && !s.flags.terror && CW.chance(s, 0.012)) { s.flags.terror = s.t; CW.Events.queue(s, 'terror_us'); }
+    if (yr >= 1993 && !s.flags.internet && CW.chance(s, T.pInternet)) { s.flags.internet = s.t; CW.Events.queue(s, 'internet_age'); }
+    if (yr >= 1992 && !s.flags.wto && CW.chance(s, T.pWto)) { s.flags.wto = s.t; CW.Events.queue(s, 'world_trade'); }
+    if (yr >= 1999 && !s.flags.terror && CW.chance(s, T.pTerror)) { s.flags.terror = s.t; CW.Events.queue(s, 'terror_us'); }
     if (yr >= 2000 && !s.flags.oilBoom) { s.flags.oilBoom = s.t; CW.news(s, 'Asya talebiyle petrol fiyatları uzun bir yükselişe geçti', null, 2, 'economy'); }
+    if (CW.Post91) CW.Post91.month(s); // V0.8.8
     var C = s.countries.CHN;
     if (C && C.alive && !s.flags.chinaPassSU && C.gdp > e.gdp * 2.6) { s.flags.chinaPassSU = s.t; CW.hist(s, 'Çin ekonomisi Sovyetler Birliği\'ni geçti.', 3, 'world'); CW.note(s, 'world', 'Çin ekonomisi bizi geçti', 'Çin\'in toplam üretimi Sovyet ekonomisini aştı. Pekin artık Asya\'da ve Üçüncü Dünya\'da bizimle eşit ağırlıkta.', 'country:CHN', true); }
   };

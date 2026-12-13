@@ -40,11 +40,11 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # QUICK=1: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 157 test (V0.8.7), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 163 test (V0.8.8), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (58 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (60 kontrol), JS hatası olmamalı
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
 
@@ -65,4 +65,7 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.8.4 erken uyarı (`sim/warn.js`) simülasyonu DEĞİŞTİRMEZ: oyunun RNG'sine ve `CW.uid` sayacına dokunmaz, yalnızca `s.warn` ve `s.notes`a yazar (testi var). Yeni öneri türü eklerken `W.exec` beyaz listesine gerçek bir motor işlemi bağlayın; sahte işlem eklemeyin.
 - V0.8.6 tarihin hükmü (`sim/legacy.js`) de yalnızca kayıt tutar: RNG'ye, `CW.uid`'ye ve oyun geçmişine dokunmaz; yalnızca `s.legacy`, dönem karnesi (`term.score`) ve kendi kimlikli bildirimini yazar (testi var). Prezidyum hizip görüşleri bilgi amaçlıdır, parti desteğini değiştirmez. Katsayılar `CW.TUNE.legacy` içinde.
 - V0.8.7 beş yıllık planlar (`sim/plan.js`) gerçek bir mekaniktir (verimlilik, hizip onayı, memnuniyet) ama rastgelelik kullanmaz. Hedefler `CW.Forecast` ile hesaplanır (`fcBias` düzeltmesiyle); Gosplan varsayılanı yatırım yapısını DEĞİŞTİRMEZ (müdahalesiz oyun ve tarih bantları buna dayanır). Plan etkileri adlandırılmış kalemlerdir: hizip nedeni "Beş yıllık planın itibarı", memnuniyet kalemi "Beş yıllık plan: tutulan ve tutulmayan vaatler". Katsayılar `CW.TUNE.plan`.
+- V0.8.8 oynanış günlüğü (`sim/playlog.js`) yalnızca kayıt tutar (testi var); oyuncu eylemleri `U.res` üzerinden, gezinme eylemleri `U.LOG_SKIP` ile dışarıda. Yayınlanan sayfada yıl kayıtları veri deposuna (`playlog/<kampanya>-<yıl>`) gider (`ui/playlogui.js`).
+- V0.8.8 Prezidyum hırsları (`sim/ambition.js`), Çin kararları (`sim/chinaai.js`), 1991 sonrası olaylar (`sim/post91.js`) ve Batı'daki tarihsel liderler (`Leaders.DEMHIST`) rastgelelik kullanmaz: zamanlama tohuma bağlı sabit aydır. Kişisel hedefin sadakat etkisi `Politics.charLoyalty` içinde adlandırılmış bileşendir.
+- V0.8.8: `window.confirm` / `alert` KULLANMAYIN (yayınlanan sayfada çalışmaz). Onay için `if (!U.conf('…')) return;` (sayfa içi pencere, eylemi yeniden çalıştırır), dosya vermek için `U.saveFile`, panoya `U.copyText`.
 - Arayüz eklentileri çekirdek fonksiyonları sarmalamaz; `U.hook(ad, fn)` ile kaydolur (app.js başındaki listeye bak). Yeni bir kanca noktası gerekiyorsa app.js'ye `U.runHooks` çağrısı ekle.

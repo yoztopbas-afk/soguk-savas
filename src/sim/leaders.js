@@ -48,6 +48,47 @@
     GRC: [['Aleksandros Papagos', 1883]],
     TUR: [['Adnan Menderes', 1899]]
   };
+  // V0.8.8: Demokrasilerde tarihsel hükümet başkanları. [ad, göreve geliş yılı, kanat (L sol/merkez sol, R sağ/merkez sağ)].
+  // Seçimi kazanan kanadın o yıla en yakın tarihsel lideri gelir (10 yıldan eskiyse 6 yıl içindeki ilk lider; o da yoksa genel hükümet adı). Seçimsiz el değiştirmeler
+  // (istifa, parti içi değişim) aynı kanat iktidardaysa tarihindeki yıl içinde olur. Rastgelelik kullanılmaz.
+  L.DEMHIST = {
+    GBR: [['Clement Attlee', 1945, 'L'], ['Winston Churchill', 1951, 'R'], ['Anthony Eden', 1955, 'R'], ['Harold Macmillan', 1957, 'R'], ['Alec Douglas-Home', 1963, 'R'], ['Harold Wilson', 1964, 'L'], ['Edward Heath', 1970, 'R'], ['Harold Wilson', 1974, 'L'], ['James Callaghan', 1976, 'L'], ['Margaret Thatcher', 1979, 'R'], ['John Major', 1990, 'R'], ['Tony Blair', 1997, 'L'], ['Gordon Brown', 2007, 'L']],
+    FRA: [['Charles de Gaulle', 1959, 'R'], ['Georges Pompidou', 1969, 'R'], ['Valéry Giscard d\'Estaing', 1974, 'R'], ['François Mitterrand', 1981, 'L'], ['Jacques Chirac', 1995, 'R'], ['Nicolas Sarkozy', 2007, 'R']],
+    BRD: [['Konrad Adenauer', 1949, 'R'], ['Ludwig Erhard', 1963, 'R'], ['Kurt Georg Kiesinger', 1966, 'R'], ['Willy Brandt', 1969, 'L'], ['Helmut Schmidt', 1974, 'L'], ['Helmut Kohl', 1982, 'R'], ['Gerhard Schröder', 1998, 'L'], ['Angela Merkel', 2005, 'R']],
+    ITA: [['Alcide De Gasperi', 1945, 'R'], ['Amintore Fanfani', 1958, 'R'], ['Aldo Moro', 1963, 'R'], ['Mariano Rumor', 1968, 'R'], ['Giulio Andreotti', 1972, 'R'], ['Aldo Moro', 1974, 'R'], ['Giulio Andreotti', 1976, 'R'], ['Bettino Craxi', 1983, 'L'], ['Giulio Andreotti', 1989, 'R'], ['Silvio Berlusconi', 1994, 'R'], ['Romano Prodi', 1996, 'L'], ['Silvio Berlusconi', 2001, 'R'], ['Romano Prodi', 2006, 'L']],
+    JPN: [['Şigeru Yoşida', 1948, 'R'], ['İçiro Hatoyama', 1954, 'R'], ['Nobusuke Kişi', 1957, 'R'], ['Hayato İkeda', 1960, 'R'], ['Eisaku Sato', 1964, 'R'], ['Kakuei Tanaka', 1972, 'R'], ['Takeo Miki', 1974, 'R'], ['Takeo Fukuda', 1976, 'R'], ['Masayoşi Ohira', 1978, 'R'], ['Yasuhiro Nakasone', 1982, 'R'], ['Noboru Takeşita', 1987, 'R'], ['Morihiro Hosokawa', 1993, 'L'], ['Ryutaro Haşimoto', 1996, 'R'], ['Junişiro Koizumi', 2001, 'R'], ['Şinzo Abe', 2006, 'R']],
+    CAN: [['Louis St. Laurent', 1948, 'L'], ['John Diefenbaker', 1957, 'R'], ['Lester Pearson', 1963, 'L'], ['Pierre Trudeau', 1968, 'L'], ['Joe Clark', 1979, 'R'], ['Pierre Trudeau', 1980, 'L'], ['Brian Mulroney', 1984, 'R'], ['Jean Chrétien', 1993, 'L'], ['Paul Martin', 2003, 'L'], ['Stephen Harper', 2006, 'R']],
+    AUS: [['Robert Menzies', 1949, 'R'], ['Harold Holt', 1966, 'R'], ['John Gorton', 1968, 'R'], ['William McMahon', 1971, 'R'], ['Gough Whitlam', 1972, 'L'], ['Malcolm Fraser', 1975, 'R'], ['Bob Hawke', 1983, 'L'], ['Paul Keating', 1991, 'L'], ['John Howard', 1996, 'R']],
+    TUR: [['Adnan Menderes', 1950, 'R'], ['İsmet İnönü', 1961, 'L'], ['Süleyman Demirel', 1965, 'R'], ['Bülent Ecevit', 1974, 'L'], ['Süleyman Demirel', 1975, 'R'], ['Bülent Ecevit', 1978, 'L'], ['Süleyman Demirel', 1979, 'R'], ['Turgut Özal', 1983, 'R'], ['Süleyman Demirel', 1991, 'R'], ['Tansu Çiller', 1993, 'R'], ['Necmettin Erbakan', 1996, 'R'], ['Bülent Ecevit', 1999, 'L'], ['Recep Tayyip Erdoğan', 2003, 'R']],
+    IND: [['Jawaharlal Nehru', 1947, 'L'], ['Lal Bahadur Shastri', 1964, 'L'], ['Indira Gandhi', 1966, 'L'], ['Morarji Desai', 1977, 'R'], ['Indira Gandhi', 1980, 'L'], ['Rajiv Gandhi', 1984, 'L'], ['V. P. Singh', 1989, 'R'], ['P. V. Narasimha Rao', 1991, 'L'], ['Atal Bihari Vajpayee', 1998, 'R'], ['Manmohan Singh', 2004, 'L']],
+    ISR: [['David Ben-Gurion', 1948, 'L'], ['Moşe Şaret', 1954, 'L'], ['David Ben-Gurion', 1955, 'L'], ['Levi Eşkol', 1963, 'L'], ['Golda Meir', 1969, 'L'], ['Yitzhak Rabin', 1974, 'L'], ['Menahem Begin', 1977, 'R'], ['Yitzhak Şamir', 1983, 'R'], ['Şimon Peres', 1984, 'L'], ['Yitzhak Şamir', 1986, 'R'], ['Yitzhak Rabin', 1992, 'L'], ['Benyamin Netanyahu', 1996, 'R'], ['Ehud Barak', 1999, 'L'], ['Ariel Şaron', 2001, 'R'], ['Ehud Olmert', 2006, 'R']],
+    GRC: [['Aleksandros Papagos', 1952, 'R'], ['Konstantinos Karamanlis', 1955, 'R'], ['Yorgos Papandreu', 1964, 'L'], ['Konstantinos Karamanlis', 1974, 'R'], ['Andreas Papandreu', 1981, 'L'], ['Konstantinos Mitsotakis', 1990, 'R'], ['Andreas Papandreu', 1993, 'L'], ['Kostas Simitis', 1996, 'L'], ['Kostas Karamanlis', 2004, 'R']],
+    SWE: [['Tage Erlander', 1946, 'L'], ['Olof Palme', 1969, 'L'], ['Thorbjörn Fälldin', 1976, 'R'], ['Olof Palme', 1982, 'L'], ['Ingvar Carlsson', 1986, 'L'], ['Carl Bildt', 1991, 'R'], ['Ingvar Carlsson', 1994, 'L'], ['Göran Persson', 1996, 'L'], ['Fredrik Reinfeldt', 2006, 'R']],
+    AUT: [['Leopold Figl', 1945, 'R'], ['Julius Raab', 1953, 'R'], ['Alfons Gorbach', 1961, 'R'], ['Josef Klaus', 1964, 'R'], ['Bruno Kreisky', 1970, 'L'], ['Fred Sinowatz', 1983, 'L'], ['Franz Vranitzky', 1986, 'L'], ['Viktor Klima', 1997, 'L'], ['Wolfgang Schüssel', 2000, 'R']],
+    CHL: [['Carlos Ibáñez del Campo', 1952, 'R'], ['Jorge Alessandri', 1958, 'R'], ['Eduardo Frei Montalva', 1964, 'L'], ['Salvador Allende', 1970, 'L'], ['Patricio Aylwin', 1990, 'L'], ['Eduardo Frei Ruiz-Tagle', 1994, 'L'], ['Ricardo Lagos', 2000, 'L'], ['Michelle Bachelet', 2006, 'L']]
+  };
+  // Seçimi kazanan kanadın o yıl için tarihsel lideri (yoksa null)
+  L.demPick = function (c, yr, side) {
+    var h = L.DEMHIST[c.id]; if (!h) return null;
+    var best = null; h.forEach(function (x) { if (x[2] === side && x[1] <= yr + 1 && (!best || x[1] >= best[1])) best = x; });
+    if (!best || yr - best[1] > 10) { var fut = h.filter(function (x) { return x[2] === side && x[1] > yr + 1 && x[1] - yr <= 6; })[0]; best = fut || null; }
+    return best;
+  };
+  L.demSideOf = function (c) { var h = L.DEMHIST[c.id]; if (!h) return null; var x = h.filter(function (e) { return e[0] === c.leader; })[0]; return x ? x[2] : (c.demSide || null); };
+  // Seçimsiz el değiştirme: aynı kanat iktidardayken tarihteki yıl içinde (ülkeye göre sabit ay)
+  L.demMonth = function (s) {
+    var yr = CW.year(s.t);
+    Object.keys(L.DEMHIST).forEach(function (id) {
+      var c = s.countries[id]; if (!c || !c.alive || c.gov !== 'democracy' || c.leftGov) return;
+      if (CW.monthOf(s.t) !== CW.hashStr(id + yr) % 12) return;
+      var side = c.demSide || L.demSideOf(c); if (!side) return;
+      var x = L.DEMHIST[id].filter(function (e) { return e[1] === yr && e[2] === side; })[0];
+      if (!x || x[0] === c.leader) return;
+      var old = c.leader; c.leader = x[0]; c.demSide = side; CW.Memory.leaderChanged(s, c.id);
+      CW.news(s, c.name + ': ' + old + ' görevi ' + x[0] + '\'a devretti', null, c.gdp > 100 ? 2 : 1, 'world');
+      if (c.gdp > 150) CW.hist(s, c.name + '\'da hükümet başkanı değişti: ' + x[0] + '.', 1, 'world');
+    });
+  };
   var GEN = { military: 'Askerî yönetim', authoritarian: 'Tek parti yönetimi', monarchy: 'Hanedan halefi', communist: 'Parti yönetimi', democracy: 'Seçilmiş hükümet' };
   var DEM_KEEP = ['democracy']; // demokrasilerde kişi yerine hükümet adı (seçimler belirler)
 
@@ -86,13 +127,14 @@
       var d = L.init(s, c);
       if (c.gov === 'democracy') return; // seçimler actors.js'de
       var age = yr - d.born, ten = (s.t - d.since) / 12;
-      var pDeath = 0.00045 * Math.exp((age - 60) / 8.5);
-      var pCoup = c.gov === 'monarchy' ? 0.0006 : (c.gov === 'military' || c.gov === 'authoritarian') ? 0.0012 + Math.max(0, 0.5 - c.stab) * 0.01 + (ten > 15 ? 0.0008 : 0) : c.gov === 'communist' ? 0.0004 + (ten > 20 ? 0.0006 : 0) : 0.0008;
+      var T = CW.TUNE.leaders, pDeath = T.death0 * Math.exp((age - 60) / T.deathK);
+      var pCoup = c.gov === 'monarchy' ? T.coupMonarchy : (c.gov === 'military' || c.gov === 'authoritarian') ? T.coupAuth + Math.max(0, 0.5 - c.stab) * T.coupAuthStab + (ten > 15 ? T.coupAuthOld : 0) : c.gov === 'communist' ? T.coupComm + (ten > 20 ? T.coupCommOld : 0) : T.coupOther;
       // Tarihsel geçişin yılı geldiyse (yaklaşık) olasılık artar: tarih büyük ölçüde ayrışmadıysa gerçek halef gelir
-      var h = L.HIST[c.id]; if (h && d.idx + 1 < h.length && h[d.idx + 1][2] && yr >= h[d.idx + 1][2]) pCoup += 0.04;
+      var h = L.HIST[c.id]; if (h && d.idx + 1 < h.length && h[d.idx + 1][2] && yr >= h[d.idx + 1][2]) pCoup += T.histPush;
       if (CW.rng(s) < pDeath) L.replace(s, c, 'death');
       else if (CW.rng(s) < pCoup) L.replace(s, c, h && d.idx + 1 < h.length && h[d.idx + 1][2] && yr >= h[d.idx + 1][2] - 1 ? 'transition' : 'coup');
     });
+    L.demMonth(s); // V0.8.8
     // ABD'nin ülke kaydı ABD modeliyle eşitlenir
     var U = s.countries.USA; if (U && s.us) { U.gdp = s.us.gdp; U.leader = s.us.presName || U.leader; }
   };

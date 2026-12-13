@@ -251,6 +251,25 @@ def run(W, H):
         pg.evaluate("CW.UI.open('overview')"); pg.wait_for_timeout(250)
         ok_p3 = pg.locator('details.ovsec[data-k=plan]').count() == 1 and 'Ek: Beş yıllık planlar' in pg.evaluate("(function(){return CW.UI.bookChapters(CW.UI.s).map(function(c){return c[1]}).join('|')})()")
         check(tag + ' V0.8.7: beş yıllık plan ekranı (taslak, yönelim ve hedef seçimi, onay), Genel bakış özeti, kitap eki', ok_p1 and ok_p2 and ok_p3, '%s %s %s %s %s' % (pv, ok_p1, nx, ok_p2, ok_p3))
+        # V0.8.8: Prezidyum hedefleri, seçenek karşılaştırması, oynanış günlüğü, sayfa içi onay
+        pg.evaluate("(function(){var s=CW.UI.s;CW.UI.s.presidium.forEach(function(id){var c=s.chars[id];if(c&&c.goal)c.goal.since=-99;});CW.UI.tab.pol='pres';CW.UI.open('politics');})()"); pg.wait_for_timeout(300)
+        t8 = pg.evaluate("document.body.textContent")
+        ok_q1 = 'Kişisel hedef' in t8 and any(x in t8 for x in ['Liderliğe oynuyor', 'Kurumunu büyütmek istiyor', 'Kariyerini korumak istiyor', 'Onurlu emekliliği bekliyor', 'Rakibini düşürmek istiyor'])
+        pg.evaluate("(function(){CW.UI.ecoCmp=null;CW.UI.tab.eco='brief';CW.UI.open('economy');})()"); pg.wait_for_timeout(300)
+        nb8 = pg.locator('[data-a=ecoCmp]').count()
+        if nb8: pg.locator('[data-a=ecoCmp]').first.click(); pg.wait_for_timeout(600)
+        ok_q2 = nb8 == 1 and 'Seçenekler yan yana: 2 yıl sonra' in pg.evaluate("document.body.textContent") and 'Hiçbir şey yapmazsak' in pg.evaluate("document.body.textContent")
+        pg.evaluate("CW.UI.open('save')"); pg.wait_for_timeout(300)
+        ok_q3 = pg.locator('[data-a=plogCopy]').count() == 1 and pg.locator('[data-a=plogSend]').count() == 1 and 'Oynanış günlüğü' in pg.evaluate("document.body.textContent")
+        pg.locator('[data-a=plogToggle]').click(); pg.wait_for_timeout(200)
+        off8 = pg.evaluate("CW.UI.s.plog.on"); pg.locator('[data-a=plogToggle]').click(); pg.wait_for_timeout(200)
+        on8 = pg.evaluate("CW.UI.s.plog.on")
+        pg.evaluate("(function(){var s=CW.UI.s;s.decisions=s.decisions.filter(function(d){return !d.critical;});CW.UI.render();})()"); pg.wait_for_timeout(200)
+        pg.locator('[data-a=retire]').click(); pg.wait_for_timeout(250)
+        ask1 = pg.locator('#ask.open').count() == 1 and pg.evaluate("CW.UI.s.phase") == 'play'
+        pg.locator('#askNo').click(); pg.wait_for_timeout(200)
+        ask2 = pg.locator('#ask.open').count() == 0 and pg.evaluate("CW.UI.s.phase") == 'play'
+        check(tag + ' V0.8.8: Prezidyum kişisel hedefleri, seçenekleri yan yana karşılaştırma, oynanış günlüğü (aç/kapat), sayfa içi onay (Vazgeç)', ok_q1 and ok_q2 and ok_q3 and off8 is False and on8 is True and ask1 and ask2, '%s %s(%s) %s %s %s %s %s' % (ok_q1, ok_q2, nb8, ok_q3, off8, on8, ask1, ask2))
         # V0.8.6: tarih kitabı (sol menüden), bölümler, indirilecek HTML, gönüllü son ve devam
         pg.locator('#nav [data-a=book]').click(); pg.wait_for_timeout(250)
         nb = pg.locator('#book .mnav button').count()

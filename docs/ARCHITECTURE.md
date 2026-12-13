@@ -38,6 +38,10 @@ src/
   sim/warn.js         V0.8.4: CW.Warn — erken uyarı: dedektörler, eğilim ve tahmin (Forecast.step) tabanlı süre/güven, dosya yaşam döngüsü (s.warn), öneri beyaz listesi (W.exec). Simülasyonu değiştirmez.
   sim/legacy.js       V0.8.6: CW.Legacy — tarihin hükmü: 6 ölçütlü karne (score), on yıl kapanışları (s.legacy.decades), dönem karnesi (onTermEnd), dönem başlıkları, tarihten ayrılış noktaları (turns), gönüllü son (retire), eski kayıtlar için yaklaşık doldurma (backfill). Yalnızca kayıt tutar.
   sim/plan.js         V0.8.7: CW.Plan — beş yıllık planlar: Gosplan tahmini (rates, Forecast 36 ay + fcBias), taslak (Temmuz) ve onay (adopt), Ocak'ta başlangıç (start, yatırım yönelimi), gerçekleşme (progress, 12 aylık ortalama), seferberlik/acele üretim, revizyon, değerlendirme (finish: itibar → hizipler, vaatler → memnuniyet); plan_draft ve plan_behind karar dosyaları
+  sim/playlog.js      V0.8.8: CW.PlayLog — oynanış günlüğü (yalnızca kayıt): eylemler, yıl özetleri, metin ve yıl belgesi
+  sim/ambition.js     V0.8.8: CW.Ambition — Prezidyum'da kişisel hedefler (liderlik, kurum, rakip, emeklilik, kariyer), destek ve sadakat, meydan okuma/ihbar/emeklilik dosyaları
+  sim/post91.js       V0.8.8: CW.Post91 — 1991 sonrası olaylar (Balkanlar, uzay istasyonu, Asya krizi, iklim, teknoloji borsası)
+  sim/chinaai.js      V0.8.8: CW.ChinaAI — Çin'in kendi savaş ve ittifak kararları (Hindistan, Vietnam, Pakistan, atom bombası)
   sim/turn.js         CW.Turn — zaman (advance/closeMonth/advanceMonth), aylık değerlendirme, raporlar, çöküş/zafer, dönem özetleri; CW.Save (sürüm 2, migrate)
   sim/forecast.js     CW.Forecast — V0.3 karar önizlemesi: durumun JSON kopyası üzerinde 36 ay yalnızca Economy.month + Politics.tickLaws + expectStep + cumhuriyet memnuniyeti işletilir; temel senaryo önbelleklenir (baseline), compare/policy/option/program, lines, factions
   ui/icons.js         SVG çizgi ikonları (CW.ICON)
@@ -53,6 +57,7 @@ src/
   ui/manual.js        V0.8.2 oyun kılavuzu (U.MANUAL bölümleri, #manual katmanı; başlangıç ekranı, sol menü, rehber, kayıt ekranı ve ilk iki yılın karar dosyalarından erişim)
   ui/book.js          V0.8.6: alternatif tarih kitabı (#book katmanı; kapak ve hüküm, lider bölümleri, on yıl karneleri, ayrılış noktaları, sonsöz, kronoloji), tek dosya HTML olarak indirme, Genel bakış karnesi, gönüllü son düğmesi
   ui/planui.js        V0.8.7: Ekonomi → Beş yıllık plan sekmesi (yürürlükteki plan, taslak seçimi ve hedef önizlemesi, geçmiş planlar), Genel bakış özeti, kitap eki
+  ui/playlogui.js     V0.8.8: oynanış günlüğü ayarları, veri deposuna gönderme, kopyala/indir
   ui/helper.js        V0.8 yardımcıları: öncelik kartı, üst çubuk eğilimi ve 'neden?' penceresi (#whypop), tarih kıyası, eğilim grafikleri, rehber, karar önizlemesi (U.decision sarmalayıcısı), Riskler harita modu, durma kuralları (U.advance sarmalayıcısı, localStorage), haber filtresi/gruplama, kavram ipuçları (U.gloss)
 ```
 

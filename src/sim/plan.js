@@ -175,6 +175,7 @@
     P.done.push(rec);
     // Devralınan plan (Stalin döneminin 5. planı ya da eski kayıt): yeni yönetim sonucu öncekilere bağlayabilir — itibar etkisi yarı, halka vaat verilmedi
     P.cred = PL.credOf(s, G.F, c.amb, c.rev) * (c.inherited ? 0.5 : 1);
+    if (CW.Ambition) CW.Ambition.planFailed(s, P.cred); // V0.8.8: başarısız plan liderliğe oynayanlara koz verir
     var fl = G.ind.ls.f, sf = 0;
     if (fl >= 1) sf = T.satKept + (c.orient === 'consumer' ? T.satKeptCons : 0);
     else if (c.amb >= 2 && fl < 0.8) sf = -Math.min(T.satBrokenMax, (0.8 - fl) * T.satBrokenK);

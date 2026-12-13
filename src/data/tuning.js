@@ -39,6 +39,21 @@
       costW: { repression: 1, interventions: 3, casualties: 0.2, famine: 0.5, purges: 2 },          // bedel puanı: kayıplar bin kişi
       weights: { eco: 20, people: 20, power: 15, reach: 15, state: 15, cost: 15 }
     },
+    // --- V0.8.8: modüllerden taşınan katsayılar (değerler aynı) ---
+    // Yabancı liderler (leaders.js): aylık ölüm olasılığı = death0 × e^((yaş − 60) / deathK); darbe olasılıkları rejime göre
+    leaders: { death0: 0.00045, deathK: 8.5, coupMonarchy: 0.0006, coupAuth: 0.0012, coupAuthStab: 0.01, coupAuthOld: 0.0008, coupComm: 0.0004, coupCommOld: 0.0006, coupOther: 0.0008, histPush: 0.04 },
+    // Geç dönem (lategame.js): aylık tetiklenme olasılıkları ve bilgi devrimi açığı
+    late: { usComputing: 0.035, infoGapFree: 0.5, infoGapK: 0.05, pGero: 0.02, pStag: 0.03, pAlcohol: 0.006, pCredit: 0.02, pInternet: 0.03, pWto: 0.015, pTerror: 0.012 },
+    // --- V0.8.8: Prezidyum'da kişisel hırslar (ambition.js). KALİBRASYON ---
+    amb: {
+      retireAge: 70, askRetireAge: 73, throneAmb: 0.68, rivalAmb: 0.45,
+      // liderlik desteğinin hedefi: taban + (50 − liderlik gücü)·k + (50 − parti desteği)·k + başarısız planın itibar kaybı·k + (hizip ağırlığı − %14)·k + (yönetim becerisi − 5)·k
+      tBase: 22, tPower: 0.9, tParty: 0.7, tPlan: 2, tFac: 0.6, tAdm: 3, rate: 0.03,
+      throneLoyal: 0.12,          // liderliğe oynayanın sadakat kaybı = destek × k
+      empOk: 8, empBad: -12, retireMood: 5,
+      challengeAt: 65, challengePower: 50, challengeCd: 30, concede: 35, winAt: 15,
+      denounceEvery: 30, decadeBoost: 8, planBoost: 2
+    },
     // --- V0.8.7: Beş yıllık planlar (plan.js). KALİBRASYON ---
     plan: {
       // hedefin Gosplan tahmininden farkı (yıllık büyüme, puan); yaşam standardında yarısı uygulanır

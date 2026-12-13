@@ -170,6 +170,17 @@
     if (P.grainAuto && e.reserves > 1500) return null;
     return { k: 'agri:buffer', dom: 'agri', kind: 'risk', title: 'Kötü bir hasatta gıda açığı (tampon ' + CW.pct(e.foodBal - 1) + ')', r: 0.32 + (1.03 - e.foodBal) * 3, eta: null, src: 'cond', conf: mkConf(s, 'economy', 0.35, null), causes: ['Gıda dengesi ancak ' + CW.pct(e.foodBal - 1) + ' fazlada; zayıf bir yıl (hasat çarpanı ~0,9) açığa çevirir.', P.grainAuto ? 'Otomatik tahıl ithalatı açık ama döviz rezervi ' + f0(e.reserves) + ' milyon $.' : 'Otomatik tahıl ithalatı kapalı.'], recs: ecoRecs(s, 'food').filter(function (x) { return x.id !== 'grain_buy' && x.id !== 'food_dist'; }).concat(!P.grainAuto ? [polRec(s, 'grainAuto', true, 'Otomatik tahıl ithalatını aç', 'Açık olursa döviz harcanır', 'Kötü hasatta açık kendiliğinden kapanır', 'Döviz rezervi erir.', 'Hemen')] : []), link: 'economy', assume: 'Koşullu uyarı: hasatın kötü gitmesine bağlıdır, tarih verilemez.' };
   });
+  // V0.8.8: beş yıllık plan geride (yıllık rapordan sonra; Gosplan)
+  det(function (s) {
+    var c = s.plan && s.plan.cur, PL = CW.Plan; if (!c || !PL || c.lastF === null || c.lastF === undefined) return null;
+    var G = PL.progress(s, c); if (G.tau < 1 || G.F >= 0.9) return null;
+    var left = Math.max(0, PL.tJan(c.y1 + 1) - s.t), lag = PL.IND.filter(function (x) { return G.ind[x[0]].f < 0.85; }).map(function (x) { return x[1] + ' %' + f0(G.ind[x[0]].f * 100); });
+    var recs = [{ a: 'nav', link: 'plan', name: 'Plan ekranında göstergeleri incele', cost: 'Yok', gain: 'Hangi hedefin geride kaldığını görürsünüz', risk: '—', time: 'Hemen' }];
+    if (!c.rev) recs.push({ a: 'planRev', name: 'Planı revize et (hedefleri gerçekleşen düzeye çek)', cost: 'Planın itibarı ' + CW.TUNE.plan.reviseCred + '; sertlik yanlıları ve aygıt hoşnutsuz', gain: 'Başarısızlığın siyasi bedeli küçülür; acele üretim biter', risk: 'Liderliğe oynayanlar bunu zayıflık sayabilir', time: 'Hemen' });
+    return { k: 'eco:plan', dom: 'eco', kind: 'risk', inst: 'economy', title: PL.name(c.y0) + ' geride (gerçekleşme %' + f0(G.F * 100) + ')', r: CW.clamp(0.3 + (0.9 - G.F) * 1.5, 0.3, 0.9), eta: { m: left }, src: 'now', conf: mkConf(s, 'economy', 0.8, null),
+      causes: (lag.length ? ['Geride kalan göstergeler: ' + lag.join(', ') + '.'] : []).concat([c.amb >= 2 ? 'Hedefler Gosplan tahmininin üstünde kondu (' + PL.AMB[c.amb].toLowerCase() + ').' : 'Gerçekleşme Gosplan tahmininin altında kalıyor.', 'Plan dönem sonunda (' + c.y1 + ') değerlendirilecek; başarısızlık Parti içinde itibarınızı düşürür.']),
+      recs: recs, link: 'plan' };
+  });
   // Enerji
   det(function (s) { var e = s.econ, eta = W.fcEta(s, 'en', e.energyBal || 1, 1.0, -1); if (eta === null) { eta = W.eta(e.energyBal || 1, W.fit(W.series(s, 'en')), 1.0, -1); if (eta) eta.src = 'trend'; } return mkEco(s, { k: 'energy:bal', dom: 'energy', sev: 0.65, eta: eta, title: (eta && eta.m === 0 ? 'Enerji açığı (denge ' : 'Enerji dengesi daralıyor (denge ') + f1((e.energyBal || 1) * 100) + ')', causes: ['Sanayi talebi enerji üretiminden hızlı büyüyor; açık sanayi çıktısını kısar.'], recs: ecoRecs(s, 'energy') }); });
   det(function (s) { // petrol sahalarında tükenme
@@ -456,6 +467,7 @@
       case 'appoint': out = CW.Politics.appoint(s, r.id, r.x); break;
       case 'proj': out = CW.Science.cancel(s, r.id); break;
       case 'war': out = CW.Military.act(s, r.x, r.id); break;
+      case 'planRev': out = CW.Plan ? CW.Plan.revise(s) : CW.fail('Plan yok'); break; // V0.8.8
       case 'nav': return CW.ok('', { nav: r.link });
       default: return CW.fail('Bu öneri uygulanamaz');
     }

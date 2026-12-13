@@ -78,6 +78,38 @@
     return '<table class="lgtab"><tr><th>Plan</th><th>Yönelim ve hedefler</th><th>Gerçekleşme</th><th>Sonuç</th><th>Dönemin lideri</th></tr>' + D.map(function (d) { return '<tr><td>' + d.n + '. plan (' + d.y0 + '–' + d.y1 + ')</td><td>' + E(PL.ORIENT[d.orient].name) + ', ' + E(PL.AMB[d.amb].toLowerCase()) + (d.rev ? ' (revize)' : '') + '</td><td>' + fpc(d.F) + '</td><td>' + E(PL.verdict(d.F)) + '</td><td>' + E(d.leader || '') + '</td></tr>'; }).join('') + '</table>';
   };
 
+  // V0.8.8: Prezidyum tablosunda kişisel hedef hücresi (sim/ambition.js)
+  U.goalCell = function (s, c) {
+    if (c.id === s.leaderId || !c.goal || !CW.Ambition) return '';
+    var g = c.goal, sec = s.chars[s.inst.security.head], known = s.t - (g.since || 0) >= 12 || (sec && sec.loyal >= 60 && sec.id !== c.id);
+    if (!known) return '<span class="muted">Niyeti belirsiz</span>';
+    var h = E(CW.Ambition.NAMES[g.k]);
+    if (g.k === 'throne') h += '<div>destek <b class="' + (g.prog >= 50 ? 'neg' : '') + '">' + Math.round(g.prog) + '</b>/100 ' + U.bar(g.prog, 100) + '</div>';
+    if (g.k === 'empire' && c.office && CW.Ambition.INST_WANT[c.office]) { var W = CW.Ambition.INST_WANT[c.office]; h += '<div class="muted">' + E(W[0]) + ': ' + (W[1](s) ? '<span class="pos">karşılanıyor</span>' : '<span class="neg">karşılanmıyor</span>') + '</div>'; }
+    if (g.k === 'rival' && s.chars[g.tgt]) h += '<div class="muted">hedefi: ' + E(s.chars[g.tgt].name) + '</div>';
+    if (Math.abs(g.mood || 0) >= 1) h += '<div class="muted">sadakate etkisi ' + CW.sgn(g.mood, 0) + '</div>';
+    return h;
+  };
+  // V0.8.8: ekonomi seçeneklerini yan yana karşılaştırma (2 yıl sonra; CW.Forecast). İstenince hesaplanır.
+  U.ecoCmp = null;
+  U.ecoCompare = function (s, opts, key) {
+    var k = s.t + '|' + s.day + '|' + key + '|' + JSON.stringify(s.econ.policy) + JSON.stringify(s.econ.inv);
+    var C = U.ecoCmp && U.ecoCmp.k === k ? U.ecoCmp : null;
+    if (!C) return '<div class="row">' + U.btn('Seçenekleri yan yana karşılaştır (2 yıl sonra)', 'ecoCmp', { v: key }, null, 'sm sec') + '<span class="muted small">Her seçenek için Gosplan modeliyle 24 aylık hesap; birkaç saniye sürebilir.</span></div>';
+    var cols = [['Büyüme (yıllık ort.)', function (m) { return CW.pct(m.avg); }, 'avg', 1], ['Memnuniyet', function (m) { return CW.fmt(m.sat); }, 'sat', 1], ['Bütçe dengesi (mlr ₽)', function (m) { return CW.fmt(m.bal, 1); }, 'bal', 1], ['Kıtlık', function (m) { return CW.fmt(m.shortage * 100); }, 'shortage', -1], ['Gıda dengesi', function (m) { return CW.pct(m.food - 1); }, 'food', 1], ['Döviz (mn $)', function (m) { return CW.fmt(m.res); }, 'res', 1]];
+    var base = C.base, h = '<h3>Seçenekler yan yana: 2 yıl sonra</h3><table class="small"><tr><th>Seçenek</th>' + cols.map(function (c) { return '<th class="r">' + E(c[0]) + '</th>'; }).join('') + '</tr>';
+    h += '<tr><td><i>Hiçbir şey yapmazsak</i></td>' + cols.map(function (c) { return '<td class="r">' + c[1](base) + '</td>'; }).join('') + '</tr>';
+    C.rows.forEach(function (r) {
+      h += '<tr><td>' + E(r.name) + '</td>' + (r.fail ? '<td colspan="' + cols.length + '" class="muted">' + E(r.fail) + '</td>' : cols.map(function (c) { var d = (r.m[c[2]] - base[c[2]]) * c[3], cl = Math.abs(d) < 1e-3 * (Math.abs(base[c[2]]) + 1) ? '' : d > 0 ? 'pos' : 'neg'; return '<td class="r ' + cl + '">' + c[1](r.m) + '</td>'; }).join('')) + '</tr>';
+    });
+    return h + '</table><p class="muted small">Renk, "hiçbir şey yapmazsak" satırına göre iyi (yeşil) ya da kötü (kırmızı) farkı gösterir. Hasat, savaşlar ve dünya olayları bugünkü gibi varsayılır.</p>';
+  };
+  H.ecoCmp = function (el) {
+    var s = U.s, B = CW.Economy.brief(s), key = el.dataset.v, opts = key !== 'gen' ? CW.Economy.options(s, key) : B.options, base = null, rows = [];
+    opts.forEach(function (o) { if (o.id === 'keep') return; var fc = CW.Forecast.option(s, o.id); if (fc.fail) { rows.push({ name: o.name, fail: fc.fail }); return; } base = base || fc.base[24]; rows.push({ name: o.name, m: fc.alt[24] }); });
+    if (!base) { var b = CW.Forecast.baseline(s); base = b[24]; }
+    U.ecoCmp = { k: s.t + '|' + s.day + '|' + key + '|' + JSON.stringify(s.econ.policy) + JSON.stringify(s.econ.inv), base: base, rows: rows }; U.render();
+  };
   H.planO = function (el) { if (U.planPick) U.planPick.o = el.dataset.v; U.render(); };
   H.planA = function (el) { if (U.planPick) U.planPick.a = +el.dataset.v; U.render(); };
   H.planAdopt = function () { var p = U.planPick; if (!p) return; U.res(PL.adopt(U.s, p.o, p.a)); };

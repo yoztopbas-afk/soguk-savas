@@ -175,9 +175,11 @@
       c.leader = leftWin ? (c.left > 0.35 ? DEM_GOV[0] : DEM_GOV[3]) : (c.ideo < -0.6 ? DEM_GOV[2] : DEM_GOV[1]);
       if (CW.rng(s) < 0.15) c.leader = DEM_GOV[4];
       c.leftGov = false;
+      // V0.8.8: tarihsel lider (kazanan kanadın o yıla en yakın hükümet başkanı)
+      var hp = CW.Leaders && CW.Leaders.demPick ? CW.Leaders.demPick(c, CW.year(s.t), leftWin ? 'L' : 'R') : null; c.demSide = leftWin ? 'L' : 'R'; if (hp) c.leader = hp[0];
       // V0.4: yasal ve güçlü komünist parti koalisyona, çok güçlüyse iktidara girer (Şili 1970 benzeri)
       if (leftWin && cp.legal && cp.str >= 0.3) {
-        c.leftGov = true; c.leader = 'Halk cephesi hükümeti (komünistler dahil)'; s.rel[c.id].SU.trust += 8; s.rel[c.id].USA.trust -= 6;
+        c.leftGov = true; c.leader = hp ? hp[0] + ' (halk cephesi hükümeti)' : 'Halk cephesi hükümeti (komünistler dahil)'; s.rel[c.id].SU.trust += 8; s.rel[c.id].USA.trust -= 6;
         if (cp.str >= 0.42 && cp.org >= 0.5 && CW.rng(s) < 0.5) {
           c.gov = 'communist'; c.leader = 'Seçimle gelen sosyalist hükümet'; c.ideo = CW.clamp(c.ideo + 0.5, -1, 1); c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) + 20; c.relBase.USA = (c.relBase.USA || 0) - 25;
           c.subv = (c.subv || 0) + 0.15; s.tension += 4; // Washington istikrarsızlaştırmaya çalışır
