@@ -27,6 +27,7 @@
         var mine = o.leader === 'SU' && o.active;
         h += '<div class="card"><div class="row"><b>' + E(o.name) + '</b><span class="sp"></span>' + (o.active ? (o.members.indexOf('SU') >= 0 ? '<span class="pill red">üye</span>' : '') : '<span class="pill">dağıldı ' + CW.dateStr(o.dissolved) + '</span>') + '</div><div class="small muted">' + ({ political: 'Siyasi', military: 'Askerî', economic: 'Ekonomik', financial: 'Finansal', scientific: 'Bilimsel' }[o.type]) + ' · ' + (o.founded || '') + ' · uyum ' + CW.fmt(o.cohesion * 100) + '/100' + (o.leader ? ' · önder: ' + CW.cname(s, o.leader) : '') + '</div>' +
           '<div class="small">' + Object.keys(o.ben).map(function (b) { return '<span class="pill gold">' + (D.orgBenefits[b] || b) + '</span>'; }).join('') + '</div><details><summary class="small">Üyeler (' + o.members.length + ')</summary><div class="small">' + o.members.map(function (m) { return CW.cname(s, m); }).join(', ') + '</div></details>' + (o.note ? '<div class="muted small">' + E(o.note) + '</div>' : '');
+        if (o.agenda && o.agenda.length) h += '<div class="small"><span class="muted">Gündem:</span> ' + o.agenda.slice(0, 3).map(function (a) { return E(CW.dateStr(a.t)) + ' — ' + E(a.txt); }).join('<br>') + '</div>'; // V0.9: yaşayan kuruluşlar
         if (mine) {
           h += '<div class="row small"><select id="inv_' + o.id + '">' + countryOpts(s, null, function (c) { return o.members.indexOf(c.id) < 0 && c.id !== 'USA'; }) + '</select>' + btn('Davet et', 'orgInvite', { v: o.id }, null, 'sm') + '</div><div class="row small">Amaç: ' + Object.keys(D.orgBenefits).map(function (b) { return '<label><input type="checkbox" data-c="orgBen" data-k="' + o.id + '" data-v="' + b + '"' + (o.ben[b] ? ' checked' : '') + '> ' + D.orgBenefits[b].split(' (')[0] + '</label>'; }).join(' ') + '</div>' + btn('Kuruluşu feshet', 'orgDissolve', { v: o.id }, null, 'sm danger');
         }
@@ -35,7 +36,7 @@
       var nc = U.newOrg || (U.newOrg = { name: '', type: 'economic', ben: ['clearing'], invite: [] });
       h += '<h3>Yeni kuruluş kur</h3><div class="card"><label class="f">Ad</label><input type="text" id="noName" value="' + E(nc.name) + '" placeholder="Örn. Asya Kalkınma Topluluğu" style="width:100%"><label class="f">Tür</label><select id="noType">' + [['economic', 'Ekonomik'], ['military', 'Askerî'], ['political', 'Siyasi'], ['scientific', 'Bilimsel'], ['financial', 'Finansal']].map(function (x) { return '<option value="' + x[0] + '"' + (nc.type === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select><label class="f">Ortak kurumlar</label>' + Object.keys(D.orgBenefits).map(function (b) { return '<label class="small" style="display:block"><input type="checkbox" class="noBen" value="' + b + '"' + (nc.ben.indexOf(b) >= 0 ? ' checked' : '') + '> ' + D.orgBenefits[b] + '</label>'; }).join('') + '<label class="f">Davet edilecek ülkeler (Ctrl/Cmd ile çoklu seçim)</label><select id="noInv" multiple size="7" style="width:100%">' + countryOpts(s, null, function (c) { return c.id !== 'USA'; }) + '</select><div class="row" style="margin-top:6px">' + btn('Kuruluşu kur', 'orgCreate') + '<span class="muted small">Kalkınma fonu yıllık bütçe gerektirir; yönettiğiniz her kuruluş devlet aygıtına yük getirir. Ülkeler kendi çıkarlarına göre katılır.</span></div></div>';
     }
-    if (T.cur === 'req') h += P.decisions(s).html;
+    if (T.cur === 'req') h += U.faBlock(s) + P.decisions(s).html;
     return { title: 'Diplomasi', html: h };
   };
   U.treatyCard = function (s, t, act) {
@@ -252,6 +253,15 @@
     if (k === 'budget') pol.budget = CW.clamp(+v || 0, 0, 500); else if (k === 'risk') pol.risk = +v; else if (k === 'auto') pol.auto = v === '1'; else { var p = k.split(':'); if (p[0] === 'pri') pol.reg[p[1]].pri = +v; else pol.reg[p[1]].foc = v; }
     U.toast('KGB politikası güncellendi', 'good');
   };
+  // V0.9: Dışişleri Bakanlığı yetki çerçevesi ve aylık raporu
+  U.faBlock = function (s) {
+    if (!CW.Orgs) return ''; var f = CW.Orgs.fa(s), r = f.rival || {};
+    var h = '<h3>Dışişleri Bakanlığı: yetki çerçevesi</h3><div class="small"><label><input type="checkbox" data-c="faRenew"' + (f.pol.renew ? ' checked' : '') + '> Süresi dolan ticaret, kültür ve bilim anlaşmalarını yenile (karşı taraf kabul ederse)</label><br>Washington tekliflerine rutin yanıt: <b>' + ({ ask: 'bana sor', auto: 'bakanlık karşılar (yılda en çok ' + CW.fmt(r.cap || 0) + ' mn $; bu yıl ' + CW.fmt(r.spent || 0) + ')', none: 'yanıt verme' }[r.mode] || 'bana sor') + '</b> ' + U.btn('Bana sor', 'faRival', { v: 'ask' }, null, 'sm sec') + '</div>';
+    if (f.log && f.log.length) h += '<details><summary class="small">Bakanlığın son rutin işlemleri</summary>' + f.log.slice(0, 8).map(function (l) { return '<div class="small"><span class="muted">' + E(CW.dateStr(l.t)) + '</span> ' + E(l.txt) + '</div>'; }).join('') + '</details>';
+    return h;
+  };
+  H.faRenew = function (el) { CW.Orgs.fa(U.s).pol.renew = !!el.checked; U.toast('Dışişleri yetkisi güncellendi', 'good'); };
+  H.faRival = function (el) { var r = CW.Influence.fa(U.s).rival; r.mode = el.dataset.v; U.toast('Washington teklifleri yeniden size soruluyor', 'good'); U.render && U.render(); };
   H.kgbAllow = function (el) { var pol = U.s.kgb && U.s.kgb.pol; if (!pol) return; pol.allow[el.dataset.kgballow] = !!el.checked; U.toast('KGB izinleri güncellendi', 'good'); };
 
   // ================= KÜLTÜR =================

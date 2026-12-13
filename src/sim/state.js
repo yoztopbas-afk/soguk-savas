@@ -146,7 +146,7 @@
     var A = s.countries[a]; if (mag < 0 && CW.SOV_TYPES[type] && A && A.sov !== undefined) mag *= 0.6 + 0.8 * A.sov;
     var m = { t: s.t, a: a, b: b, type: type, mag: mag, text: text, lc: 0 };
     if (a === 'SU' || b === 'SU' || a === 'USA' || b === 'USA') { s.memory.push(m); if (s.memory.length > 1500) s.memory.splice(0, 200); }
-    else { if (!Array.isArray(s.tmem)) s.tmem = []; s.tmem.push(m); if (s.tmem.length > 2000) s.tmem.splice(0, 250); }
+    else { if (!Array.isArray(s.tmem)) s.tmem = []; s.tmem.push(m); if (s.tmem.length > 1400) s.tmem.splice(0, 200); }
   };
   // Başlangıç egemenlik değerleri (KALİBRASYON: bağımsız dış politika geleneği; tarihsel kesinlik iddiası yok)
   var SOV0 = { FRA: 0.8, YUG: 0.9, CHN: 0.85, IND: 0.8, EGY: 0.75, IDN: 0.75, TUR: 0.65, GBR: 0.55, BRD: 0.35, JPN: 0.4, ESP: 0.6, SWE: 0.75, CHE: 0.85, AUT: 0.6, FIN: 0.7, ALB: 0.8, ROU: 0.6, POL: 0.5, HUN: 0.4, CSK: 0.35, DDR: 0.2, BGR: 0.25, MNG: 0.3, PRK: 0.6, ISR: 0.65, IRN: 0.6, CUB: 0.7, ARG: 0.7, BRA: 0.6, MEX: 0.7, PAK: 0.5, KOR: 0.35, TWN: 0.3, ITA: 0.4, CAN: 0.45, AUS: 0.45, IRL: 0.75, BUR: 0.75, MMR: 0.75, AFG: 0.8, ETH: 0.7, SAU: 0.6, IRQ: 0.55, SYR: 0.65 };

@@ -827,3 +827,19 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - Performans: güç puanı tek geçişli toplamaya çevrildi; 19,9 / 28,0 / 27,3 / 25,6 ms/ay (profilde aşama 7 ile aynı toplam süre; aradaki fark dünya gidişatı). 1993 kaydı 1.205 KB.
 - Ara derleme 3: `dist/soguk-savas.html` üretildi, bütün testler geçti (yayın V0.8.8'de).
 - Testler: hızlı 174/174, tam 205/205, tarih 21 bant 0 sapma, senaryolar 0, fuzz 0, arayüz 60/60, bekçi 0 ihlal.
+
+### Aşama 9 — Yaşayan kuruluşlar ve Dışişleri otomasyonu (tamamlandı)
+- `sim/orgs.js` (`CW.Orgs`): her kuruluşta 3–6 ayda bir gündem maddesi (aynı madde art arda gelmez); üyeler çıkarlarına göre tutum alır; sonuç uyumu, üyeliği ve somut etkileri değiştirir. Maddeler:
+  - NATO: harcama paylaşımı, ABD liderliğine itiraz (egemen ve Washington'a güvenmeyen üye askerî kanattan çekilip ABD üslerini kapatabilir), üslerin geleceği (milliyetçiler hoşnutsuzsa), üyeler arası anlaşmazlık.
+  - Varşova Paktı: özerklik talebi (oyuncuya dosya), ortak komuta.
+  - COMECON: uzmanlaşma (ticaret), Sovyet enerji fiyatı (oyuncuya dosya: sübvansiyon ya da dünya fiyatı), Moskova'nın hâkimiyetine itiraz.
+  - Bağlantısızlar: liderlik rekabeti, büyük güç müdahalesini kınama (bütün üyelerin hafızası), ortak ekonomik girişim.
+  - BM: arabuluculuk ve ateşkes, saldırganın kınanması ve yaptırım (müttefikimizse oyuncuya veto/çekimser/destek dosyası), barışı koruma (işgalin tanınmasını güçleştirir).
+  - OPEC: fiyat politikası (petrol fiyatına bağlı), kota anlaşmazlığı, koşullu ambargo (İsrail savaşı varsa petrol şoku dosyası).
+  - AET: ticari bütünleşme, üyelik müzakeresi (güvensiz üye veto eder), Avrupa'nın bağımsızlığı.
+- Yeni kuruluş şablonları (koşullar oluşursa): Avrupa Savunma Topluluğu, Akdeniz Ekonomik İşbirliği, Güney Asya Ekonomik Birliği, Latin Amerika Ortak Pazarı, Afrika Bölgesel Güvenlik Örgütü, Bağımsız Sosyalist Devletler Ekonomik Birliği. Koşul: aday sayısı ve adayların karşılıklı güveni.
+- Düzeltme: bağımsız bölgesel savunma örgütlerinde egemenlik artık katılımı cezalandırmıyor (yalnız SSCB/ABD önderliğindeki blok ittifaklarında).
+- Dışişleri otomasyonu: süresi dolan rutin (ticaret, kliring, kültür, bilim) anlaşmalarını karşı taraf kabul ederse yeniler; tek aylık rapor notu; yetki çerçevesi ve son işlemler "Gelen talepler" sekmesinde (Washington tekliflerine yanıt kipi dahil). Rutin anlaşmalar için ayrı "süresi doldu" bildirimi gelmez.
+- Kayıt boyutu: süresi 2 yılı aşkın dolmuş üçüncü taraf anlaşmaları arşivden düşer; üçüncü ülke hafızası tavanı 1.400. NAM liderlik maddesi yıllık güç puanını kullanır (her karşılaştırmada yeniden hesaplanıyordu).
+- Performans 21,7 / 25,2 / 31,9 / 34,0 ms/ay; 1993 kaydı 1.299 KB.
+- Testler: hızlı 178/178, tam 209/209 (budama öncesi), tarih 21 bant 0 sapma, senaryolar 0, fuzz 0, arayüz 60/60.

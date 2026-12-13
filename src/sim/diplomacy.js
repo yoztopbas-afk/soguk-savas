@@ -325,7 +325,8 @@
     });
     if (t.months && el >= t.months) {
       t.status = 'expired';
-      CW.note(s, 'diplomacy', 'Anlaşma süresi doldu: ' + t.name, 'Yenilemek için Diplomasi panelinden yeni anlaşma önerin.', 'treaties');
+      var routine = CW.Orgs && s.fa && s.fa.pol && s.fa.pol.renew && Dp.hasSU(t) && t.clauses.every(function (c) { return CW.Orgs.ROUTINE[c.type]; });
+      if (!routine) CW.note(s, 'diplomacy', 'Anlaşma süresi doldu: ' + t.name, 'Yenilemek için Diplomasi panelinden yeni anlaşma önerin.', 'treaties'); // V0.9: rutin olanları Dışişleri yeniler ve aylık raporda bildirir
     }
   };
   Dp.suAidCost = function (s) {
@@ -685,7 +686,8 @@
       v += (lead === 'SU' ? s.rel[xid].USA.threat : lead ? s.rel[xid].SU.threat : 10) / 3;
       var opp = lead === 'SU' ? ['NATO', 'SEATO', 'CENTO', 'ANZUS'] : ['WARSAW'];
       if (opp.some(function (k) { return CW.isMember(s, k, xid); })) v -= 60;
-      v -= Math.max(0, Dp.sov(X) - 0.5) * 55; // V0.9: bağlantısızlık sabit listeden değil egemenlik ekseninden
+      if (lead === 'SU' || lead === 'USA') v -= Math.max(0, Dp.sov(X) - 0.5) * 55; // V0.9: blok ittifakına girmeme egemenlik ekseninden (bağımsız bölgesel savunma örgütleri hariç)
+      else v += Math.max(0, Dp.sov(X) - 0.5) * 20;
     }
     if (o.id === 'NAM') v = 10 - Math.abs(CW.orient(s, xid)) * 40 - (CW.inBloc(s, xid) ? 30 : 0);
     if (o.id === 'EEC') v = X.region === 'europe' && CW.orient(s, xid) < -0.2 ? 20 : -20;

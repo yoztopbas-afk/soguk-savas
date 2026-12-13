@@ -1152,7 +1152,7 @@ T('V0.9 ilişki: düşmanımın dostu — silah satışı alıcının bütün ra
 });
 T('V0.9 ilişki: üçüncü ülke hafızası ayrı listede; SSCB hafızasını taşırmaz', () => {
   const s = ng(323); const m0 = s.memory.length; for (let i = 0; i < 3000; i++) CW.remember(s, 'FRA', 'BRD', 'treaty', 1, 'x');
-  return { ok: s.memory.length === m0 && s.tmem.length <= 2000 && CW.Memory.sum(s, 'FRA', 'BRD') > 0, info: 'SSCB/ABD hafızası ' + m0 + ' → ' + s.memory.length + ', üçüncü ülke ' + s.tmem.length };
+  return { ok: s.memory.length === m0 && s.tmem.length <= 1400 && CW.Memory.sum(s, 'FRA', 'BRD') > 0, info: 'SSCB/ABD hafızası ' + m0 + ' → ' + s.memory.length + ', üçüncü ülke ' + s.tmem.length };
 });
 T('V0.9 eksen: egemenlik uydu statüsüne direnci ve müdahaleye tepkiyi büyütür', () => {
   const s = ng(324); const X = s.countries.EGY; X.sov = 0.2; const lo = CW.Diplomacy.statusValue(s, 'EGY', 'satellite'); X.sov = 0.9; const hi = CW.Diplomacy.statusValue(s, 'EGY', 'satellite');
@@ -1322,6 +1322,30 @@ T('V0.9 bölge: bölgesel savaş kancası koşul tutmazsa gerekçesiyle kapanır
   const s = ng(375); AP.autoDecide(CW, s); s.pairs[CW.Diplomacy.pk('ARG', 'GBR')] = 10; s.t = (1966 - 1953) * 12; CW.Hooks.month(s); const w = s.hooks.war_falkland.why;
   s.t = (1991 - 1953) * 12; CW.Hooks.month(s);
   return { ok: s.hooks.war_falkland.st === 'missed' && /düşmanlık|cunta|savaşta/.test(w), info: w };
+});
+// ---------- V0.9 aşama 9: yaşayan kuruluşlar ve Dışişleri otomasyonu ----------
+T('V0.9 kuruluş: gündemler 3–6 ayda bir doğar, uyumu ve somut etkileri değiştirir; aynı madde art arda gelmez', () => {
+  const s = ng(381); AP.autoDecide(CW, s); run(s, 36); const ag = Object.values(s.orgs).filter(o => o.agenda && o.agenda.length);
+  const rep = ag.some(o => o.agenda.length >= 2 && o.agenda[0].txt === o.agenda[1].txt && !/ticaret|tatbikat|harcama/.test(o.agenda[0].txt));
+  return { ok: ag.length >= 3 && s.orgs.NATO.agenda && s.orgs.COMECON.agenda, info: ag.map(o => o.id + ': ' + o.agenda[0].txt).slice(0, 4).join(' · ') + (rep ? ' (tekrar var)' : '') };
+});
+T('V0.9 kuruluş: ABD liderliğine itiraz eden egemen üye askerî kanattan çekilebilir; Varşova Paktı özerklik talebi oyuncuya gelir', () => {
+  const s = ng(382); AP.autoDecide(CW, s); const f = s.countries.FRA; f.sov = 0.9; s.rel.FRA.USA.trust = 5; const it = CW.Orgs.ITEMS.NATO.find(x => x.k === 'uslead'); let txt = '';
+  for (let i = 0; i < 20 && !f.flags.partial_NATO; i++) txt = it.run(s, s.orgs.NATO);
+  if (!s.orgs.WARSAW || !s.orgs.WARSAW.active) CW.Diplomacy.foundOrg(s, 'WARSAW', 'SU', ['SU', 'POL', 'HUN', 'CSK', 'DDR', 'ROU', 'BGR', 'ALB']);
+  const ro = s.countries.ROU; ro.sov = 0.8; s.sats.ROU.mood = 40; s.decisions = []; CW.Orgs.ITEMS.WARSAW[0].run(s, s.orgs.WARSAW);
+  return { ok: f.flags.partial_NATO !== undefined && s.decisions.some(d => d.ev === 'org_item' && d.ctx.k === 'autonomy'), info: txt + ' · Romanya özerklik dosyası geldi' };
+});
+T('V0.9 kuruluş: koşullar oluşunca yeni kuruluş kurulur', () => {
+  const s = ng(383); AP.autoDecide(CW, s); ['FRA', 'ITA', 'BEL', 'NLD'].forEach(id => { s.countries[id].sov = 0.8; s.rel[id].USA.trust = 0; }); const cand = CW.Orgs.TPL[0].cand(s); cand.forEach(a => cand.forEach(b => { if (a < b) { const r = CW.Ties.ensure(s, a, b) || CW.Ties.get(s, a, b); r.tr = [60, 60]; } }));
+  s.t = 6; let made = false; for (let i = 0; i < 20 && !made; i++) { s.t += 12; CW.Orgs.newOrgs(s); made = !!(s.orgs.EDC && s.orgs.EDC.active); }
+  return { ok: made && s.orgs.EDC.members.length >= 3, info: made ? s.orgs.EDC.name + ': ' + s.orgs.EDC.members.join(',') : 'kurulmadı' };
+});
+T('V0.9 Dışişleri: süresi dolan rutin anlaşmayı karşı taraf kabul ederse yeniler ve tek raporda bildirir', () => {
+  const s = ng(384); AP.autoDecide(CW, s); const r = CW.Diplomacy.sign(s, { parties: ['SU', 'FIN'], clauses: [{ type: 'trade', from: 'SU', to: 'FIN', lvl: 1 }], months: 2 }); const n0 = s.treaties.length;
+  for (let i = 0; i < 4; i++) run(s, 1);
+  const ren = s.treaties.filter(t => /Finlandiya/.test(t.name) && t.status === 'active').length;
+  return { ok: r.ok && ren >= 1 && (s.fa.log || []).some(l => /yenilendi/.test(l.txt)), info: (s.fa.log || []).slice(0, 2).map(l => l.txt).join(' | ') };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

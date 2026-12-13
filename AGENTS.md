@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # QUICK=1: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 205 test (V0.9 aşama 8), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 209 test (V0.9 aşama 9), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -69,6 +69,7 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.9 sis: yabancı ülkelerin gizli değerlerini (odaklar, gerçek istikrar, sol, parti örgütü, darbe riski, yabancı faaliyet) arayüzde, önizlemede ve uyarıda yalnız `CW.Know` üzerinden gösterin (`Know.num`, `Know.focs`, `Know.coupRisk`). Gerçek değer ekrana yazılmaz. Know RNG kullanmaz.
 - V0.9 KGB: gizli işler yalnız `CW.KGB` programlarıyla (`KGB.open/stop/setLvl`, istasyon `KGB.build`). Eski `fundLeft`/`coup`/`colony` eylemleri ve `Intel.network` kaldırıldı. Yüksek riskli programlar (`PROGS[k].ok`) otomasyonla açılmaz. CIA programları `s.cia.prog`; oyuncuya `KGB.ciaSeen` ile.
 - V0.9 savaş katılımı 0–6 (`Military.LEVELS`; 5 sınırlı müdahale, 6 doğrudan savaş). Diğer güçlerin katılımı `w.ext`, savaş deneyimi `s.wexp` (`Region.expMod`), işgaller `s.occ` (`Region.afterWar`). Bölgesel gündem ve rakiplikler `Region.AGENDA`.
+- V0.9 kuruluş gündemleri `CW.Orgs.ITEMS` (kuruluş başına madde listesi; `cond`, `run`); yeni kuruluş şablonları `CW.Orgs.TPL`. Oyuncuya giden kuruluş dosyası `org_item`.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.
 
