@@ -495,6 +495,9 @@
     }
     return out;
   };
+  // V0.9 düzeltme: 1953'te Moskova'nın tanımadığı ya da ilişkisi olmayan devletler ve sonradan doğan devletler
+  Dp.UNREC = ['BRD', 'JPN', 'ESP', 'PRT', 'KOR', 'TWN', 'ZAF', 'SAU', 'VNS', 'PHL', 'VAT'];
+  Dp.unrecognized = function (s, cid) { var c = s.countries[cid]; return !!c && !(c.flags && c.flags.recognized) && (Dp.UNREC.indexOf(cid) >= 0 || !!(c.flags && c.flags.newState)); };
   Dp.act = function (s, kind, cid) {
     // V0.9: gizli finansman, darbe ve bağımsızlık desteği KGB programlarına dönüştü (sim/kgb.js)
     if (kind === 'fundLeft' || kind === 'coup' || kind === 'colony') return CW.fail('Bu işlem artık KGB programıdır: ülke dosyasının İstihbarat bölümünden program açın.');
@@ -553,6 +556,7 @@
         res = CW.ok(on ? c.name + '\'e ambargo uygulandı.' : 'Ambargo kaldırıldı.'); break;
       case 'recognize':
         if (c.flags.recognized) return CW.fail('Zaten tanındı');
+        if (!Dp.unrecognized(s, cid)) return CW.fail('SSCB ile ' + c.name + ' arasında zaten diplomatik ilişki var'); // V0.9 düzeltme
         c.flags.recognized = true; CW.remember(s, cid, 'SU', 'treaty', 8, 'SSCB tarafından tanındık'); res = CW.ok(c.name + ' tanındı.'); break;
       case 'colony':
         var col = s.colonies[cid]; if (!col) return CW.fail('Sömürge bulunamadı');
@@ -578,7 +582,14 @@
     var X = s.countries[xid], r = s.rel[xid].SU, nato = CW.isMember(s, 'NATO', xid), cur = X.suStatus || 'none', p = [];
     var add = function (t, v) { if (Math.abs(v) >= 0.5) p.push([t, v]); };
     if (st === 'none') add('Bağımsızlık', 5);
-    else if (st === 'econ') { add('Temel ilgi', 5); add('Ekonomik bağlar', r.econ / 5); add('Moskova\'ya güven', r.trust / 10); }
+    else if (st === 'econ') {
+      add('Temel ilgi', 4); add('Ekonomik bağlar', r.econ / 5); add('Moskova\'ya güven', r.trust / 10);
+      // V0.9 düzeltme: ekonomik ortaklık somut ekonomik ilişki ister; güvenmeyen ülke ve Batı ittifakı üyesi kolayca girmez
+      var hasTr = s.treaties.some(function (t) { return t.status === 'active' && t.parties.indexOf('SU') >= 0 && t.parties.indexOf(xid) >= 0 && t.clauses.some(function (k) { return k.live && (k.type === 'trade' || k.type === 'clearing' || k.type === 'credit'); }); });
+      if (!hasTr) add('Yürürlükte ticaret, takas ya da kredi anlaşması yok', -6);
+      if (r.trust < -10) add('Moskova\'ya güvensizlik', (r.trust + 10) / 3);
+      if (nato) add('NATO üyeliği: Washington\'ın tepkisi', -6);
+    }
     else if (st === 'strategic') { add('Temel çekince', -5); add('Moskova\'ya güven', r.trust / 3); if (nato) add('NATO üyeliği', -25); }
     else if (st === 'ally') { add('İttifakın bedeli', -20); add('Bağımsız dış politika geleneği', -Math.max(0, Dp.sov(X) - 0.5) * 30); add('Moskova\'ya güven', r.trust / 2); add('ABD\'den tehdit algısı', s.rel[xid].USA.threat / 3); if (nato) add('NATO üyeliği', -50); if (X.gov !== 'communist') add('Sosyalist olmayan yönetim', -8); }
     else if (st === 'dependent') { add('Egemenlik kaybı', -(10 + 30 * Dp.sov(X))); add('Moskova\'ya güven', r.trust / 2); if (X.aidSU > 3) add('Sovyet yardımına bağımlılık', 10); add('Ekonomik büyüklük', -X.gdp / 10); }
@@ -595,6 +606,8 @@
       if (age < 48) add('Yeni rejim henüz yerleşmedi (' + age + ' ay)', -(48 - age) * 0.6);
     }
     if (up && Dp.RANK[st] >= 3) { var skip = Dp.RANK[st] - Math.max(Dp.RANK[cur] || 0, 0) - 1; if (skip > 0) add('Ara basamaklar atlanıyor (' + skip + ')', -12 * skip); }
+    if (up && X.flags && X.flags.stLost !== undefined && s.t - X.flags.stLost < 24) add('Ortaklığı yakın zamanda bitirdi (' + (s.t - X.flags.stLost) + ' ay önce)', -(24 - (s.t - X.flags.stLost)) * 0.6);
+    if (st === 'dependent' && up) add('Moskova\'ya bağımlılık düzeyi (' + Math.round(X.dep || 0) + '/40)', -Math.max(0, 40 - (X.dep || 0)) * 0.8); // V0.9 düzeltme: bağımlılığı düşük ülke bağımlı müttefik olmaz
     if (CW.Influence) CW.Influence.statusExtra(s, xid, st, add);
     if (CW.Empire && up) CW.Empire.statusExtra(s, xid, st, cur, add);
     if (!noGlobal) Dp.globalMod(s, xid).parts.forEach(function (x) { add(x[0], x[1]); });
@@ -696,7 +709,7 @@
     if (o.id === 'ASEAN') v = ['THA', 'PHL', 'IDN', 'MYS'].indexOf(xid) >= 0 && CW.orient(s, xid) < 0.2 ? 15 : -50;
     if (X.suStatus === 'satellite' && lead === 'SU') v += 30;
     var REG = { NATO: ['europe'], ANZUS: ['oceania'], SEATO: ['asia', 'oceania'], CENTO: ['mideast', 'asia'], OAS: ['americas'], ARAB: ['mideast', 'africa'], WARSAW: ['europe', 'asia'] };
-    if (REG[o.id] && REG[o.id].indexOf(X.region) < 0 && !(o.id === 'NATO' && xid === 'CAN')) v -= 60;
+    if (REG[o.id] && REG[o.id].indexOf(X.region) < 0 && !(o.id === 'NATO' && (xid === 'CAN' || xid === 'TUR'))) v -= 60; // V0.9 düzeltme: Türkiye 1952'den beri NATO üyesi (kural listesiyle tutarlı)
     if (o.id === 'ARAB' && ['ISR', 'TUR', 'IRN', 'ETH'].indexOf(xid) >= 0) v -= 60;
     return v;
   };
@@ -724,7 +737,17 @@
     var declined = inv.filter(function (x) { return o.members.indexOf(x) < 0; });
     return CW.ok(o.name + ' kuruldu. Üyeler: ' + o.members.map(function (m) { return CW.cname(s, m); }).join(', ') + (declined.length ? '. Reddedenler: ' + declined.map(function (m) { return CW.cname(s, m); }).join(', ') : ''));
   };
-  Dp.joinOrg = function (s, oid, cid) { var o = s.orgs[oid]; if (!o || !o.active || o.members.indexOf(cid) >= 0) return; if (Dp.orgRule && Dp.orgRule(s, oid, cid)) return; if (CW.Ties && s.ties && o.members.length <= 25) CW.Ties.onEvent(s, 'org', o.members.concat([cid])); if (['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0 && s.orgs.NAM) s.orgs.NAM.members = s.orgs.NAM.members.filter(function (m) { return m !== cid; }); o.members.push(cid); CW.hist(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı.', 1, 'diplomacy'); CW.news(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı', null, 1); };
+  // V0.9 düzeltme: katılımı engelleyen siyasi koşullar (kuruluş kurallarından ayrı; mevcut üyeyi çıkarmaz)
+  Dp.joinVeto = function (s, oid, cid) {
+    var X = s.countries[cid], o = s.orgs[oid]; if (!X || !o) return 'yok';
+    var mil = o.ben && o.ben.defense || ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0;
+    if (mil && cid === 'AUT' && !s.flags.austriaFree) return 'Avusturya dört gücün işgali altında; askerî bloğa giremez';
+    if (mil && X.flags && X.flags.neutral) return X.name + ' tarafsızlığını ilan etti';
+    if (mil && cid === 'AUT') return 'Avusturya Devlet Antlaşması tarafsızlık öngörüyor';
+    if (oid === 'NATO' && X.gov !== 'democracy') return 'Üye demokrasiler demokratik olmayan bir yönetimin katılımını veto ediyor';
+    return null;
+  };
+  Dp.joinOrg = function (s, oid, cid) { var o = s.orgs[oid]; if (!o || !o.active || o.members.indexOf(cid) >= 0) return; if (Dp.orgRule && Dp.orgRule(s, oid, cid)) return; if (Dp.joinVeto(s, oid, cid)) return; if (CW.Ties && s.ties && o.members.length <= 25) CW.Ties.onEvent(s, 'org', o.members.concat([cid])); if (['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0 && s.orgs.NAM) s.orgs.NAM.members = s.orgs.NAM.members.filter(function (m) { return m !== cid; }); o.members.push(cid); CW.hist(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı.', 1, 'diplomacy'); CW.news(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı', null, 1); };
   Dp.leaveOrg = function (s, oid, cid, quiet) { var o = s.orgs[oid]; if (!o || o.members.indexOf(cid) < 0) return; o.members = o.members.filter(function (m) { return m !== cid; }); if (!quiet) CW.hist(s, CW.cname(s, cid) + ' ' + o.name + '\'ndan ayrıldı.', 2, 'diplomacy'); CW.news(s, CW.cname(s, cid) + ' ' + o.name + '\'ndan ayrıldı', null, 2); if (o.members.length < 2) Dp.dissolve(s, oid); };
   Dp.dissolve = function (s, oid) { var o = s.orgs[oid]; if (!o || !o.active) return; o.active = false; o.dissolved = s.t; CW.hist(s, o.name + ' dağıldı.', 2, 'diplomacy'); CW.news(s, o.name + ' dağıldı', null, 2); };
   Dp.inviteOrg = function (s, oid, cid) {
@@ -751,7 +774,8 @@
         if (m === o.leader || m === 'SU' || m === 'USA') return;
         var X = s.countries[m]; if (!X || !X.alive) { o.members = o.members.filter(function (x) { return x !== m; }); return; }
         if (X.suStatus === 'satellite' && o.leader === 'SU') return;
-        if (Dp.orgUtility(s, m, o) < -15 && CW.chance(s, 0.2)) { Dp.leaveOrg(s, o.id, m); if (o.leader === 'SU') CW.note(s, 'diplomacy', CW.cname(s, m) + ' ' + o.name + '\'ndan ayrıldı', '', 'orgs', true); }
+        // V0.9 düzeltme: savunma paktından çıkış bir katılımdan daha zordur (yükümlülük, üsler, ordu bağları): eşik −30
+        if (Dp.orgUtility(s, m, o) < (o.ben && o.ben.defense ? -30 : -15) && CW.chance(s, 0.2)) { Dp.leaveOrg(s, o.id, m); if (o.leader === 'SU') CW.note(s, 'diplomacy', CW.cname(s, m) + ' ' + o.name + '\'ndan ayrıldı', '', 'orgs', true); }
       });
       if (o.cohesion < 0.12 && o.id !== 'UN' && s.t - (o.foundedT || -999) > 24) Dp.dissolve(s, o.id);
     });
@@ -787,7 +811,7 @@
       if (CW.isMember(s, 'NATO', c.id) && s.rel[c.id].USA.trust < -20 && s.rel[c.id].SU.trust > 30 && CW.chance(s, 0.1)) Dp.leaveOrg(s, 'NATO', c.id);
       if (CW.isMember(s, 'WARSAW', c.id) && c.suStatus !== 'satellite' && s.rel[c.id].SU.trust < -25 && CW.chance(s, 0.1)) Dp.leaveOrg(s, 'WARSAW', c.id);
       if (c.suStatus === 'ally' && s.rel[c.id].SU.trust < -10 && CW.chance(s, 0.2)) { c.suStatus = 'none'; CW.note(s, 'diplomacy', c.name + ' Moskova ile ittifakı askıya aldı', '', 'country:' + c.id, true); }
-      if (['econ', 'strategic'].indexOf(c.suStatus) >= 0 && s.rel[c.id].SU.trust < -25) c.suStatus = 'none';
+      if (['econ', 'strategic'].indexOf(c.suStatus) >= 0 && s.rel[c.id].SU.trust < -25) { c.suStatus = 'none'; c.flags.stLost = s.t; }
     });
   };
   Dp.initPairs = function (s) {

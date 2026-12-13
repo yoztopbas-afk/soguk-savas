@@ -524,6 +524,7 @@
       });
     }
     s.notes.forEach(function (n) { if (n.link === 'decision:' + decId) n.read = true; });
+    if (res.ok && !res.msg) res.msg = dec.kind === 'postwar' ? ['Savaş sonrası yeniden inşa yardımı verildi.', 'Sınırlı yeniden inşa yardımı verildi.', 'Savaş sonrası yardım yapılmadı.'][idx] || 'Karar uygulandı.' : 'Karar uygulandı.'; // V0.9 düzeltme: günlükte boş kayıt kalmasın
     return res;
   };
   // V0.2: koşullu ve zamanlanmış olaylar ay kapanışında hemen tetiklenmez; ayın belirli bir gününe planlanır.

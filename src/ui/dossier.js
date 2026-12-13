@@ -81,7 +81,7 @@
         var A = Dp.ACTIONS[k];
         if (k === 'release' && ['satellite', 'dependent'].indexOf(c.suStatus) < 0) return;
         if (c.id === 'USA' && ['aid', 'arms', 'fundLeft', 'coup', 'recognize'].indexOf(k) >= 0) return;
-        if (k === 'recognize' && c.flags.recognized) return;
+        if (k === 'recognize' && (c.flags.recognized || !CW.Diplomacy.unrecognized(U.s || s, c.id))) return;
         var cd = c.flags['cd_' + k] && s.t < c.flags['cd_' + k] ? 'Süreç sürüyor: ' + (c.flags['cd_' + k] - s.t) + ' ay' : (k === 'embargo' && c.flags.embargo_SU ? null : U.dryRun(s, function (x) { return Dp.act(x, k, c.id); }));
         var pv = Dp.preview ? Dp.preview(s, k, c.id) : [], adv = CW.Politics.dipAdvice ? CW.Politics.dipAdvice(s, k, c.id) : [];
         h += '<div class="topic"><span class="tt"><b>' + A.name + '</b><br><span class="muted">' + E(A.desc || '') + '</span>' + (pv.length ? '<br><span class="small">Beklenen: ' + pv.map(E).join(' · ') + '</span>' : '') + (adv.length ? '<br><span class="small">' + adv.map(function (a) { return '<span class="' + (a.v > 0 ? 'pos' : 'neg') + '">' + E(a.inst) + ': ' + E(a.txt) + '</span>'; }).join(' ') + '</span>' : '') + '</span>' + btn(k === 'embargo' && c.flags.embargo_SU ? 'Kaldır' : 'Uygula', 'dipAct', { k: k, v: c.id }, cd, 'sm ' + (k === 'coup' || k === 'threaten' ? 'danger' : '')) + '</div>';

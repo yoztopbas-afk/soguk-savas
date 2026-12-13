@@ -341,7 +341,13 @@
   ]; // V0.8.x zinciri: yalnızca başvuru için tutulur, V0.9 kayıtlarında çalışmaz
   // V0.9 şemasının taşıma zinciri. Yeni bir onarım gerekirse listenin SONUNA yeni id ile eklenir; adımlar idempotenttir.
   S.MIGRATIONS = [
-    { id: 1, ver: '0.9', why: 'V0.9 şemasının başlangıcı', fn: function () {} }
+    { id: 1, ver: '0.9', why: 'V0.9 şemasının başlangıcı', fn: function () {} },
+    // V0.9 düzeltmesi (oyun testi, Ekim 1955 kaydı): işgal altındaki Avusturya ve Franco İspanyası NATO'ya girebiliyordu
+    { id: 2, ver: '0.9.1', why: 'Geçersiz NATO üyelikleri (işgal altındaki ya da tarafsız devlet, demokratik olmayan aday)', fn: function (s, fixed) {
+      var o = s.orgs && s.orgs.NATO, F0 = ['USA', 'CAN', 'GBR', 'FRA', 'BEL', 'NLD', 'LUX', 'NOR', 'DNK', 'ISL', 'PRT', 'ITA', 'GRC', 'TUR', 'BRD'];
+      if (!o || !CW.Diplomacy || !CW.Diplomacy.joinVeto) return;
+      o.members.slice().forEach(function (m) { if (F0.indexOf(m) >= 0) return; var why = CW.Diplomacy.joinVeto(s, 'NATO', m); if (why) { o.members = o.members.filter(function (x) { return x !== m; }); fixed.push('NATO üyeliği geri alındı: ' + CW.cname(s, m) + ' (' + why + ')'); } });
+    } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

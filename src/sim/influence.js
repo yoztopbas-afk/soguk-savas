@@ -41,6 +41,7 @@
     var yr = CW.year(s.t);
     s.bloc = s.bloc || { su0: null, us0: null };
     var tot = 0, suW = 0, usW = 0, suFx = 0, rivalQ = [];
+    var trd = {}; s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('SU') < 0) return; if (t.clauses.some(function (k) { return k.live && (k.type === 'trade' || k.type === 'clearing'); })) t.parties.forEach(function (p) { trd[p] = 1; }); });
     Object.values(s.countries).forEach(function (c) {
       if (!c.alive || c.id === 'SU' || c.id === 'USA' || /^INS_|^REB_/.test(c.id)) return;
       var cp = I.cp(s, c), rel = s.rel[c.id]; if (!rel) return;
@@ -68,7 +69,7 @@
       // Etki alanı ekonomisi
       var w = STW[c.suStatus || 'none'] || 0, g = c.gdp;
       tot += g; suW += g * w; if (w === 0 && CW.orient(s, c.id) < -0.25) usW += g;
-      suFx += g * w * 0.9; // milyon $/yıl: ticaret fazlası, hammadde, ödeme
+      suFx += g * (c.suStatus === 'econ' && !trd[c.id] ? 0.08 : w) * 0.9; // milyon $/yıl: ticaret fazlası, hammadde, ödeme (V0.9 düzeltme: ticaret anlaşması olmayan ekonomik ortak az döviz getirir)
       // Kaptırma riski: ABD ortağımıza göz dikti
       if (w > 0 && w < 0.75 && rel.USA.trust > rel.SU.trust + 12 && (!c.flags.rivalCd || s.t > c.flags.rivalCd)) { c.flags.rivalCd = s.t + 24; rivalQ.push(c.id); }
       // Statü kaybının sonuçları
@@ -115,7 +116,7 @@
   };
   // Statü kaybı: ticaret anlaşmaları askıya alınır, ABD kazanır
   I.lost = function (s, c, from) {
-    var n = 0;
+    var n = 0; c.flags.stLost = s.t; // V0.9 düzeltme: yakın zamanda ortaklığı bitiren ülke hemen geri dönmez
     s.treaties.forEach(function (t) { if (t.status === 'active' && t.parties.indexOf(c.id) >= 0 && t.parties.indexOf('SU') >= 0 && t.clauses.some(function (k) { return k.type === 'trade' || k.type === 'clearing'; })) { t.status = 'suspended'; n++; } });
     s.us.hegemony = Math.min(1, s.us.hegemony + c.gdp / 40000);
     CW.remember(s, 'SU', c.id, 'snub', -8, c.name + ' Moskova ile ortaklığı bitirdi');

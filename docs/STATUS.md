@@ -1,10 +1,18 @@
 # Durum (STATUS) — V0.9
 
-**Sürüm:** 0.9 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 14 Aralık 2026
+**Sürüm:** 0.9.1 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 14 Aralık 2026
 **Boyut:** 69 modül, tek HTML ~4,1 MB (portreler gömülü; çevrimdışı).
 **Tasarım:** `docs/TASARIM_0.9.md` (13 aşama; §30 uygulama günlüğü). Olay denetimi: `docs/OLAY_DENETIMI_0.9.md`. Performans: `docs/PERFORMANS_0.9.md`.
 
 ## Tamamlanan özellikler (çalışıyor ve testli)
+
+### V0.9.1 — Oyun testi düzeltmeleri (kullanıcının Mart 1953–Ekim 1955 kampanyası)
+- Türkiye Haziran 1953'te NATO'dan ayrılıyordu: kuruluş faydasındaki bölge cezası kural listesiyle çelişiyordu (V0.9'daki egemenlik terimiyle eşik aşıldı). Düzeltildi; savunma paktından çıkış eşiği −15 yerine −30.
+- İşgal altındaki Avusturya (1953) ve Franco İspanyası (1955) NATO'ya giriyordu. Katılım vetoları: işgal ya da tarafsızlık askerî bloğu, demokratik olmayan aday NATO'yu engeller. Kayıt onarımı (taşıma adımı 2) bu üyelikleri geri alır.
+- Ekonomik ortaklık bedavaydı: 1953'ün ilk haftasında NATO üyeleri dahil 34 ülke kabul ediyor, yılda ~800 milyon $ etki alanı dövizi getiriyordu; ABD kaptırınca hemen yeniden imzalanıyordu. Artık ticaret/takas/kredi anlaşması, asgari güven ister; NATO üyesi çekinir; ortaklığı bitiren ülke 2 yıl çekinceli; anlaşmasız ekonomik ortak az döviz getirir.
+- Bağımlı müttefiklik gerçek bağımlılık ister (40 altında ceza). "Diplomatik tanıma" yalnız Moskova'nın tanımadığı devletlere (Batı Almanya, Japonya, İspanya, Portekiz, Güney Kore, Tayvan, Güney Afrika, Suudi Arabistan, Güney Vietnam, Filipinler, yeni devletler).
+- Oynanış günlüğünde boş karar kayıtları (savaş sonrası yardım dosyası) düzeltildi.
+- Testler: 228/228, tarih 21 bant 0 sapma, senaryolar 0, fuzz 0, arayüz 64/64.
 
 ### V0.9 — Yaşayan dünya (13 aşama, tek sürüm)
 - **Zemin:** dokuz eski hata (sıfır faiz, anlaşma maddelerinin taraflara göre uygulanması, devam kipi, tanımsız karar dosyaları, eski öneriler, pakt kapsamı…), aralık ve yapı bekçisi (`sim/guard.js`), yeni kayıt şeması.

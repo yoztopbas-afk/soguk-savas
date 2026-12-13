@@ -1325,7 +1325,7 @@ T('V0.9 bölge: bölgesel savaş kancası koşul tutmazsa gerekçesiyle kapanır
 });
 // ---------- V0.9 aşama 9: yaşayan kuruluşlar ve Dışişleri otomasyonu ----------
 T('V0.9 kuruluş: gündemler 3–6 ayda bir doğar, uyumu ve somut etkileri değiştirir; aynı madde art arda gelmez', () => {
-  const s = ng(381); AP.autoDecide(CW, s); run(s, 36); const ag = Object.values(s.orgs).filter(o => o.agenda && o.agenda.length);
+  const s = ng(381); AP.autoDecide(CW, s); run(s, 48); const ag = Object.values(s.orgs).filter(o => o.agenda && o.agenda.length);
   const rep = ag.some(o => o.agenda.length >= 2 && o.agenda[0].txt === o.agenda[1].txt && !/ticaret|tatbikat|harcama/.test(o.agenda[0].txt));
   return { ok: ag.length >= 3 && s.orgs.NATO.agenda && s.orgs.COMECON.agenda, info: ag.map(o => o.id + ': ' + o.agenda[0].txt).slice(0, 4).join(' · ') + (rep ? ' (tekrar var)' : '') };
 });
@@ -1438,6 +1438,26 @@ T('V0.9 kutuplar: kutup yüksek güç, egemenlik ve etki alanı ister; küçük 
   const small = big.find(id => s.countries[id].gdp < 60) || 'FIN', strong = big[0];
   s.countries[small].sov = 0.95; if (strong) s.countries[strong].sov = 0.95; R.year(s);
   return { ok: s.rpow.poles.indexOf(small) < 0 && s.rpow.poles.every(id => s.rpow.sc[id] >= 32), info: 'kutuplar: ' + (s.rpow.poles.join(', ') || 'yok') + ' · küçük aday ' + small + ' kutup değil' };
+});
+T('V0.9.1 oyun testi: Türkiye NATO\'da kalır; işgal altındaki Avusturya ve Franco İspanyası NATO\'ya giremez; eski kayıt onarılır', () => {
+  const s = ng(898809); AP.autoDecide(CW, s); const D = CW.Diplomacy; const u = D.orgUtility(s, 'TUR', s.orgs.NATO);
+  run(s, 30); const inT = CW.isMember(s, 'NATO', 'TUR'), aut = CW.isMember(s, 'NATO', 'AUT'), esp = CW.isMember(s, 'NATO', 'ESP');
+  D.joinOrg(s, 'NATO', 'AUT'); D.joinOrg(s, 'NATO', 'ESP'); const forced = CW.isMember(s, 'NATO', 'AUT') || CW.isMember(s, 'NATO', 'ESP');
+  s.orgs.NATO.members.push('AUT'); s.mig = 1; const fx = []; CW.Save.runMigrations(s, fx);
+  return { ok: u > 20 && inT && !aut && !esp && !forced && !CW.isMember(s, 'NATO', 'AUT') && fx.length === 1, info: 'Türkiye NATO faydası ' + u.toFixed(1) + '; 30 ay sonra NATO: Türkiye ' + inT + ', Avusturya ' + aut + ', İspanya ' + esp + ' · onarım: ' + fx.join('; ') };
+});
+T('V0.9.1 oyun testi: ekonomik ortaklık somut ilişki ister; ortaklığı bitiren ülke hemen dönmez; tanıma yalnız tanınmamış devlete', () => {
+  const s = ng(77); AP.autoDecide(CW, s); const D = CW.Diplomacy;
+  const fra = D.statusTotal(s, 'FRA', 'econ'), nld = D.proposeStatus(s, 'NLD', 'econ'), ind = D.proposeStatus(s, 'IND', 'econ');
+  const c = s.countries.IND; c.suStatus = 'none'; c.flags.stLost = s.t; c.flags.stRej_econ = undefined; const again = D.statusTotal(s, 'IND', 'econ');
+  const r1 = D.act(s, 'recognize', 'TUR'), r2 = D.act(s, 'recognize', 'BRD');
+  return { ok: fra < 0 && !nld.ok && ind.ok && again < 0 && !r1.ok && r2.ok, info: 'Fransa ' + fra.toFixed(1) + ', Hollanda: ' + nld.msg + ' · Hindistan kabul, bıraktıktan hemen sonra ' + again.toFixed(1) + ' · tanıma: ' + r1.msg };
+});
+T('V0.9.1 oyun testi: bağımlı müttefiklik gerçek bağımlılık ister; ticaret anlaşması olmayan ekonomik ortak az döviz getirir', () => {
+  const s = ng(78); AP.autoDecide(CW, s); const D = CW.Diplomacy, c = s.countries.EGY; s.rel.EGY.SU.trust = 70; c.dep = 5; c.flags.stSince = -99;
+  const lo = D.statusTotal(s, 'EGY', 'dependent'); c.dep = 60; const hi = D.statusTotal(s, 'EGY', 'dependent');
+  c.suStatus = 'econ'; CW.Influence.month(s); const fx0 = s.bloc.fx; D.sign(s, { parties: ['SU', 'EGY'], clauses: [{ type: 'trade', from: 'SU', to: 'EGY', lvl: 2 }], months: 60 }); s.treaties.forEach(t => t.clauses.forEach(k => k.live = true)); CW.Influence.month(s); const fx1 = s.bloc.fx;
+  return { ok: hi - lo > 30 && fx1 > fx0, info: 'bağımlı müttefik değerlendirmesi: bağımlılık 5 → ' + lo.toFixed(1) + ', 60 → ' + hi.toFixed(1) + ' · etki alanı dövizi ' + fx0.toFixed(0) + ' → ' + fx1.toFixed(0) };
 });
 T('V0.9 Dışişleri: süresi dolan rutin anlaşmayı karşı taraf kabul ederse yeniler ve tek raporda bildirir', () => {
   const s = ng(384); AP.autoDecide(CW, s); const r = CW.Diplomacy.sign(s, { parties: ['SU', 'FIN'], clauses: [{ type: 'trade', from: 'SU', to: 'FIN', lvl: 1 }], months: 2 }); const n0 = s.treaties.length;
