@@ -56,7 +56,7 @@
     var su = 0; Object.keys(G.sc).forEach(function (id) { su = Math.max(su, G.sc[id]); });
     var poles = [];
     Object.keys(G.sc).forEach(function (id) {
-      var c = s.countries[id]; if ((c.sov || 0.5) < 0.7 || G.sc[id] < 32) return;
+      var c = s.countries[id]; if ((c.sov || 0.5) < 0.7 || G.sc[id] < Math.max(32, su * 0.55)) return; // V0.9 aşama 13: kutup, en güçlü devletin gücünün yarısından fazlasını ister (küçük tarafsız devletler kutup olmaz)
       var sphere = AG[id] ? AG[id].sphere : 0;
       if (sphere >= 3) poles.push(id);
     });

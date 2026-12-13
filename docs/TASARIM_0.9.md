@@ -877,3 +877,10 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - El kitabı: yeni "Yaşayan dünya ve istihbarat" bölümü (güç odakları, üç eksen, bilinen dünya, KGB, bölgesel güçler ve kutuplar, kuruluşlar); ekonomi ve savaş bölümlerine V0.9 maddeleri; bakanlar maddesi karar A'ya göre.
 - "pill gold" sınıfı `pill ben` olarak yeniden adlandırıldı (mat krem; altın süsleme yok).
 - Testler: tam 224/224, arayüz 64/64 (yeni: harita katmanları, kitap ekleri), tarih 21 bant 0 sapma, senaryolar 0, fuzz 0, sayfa JS hatası yok.
+
+### Aşama 13 — Testler, uzun kampanyalar, performans, yayın (tamamlandı)
+- İki tam kampanya 1953–2006 (tohum 3 ve 7): bekçi açıkken 0 ihlal, 0 geçersiz sayı; zamanlama koşusunda hedeflerin hepsi karşılandı (1950'ler 19–23 ms/ay, 1990'lar 35–39 ms/ay, 2006 kaydı 1,39–1,40 MB). Rapor `docs/PERFORMANS_0.9.md`.
+- Uzun kampanyada bulunan sorun: küçük tarafsız Avrupa devletleri (İsviçre, İsveç, Finlandiya, İrlanda) kutup sayılıyordu. Kutup artık en güçlü devletin güç puanının %55'ini de istiyor (testi var).
+- Sürüm 0.9 (`CW.VERSION`, package.json 0.9.0). Kayıt şeması 3; V0.8.8 kayıtları açık mesajla reddedilir.
+- Son test seti: 225/225, tarih 21 bant 0 sapma, senaryolar 0 uygulanamayan karar, fuzz 0, arayüz 64/64, sayfa JS hatası yok, saldırgan KGB kampanyasında bekçi 0 ihlal.
+- Yayın: V0.9 yeni bir sayfa olarak yayınlandı; V0.8.8 sayfası, süren kampanya ve kayıtları bozulmasın diye olduğu gibi bırakıldı.

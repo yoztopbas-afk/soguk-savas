@@ -30,7 +30,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 
 ## Performans sınırları
 
-- Hedef: 8 GB RAM'li düşük donanım. Aylık hesap ortalaması 1953'te ~10 ms, 2006 kaydında ~27 ms (Node, test makinesi; V0.8.3'te ilişki güncellemesi hafıza dizinine geçti). 60 ms'yi aşma.
+- Hedef: 8 GB RAM'li düşük donanım. V0.9 hedefleri: 1953'te ≤25 ms/ay, 1990'larda ≤45 ms/ay, 2006 kaydı ≤1,5 MB (ölçüm `docs/PERFORMANS_0.9.md`: 19–23 / 35–39 ms, 1,4 MB). Hedef aşılırsa sessizce gevşetme; ölç ve raporla.
 - Harita geometrisini her ay yeniden üretme; yalnızca `fill` ve kaplamalar güncellenir (`Map.recolor`). Etiketler yakınlaştırmada `requestAnimationFrame` ile yeniden yerleşir.
 - Duraklatılmışken zamanlayıcı çalışmaz (yalnızca "Otomatik" açıkken `setInterval`). Gereksiz animasyon ekleme.
 - Tüm ülkeler arası yoğun ilişki matrisi tutma; seyrek `s.pairs` ve anlaşmaları kullan.
@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # QUICK=1: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 224 test (V0.9 aşama 12), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 225 test (V0.9), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü

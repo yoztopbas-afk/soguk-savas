@@ -1,9 +1,26 @@
-# Durum (STATUS) — V0.8.8
+# Durum (STATUS) — V0.9
 
-**Sürüm:** 0.8.8 · **Kayıt şeması:** 2 (v1 kayıtları otomatik dönüştürülür; V0.4 kayıtları değişmeden yüklenir) · **Tarih:** 13 Aralık 2026
-**Boyut:** 58 modül, tek HTML ~3,9 MB (portreler gömülü; çevrimdışı).
+**Sürüm:** 0.9 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 14 Aralık 2026
+**Boyut:** 69 modül, tek HTML ~4,1 MB (portreler gömülü; çevrimdışı).
+**Tasarım:** `docs/TASARIM_0.9.md` (13 aşama; §30 uygulama günlüğü). Olay denetimi: `docs/OLAY_DENETIMI_0.9.md`. Performans: `docs/PERFORMANS_0.9.md`.
 
 ## Tamamlanan özellikler (çalışıyor ve testli)
+
+### V0.9 — Yaşayan dünya (13 aşama, tek sürüm)
+- **Zemin:** dokuz eski hata (sıfır faiz, anlaşma maddelerinin taraflara göre uygulanması, devam kipi, tanımsız karar dosyaları, eski öneriler, pakt kapsamı…), aralık ve yapı bekçisi (`sim/guard.js`), yeni kayıt şeması.
+- **Koşullu tarih:** tarihe bağlı olaylar koşullu kancalara çevrildi (`sim/hooks.js`); sınır savaşı devleti silemez.
+- **Üç eksen ve ilişkiler:** ekonomik çizgi (`eco`), egemenlik (`sov`), ittifak ayrı; üçüncü ülkeler arası dostluk, rekabet, ticaret ve bağımlılık (`sim/ties.js`), "düşmanımın dostu".
+- **Dünyada iç siyaset:** 15 tür güç odağı, koalisyon, meşruiyet, seçimler (`sim/polity.js`); açık sonuçlu rejim değişikliği, geçiş, karşı darbe, iç savaş, yükümlülük gözden geçirme, savaş yorgunluğu, bağımsızlık karakteri (`sim/regime.js`).
+- **Bilinen dünya:** istasyon düzeyi, rapor yaşı ve karşı istihbarata göre aralıklı bilgi (`sim/know.js`); bütün ekranlar ve tahminler bu katmandan.
+- **KGB:** istasyonlar, 12 program, bölgesel öncelik ve yetki çerçevesiyle otomasyon, fırsat pencereleri, CIA ve bölgesel servisler, üç aylık rapor (`sim/kgb.js`).
+- **Bölgesel güçler ve kutuplar:** güç puanı, 46 ülke gündemi, bölgesel savaşlar, 0–6 katılım düzeyi, diğer güçlerin müdahalesi, savaş deneyimi, işgal ve barış konferansı (`sim/region.js`).
+- **Yaşayan kuruluşlar:** NATO, Varşova Paktı, COMECON, Bağlantısızlar, BM, OPEC, AET gündemleri; koşullu yeni kuruluşlar; Dışişleri yetki çerçevesi (`sim/orgs.js`).
+- **Ekonomi:** teknolojinin ekonomide yaygınlaşması, ABD'nin kendi büyüme dinamiği, dış ekonomik gelişme, müttefik bazında etki alanı bedeli, ticaret bağımlılığı tablosu, teçhizat yaşlanması, iç borç yolu, geç dönem programları.
+- **Planlar ve uyarı:** stratejik hedefler, ilk ve revize hedefler, plan sonu tahmini; dünya akışlı ortak tahmin çekirdeği; 3–5 yıllık uyarı ve isabet kalibrasyonu.
+- **Bakanlar (karar A):** yetenek kurum kapasitesini değiştirmez; tavsiye ve rapor güveni, hatalı değerlendirme, otomasyon seçimleri; bakan sağlığı; güçlü liderde de iç rekabet (`sim/ministers.js`).
+- **Arayüz ve kitap:** "Bölgesel ilişkiler" ve "Kutuplar" harita katmanları, yaygınlaşma çubukları, istasyon ağı tablosu; tarih kitabında "Dünyanın dönüşümü", lider bölümlerinde neden-sonuç, kampanya kapanınca "Arşivler açıldı"; el kitabında yeni bölüm.
+- **Testler:** 225 birim/entegrasyon testi, 21 tarih bandı (0 sapma), 7 senaryo, fuzz (3 tohum, 420 ay), 64 arayüz kontrolü; iki tam kampanya 1953–2006 bekçi açıkken 0 ihlal, 0 geçersiz sayı.
+- **Performans (1953–2006, iki kampanya):** 1950'ler 19–23 ms/ay (hedef ≤25), 1990'lar 35–39 ms/ay (hedef ≤45); 2006 kaydı 1,39–1,40 MB (hedef ≤1,5 MB). Ayrıntı `docs/PERFORMANS_0.9.md`.
 
 ### V0.8.8 — Oynanış günlüğü, Prezidyum hırsları, Batı liderleri, Çin, 1991 sonrası
 - **Oynanış günlüğü** (`sim/playlog.js`, `ui/playlogui.js`): oyuncunun eylemleri, karar dosyalarındaki seçimler ve her yılın özeti. Yalnızca kayıt tutar (açık/kapalı birebir aynı simülasyon, test). Yayınlanan sayfada her Ocak biten yıl sayfanın veri deposuna gider; Kayıt ve ayarlar'da aç/kapat, şimdi gönder, kopyala, indir.

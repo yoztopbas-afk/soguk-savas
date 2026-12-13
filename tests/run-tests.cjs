@@ -1432,6 +1432,13 @@ T('V0.9 istihbarat: üç aylık KGB raporu tek bildirimde; CIA operasyonları ar
   const c = s.countries.GTM; delete s.cia.prog.GTM; CW.KGB.ciaOpen(s, c); const ar = s.cia.arch || [];
   return { ok: q.length >= 2 && q.length <= 3 && ar.some(x => x.id === 'GTM' && x.t0 === s.t), info: q.length + ' rapor (7 ayda); CIA arşivi ' + ar.length + ' kayıt' };
 });
+T('V0.9 kutuplar: kutup yüksek güç, egemenlik ve etki alanı ister; küçük tarafsız devlet kutup olmaz', () => {
+  const s = ng(222); AP.autoDecide(CW, s); run(s, 13); const R = CW.Region; s.rpow.sc = s.rpow.sc || {};
+  const AG = R.agg(s); const big = Object.keys(AG).filter(id => AG[id].sphere >= 3 && s.countries[id] && s.countries[id].alive).sort((a, b) => s.countries[b].gdp - s.countries[a].gdp);
+  const small = big.find(id => s.countries[id].gdp < 60) || 'FIN', strong = big[0];
+  s.countries[small].sov = 0.95; if (strong) s.countries[strong].sov = 0.95; R.year(s);
+  return { ok: s.rpow.poles.indexOf(small) < 0 && s.rpow.poles.every(id => s.rpow.sc[id] >= 32), info: 'kutuplar: ' + (s.rpow.poles.join(', ') || 'yok') + ' · küçük aday ' + small + ' kutup değil' };
+});
 T('V0.9 Dışişleri: süresi dolan rutin anlaşmayı karşı taraf kabul ederse yeniler ve tek raporda bildirir', () => {
   const s = ng(384); AP.autoDecide(CW, s); const r = CW.Diplomacy.sign(s, { parties: ['SU', 'FIN'], clauses: [{ type: 'trade', from: 'SU', to: 'FIN', lvl: 1 }], months: 2 }); const n0 = s.treaties.length;
   for (let i = 0; i < 4; i++) run(s, 1);
