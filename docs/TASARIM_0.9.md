@@ -741,3 +741,13 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - "Washington ortağımıza göz dikti" aylık tek Dışişleri dosyasında birleşti (`rival_dossier`): stratejik ülkeleri ayrı değerlendir / hepsine karşı teklif / bakanlığa yıllık bütçeyle yetki / mevcut politika / müdahale etme. Stratejik ülkeler (GSYH ≥45 veya Sovyet üssü) her zaman oyuncuya gelir.
 - Testler: hızlı 150/150, tam 171/171, tarih 21 bant 0 sapma, senaryolar 0 uygulanamayan karar, fuzz 3 tohum geçerli, arayüz 60/60. Bekçi: 3 tohum pasif 1991'e kadar ve 2 saldırgan kampanya (1978, 1988) 0 ihlal.
 - Açık kalan: bağımsızlık karakteri aşama 5'te yeniden yazılacak (şimdilik geçici doygunluk); bakan sayısal etkileri aşama 11'de kaldırılacak.
+
+### Aşama 2 — Olay kütüphanesi denetimi ve koşullu kancalar (tamamlandı)
+- Denetim belgesi: `docs/OLAY_DENETIMI_0.9.md` (111 olay tanımı ve modüllerdeki bütün tarih kapıları sınıflandırıldı).
+- `sim/hooks.js` (`CW.Hooks`): pencere + koşul + gerekçe; pencere kapanınca "Yaşanmadı: neden" tarih kitabının "Tarihten ayrılış noktaları"na girer. Durum `s.hooks`.
+- Kancaya taşınanlar: SEATO, CENTO, OPEC, ASEAN (komünist ya da Moskova'ya yakın ülkeler davet edilmez; yeterli üye yoksa kurulmaz), Avusturya'nın tek taraflı bağımsızlığı, Batı Almanya'nın NATO'ya girişi (eski kod Batı Almanya ortadan kalkınca çöküyordu).
+- Güçlendirilenler: Élysée (gerilim ve yönelim), Camp David (savaş geçmişi, rejim, Washington'a güven).
+- Ciddi hata bulundu ve düzeltildi: devletlerarası sınır savaşı tek bölgeli devletleri haritadan siliyordu. V0.8.8 kodunda müdahalesiz oyunda 10 tohumun 10'unda İsrail Süveyş Savaşı'yla bütün Mısır'ı aldı (ayrıca Kuzey Kore 2, İsrail 1). Artık kaybedenin son toprağı el değiştirmez; tam ilhak yalnızca ilhak hedefli savaşta (aşama 8 barış koşulları).
+- Yan etki (kaotik sistem): Mısır yaşadığı için dünya yolu değişti; zorunlu destalinizasyonla 1978'e kadar Çin–Sovyet ayrılığı 20 tohumda 14 → 10. Zincirin kendisi değişmedi; test zincirin çalıştığı tohumla sürüyor. Aşama 3–5'te Çin ilişkisi ilişki motoruna taşınınca yeniden ölçülecek.
+- İki rastlantıya duyarlı test sağlamlaştırıldı: Birliğe katılım (3 tohum ortalaması), silah denetimi ihlalinin deşifresi (20 yıl).
+- Testler: hızlı 153/153, tam 175/175, tarih 21 bant 0 sapma, senaryolar 0 uygulanamayan karar, fuzz 3 tohum geçerli, arayüz 60/60; bekçi 2 tohum 1991'e kadar ve saldırgan kampanya 1978'e kadar 0 ihlal.

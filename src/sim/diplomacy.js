@@ -745,13 +745,10 @@
     var nonal = Object.values(s.countries).filter(function (c) { return c.alive && c.id !== 'SU' && c.id !== 'USA' && Math.abs(CW.orient(s, c.id)) < 0.3 && !CW.inBloc(s, c.id) && c.gdp > 4; }).map(function (c) { return c.id; });
     if (!s.orgs.EEC && yr >= 1957 && s.orgs.ECSC && s.orgs.ECSC.active && CW.chance(s, 0.06)) Dp.foundOrg(s, 'EEC', null, s.orgs.ECSC.members.slice());
     if (!s.orgs.NAM && yr >= 1961 && nonal.length >= 6 && CW.chance(s, 0.05)) Dp.foundOrg(s, 'NAM', null, nonal);
-    if (!s.orgs.OPEC && yr >= 1960 && CW.chance(s, 0.04)) Dp.foundOrg(s, 'OPEC', null, ['SAU', 'IRN', 'IRQ', 'KWT', 'VEN'].filter(function (x) { return s.countries[x] && s.countries[x].alive; }));
+    // V0.9: OPEC, ASEAN, SEATO, CENTO ve Batı Almanya'nın NATO üyeliği koşullu tarih kancalarıdır (sim/hooks.js)
     var africa = Object.values(s.countries).filter(function (c) { return c.alive && c.region === 'africa'; }).map(function (c) { return c.id; });
     if (!s.orgs.OAU && yr >= 1963 && africa.length >= 15 && CW.chance(s, 0.05)) Dp.foundOrg(s, 'OAU', null, africa);
-    if (!s.orgs.ASEAN && yr >= 1967 && CW.chance(s, 0.03)) Dp.foundOrg(s, 'ASEAN', null, ['THA', 'PHL', 'IDN', 'MYS'].filter(function (x) { return s.countries[x] && s.countries[x].alive; }));
     if (s.orgs.NAM && s.orgs.NAM.active && s.t % 12 === 0) nonal.forEach(function (x) { if (!CW.isMember(s, 'NAM', x) && Dp.orgUtility(s, x, s.orgs.NAM) > 3) Dp.joinOrg(s, 'NAM', x); });
-    // BRD NATO'ya katılımı (koşullu)
-    if (!s.flags.brdNato && yr >= 1955 && s.rel.BRD.SU.trust < 0 && !s.flags.germanNeutral && CW.chance(s, 0.04)) { s.flags.brdNato = s.t; Dp.joinOrg(s, 'NATO', 'BRD'); CW.Events.queue(s, 'brd_nato'); }
   };
 
   // ---------- Ülke yapay zekâsı (her ülke 3 ayda bir karar verir) ----------

@@ -15,6 +15,7 @@
     CW.buildMapIndex();
     var seed = (opts.seed >>> 0) || 1953;
     var s = { v: 3, seed: seed, rng: seed, t: 0, day: 5, uid: 0, phase: 'play', over: null, cont: false };
+    s.hooks = {}; // V0.9: koşullu tarih kancaları (sim/hooks.js)
     s.fa = { rival: { mode: 'ask', cap: 0, spent: 0, year: 1953 }, log: [] }; // V0.9: Dışişleri Bakanlığı rutin işler ve yetki çerçevesi
     s.leaderId = opts.leader || 'malenkov';
     // Karakterler

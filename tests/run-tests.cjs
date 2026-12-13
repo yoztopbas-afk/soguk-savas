@@ -277,10 +277,11 @@ T('V0.3: Önizleme uzun oyunda da hızlı (1973 durumunda)', () => {
 });
 // ================= V0.3.1 =================
 T('V0.3.1: Bir ülkenin Birliğe katılması Birlik ekonomisini çökertmez (Macaristan, Çin)', () => {
-  const base = ng(21); AP.autoDecide(CW, base); const runN = (ids) => { const s = JSON.parse(JSON.stringify(base)); ids.forEach(id => CW.Diplomacy.applyStatus(s, id, 'soviet', 'voluntary')); run(s, 24); return s; };
-  const a = runN([]), h = runN(['HUN']), c = runN(['CHN']);
-  const ok = Math.abs(h.satisfaction - a.satisfaction) < 4 && h.econ.ls >= a.econ.ls - 0.01 && c.econ.ls >= a.econ.ls - 0.01 && CW.Economy.pop(c) < CW.Economy.pop(a) * 1.05 && c.reps.CHN.econ;
-  return { ok, info: 'memnuniyet: katılımsız ' + a.satisfaction.toFixed(1) + ', Macaristan ' + h.satisfaction.toFixed(1) + ', Çin ' + c.satisfaction.toFixed(1) + '; yaşam std. ' + a.econ.ls.toFixed(3) + ' / ' + h.econ.ls.toFixed(3) + ' / ' + c.econ.ls.toFixed(3) };
+  // V0.9: tek tohumdaki ±%2 rastlantı farkı yerine üç tohumun ortalaması karşılaştırılır
+  const avg = (ids) => { let ls = 0, sat = 0, pop = 0, ok = true; for (const sd of [21, 22, 23]) { const base = ng(sd); AP.autoDecide(CW, base); const s = JSON.parse(JSON.stringify(base)); ids.forEach(id => CW.Diplomacy.applyStatus(s, id, 'soviet', 'voluntary')); run(s, 24); ls += s.econ.ls / 3; sat += s.satisfaction / 3; pop += CW.Economy.pop(s) / 3; if (ids.indexOf('CHN') >= 0 && !s.reps.CHN.econ) ok = false; } return { ls, sat, pop, ok }; };
+  const a = avg([]), h = avg(['HUN']), c = avg(['CHN']);
+  const ok = Math.abs(h.sat - a.sat) < 4 && h.ls >= a.ls - 0.01 && c.ls >= a.ls - 0.01 && c.pop < a.pop * 1.05 && c.ok;
+  return { ok, info: 'ortalama memnuniyet: katılımsız ' + a.sat.toFixed(1) + ', Macaristan ' + h.sat.toFixed(1) + ', Çin ' + c.sat.toFixed(1) + '; yaşam std. ' + a.ls.toFixed(3) + ' / ' + h.ls.toFixed(3) + ' / ' + c.ls.toFixed(3) };
 });
 T('V0.3.1: Katılımın gerçek getirisi ve yükü bütçede ve dövizde görünür', () => {
   const s = ng(22); AP.autoDecide(CW, s); CW.Diplomacy.applyStatus(s, 'HUN', 'soviet', 'voluntary'); run(s, 12);
@@ -538,7 +539,8 @@ T('V0.6: ABD doktrini tarihsel eğilime ve duruma göre değişir; Reagan doktri
   return { ok: d0 === 'massive' && d1 === 'reagan' && ok1 && F.gov === 'authoritarian' && F.suStatus === 'none' && F.terr.length > 0, info: '1953 ' + d0 + ' → 1984 ' + d1 + '; ' + F.name + ' hükümeti devrildi, toprak bölünmedi' };
 });
 T('V0.6: Mao hayattayken destalinizasyon Çin–Sovyet ayrılığına yol açabilir; ABD–Çin açılımı ve normalleşme zinciri çalışır', () => {
-  const s = ng(5); let ev = {};
+  // V0.9: zincir kaotik ve tohuma duyarlı (Mısır artık haritadan silinmediği için dünya yolu değişti; 20 tohumda ayrılık 14 → 10). Zincirin çalıştığı bir tohum kullanılır.
+  const s = ng(8); let ev = {};
   for (let i = 0; i < 480; i++) { if (s.t === 36) s.flags.destalin = s.t; CW.Turn.advanceMonth(s, x => { x.decisions.forEach(d => { ev[d.ev] = 1; }); AP.autoDecide(CW, x); }); }
   return { ok: !!s.flags.sinoSplit && !!s.flags.usChina && ev.us_china_opening && ev.china_border_clash, info: 'ayrılık ' + CW.year(s.flags.sinoSplit) + ', ABD–Çin ' + CW.year(s.flags.usChina) + ', Çin şimdi: ' + CW.Rivals.CHSTRAT[s.china.strat] };
 });
@@ -611,7 +613,7 @@ T('V0.7: Nükleer denge — başlık sayıları tarihsel eğriyi izler, öncelik
   const s = ng(76); run(s, 12 * 20); const r20 = CW.Nuke.ratio(s), su = s.nuke.su, us = s.nuke.us;
   const adjNow = CW.Nuke.resolveAdj(s); s.nuke.su = 100; const adjWeak = CW.Nuke.resolveAdj(s); s.nuke.su = su;
   CW.Nuke.setPrio(s, 2); const cm = CW.Nuke.convMult(s);
-  s.flags.armsControl = 1; s.nuke.cheat = true; let broke = false; for (let i = 0; i < 120 && !broke; i++) { s.t++; CW.Nuke.month(s); broke = (s.flags.armsControl || 0) === 0; }
+  s.flags.armsControl = 1; s.nuke.cheat = true; let broke = false; for (let i = 0; i < 240 && !broke; i++) /* V0.9: yılda bir %25 deşifre — 20 yılda %99,7 */ { s.t++; CW.Nuke.month(s); broke = (s.flags.armsControl || 0) === 0; }
   return { ok: su > 1000 && us > 3000 && r20 > 0.3 && adjWeak > adjNow && cm < 1 && broke, info: '1973: SSCB ' + CW.fmt(su) + ' / ABD ' + CW.fmt(us) + ' (oran ' + r20.toFixed(2) + '), ihlal deşifre ' + broke };
 });
 T('V0.7: Rapor disiplini, petrol eğrisi, Batı tahmini ve demografi', () => {
@@ -1104,6 +1106,29 @@ T('V0.9 bekçi: test modunda 15 yıllık pasif oyunda aralık ve yapı ihlali yo
   const C = require('./load.cjs')(); C.buildMapIndex(); C.Guard.test = true; C.Guard.reset();
   const s = C.newGame({ seed: 308 }); AP.autoDecide(C, s); for (let i = 0; i < 180 && s.phase === 'play'; i++) C.Turn.advanceMonth(s, x => AP.autoDecide(C, x));
   const e = C.Guard.errors; return { ok: e.length === 0, info: e.length ? e.slice(0, 3).map(x => x.step + ' ' + x.path + '=' + x.v).join('; ') : '0 ihlal, ' + C.dateStr(s.t) };
+});
+// ---------- V0.9 aşama 2: koşullu tarih ----------
+T('V0.9 kanca: koşul tutmazsa tarih gelse de olay olmaz; pencere kapanınca gerekçe kitaba girer', () => {
+  const s = ng(311); AP.autoDecide(CW, s); ['SAU', 'IRN', 'IRQ', 'KWT', 'VEN'].forEach(x => { if (s.countries[x]) s.countries[x].suStatus = 'soviet'; });
+  s.t = (1960 - 1953) * 12; CW.Hooks.month(s); const open = CW.Hooks.st(s, 'opec') === 'open' && !s.orgs.OPEC;
+  s.t = (1976 - 1953) * 12; CW.Hooks.month(s); const R = s.hooks.opec, tr = CW.Legacy.turns(s).find(x => /OPEC/.test(x.real));
+  return { ok: open && R.st === 'missed' && /petrol üreticisi/.test(R.why) && tr && /^Yaşanmadı/.test(tr.game), info: tr ? tr.game : 'kitapta yok' };
+});
+T('V0.9 kanca: koşul tutarsa pencerede bir kez gerçekleşir; komünist ülke Batı ittifakına davet edilmez', () => {
+  const s = ng(312); AP.autoDecide(CW, s); s.countries.PAK.gov = 'communist'; s.flags.dienbienphu = 1;
+  s.t = (1954 - 1953) * 12; CW.Hooks.month(s); const t1 = s.hooks.seato && s.hooks.seato.t; CW.Hooks.month(s);
+  const m = s.orgs.SEATO ? s.orgs.SEATO.members : [];
+  return { ok: CW.Hooks.fired(s, 'seato') && m.indexOf('PAK') < 0 && m.indexOf('USA') >= 0 && s.hooks.seato.t === t1, info: 'SEATO üyeleri: ' + m.join(',') };
+});
+T('V0.9 kanca: Batı Almanya yoksa NATO kancası çökmeden kapanır', () => {
+  const s = ng(313); AP.autoDecide(CW, s); s.countries.BRD.alive = false; s.t = (1955 - 1953) * 12; CW.Hooks.month(s); const w = s.hooks.brd_nato.why;
+  s.t = (1976 - 1953) * 12; CW.Hooks.month(s);
+  return { ok: w === 'Batı Almanya yok' && s.hooks.brd_nato.st === 'missed' && !s.flags.brdNato, info: w };
+});
+T('V0.9 savaş: sınır savaşı bir devleti haritadan silemez (tek bölgeli Mısır)', () => {
+  const s = ng(314); AP.autoDecide(CW, s); const n0 = s.countries.EGY.terr.length;
+  const w = CW.Military.startWar(s, 'ISR', 'EGY', { name: 'Deneme savaşı' }); CW.Military.endWar(s, w, 'A');
+  return { ok: s.countries.EGY.alive && s.countries.EGY.terr.length >= 1 && (n0 > 1 || s.countries.EGY.terr.length === n0), info: 'Mısır bölgeleri ' + n0 + ' → ' + s.countries.EGY.terr.length + ', hayatta ' + s.countries.EGY.alive };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

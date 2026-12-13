@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # QUICK=1: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 163 test (V0.8.8), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 175 test (V0.9 aşama 2), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -62,6 +62,8 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - Ortak sınırlayıcılar: küresel gerilim yalnız `CW.tens(s, d)` ile değişir (0–100); ortadan kalkan ülke `CW.countryGone(s, id)` ile kuruluşlardan düşer; sömürge desteği `CW.colSup(col)` ile doyar (0–1).
 - Anlaşma maddeleri taraflara göre uygulanır; "SSCB her anlaşmanın tarafıdır" varsayımı yapılmaz (`Dp.hasSU`). Faiz `Dp.rate(c)` (%0 geçerlidir).
 - Savunma paktı yalnızca kapsamdaki saldırıda kendiliğinden devreye girer (`Military.pactCovers`): devletlerarası savaş, saldıran devlet, savunanın ana toprağı.
+- Tarihsel olaylar koşullu kanca olarak eklenir (`sim/hooks.js`, `CW.Hooks.def`): pencere, `cond` (null ya da gerekçe metni), `fire`, isteğe bağlı `alt`. Yalnızca tarihe bağlı yeni olay eklenmez. Denetim listesi `docs/OLAY_DENETIMI_0.9.md`.
+- Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.
 
 ## Kod stili

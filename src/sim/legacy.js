@@ -136,7 +136,7 @@
     { y: 1989, real: 'SSCB/ABD ekonomi oranı yaklaşık %35 idi.', game: function (s) { var st = s.stats.filter(function (x) { return x.t <= 433 && x.ugdp; }); if (s.t < 430 || !st.length) return null; var x = st[st.length - 1]; return 'SSCB/ABD ekonomi oranı %' + Math.round(x.gdp * 3.8 / x.ugdp * 100) + ' idi.'; } },
     { y: 1991, real: 'Sovyetler Birliği Aralık 1991\'de dağıldı; 1953–1991 arasında 7 lider yönetti.', game: function (s) { if (s.t < 465 && !(s.over && s.over.type === 'su_collapse')) return null; var n = s.leaders.filter(function (l) { return l.from <= 465; }).length; return (s.over && s.over.type === 'su_collapse' ? 'Birlik ' + CW.year(s.over.t) + '\'de çözüldü.' : 'Birlik 1991\'i aştı ve sürüyor.') + ' 1991\'e kadar ' + n + ' lider yönetti.'; } }
   ];
-  L.turns = function (s) { return L.TURNS.map(function (x) { var g = null; try { g = x.game(s); } catch (e) { g = null; } return g ? { y: x.y, real: x.real, game: g } : null; }).filter(Boolean); };
+  L.turns = function (s) { return L.TURNS.concat(CW.Hooks ? CW.Hooks.turns(s).map(function (x) { return { y: x.y, real: x.real, game: function () { return x.game; } }; }) : []).sort(function (a, b) { return a.y - b.y; }).map(function (x) { var g = null; try { g = x.game(s); } catch (e) { g = null; } return g ? { y: x.y, real: x.real, game: g } : null; }).filter(Boolean); };
 
   // ---------- Gönüllü son: oyuncu kampanyayı bitirir ----------
   L.retire = function (s) {

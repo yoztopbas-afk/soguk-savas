@@ -241,6 +241,12 @@
       if (w.goal === 'annex' && T && T.alive) { CW.Diplomacy.joinUnion(s, tg, 'annex'); newOwners = []; }
       else if (w.goal === 'regime' && T) { T.flags = T.flags || {}; T.flags.garrison = s.t + 60; T.left = Math.max(T.left, 0.4); T.stab = Math.max(T.stab, 0.45); T.gov = 'communist'; T.ideo = 0.8; T.suStatus = 'satellite'; T.leader = 'Moskova destekli hükümet'; T.relBase = T.relBase || {}; T.relBase.SU = 20; newOwners = []; }
     }
+    // V0.9: devletlerarası sınır savaşı bir devleti haritadan silemez — kaybedenin son toprağı (başkent bölgesi) el değiştirmez.
+    // Bütün bir devletin ilhakı yalnızca açık ilhak hedefli savaşta, iç savaşta ve sömürge savaşında olur (aşama 8: barış koşulları).
+    if (w.type === 'interstate' && w.goal !== 'annex' && !w.insurgent) {
+      var lose = {}; newOwners.forEach(function (p) { var c0 = s.terr[p[0]]; lose[c0] = (lose[c0] || 0) + 1; });
+      newOwners = newOwners.filter(function (p) { var c0 = s.terr[p[0]], C0 = s.countries[c0]; if (!C0 || s.colonies[p[0]]) return true; if (C0.terr.length - lose[c0] > 0) return true; lose[c0]--; CW.remember(s, c0, p[1], 'war', -15, 'Yenilgi ve işgal'); C0.stab = Math.max(0.05, C0.stab - 0.1); return false; });
+    }
     newOwners.forEach(function (p) { if (p[1] === 'SU' || (w.id === 'w_indochina' && p[0] === 'LAO')) return; Mi.transfer(s, p[0], p[1], w.name); });
     // Çinhindi: güney Vietnam ayrı devlet olur
     if (w.id === 'w_indochina') {

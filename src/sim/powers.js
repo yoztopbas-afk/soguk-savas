@@ -221,7 +221,7 @@
   P.monthDeals = function (s) {
     var y = yr(s), D = s.powers.done;
     var once = function (id, cond, fn) { if (D[id] === undefined && cond()) { D[id] = s.t; fn(); } };
-    once('elysee', function () { return y >= 1963 && alive(s, 'FRA') && alive(s, 'BRD') && s.countries.FRA.gov === 'democracy' && s.countries.BRD.gov === 'democracy' && CW.chance(s, 0.08); }, function () {
+    once('elysee', function () { return y >= 1963 && alive(s, 'FRA') && alive(s, 'BRD') && s.countries.FRA.gov === 'democracy' && s.countries.BRD.gov === 'democracy' && (s.pairs[pk('FRA', 'BRD')] || 0) < 50 && CW.orient(s, 'FRA') < 0.2 && CW.chance(s, 0.08); }, function () {
       s.pairs[pk('FRA', 'BRD')] = 0; CW.remember(s, 'FRA', 'BRD', 'treaty', 15, 'Fransız-Alman uzlaşması'); CW.remember(s, 'BRD', 'FRA', 'treaty', 15, 'Fransız-Alman uzlaşması'); coh(s, 'ECSC', 0.05);
       CW.hist(s, 'Fransa ile Batı Almanya Élysée Antlaşması\'nı imzaladı: Avrupa\'nın çekirdeği oluşuyor.', 2, 'world');
       CW.news(s, 'Paris ve Bonn dostluk antlaşması imzaladı', { su: 'Bonn revanşistleri Paris\'te destek arıyor.', west: 'Asırlık düşmanlık sona erdi; Avrupa birliği hızlanıyor.', nam: 'Avrupa kendi ayakları üzerinde durmaya hazırlanıyor.' }, 2, 'world');
@@ -241,7 +241,7 @@
       CW.hist(s, 'Japonya ile Çin diplomatik ilişki kurdu; Japon sermayesi Çin\'e akmaya başladı.', 2, 'world');
       CW.news(s, 'Tokyo ve Pekin ilişkileri normalleştirdi', { su: 'Pekin, Washington\'un Asya\'daki müttefikleriyle uzlaşıyor.', west: 'Asya\'da yeni bir dönem: Japon teknolojisi Çin\'e.', nam: 'Asya\'nın iki devi yakınlaşıyor.' }, 2, 'world');
     });
-    once('campdavid', function () { return y >= 1977 && alive(s, 'EGY') && alive(s, 'ISR') && CW.orient(s, 'EGY') < 0.05 && CW.chance(s, 0.03); }, function () {
+    once('campdavid', function () { return y >= 1977 && alive(s, 'EGY') && alive(s, 'ISR') && CW.orient(s, 'EGY') < 0.05 && s.countries.EGY.gov !== 'communist' && ((s.pairs[pk('EGY', 'ISR')] || 0) >= 20 || s.wars.some(function (w) { return !w.active && [w.a, w.b].some(function (x) { return x.indexOf('EGY') >= 0; }) && [w.a, w.b].some(function (x) { return x.indexOf('ISR') >= 0; }); })) && s.rel.EGY.USA.trust > 0 && CW.chance(s, 0.03); }, function () {
       s.pairs[pk('EGY', 'ISR')] = 0; CW.remember(s, 'EGY', 'USA', 'aid', 10, 'Camp David ve Amerikan yardımı'); s.us.hegemony = Math.min(1, s.us.hegemony + 0.01);
       if (alive(s, 'SYR')) CW.remember(s, 'SYR', 'EGY', 'snub', -10, 'Mısır\'ın ayrı barışı');
       CW.hist(s, 'Mısır ile İsrail ABD arabuluculuğunda barış yaptı (Camp David).', 2, 'world');

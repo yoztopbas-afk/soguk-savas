@@ -165,7 +165,6 @@
       if (c.suStatus === 'satellite') stT -= (yr < 1957 ? 0.14 : yr < 1962 ? 0.08 : 0.04) + (s.flags.destalin && s.t - s.flags.destalin < 36 ? 0.18 : 0) + Math.max(0, (CW.Diplomacy.PRIDE[c.id] || 0) - 15) * 0.003;
       if (c.id === 'CUB' && c.gov === 'military' && yr >= 1956 && yr <= 1960) stT -= 0.22;
       // V0.4.1: Avusturya'daki dört güç işgali Moskova antlaşmayı ertelese de sonsuza dek sürmez
-      if (c.id === 'AUT' && !s.flags.austriaFree && yr >= 1958 && CW.chance(s, 0.03)) { s.flags.austriaFree = s.t; c.name = 'Avusturya'; c.stab += 0.1; CW.remember(s, 'AUT', 'SU', 'snub', -8, 'Moskova antlaşmayı yıllarca geciktirdi'); CW.hist(s, 'Batılı güçler ve Avusturya, Moskova\'yı beklemeden işgali sona erdirdi; Avusturya tam bağımsız.', 2, 'world'); }
       c.stab += (CW.clamp(stT, 0.02, 0.98) - c.stab) * 0.05; c.subv = (c.subv || 0) * 0.95;
       // Sol hareketlerin gücü (yerel koşullar belirleyici)
       var poor = CW.clamp(1 - c.gdp / Math.max(0.1, c.pop) / 6, 0, 1);
@@ -428,8 +427,7 @@
     }
     // 3) Bölgesel ittifaklar
     var yr = CW.year(s.t);
-    if (!s.orgs.SEATO && yr >= 1954 && (s.flags.dienbienphu || s.countries.DRV.terr.length)) CW.Diplomacy.foundOrg(s, 'SEATO', 'USA', ['USA', 'GBR', 'FRA', 'AUS', 'NZL', 'PHL', 'THA', 'PAK']);
-    if (!s.orgs.CENTO && yr >= 1955 && CW.chance(s, 0.05)) CW.Diplomacy.foundOrg(s, 'CENTO', 'GBR', ['GBR', 'TUR', 'IRQ', 'IRN', 'PAK']);
+    // V0.9: SEATO ve CENTO koşullu tarih kancalarıdır (sim/hooks.js)
     // 4) Silah kontrolü teklifleri
     if (u.posture === 'detente' && s.tension > 45 && CW.chance(s, 0.04) && !s.proposals.some(function (p) { return p.from === 'USA'; }) && !s.decisions.some(function (d) { return d.prop && d.prop.from === 'USA'; })) CW.Diplomacy.usArmsOffer(s);
     // 5) Rollback döneminde baskı
