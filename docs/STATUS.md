@@ -61,6 +61,13 @@
 - [Actions 49355563239](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49355563239), kaynak SHA `f1c21e5a7cc101603735703160ea4c9ab68cf8fd`: build çıkış 0 (0 sn); unit çıkış 0 (303 sn); history çıkış 0 (41 sn); scenarios çıkış 0 (23 sn); fuzz çıkış 0 (47 sn); ui çıkış 0 (78 sn). Toplam: 267 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
 - Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16a-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
 
+
+### V0.9.2 / 16b — fix: yeni cumhuriyetleri Birlik toplamlarında tek kez hesapla (doğrulandı)
+- Kök neden/sonuç: Birlik toplam nüfusu ve reel nominal kişi başı GSYH aynı üye kapsamını kullanır. Bölgesel üretimden merkez hesabına aktarılan pay iki kez sayılmaz; merkezî denge modelinin kapsamı açık etiketlendi.
+- Kaynaklar: `src/sim/economy.js`, `src/ui/dossier.js`, `src/ui/panels.js`, `tests/run-tests.cjs`.
+- [Actions 49355969059](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49355969059), kaynak SHA `0c73b19ced6b7fbd15a8d8e04d7a8083ead5c807`: build çıkış 0 (0 sn); unit çıkış 0 (210 sn); history çıkış 0 (29 sn); scenarios çıkış 0 (15 sn); fuzz çıkış 0 (33 sn); ui çıkış 0 (74 sn). Toplam: 269 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16b-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
 ## Tamamlanan özellikler (çalışıyor ve testli)
 
 ### V0.9.1 — Oyun testi düzeltmeleri (kullanıcının Mart 1953–Ekim 1955 kampanyası)
