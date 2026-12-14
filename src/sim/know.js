@@ -38,6 +38,7 @@
     var cp = c.cp || { str: 0, org: 0, legal: false };
     var o = { t: s.t, stab: CW.round(c.stab, 3), left: CW.round(c.left || 0, 3), mil: CW.round(c.mil || 0, 1), g: CW.round(c.g || 0, 4), cps: CW.round(cp.str || 0, 3), cpo: CW.round(cp.org || 0, 3), us: CW.round(c.usBacked || 0, 2), ww: CW.round(c.ww || 0, 2) };
     if (c.pol) { o.f = c.pol.f.map(function (x) { return [x.k, CW.round(x.sup, 3), CW.round(x.org, 3), CW.round(x.inst, 3), CW.round(x.sat, 3)]; }); o.coal = c.pol.coal.slice(); o.leg = CW.round(c.pol.leg, 3); o.tr = c.pol.tr ? CW.round(c.pol.tr.v, 2) : null; }
+    if (CW.Statesmanship) { var p = CW.Statesmanship.persona(s, c, true); if (p) Object.keys(CW.Statesmanship.TRAITS).forEach(function (key) { o['gp_' + key] = p[key]; }); }
     return o;
   };
   K.month = function (s) {

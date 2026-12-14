@@ -9,6 +9,8 @@
     agri: { earlyRate: 0.027, catchupYears: 25, lateRate: 0.01 },
     // KALİBRASYON: iç piyasada tasarruf akışı ve borç çevirme güveni; bir borç tavanı değildir.
     credit: { savingShare: 0.15, liquidShare: 0.5, debtKnee: 0.5, inflationKnee: 0.08, serviceKnee: 0.2, protest: 2 },
+    // KALİBRASYON: siyasi pazarlık modeli; tarihsel kişilik veya suçlama değildir.
+    geo: { memoryMonths: 60, personalWeight: 0.35, credWeight: 15, promiseGain: 0.02, promiseLoss: 0.08, talkMonths: 6, reviewMonths: 3, offerMonths: 3, maxOffers: 2, usCarryMonths: 6, aidFraction: 0.2, aidMax: 120, leaderWaste: 0.25, crisisCooldown: 60 },
     // --- Kıtlık (economy.js, politics.js) ---
     short: {
       satSlope: 40,        // kıtlık 0–0.3 arası: memnuniyet −40 × kıtlık

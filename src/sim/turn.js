@@ -39,7 +39,7 @@
     s.t++; s.day = 1; s._rep = s._rep || [];
     var steps = [
       ['Dünya ekonomisi', CW.World.world], ['Sovyet ekonomisi', CW.Economy.month], ['Beş yıllık plan', function (x) { if (CW.Plan) CW.Plan.month(x); }], ['İç siyaset', CW.Politics.month], ['Prezidyum hırsları', function (x) { if (CW.Ambition) CW.Ambition.month(x); }], ['Bilim', CW.Science.month],
-      ['ABD', CW.US.month], ['Ülkeler', CW.World.countries], ['Üçüncü ülkeler', CW.World.thirdParties], ['Liderler', CW.Leaders.month], ['Nüfuz', CW.Influence.month], ['Dünyada iç siyaset', function (x) { if (CW.Polity) CW.Polity.month(x); }], ['Rejimler ve geçişler', function (x) { if (CW.Regime) CW.Regime.month(x); }], ['Birlik', CW.Empire.month], ['Rakipler', CW.Rivals.month], ['Geç dönem', CW.Late.month], ['Büyük aktörler', CW.Powers.month], ['ABD iç siyaseti', CW.USPol.month], ['Nükleer denge', CW.Nuke.month], ['Ekonomik katmanlar', CW.Real.month], ['Sömürgeler', CW.World.colonies], ['Savaşlar', CW.Military.month],
+      ['ABD', CW.US.month], ['Ülkeler', CW.World.countries], ['Üçüncü ülkeler', CW.World.thirdParties], ['Liderler', CW.Leaders.month], ['Lider diplomasisi', function (x) { if (CW.Statesmanship) CW.Statesmanship.month(x); }], ['Nüfuz', CW.Influence.month], ['Dünyada iç siyaset', function (x) { if (CW.Polity) CW.Polity.month(x); }], ['Rejimler ve geçişler', function (x) { if (CW.Regime) CW.Regime.month(x); }], ['Birlik', CW.Empire.month], ['Rakipler', CW.Rivals.month], ['Geç dönem', CW.Late.month], ['Büyük aktörler', CW.Powers.month], ['ABD iç siyaseti', CW.USPol.month], ['Nükleer denge', CW.Nuke.month], ['Ekonomik katmanlar', CW.Real.month], ['Sömürgeler', CW.World.colonies], ['Savaşlar', CW.Military.month],
       ['Anlaşmalar', CW.Diplomacy.monthTreaties], ['Kuruluşlar', CW.Diplomacy.monthOrgs], ['İlişki ağı', function (x) { if (CW.Ties) CW.Ties.month(x); }], ['Tarih kancaları', function (x) { if (CW.Hooks) CW.Hooks.month(x); }], ['Ülke kararları', CW.Diplomacy.countryAI], ['İlişkiler', function (x) { CW.World.updateAllRelations(x, false); }],
       ['Talepler', CW.Diplomacy.requests], ['Bilinen dünya', function (x) { if (CW.Know) CW.Know.month(x); }], ['KGB ve yabancı servisler', function (x) { if (CW.KGB) CW.KGB.month(x); }], ['Bölgesel güçler', function (x) { if (CW.Region) CW.Region.month(x); }], ['Kuruluş gündemleri', function (x) { if (CW.Orgs) CW.Orgs.month(x); }], ['Bakanlar ve iç rekabet', function (x) { if (CW.Ministers) CW.Ministers.month(x); }], ['İstihbarat', CW.Intel.month], ['Kültür', CW.Culture.month], ['Kapasite', CW.Cap.month], ['Olaylar', CW.Events.month]
     ];
@@ -429,6 +429,9 @@
         }); }); });
         if (count) fixed.push('Eski askerî yardım günlük adı onarıldı: ' + name);
       });
+    } },
+    { id: 10, ver: '0.9.3', why: 'Lider kanalı ve siyasi hafıza için ek alanlar', fn: function (s) {
+      CW.Statesmanship.init(s); Object.values(s.countries).forEach(function (c) { CW.Statesmanship.persona(s, c); });
     } }
   ];
   S.runMigrations = function (s, fixed) {

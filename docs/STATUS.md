@@ -5,7 +5,11 @@
 **Tasarım:** `docs/TASARIM_0.9.md` (13 aşama; §30 uygulama günlüğü). Olay denetimi: `docs/OLAY_DENETIMI_0.9.md`. Performans: `docs/PERFORMANS_0.9.md`.
 
 
-## V0.9.2 — güncel teslim
+## V0.9.3 geliştirmesi — 15 Aralık 2026
+
+Dal `v0.9.3`, taban a4f7445. Lider kanalı/koşullu taahhüt temeli ve7 hedefli test hazır; tam testler bekleniyor. ABD kaynaklı rekabet, krizler, arayüz ve12 tam kampanya henüz tamamlanmadı. Sürüm0.9.2 korunuyor. Ayrıntı: V093_UYGULAMA.md.
+
+## V0.9.2 — önceki doğrulanmış teslim
 
 Tüm 6.1–6.9 ve 7.1–7.9 düzeltmeleri tamamlandı; ayrıntı [V092_SONUC_RAPORU.md](V092_SONUC_RAPORU.md). Son altı test çıkış 0: Toplam: 277 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 68 geçti, 0 kaldı. 7 senaryo ve 3×420 fuzz geçti. İki 1978 kaydı 36’şar ay aktif kararlarla ilerledi; Guard/NaN/uygulanamayan karar 0. VERSION 3 / SCHEMA 0.9 ve 9 idempotent migration korunuyor. Son kaynak commit `7daa46bb71299a5c09dcd07cb1da687774aa5bb1`; Actions 49371116951.
 

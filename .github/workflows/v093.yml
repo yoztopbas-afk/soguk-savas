@@ -1,0 +1,65 @@
+﻿name: V093 dogrulama
+on:
+  push:
+    branches: [v0.9.3]
+permissions:
+  contents: read
+concurrency:
+  group: v093-dogrulama
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Arayuz test ortami
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Alti zorunlu test (tek worker, sirali)
+        shell: bash
+        run: |
+          mkdir -p validation
+          run_test() {
+            name="$1"; shift
+            start=$(date +%s)
+            set +e
+            "$@" > "validation/$name.stdout.log" 2> "validation/$name.stderr.log"
+            code=$?
+            set -e
+            elapsed=$(( $(date +%s) - start ))
+            echo "$name exit=$code seconds=$elapsed" | tee -a validation/summary.txt
+            cat "validation/$name.stdout.log"
+            cat "validation/$name.stderr.log" >&2
+            return "$code"
+          }
+          run_test build node tools/build.cjs
+          run_test targeted node tests/statesmanship.cjs
+          run_test unit node tests/run-tests.cjs
+          run_test history node tests/history.cjs
+          run_test scenarios node tests/scenarios.cjs
+          run_test fuzz node tests/fuzz.cjs 3 420
+          run_test ui python3 tests/ui-smoke.py
+      - name: Ayni donanimda sinirli performans karsilastirmasi
+        if: success() && contains(github.event.head_commit.message, '[perf]')
+        run: |
+          git fetch --no-tags --depth=1 origin fc587b167e40ce489e4ac214527858d2c99abdcc
+          node tools/measure-v092.cjs > validation/performance.stdout.log 2> validation/performance.stderr.log
+          cat validation/performance.stdout.log
+          cat validation/performance.stderr.log >&2
+      - name: Test kanitlarini sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v093-${{ github.sha }}
+          path: |
+            validation/
+            tests/*results.txt
+          retention-days: 14

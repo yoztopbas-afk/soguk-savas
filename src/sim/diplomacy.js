@@ -7,6 +7,7 @@
   var RUB = function () { return CW.Economy.RUB_USD; };
 
   Dp.TYPES = {
+    port: 'Süreli liman erişimi', support: 'Diplomatik destek', limit_cooperation: 'Askerî işbirliğinin sınırlandırılması',
     trade: 'Ticaret anlaşması', clearing: 'Ruble takas (ikili ödeme) anlaşması', credit: 'Kredi', aid: 'Ekonomik yardım', embargo_lift: 'Ambargonun kaldırılması', embargo: 'Ambargo',
     tech: 'Teknoloji transferi', mil_aid: 'Askerî yardım', security_guarantee: 'Güvenlik garantisi', nonaggression: 'Saldırmazlık', reduce_presence: 'Askerî desteğin azaltılması',
     cultural: 'Kültürel değişim', concession: 'Siyasi taviz', territory: 'Toprak devri', base: 'Üs hakkı', ceasefire: 'Ateşkes', neutrality: 'Tarafsızlık', org_join: 'Kuruluşa üyelik', armscontrol: 'Silah kontrolü', status: 'Statü değişikliği'
@@ -16,6 +17,9 @@
   Dp.clauseText = function (s, c) {
     var n = function (id) { return CW.cname(s, id); };
     switch (c.type) {
+      case 'port': return n(c.from) + ', ' + n(c.to) + ' için sınırlı liman erişimi sağlar (kalıcı üs değildir)';
+      case 'support': return n(c.from) + ', ' + n(c.to) + ' tarafını ' + (c.topic === 'un' ? 'BM oylamalarında' : 'mevcut krizde') + ' destekler';
+      case 'limit_cooperation': return n(c.from) + ', ' + n(c.target) + ' ile yeni askerî yardımı sınırlar';
       case 'trade': return n(c.from) + ' ↔ ' + n(c.to) + ': ticaret anlaşması (düzey ' + (c.lvl || 1) + ')';
       case 'clearing': return n(c.from) + ' ↔ ' + n(c.to) + ': rubleyle takas ve ikili ödeme sistemi';
       case 'credit': return n(c.from) + ' → ' + n(c.to) + ': ' + CW.fmt(c.amt) + ' milyon $ kredi, %' + CW.fmt(Dp.rate(c) * 100, 1) + ' faiz, ' + (c.term || 120) + ' ay vade';
@@ -52,6 +56,9 @@
     var ratio = function (amt) { return (amt || 0) / Math.max(1, X.gdp * 1000); };
     var v = 0, why = '';
     switch (cl.type) {
+      case 'port': v = cl.from === xid ? -8 - Dp.sov(X) * 6 + rel.trust / 8 : 8; why = 'Sınırlı askerî erişim ve egemenlik'; break;
+      case 'support': v = cl.from === xid ? -3 - Dp.sov(X) * 3 : 8; why = 'Diplomatik destek taahhüdü'; break;
+      case 'limit_cooperation': v = cl.from === xid ? -8 - Dp.sov(X) * 8 : 8; why = 'Dış politika seçeneklerinin kısıtlanması'; break;
       case 'trade': v = (6 + 6 * need + (X.region === 'europe' ? 3 : 0) - (nato && s.us.cocom ? 5 : 0) - (X.eco < -0.8 ? 6 : 0)) * (0.7 + 0.3 * (cl.lvl || 1)); why = 'Ticaret kazancı'; break;
       case 'clearing': v = 4 + 10 * need - (CW.isMember(s, 'BW', xid) && CW.orient(s, xid) < -0.3 ? 12 : 0) - 6 * s.us.hegemony + (CW.isMember(s, 'BW', xid) ? 0 : 4); why = 'Dövizsiz ticaret imkânı vs. dolar sistemine bağlılık'; break;
       case 'credit':
@@ -135,6 +142,7 @@
         var r = Dp.value(s, cl, xid); items.push({ i: i, v: r.v, why: r.why }); total += r.v;
       });
       var gm = Dp.globalMod(s, xid); total += gm.v;
+      if (CW.Statesmanship) total += CW.Statesmanship.score(s, draft, xid);
       if (draft.clauses.some(function (c) { return c.type === 'credit' && c.from === xid && c.to === 'SU'; })) { var rt = s.econ.rating === undefined ? 70 : s.econ.rating; if (rt < 70) { items.push({ i: -1, v: -(70 - rt) / 2.5, why: 'SSCB\'nin kredi notu ' + CW.fmt(rt) + '/100 (ödeme geçmişi)' }); total -= (70 - rt) / 2.5; } }
       var rc = Dp.recent(s, xid, 24); if (rc >= 2) { items.push({ i: -1, v: -4 * (rc - 1), why: 'Kısa sürede çok sayıda anlaşma (' + rc + '): yeni imzanın değeri düşük' }); total -= 4 * (rc - 1); }
       var rejected = items.filter(function (it) { return it.v < -25; }).map(function (it) { return it.i; });
@@ -205,6 +213,7 @@
     if (draft.clauses.length > 12) return 'Bir anlaşmada en fazla 12 madde olabilir';
     if (draft.months !== undefined && !(isFinite(+draft.months) && +draft.months >= 0 && +draft.months <= 600)) return 'Anlaşma süresi 0–600 ay olmalı';
     var uniq = {}; for (var p = 0; p < draft.parties.length; p++) { if (uniq[draft.parties[p]]) return 'Bir taraf anlaşmada iki kez yer alamaz'; if (draft.parties[p] !== 'SU' && !(s.countries[draft.parties[p]] && s.countries[draft.parties[p]].alive)) return 'Geçersiz taraf: ' + draft.parties[p]; uniq[draft.parties[p]] = 1; }
+    if (CW.Statesmanship) { var political = CW.Statesmanship.validate(s, draft); if (political) return political; }
     var seen = {}, num = function (v, lo, hi) { return typeof v === 'number' && isFinite(v) && v >= lo && v <= hi; };
     for (var i = 0; i < draft.clauses.length; i++) {
       var c = draft.clauses[i];
@@ -243,7 +252,7 @@
     var validation = Dp.validate(s, draft, true); if (validation) return CW.fail(validation);
     var invalid = draft.clauses.map(function (c) { return c.type === 'status' ? Dp.statusVeto(s, c.to, c.status) : c.type === 'org_join' ? Dp.orgRule(s, c.org, c.from) || Dp.joinVeto(s, c.org, c.from) : null; }).filter(Boolean)[0];
     if (invalid) return CW.fail(invalid);
-    var t = { id: CW.uid(s, 't'), name: draft.name || Dp.autoName(s, draft), parties: draft.parties.slice(), clauses: CW.deep(draft.clauses), start: s.t, months: +draft.months || 0, status: 'active', proposer: draft.proposer || 'SU' };
+    var t = { id: CW.uid(s, 't'), name: draft.name || Dp.autoName(s, draft), parties: draft.parties.slice(), clauses: CW.deep(draft.clauses), start: s.t, months: +draft.months || 0, status: 'active', proposer: draft.proposer || 'SU', geo: !!draft.geo };
     t.clauses.forEach(function (c) { c.live = false; c.phase = +c.phase || 0; });
     s.treaties.push(t);
     var dup = s.treaties.some(function (x) { return x !== t && x.name === t.name && s.t - x.start < 60; });
@@ -279,6 +288,7 @@
   // "SSCB her anlaşmanın tarafıdır" varsayımı yoktur.
   Dp.startClause = function (s, t, c) {
     c.live = true;
+    if (CW.Statesmanship) CW.Statesmanship.startClause(s, t, c);
     var X = s.countries[c.to], F = s.countries[c.from];
     switch (c.type) {
       case 'credit':
@@ -319,6 +329,7 @@
   // Süreli haklar yalnız yürürlükteki ve başlamış bir maddeyle varlığını sürdürür.
   // Bir hak için ikinci aktif anlaşma varsa ilk anlaşmanın sonu o hakkı kaldırmaz.
   Dp.closeRight = function (s, c) {
+    if (CW.Statesmanship) CW.Statesmanship.closeClause(s, c);
     if (c.type !== 'base' && c.type !== 'security_guarantee') return;
     if (s.treaties.some(function (t) { return t.status === 'active' && (!t.months || s.t - t.start < t.months) && t.parties.every(function (id) { return s.countries[id] && s.countries[id].alive; }) && t.clauses.some(function (x) { return x !== c && x.live && !x.broken && x.type === c.type && x.from === c.from && x.to === c.to; }); })) return;
     var X = s.countries[c.to], F = s.countries[c.from];
@@ -338,6 +349,8 @@
     if (t.lastTickT === s.t) return; t.lastTickT = s.t;
     t.clauses.forEach(function (c) {
       if (c.broken) return;
+      var ready = c.requires === undefined || (t.clauses[c.requires] && t.clauses[c.requires].live && !t.clauses[c.requires].broken);
+      if (!ready) { if (c.live) { c.live = false; Dp.closeRight(s, c); } return; }
       if (!c.live && el >= c.phase) Dp.startClause(s, t, c);
       if (!c.live) return;
       var X = s.countries[c.to];

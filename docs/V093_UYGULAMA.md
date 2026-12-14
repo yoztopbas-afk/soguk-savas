@@ -1,0 +1,15 @@
+# V0.9.3 uygulama sözleşmesi
+
+Başlangıç: V0.9.2 `a4f7445`; dal `v0.9.3`. VERSION 3 / SCHEMA '0.9' korunur. Portre havuzları ve AGENTS.md değiştirilmez.
+
+1. Lider kanalı ve kişisel hafıza, Dp değerlendirme/imza/uygulama yoluna bağlanır. Kişilik sayıları kalibrasyon ve simülasyon varsayımıdır; tarihsel suçlama değildir. Gizli sayılar yalnız Know raporlarından görünür.
+2. ABD mevcut Rivals/US/Influence davranışında öncelik ve kaynak hesabıyla teklif üretir. Yeni paralel savaş veya ekonomi motoru kurulmaz. Mevcut yardım bütçesinden gerçek ödeme ve taahhüt gideri izlenir.
+3. Siyasi destek, sınırlı liman erişimi ve askerî işbirliği kısıtı gerçek haklara dönüşür; aşamalı/koşullu maddeler aynı Dp doğrulamasından geçer. Krizler mevcut Military.crisis pazarlığıyla somut karşılıklı taviz uygular.
+4. Diplomasi paneline lider kanalı ve gerçek taahhüt raporu; KGB değerlendirmeleri Know katmanında. Altı komut, 16 istek senaryosu, 12 sıralı kampanya ve tarayıcı denetimi yapılır. Kaynak baskısı nedeniyle uzun koşular CI ortamında yürütülür.
+
+Son görev: lider kanalı ve koşullu taahhüt temeli uygulanıyor. Henüz doğrulanmış V0.9.3 teslimi yok; sürüm numarası artırılmadı. Yerel ağır test başlatılmadı (başlangıç boş RAM yaklaşık 860 MB).
+
+### V0.9.3 / 01 — Lider kanalı ve koşullu taahhüt temeli
+- `statesmanship.js` mevcut Diplomacy değerleme, imza, madde başlatma ve hak kapatma yollarına bağlandı; ikinci anlaşma motoru kurulmadı. Liman, BM/kriz desteği ve askerî işbirliği kısıtı, önceki maddeye bağlı aşamalar ve lider görüşme kaydı eklendi. Persona sayıları tarihsel suçlama değildir.
+- Migration10 ek alanları deterministik hazırlar; devlet anlaşmalarını/statülerini değiştirmez. Bilinen dünya anlık görüntüsüne gizli özellikler eklenir; arayüz doğrudan okumayacak.
+- `node tests/statesmanship.cjs`: 7/7 geçti, yaklaşık2sn; ilk kayıt döngüsü hatası yeni oyunda eksik reviews varsayılanından geldi, varsayılan başlangıçta oluşturuldu. Önizleme saflığı, vade/koşul, lider değişimi ve ret atomikliği denetlendi. Tam altı komut CI’da bekleniyor; V0.9.3 tamamlanmadı.

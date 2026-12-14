@@ -975,3 +975,8 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - İki1978 kayıt için doğrudan migration tekrarı/tam JSON döngüsü ve36’şar aktif ay doğrulandı; kaynağın SHA-256’sı değişmedi.
 - Ekonomi, kredi, tarım ve performans kalibrasyonu/ölçüm sınırları ile commit/kaynak/tarih bandı tablosu: [V092_SONUC_RAPORU.md](V092_SONUC_RAPORU.md).
 - VERSION3/SCHEMA0.9 korundu; sürüm0.9.2 en son artırıldı. V0.9.3 geliştirmesi başlatılmadı.
+
+### V0.9.3 / 01 — Lider kanalı ve koşullu taahhüt temeli
+- `statesmanship.js` mevcut Diplomacy değerleme, imza, madde başlatma ve hak kapatma yollarına bağlandı; ikinci anlaşma motoru kurulmadı. Liman, BM/kriz desteği ve askerî işbirliği kısıtı, önceki maddeye bağlı aşamalar ve lider görüşme kaydı eklendi. Persona sayıları tarihsel suçlama değildir.
+- Migration10 ek alanları deterministik hazırlar; devlet anlaşmalarını/statülerini değiştirmez. Bilinen dünya anlık görüntüsüne gizli özellikler eklenir; arayüz doğrudan okumayacak.
+- `node tests/statesmanship.cjs`: 7/7 geçti, yaklaşık2sn; ilk kayıt döngüsü hatası yeni oyunda eksik reviews varsayılanından geldi, varsayılan başlangıçta oluşturuldu. Önizleme saflığı, vade/koşul, lider değişimi ve ret atomikliği denetlendi. Tam altı komut CI’da bekleniyor; V0.9.3 tamamlanmadı.

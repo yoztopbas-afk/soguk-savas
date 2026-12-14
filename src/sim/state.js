@@ -49,7 +49,7 @@
     e.domDebt = 25; // önceki devlet tahvilleri (milyar ruble, kalibrasyon)
     e.debt.push({ id: 'd0', kind: 'dom', lender: 'Halk (1940\'lar zorunlu devlet tahvilleri)', principal: 25, rate: 0.02, term: 240, left: 240, pay: 0 });
     e.budget = { rev: {}, exp: {}, bal: 0 };
-    e.history = [];
+    e.history = []; s.reviews = [];
 
     // Cumhuriyetler
     s.reps = {};
@@ -113,6 +113,7 @@
     if (CW.Region) CW.Region.seedRivals(s); // V0.9: gündem ülkelerinin tarihsel rakiplikleri
     if (CW.Polity) CW.Polity.init(s); // V0.9: dünya ülkelerinde güç odakları
     if (CW.Leaders) Object.values(s.countries).forEach(function (c) { CW.Leaders.ensureProfile(s, c); });
+    if (CW.Statesmanship) { CW.Statesmanship.init(s); Object.values(s.countries).forEach(function (c) { CW.Statesmanship.persona(s, c); }); }
     if (CW.Know) { CW.Know.seed(s); CW.Know.month(s); } // V0.9: KGB istasyonları ve ilk raporlar
     if (CW.KGB) CW.KGB.init(s); // V0.9: KGB politikası, programlar, CIA
     CW.Economy.computeBudget(s);
