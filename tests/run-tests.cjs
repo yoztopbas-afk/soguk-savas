@@ -1768,6 +1768,17 @@ T('V0.9.2: siyasi statü kaybı geçerli karma anlaşmanın ticaret ve güvence 
   s.t = 12; D.tickTreaty(s, t);
   return {ok: signed.ok && kept && t.status === 'expired' && !c.suGuarantee, info: 'statü kaybında sözleşme korundu; gerçek vadesinde kapandı'};
 });
+T('V0.9.2: Kuzey Kore başlangıçta güvenlik müttefikidir, sıfır ekonomik bağımlılık bağımlı statü gibi sunulmaz', function () {
+  var s = ng(341), c = s.countries.PRK, dep = CW.Influence.dependencyTarget(s, c);
+  return {ok: c.suStatus === 'ally' && CW.Influence.depOf(c) === 0 && dep >= 0 && dep < 40 && s.rel.PRK.SU.mil > 0 && c.gov === 'communist', info: 'ekonomik bağımlılık icat edilmedi; askerî ilişki ve siyasi rejim korundu'};
+});
+T('V0.9.2: kanıtlanmış eski anlaşma adı günlükte onarılır, ilgisiz metin ve ikinci yükleme değişmez', function () {
+  var s = ng(341), t = {parties: ['CHN', 'PRK'], clauses: [{type: 'mil_aid', from: 'CHN', to: 'PRK'}], name: 'Çin–Kore Askerî yardım'};
+  s.treaties.push(t); s.history.push({text: CW.cname(s, 'CHN') + '–' + CW.cname(s, 'PRK') + ' undefined imzalandı'});
+  s.history.push({text: 'İlgisiz undefined sözcüğü'}); s.mig = 8; var fixed = []; CW.Save.runMigrations(s, fixed);
+  var once = JSON.stringify(s); CW.Save.runMigrations(s, []);
+  return {ok: fixed.length === 1 && s.history[s.history.length - 2].text === t.name + ' imzalandı' && s.history[s.history.length - 1].text === 'İlgisiz undefined sözcüğü' && once === JSON.stringify(s), info: 'geçmiş olay uydurulmadan yalnızca bilinen bozuk ad düzeltildi'};
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

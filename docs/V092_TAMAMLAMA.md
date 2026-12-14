@@ -87,3 +87,6 @@ Kaynak yetersiz erken ödeme düğmesi artık gerekçeyle kapalıdır. Tahvilin 
 
 ### 16c2 — izole yeniden doğrulama
 Kaynak snapshot ff2b43eaada0dfe9f3f8a1299fa8bd5fa53c7f6c; yalnız eski toplu ticaret askısı beklentisi yeni sözleşmeye göre düzeltildi. Başarısız 16c koşusunda build geçti, unit269/270; tek hata eski suspended beklentisiydi. Sonraki bağımlı 16d koşusu iptal edildi. Tarih eşikleri korunuyor. Bu aşamanın altı kontrolü yeniden gerekli.
+
+### 16d2 — izole yeniden doğrulama
+Kaynak snapshot 6f38b70a2baa2badfd2e7a936cc7684068308233; yalnız eski toplu ticaret askısı beklentisi yeni sözleşmeye göre düzeltildi. Başarısız 16c koşusunda build geçti, unit269/270; tek hata eski suspended beklentisiydi. Sonraki bağımlı 16d koşusu iptal edildi. Tarih eşikleri korunuyor. Bu aşamanın altı kontrolü yeniden gerekli.
