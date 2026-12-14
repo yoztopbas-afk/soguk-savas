@@ -789,6 +789,24 @@
     if (s.orgs.NAM && s.orgs.NAM.active && s.t % 12 === 0) nonal.forEach(function (x) { if (!CW.isMember(s, 'NAM', x) && Dp.orgUtility(s, x, s.orgs.NAM) > 3) Dp.joinOrg(s, 'NAM', x); });
   };
 
+  // KALİBRASYON: kısa süreli güven düşüşü bağımlı ilişkiyi tek başına bitirmez.
+  // Düşük güven ve bağımlılık bir yıl sürerse statü çözülür; fiilî garnizon bunu geciktirir.
+  Dp.reviewDependency = function (s, c) {
+    var st = c.suStatus, r = s.rel[c.id].SU, dep = c.dep || 0, f = c.flags || (c.flags = {});
+    if (st !== 'dependent' && st !== 'satellite') { delete f.depBad; return; }
+    var bad = (r.trust < -20 && dep < 40) || (r.trust < 15 && dep < 20) || (st === 'satellite' && c.gov !== 'communist');
+    if (!bad || (f.garrison || 0) > s.t) { delete f.depBad; return; }
+    if (f.depBad === undefined) f.depBad = s.t;
+    if (s.t - f.depBad < 12) return;
+    var next = r.trust < -25 ? 'none' : (c.suGuarantee && r.trust >= 10 ? 'ally' : 'strategic');
+    c.suStatus = next; f.stSince = s.t; f.stLost = s.t; delete f.depBad;
+    // Ticaret işbirliği sürüyorsa bütün ekonomik anlaşmaları otomatik olarak feshetme.
+    if (next !== 'none') f.stDropOk = true;
+    ['WARSAW', 'COMECON'].forEach(function (oid) { if (CW.isMember(s, oid, c.id) && Dp.orgRule(s, oid, c.id)) Dp.leaveOrg(s, oid, c.id); });
+    CW.hist(s, c.name + ' Moskova ile ' + CW.World.statusName(st) + ' ilişkisini sona erdirdi.', 2, 'diplomacy');
+    CW.note(s, 'diplomacy', c.name + ': bağımlı ilişki çözülüyor', 'Uzun süredir güven ve bağlılık koşulları sağlanmıyor. Yeni statü: ' + CW.World.statusName(next) + '.', 'country:' + c.id, true);
+  };
+
   // ---------- Ülke yapay zekâsı (her ülke 3 ayda bir karar verir) ----------
   Dp.countryAI = function (s) {
     Object.values(s.countries).forEach(function (c) {
@@ -808,6 +826,7 @@
       // Bölgesel çatışmalar
       CW.Military.aiWar(s, c);
       // Bloktan uzaklaşma
+      Dp.reviewDependency(s, c);
       if (CW.isMember(s, 'NATO', c.id) && s.rel[c.id].USA.trust < -20 && s.rel[c.id].SU.trust > 30 && CW.chance(s, 0.1)) Dp.leaveOrg(s, 'NATO', c.id);
       if (CW.isMember(s, 'WARSAW', c.id) && c.suStatus !== 'satellite' && s.rel[c.id].SU.trust < -25 && CW.chance(s, 0.1)) Dp.leaveOrg(s, 'WARSAW', c.id);
       if (c.suStatus === 'ally' && s.rel[c.id].SU.trust < -10 && CW.chance(s, 0.2)) { c.suStatus = 'none'; CW.note(s, 'diplomacy', c.name + ' Moskova ile ittifakı askıya aldı', '', 'country:' + c.id, true); }
