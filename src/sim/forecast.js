@@ -22,7 +22,7 @@
     var renew = c.fa && c.fa.pol && c.fa.pol.renew;
     (c.treaties || []).forEach(function (t) {
       if (t.status !== 'active') return;
-      if (t.months && c.t - t.start >= t.months && !(renew && t.clauses.every(function (x) { return ['trade', 'clearing', 'cultural', 'science'].indexOf(x.type) >= 0; }))) { t.status = 'expired'; return; }
+      if (t.months && c.t - t.start >= t.months && !(renew && t.clauses.every(function (x) { return ['trade', 'clearing', 'cultural', 'science'].indexOf(x.type) >= 0; }))) { CW.Diplomacy.endTreaty(c, t, 'expired'); return; }
       var el = c.t - t.start;
       t.clauses.forEach(function (x) {
         if (!x.live || x.broken) return; var X = c.countries[x.to];
