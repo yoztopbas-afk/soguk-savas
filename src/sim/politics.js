@@ -284,12 +284,13 @@
   Po.retire = function (s, c, why) { c.retired = s.t + 1; CW.hist(s, c.name + ' ' + why + '.', 1, 'politics'); Po.vacate(s, c); };
   Po.vacate = function (s, c) {
     s.presidium = s.presidium.filter(function (x) { return x !== c.id; });
-    if (c.office) { var k = c.office; c.office = null; var best = Po.bestFor(s, k); if (best) { s.inst[k].head = best.id; best.office = k; CW.note(s, 'politics', s.inst[k].name + ': ' + best.name + ' geçici olarak atandı', 'İsterseniz Kurumlar panelinden başka bir atama yapabilirsiniz.', 'institutions'); } }
+    c.office = null;
+    Object.keys(s.inst).forEach(function (k) { if (s.inst[k].head === c.id) { s.inst[k].head = null; Po.vacateOffice(s, k); var next = s.chars[s.inst[k].head]; CW.note(s, 'politics', s.inst[k].name + ': ' + next.name + ' geçici olarak atandı', 'İsterseniz Kurumlar panelinden başka bir atama yapabilirsiniz.', 'institutions'); } });
   };
   Po.available = function (s) { var y = CW.year(s.t); return Object.values(s.chars).filter(function (c) { return c.alive && !c.retired && !c.arrested && c.from <= y && CW.age(s, c) >= 30; }); };
   Po.bestFor = function (s, inst) {
     var sk = D.institutions[inst].skill;
-    var c = Po.available(s).filter(function (x) { return !x.office && x.id !== s.leaderId; }).sort(function (a, b) { return (b.sk[sk] + b.loyal / 25) - (a.sk[sk] + a.loyal / 25); });
+    var c = Po.available(s).filter(function (x) { return !x.office && !x.dismissed && x.id !== s.leaderId; }).sort(function (a, b) { return (b.sk[sk] + b.loyal / 25) - (a.sk[sk] + a.loyal / 25); });
     if (!c.length) { Po.genChar(s); return Po.bestFor(s, inst); }
     return c[0];
   };
@@ -310,7 +311,7 @@
       var c = cand[0] || Po.genChar(s);
       s.presidium.push(c.id); CW.note(s, 'politics', c.name + ' Prezidyum\'a girdi', D.factions[c.faction].name, 'institutions');
     }
-    if (s.presidium.indexOf(s.leaderId) < 0 && CW.leader(s).alive !== false) s.presidium.unshift(s.leaderId); // V0.9: ölü lider halef seçilene kadar geri eklenmez
+    if (s.presidium.indexOf(s.leaderId) < 0 && CW.leader(s).alive !== false && !CW.leader(s).retired && !CW.leader(s).arrested) s.presidium.unshift(s.leaderId); // V0.9: ölü lider halef seçilene kadar geri eklenmez
   };
   Po.endTerm = function (s, how) {
     var term = s.leaders[s.leaders.length - 1]; if (term.to !== null) return;
@@ -318,8 +319,9 @@
     CW.note(s, 'politics', 'Bir dönem kapandı: ' + term.name, term.summary, 'chronicle');
   };
   Po.setLeader = function (s, id, how) {
-    var c = s.chars[id]; if (!c || !c.alive) return CW.fail('Geçersiz aday');
+    var c = s.chars[id]; if (!c || !c.alive || c.retired || c.arrested) return CW.fail('Geçersiz aday');
     if (s.leaders[s.leaders.length - 1].to === null) Po.endTerm(s, how || 'görevden ayrıldı');
+    delete c.dismissed; c.goal = { k: 'steady', tgt: null, prog: 0, mood: 0, since: s.t };
     s.leaderId = id; if (s.presidium.indexOf(id) < 0) s.presidium.unshift(id);
     s.leaders.push({ id: id, name: c.name, from: s.t, to: null, how: null, log: [], start: CW.Turn.statLine(s) });
     s.power = Math.max(25, s.power * 0.5);
@@ -331,7 +333,7 @@
     return CW.ok();
   };
   Po.successionCandidates = function (s) {
-    return s.presidium.map(function (id) { return s.chars[id]; }).filter(function (c) { return c && c.alive && !c.retired && c.id !== s.leaderId && CW.age(s, c) < 82; })
+    return s.presidium.map(function (id) { return s.chars[id]; }).filter(function (c) { return c && c.alive && !c.retired && !c.arrested && !c.dismissed && c.id !== s.leaderId && CW.age(s, c) < 82; })
       .map(function (c) { var f = s.factions[c.faction]; return { c: c, score: f.str * 100 * (f.app / 50) + c.sk.adm * 2 + c.amb * 10 + (c.goal && c.goal.k === 'throne' ? c.goal.prog * 0.3 : 0) }; })
       .sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
   };
@@ -348,7 +350,7 @@
     if (old && old.amb > 0.6 && s.presidium.indexOf(old.id) >= 0) { var mm = {}; mm[old.faction] = -6; Po.factionShock(s, mm); }
     if (c.office) s.inst[c.office].head = null, Po.vacateOffice(s, c.office);
     if (old) { old.office = null; old.grudge = (old.grudge || 0) - 25; Po.factionShock(s, (function () { var m = {}; m[old.faction] = -6; return m; })()); }
-    I.head = cid; c.office = inst; c.appointedBy = s.leaderId; var m2 = {}; m2[c.faction] = 5; Po.factionShock(s, m2);
+    delete c.dismissed; I.head = cid; c.office = inst; c.appointedBy = s.leaderId; var m2 = {}; m2[c.faction] = 5; Po.factionShock(s, m2);
     Po.recalc(s);
     CW.hist(s, c.name + ' atandı: ' + I.name + (old ? ' (' + old.name + ' görevden alındı)' : ''), 2, 'politics');
     return CW.ok(c.name + ' göreve başladı.');
@@ -369,8 +371,8 @@
     if (arrest && s.laws.security >= 2) return CW.fail('Yasal sınırlar siyasi tutuklamaya izin vermiyor');
     if (arrest && s.power < 45) return CW.fail('Tutuklama için liderlik gücü en az 45 olmalı');
     if (!arrest && c.amb > 0.7 && s.power < 35 && s.presidium.indexOf(cid) >= 0) return CW.fail('Prezidyum çoğunluğu ' + c.name + '\'un uzaklaştırılmasını desteklemiyor (liderlik gücü 35 altında)');
-    s.presidium = s.presidium.filter(function (x) { return x !== cid; });
-    if (c.office) { var k = c.office; c.office = null; Po.vacateOffice(s, k); }
+    if (arrest) c.arrested = s.t + 1; else c.dismissed = s.t + 1;
+    Po.vacate(s, c);
     var m = {}; m[c.faction] = arrest ? -15 : -8; Po.factionShock(s, m);
     s.factions[c.faction].str = Math.max(0.02, s.factions[c.faction].str - (arrest ? 0.03 : 0.015)); Po.normFac(s);
     if (!arrest) c.dismissed = s.t + 1;

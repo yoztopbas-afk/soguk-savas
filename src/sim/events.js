@@ -327,7 +327,7 @@
   def({ id: 'leader_retire', cat: 'politics', critical: true, title: 'Liderin sağlığı',
     text: function (s) { var L = CW.leader(s); return L.name + ' (' + CW.age(s, L) + ' yaşında) ağır sağlık sorunları yaşıyor. Doktorlar yükün azaltılmasını öneriyor; Prezidyum\'da halef konuşuluyor.'; },
     opts: [
-      { t: 'Görevi bırak ve halefi Prezidyum belirlesin', eff: function (s) { CW.Politics.endTerm(s, 'sağlık nedeniyle emekliye ayrıldı'); CW.leader(s).retired = true; Ev.fire(s, 'succession', { why: 'retire' }); } },
+      { t: 'Görevi bırak ve halefi Prezidyum belirlesin', eff: function (s) { CW.Politics.endTerm(s, 'sağlık nedeniyle emekliye ayrıldı'); CW.leader(s).retired = true; CW.Politics.vacate(s, CW.leader(s)); Ev.fire(s, 'succession', { why: 'retire' }); } },
       { t: 'Göreve devam et', eff: function (s) { s.power -= 5; } }
     ] });
   def({ id: 'debt_arrears', defIdx: 0, cat: 'economy', critical: true, title: 'Dış borç ödemeleri durma noktasında',
@@ -425,7 +425,7 @@
   };
   Ev.oust = function (s, successor, how) {
     CW.Politics.endTerm(s, how);
-    var L = CW.leader(s); L.retired = true; s.presidium = s.presidium.filter(function (i) { return i !== L.id; });
+    var L = CW.leader(s); L.retired = true; CW.Politics.vacate(s, L);
     CW.Politics.setLeader(s, successor, how);
     CW.note(s, 'politics', 'Liderlik değişti', L.name + ' ' + how + '. Yeni lider: ' + s.chars[successor].name + '. Devleti yönetmeye devam ediyorsunuz.', 'politics', true);
   };

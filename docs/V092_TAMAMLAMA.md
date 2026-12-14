@@ -42,3 +42,9 @@ Kök neden: statü teklifleri ve kuruluş kurma/davet yolu aynı vetoları kulla
 - Kaynaklar: `src/data/tuning.js`, `src/sim/diplomacy.js`, `src/sim/region.js`, `src/sim/ties.js`, `src/sim/turn.js`, `src/sim/world.js`, `tests/run-tests.cjs`.
 - [Actions 49292803457](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49292803457), kaynak SHA `865b0a8`: build çıkış 0 (0 sn); unit çıkış 0 (198 sn); history çıkış 0 (32 sn); scenarios çıkış 0 (18 sn); fuzz çıkış 0 (38 sn); ui çıkış 0 (74 sn). Toplam: 247 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
 - Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-10-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+### V0.9.2 / 11 — fix: görevden ayrılan başkanların kurum bağlarını ve halefiyetini temizle (doğrulandı)
+- Kök neden/sonuç: Ortak görev boşaltma bütün kurum referanslarını temizler; emekli, tutuklu veya görevden alınmış kişi otomatik aynı makama dönmez. Yeni liderin eski halefiyet hedefi kapanır; migration 5 eski başkanları onarır. Geçici atama bildirimi korunur.
+- Kaynaklar: `src/sim/events.js`, `src/sim/politics.js`, `src/sim/turn.js`, `tests/run-tests.cjs`.
+- [Actions 49293718309](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49293718309), kaynak SHA `3e449e0`: build çıkış 0 (0 sn); unit çıkış 0 (231 sn); history çıkış 0 (39 sn); scenarios çıkış 0 (21 sn); fuzz çıkış 0 (44 sn); ui çıkış 0 (75 sn). Toplam: 250 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-11-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.

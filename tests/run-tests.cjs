@@ -1603,6 +1603,28 @@ T('V0.9.2: yabancı askerî yardım bağışçının stokundan gelir ve SSCB ba�
   F.mil = 0; s.t++; D.tickTreaty(s, t);
   return {ok: r.ok && repeated && transfer > 0 && Math.abs(transfer - received) < 1e-8 && X.foreignMilAid === received && dep === CW.Influence.dependencyTarget(s, X) && s.econ.reserves === reserves && s.countries.SU.mil === suMil, info: 'donör/alıcı aktarımı ' + transfer.toFixed(2) + '; boş stok aktarılmadı'};
 });
+T('V0.9.2: görevden ayrılan lider kurum başkanı olarak kalmaz', function () {
+  var s = ng(341, 'beria'), c = CW.leader(s), k = c.office; CW.Events.oust(s, 'malenkov', 'görevden ayrıldı');
+  return { ok: c.retired && !c.office && (!k || s.inst[k].head !== c.id) && s.leaderId === 'malenkov' && CW.leader(s).goal.k === 'steady' && s.notes.some(function (n) { return /geçici olarak atandı/.test(n.title); }) && s.presidium.indexOf(c.id) < 0, info: c.name + ' → ' + CW.leader(s).name };
+});
+T('V0.9.2: tutuklu ve görevden alınmış başkanlar otomatik yeniden atanmaz; eski kayıt onarımı idempotenttir', function () {
+  var s = ng(341), P = CW.Politics, c = s.chars[s.inst.economy.head], k = 'economy'; s.power = 90;
+  var r = P.demote(s, c.id, false), removed = r.ok && s.inst[k].head !== c.id;
+  c.office = k; s.inst[k].head = c.id; s.mig = 4;
+  var fixed = []; CW.Save.runMigrations(s, fixed); var second = []; CW.Save.runMigrations(s, second);
+  var after = s.inst[k].head !== c.id && !c.office;
+  var leader = CW.leader(s); leader.retired = true; var before = JSON.stringify(s), invalid = P.setLeader(s, leader.id, 'deneme');
+  return {ok: removed && after && fixed.length >= 1 && second.length === 0 && !invalid.ok && before === JSON.stringify(s), info: 'görevden alınma, onarım ve geçersiz lider reddi'};
+});
+T('V0.9.2: ölü veya tutuklu başkanın office alanı bozuk olsa da bütün kurum bağları temizlenir', function () {
+  var ok = ['dead', 'arrested'].every(function (kind) {
+    var s = ng(341), c = s.chars[s.inst.science.head]; c.office = null;
+    if (kind === 'dead') c.alive = false; else c.arrested = 1;
+    s.mig = 4; var fixed = []; CW.Save.runMigrations(s, fixed);
+    return fixed.length > 0 && Object.keys(s.inst).every(function (k) { return s.inst[k].head !== c.id; }) && s.presidium.indexOf(c.id) < 0;
+  });
+  return {ok: ok, info: 'ölü ve tutuklu başkanların eski kurum referansları onarıldı'};
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
