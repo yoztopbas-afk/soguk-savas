@@ -100,6 +100,15 @@
     return m;
   };
 
+  // Aylık ruble finansmanı: önce vadesi gelen anapara ve bütçe dengesi, sonra hazine, emisyon ve tahvil.
+  // Hazine bir döviz rezervi değildir. Eski kayıtlarda geçmiş fazlalar tahmin edilmez; bakiye sıfırdan başlar.
+  E.financing = function (e, B) {
+    var bal = B.bal / 12, due = (B.principalDue || 0) / 12, cash = Math.max(0, e.treasury || 0);
+    var gap = Math.max(0, due - bal), draw = Math.min(cash, gap), deposit = Math.max(0, bal - due);
+    var emission = Math.max(0, -bal - draw) * e.policy.emission;
+    return { due: due, draw: draw, deposit: deposit, emission: emission, bonds: Math.max(0, gap - draw - emission), cash: cash + deposit - draw };
+  };
+
   E.month = function (s) {
     E.diffuse(s); // V0.9: teknolojinin ekonomide yaygınlaşması
     var e = s.econ, P = e.policy, L = s.laws;
@@ -163,7 +172,7 @@
     if (grainExp$ > 0) { foodAvail = foodNeed * 1.04; e.foodBal = 1.04; }
     // Döviz (milyon $ / ay)
     var energyRaw$ = Math.max(0, surplus) * 1000 * E.RUB_USD * 0.8 * e.oilIdx / 12 * (s.sci.done.indexOf('gasexport') >= 0 ? 1.6 : 1);
-    // V0.8.3: dünya enerji pazarı sınırsız değil — satış büyüdükçe fiyat düşer ve alıcı bulmak zorlaşır (KALİBRASYON: CW.TUNE.fx.energyMkt0, yılda %3 büyür)
+    // V0.8.3: dünya enerji pazarı sınırsız değil — satış büyüdükçe fiyat düşer ve alıcı bulmak zorlaşır (KALİBRASYON: CW.TUNE.fx.energyMkt0 ve energyMktGrow)
     var TF = CW.TUNE.fx, eCap = TF.energyMkt0 * Math.pow(1 + TF.energyMktGrow, Math.max(0, CW.year(s.t) - 1953)) * (s.flags.pipeline ? 1.3 : 1) /* V0.9: Avrupa'ya gaz boru hattı pazarı genişletir */, energyExp$ = eCap * (1 - Math.exp(-energyRaw$ / eCap)); e.energyMkt = energyRaw$ > 0 ? energyExp$ / energyRaw$ : 1;
     var rawExp$ = out.heavy * 0.02 * 1000 * E.RUB_USD / 12;
     var gold$ = P.gold > 0 ? Math.min(P.gold, e.gold) * 1.15 : 0; if (gold$) { e.gold -= Math.min(P.gold, e.gold); P.gold = 0; }
@@ -175,7 +184,8 @@
     var target = 1500 + 6 * (machImp$ + consImp$ + 30);
     // V0.8.3: ithalat politikası kapalı olsa da bakanlık, rezerv hedefin 2 katını aşınca fazlayı yavaşça tüketim malı ve makineye harcar (atıl döviz birikmez)
     var autoImp$ = P.techImports && e.reserves > target ? (e.reserves - target) * TF.absorbOn * CW.clamp(e.reserves / (3 * target), 1, TF.absorbOnMax) : (e.reserves > target * 2 ? (e.reserves - target * 2) * TF.absorbOff : 0); e.autoImp = autoImp$ * 12;
-    consImp$ += autoImp$ * 0.6; machImp$ += autoImp$ * 0.4; e.tfp = (e.tfp || 1) * (1 + autoImp$ * 0.4 / 1e6);
+    consImp$ += autoImp$ * 0.6; machImp$ += autoImp$ * 0.4; // KALİBRASYON: aynı dönemde sınırsız makine ithalatı sınırsız verimlilik artışı yaratmaz.
+    var importGain = autoImp$ * 0.4 / 1e6; e.tfp = (e.tfp || 1) * (1 + importGain / (1 + importGain / 0.001));
     // V0.4.1: döviz yoksa makine ve tüketim malı ithalatı yapılamaz (rezerv 300 milyon $'ın altında orantılı kısılır)
     if (s.flags.importFreeze !== undefined && s.t < s.flags.importFreeze) { machImp$ *= CW.TUNE.fx.freezeMult; consImp$ *= CW.TUNE.fx.freezeMult; }
     var fxRoom = CW.clamp((e.reserves + exp$ - tradeT.imp) / 300, 0, 1);
@@ -207,9 +217,8 @@
     var nomG = (e.gdp / e.gdpPrev - 1);
     var wagePush = [-0.002, 0.0, 0.004][P.wages + 1];
     var absorb = (P.rate - 0.03) * 0.25 / 12;
-    var emissionM = B.bal < 0 ? -B.bal / 12 * P.emission : 0;
-    var withdraw = B.bal > 0 ? -B.bal / 12 * 0.5 : 0;
-    e.M = Math.max(10, e.M * (1 + 0.85 * nomG + wagePush - absorb) + emissionM + withdraw);
+    var finance = E.financing(e, B);
+    e.M = Math.max(10, e.M * (1 + 0.85 * nomG + wagePush - absorb) + finance.emission + finance.draw - finance.deposit);
     var f = CW.clamp([0.05, 0.45, 0.9][L.prices] + 0.05 * L.ownership, 0, 0.95);
     var O = e.M / (e.kM * G * e.P) - 1;
     var Pprev = e.P;
@@ -220,12 +229,10 @@
     e.shortage = CW.clamp((1 - f) * Math.max(0, e.overhang) * 2.2 + Math.max(0, 1 - e.foodBal) * 1.5 + Math.max(0, 1 - e.energyCon) * 0.5, 0, 1);
     e.shortAcc = CW.clamp((e.shortAcc || 0) + (e.shortage > 0.4 ? 1 : -0.5) / 12, 0, 8); // kronik kıtlık (yıl)
     e.blackMkt = 0.35 * Math.max(0, e.shortage - 0.25); // karaborsaya kaçan tüketim malı payı
-    // Finansman: emisyon / iç borçlanma
-    if (B.bal < 0) {
-      var bondNeed = -B.bal / 12 * (1 - P.emission) + B.principalDue / 12;
-      if (bondNeed > 0) E.addDomestic(s, bondNeed, 'Otomatik açık finansmanı (devlet tahvili)', 120);
-    } else if (B.principalDue > 0) { E.addDomestic(s, Math.max(0, B.principalDue / 12 - B.bal / 12 * 0.5), 'Tahvil çevirme', 120); }
+    // Önce eski tahvillerin taksitleri ödenir; yeni ihraç aynı ay ikinci bir taksit doğurmaz.
+    e.treasury = finance.cash;
     e.debt.forEach(function (d) { if (d.kind !== 'dom' || d.left <= 0) return; d.principal -= d.principal / d.left; d.left--; });
+    if (finance.bonds > 0) E.addDomestic(s, finance.bonds, B.bal < 0 ? 'Otomatik açık finansmanı (devlet tahvili)' : 'Tahvil çevirme', 120);
     e.domDebt = CW.sum(e.debt.filter(function (d) { return d.kind === 'dom'; }), function (d) { return d.principal; });
     e.extDebt = CW.sum(e.debt.filter(function (d) { return d.kind === 'ext'; }), function (d) { return d.principal; });
     // Sermaye birikimi

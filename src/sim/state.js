@@ -45,7 +45,7 @@
     e.labor = L0; e.gdp = 150; e.gdp0 = 150; e.gdpPrev = 150; e.growth = 0.05; e.P = 1; e.infl = 0; e.M = 80; e.kM = 80 / (1.05 * (22 + 40 * 0.6 + 5)); e.overhang = 0.05; e.shortage = 0.05;
     e.policy = { invest: 0.12, defense: 0.09, social: 0.06, science: 0.012, culture: 0.003, intel: 0.005, foodSub: 1, emission: 0.5, rate: 0.03, wages: 0, grainAuto: true, consumerImports: 0, techImports: 1, gold: 0 };
     e.reserves = 1500; e.gold = 2000; e.foodBal = 1.0; e.energyBal = 1.1; e.ls = 1; e.expect = 0.97; e.shock = 0; e.drag = 0;
-    e.debt = []; e.budget = {}; e.trade = {}; e.programs = []; e.planEff = 1; e.oilIdx = 1; e.grainPrice = 1;
+    e.debt = []; e.treasury = 0; e.budget = {}; e.trade = {}; e.programs = []; e.planEff = 1; e.oilIdx = 1; e.grainPrice = 1;
     e.domDebt = 25; // önceki devlet tahvilleri (milyar ruble, kalibrasyon)
     e.debt.push({ id: 'd0', kind: 'dom', lender: 'Halk (1940\'lar zorunlu devlet tahvilleri)', principal: 25, rate: 0.02, term: 240, left: 240, pay: 0 });
     e.budget = { rev: {}, exp: {}, bal: 0 };

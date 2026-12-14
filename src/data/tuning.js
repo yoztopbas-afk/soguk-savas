@@ -17,9 +17,9 @@
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     fx: {
-      energyMkt0: 2500,    // dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (milyon $/ay; ~30 milyar $/yıl). Satış bu ölçeğe yaklaştıkça
-                           // ek satışın getirisi azalır: 1988'de ~7 milyar $/ay, 2006'da ~12 milyar $/ay (tarihsel Sovyet/Rusya satışları bunun altında)
-      energyMktGrow: 0.03, // yıllık pazar büyümesi
+      energyMkt0: 1800,    // dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (milyon $/ay; ~21,6 milyar $/yıl). Satış bu ölçeğe yaklaştıkça
+                           // ek satışın getirisi azalır: 1988'de ~4,3 milyar $/ay, 2006'da ~6,7 milyar $/ay (tarihsel Sovyet/Rusya satışları bunun altında)
+      energyMktGrow: 0.025, // yıllık pazar büyümesi
       absorbOn: 0.04,      // ithalat politikası açıkken rezerv hedefi üstündeki fazlanın aylık harcanma oranı
       absorbOnMax: 2.5,    // rezerv hedefin çok üstündeyse oran en fazla bu kat hızlanır
       absorbOff: 0.02,     // politika kapalıyken: hedefin 2 katı üstündeki fazlanın aylık harcanma oranı
