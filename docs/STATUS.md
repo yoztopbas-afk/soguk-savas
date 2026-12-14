@@ -33,6 +33,13 @@
 - [Actions 49298205949](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49298205949), kaynak SHA `339b2c0`: build çıkış 0 (0 sn); unit çıkış 0 (244 sn); history çıkış 0 (39 sn); scenarios çıkış 0 (20 sn); fuzz çıkış 0 (43 sn); ui çıkış 0 (76 sn). Toplam: 253 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
 - Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-12-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
 
+
+### V0.9.2 / 13 — fix: üs krizinin somut tavizini ve karar önizlemesini uygula (doğrulandı)
+- Kök neden/sonuç: Üs krizinde geri adım gerçek üs maddelerini kapatır; ilgisiz hakları korur. UI testi iki çözünürlükte aynı tohum ve gerçek karar komutlarıyla hazırlanır.
+- Kaynaklar: `src/sim/events.js`, `src/sim/military.js`, `tests/run-tests.cjs`, `tests/ui-smoke.py`.
+- [Actions 49302538784](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49302538784), kaynak SHA `e253ca2b5e75d4fb6a4120ba301e213a145f3c35`: build çıkış 0 (0 sn); unit çıkış 0 (303 sn); history çıkış 0 (48 sn); scenarios çıkış 0 (25 sn); fuzz çıkış 0 (57 sn); ui çıkış 0 (77 sn). Toplam: 255 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-13-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
 ## Tamamlanan özellikler (çalışıyor ve testli)
 
 ### V0.9.1 — Oyun testi düzeltmeleri (kullanıcının Mart 1953–Ekim 1955 kampanyası)

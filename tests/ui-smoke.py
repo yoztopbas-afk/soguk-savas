@@ -2,6 +2,7 @@
 #   python3 tests/ui-smoke.py dist/soguk-savas.html
 # Her iki öncelikli çözünürlükte (1366x768, 1920x1080) temel akışları dener; JS hatalarını yakalar.
 import sys, os
+from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 path = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'dist', 'soguk-savas.html'))
@@ -21,7 +22,7 @@ def run(W, H):
             if r.request.url.startswith('file:') or r.request.url.startswith('data:'): return r.continue_()
             netreq.append(r.request.url); return r.abort()
         pg.route('**/*', route)
-        pg.goto('file://' + path); pg.wait_for_timeout(300)
+        pg.goto(Path(path).as_uri()); pg.wait_for_timeout(300)
         tag = '%dx%d' % (W, H)
         # V0.8.5: lider seçiminde portreler (paket görselleri)
         ok_lc = pg.locator('#start .lc .lcpt img.pt').count() == pg.locator('#start .lc').count() and pg.locator('#start .lc').count() >= 3
@@ -31,6 +32,7 @@ def run(W, H):
         ok_m = n_sec == 11 and 'Ekonominin temelleri' in pg.evaluate("document.querySelector('#manual article').textContent")
         pg.keyboard.press('Escape'); pg.wait_for_timeout(150)
         check(tag + ' V0.8.2: oyun kılavuzu başlangıç ekranından açılır, bölümler arasında gezilir, Esc ile kapanır', ok_m and pg.evaluate("!document.getElementById('manual').classList.contains('open')"), '%d bölüm' % n_sec)
+        pg.locator('#seedIn').fill('1953')  # İki çözünürlük aynı deterministik fixture ile karşılaştırılır.
         pg.locator('button', has_text='Yönetimi devral').click(); pg.wait_for_timeout(400)
         check(tag + ' başlangıç kritik dosyası açılır', pg.locator('#modal.open').count() == 1)
         check(tag + ' V0.8: karar seçeneklerinde beklenen sonuç ve bakan görüşleri', pg.locator('#modal .pv').count() >= 2 and pg.locator('#modal .pvnote').count() == 1, '%d önizleme' % pg.locator('#modal .pv').count())
@@ -258,6 +260,20 @@ def run(W, H):
         pg.evaluate("CW.UI.open('overview')"); pg.wait_for_timeout(250)
         ok_p3 = pg.locator('details.ovsec[data-k=plan]').count() == 1 and 'Ek: Beş yıllık planlar' in pg.evaluate("(function(){return CW.UI.bookChapters(CW.UI.s).map(function(c){return c[1]}).join('|')})()")
         check(tag + ' V0.8.7: beş yıllık plan ekranı (taslak, yönelim ve hedef seçimi, onay), Genel bakış özeti, kitap eki', ok_p1 and ok_p2 and ok_p3, '%s %s %s %s %s' % (pv, ok_p1, nx, ok_p2, ok_p3))
+        # Gerçek kritik kararlar sonuçlanmadan arka plandaki ekonomi düğmesine tıklanamaz.
+        # Kararlar silinmez; varsayılan geçerli seçenek gerçek UI işleyicisinden uygulanır.
+        for pending_step in range(40):
+            pending = pg.evaluate("""(function(){var s=CW.UI.s,d=s.decisions.filter(function(x){return x.critical;})[0];if(!d)return null;CW.UI.decision(d.id);return {id:d.id,idx:CW.Events.defaultIdx(s,d)};})()""")
+            if pending is None:
+                close_button = pg.locator('#modal.open [data-a=closeModal]')
+                if close_button.count(): close_button.click()
+                assert pg.locator('#modal.open').count() == 0, 'Karar penceresi geçerli kapanış olmadan açık kaldı'
+                break
+            pg.locator('#modal .opt[data-id="%s"][data-v="%s"]' % (pending['id'], pending['idx'])).click()
+            pg.wait_for_timeout(150)
+            assert not pg.evaluate("(function(id){return CW.UI.s.decisions.some(function(d){return d.id===id;});})", pending['id']), 'Kritik karar uygulanamadı: ' + pending['id']
+        else:
+            raise AssertionError('Kritik karar döngüsü 40 adımda sonuçlanmadı')
         # V0.8.8: Prezidyum hedefleri, seçenek karşılaştırması, oynanış günlüğü, sayfa içi onay
         pg.evaluate("(function(){var s=CW.UI.s;CW.UI.s.presidium.forEach(function(id){var c=s.chars[id];if(c&&c.goal)c.goal.since=-99;});CW.UI.tab.pol='pres';CW.UI.open('politics');})()"); pg.wait_for_timeout(300)
         t8 = pg.evaluate("document.body.textContent")
