@@ -198,9 +198,9 @@
     return v;
   };
 
-  Dp.validate = function (s, draft) {
-    if (!draft || !draft.parties || draft.parties.length < 2 || draft.parties.indexOf('SU') < 0) return 'Anlaşmanın en az bir yabancı tarafı olmalı';
-    if (!draft.clauses || !draft.clauses.length) return 'Anlaşmada en az bir madde olmalı';
+  Dp.validate = function (s, draft, foreign) {
+    if (!draft || !Array.isArray(draft.parties) || draft.parties.length < 2 || (!foreign && draft.parties.indexOf('SU') < 0)) return 'Anlaşmanın en az bir yabancı tarafı olmalı';
+    if (!Array.isArray(draft.clauses) || !draft.clauses.length) return 'Anlaşmada en az bir madde olmalı';
     // V0.8.2: motor düzeyinde doğrulama — süre, taraflar, sayısal alanlar ve mükerrer maddeler
     if (draft.clauses.length > 12) return 'Bir anlaşmada en fazla 12 madde olabilir';
     if (draft.months !== undefined && !(isFinite(+draft.months) && +draft.months >= 0 && +draft.months <= 600)) return 'Anlaşma süresi 0–600 ay olmalı';
@@ -209,6 +209,9 @@
     for (var i = 0; i < draft.clauses.length; i++) {
       var c = draft.clauses[i];
       if (!c || !Dp.TYPES[c.type]) return 'Geçersiz madde';
+      if (['trade', 'clearing', 'credit', 'aid', 'tech', 'mil_aid', 'security_guarantee', 'base', 'cultural', 'nonaggression', 'status'].indexOf(c.type) >= 0 && (!c.from || !c.to)) return 'Madde için gönderen ve alıcı gerekli';
+      if (c.phase !== undefined && !(num(c.phase, 0, 600) && Math.round(c.phase) === c.phase)) return 'Madde başlangıç ayı 0–600 arasında tam sayı olmalı';
+      if (c.type === 'mil_aid' && c.amt !== undefined && !num(c.amt, 1, 5000)) return 'Askerî yardım tutarı 1–5000 arasında olmalı';
       if (c.from && c.to && c.from === c.to) return 'Madde bir tarafı kendisiyle eşleştiriyor';
       var key = c.type === 'credit' || c.type === 'aid' || c.type === 'trade' || c.type === 'clearing' || c.type === 'cultural' || c.type === 'nonaggression' ? c.type + '|' + [c.from, c.to].sort().join('|') : c.type === 'armscontrol' ? 'armscontrol' : [c.type, c.from || '', c.to || '', c.field || '', c.kind || '', c.terr || '', c.war || '', c.org || '', c.status || ''].join('|');
       if (seen[key]) return 'Aynı madde bir anlaşmada iki kez yer alamaz (' + Dp.TYPES[c.type] + ')';
@@ -218,7 +221,7 @@
       if (c.type === 'trade' && c.lvl !== undefined && !num(c.lvl, 1, 3)) return 'Ticaret düzeyi 1–3 olmalı';
       if (c.type === 'tech') { if (!CW.DATA.fields[c.field]) return 'Geçersiz teknoloji alanı'; if (c.to === 'SU' && s.flags['tech_' + c.from + '_' + c.field] !== undefined && s.t - s.flags['tech_' + c.from + '_' + c.field] < CW.TUNE.dip.techCooldown) return CW.cname(s, c.from) + ' bu alanda son 5 yıl içinde teknoloji verdi'; }
       if (c.type === 'armscontrol') { if (draft.parties.indexOf('USA') < 0) return 'Silah sınırlama yalnızca SSCB ile ABD arasında yapılır'; if (s.flags.armsTreatyT !== undefined && s.t - s.flags.armsTreatyT < CW.TUNE.dip.armsGap) return 'Son silah sınırlama anlaşmasından bu yana 48 ay geçmedi'; if ((s.flags.armsControl || 0) >= 3) return 'Silah sınırlamanın bütün aşamaları tamamlandı'; }
-      if ((c.from && draft.parties.indexOf(c.from) < 0 && c.from !== 'SU') || (c.to && draft.parties.indexOf(c.to) < 0 && c.to !== 'SU' && c.type !== 'embargo')) return 'Madde tarafları anlaşma tarafı değil: ' + Dp.clauseText(s, c);
+      if ((c.from && draft.parties.indexOf(c.from) < 0) || (c.to && draft.parties.indexOf(c.to) < 0 && c.type !== 'embargo')) return 'Madde tarafları anlaşma tarafı değil: ' + Dp.clauseText(s, c);
       if (c.type === 'credit' && c.from === 'SU' && s.econ.reserves < 0) return 'Rezervler negatif';
       if (c.type === 'territory' && s.terr[c.terr] !== c.from) return 'Devredilen bölge tarafın elinde değil';
     }
@@ -236,6 +239,7 @@
   Dp.concDone = function (s, cl) { if (cl.kind === 'berlin' && s.flags.berlinOpen) return true; if (cl.kind === 'austriaNeutral' && s.flags.austriaFree) return true; if (cl.kind === 'leftLegal' && cl.from && s.countries[cl.from] && s.countries[cl.from].flags.leftLegal) return true; return !!s.flags[Dp.concKey(cl)]; };
   Dp.recent = function (s, xid, months) { return s.treaties.filter(function (t) { return t.parties.indexOf(xid) >= 0 && t.parties.indexOf('SU') >= 0 && s.t - t.start < months; }).length; };
   Dp.sign = function (s, draft, ev) {
+    var validation = Dp.validate(s, draft, true); if (validation) return CW.fail(validation);
     var invalid = draft.clauses.map(function (c) { return c.type === 'status' ? Dp.statusVeto(s, c.to, c.status) : c.type === 'org_join' ? Dp.orgRule(s, c.org, c.from) || Dp.joinVeto(s, c.org, c.from) : null; }).filter(Boolean)[0];
     if (invalid) return CW.fail(invalid);
     var t = { id: CW.uid(s, 't'), name: draft.name || Dp.autoName(s, draft), parties: draft.parties.slice(), clauses: CW.deep(draft.clauses), start: s.t, months: +draft.months || 0, status: 'active', proposer: draft.proposer || 'SU' };
@@ -252,7 +256,7 @@
     if (CW.Ties && CW.Ties.onEvent) CW.Ties.onEvent(s, 'treaty', t.parties);
     // V0.9 "düşmanımın dostu": güvenlik, silah, üs ve statü maddeleri karşı tarafın rakiplerince hatırlanır
     if (CW.Ties) t.clauses.forEach(function (c) {
-      var heavy = { security_guarantee: 8, alliance: 8, base: 6, status: 6, arms: 6, tech: c.field === 'defense' ? 5 : 0, aid: 2, credit: 1 }[c.type] || 0;
+      var heavy = { security_guarantee: 8, alliance: 8, base: 6, status: 6, mil_aid: 6, tech: c.field === 'defense' ? 5 : 0, aid: 2, credit: 1 }[c.type] || 0;
       if (heavy && c.from && c.to && c.from !== c.to) CW.Ties.backing(s, c.from, c.to, heavy, CW.cname(s, c.from) + ' rakibimiz ' + CW.cname(s, c.to) + ' ile ' + (Dp.TYPES[c.type] || 'anlaşma').toLowerCase() + ' yaptı');
     });
     if (su) CW.Economy.computeBudget(s);
@@ -323,6 +327,11 @@
       if (c.type === 'credit' && c.from === 'SU' && c.disb > 0) { c.disb--; X.aidSU += c.amt / 1000 / 12 * 1.5; }
       if (c.type === 'credit' && c.from === 'SU' && !c.disb && X && el > 24 && el < 24 + (c.term || 120)) { s.econ.reserves += c.amt / (c.term || 120) * (X.stab > 0.3 ? 1 : 0.2); }
       if (c.type === 'mil_aid' && c.from === 'SU' && X) { X.milAid = (X.milAid || 0) + 0.15; }
+      if (c.type === 'mil_aid' && !Dp.hasSU(t) && X && c.suppliedT !== s.t) {
+        c.suppliedT = s.t;
+        var F = s.countries[c.from], supplied = F ? Math.min(Math.max(0, F.mil), CW.TUNE.dip.foreignArmsMonthly) : 0;
+        if (supplied > 0) { F.mil -= supplied; X.foreignMilAid = (X.foreignMilAid || 0) + supplied; }
+      }
       if (c.type === 'cultural' && Dp.hasSU(t)) { s.culture.soft += 0.01; }
     });
     if (t.months && el >= t.months) {

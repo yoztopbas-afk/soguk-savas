@@ -166,8 +166,8 @@
       c.g = c.g + (g - c.g) * 0.1;
       c.gdp *= 1 + c.g / 12; c.pop *= 1 + (POPG[c.region] || 0.015) / 12;
       c.warDamage *= 0.97; if (c.recon) c.recon--;
-      var milT = Math.sqrt(c.gdp) * (0.6 + (s.rel[c.id] ? s.rel[c.id].SU.threat / 60 : 0)) + (c.milAid || 0);
-      c.mil += (milT - c.mil) * 0.01; c.milAid = (c.milAid || 0) * 0.98;
+      var milT = Math.sqrt(c.gdp) * (0.6 + (s.rel[c.id] ? s.rel[c.id].SU.threat / 60 : 0)) + (c.milAid || 0) + (c.foreignMilAid || 0);
+      c.mil += (milT - c.mil) * 0.01; c.milAid = (c.milAid || 0) * 0.98; c.foreignMilAid = (c.foreignMilAid || 0) * CW.TUNE.dip.foreignArmsRetain;
       // İstikrar
       var legit = { democracy: 0.08, monarchy: 0.0, communist: 0.02, military: -0.05, authoritarian: -0.02, colonial: 0 }[c.gov] || 0;
       var polar = c.gov !== 'communist' ? Math.max(0, c.left - 0.3) * 0.5 : Math.max(0, 0.6 - c.left) * 0.3;

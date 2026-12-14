@@ -38,7 +38,7 @@
         t.clauses.forEach(function (c) {
           if (c.type === 'trade' || c.type === 'clearing') o.trade = Math.max(o.trade, c.lvl || 1);
           if ((c.type === 'aid' || c.type === 'credit') && c.to) o.aid[c.to] = (o.aid[c.to] || 0) + 1;
-          if ((c.type === 'arms' || (c.type === 'tech' && c.field === 'defense')) && c.to) o.arms[c.to] = (o.arms[c.to] || 0) + 1;
+          if ((c.type === 'mil_aid' || (c.type === 'tech' && c.field === 'defense')) && c.to) o.arms[c.to] = (o.arms[c.to] || 0) + 1;
           if (c.type === 'security_guarantee' || c.type === 'alliance' || c.type === 'nonaggression') o.sec = 1;
         });
       }
