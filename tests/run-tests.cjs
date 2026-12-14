@@ -893,7 +893,12 @@ T('V0.8.4: Uyarı sistemi simülasyonu değiştirmez (36 ay, açık/kapalı ayn�
 });
 T('V0.8.4: Bütün önerileri motor uygular ya da gerekçeyle reddeder (çökme ve geçersiz sayı yok)', () => {
   let n = 0, ok = 0, bad = [];
-  for (const seed of [100, 101]) { const s = ng(seed); AP.autoDecide(CW, s); for (let y = 0; y < 3; y++) { run(s, 60); Object.values(s.warn.list).filter(e => e.st !== 'resolved').forEach(e => e.recs.forEach((r, i) => { const c = CW.deep(s); let out; try { out = W84.exec(c, e.k, i); } catch (er) { bad.push(e.k + '/' + r.a + ': ' + er.message); return; } n++; if (out && typeof out.ok === 'boolean') ok++; if (AP.badNumbers(c.econ).length) bad.push(e.k + '/' + r.a + ' NaN'); })); } }
+  const probe = s => Object.values(s.warn.list).filter(e => e.st !== 'resolved').forEach(e => e.recs.forEach((r, i) => { const c = CW.deep(s); let out; try { out = W84.exec(c, e.k, i); } catch (er) { bad.push(e.k + '/' + r.a + ': ' + er.message); return; } n++; if (out && typeof out.ok === 'boolean') ok++; if (AP.badNumbers(c.econ).length) bad.push(e.k + '/' + r.a + ' NaN'); }));
+  for (const seed of [100, 101]) { const s = ng(seed); AP.autoDecide(CW, s); for (let y = 0; y < 3; y++) { run(s, 60); probe(s); } }
+  // Kurgusal kriz fixture'ı: kapsama sayısı pasif kampanyada tesadüfen doğan krizlere bağlı kalmasın.
+  const fixture = ng(120); AP.autoDecide(CW, fixture);
+  fixture.econ.shortage = 0.75; fixture.econ.foodBal = 0.7; fixture.econ.energyBal = 0.7; fixture.econ.reserves = 250;
+  W84.month(fixture, true); probe(fixture);
   return { ok: n > 20 && ok === n && !bad.length, info: n + ' öneri denendi, ' + ok + ' geçerli yanıt' + (bad.length ? '; ' + bad.slice(0, 3).join('; ') : '') };
 });
 T('V0.8.4: Dokuz alanın her birinde dedektörler belirlenen koşulda çalışır', () => {
