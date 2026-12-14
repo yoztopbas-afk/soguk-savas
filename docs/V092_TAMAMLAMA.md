@@ -72,3 +72,6 @@ Merkezî model nüfusu ayrı bölgesel nüfusu dışlıyordu; toplam GSYH kapsam
 
 ### 16c — Statü kaybı ve anlaşma bağımsızlığı (aday)
 I.lost siyasi statü düşüşünde ticaret içeren bütün karma anlaşmaları askıya alıyordu. Toplu askı kaldırıldı; ihlal, fesih, taraf kaybı ve gerçek vade mevcut ortak sona erme yolunda kalır. Hedefli yeni regresyon: 1 geçti, 0 kaldı. Altı tam kontrol bekleniyor.
+
+### 16d — Küçük veri bütünlüğü (aday)
+PRK ekonomik bağımlılığı sıfırken bağımlı statüdeydi; yeni oyun güvenlik müttefikliğiyle başlar, uydurma yardım/bağımlılık eklenmez. İki 1978 kaydında 6 ve 4 bozuk günlük başlığı/metni bulundu: eski arms türünün undefined anlaşma adı. Migration 9 yalnızca kanıtlanmış taraf adı ve askerî yardım sözleşmesini eşler; olay içeriği değişmez. Yeni iki regresyon dahil V0.9.2 seti 44 geçti, 0 kaldı. Altı tam kontrol bekleniyor.
