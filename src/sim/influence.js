@@ -218,16 +218,28 @@
     });
     if (done.length || left.length) {
       var txt = (done.length ? 'Karşı teklif: ' + done.join(', ') + '. ' : '') + (left.length ? 'Yanıtsız bırakıldı: ' + left.join(', ') + '.' : '') + (r.mode === 'auto' ? ' Yıllık yetki: ' + CW.fmt(r.spent) + ' / ' + CW.fmt(r.cap) + ' milyon $.' : '');
-      I.faLog(s, txt); CW.note(s, 'diplomacy', 'Dışişleri: Washington tekliflerine rutin yanıt', txt, 'diplomacy');
+      I.faLog(s, txt);
+      // KALİBRASYON: otomatik rutin işlemler günlüğe geçer; oyuncu bunlar için sürekli bildirim almaz.
+      if (r.mode === 'auto' && (r.lastRoutineNote === undefined || s.t - r.lastRoutineNote >= 6)) { r.lastRoutineNote = s.t; CW.note(s, 'diplomacy', 'Dışişleri: Washington tekliflerine rutin yanıt', txt, 'diplomacy'); }
     }
   };
   I.rivalMonth = function (s, ids) {
-    if (!ids.length) return;
+    if (!ids.length && !(s.fa && s.fa.rival && (s.fa.rival.pending || []).length)) return;
     var r = I.fa(s).rival;
-    var strat = ids.filter(function (id) { return I.strategic(s, s.countries[id]); }), rout = ids.filter(function (id) { return strat.indexOf(id) < 0; });
-    if (r.mode === 'ask') { CW.Events.queue(s, 'rival_dossier', { ids: ids }); return; }
-    I.routine(s, rout);
-    if (strat.length) CW.Events.queue(s, 'rival_dossier', { ids: strat });
+    var all = (r.pending || []).concat(ids).filter(function (id, i, a) { return a.indexOf(id) === i && s.countries[id] && s.countries[id].alive; });
+    var strat = all.filter(function (id) { return I.strategic(s, s.countries[id]); }), rout = all.filter(function (id) { return strat.indexOf(id) < 0; });
+    r.pending = [];
+    // KALİBRASYON: rutin dosyalar en çok altı ayda bir, stratejik vakalar beklemeden.
+    if (r.mode === 'ask') {
+      if (rout.length && (r.lastAsk === undefined || s.t - r.lastAsk >= 6)) { strat = strat.concat(rout); r.lastAsk = s.t; }
+      else r.pending = rout;
+    } else I.routine(s, rout);
+    if (!strat.length) return;
+    var d = s.decisions.filter(function (x) { return x.ev === 'rival_dossier'; })[0];
+    if (d) {
+      d.ctx.ids = d.ctx.ids.concat(strat).filter(function (id, i, a) { return a.indexOf(id) === i; });
+      var def = CW.Events.DEFS.rival_dossier; d.text = def.text(s, d.ctx); d.optLabels = def.opts(s, d.ctx).map(function (o) { return { t: o.t, danger: !!o.danger }; });
+    } else CW.Events.queue(s, 'rival_dossier', { ids: strat });
   };
 
   // ---------- Karar dosyaları ----------
@@ -250,7 +262,7 @@
       var ids = (x.ids || []).filter(function (id) { return s.countries[id] && s.countries[id].alive; });
       var st = ids.filter(function (id) { return I.strategic(s, s.countries[id]); }), ro = ids.filter(function (id) { return st.indexOf(id) < 0; });
       var tot = ids.reduce(function (a, id) { return a + I.counterCost(s.countries[id]); }, 0);
-      return 'Washington bu ay ' + ids.length + ' ortağımıza yardım ve pazar teklif etti. ' +
+      return 'Washington son dönemde ' + ids.length + ' ortağımıza yardım ve pazar teklif etti. ' +
         (st.length ? 'Stratejik önemde: ' + names(s, st).join(', ') + '; bunların kaybı ticaret anlaşmalarını ve bölgedeki konumumuzu sarsar. ' : '') +
         (ro.length ? 'Rutin: ' + names(s, ro).join(', ') + '; bakanlık bu ülkelere verilecek yanıtın kendisine bırakılmasını öneriyor. ' : '') +
         'Hepsine karşı teklif toplam ' + CW.fmt(tot) + ' milyon $ tutar.';

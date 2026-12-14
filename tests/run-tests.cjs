@@ -1523,6 +1523,15 @@ T('V0.9.2: bütçe fazlası ve hazine kullanımı aylık ruble hesabında korunu
   e.treasury = a.cash; var b = E.financing(e, { bal: -120, principalDue: 24 });
   return { ok: a.cash === 8 && a.bonds === 0 && b.cash === 0 && b.draw === 8 && b.emission === 1 && b.bonds === 3 && a.due + a.deposit === 10 && b.draw + b.emission + b.bonds === 12, info: 'hazine ' + a.cash + ' → ' + b.cash + ', tahvil ' + b.bonds };
 });
+T('V0.9.2: rutin Washington dosyaları birikir, stratejik dosya beklemez', function () {
+  var s = ng(341), I = CW.Influence; s.decisions = []; I.rivalMonth(s, ['FIN']); var first = s.decisions.length; s.decisions = []; s.t++; I.rivalMonth(s, ['FIN']); var second = s.decisions.length; I.rivalMonth(s, ['FRA']); var urgent = s.decisions.filter(function (d) { return d.ev === 'rival_dossier'; })[0]; s.decisions = []; s.t += 5; I.rivalMonth(s, []);
+  return { ok: first === 1 && second === 0 && urgent && urgent.ctx.ids.indexOf('FRA') >= 0 && s.decisions.some(function (d) { return d.ev === 'rival_dossier' && d.ctx.ids.indexOf('FIN') >= 0; }), info: 'rutin dosya ' + first + '/' + second + ', stratejik ' + !!urgent };
+});
+T('V0.9.2: özerklik talebinin çözümü aynı üyeden 60 ay tekrar gelmez', function () {
+  var s = ng(341), O = CW.Orgs, o = s.orgs.WARSAW; if (!o) o = CW.Diplomacy.foundOrg(s, 'WARSAW', 'SU', ['SU', 'POL']); o.members = ['SU', 'POL']; CW.Powers.init(s); s.sats.POL.mood = 40; s.countries.POL.sov = 0.8;
+  var first = O.autonomyCandidate(s, o); O.autonomyResolved(s, 'POL'); s.t += 59; var before = O.autonomyCandidate(s, o); s.t++; var after = O.autonomyCandidate(s, o);
+  return { ok: first === 'POL' && !before && after === 'POL', info: first + '/' + before + '/' + after };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

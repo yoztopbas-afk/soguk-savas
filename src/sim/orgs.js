@@ -14,6 +14,16 @@
   var vote = function (s, o, f) { var yes = 0, no = 0, list = []; mem(s, o).forEach(function (m) { if (m === 'SU') return; var v = f(m); if (v > 0.1) yes++; else if (v < -0.1) no++; list.push([m, v]); }); return { yes: yes, no: no, list: list }; };
   var sovOf = function (s, id) { var c = s.countries[id]; return c && c.sov !== undefined ? c.sov : 0.5; };
 
+  // KALİBRASYON: aynı muhatabın çözümlenmiş özerklik talebi beş yıl gündeme dönmez.
+  O.autonomyCandidate = function (s, o) {
+    return mem(s, o).filter(function (m) {
+      return m !== 'SU' && sovOf(s, m) >= 0.55 && s.sats && s.sats[m] && s.sats[m].mood < 55 &&
+        (!(o.autonomyT && o.autonomyT[m] !== undefined) || s.t - o.autonomyT[m] >= 60) &&
+        !s.decisions.some(function (d) { return d.ev === 'org_item' && d.ctx.k === 'autonomy' && d.ctx.x === m; });
+    }).sort(function (a, b) { return sovOf(s, b) - sovOf(s, a); })[0];
+  };
+  O.autonomyResolved = function (s, id) { var o = s.orgs.WARSAW; if (o) { o.autonomyT = o.autonomyT || {}; o.autonomyT[id] = s.t; } };
+
   // ---------- Gündem maddeleri ----------
   O.ITEMS = {
     NATO: [
@@ -26,13 +36,13 @@
       { k: 'feud', n: 'Üyeler arası anlaşmazlık', cond: function (s, o) { return O.feud(s, o) !== null; }, run: function (s, o) { var f = O.feud(s, o); coh(o, -0.03); s.pairs[f.k] = Math.min(100, (s.pairs[f.k] || 0) + 4); return CW.cname(s, f.a) + ' ile ' + CW.cname(s, f.b) + ' arasındaki anlaşmazlık ittifakı sarsıyor'; } }
     ],
     WARSAW: [
-      { k: 'autonomy', n: 'Özerklik talepleri', cond: function (s, o) { return mem(s, o).some(function (m) { return m !== 'SU' && sovOf(s, m) >= 0.55 && s.sats && s.sats[m] && s.sats[m].mood < 55; }); }, su: true,
-        run: function (s, o) { var x = mem(s, o).filter(function (m) { return m !== 'SU' && sovOf(s, m) >= 0.55 && s.sats && s.sats[m]; }).sort(function (a, b) { return sovOf(s, b) - sovOf(s, a); })[0]; CW.Events.queue(s, 'org_item', { org: o.id, k: 'autonomy', x: x }); return CW.cname(s, x) + ' ortak komutada daha fazla söz hakkı istiyor'; } },
+      { k: 'autonomy', n: 'Özerklik talepleri', cond: function (s, o) { return !!O.autonomyCandidate(s, o); }, su: true,
+        run: function (s, o) { var x = O.autonomyCandidate(s, o); CW.Events.queue(s, 'org_item', { org: o.id, k: 'autonomy', x: x }); return CW.cname(s, x) + ' ortak komutada daha fazla söz hakkı istiyor'; } },
       { k: 'command', n: 'Ortak komuta ve tatbikatlar', run: function (s, o) { coh(o, 0.02); return 'Ortak tatbikat ve komuta düzenlemesi kabul edildi'; } }
     ],
     COMECON: [
       { k: 'special', n: 'Üretimde uzmanlaşma', run: function (s, o) { var m = mem(s, o).filter(function (x) { return x !== 'SU'; }); for (var i = 0; i + 1 < m.length; i += 2) { var r = T().ensure(s, m[i], m[i + 1]) || T().get(s, m[i], m[i + 1]); if (r) r.trade = Math.min(100, r.trade + 3); } coh(o, 0.01); return 'Üyeler arası üretim uzmanlaşması genişledi'; } },
-      { k: 'energy', n: 'Sovyet enerji fiyatları', cond: function (s) { return s.econ.oilIdx > 1.2; }, su: true, run: function (s, o) { CW.Events.queue(s, 'org_item', { org: o.id, k: 'energy' }); return 'Üyeler Sovyet petrolünün dünya fiyatının altında kalmasını istiyor'; } },
+      { k: 'energy', n: 'Sovyet enerji fiyatları', cond: function (s, o) { return s.econ.oilIdx > 1.2 && (o.energyT === undefined || s.t - o.energyT >= 12); }, su: true, run: function (s, o) { CW.Events.queue(s, 'org_item', { org: o.id, k: 'energy' }); return 'Üyeler Sovyet petrolünün dünya fiyatının altında kalmasını istiyor'; } },
       { k: 'dominance', n: 'Moskova\'nın hâkimiyetine itiraz', cond: function (s, o) { return mem(s, o).some(function (m) { return m !== 'SU' && sovOf(s, m) >= 0.6; }); }, run: function (s, o) { var x = mem(s, o).filter(function (m) { return m !== 'SU' && sovOf(s, m) >= 0.6; })[0]; coh(o, -0.03); if (s.sats && s.sats[x]) s.sats[x].mood = Math.max(0, s.sats[x].mood - 2); return CW.cname(s, x) + ' ortak planlamada Moskova\'nın ağırlığına itiraz etti'; } }
     ],
     NAM: [
@@ -120,11 +130,11 @@
     },
     opts: function (s, x) {
       if (x.k === 'autonomy') return [
-        { t: 'Kabul et: ortak komutada söz hakkı', eff: function (s2) { var o = s2.orgs.WARSAW; if (o) o.cohesion = Math.max(0, o.cohesion - 0.05); if (s2.sats && s2.sats[x.x]) s2.sats[x.x].mood = Math.min(100, s2.sats[x.x].mood + 8); CW.remember(s2, x.x, 'SU', 'visit', 6, 'Moskova özerklik talebimizi kabul etti'); } },
-        { t: 'Reddet: komuta birliği korunmalı', eff: function (s2) { var o = s2.orgs.WARSAW; if (o) o.cohesion = Math.min(1, o.cohesion + 0.02); if (s2.sats && s2.sats[x.x]) s2.sats[x.x].mood = Math.max(0, s2.sats[x.x].mood - 6); CW.remember(s2, x.x, 'SU', 'snub', -6, 'Moskova özerklik talebimizi reddetti'); } } ];
+        { t: 'Kabul et: ortak komutada söz hakkı', eff: function (s2) { O.autonomyResolved(s2, x.x); var o = s2.orgs.WARSAW; if (o) o.cohesion = Math.max(0, o.cohesion - 0.05); if (s2.sats && s2.sats[x.x]) s2.sats[x.x].mood = Math.min(100, s2.sats[x.x].mood + 8); CW.remember(s2, x.x, 'SU', 'visit', 6, 'Moskova özerklik talebimizi kabul etti'); } },
+        { t: 'Reddet: komuta birliği korunmalı', eff: function (s2) { O.autonomyResolved(s2, x.x); var o = s2.orgs.WARSAW; if (o) o.cohesion = Math.min(1, o.cohesion + 0.02); if (s2.sats && s2.sats[x.x]) s2.sats[x.x].mood = Math.max(0, s2.sats[x.x].mood - 6); CW.remember(s2, x.x, 'SU', 'snub', -6, 'Moskova özerklik talebimizi reddetti'); } } ];
       if (x.k === 'energy') return [
-        { t: 'Sübvansiyonu sürdür (yılda ~600 milyon $ döviz kaybı)', eff: function (s2) { s2.flags.comeconSubsidy = s2.t; s2.econ.reserves -= 600; Object.keys(s2.sats || {}).forEach(function (id) { s2.sats[id].mood = Math.min(100, s2.sats[id].mood + 4); }); var o = s2.orgs.COMECON; if (o) o.cohesion = Math.min(1, o.cohesion + 0.04); } },
-        { t: 'Kademeli olarak dünya fiyatına geç', eff: function (s2) { Object.keys(s2.sats || {}).forEach(function (id) { s2.sats[id].mood = Math.max(0, s2.sats[id].mood - 5); }); var o = s2.orgs.COMECON; if (o) o.cohesion = Math.max(0, o.cohesion - 0.05); s2.econ.reserves += 300; } } ];
+        { t: 'Sübvansiyonu sürdür (yılda ~600 milyon $ döviz kaybı)', eff: function (s2) { s2.flags.comeconSubsidy = s2.t; s2.econ.reserves -= 600; Object.keys(s2.sats || {}).forEach(function (id) { s2.sats[id].mood = Math.min(100, s2.sats[id].mood + 4); }); var o = s2.orgs.COMECON; if (o) { o.energyT = s2.t; o.cohesion = Math.min(1, o.cohesion + 0.04); } } },
+        { t: 'Kademeli olarak dünya fiyatına geç', eff: function (s2) { Object.keys(s2.sats || {}).forEach(function (id) { s2.sats[id].mood = Math.max(0, s2.sats[id].mood - 5); }); var o = s2.orgs.COMECON; if (o) { o.energyT = s2.t; o.cohesion = Math.max(0, o.cohesion - 0.05); } s2.econ.reserves += 300; } } ];
       if (x.k === 'condemn') return [
         { t: 'Veto et', eff: function (s2) { s2.culture.prestige -= 2; CW.remember(s2, x.x, 'SU', 'aid', 6, 'Moskova BM\'de bizi korudu'); Object.keys(s2.countries).forEach(function (id) { var c = s2.countries[id]; if (c.alive && c.gov === 'democracy' && CW.orient(s2, id) < 0.2 && id !== x.x && (CW.hashStr(id + s2.t) % 4 === 0)) CW.remember(s2, id, 'SU', 'snub', -2, 'Moskova BM\'de saldırganı korudu'); }); } },
         { t: 'Çekimser kal', eff: function (s2) { CW.remember(s2, x.x, 'SU', 'snub', -6, 'Moskova BM\'de bizi yalnız bıraktı'); var c = s2.countries[x.x]; if (c) { c.flags.unSanction = s2.t; c.gdp *= 0.995; } } },
