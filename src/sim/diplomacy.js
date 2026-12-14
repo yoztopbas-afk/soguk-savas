@@ -165,6 +165,7 @@
   };
   Dp.evalUSA = function (s, draft) {
     var u = s.us, total = (u.posture === 'detente' ? 12 : u.posture === 'rollback' ? -15 : 0) + s.rel.USA.SU.trust / 5 - u.hawk * 10 + (s.tension - 50) / 5 + (u.approval < 0.45 ? 4 : 0), items = [];
+    if (CW.Statesmanship) total += CW.Statesmanship.score(s, draft, 'USA');
     draft.clauses.forEach(function (cl, i) {
       var v = 0;
       if (cl.type === 'armscontrol') v = 6 + u.weariness * 10 + (u.deficit > 0.03 ? 6 : 0);

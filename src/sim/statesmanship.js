@@ -31,7 +31,7 @@
   G.promise = function (s, who, other, kept, reason) {
     var g = G.init(s); g.credibility[who] = CW.clamp(G.reliability(s, who) + (kept ? CW.TUNE.geo.promiseGain : -CW.TUNE.geo.promiseLoss), 0, 1);
     CW.remember(s, other, who, kept ? 'treaty' : 'violation', kept ? 4 : -12, reason);
-    if (other !== 'SU' && other !== 'USA') G.memory(s, other, who, kept ? 2 : -5, reason);
+    if (other !== 'SU') G.memory(s, other, who, kept ? 2 : -5, reason);
   };
   G.deterrence = function (s, sp, id) {
     var c = s.countries[id], power = sp === 'SU' ? s.countries.SU.mil : s.us.mil;
