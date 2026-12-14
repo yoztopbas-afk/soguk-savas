@@ -7,7 +7,7 @@
 
 ## V0.9.3 geliştirmesi — 15 Aralık 2026
 
-Dal `v0.9.3`, taban a4f7445. Lider kanalı/koşullu taahhüt temeli ve7 hedefli test hazır; tam testler bekleniyor. ABD kaynaklı rekabet, krizler, arayüz ve12 tam kampanya henüz tamamlanmadı. Sürüm0.9.2 korunuyor. Ayrıntı: V093_UYGULAMA.md.
+Dal `v0.9.3`, taban a4f7445. İlk temel commit 2fcbf31 için altı zorunlu test Actions 49419169864 üzerinde geçti. İkinci geliştirme: bütçeden ayrılan ABD yardım kaynağı, fonlanmış teklifler/teslimat, askerî müdahale kapasitesi, koşullu siyasi haklar, gerçek kriz tavizleri, ekonomik ağ ağırlıkları ve lider masası. `node tests/statesmanship.cjs`: 22/22 geçti (yerel, tek süreç ~3 sn). İkinci değişikliklerin altı zorunlu testi, tarayıcı doğrulaması ve12 tam kampanyası henüz yapılmadı; sonuç bekleniyor. Sürüm0.9.2 korunuyor.
 
 ## V0.9.2 — önceki doğrulanmış teslim
 

@@ -8,13 +8,14 @@
 
   // ================= DİPLOMASİ =================
   P.diplomacy = function (s) {
-    var T = U.tabs('dip', [['list', 'Ülkeler'], ['editor', 'Anlaşma masası'], ['treaties', 'Anlaşmalar'], ['orgs', 'Kuruluşlar'], ['req', 'Gelen talepler']]), h = T.html;
+    var T = U.tabs('dip', [['list', 'Ülkeler'], ['leaders', 'Lider görüşmeleri'], ['editor', 'Anlaşma masası'], ['treaties', 'Anlaşmalar'], ['orgs', 'Kuruluşlar'], ['req', 'Gelen talepler']]), h = T.html;
     if (T.cur === 'list') {
       var sort = U.dipSort || 'trust';
       h += '<div class="row small">Sırala: ' + [['trust', 'Güven'], ['econ', 'Ekonomik'], ['threat', 'Tehdit'], ['gdp', 'GSYH']].map(function (x) { return btn(x[1], 'dipSort', { v: x[0] }, null, 'sm ' + (sort === x[0] ? '' : 'sec')); }).join('') + '</div>';
       var list = alive(s).filter(function (c) { return s.rel[c.id]; }).sort(function (a, b) { return sort === 'gdp' ? b.gdp - a.gdp : s.rel[b.id].SU[sort] - s.rel[a.id].SU[sort]; });
       h += '<table><tr><th>Ülke</th><th>Statü</th><th class="r">Güven</th><th class="r">Ekon.</th><th class="r">Askerî</th><th class="r">Tehdit</th></tr>' + list.map(function (c) { var R = s.rel[c.id].SU; return '<tr class="click" data-a="side" data-v="country" data-id="' + c.id + '"><td>' + CW.FLAG.svg(s, c.id, 18, 12, 'fi') + E(c.name) + (CW.Portrait.leaderId && CW.Portrait.leaderId(s, c.id) ? ' <span class="ptin ptxs" title="' + E(c.leader) + '">' + CW.Portrait.leader(s, c.id, 16, 20) + '</span>' : '') + '</td><td class="small">' + CW.World.statusName(c.suStatus) + '</td><td class="r ' + (R.trust < 0 ? 'neg' : 'pos') + '">' + CW.fmt(R.trust) + '</td><td class="r">' + CW.fmt(R.econ) + '</td><td class="r">' + CW.fmt(R.mil) + '</td><td class="r">' + CW.fmt(R.threat) + '</td></tr>'; }).join('') + '</table>';
     }
+    if (T.cur === 'leaders') h += U.leaderDesk(s);
     if (T.cur === 'editor') h += U.editor(s);
     if (T.cur === 'treaties') {
       var act = s.treaties.filter(function (t) { return t.status === 'active'; }), old = s.treaties.filter(function (t) { return t.status !== 'active'; });
@@ -69,6 +70,8 @@
     f += '<label class="f">Madde türü</label><select data-c="cbType">' + Object.keys(Dp.TYPES).filter(function (k) { return k !== 'status'; }).map(function (k) { return '<option value="' + k + '"' + (k === t ? ' selected' : '') + '>' + Dp.TYPES[k] + '</option>'; }).join('') + '</select>';
     var needFrom = ['ceasefire', 'armscontrol'].indexOf(t) < 0, needTo = ['concession', 'neutrality', 'org_join', 'reduce_presence', 'ceasefire', 'armscontrol'].indexOf(t) < 0 || (t === 'concession' && cb.kind === 'recognize') || t === 'concession';
     if (needFrom) f += '<div class="grid2"><div><label class="f">Veren / yükümlü taraf</label><select id="cbFrom">' + pOpts(cb.from) + '</select></div>' + (needTo ? '<div><label class="f">Alan / hedef taraf</label><select id="cbTo">' + pOpts(cb.to, t === 'embargo') + '</select></div>' : '') + '</div>';
+    if (t === 'support') f += '<label class="f">Destek konusu</label><select id="cbTopic"><option value="un">BM</option><option value="crisis">Mevcut kriz</option></select>';
+    if (t === 'limit_cooperation') f += '<label class="f">Askerî işbirliği sınırlandırılacak devlet</label><select id="cbTarget">' + pOpts(cb.target, true) + '</select>';
     if (t === 'trade') f += '<label class="f">Düzey</label><select id="cbLvl">' + [1, 2, 3].map(function (i) { return '<option' + (cb.lvl === i ? ' selected' : '') + '>' + i + '</option>'; }).join('') + '</select>';
     if (t === 'credit' || t === 'aid') f += '<div class="grid3"><div><label class="f">' + (t === 'aid' ? 'Yıllık tutar' : 'Tutar') + ' (mn $)</label><input type="number" id="cbAmt" value="' + cb.amt + '" min="10" max="5000"></div>' + (t === 'credit' ? '<div><label class="f">Faiz</label><input type="number" id="cbRate" value="' + cb.rate + '" step="0.005" min="0" max="0.2"></div><div><label class="f">Vade (ay)</label><input type="number" id="cbTerm" value="' + cb.term + '" min="12" max="360"></div>' : '') + '</div>';
     if (t === 'tech') f += '<label class="f">Alan</label><select id="cbField">' + Object.keys(D.fields).map(function (k) { return '<option value="' + k + '"' + (cb.field === k ? ' selected' : '') + '>' + D.fields[k].name + '</option>'; }).join('') + '</select>';
@@ -100,7 +103,7 @@
     if (g('cbFrom') !== undefined) cb.from = g('cbFrom'); if (g('cbTo') !== undefined) cb.to = g('cbTo');
     if (g('cbLvl')) cb.lvl = +g('cbLvl'); if (g('cbAmt')) cb.amt = +g('cbAmt'); if (g('cbRate')) cb.rate = +g('cbRate'); if (g('cbTerm')) cb.term = +g('cbTerm');
     if (g('cbField')) cb.field = g('cbField'); if (g('cbWar') !== undefined) cb.war = g('cbWar'); if (g('cbKind')) cb.kind = g('cbKind'); if (g('cbOrg')) cb.org = g('cbOrg'); if (g('cbTerr')) cb.terr = g('cbTerr');
-    cb.phase = +(g('cbPhase') || 0);
+    cb.phase = +(g('cbPhase') || 0); cb.topic = g('cbTopic'); cb.target = g('cbTarget');
     if (document.getElementById('dName')) U.draft.name = document.getElementById('dName').value;
   };
   H.cbType = function (el) { readCb(); U.cb.type = el.value; U.render(); };
@@ -110,10 +113,12 @@
     readCb(); var cb = U.cb, c = { type: cb.type, phase: cb.phase };
     var s = U.s;
     if (['ceasefire', 'armscontrol'].indexOf(cb.type) < 0) c.from = cb.from;
-    if (['trade', 'clearing', 'credit', 'aid', 'embargo_lift', 'embargo', 'tech', 'mil_aid', 'security_guarantee', 'nonaggression', 'cultural', 'territory', 'base'].indexOf(cb.type) >= 0) c.to = cb.to;
+    if (['port', 'support', 'limit_cooperation', 'trade', 'clearing', 'credit', 'aid', 'embargo_lift', 'embargo', 'tech', 'mil_aid', 'security_guarantee', 'nonaggression', 'cultural', 'territory', 'base'].indexOf(cb.type) >= 0) c.to = cb.to;
     if (cb.type === 'concession' && cb.kind === 'recognize') c.to = cb.to;
     if (cb.type === 'concession' && cb.kind !== 'recognize') c.to = cb.to;
     if (c.from && c.to && c.from === c.to) return U.toast('Veren ve alan taraf aynı olamaz', 'bad');
+    if (cb.type === 'support') { c.topic = cb.topic; if (c.topic === 'crisis' && s.crisis) c.crisis = s.crisis.id; }
+    if (cb.type === 'limit_cooperation') c.target = cb.target;
     if (cb.type === 'trade') c.lvl = cb.lvl;
     if (cb.type === 'credit') { c.amt = cb.amt; c.rate = cb.rate; c.term = cb.term; }
     if (cb.type === 'aid') c.amt = cb.amt;

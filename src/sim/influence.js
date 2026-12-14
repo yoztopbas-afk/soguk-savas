@@ -80,7 +80,7 @@
       tot += g; suW += g * w; if (w === 0 && CW.orient(s, c.id) < -0.25) usW += g;
       suFx += g * (c.suStatus === 'econ' && !trd[c.id] ? 0.08 : w) * 0.9; // milyon $/yıl: ticaret fazlası, hammadde, ödeme (V0.9 düzeltme: ticaret anlaşması olmayan ekonomik ortak az döviz getirir)
       // Kaptırma riski: ABD ortağımıza göz dikti
-      if (w > 0 && w < 0.75 && rel.USA.trust > rel.SU.trust + 12 && (!c.flags.rivalCd || s.t > c.flags.rivalCd)) { c.flags.rivalCd = s.t + 24; rivalQ.push(c.id); }
+      // V0.9.3: rakip dosyası gerçek ABD teklifi oluşturulduğunda açılır (Statesmanship.usStrategy).
       // Statü kaybının sonuçları
       var last = c.flags.lastSt || c.suStatus || 'none';
       if ((STW[last] || 0) > 0 && (STW[c.suStatus || 'none'] || 0) < (STW[last] || 0) && !c.flags.stDropOk) I.lost(s, c, last);

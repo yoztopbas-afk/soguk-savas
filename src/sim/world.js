@@ -355,8 +355,7 @@
     Object.values(s.countries).forEach(function (c) {
       if (!c.alive || c.id === 'USA') return; var g = c.id === 'SU' ? s.econ.gdp * 3.8 : c.gdp; tot += g;
       if (CW.isMember(s, 'BW', c.id)) dollar += g * 0.8 + (CW.orient(s, c.id) < -0.2 ? g * 0.2 : 0);
-      if (c.id === 'SU' || Object.values(s.orgs).some(function (o) { return o.active && o.ben.clearing && o.members.indexOf(c.id) >= 0; })) alt += g;
-      else if (s.treaties.some(function (t) { return t.status === 'active' && t.clauses.some(function (x) { return x.live && x.type === 'clearing' && (x.from === c.id || x.to === c.id); }); })) alt += g * 0.6;
+      alt += g * (CW.Statesmanship ? CW.Statesmanship.integration(s, c.id) : (c.id === 'SU' ? 1 : 0));
     });
     var share = u.gdp / (u.gdp + tot);
     var hT = CW.clamp(0.25 + 0.55 * dollar / Math.max(1, dollar + alt) + 0.4 * (share - 0.3) - (u.flags && u.flags.goldShock ? 0.05 : 0) - (u.debt > 1.2 ? 0.1 : 0), 0.1, 0.95);
@@ -464,21 +463,12 @@
   };
   U.ai = function (s) {
     var u = s.us;
-    // 1) Kalkınma yardımı: kararsız ülkelere
-    if (s.t % 2 === 0) {
-      var best = null, bs = 0;
-      Object.values(s.countries).forEach(function (c) {
-        if (!c.alive || c.id === 'SU' || c.id === 'USA' || c.suStatus === 'satellite' || c.gov === 'communist') return;
-        var o = CW.orient(s, c.id); if (o < -0.6) return;
-        var sc = Math.sqrt(c.gdp) * (o + 0.6) * (1 + c.left) * (u.posture === 'detente' ? 0.7 : 1);
-        if (sc > bs) { bs = sc; best = c; }
-      });
-      if (best && u.aid > 0.004) { best.aidUS += (1.5 + u.aid * 100) * (CW.Rivals ? CW.Rivals.mult(s, 'aid') : 1); CW.remember(s, best.id, 'USA', 'aid', 5, 'ABD kalkınma yardımı'); if (CW.chance(s, 0.3)) CW.news(s, 'ABD ' + best.name + '\'a ekonomik yardım paketi açıkladı', null, 1); }
-    }
+    // ABD stratejik yardımı mevcut bütçeden ayrılan kaynağı ve ortak anlaşma motorunu kullanır.
+    if (CW.Statesmanship) CW.Statesmanship.usStrategy(s);
     // 2) Gizli operasyonlar
     if (u.posture !== 'detente' && CW.chance(s, (0.03 + u.hawk * 0.03) * (CW.Rivals ? CW.Rivals.mult(s, 'covert') : 1))) {
       var tg = Object.values(s.countries).filter(function (c) { return c.alive && c.id !== 'SU' && c.suStatus !== 'satellite' && c.suStatus !== 'soviet' && (c.gov === 'communist' || c.eco > 0.15) && c.stab < 0.62 && ['americas', 'mideast', 'asia', 'africa'].indexOf(c.region) >= 0; });
-      if (tg.length) { var c = CW.pick(s, tg); if (CW.KGB) CW.KGB.ciaOpen(s, c); else { c.usBacked = (c.usBacked || 0) + 0.6; c.subv = (c.subv || 0) + 0.12; } } // V0.9: CIA programı (KGB modülü)
+      if (tg.length && CW.Statesmanship.usBudget(s).cash >= CW.TUNE.geo.covertCost) { var c = CW.pick(s, tg); var gb = CW.Statesmanship.usBudget(s); gb.cash -= CW.TUNE.geo.covertCost; gb.spent += CW.TUNE.geo.covertCost; if (CW.KGB) CW.KGB.ciaOpen(s, c); else { c.usBacked = (c.usBacked || 0) + 0.6; c.subv = (c.subv || 0) + 0.12; } } // V0.9: CIA programı (KGB modülü)
     }
     // 3) Bölgesel ittifaklar
     var yr = CW.year(s.t);

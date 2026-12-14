@@ -19,7 +19,7 @@
   Mi.position = function (w) { return w.terr.length ? CW.sum(w.terr, function (t) { return t.ctrl; }) / w.terr.length : 0.5; };
   // V0.5.1: ABD'nin ikili savunma anlaşmaları (yıl aralığı) ve ABD üsleri; Sovyet saldırısında ABD doğrudan savaşa girer
   Mi.US_PACT = { KOR: [1953, 9999], JPN: [1951, 9999], PHL: [1951, 9999], TWN: [1954, 1979], AUS: [1951, 9999], NZL: [1951, 9985] };
-  Mi.usProtects = function (s, id) { var c = s.countries[id], p = Mi.US_PACT[id], y = CW.year(s.t); return !!(c && ((p && y >= p[0] && y <= p[1]) || (c.bases && c.bases.indexOf('USA') >= 0))); };
+  Mi.usProtects = function (s, id) { var c = s.countries[id], p = Mi.US_PACT[id], y = CW.year(s.t); return !!(c && ((p && y >= p[0] && y <= p[1]) || (c.bases && c.bases.indexOf('USA') >= 0) || (c.guar && c.guar.indexOf('USA') >= 0))); };
   // V0.5.1: Batı'nın garanti ettiği tarafsızlar (Avusturya 1955 Devlet Antlaşması) ve Batı Avrupa'nın NATO dışı demokrasileri: saldırı uluslararası kriz doğurur
   Mi.guaranteed = function (s, id) { var c = s.countries[id]; if (!c) return false; if (id === 'AUT') return CW.year(s.t) >= 1955 || !!s.flags.austriaTreaty; return c.region === 'europe' && c.gov === 'democracy' && ['FIN'].indexOf(id) < 0; };
   // V0.5.1: işgale direnç (arazi, ulusal birlik, gerilla geleneği); Sovyet kayıplarını ve savaş süresini belirler
@@ -96,6 +96,7 @@
     if (tgt >= 6 && (u.posture === 'detente' || u.weariness > 0.4)) tgt = 5;
     if (tgt >= 5 && u.weariness > 0.6) tgt = 4;
     tgt = CW.clamp(Math.round(tgt), 0, 6);
+    if (CW.Statesmanship) tgt = CW.Statesmanship.interventionCap(s, w, tgt);
     if (s.t % 4 === 0 && tgt !== w.usLevel) {
       w.usLevel += Math.sign(tgt - w.usLevel);
       if (w.usLevel === 6) { CW.hist(s, 'ABD ' + w.name + '\'na doğrudan askerî müdahalede bulundu.', 3, 'military'); CW.news(s, 'ABD birlikleri ' + w.name + '\'na girdi', null, 3); CW.tens(s, 6); if (w.suLevel >= 5) Mi.crisisCheck(s, 'direct_' + w.id); }
@@ -394,10 +395,12 @@
     else if (opt === 'negotiate') p = 0.35 + det * 2.5 - u.hawk * 0.25 + hot * 1.5 + trust;
     else if (opt === 'escalate') p = (1 - r) * 0.35 * CW.clamp(CW.Influence.milRatio(s), 0.5, 1.3) * (CW.Nuke ? CW.Nuke.escMult(s) : 1);
     else if (opt === 'un') p = 0.3 + (s.culture.soft || 0) / 250 + (1 - r) * 0.15;
+    if (CW.Statesmanship && (opt === 'un' || opt === 'negotiate' || opt.indexOf('deal_') === 0)) p += CW.clamp((CW.Statesmanship.support(s, 'SU', 'crisis') - CW.Statesmanship.support(s, 'USA', 'crisis')) * 0.02, -0.1, 0.1);
     return { p: CW.clamp(p, 0.02, 0.95) };
   };
   Mi.applyDeal = function (s, k, pk, fromUS) {
     var how = 'deal';
+    if (CW.Statesmanship && CW.Statesmanship.crisisTerms) CW.Statesmanship.crisisTerms(s, k, pk, fromUS);
     if (pk === 'mutual') { if (k.cause.indexOf('base') === 0) s.flags.usMissilesTurkeyOut = s.t; s.culture.prestige += 1; }
     if (pk === 'guarantee') { if (k.stake && s.countries[k.stake]) { var C = s.countries[k.stake]; C.flags = C.flags || {}; C.flags.usGuarantee = s.t; C.usBacked = 0; } s.culture.prestige -= fromUS ? 0 : 1; if (k.cause.indexOf('base') === 0 && fromUS) s.flags.usMissilesTurkeyOut = s.t; }
     if (pk === 'trade') { s.culture.prestige -= 2; s.us.cocomPlus = false; s.flags.crisisTrade = s.t; s.us.approval -= 0.02; }

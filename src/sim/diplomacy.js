@@ -253,6 +253,7 @@
     var invalid = draft.clauses.map(function (c) { return c.type === 'status' ? Dp.statusVeto(s, c.to, c.status) : c.type === 'org_join' ? Dp.orgRule(s, c.org, c.from) || Dp.joinVeto(s, c.org, c.from) : null; }).filter(Boolean)[0];
     if (invalid) return CW.fail(invalid);
     var t = { id: CW.uid(s, 't'), name: draft.name || Dp.autoName(s, draft), parties: draft.parties.slice(), clauses: CW.deep(draft.clauses), start: s.t, months: +draft.months || 0, status: 'active', proposer: draft.proposer || 'SU', geo: !!draft.geo };
+    if (CW.Statesmanship && CW.Statesmanship.fund) CW.Statesmanship.fund(s, t);
     t.clauses.forEach(function (c) { c.live = false; c.phase = +c.phase || 0; });
     s.treaties.push(t);
     var dup = s.treaties.some(function (x) { return x !== t && x.name === t.name && s.t - x.start < 60; });
@@ -288,6 +289,8 @@
   // "SSCB her anlaşmanın tarafıdır" varsayımı yoktur.
   Dp.startClause = function (s, t, c) {
     c.live = true;
+    if (c.executed && ['credit', 'tech', 'concession', 'territory', 'ceasefire', 'neutrality', 'org_join', 'reduce_presence', 'armscontrol', 'cultural', 'status'].indexOf(c.type) >= 0) return;
+    c.executed = true;
     if (CW.Statesmanship) CW.Statesmanship.startClause(s, t, c);
     var X = s.countries[c.to], F = s.countries[c.from];
     switch (c.type) {
@@ -336,7 +339,7 @@
     if (c.type === 'base' && F) F.bases = (F.bases || []).filter(function (b) { return b !== c.to; });
     if (c.type === 'security_guarantee' && X) { if (c.from === 'SU') X.suGuarantee = false; else X.guar = (X.guar || []).filter(function (b) { return b !== c.from; }); }
   };
-  Dp.endTreaty = function (s, t, status) { t.status = status; t.clauses.forEach(function (c) { var live = c.live; c.live = false; if (live && !c.broken) Dp.closeRight(s, c); }); };
+  Dp.endTreaty = function (s, t, status) { t.status = status; t.clauses.forEach(function (c) { var live = c.live; c.live = false; if (live && !c.broken) Dp.closeRight(s, c); }); if (CW.Statesmanship && CW.Statesmanship.settlement) CW.Statesmanship.settlement(s, t, status); };
   Dp.tickTreaty = function (s, t) {
     if (t.status !== 'active') return;
     var el = s.t - t.start;
@@ -355,6 +358,7 @@
       if (!c.live) return;
       var X = s.countries[c.to];
       if (c.type === 'aid' && c.from === 'SU' && X) { X.aidSU += c.amt / 1000 * 1.2; }
+      if (CW.Statesmanship && CW.Statesmanship.delivery) CW.Statesmanship.delivery(s, t, c);
       if (c.type === 'aid' && c.to === 'SU') { s.econ.reserves += c.amt / 12; }
       if (c.type === 'credit' && c.from === 'SU' && c.disb > 0) { c.disb--; X.aidSU += c.amt / 1000 / 12 * 1.5; }
       if (c.type === 'credit' && c.from === 'SU' && !c.disb && X && el > 24 && el < 24 + (c.term || 120)) { s.econ.reserves += c.amt / (c.term || 120) * (X.stab > 0.3 ? 1 : 0.2); }
@@ -398,6 +402,7 @@
           var own = t.clauses.filter(function (c) { return c.from === p && !c.broken; });
           if (!own.length) return;
           own.forEach(function (c) { c.broken = true; c.live = false; Dp.closeRight(s, c); });
+          if (t.geo) CW.Statesmanship.promise(s, p, 'SU', false, 'Anlaşma maddeleri ihlal edildi: ' + t.name);
           CW.remember(s, 'SU', p, 'violation', -20, CW.cname(s, p) + ' "' + t.name + '" taahhütlerini ihlal etti');
           CW.note(s, 'diplomacy', CW.cname(s, p) + ' anlaşmayı ihlal etti', t.name + ': kendi maddelerinin uygulanmasını durdurdu.', 'treaties', true);
           CW.hist(s, CW.cname(s, p) + ', ' + t.name + ' taahhütlerini ihlal etti.', 2, 'diplomacy');
@@ -411,6 +416,7 @@
     var t = s.treaties.filter(function (x) { return x.id === id; })[0]; if (!t || t.status !== 'active') return CW.fail('Aktif anlaşma yok');
     Dp.endTreaty(s, t, 'cancelled');
     var early = !t.months || s.t - t.start < t.months;
+    if (early && t.geo) t.parties.forEach(function (p) { if (p !== 'SU') CW.Statesmanship.promise(s, 'SU', p, false, 'Erken fesih: ' + t.name); });
     t.parties.forEach(function (p) { if (p !== 'SU' && s.countries[p] && early) CW.remember(s, p, 'SU', 'violation', -18, 'SSCB "' + t.name + '" anlaşmasını tek taraflı feshetti'); });
     CW.hist(s, 'SSCB ' + t.name + ' anlaşmasını feshetti.', 2, 'diplomacy');
     CW.Economy.computeBudget(s);

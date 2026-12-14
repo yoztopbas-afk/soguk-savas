@@ -10,7 +10,7 @@
   };
   G.persona = function (s, c, readOnly) {
     if (!c || !(CW.Polity.real(c) || c.id === 'USA' && c.alive)) return null;
-    var key = CW.hashStr(c.id + '|' + c.leader + '|' + c.govSince), old = c.id === 'USA' ? s.geo && s.geo.usPersona : c.ldr && c.ldr.persona;
+    var key = CW.hashStr(c.id + '|' + (c.id === 'USA' ? s.us.pres : c.leader) + '|' + c.govSince), old = c.id === 'USA' ? s.geo && s.geo.usPersona : c.ldr && c.ldr.persona;
     if (old && old.key === key) return old;
     var p = { key: key, personal: { SU: 0, USA: 0 }, since: s.t };
     Object.keys(G.TRAITS).forEach(function (k) { p[k] = CW.round(0.25 + (CW.hashStr(key + '|' + k) % 501) / 1000, 3); });
@@ -18,11 +18,12 @@
     if (!readOnly) { if (c.id === 'USA') G.init(s).usPersona = p; else { if (!c.ldr) CW.Leaders.init(s, c); c.ldr.persona = p; } }
     return p;
   };
-  G.personal = function (s, c, sp) { var p = G.persona(s, c, true); return p ? (p.personal[sp] || 0) * Math.exp(-(s.t - p.since) / CW.TUNE.geo.memoryMonths) : 0; };
+  G.personal = function (s, c, sp) { var p = G.persona(s, c, true), key = sp === 'USA' ? s.us.pres : CW.leader(s).id; return p && (!p.counterparts || p.counterparts[sp] === key) ? (p.personal[sp] || 0) * Math.exp(-(s.t - p.since) / CW.TUNE.geo.memoryMonths) : 0; };
   G.memory = function (s, id, sp, value, text) {
     var p = G.persona(s, s.countries[id]); if (!p) return;
     ['SU', 'USA'].forEach(function (x) { p.personal[x] = G.personal(s, s.countries[id], x); });
     p.personal[sp] = CW.clamp((p.personal[sp] || 0) + value, -20, 20); p.since = s.t;
+    p.counterparts = { SU: CW.leader(s).id, USA: s.us.pres };
     G.log(s, CW.cname(s, id) + ': ' + text);
   };
   G.log = function (s, text) { var g = G.init(s); g.log.unshift({ t: s.t, text: text }); if (g.log.length > 24) g.log.length = 24; };
@@ -43,6 +44,9 @@
     if (!draft.geo) return 0;
     var c = s.countries[id], p = G.persona(s, c, true), sp = draft.proposer || 'SU'; if (!p) return 0;
     var v = G.personal(s, c, sp) * CW.TUNE.geo.personalWeight + (G.reliability(s, sp) - 0.6) * CW.TUNE.geo.credWeight;
+    v += p.diplomacy * 2 + p.ideology * (sp === 'SU' ? c.eco : -c.eco) * 4;
+    v -= p.reliability * Math.max(0, 0.6 - G.reliability(s, sp)) * 8;
+    if (sp === 'USA' && s.rel[id]) v += (s.rel[id].USA.trust - s.rel[id].SU.trust) / 6 - (c.suStatus === 'satellite' ? 14 : 0) + (c.eco < -0.75 ? 6 : 0);
     draft.clauses.forEach(function (x) {
       if (x.from === id && ['base', 'port', 'limit_cooperation', 'support'].indexOf(x.type) >= 0) v -= p.sovereignty * (x.type === 'base' ? 18 : 5);
       if (x.to === id && ['aid', 'credit', 'trade', 'mil_aid'].indexOf(x.type) >= 0) v += p.pragmatism * 3;
@@ -53,7 +57,7 @@
   };
   G.validate = function (s, draft) {
     for (var i = 0; i < draft.clauses.length; i++) {
-      var c = draft.clauses[i];
+      var c = draft.clauses[i]; if (!c) return 'Geçersiz madde';
       if (c.requires !== undefined && !(typeof c.requires === 'number' && isFinite(c.requires) && Math.round(c.requires) === c.requires && c.requires >= 0 && c.requires < i)) return 'Koşul yalnız önceki bir maddeye bağlanabilir';
       if (['port', 'support', 'limit_cooperation'].indexOf(c.type) >= 0 && (!c.from || !c.to || draft.parties.indexOf(c.from) < 0 || draft.parties.indexOf(c.to) < 0)) return 'Siyasi taahhüdün iki tarafı da anlaşmaya katılmalı';
       if (c.type === 'support' && ['un', 'crisis'].indexOf(c.topic) < 0) return 'Destek konusu BM veya mevcut kriz olmalı';
@@ -61,7 +65,7 @@
       if (c.type === 'limit_cooperation' && (!s.countries[c.target] || !s.countries[c.target].alive || c.target === c.from)) return 'Sınırlandırılacak askerî ortak geçersiz';
       if (c.type === 'mil_aid' && s.countries[c.to] && s.countries[c.to].milRestricted && s.countries[c.to].milRestricted[c.from]) return 'Mevcut anlaşma bu askerî işbirliğini sınırlandırıyor';
     }
-    return null;
+    return G.fundingError ? G.fundingError(s, draft) : null;
   };
   G.startClause = function (s, t, c) {
     var f = s.countries[c.from];
@@ -71,7 +75,7 @@
   };
   G.closeClause = function (s, c) {
     if (['port', 'support', 'limit_cooperation'].indexOf(c.type) < 0) return;
-    var same = s.treaties.some(function (t) { return t.status === 'active' && (!t.months || s.t - t.start < t.months) && t.clauses.some(function (x) { return x !== c && x.live && !x.broken && x.type === c.type && x.from === c.from && x.to === c.to && x.target === c.target && x.topic === c.topic; }); });
+    var same = s.treaties.some(function (t) { return t.status === 'active' && (!t.months || s.t - t.start < t.months) && t.clauses.some(function (x) { return x !== c && x.live && !x.broken && x.type === c.type && x.from === c.from && (c.type === 'limit_cooperation' ? x.target === c.target : x.to === c.to); }); });
     if (same) return; var f = s.countries[c.from]; if (!f) return;
     if (c.type === 'port') f.ports = (f.ports || []).filter(function (id) { return id !== c.to; });
     if (c.type === 'support' && f.dipSupport) delete f.dipSupport[c.to];
@@ -98,7 +102,10 @@
     counter.clauses.forEach(function (c) { if (c.type === 'base' && c.from === t.country) { c.type = 'port'; hasBase = true; } });
     if (!hasBase && ev.counter) counter.clauses.push(CW.deep(ev.counter));
     if (hasBase) counter.months = Math.min(counter.months || 36, 36);
-    t.answer = { status: hasBase || ev.counter ? 'counter' : 'rejected', draft: hasBase || ev.counter ? counter : d };
+    if (hasBase && ev.counter) counter.clauses.push(CW.deep(ev.counter));
+    if (hasBase && !ev.counter && !counter.clauses.some(function (c) { return c.to === t.country && c.type === 'aid'; })) counter.clauses.push({ type: 'aid', from: 'SU', to: t.country, amt: Math.min(500, Math.max(100, Math.round(s.countries[t.country].gdp * 4))) });
+    var validCounter = (hasBase || ev.counter) && !Dp.validate(s, counter) && Dp.evaluate(s, counter)[t.country].accept;
+    t.answer = { status: validCounter ? 'counter' : 'rejected', draft: validCounter ? counter : d };
     t.round++; return CW.ok(t.answer.status === 'counter' ? 'Karşı teklif: sınırlı taahhüt veya karşılıklı kazanç isteniyor' : 'Lider teklifi reddetti');
   };
   G.accept = function (s, id) {
@@ -111,6 +118,7 @@
   G.reject = function (s, id) { var t = G.init(s).talks.filter(function (x) { return x.id === id && x.status === 'open'; })[0]; if (!t) return CW.fail('Açık görüşme yok'); t.status = 'closed'; return CW.ok('Görüşme kapatıldı'); };
   G.month = function (s) {
     var g = G.init(s);
+    if (G.regionalCrisis) G.regionalCrisis(s);
     Object.values(s.countries).forEach(function (c) { G.persona(s, c); });
     g.talks.forEach(function (t) { if (t.status === 'open' && s.t >= t.deadline) { t.status = 'expired'; G.log(s, CW.cname(s, t.country) + ' görüşmesinin süresi doldu.'); } });
     g.talks = g.talks.filter(function (t) { return t.status === 'open' || s.t - t.start < 24; });
