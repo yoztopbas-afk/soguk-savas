@@ -138,7 +138,7 @@
     text: 'Budapeşte\'de öğrenci gösterileri silahlı ayaklanmaya dönüştü. Reformcu bir başbakan çok partili sisteme dönüşü ve Varşova Paktı\'ndan (ya da Sovyet ittifakından) ayrılarak tarafsızlığı tartışıyor.',
     opts: [
       { t: 'Kapsamlı askerî müdahale', eff: function (s) { CW.Military.intervene(s, 'HUN', 'Macar devrimi'); s.counters.casHist.push(2); CW.remember(s, 'YUG', 'SU', 'intervention', -10, 'Macaristan müdahalesi'); } },
-      { t: 'Tarafsız ve çok partili Macaristan\'ı kabul et', eff: function (s) { var c = C(s, 'HUN'); CW.Regime.change(s, c, { gov: 'democracy', lead: 'reform', path: 'revolution' }); c.suStatus = 'none'; c.flags.neutral = s.t; CW.Diplomacy.enforceNeutrality(s, c); c.eco = -0.1; c.stab = 0.5; c.bases = (c.bases || []).filter(function (b) { return b !== 'SU'; }); s.mapDirty = true; ['WARSAW', 'COMECON'].forEach(function (o) { CW.Diplomacy.leaveOrg(s, o, 'HUN'); }); CW.remember(s, 'HUN', 'SU', 'treaty', 20, 'Moskova Macar tarafsızlığını tanıdı'); s.culture.soft += 6; shock(s, { hard: -15, mil: -10, sec: -8, reform: 8 }); ['POL', 'CSK', 'DDR', 'ROU', 'BGR'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.08); }); CW.hist(s, 'Macaristan tarafsız ve çok partili bir devlet oldu.', 3, 'diplomacy'); } },
+      { t: 'Tarafsız ve çok partili Macaristan\'ı kabul et', eff: function (s) { var c = C(s, 'HUN'); c.suStatus = 'none'; c.gov = 'democracy'; c.eco = -0.1; c.stab = 0.5; c.bases = (c.bases || []).filter(function (b) { return b !== 'SU'; }); s.mapDirty = true; ['WARSAW', 'COMECON'].forEach(function (o) { CW.Diplomacy.leaveOrg(s, o, 'HUN'); }); CW.remember(s, 'HUN', 'SU', 'treaty', 20, 'Moskova Macar tarafsızlığını tanıdı'); s.culture.soft += 6; shock(s, { hard: -15, mil: -10, sec: -8, reform: 8 }); ['POL', 'CSK', 'DDR', 'ROU', 'BGR'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.08); }); CW.hist(s, 'Macaristan tarafsız ve çok partili bir devlet oldu.', 3, 'diplomacy'); } },
       { t: 'Reformcu komünist hükümeti sınırlı tavizlerle destekle', eff: function (s) { var c = C(s, 'HUN'); if (CW.chance(s, 0.3 + c.stab)) { c.stab += 0.2; c.flags.national = true; CW.remember(s, 'HUN', 'SU', 'treaty', 10, 'Reformlara Moskova onayı'); } else CW.Military.intervene(s, 'HUN', 'kontrolden çıkan devrim'); } }
     ] });
   def({ id: 'suez', cat: 'diplomacy', critical: true, once: true, title: 'Süveyş Krizi',
@@ -344,11 +344,11 @@
     opts: function (s) {
       var k = s.crisis; if (!k) return [{ t: 'Tamam', eff: function () { } }];
       var o = [
-        { t: 'Gerilimi düşür ve geri adım at (kesin çözüm; prestij ve ordu desteği kaybı)' + (CW.Military.crisisConcession(s, k) ? ' — ' + CW.Military.crisisConcession(s, k) : ''), eff: function (s2) { CW.Military.crisisAct(s2, 'deescalate'); } }];
+        { t: 'Gerilimi düşür ve geri adım at (kesin çözüm; prestij ve ordu desteği kaybı)', eff: function (s2) { CW.Military.crisisAct(s2, 'deescalate'); } }];
       var Mi = CW.Military, pc = function (op) { return ' (KGB tahminiyle ~%' + CW.fmt(Mi.crisisOdds(s, op).p * 100) + ')'; };
-      if (k.usOffer) o.push({ t: 'ABD\'nin teklifini kabul et: ' + k.usOffer.text + (k.usOffer.deal !== 'face' && Mi.crisisConcession(s, k) ? ' — ' + Mi.crisisConcession(s, k) : ''), eff: function (s2) { Mi.crisisAct(s2, 'accept_us'); } });
+      if (k.usOffer) o.push({ t: 'ABD\'nin teklifini kabul et: ' + k.usOffer.text, eff: function (s2) { Mi.crisisAct(s2, 'accept_us'); } });
       if (!k.back) o.push({ t: 'Gizli kanal aç (ABD\'nin gerçek kararlılığını öğren, anlaşma şansı artar)', eff: function (s2) { Mi.crisisAct(s2, 'backchannel'); } });
-      Object.keys(Mi.DEALS).forEach(function (pk) { if (k.tried && k.tried[pk]) return; o.push({ t: 'Öneri: ' + Mi.DEALS[pk].name + pc('deal_' + pk) + (Mi.crisisConcession(s, k) ? ' — ' + (pk === 'face' ? 'Mevcut üs hakları korunur.' : Mi.crisisConcession(s, k)) : ''), eff: function (s2) { Mi.crisisAct(s2, 'deal_' + pk); } }); });
+      Object.keys(Mi.DEALS).forEach(function (pk) { if (k.tried && k.tried[pk]) return; o.push({ t: 'Öneri: ' + Mi.DEALS[pk].name + pc('deal_' + pk), eff: function (s2) { Mi.crisisAct(s2, 'deal_' + pk); } }); });
       if (!k.un) o.push({ t: 'Krizi BM\'ye taşı' + pc('un'), eff: function (s2) { Mi.crisisAct(s2, 'un'); } });
       o.push({ t: 'Tutumu koru' + (Mi.accidentRisk(k) ? ' (kaza riski ayda %' + CW.fmt(Mi.accidentRisk(k) * 100) + ')' : ''), eff: function (s2) { Mi.crisisAct(s2, 'hold'); } });
       if (s.flags.hotline) o.push({ t: 'Doğrudan hattı kullan', eff: function (s2) { CW.Military.crisisAct(s2, 'hotline'); } });

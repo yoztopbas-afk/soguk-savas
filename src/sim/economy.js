@@ -111,7 +111,7 @@
 
   E.month = function (s) {
     E.diffuse(s); // V0.9: teknolojinin ekonomide yaygınlaşması
-    var e = s.econ, P = e.policy, L = s.laws;
+    var e = s.econ, P = e.policy, L = s.laws, TA = CW.TUNE.agri;
     var pop = E.pop(s); e.popTotal = pop;
     e.labor = pop * 0.505 * (L.security === 0 ? 0.985 : 1) * (1 - Math.min(0.05, s.counters.casualtiesRecent || 0));
     // Hasat (bölgesel) — ulusal tarım çarpanı
@@ -141,7 +141,7 @@
     S.forEach(function (k) {
       var sec = e.sec[k];
       var y = sec.A0 * e.tfp * E.techMult(s, k) * eff * Math.pow(sec.K, CW.ALPHA) * Math.pow(e.labor * e.lab[k], 1 - CW.ALPHA);
-      if (k === 'agri') y *= harvest * (1 + 0.027 * Math.min(years, 25) + 0.005 * Math.max(0, years - 25)); // V0.7: gübre, makineleşme, tohum ıslahı (gerçekte verim 1953–80 arası ikiye katlandı)
+      if (k === 'agri') y *= harvest * (1 + TA.earlyRate * Math.min(years, TA.catchupYears) + TA.lateRate * Math.max(0, years - TA.catchupYears));
       if (k === 'energy') y *= e.oilCurve || 1; // V0.7: petrol eğrisi (Batı Sibirya ve tükenme)
       if (k === 'heavy' || k === 'consumer' || k === 'defense' || k === 'infra') y *= Math.pow(ec, 0.6);
       sec.out = y; out[k] = y;

@@ -5,6 +5,8 @@
 (function () {
   'use strict';
   CW.TUNE = {
+    // KALİBRASYON: tarımda makineleşme ve girdilerin olgun dönemde yayılması; tarihsel kesinlik değildir.
+    agri: { earlyRate: 0.027, catchupYears: 25, lateRate: 0.01 },
     // --- Kıtlık (economy.js, politics.js) ---
     short: {
       satSlope: 40,        // kıtlık 0–0.3 arası: memnuniyet −40 × kıtlık

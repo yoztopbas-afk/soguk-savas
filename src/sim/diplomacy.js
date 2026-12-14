@@ -222,7 +222,6 @@
       if (c.type === 'tech') { if (!CW.DATA.fields[c.field]) return 'Geçersiz teknoloji alanı'; if (c.to === 'SU' && s.flags['tech_' + c.from + '_' + c.field] !== undefined && s.t - s.flags['tech_' + c.from + '_' + c.field] < CW.TUNE.dip.techCooldown) return CW.cname(s, c.from) + ' bu alanda son 5 yıl içinde teknoloji verdi'; }
       if (c.type === 'armscontrol') { if (draft.parties.indexOf('USA') < 0) return 'Silah sınırlama yalnızca SSCB ile ABD arasında yapılır'; if (s.flags.armsTreatyT !== undefined && s.t - s.flags.armsTreatyT < CW.TUNE.dip.armsGap) return 'Son silah sınırlama anlaşmasından bu yana 48 ay geçmedi'; if ((s.flags.armsControl || 0) >= 3) return 'Silah sınırlamanın bütün aşamaları tamamlandı'; }
       if ((c.from && draft.parties.indexOf(c.from) < 0) || (c.to && draft.parties.indexOf(c.to) < 0 && c.type !== 'embargo')) return 'Madde tarafları anlaşma tarafı değil: ' + Dp.clauseText(s, c);
-      if ((c.type === 'base' || c.type === 'security_guarantee') && Dp.neutral(s.countries[c.from])) return 'Tarafsızlık bu askerî yükümlülüğe izin vermiyor';
       if (c.type === 'credit' && c.from === 'SU' && s.econ.reserves < 0) return 'Rezervler negatif';
       if (c.type === 'territory' && s.terr[c.terr] !== c.from) return 'Devredilen bölge tarafın elinde değil';
     }
@@ -303,17 +302,17 @@
         if (c.kind === 'recognize' && c.to) CW.remember(s, c.to, c.from, 'treaty', 10, CW.cname(s, c.from) + ' bizi tanıdı');
         break;
       case 'territory': CW.Military.transfer(s, c.terr, c.to, 'anlaşma'); break;
-      case 'base': if (F && Dp.neutral(F)) { c.broken = true; c.live = false; CW.note(s, 'diplomacy', 'Üs hakkı yürürlüğe girmedi', F.name + ' tarafsızlık yükümlülüğü taşıyor: ' + t.name, 'treaties'); break; } if (X && F && F.bases.indexOf(c.to) < 0) F.bases.push(c.to); if (c.to === 'SU' && F.region === 'americas') CW.Military.crisisCheck(s, 'base_' + c.from); break;
+      case 'base': if (X && F && F.bases.indexOf(c.to) < 0) F.bases.push(c.to); if (c.to === 'SU' && F.region === 'americas') CW.Military.crisisCheck(s, 'base_' + c.from); break;
       case 'ceasefire': var w = s.wars.filter(function (x) { return x.id === c.war; })[0]; if (w && w.active) CW.Military.endWar(s, w, 'ceasefire'); break;
-      case 'neutrality': F.flags.neutral = s.t; Dp.enforceNeutrality(s, F); break;
-      case 'org_join': if (!CW.isMember(s, c.org, c.from) && !Dp.joinOrg(s, c.org, c.from)) { c.broken = true; c.live = false; } break;
+      case 'neutrality': ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].forEach(function (o) { Dp.leaveOrg(s, o, c.from, true); }); F.flags.neutral = s.t; break;
+      case 'org_join': Dp.joinOrg(s, c.org, c.from); break;
       case 'reduce_presence': var w2 = s.wars.filter(function (x) { return x.id === c.war; })[0];
         if (w2 && c.from === 'SU') { w2.suCap = Math.min(w2.suLevel, Math.max(1, w2.suLevel - 2)); w2.suLevel = w2.suCap; }
         else if (w2 && c.from === 'USA') { w2.usLevel = Math.max(0, (w2.usLevel || 0) - 2); }
         break;
       case 'armscontrol': if (!(Dp.hasSU(t) && t.parties.indexOf('USA') >= 0)) break; s.tension = Math.max(0, s.tension - 10); s.flags.armsControl = Math.min(3, (s.flags.armsControl || 0) + 1); s.flags.armsTreatyT = s.t; s.flags.hot_arms = s.t + 48; s.us.defense = Math.max(0.04, s.us.defense - 0.006); break; // V0.8.2: aşama sayısı (0–3), taban %4
       case 'cultural': if (Dp.hasSU(t)) { var oth = c.to === 'SU' ? F : X; if (oth) oth.cul = (oth.cul || 0) + 1; } break;
-      case 'status': if (Dp.hasSU(t)) { if (Dp.statusVeto(s, c.to, c.status)) { c.broken = true; c.live = false; } else Dp.applyStatus(s, c.to, c.status, 'treaty'); } break;
+      case 'status': if (Dp.hasSU(t)) Dp.applyStatus(s, c.to, c.status, 'treaty'); break;
     }
   };
   // Süreli haklar yalnız yürürlükteki ve başlamış bir maddeyle varlığını sürdürür.
@@ -372,6 +371,7 @@
   Dp.monthTreaties = function (s) {
     s.treaties.forEach(function (t) {
       if (t.status !== 'active') return;
+      if (t.parties.some(function (id) { return !s.countries[id] || !s.countries[id].alive; })) { Dp.endTreaty(s, t, 'broken'); return; }
       Dp.tickTreaty(s, t);
       // Uyum: yapay zekâ taraflarının taahhüt ihlali (V0.9: yalnızca SSCB'nin taraf olduğu anlaşmalarda; diğerleri ilişki motorunda)
       if (t.status !== 'active') return;
@@ -606,35 +606,11 @@
   Dp.sov = function (X) { return X && X.sov !== undefined ? X.sov : 0.5; }; // V0.9: egemenlik ekseni
   // Tarafsızlık askerî yükümlülüğü engeller, ekonomik ve diplomatik işbirliğini değil.
   Dp.neutral = function (c) { var n = c.flags && c.flags.neutral; return n === false ? false : n !== undefined && n !== null || ['CHE', 'FIN'].indexOf(c.id) >= 0; };
-  Dp.milOrg = function (o) { return !!(o && ((o.ben && o.ben.defense) || ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(o.id) >= 0)); };
-  Dp.pactSide = function (s, o) {
-    if (!Dp.milOrg(o)) return 0;
-    if (o.id === 'WARSAW' || o.leader === 'SU') return 1;
-    if (['NATO', 'SEATO', 'CENTO', 'ANZUS'].indexOf(o.id) >= 0 || o.leader === 'USA') return -1;
-    var c = s.countries[o.leader]; if (!c) return 0;
-    if (['ally', 'dependent', 'satellite'].indexOf(c.suStatus) >= 0 || CW.isMember(s, 'WARSAW', c.id)) return 1;
-    return ['NATO', 'SEATO', 'CENTO', 'ANZUS'].some(function (id) { return CW.isMember(s, id, c.id); }) ? -1 : 0;
-  };
-  Dp.enforceNeutrality = function (s, c) {
-    var changed = false;
-    if (!c || !c.alive || !Dp.neutral(c)) return false;
-    if (Dp.RANK[c.suStatus] >= 3 && c.suStatus !== 'soviet') { c.suStatus = 'strategic'; c.flags.stSince = s.t; changed = true; }
-    Object.keys(s.orgs).forEach(function (oid) {
-      var o = s.orgs[oid]; if (!o.active || o.members.indexOf(c.id) < 0) return;
-      if (Dp.milOrg(o) || Dp.orgRule(s, oid, c.id)) { Dp.leaveOrg(s, oid, c.id, true); changed = true; }
-    });
-    s.treaties.forEach(function (t) { if (t.status !== 'active') return; var touched = false;
-      t.clauses.forEach(function (cl) { if (!cl.broken && cl.from === c.id && (cl.type === 'base' || cl.type === 'security_guarantee')) { cl.broken = true; cl.live = false; Dp.closeRight(s, cl); touched = true; changed = true; } });
-      if (touched && t.clauses.every(function (cl) { return cl.broken; })) Dp.endTreaty(s, t, 'cancelled');
-    });
-    if ((c.bases || []).some(function (id) { return id !== c.id; })) { c.bases = c.bases.filter(function (id) { return id === c.id; }); changed = true; }
-    return changed;
-  };
   Dp.statusVeto = function (s, cid, st) {
     var c = s.countries[cid]; if (!c || !c.alive || s.colonies[cid] || /^(INS|REB|MUJ)_/.test(cid)) return 'Bağımsız devlet gerekli';
     if ((Dp.RANK[st] || 0) < 3 || (Dp.RANK[st] || 0) <= (Dp.RANK[c.suStatus] || 0)) return null;
     if (Dp.neutral(c)) return c.name + ' tarafsızlık yükümlülüğü taşıyor';
-    if (Object.values(s.orgs).some(function (o) { return o.active && Dp.pactSide(s, o) < 0 && o.members.indexOf(cid) >= 0; })) return 'Mevcut Batı savunma paktı ile çelişiyor';
+    if (Object.values(s.orgs).some(function (o) { return o.active && o.leader === 'USA' && o.ben && o.ben.defense && o.members.indexOf(cid) >= 0; })) return 'Mevcut Batı savunma paktı ile çelişiyor';
     return null;
   };
   Dp.statusParts = function (s, xid, st, noGlobal) {
@@ -744,7 +720,7 @@
     ARAB: function (X) { return X.region === 'mideast' || ['EGY', 'LBY', 'SDN', 'MAR', 'TUN', 'DZA', 'MRT', 'SOM', 'DJI'].indexOf(X.id) >= 0 ? (['ISR', 'IRN', 'TUR'].indexOf(X.id) < 0 ? null : 'Arap Birliği yalnızca Arap devletleri') : 'Arap Birliği yalnızca Arap devletleri'; },
     ASEAN: function (X) { return ['THA', 'PHL', 'IDN', 'MYS', 'SGP', 'BRN', 'VNS', 'MMR', 'KHM', 'LAO'].indexOf(X.id) >= 0 ? null : 'Güneydoğu Asya örgütü'; },
     COMINFORM: function (X) { return X.gov === 'communist' ? null : 'Kominform yalnızca iktidardaki komünist partileri kapsar'; },
-    COMECON: function (X) { return X.gov === 'communist' || ['econ', 'strategic', 'ally', 'dependent', 'satellite'].indexOf(X.suStatus) >= 0 ? null : 'COMECON sosyalist ve Moskova\'ya bağlı ekonomiler içindir'; },
+    COMECON: function (X) { return X.gov === 'communist' || ['ally', 'dependent', 'satellite'].indexOf(X.suStatus) >= 0 ? null : 'COMECON sosyalist ve Moskova\'ya bağlı ekonomiler içindir'; },
     NAM: function (X, s) { return ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].some(function (k) { return s && CW.isMember(s, k, X.id); }) || ['ally', 'dependent', 'satellite'].indexOf(X.suStatus) >= 0 ? 'Bağlantısızlar Hareketi askerî blok üyelerini kabul etmez' : null; },
     EEC: function (X) { return X.region === 'europe' && X.gov === 'democracy' ? null : 'Avrupa demokrasileriyle sınırlı'; },
     ECSC: function (X) { return X.region === 'europe' && X.gov === 'democracy' ? null : 'Avrupa demokrasileriyle sınırlı'; }
@@ -805,12 +781,12 @@
   // V0.9 düzeltme: katılımı engelleyen siyasi koşullar (kuruluş kurallarından ayrı; mevcut üyeyi çıkarmaz)
   Dp.joinVeto = function (s, oid, cid) {
     var X = s.countries[cid], o = s.orgs[oid]; if (!X || !o) return 'yok';
-    var mil = Dp.milOrg(o), side = Dp.pactSide(s, o);
+    var mil = o.ben && o.ben.defense || ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0;
     if (mil && cid === 'AUT' && s.flags.austriaFree === undefined) return 'Avusturya dört gücün işgali altında; askerî bloğa giremez';
     if (!X.alive || s.colonies[cid] || /^(INS|REB|MUJ)_/.test(cid)) return 'Bağımsız devlet gerekli';
     if (mil && Dp.neutral(X)) return X.name + ' tarafsızlığını ilan etti';
-    if (mil && side < 0 && ['ally', 'dependent', 'satellite', 'soviet'].indexOf(X.suStatus) >= 0) return 'Sovyet askerî yükümlülükleriyle çelişiyor';
-    if (mil && side && Object.values(s.orgs).some(function (z) { return z.active && z.id !== o.id && Dp.pactSide(s, z) === -side && z.members.indexOf(cid) >= 0; })) return 'Mevcut Batı savunma paktı ile çelişiyor';
+    if (mil && o.leader === 'USA' && ['ally', 'dependent', 'satellite', 'soviet'].indexOf(X.suStatus) >= 0) return 'Sovyet askerî yükümlülükleriyle çelişiyor';
+    if (mil && o.leader === 'SU' && Object.values(s.orgs).some(function (z) { return z.active && z.leader === 'USA' && z.ben && z.ben.defense && z.members.indexOf(cid) >= 0; })) return 'Mevcut Batı savunma paktı ile çelişiyor';
     if (oid === 'NATO' && X.gov !== 'democracy') return 'Üye demokrasiler demokratik olmayan bir yönetimin katılımını veto ediyor';
     return null;
   };

@@ -405,9 +405,6 @@
           if (before && !after) fixed.push('Sona eren süreli hak kaldırıldı: ' + t.name);
         });
       });
-    } },
-    { id: 7, ver: '0.9.2', why: 'Tarafsızlıkla çelişen eski askerî bağlar', fn: function (s, fixed) {
-      Object.values(s.countries).forEach(function (c) { if (CW.Diplomacy.enforceNeutrality(s, c)) fixed.push('Tarafsızlıkla uyumsuz askerî bağlar düzeltildi: ' + c.name); });
     } }
   ];
   S.runMigrations = function (s, fixed) {
