@@ -84,3 +84,6 @@ Ryzen 5 5500U/Node26, tek worker yerel başlangıç 634 ay: 1953 42,96 ms/ay, 19
 
 ### 16g — Finansman kararının arayüz açıklaması (aday)
 Kaynak yetersiz erken ödeme düğmesi artık gerekçeyle kapalıdır. Tahvilin hazineye ruble aktarımı, anapara gereği ve mevcut kredi kapasitesi karar öncesinde görünür. Gerçek panel üreticilerine kopya durum vererek iki çözünürlükte toplam dört yeni UI kontrolü eklendi; eski 64 kontrol korunuyor. Python sözdizimi kontrolü ve gerçek tarayıcı testi ayrı raporlanacak.
+
+### 16c2 — izole yeniden doğrulama
+Kaynak snapshot ff2b43eaada0dfe9f3f8a1299fa8bd5fa53c7f6c; yalnız eski toplu ticaret askısı beklentisi yeni sözleşmeye göre düzeltildi. Başarısız 16c koşusunda build geçti, unit269/270; tek hata eski suspended beklentisiydi. Sonraki bağımlı 16d koşusu iptal edildi. Tarih eşikleri korunuyor. Bu aşamanın altı kontrolü yeniden gerekli.

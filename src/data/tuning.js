@@ -7,8 +7,6 @@
   CW.TUNE = {
     // KALİBRASYON: tarımda makineleşme ve girdilerin olgun dönemde yayılması; tarihsel kesinlik değildir.
     agri: { earlyRate: 0.027, catchupYears: 25, lateRate: 0.01 },
-    // KALİBRASYON: iç piyasada tasarruf akışı ve borç çevirme güveni; bir borç tavanı değildir.
-    credit: { savingShare: 0.15, liquidShare: 0.5, debtKnee: 0.5, inflationKnee: 0.08, serviceKnee: 0.2, protest: 2 },
     // --- Kıtlık (economy.js, politics.js) ---
     short: {
       satSlope: 40,        // kıtlık 0–0.3 arası: memnuniyet −40 × kıtlık
