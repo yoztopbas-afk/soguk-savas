@@ -108,3 +108,6 @@ Finansman motoru ile karar öncesi hazine/kredi açıklaması aynı bağımsız 
 
 ### 16e4 — izole yeniden doğrulama
 Kaynak snapshot de7cda203a28a66257afe098ef7ddf8bffb8fb58; yalnız eski toplu ticaret askısı beklentisi yeni sözleşmeye göre düzeltildi. Başarısız 16c koşusunda build geçti, unit269/270; tek hata eski suspended beklentisiydi. Sonraki bağımlı 16d koşusu iptal edildi. Tarih eşikleri korunuyor. Bu aşamanın altı kontrolü yeniden gerekli.
+
+### 16f4 — izole yeniden doğrulama
+Kaynak snapshot 24d6667b4e2632694ec14a92a68c40a0a312ee5d; yalnız eski toplu ticaret askısı beklentisi yeni sözleşmeye göre düzeltildi. Başarısız 16c koşusunda build geçti, unit269/270; tek hata eski suspended beklentisiydi. Sonraki bağımlı 16d koşusu iptal edildi. Tarih eşikleri korunuyor. Bu aşamanın altı kontrolü yeniden gerekli.
