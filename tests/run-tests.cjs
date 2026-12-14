@@ -343,11 +343,11 @@ T('V0.4: Yardım bağımlılık biriktirir; bağımlılık ve dış tehdit stat�
   const parts = CW.Diplomacy.statusParts(s, 'AFG', 'dependent'); const p1 = CW.Diplomacy.statusTotal(s, 'AFG', 'dependent');
   return { ok: c.dep > 15 && p1 > p0 && parts.some(p => /bağımlılık/.test(p[0])) && parts.some(p => /Dış tehdit/.test(p[0])), info: 'bağımlılık ' + c.dep.toFixed(0) + ', bağımlı müttefik puanı ' + p0.toFixed(0) + ' → ' + p1.toFixed(0) };
 });
-T('V0.4: Ortaklığı kaybetmenin bedeli var (ticaret anlaşmaları askıya alınır)', () => {
+T('V0.4: Ortaklık kaybının siyasi bedeli vardır; geçerli ticaret sözleşmesi korunur', () => {
   const s = ng(36); AP.autoDecide(CW, s); CW.Diplomacy.applyStatus(s, 'IND', 'econ'); CW.Diplomacy.sign(s, { parties: ['SU', 'IND'], clauses: [{ type: 'trade', from: 'SU', to: 'IND', lvl: 2 }], months: 60 });
-  CW.Influence.month(s); s.countries.IND.suStatus = 'none'; CW.Influence.month(s);
+  CW.Influence.month(s); const hegemony = s.us.hegemony; s.countries.IND.suStatus = 'none'; CW.Influence.month(s);
   const t = s.treaties.filter(x => x.parties.indexOf('IND') >= 0).pop();
-  return { ok: t.status === 'suspended', info: 'ticaret anlaşması: ' + t.status };
+  return { ok: t.status === 'active' && t.clauses.some(x => x.type === 'trade' && x.live) && s.countries.IND.flags.stLost === s.t && s.us.hegemony > hegemony && s.history.some(x => /statüsünden çıktı/.test(x.text)), info: 'geçerli ticaret: ' + t.status + '; siyasi kayıp ve rakip kazancı kaydedildi' };
 });
 T('V0.4: Sovyet askerî gücü savunma bütçesine bağlı; zayıflık ABD\'yi şahinleştirir', () => {
   const base = ng(37); AP.autoDecide(CW, base); const a = JSON.parse(JSON.stringify(base)), b = JSON.parse(JSON.stringify(base));
