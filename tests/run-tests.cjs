@@ -1733,6 +1733,21 @@ T('V0.9.2: doğrudan rejim türü çağrısı da gerçek parti gücünü atlayam
   CW.Regime.change(b, strong, {gov: 'gecersiz'});
   return {ok: low === 'natleft' && high === 'communist' && JSON.stringify(b) === before, info: low + ' / ' + high + '; geçersiz tür durumu korudu'};
 });
+T('V0.9.2: KGB üç aylık ortalamayı gerçek ödemelerden hesaplar, eksik geçmişi uydurmaz', function () {
+  var s = ng(341), G = CW.KGB; G.init(s).spent = 99;
+  var old = G.summary(s).avg3 === null;
+  [10, 40, 10].forEach(function (x, i) { s.t = i; G.recordSpend(s, x); });
+  var sm = G.summary(s), before = JSON.stringify(s), invalid = !G.recordSpend(s, NaN) && !G.recordSpend(s, -1) && !G.recordSpend(s, Infinity) && before === JSON.stringify(s);
+  G.recordSpend(s, 10); var duplicate = s.kgb.spendHist.length === 3;
+  s.t = 5; G.recordSpend(s, 20);
+  return {ok: old && sm.avg3 === 20 && sm.spent === 10 && invalid && duplicate && G.summary(s).avg3 === null, info: '10,40,10 → 20; boşluk ve geçersiz tutar güvenli'};
+});
+T('V0.9.2: KGB otomasyon tavanını sıfırlamak mevcut elle açılan programı durdurmaz', function () {
+  var s = ng(341), G = CW.KGB, g = G.init(s); g.pol.auto = false; g.pol.budget = 0; s.econ.reserves = 10000;
+  g.st.IND = {lvl: 1, since: 0}; var r = G.open(s, 'IND', 'collect', {lvl: 1});
+  G.month(s);
+  return {ok: r.ok && G.has(s, 'IND', 'collect') && !g.prog.IND.collect.paused && g.spent > 0 && G.summary(s).avg3 === null, info: 'tavan yeni otomatik kabulü sınırlar; mevcut ödeme ve onay sınırları korunur'};
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

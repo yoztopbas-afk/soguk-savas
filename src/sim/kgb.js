@@ -214,6 +214,7 @@
     });
     G.auto(s, spend);
     G.proposals(s);
+    G.recordSpend(s, spend);
     if (s.t % 3 === 2 && !s._fc) G.quarter(s);
     G.cia(s);
     G.regional(s);
@@ -297,20 +298,33 @@
     });
   };
 
+  // Son üç gerçek aylık ödeme; eski kayıtta eksik geçmiş uydurulmaz.
+  G.recordSpend = function (s, amount) {
+    if (typeof amount !== 'number' || !isFinite(amount) || amount < 0) return false;
+    var g = G.init(s), hist = (g.spendHist || []).filter(function (x) { return x.t < s.t && x.t >= s.t - 2; });
+    hist.push({ t: s.t, amount: CW.round(amount, 1) }); g.spendHist = hist.slice(-3); g.spent = CW.round(amount, 1);
+    return true;
+  };
+  G.averageSpend = function (s) {
+    var h = G.init(s).spendHist || [];
+    if (h.length !== 3 || h[2].t < s.t - 1 || h[2].t > s.t || h[1].t !== h[0].t + 1 || h[2].t !== h[1].t + 1) return null;
+    return CW.round((h[0].amount + h[1].amount + h[2].amount) / 3, 1);
+  };
+
   // ---------- Rapor özeti ----------
   // V0.9 (§20): üç aylık KGB raporu — tek bildirim: harcama, programlar, ifşalar, tespit edilen yabancı faaliyet, istasyonlar
   G.quarter = function (s) {
     var g = G.init(s), since = s.t - 3, lg = g.log.filter(function (l) { return l.t > since; }), sm = G.summary(s);
     var cia = Object.keys(s.cia && s.cia.prog || {}).filter(function (id) { return !!G.ciaSeen(s, id); });
     if (!sm.progs && !lg.length && !cia.length) return;
-    var txt = 'Son üç ayda dış operasyonlara ayda ortalama ~' + CW.fmt(g.spent || 0, 1) + ' milyon $ harcandı (otomasyon tavanı ' + g.pol.budget + '). Yürüyen program: ' + sm.progs + '; istasyonlar: güçlü ' + sm.stations[3] + ', orta ' + sm.stations[2] + ', küçük ' + sm.stations[1] + '.' +
+    var txt = (sm.avg3 === null ? 'Son ay dış operasyon harcaması ' + CW.fmt(sm.spent, 1) + ' milyon $. Üç aylık ortalama için yeterli kayıt yok' : 'Son üç ayda dış operasyonlara ayda ortalama ' + CW.fmt(sm.avg3, 1) + ' milyon $ harcandı') + ' (yeni otomatik programlar için aylık tavan ' + g.pol.budget + '). Yürüyen program: ' + sm.progs + '; istasyonlar: güçlü ' + sm.stations[3] + ', orta ' + sm.stations[2] + ', küçük ' + sm.stations[1] + '.' +
       (lg.length ? ' Önemli gelişmeler: ' + lg.slice(0, 4).map(function (l) { return l.txt; }).join(' ') : '') +
       (cia.length ? ' Tespit edilen CIA faaliyeti: ' + cia.slice(0, 5).map(function (id) { return CW.cname(s, id); }).join(', ') + '.' : '');
     CW.note(s, 'intel', 'KGB üç aylık raporu', txt, 'intel');
   };
   G.summary = function (s) {
     var g = G.init(s), n = 0, st = [0, 0, 0, 0]; Object.keys(g.prog).forEach(function (id) { n += Object.keys(g.prog[id]).length; }); Object.keys(g.st).forEach(function (id) { st[g.st[id].lvl]++; });
-    return { progs: n, stations: st, spent: g.spent || 0, budget: g.pol.budget, log: g.log.slice(0, 12) };
+    return { progs: n, stations: st, spent: g.spent || 0, avg3: G.averageSpend(s), budget: g.pol.budget, log: g.log.slice(0, 12) };
   };
 
   // Onay dosyası: KGB'nin önerdiği yüksek riskli operasyon
