@@ -1532,6 +1532,12 @@ T('V0.9.2: özerklik talebinin çözümü aynı üyeden 60 ay tekrar gelmez', fu
   var first = O.autonomyCandidate(s, o); O.autonomyResolved(s, 'POL'); s.t += 59; var before = O.autonomyCandidate(s, o); s.t++; var after = O.autonomyCandidate(s, o);
   return { ok: first === 'POL' && !before && after === 'POL', info: first + '/' + before + '/' + after };
 });
+T('V0.9.2: ekonomik ve stratejik statüden hızlı yükseltme de yerleşme bedeli taşır', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.IND; c.suStatus = 'econ'; c.flags.stSince = s.t;
+  var early = D.statusTotal(s, 'IND', 'strategic'), earlyAlly = D.statusTotal(s, 'IND', 'ally'); s.t += 24;
+  var late = D.statusTotal(s, 'IND', 'strategic'), lateAlly = D.statusTotal(s, 'IND', 'ally');
+  return { ok: late - early >= 35 && lateAlly - earlyAlly >= 35, info: early.toFixed(1) + ' → ' + late.toFixed(1) + ', askerî ' + earlyAlly.toFixed(1) + ' → ' + lateAlly.toFixed(1) };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
