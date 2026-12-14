@@ -99,3 +99,6 @@ Kaynak snapshot a36e0ff9f86492f24eee4993673ce9ff79a04b11; yalnız eski toplu tic
 
 ### 16g2 — izole yeniden doğrulama
 Kaynak snapshot 20a2ead6aa4b7ed52e23c0b9737d1309011278bb; yalnız eski toplu ticaret askısı beklentisi yeni sözleşmeye göre düzeltildi. Başarısız 16c koşusunda build geçti, unit269/270; tek hata eski suspended beklentisiydi. Sonraki bağımlı 16d koşusu iptal edildi. Tarih eşikleri korunuyor. Bu aşamanın altı kontrolü yeniden gerekli.
+
+### 16e3 — Aynı finansman sorununun motor ve UI doğrulaması
+Finansman motoru ile karar öncesi hazine/kredi açıklaması aynı bağımsız muhasebe sorununun parçalarıdır; tek onaylı commit olarak birlikte doğrulanacak. 16e2 motoru ve 16g2 arayüzü korunup performans değişikliği bu adaydan ayrıldı. Eski 64 UI kontrolüne dört yeni kontrol eklendi (68). Böylece aynı finansman sorunu için gereksiz ikinci tam test yapılmaz. Performans ayrı sonraki kaynak ve commit olarak doğrulanacak. Önceki nakit akışı birim fixture’ı GDP/M içermiyordu; yeni kredi hesabı için bağlayıcı olmayan kapasite taşıyan tam nominal durumla tamamlandı, aynı emisyon/tahvil beklentileri korundu. Kısıtlı piyasa ayrı yeni regresyonda sınanıyor.

@@ -1802,19 +1802,6 @@ T('V0.9.2: finansman baskısı mali fazla ve borç ödemesiyle toparlanabilir; t
   var one = CW.Forecast.clone(c), two = CW.Forecast.clone(c); CW.Forecast.step(one); two.t++; CW.Forecast.world(two); E.month(two);
   return {ok: E.creditTerms(e, B).confidence > low && f.forcedEmission === 0 && f.deposit > 0 && JSON.stringify(one.econ.finance) === JSON.stringify(two.econ.finance), info: 'fazla hazineye; finansman hesabı tahmin ve gerçek motorda ortak'};
 });
-T('V0.9.2: ilişki indeksi çok maddeli ve süresi bitmiş anlaşmalarda açıklamayı birebir korur', function () {
-  var s = ng(341), W = CW.World;
-  s.treaties.push({status: 'active', parties: ['SU', 'IND'], clauses: [{type: 'trade', from: 'SU', to: 'IND', live: true}, {type: 'clearing', from: 'IND', to: 'SU', live: true}, {type: 'security_guarantee', from: 'SU', to: 'IND', live: true}, {type: 'base', from: 'IND', to: 'SU', live: false}]});
-  s.treaties.push({status: 'expired', parties: ['SU', 'IND'], clauses: [{type: 'trade', from: 'SU', to: 'IND', live: true}]});
-  var plain = W.explain(s, 'IND', 'SU'), state = JSON.stringify(s), cached;
-  W._ix = W.memIndex(s); try { cached = W.explain(s, 'IND', 'SU'); } finally { W._ix = null; }
-  return {ok: JSON.stringify(plain) === JSON.stringify(cached) && state === JSON.stringify(s) && W._ix === null, info: 'madde çift sayımı yok; süre ve yön korundu; durum değişmedi'};
-});
-T('V0.9.2: ilişki indeksi açık ve kapalı 12 aylık akış aynı RNG ve kayıt durumunu üretir', function () {
-  var W = CW.World, a = ng(7), b = CW.deep(a), build = W.relationCounts;
-  run(a, 12); try { W.relationCounts = function () { return null; }; run(b, 12); } finally { W.relationCounts = build; }
-  return {ok: CW.Save.hash(a) === CW.Save.hash(b) && a.rng === b.rng && W._ix === null, info: '12 ayda davranış ve RNG birebir aynı'};
-});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

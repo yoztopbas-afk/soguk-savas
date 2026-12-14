@@ -25,16 +25,15 @@
   // ---------- İlişkiler ----------
   W.explain = function (s, cid, sp) {
     var c = s.countries[cid], r = s.rel[cid][sp], su = sp === 'SU';
-    var ix = W._ix && W._ix.s === s && W._ix.t === s.t && W._ix.n === s.memory.length ? W._ix : null;
-    var counts = ix && ix.counts, pair = cid < sp ? cid + '|' + sp : sp + '|' + cid;
     var tr = [], ec = [], mi = [], th = [];
     var spIdeo = su ? CW.Politics.suIdeo(s) : -0.8;
     tr.push(['İdeolojik yakınlık', (1 - Math.abs(c.eco - spIdeo)) * 35 - 8]);
     var bloc = CW.inBloc(s, cid); if (bloc) tr.push([bloc > 0 ? 'Doğu Bloku üyeliği' : 'Batı ittifakı üyeliği', (bloc > 0) === su ? 20 : -25]);
-    var shared = counts ? (counts.shared[pair] || 0) : Object.values(s.orgs).filter(function (o) { return o.active && o.id !== 'UN' && o.members.indexOf(cid) >= 0 && o.members.indexOf(sp) >= 0; }).length;
+    var shared = Object.values(s.orgs).filter(function (o) { return o.active && o.id !== 'UN' && o.members.indexOf(cid) >= 0 && o.members.indexOf(sp) >= 0; }).length;
     if (shared) tr.push(['Ortak kuruluşlar (' + shared + ')', Math.min(18, shared * 6)]);
-    var tre = counts ? (counts.treaties[pair] || 0) : s.treaties.filter(function (t) { return t.status === 'active' && t.parties.indexOf(cid) >= 0 && t.parties.indexOf(sp) >= 0; }).length;
+    var tre = s.treaties.filter(function (t) { return t.status === 'active' && t.parties.indexOf(cid) >= 0 && t.parties.indexOf(sp) >= 0; }).length;
     if (tre) tr.push(['Yürürlükteki anlaşmalar (' + tre + ')', Math.min(21, tre * 7)]);
+    var ix = W._ix && W._ix.s === s && W._ix.t === s.t && W._ix.n === s.memory.length ? W._ix : null; // V0.8.3: aylık ilişki güncellemesinde hafıza bir kez taranır
     var mem = ix ? (ix.sum[cid + '|' + sp] || 0) : M.sum(s, cid, sp); if (Math.abs(mem) > 0.5) tr.push(['Devlet hafızası', mem]);
     var soft = su ? (s.culture.soft - 45) * 0.3 * (1 - 0.5 * Math.abs(c.eco)) : (W.usSoft(s) - 50) * 0.3 * (1 - 0.5 * Math.abs(c.eco));
     tr.push([su ? 'Sovyet modelinin çekiciliği' : 'Amerikan modelinin çekiciliği', soft]);
@@ -47,13 +46,13 @@
     if (su && c.flags.leftLegal) tr.push(['Sol partilere yönelik yasakların gevşemesi', 3]);
     // Ekonomik ilişki
     ec.push(['Temel ticaret', 5]);
-    var tc = counts ? (counts.trade[pair] || 0) : s.treaties.filter(function (t) { return t.status === 'active' && t.clauses.some(function (x) { return x.live && (x.type === 'trade' || x.type === 'clearing') && ((x.from === cid && x.to === sp) || (x.from === sp && x.to === cid)); }); }).length;
+    var tc = s.treaties.filter(function (t) { return t.status === 'active' && t.clauses.some(function (x) { return x.live && (x.type === 'trade' || x.type === 'clearing') && ((x.from === cid && x.to === sp) || (x.from === sp && x.to === cid)); }); }).length;
     if (tc) ec.push(['Ticaret/takas anlaşmaları', tc * 15]);
     if (su && CW.isMember(s, 'COMECON', cid)) ec.push(['Comecon', 35]);
     if (!su && CW.isMember(s, 'BW', cid)) ec.push(['Dolar sistemi (Bretton Woods)', 15 + 20 * s.us.hegemony]);
     if (su && s.us.cocom && CW.isMember(s, 'NATO', cid)) ec.push(['CoCom ihracat kısıtlamaları', -12]);
     if (c.flags['embargo_' + sp]) ec.push(['Ambargo', -25]);
-    var loans = (counts ? (counts.loans[cid] || 0) : s.econ.debt.filter(function (d) { return d.lenderId === cid; }).length) + (c.loansFromSU || 0);
+    var loans = s.econ.debt.filter(function (d) { return d.lenderId === cid; }).length + (c.loansFromSU || 0);
     if (su && loans) ec.push(['Kredi ilişkileri', Math.min(15, loans * 6)]);
     // Askerî yakınlık
     if (su) {
@@ -62,7 +61,7 @@
     } else {
       ['NATO', 'ANZUS', 'SEATO', 'CENTO'].forEach(function (o) { if (CW.isMember(s, o, cid)) mi.push([s.orgs[o].name, 55]); });
     }
-    var arms = counts ? (counts.arms[pair] || 0) : s.treaties.filter(function (t) { return t.status === 'active' && t.clauses.some(function (x) { return x.live && (x.type === 'mil_aid' || x.type === 'security_guarantee' || x.type === 'base') && (x.from === sp && x.to === cid || x.from === cid && x.to === sp); }); }).length;
+    var arms = s.treaties.filter(function (t) { return t.status === 'active' && t.clauses.some(function (x) { return x.live && (x.type === 'mil_aid' || x.type === 'security_guarantee' || x.type === 'base') && (x.from === sp && x.to === cid || x.from === cid && x.to === sp); }); }).length;
     if (arms) mi.push(['Askerî anlaşmalar', arms * 15]);
     if (c.bases.indexOf(sp) >= 0) mi.push(['Askerî üs', 15]);
     // Tehdit algısı
@@ -71,7 +70,7 @@
     var rep = (ix ? (ix.rep[sp] || 0) : M.reputation(s, sp)) * 0.25; if (rep > 0.5) th.push(['Saldırganlık sicili (dünya geneli)', Math.min(25, rep)]);
     var direct = -(ix ? (ix.neg[cid + '|' + sp] || 0) : CW.sum(s.memory.filter(function (m) { return m.a === cid && m.b === sp && NEG[m.type]; }), function (m) { return m.mag * M.weight(s, m); })) * 0.5;
     if (direct > 0.5) th.push(['Doğrudan tehdit ve müdahaleler', direct]);
-    var guar = counts ? (counts.guar[cid + '|' + sp] || 0) : s.treaties.filter(function (t) { return t.status === 'active' && t.clauses.some(function (x) { return x.live && (x.type === 'security_guarantee' || x.type === 'nonaggression') && x.from === sp && x.to === cid; }); }).length;
+    var guar = s.treaties.filter(function (t) { return t.status === 'active' && t.clauses.some(function (x) { return x.live && (x.type === 'security_guarantee' || x.type === 'nonaggression') && x.from === sp && x.to === cid; }); }).length;
     if (guar) th.push(['Güvenlik garantileri / saldırmazlık', -18 * guar]);
     if (bloc && (bloc > 0) === su) th.push(['Aynı blokta olmak', -15]);
     var sumv = function (a) { return CW.sum(a, function (x) { return x[1]; }); };
@@ -90,35 +89,8 @@
   };
   W.statusName = function (st) { return { none: 'Yok', econ: 'Ekonomik ortak', partner: 'Ekonomik ortak', strategic: 'Stratejik ortak', ally: 'Askerî müttefik', dependent: 'Bağımlı müttefik', satellite: 'Uydu devlet', soviet: 'Sovyet cumhuriyeti', annexed: 'İlhak edilmiş bölge' }[st] || st; };
   // Hafıza dizini: çift başına toplam, olumsuz toplam ve dünya geneli sicil tek geçişte (toplama sırası aynı; sonuçlar birebir aynı)
-  // Yalnız eşzamanlı ilişki taramasında kullanılır; oyun durumuna veya RNG'ye yazılmaz.
-  // Aynı anlaşmanın birden fazla uygun maddesi eski some() davranışı gibi bir kez sayılır.
-  W.relationCounts = function (s) {
-    var out = { shared: {}, treaties: {}, trade: {}, arms: {}, guar: {}, loans: {} };
-    var key = function (a, b) { return a < b ? a + '|' + b : b + '|' + a; };
-    var pairs = function (ids, dest) {
-      var seen = {};
-      ['SU', 'USA'].forEach(function (sp) { if (ids.indexOf(sp) < 0) return; ids.forEach(function (id) {
-        var k = key(id, sp); if (id !== sp && !seen[k]) { dest[k] = (dest[k] || 0) + 1; seen[k] = true; }
-      }); });
-    };
-    Object.values(s.orgs).forEach(function (o) { if (o.active && o.id !== 'UN') pairs(o.members, out.shared); });
-    s.treaties.forEach(function (t) {
-      if (t.status !== 'active') return; pairs(t.parties, out.treaties);
-      var trade = {}, arms = {}, guar = {};
-      t.clauses.forEach(function (x) {
-        if (!x.live) return;
-        var k = key(x.from, x.to);
-        if (x.type === 'trade' || x.type === 'clearing') trade[k] = true;
-        if (x.type === 'mil_aid' || x.type === 'security_guarantee' || x.type === 'base') arms[k] = true;
-        if (x.type === 'security_guarantee' || x.type === 'nonaggression') guar[x.to + '|' + x.from] = true;
-      });
-      [[trade, out.trade], [arms, out.arms], [guar, out.guar]].forEach(function (a) { Object.keys(a[0]).forEach(function (k) { a[1][k] = (a[1][k] || 0) + 1; }); });
-    });
-    s.econ.debt.forEach(function (d) { if (d.lenderId) out.loans[d.lenderId] = (out.loans[d.lenderId] || 0) + 1; });
-    return out;
-  };
   W.memIndex = function (s) {
-    var ix = { s: s, t: s.t, n: s.memory.length, sum: {}, neg: {}, rep: {}, counts: W.relationCounts(s) };
+    var ix = { s: s, t: s.t, n: s.memory.length, sum: {}, neg: {}, rep: {} };
     for (var i = 0; i < s.memory.length; i++) {
       var m = s.memory[i], k = m.a + '|' + m.b, w = m.mag * M.weight(s, m);
       ix.sum[k] = (ix.sum[k] || 0) + w;
