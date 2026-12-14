@@ -1625,6 +1625,29 @@ T('V0.9.2: ölü veya tutuklu başkanın office alanı bozuk olsa da bütün kur
   });
   return {ok: ok, info: 'ölü ve tutuklu başkanların eski kurum referansları onarıldı'};
 });
+T('V0.9.2: süreli üs ve güvence hakkı sonlanır, ikinci yürürlükteki anlaşma hakkı korur', function () {
+  var s = ng(341), D = CW.Diplomacy, F = s.countries.FIN;
+  function sign(months) { D.sign(s, { parties: ['SU', 'FIN'], clauses: [{ type: 'base', from: 'FIN', to: 'SU' }, { type: 'security_guarantee', from: 'SU', to: 'FIN' }], months: months }); return s.treaties[s.treaties.length - 1]; }
+  var a = sign(12), b = sign(24); s.t += 12; D.tickTreaty(s, a); var kept = F.bases.indexOf('SU') >= 0 && F.suGuarantee;
+  s.t += 12; D.tickTreaty(s, b);
+  return { ok: kept && a.status === 'expired' && b.status === 'expired' && F.bases.indexOf('SU') < 0 && !F.suGuarantee, info: 'ilk bitişte hak korundu, son bitişte kalktı' };
+});
+T('V0.9.2: sona erme gelecekteki maddeyi başlatmaz ve kalıcı teknoloji kazanımını geri almaz', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.IND, before = c.techGift || 0;
+  var r = D.sign(s, {parties: ['SU', 'IND'], clauses: [{type: 'tech', from: 'SU', to: 'IND', field: 'industry'}, {type: 'tech', from: 'SU', to: 'IND', field: 'defense', phase: 12}], months: 12});
+  var t = s.treaties[s.treaties.length - 1], immediate = c.techGift;
+  s.t += 12; D.tickTreaty(s, t); var after = JSON.stringify(s); D.tickTreaty(s, t);
+  return {ok: r.ok && immediate === before + 1 && c.techGift === immediate && !t.clauses[1].live && t.status === 'expired' && JSON.stringify(s) === after, info: 'gelecek madde uygulanmadı; verilmiş teknoloji korundu; tekrar etkisiz'};
+});
+T('V0.9.2: devlet ortadan kalkınca yabancı üs ve garanti sona erer; eski bozuk hak da onarılır', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.EGY;
+  var r = D.sign(s, {parties: ['IND', 'EGY'], clauses: [{type: 'base', from: 'EGY', to: 'IND'}, {type: 'security_guarantee', from: 'IND', to: 'EGY'}], months: 60});
+  var t = s.treaties[s.treaties.length - 1]; c.alive = false; CW.countryGone(s, 'EGY');
+  var gone = t.status === 'broken' && c.bases.indexOf('IND') < 0 && c.guar.indexOf('IND') < 0;
+  c.alive = true; c.bases.push('IND'); c.guar.push('IND'); t.clauses.forEach(function (cl) { cl.live = false; cl.broken = true; }); s.mig = 5;
+  var fixed = []; CW.Save.runMigrations(s, fixed); var snapshot = JSON.stringify(s); CW.Save.MIGRATIONS.filter(function (m) {return m.id === 6;})[0].fn(s, []);
+  return {ok: r.ok && gone && fixed.length === 2 && c.bases.indexOf('IND') < 0 && c.guar.indexOf('IND') < 0 && JSON.stringify(s) === snapshot, info: 'yabancı haklar ve eski bozuk live bayrağı güvenli kapatıldı'};
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
