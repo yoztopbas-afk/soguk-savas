@@ -1,10 +1,22 @@
 # Durum (STATUS) — V0.9
 
-**Sürüm:** 0.9.1 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 14 Aralık 2026
+**Sürüm:** 0.9.2 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 14 Aralık 2026
 **Boyut:** 69 modül, tek HTML ~4,1 MB (portreler gömülü; çevrimdışı).
 **Tasarım:** `docs/TASARIM_0.9.md` (13 aşama; §30 uygulama günlüğü). Olay denetimi: `docs/OLAY_DENETIMI_0.9.md`. Performans: `docs/PERFORMANS_0.9.md`.
 
 ## Tamamlanan özellikler (çalışıyor ve testli)
+
+### V0.9.2 — Oyun testi onarımları (1953–1978 kampanyası)
+- Sınır savaşları ana toprak devredemez; geçersiz eski devrin onarımı, gerçek ilhakın korunması.
+- Demokratik sol ile örgütlü devrimci komünist hareket ayrıldı; seçimle anayasal düzen korunur.
+- Bağımlılık somut ekonomik/askerî ilişkilere ve alternatif finansmana bağlı; düşük güven ve bağımlılık kalıcıysa statü düşer.
+- ABD askerî genişlemeye tepki verir; yalnız ekonomik ilişkiler çevreleme nedeni değildir.
+- Ruble bütçe fazlası hazinede tutulur, anapara ve açık finansmanı muhasebeleştirilir; enerji pazarı kalibrasyonu ve verimlilik artışında azalan getiri.
+- Rutin Washington dosyaları gruplandırılır, stratejik dosyalar bekletilmez; özerklik taleplerinde tekrar sınırı; hızlı statü yükseltmede yerleşme bedeli.
+- Bağımsızlık, tarafsızlık, kuruluş üyeliği ve askerî yükümlülük vetoları tutarlı; geçersiz silah maddeleri, emekli kurum başkanları, süresi dolan haklar ve üs krizi anlaşmaları onarılır.
+- Demokratik lider/kanat, istihbarat harcaması ve toplam nüfus gösterimleri düzeltilir.
+- Kayıt şeması 3 ve `SCHEMA '0.9'` korunur; 3–8 numaralı taşıma adımları kullanılır. Her düzeltme için altı zorunlu test GitHub Actions üzerinden yürütülür; yalnız başarılı commitler geliştirme dalına aktarılır.
+- V0.9.3 diplomatik etkileşim geliştirmesi ayrı kapsamdır.
 
 ### V0.9.1 — Oyun testi düzeltmeleri (kullanıcının Mart 1953–Ekim 1955 kampanyası)
 - Türkiye Haziran 1953'te NATO'dan ayrılıyordu: kuruluş faydasındaki bölge cezası kural listesiyle çelişiyordu (V0.9'daki egemenlik terimiyle eşik aşıldı). Düzeltildi; savunma paktından çıkış eşiği −15 yerine −30.

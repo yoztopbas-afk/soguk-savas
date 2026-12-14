@@ -236,6 +236,9 @@
   Dp.concDone = function (s, cl) { if (cl.kind === 'berlin' && s.flags.berlinOpen) return true; if (cl.kind === 'austriaNeutral' && s.flags.austriaFree) return true; if (cl.kind === 'leftLegal' && cl.from && s.countries[cl.from] && s.countries[cl.from].flags.leftLegal) return true; return !!s.flags[Dp.concKey(cl)]; };
   Dp.recent = function (s, xid, months) { return s.treaties.filter(function (t) { return t.parties.indexOf(xid) >= 0 && t.parties.indexOf('SU') >= 0 && s.t - t.start < months; }).length; };
   Dp.sign = function (s, draft, ev) {
+    if (!draft || !draft.clauses || !draft.clauses.length || draft.clauses.some(function (c) { return !c || !Dp.TYPES[c.type]; })) return CW.fail('Geçersiz anlaşma maddesi');
+    var invalid = draft.clauses.map(function (c) { return c.type === 'status' ? Dp.statusVeto(s, c.to, c.status) : c.type === 'org_join' ? Dp.orgRule(s, c.org, c.from) || Dp.joinVeto(s, c.org, c.from) : null; }).filter(Boolean)[0];
+    if (invalid) return CW.fail(invalid);
     var t = { id: CW.uid(s, 't'), name: draft.name || Dp.autoName(s, draft), parties: draft.parties.slice(), clauses: CW.deep(draft.clauses), start: s.t, months: +draft.months || 0, status: 'active', proposer: draft.proposer || 'SU' };
     t.clauses.forEach(function (c) { c.live = false; c.phase = +c.phase || 0; });
     s.treaties.push(t);
@@ -250,7 +253,7 @@
     if (CW.Ties && CW.Ties.onEvent) CW.Ties.onEvent(s, 'treaty', t.parties);
     // V0.9 "düşmanımın dostu": güvenlik, silah, üs ve statü maddeleri karşı tarafın rakiplerince hatırlanır
     if (CW.Ties) t.clauses.forEach(function (c) {
-      var heavy = { security_guarantee: 8, alliance: 8, base: 6, status: 6, arms: 6, tech: c.field === 'defense' ? 5 : 0, aid: 2, credit: 1 }[c.type] || 0;
+      var heavy = { security_guarantee: 8, alliance: 8, base: 6, status: 6, mil_aid: 6, tech: c.field === 'defense' ? 5 : 0, aid: 2, credit: 1 }[c.type] || 0;
       if (heavy && c.from && c.to && c.from !== c.to) CW.Ties.backing(s, c.from, c.to, heavy, CW.cname(s, c.from) + ' rakibimiz ' + CW.cname(s, c.to) + ' ile ' + (Dp.TYPES[c.type] || 'anlaşma').toLowerCase() + ' yaptı');
     });
     if (su) CW.Economy.computeBudget(s);
@@ -298,17 +301,27 @@
       case 'territory': CW.Military.transfer(s, c.terr, c.to, 'anlaşma'); break;
       case 'base': if (X && F && F.bases.indexOf(c.to) < 0) F.bases.push(c.to); if (c.to === 'SU' && F.region === 'americas') CW.Military.crisisCheck(s, 'base_' + c.from); break;
       case 'ceasefire': var w = s.wars.filter(function (x) { return x.id === c.war; })[0]; if (w && w.active) CW.Military.endWar(s, w, 'ceasefire'); break;
-      case 'neutrality': ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].forEach(function (o) { Dp.leaveOrg(s, o, c.from, true); }); F.flags.neutral = s.t; break;
-      case 'org_join': Dp.joinOrg(s, c.org, c.from); break;
+      case 'neutrality': F.flags.neutral = s.t; Dp.enforceNeutrality(s, F); break;
+      case 'org_join': if (!CW.isMember(s, c.org, c.from) && !Dp.joinOrg(s, c.org, c.from)) { c.broken = true; c.live = false; } break;
       case 'reduce_presence': var w2 = s.wars.filter(function (x) { return x.id === c.war; })[0];
         if (w2 && c.from === 'SU') { w2.suCap = Math.min(w2.suLevel, Math.max(1, w2.suLevel - 2)); w2.suLevel = w2.suCap; }
         else if (w2 && c.from === 'USA') { w2.usLevel = Math.max(0, (w2.usLevel || 0) - 2); }
         break;
       case 'armscontrol': if (!(Dp.hasSU(t) && t.parties.indexOf('USA') >= 0)) break; s.tension = Math.max(0, s.tension - 10); s.flags.armsControl = Math.min(3, (s.flags.armsControl || 0) + 1); s.flags.armsTreatyT = s.t; s.flags.hot_arms = s.t + 48; s.us.defense = Math.max(0.04, s.us.defense - 0.006); break; // V0.8.2: aşama sayısı (0–3), taban %4
       case 'cultural': if (Dp.hasSU(t)) { var oth = c.to === 'SU' ? F : X; if (oth) oth.cul = (oth.cul || 0) + 1; } break;
-      case 'status': if (Dp.hasSU(t)) Dp.applyStatus(s, c.to, c.status, 'treaty'); break;
+      case 'status': if (Dp.hasSU(t)) { if (Dp.statusVeto(s, c.to, c.status)) { c.broken = true; c.live = false; } else Dp.applyStatus(s, c.to, c.status, 'treaty'); } break;
     }
   };
+  // Süreli haklar yalnız yürürlükteki ve başlamış bir maddeyle varlığını sürdürür.
+  // Bir hak için ikinci aktif anlaşma varsa ilk anlaşmanın sonu o hakkı kaldırmaz.
+  Dp.closeRight = function (s, c) {
+    if (c.type !== 'base' && c.type !== 'security_guarantee') return;
+    if (s.treaties.some(function (t) { return t.status === 'active' && t.clauses.some(function (x) { return x !== c && x.live && !x.broken && x.type === c.type && x.from === c.from && x.to === c.to; }); })) return;
+    var X = s.countries[c.to], F = s.countries[c.from];
+    if (c.type === 'base' && F) F.bases = (F.bases || []).filter(function (b) { return b !== c.to; });
+    if (c.type === 'security_guarantee' && X) { if (c.from === 'SU') X.suGuarantee = false; else X.guar = (X.guar || []).filter(function (b) { return b !== c.from; }); }
+  };
+  Dp.endTreaty = function (s, t, status) { t.status = status; t.clauses.forEach(function (c) { if (c.live && !c.broken) Dp.closeRight(s, c); }); };
   Dp.tickTreaty = function (s, t) {
     var el = s.t - t.start;
     t.clauses.forEach(function (c) {
@@ -324,7 +337,7 @@
       if (c.type === 'cultural' && Dp.hasSU(t)) { s.culture.soft += 0.01; }
     });
     if (t.months && el >= t.months) {
-      t.status = 'expired';
+      Dp.endTreaty(s, t, 'expired');
       var routine = CW.Orgs && s.fa && s.fa.pol && s.fa.pol.renew && Dp.hasSU(t) && t.clauses.every(function (c) { return CW.Orgs.ROUTINE[c.type]; });
       if (!routine) CW.note(s, 'diplomacy', 'Anlaşma süresi doldu: ' + t.name, 'Yenilemek için Diplomasi panelinden yeni anlaşma önerin.', 'treaties'); // V0.9: rutin olanları Dışişleri yeniler ve aylık raporda bildirir
     }
@@ -348,7 +361,8 @@
       if (t.status !== 'active') return;
       Dp.tickTreaty(s, t);
       // Uyum: yapay zekâ taraflarının taahhüt ihlali (V0.9: yalnızca SSCB'nin taraf olduğu anlaşmalarda; diğerleri ilişki motorunda)
-      if (!Dp.hasSU(t)) { t.parties.forEach(function (p) { if (s.countries[p] && !s.countries[p].alive) t.status = 'broken'; }); return; }
+      if (t.status !== 'active') return;
+      if (!Dp.hasSU(t)) { if (t.parties.some(function (p) { return s.countries[p] && !s.countries[p].alive; })) Dp.endTreaty(s, t, 'broken'); return; }
       t.parties.forEach(function (p) {
         if (p === 'SU' || p === 'USA' || !s.countries[p]) return;
         var X = s.countries[p];
@@ -356,11 +370,11 @@
         if (hostile && CW.chance(s, 0.08) || !X.alive) {
           var own = t.clauses.filter(function (c) { return c.from === p && !c.broken; });
           if (!own.length) return;
-          own.forEach(function (c) { c.broken = true; c.live = false; });
+          own.forEach(function (c) { c.broken = true; c.live = false; Dp.closeRight(s, c); });
           CW.remember(s, 'SU', p, 'violation', -20, CW.cname(s, p) + ' "' + t.name + '" taahhütlerini ihlal etti');
           CW.note(s, 'diplomacy', CW.cname(s, p) + ' anlaşmayı ihlal etti', t.name + ': kendi maddelerinin uygulanmasını durdurdu.', 'treaties', true);
           CW.hist(s, CW.cname(s, p) + ', ' + t.name + ' taahhütlerini ihlal etti.', 2, 'diplomacy');
-          if (t.clauses.every(function (c) { return c.broken || c.from === 'SU'; })) t.status = 'broken';
+          if (t.clauses.every(function (c) { return c.broken || c.from === 'SU'; })) Dp.endTreaty(s, t, 'broken');
         }
       });
     });
@@ -368,10 +382,9 @@
   };
   Dp.cancel = function (s, id) {
     var t = s.treaties.filter(function (x) { return x.id === id; })[0]; if (!t || t.status !== 'active') return CW.fail('Aktif anlaşma yok');
-    t.status = 'cancelled';
+    Dp.endTreaty(s, t, 'cancelled');
     var early = !t.months || s.t - t.start < t.months;
     t.parties.forEach(function (p) { if (p !== 'SU' && s.countries[p] && early) CW.remember(s, p, 'SU', 'violation', -18, 'SSCB "' + t.name + '" anlaşmasını tek taraflı feshetti'); });
-    t.clauses.forEach(function (c) { if (c.type === 'security_guarantee' && c.from === 'SU' && s.countries[c.to]) s.countries[c.to].suGuarantee = false; if (c.type === 'base' && s.countries[c.from]) s.countries[c.from].bases = s.countries[c.from].bases.filter(function (b) { return b !== c.to; }); });
     CW.hist(s, 'SSCB ' + t.name + ' anlaşmasını feshetti.', 2, 'diplomacy');
     CW.Economy.computeBudget(s);
     return CW.ok('Anlaşma feshedildi' + (early ? '; erken fesih ortakların hafızasına söz ihlali olarak kaydedildi.' : '.'));
@@ -578,9 +591,29 @@
   Dp.RANK = { none: 0, econ: 1, strategic: 2, ally: 3, dependent: 4, satellite: 5, soviet: 6 };
   Dp.PRIDE = { CHN: 40, IND: 40, YUG: 30, FRA: 60, GBR: 60, BRD: 30, JPN: 30, EGY: 15, IDN: 15, TUR: 20, IRN: 10, POL: 30, HUN: 25, CSK: 20, DDR: 35, ROU: 20, ALB: 20, BGR: 5, PRK: 15, DRV: 20, CUB: 15, FIN: 30, AUT: 25 };
   Dp.sov = function (X) { return X && X.sov !== undefined ? X.sov : 0.5; }; // V0.9: egemenlik ekseni
+  // Tarafsızlık askerî yükümlülüğü engeller, ekonomik ve diplomatik işbirliğini değil.
+  Dp.neutral = function (c) { var n = c.flags && c.flags.neutral; return n === false ? false : n !== undefined && n !== null || ['CHE', 'FIN'].indexOf(c.id) >= 0; };
+  Dp.enforceNeutrality = function (s, c) {
+    var changed = false;
+    if (!c || !c.alive || !Dp.neutral(c)) return false;
+    if (Dp.RANK[c.suStatus] >= 3 && c.suStatus !== 'soviet') { c.suStatus = 'strategic'; c.flags.stSince = s.t; changed = true; }
+    Object.keys(s.orgs).forEach(function (oid) {
+      var o = s.orgs[oid]; if (!o.active || o.members.indexOf(c.id) < 0) return;
+      if ((o.ben && o.ben.defense) || ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0 || Dp.orgRule(s, oid, c.id)) { Dp.leaveOrg(s, oid, c.id, true); changed = true; }
+    });
+    return changed;
+  };
+  Dp.statusVeto = function (s, cid, st) {
+    var c = s.countries[cid]; if (!c || !c.alive || s.colonies[cid] || /^(INS|REB|MUJ)_/.test(cid)) return 'Bağımsız devlet gerekli';
+    if ((Dp.RANK[st] || 0) < 3 || (Dp.RANK[st] || 0) <= (Dp.RANK[c.suStatus] || 0)) return null;
+    if (Dp.neutral(c) || cid === 'AUT') return c.name + ' tarafsızlık yükümlülüğü taşıyor';
+    if (Object.values(s.orgs).some(function (o) { return o.active && o.leader === 'USA' && o.ben && o.ben.defense && o.members.indexOf(cid) >= 0; })) return 'Mevcut Batı savunma paktı ile çelişiyor';
+    return null;
+  };
   Dp.statusParts = function (s, xid, st, noGlobal) {
     var X = s.countries[xid], r = s.rel[xid].SU, nato = CW.isMember(s, 'NATO', xid), cur = X.suStatus || 'none', p = [];
     var add = function (t, v) { if (Math.abs(v) >= 0.5) p.push([t, v]); };
+    var veto = Dp.statusVeto(s, xid, st); if (veto) return [[veto, -1000]];
     if (st === 'none') add('Bağımsızlık', 5);
     else if (st === 'econ') {
       add('Temel ilgi', 4); add('Ekonomik bağlar', r.econ / 5); add('Moskova\'ya güven', r.trust / 10);
@@ -651,6 +684,7 @@
     var X = s.countries[cid]; if (!X || !X.alive || cid === 'USA') return CW.fail('Geçersiz');
     if (Dp.STATUS.indexOf(st) < 0) return CW.fail('Geçersiz statü');
     if (X.suStatus === st) return CW.fail('Zaten bu statüde');
+    var veto = Dp.statusVeto(s, cid, st); if (veto) return CW.fail(veto);
     var rk = 'stRej_' + st; X.flags = X.flags || {};
     if (X.flags[rk] && s.t - X.flags[rk] < 6) return CW.fail(X.name + ' bu teklifi ' + (s.t - X.flags[rk]) + ' ay önce reddetti; koşullar değişmeden yeniden görüşmeye yanaşmıyor.');
     if (st === 'satellite' && X.gov !== 'communist') return CW.fail('Uydu ilişkisi yalnızca sosyalist yönetimlerle mümkün; aksi askerî müdahale gerektirir');
@@ -721,8 +755,9 @@
     if (s.orgs[pid] && s.orgs[pid].active) return s.orgs[pid];
     var o = { id: pid, name: tpl.name, type: tpl.type, founded: CW.year(s.t), members: [], ben: CW.deep(tpl.ben || {}), leader: leader, cohesion: 0.6, note: tpl.note || '', hist: !custom, active: true, foundedT: s.t };
     s.orgs[pid] = o;
-    invite.forEach(function (x) { if (x === leader || (s.countries[x] && s.countries[x].alive && (x === 'SU' || x === 'USA' || Dp.orgUtility(s, x, o) > 3))) o.members.push(x); });
-    if (o.members.length < 2) { o.active = false; return null; }
+    var eligible = invite.filter(function (x, i) { return invite.indexOf(x) === i && s.countries[x] && s.countries[x].alive && !Dp.orgRule(s, pid, x) && !Dp.joinVeto(s, pid, x) && (x === leader || x === 'SU' || x === 'USA' || Dp.orgUtility(s, x, o) > 3); });
+    if (eligible.length < 2) { o.active = false; return null; }
+    eligible.forEach(function (x) { Dp.joinOrg(s, pid, x, true); });
     CW.hist(s, o.name + ' kuruldu (' + o.members.map(function (m) { return CW.cname(s, m); }).join(', ') + ').', 2, 'diplomacy');
     CW.news(s, o.name + ' kuruldu', { su: leader === 'SU' ? 'Barış ve sosyalizm için yeni bir dayanışma örgütü.' : 'Emperyalist bloklaşma yeni bir adım attı: ' + o.name + '.', west: leader === 'SU' ? 'Moskova kendi bloğunu kurumsallaştırıyor.' : 'Özgür dünya ' + o.name + ' ile güçleniyor.', nam: 'Yeni kuruluş: ' + o.name + '.' }, 2);
     return o;
@@ -745,20 +780,23 @@
     var X = s.countries[cid], o = s.orgs[oid]; if (!X || !o) return 'yok';
     var mil = o.ben && o.ben.defense || ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0;
     if (mil && cid === 'AUT' && !s.flags.austriaFree) return 'Avusturya dört gücün işgali altında; askerî bloğa giremez';
-    if (mil && X.flags && X.flags.neutral) return X.name + ' tarafsızlığını ilan etti';
+    if (!X.alive || s.colonies[cid] || /^(INS|REB|MUJ)_/.test(cid)) return 'Bağımsız devlet gerekli';
+    if (mil && Dp.neutral(X)) return X.name + ' tarafsızlığını ilan etti';
     if (mil && cid === 'AUT') return 'Avusturya Devlet Antlaşması tarafsızlık öngörüyor';
+    if (mil && o.leader === 'USA' && ['ally', 'dependent', 'satellite', 'soviet'].indexOf(X.suStatus) >= 0) return 'Sovyet askerî yükümlülükleriyle çelişiyor';
+    if (mil && o.leader === 'SU' && Object.values(s.orgs).some(function (z) { return z.active && z.leader === 'USA' && z.ben && z.ben.defense && z.members.indexOf(cid) >= 0; })) return 'Mevcut Batı savunma paktı ile çelişiyor';
     if (oid === 'NATO' && X.gov !== 'democracy') return 'Üye demokrasiler demokratik olmayan bir yönetimin katılımını veto ediyor';
     return null;
   };
-  Dp.joinOrg = function (s, oid, cid) { var o = s.orgs[oid]; if (!o || !o.active || o.members.indexOf(cid) >= 0) return; if (Dp.orgRule && Dp.orgRule(s, oid, cid)) return; if (Dp.joinVeto(s, oid, cid)) return; if (CW.Ties && s.ties && o.members.length <= 25) CW.Ties.onEvent(s, 'org', o.members.concat([cid])); if (['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0 && s.orgs.NAM) s.orgs.NAM.members = s.orgs.NAM.members.filter(function (m) { return m !== cid; }); o.members.push(cid); CW.hist(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı.', 1, 'diplomacy'); CW.news(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı', null, 1); };
+  Dp.joinOrg = function (s, oid, cid, quiet) { var o = s.orgs[oid]; if (!o || !o.active || o.members.indexOf(cid) >= 0) return; if (Dp.orgRule && Dp.orgRule(s, oid, cid)) return; if (Dp.joinVeto(s, oid, cid)) return; if (CW.Ties && s.ties && o.members.length <= 25) CW.Ties.onEvent(s, 'org', o.members.concat([cid])); if (['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0 && s.orgs.NAM) s.orgs.NAM.members = s.orgs.NAM.members.filter(function (m) { return m !== cid; }); o.members.push(cid); if (!quiet) { CW.hist(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı.', 1, 'diplomacy'); CW.news(s, CW.cname(s, cid) + ' ' + o.name + '\'na katıldı', null, 1); } return true; };
   Dp.leaveOrg = function (s, oid, cid, quiet) { var o = s.orgs[oid]; if (!o || o.members.indexOf(cid) < 0) return; o.members = o.members.filter(function (m) { return m !== cid; }); if (!quiet) CW.hist(s, CW.cname(s, cid) + ' ' + o.name + '\'ndan ayrıldı.', 2, 'diplomacy'); CW.news(s, CW.cname(s, cid) + ' ' + o.name + '\'ndan ayrıldı', null, 2); if (o.members.length < 2) Dp.dissolve(s, oid); };
   Dp.dissolve = function (s, oid) { var o = s.orgs[oid]; if (!o || !o.active) return; o.active = false; o.dissolved = s.t; CW.hist(s, o.name + ' dağıldı.', 2, 'diplomacy'); CW.news(s, o.name + ' dağıldı', null, 2); };
   Dp.inviteOrg = function (s, oid, cid) {
     var o = s.orgs[oid]; if (!o || !o.active || o.leader !== 'SU') return CW.fail('Yalnızca Moskova\'nın önderlik ettiği kuruluşlara davet edebilirsiniz');
     if (o.members.indexOf(cid) >= 0) return CW.fail('Zaten üye');
-    var rule = Dp.orgRule(s, oid, cid); if (rule) return CW.fail(rule);
+    var rule = Dp.orgRule(s, oid, cid) || Dp.joinVeto(s, oid, cid); if (rule) return CW.fail(rule);
     var u = Dp.orgUtility(s, cid, o);
-    if (u > 3) { Dp.joinOrg(s, oid, cid); return CW.ok(CW.cname(s, cid) + ' katıldı.'); }
+    if (u > 3 && Dp.joinOrg(s, oid, cid)) return CW.ok(CW.cname(s, cid) + ' katıldı.');
     return CW.fail(CW.cname(s, cid) + ' daveti reddetti (fayda ' + CW.fmt(u) + ').');
   };
   Dp.setBenefit = function (s, oid, b, on) {

@@ -137,7 +137,7 @@
       case 'kompromat':
         if (CW.chance(s, 0.04 * eff)) {
           c.scandal = s.t; if (c.pol) { c.pol.leg = Math.max(0.05, c.pol.leg - 0.12); c.pol.f.forEach(function (x) { if (c.pol.coal.indexOf(x.k) >= 0) x.sat = Math.max(0.02, x.sat - 0.1); }); }
-          if (c.gov === 'democracy') { c.demSide = c.demSide === 'L' ? 'R' : 'L'; CW.hist(s, c.name + '\'da skandal: hükümet düştü.', 1, 'world'); } else { c.stab = Math.max(0.02, c.stab - 0.08); CW.hist(s, c.name + '\'da yönetimi sarsan skandal.', 1, 'world'); }
+          if (c.gov === 'democracy') { CW.Leaders.changeDemSide(s, c, c.demSide === 'L' ? 'R' : 'L'); CW.hist(s, c.name + '\'da skandal: hükümet düştü.', 1, 'world'); } else { c.stab = Math.max(0.02, c.stab - 0.08); CW.hist(s, c.name + '\'da yönetimi sarsan skandal.', 1, 'world'); }
           G.log(s, CW.cname(s, id) + ': kompromat yayımlandı; hükümet sarsıldı.', id); G.stop(s, id, k, 'hedefe ulaştı');
         }
         break;
@@ -303,7 +303,7 @@
     var g = G.init(s), since = s.t - 3, lg = g.log.filter(function (l) { return l.t > since; }), sm = G.summary(s);
     var cia = Object.keys(s.cia && s.cia.prog || {}).filter(function (id) { return !!G.ciaSeen(s, id); });
     if (!sm.progs && !lg.length && !cia.length) return;
-    var txt = 'Son üç ayda dış operasyonlara ayda ortalama ~' + CW.fmt(g.spent || 0, 1) + ' milyon $ harcandı (otomasyon tavanı ' + g.pol.budget + '). Yürüyen program: ' + sm.progs + '; istasyonlar: güçlü ' + sm.stations[3] + ', orta ' + sm.stations[2] + ', küçük ' + sm.stations[1] + '.' +
+    var txt = 'Son ayda dış operasyonlara toplam ' + CW.fmt(g.spent || 0, 1) + ' milyon $ harcandı (yeni otomatik işler için bütçe tavanı ' + g.pol.budget + '). Yürüyen program: ' + sm.progs + '; istasyonlar: güçlü ' + sm.stations[3] + ', orta ' + sm.stations[2] + ', küçük ' + sm.stations[1] + '.' +
       (lg.length ? ' Önemli gelişmeler: ' + lg.slice(0, 4).map(function (l) { return l.txt; }).join(' ') : '') +
       (cia.length ? ' Tespit edilen CIA faaliyeti: ' + cia.slice(0, 5).map(function (id) { return CW.cname(s, id); }).join(', ') + '.' : '');
     CW.note(s, 'intel', 'KGB üç aylık raporu', txt, 'intel');

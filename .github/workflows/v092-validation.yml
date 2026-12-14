@@ -1,4 +1,4 @@
-name: V0.9.2 doğrulama
+name: V0.9.2 son doğrulama ve paket
 on:
   push:
     branches: [v0.9.2-validation]
@@ -10,7 +10,7 @@ concurrency:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,27 +23,42 @@ jobs:
           python-version: '3.12'
       - run: pip install playwright
       - run: python -m playwright install --with-deps chromium
-      - name: Adayları sırayla doğrula ve yalnız geçen commitleri aktar
+      - name: Kalan adayları sırayla doğrula ve yalnız geçen commitleri aktar
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "V0.9.2 doğrulama"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git fetch origin v0.9.2
-          test "$(git rev-parse origin/v0.9.2)" = "2c10023e9c468f389bc0c768a7f24c45dca9893a"
           git checkout --detach origin/v0.9.2
-          for sha in 1d07c0fb72923654ebddfd0d11cea728cdef4139 fb04c85cc9e2a577f8d2b290687a757bef4abf2d b22e8cef59aafd91b64f781c1710bfcb2c12bf33 0699f8c475d820779b9f522f839c914a0dddc22e 005ea787141d9e7cbfd04e866ef9300d01bd2a79; do
+          git diff --exit-code 005ea787141d9e7cbfd04e866ef9300d01bd2a79 HEAD -- src tests/run-tests.cjs package.json package-lock.json docs/STATUS.md
+          mkdir -p "$RUNNER_TEMP/v092-verified"
+          for sha in 9293ae4b4a51591894955736fce57e874146e380 bc5e8ea1b2607c7b93afb05da5e0106b43b9bc8d bf69dc0a924c17e6a5638d798b6f7d6cb542b6b2 3e5548cfa7e0317400a0ed962560be79155c6bd1 13db66371f223b46007189a1a3563f2c350148e8 a005525c40debd7359b2bee4fbcda23ae73fca70 2762c5cd27c5bdd67f93939be96e198ded750ba6 3b4ad3f2acf69c67b06851364241c120ea20b5b9 23b54259b7b4628733265a2457bc886e12f0d3de; do
             echo "::group::Aday $sha"
             git cherry-pick "$sha"
-            test "$(git rev-parse HEAD:src)" = "$(git rev-parse "$sha:src")"
+            git diff --exit-code "$sha" HEAD -- src tests/run-tests.cjs package.json package-lock.json docs/STATUS.md
             node tools/build.cjs
             node tests/run-tests.cjs
             node tests/history.cjs
             node tests/scenarios.cjs
             node tests/fuzz.cjs 3 420
             python3 tests/ui-smoke.py
+            if [ "$sha" = "23b54259b7b4628733265a2457bc886e12f0d3de" ]; then
+              cp dist/soguk-savas.html "$RUNNER_TEMP/v092-verified/soguk-savas-v0.9.2.html"
+              for report in tests/test-results.txt tests/history-results.txt tests/scenario-results.txt tests/ui-results.txt docs/STATUS.md; do
+                if [ -f "$report" ]; then cp "$report" "$RUNNER_TEMP/v092-verified/"; fi
+              done
+            fi
             git restore --worktree --staged .
             git push origin HEAD:refs/heads/v0.9.2
             echo "DOĞRULANDI $sha -> $(git rev-parse HEAD)"
             echo "::endgroup::"
           done
+          git rev-parse HEAD > "$RUNNER_TEMP/v092-verified/commit.txt"
+          sha256sum "$RUNNER_TEMP/v092-verified/soguk-savas-v0.9.2.html" > "$RUNNER_TEMP/v092-verified/sha256.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: soguk-savas-v0.9.2
+          path: ${{ runner.temp }}/v092-verified/
+          if-no-files-found: error
+          retention-days: 90

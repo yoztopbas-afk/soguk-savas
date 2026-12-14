@@ -1489,7 +1489,7 @@ T('V0.9.2: eski kayıtta kanıtlanmış karşılıklı ana bölge devri atomik o
   s.mig = 2; var fixed = [], rng = s.rng, uid = s.uid, wars = s.wars.length;
   CW.Save.runMigrations(s, fixed); var snapshot = JSON.stringify(s), repeated = [];
   CW.Save.MIGRATIONS.filter(function (m) { return m.id === 3; })[0].fn(s, repeated);
-  return { ok: s.mig === 3 && s.terr.JOR === 'JOR' && s.terr.ISR === 'ISR' && s.terr.PSE === 'JOR' && s.countries.JOR.alive && s.countries.ISR.alive && s.countries.EGY.alive && fixed.length === 2 && repeated.length === 0 && JSON.stringify(s) === snapshot && s.rng === rng && s.uid === uid && s.wars.length === wars, info: fixed.join('; ') };
+  return { ok: s.mig === CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id && s.terr.JOR === 'JOR' && s.terr.ISR === 'ISR' && s.terr.PSE === 'JOR' && s.countries.JOR.alive && s.countries.ISR.alive && s.countries.EGY.alive && fixed.length === 2 && repeated.length === 0 && JSON.stringify(s) === snapshot && s.rng === rng && s.uid === uid && s.wars.length === wars, info: fixed.join('; ') };
 });
 T('V0.9.2: genel sol destek ve Sovyet desteği zayıf komünist partiyi devrimci parti yapmaz', function () {
   var s = ng(341), c = s.countries.ISR; c.left = 0.78; c.cp.org = 0.65; c.cp.str = 0.08; c.suBacked = 0.8; CW.Polity.syncLeft(s, c);
@@ -1537,6 +1537,57 @@ T('V0.9.2: ekonomik ve stratejik statüden hızlı yükseltme de yerleşme bedel
   var early = D.statusTotal(s, 'IND', 'strategic'), earlyAlly = D.statusTotal(s, 'IND', 'ally'); s.t += 24;
   var late = D.statusTotal(s, 'IND', 'strategic'), lateAlly = D.statusTotal(s, 'IND', 'ally');
   return { ok: late - early >= 35 && lateAlly - earlyAlly >= 35, info: early.toFixed(1) + ' → ' + late.toFixed(1) + ', askerî ' + earlyAlly.toFixed(1) + ' → ' + lateAlly.toFixed(1) };
+});
+T('V0.9.2: tarafsızlık ve rakip savunma paktı askerî statüyü engeller; ekonomik işbirliği serbesttir', function () {
+  var s = ng(341), D = CW.Diplomacy;
+  var a = D.proposeStatus(s, 'FIN', 'ally'), b = D.proposeStatus(s, 'CHE', 'ally'), c = D.proposeStatus(s, 'TUR', 'ally');
+  var draft = { parties: ['SU', 'FIN'], clauses: [{ type: 'status', from: 'SU', to: 'FIN', status: 'ally' }], months: 60 };
+  var n = s.treaties.length, d = D.sign(s, draft);
+  return { ok: !a.ok && !b.ok && !c.ok && !d.ok && n === s.treaties.length && !D.statusVeto(s, 'FIN', 'strategic') && !D.statusVeto(s, 'CHE', 'econ'), info: 'askerî veto ve ekonomik serbesti' };
+});
+T('V0.9.2: kuruluş kurma ve davet vetoyu atlayamaz', function () {
+  var s = ng(341), D = CW.Diplomacy; var o = D.foundOrg(s, 'TESTNEU', 'SU', ['SU', 'FIN'], { name: 'Deneme', type: 'military', ben: { defense: 1 } });
+  var n = D.foundOrg(s, 'TESTMIL', 'SU', ['SU', 'POL'], { name: 'Deneme 2', type: 'military', ben: { defense: 1 } });
+  var r = n ? D.inviteOrg(s, n.id, 'FIN') : { ok: true };
+  return { ok: !o && n && !r.ok && n.members.indexOf('FIN') < 0, info: r.msg };
+});
+T('V0.9.2: bölgesel askerî yardım tanımlı madde kullanır; eski arms onarılır', function () {
+  var s = ng(341), D = CW.Diplomacy, n = s.treaties.length;
+  var draft = { parties: ['IND', 'EGY'], clauses: [{ type: 'arms', from: 'IND', to: 'EGY', amt: 10 }], months: 36, proposer: 'IND' };
+  var bad = D.sign(s, draft); var unchanged = s.treaties.length === n;
+  draft.clauses[0].type = 'mil_aid'; var good = D.sign(s, draft); var t = s.treaties[s.treaties.length - 1]; t.clauses[0].type = 'arms'; s.mig = 3;
+  var fixed = []; CW.Save.runMigrations(s, fixed); var second = []; CW.Save.runMigrations(s, second);
+  return { ok: !bad.ok && unchanged && good.ok && t.clauses[0].type === 'mil_aid' && fixed.length === 1 && second.length === 0, info: fixed.join('; ') };
+});
+T('V0.9.2: görevden ayrılan lider kurum başkanı olarak kalmaz', function () {
+  var s = ng(341, 'beria'), c = CW.leader(s), k = c.office; CW.Events.oust(s, 'malenkov', 'görevden ayrıldı');
+  return { ok: c.retired && !c.office && (!k || s.inst[k].head !== c.id) && s.leaderId === 'malenkov' && s.presidium.indexOf(c.id) < 0, info: c.name + ' → ' + CW.leader(s).name };
+});
+T('V0.9.2: süreli üs ve güvence hakkı sonlanır, ikinci yürürlükteki anlaşma hakkı korur', function () {
+  var s = ng(341), D = CW.Diplomacy, F = s.countries.FIN;
+  function sign(months) { D.sign(s, { parties: ['SU', 'FIN'], clauses: [{ type: 'base', from: 'FIN', to: 'SU' }, { type: 'security_guarantee', from: 'SU', to: 'FIN' }], months: months }); return s.treaties[s.treaties.length - 1]; }
+  var a = sign(12), b = sign(24); s.t += 12; D.tickTreaty(s, a); var kept = F.bases.indexOf('SU') >= 0 && F.suGuarantee;
+  s.t += 12; D.tickTreaty(s, b);
+  return { ok: kept && a.status === 'expired' && b.status === 'expired' && F.bases.indexOf('SU') < 0 && !F.suGuarantee, info: 'ilk bitişte hak korundu, son bitişte kalktı' };
+});
+T('V0.9.2: üs krizinde geri çekilme ilgili maddeyi kapatır, diğer anlaşma maddelerini korur', function () {
+  var s = ng(341), D = CW.Diplomacy, M = CW.Military, c = s.countries.CUB;
+  var r = D.sign(s, { parties: ['SU', 'CUB'], clauses: [{ type: 'base', from: 'CUB', to: 'SU' }, { type: 'trade', from: 'SU', to: 'CUB', lvl: 1 }], months: 60 });
+  var t = s.treaties[s.treaties.length - 1]; M.endCrisis(s, 'su_backdown');
+  return { ok: r.ok && !s.crisis && c.bases.indexOf('SU') < 0 && t.clauses[0].broken && !t.clauses[0].live && t.clauses[1].live && t.status === 'active', info: 'üs kaldırıldı, ticaret sürdü' };
+});
+T('V0.9.2: tarafsızlık ilanı askerî bağı bitirir, eski kayıtta da onarılır', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.IND; c.suStatus = 'ally';
+  D.sign(s, { parties: ['SU', 'IND'], clauses: [{ type: 'neutrality', from: 'IND', to: 'SU' }], months: 60 });
+  var live = c.suStatus === 'strategic' && D.neutral(c); c.suStatus = 'dependent'; s.mig = 6;
+  var fixed = []; CW.Save.runMigrations(s, fixed);
+  return { ok: live && c.suStatus === 'strategic' && fixed.some(function (x) { return x.indexOf(c.name) >= 0; }), info: 'tarafsızlık ilanı ve eski kayıt onarıldı' };
+});
+T('V0.9.2: demokratik hükümet kanadı değiştiğinde lider de değişir', function () {
+  var s = ng(341), c = s.countries.TUR; s.t = 304; c.gov = 'democracy'; c.demSide = 'R'; c.leader = 'Süleyman Demirel';
+  CW.Leaders.changeDemSide(s, c, 'L'); var live = c.demSide === 'L' && CW.Leaders.demSideOf(c) === 'L' && c.leader !== 'Süleyman Demirel';
+  c.leader = 'Süleyman Demirel'; s.mig = 7; CW.Save.runMigrations(s, []);
+  return { ok: live && c.demSide === 'L' && CW.Leaders.demSideOf(c) === 'L' && c.leader !== 'Süleyman Demirel', info: c.leader };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
