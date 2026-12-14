@@ -4,6 +4,14 @@
 **Boyut:** 69 modül, tek HTML ~4,1 MB (portreler gömülü; çevrimdışı).
 **Tasarım:** `docs/TASARIM_0.9.md` (13 aşama; §30 uygulama günlüğü). Olay denetimi: `docs/OLAY_DENETIMI_0.9.md`. Performans: `docs/PERFORMANS_0.9.md`.
 
+
+### V0.9.2 / 09 — Tarafsızlık ve kuruluşlar (doğrulandı)
+- Commit: 4802e3fe7638cd8a570d68689757bc91fa1a9445. CI kaynak adayı a4e2ee3 ile src ve tests/run-tests.cjs farkı yoktur.
+- [Actions 49291766437](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49291766437): build 0; unit 244/244 (234 sn); history 21 bant/0 sapma (39 sn); 7 senaryo (21 sn); fuzz 3x420 (46 sn), hatalı tohum/uygulanamayan karar 0; UI 64/64 (76 sn). Altı çıkış kodu 0, tek worker ve sıralı.
+- Kaynak: diplomacy.js, hooks.js, orgs.js; beş yeni regresyon ve iki eski testte deterministik, açık kurgusal fixture. Eşikler korunmuştur; gerekçe ve başarısız ara koşular V092_TAMAMLAMA.md içinde.
+- Kuruluş kurma/davet/imza veto kurallarını uygular; reddedilen kuruluş girişimi kısmi durum veya kimlik tüketmez. Tarafsızlık kaldırılmışsa ülke kimliği kalıcı yasak değildir. NATO'ya zaten üye Batı Almanya için tekrar katılım olayı doğmaz; başarısız katılım başarılı sayılmaz.
+- Ham CI günlüğü: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-09-success.log. V0.9.2'nin tamamı henüz bitmedi; sırada ortak anlaşma doğrulaması ve süreli haklar var.
+
 ## Tamamlanan özellikler (çalışıyor ve testli)
 
 ### V0.9.1 — Oyun testi düzeltmeleri (kullanıcının Mart 1953–Ekim 1955 kampanyası)

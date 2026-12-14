@@ -884,3 +884,10 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - Sürüm 0.9 (`CW.VERSION`, package.json 0.9.0). Kayıt şeması 3; V0.8.8 kayıtları açık mesajla reddedilir.
 - Son test seti: 225/225, tarih 21 bant 0 sapma, senaryolar 0 uygulanamayan karar, fuzz 0, arayüz 64/64, sayfa JS hatası yok, saldırgan KGB kampanyasında bekçi 0 ihlal.
 - Yayın: V0.9 yeni bir sayfa olarak yayınlandı; V0.8.8 sayfası, süren kampanya ve kayıtları bozulmasın diye olduğu gibi bırakıldı.
+
+### V0.9.2 / 09 — Tarafsızlık ve kuruluşlar (doğrulandı)
+- Commit: 4802e3fe7638cd8a570d68689757bc91fa1a9445. CI kaynak adayı a4e2ee3 ile src ve tests/run-tests.cjs farkı yoktur.
+- [Actions 49291766437](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49291766437): build 0; unit 244/244 (234 sn); history 21 bant/0 sapma (39 sn); 7 senaryo (21 sn); fuzz 3x420 (46 sn), hatalı tohum/uygulanamayan karar 0; UI 64/64 (76 sn). Altı çıkış kodu 0, tek worker ve sıralı.
+- Kaynak: diplomacy.js, hooks.js, orgs.js; beş yeni regresyon ve iki eski testte deterministik, açık kurgusal fixture. Eşikler korunmuştur; gerekçe ve başarısız ara koşular V092_TAMAMLAMA.md içinde.
+- Kuruluş kurma/davet/imza veto kurallarını uygular; reddedilen kuruluş girişimi kısmi durum veya kimlik tüketmez. Tarafsızlık kaldırılmışsa ülke kimliği kalıcı yasak değildir. NATO'ya zaten üye Batı Almanya için tekrar katılım olayı doğmaz; başarısız katılım başarılı sayılmaz.
+- Ham CI günlüğü: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-09-success.log. V0.9.2'nin tamamı henüz bitmedi; sırada ortak anlaşma doğrulaması ve süreli haklar var.
