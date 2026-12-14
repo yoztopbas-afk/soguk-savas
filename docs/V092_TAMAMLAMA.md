@@ -108,3 +108,9 @@ Kök neden: statü teklifleri ve kuruluş kurma/davet yolu aynı vetoları kulla
 - Kaynaklar: `src/sim/world.js`, `tests/run-tests.cjs`, `tools/measure-v092.cjs`.
 - [Actions 49365130202](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49365130202), kaynak SHA `4880fb48789f3b728aa87f27ea4b51437d49577b`: build çıkış 0 (0 sn); unit çıkış 0 (246 sn); history çıkış 0 (39 sn); scenarios çıkış 0 (23 sn); fuzz çıkış 0 (47 sn); ui çıkış 0 (77 sn). Toplam: 277 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 68 geçti, 0 kaldı.
 - Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16f4-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+### V0.9.2 / 17 — chore: doğrulanmış V0.9.2 sürüm bilgisini ve kilit dosyasını eşitle (doğrulandı)
+- Kök neden/sonuç: Bütün bağımsız düzeltmeler ve karşılaştırmalı performans ölçümü tamamlandıktan sonra package.json ve CW.VERSION0.9.2 yapıldı; eski lock kök sürümü de0.9.2 ile eşitlendi. Bağımlılık kurulumu veya şema değişikliği yok; VERSION3 SCHEMA0.9 korunur. Son sürüm altı kontrolü de geçti.
+- Kaynaklar: `package-lock.json`, `package.json`, `src/core/util.js`.
+- [Actions 49371116951](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49371116951), kaynak SHA `823326fec29210ad2c3065c76cfde28d4114e30d`: build çıkış 0 (0 sn); unit çıkış 0 (188 sn); history çıkış 0 (31 sn); scenarios çıkış 0 (18 sn); fuzz çıkış 0 (35 sn); ui çıkış 0 (75 sn). Toplam: 277 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 68 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-17-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
