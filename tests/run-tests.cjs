@@ -1518,6 +1518,11 @@ T('V0.9.2: ABD yeni askerî nüfuza tepki verir, salt ekonomik ortaklık çevrel
   for (var i = 0; i < 36; i++) { R.pressureMonth(s); CW.Empire.month(s); } R.pickDoctrine(s); CW.US.posture(s);
   return { ok: baseline === trade && s.us.rivalPressure > 2 && s.us.hawk > 0 && s.us.contain > 2 && s.us.cocomPlus && s.us.doctrine !== 'detente', info: 'ticaret ' + trade.toFixed(2) + ', baskı ' + s.us.rivalPressure.toFixed(2) + ', çevreleme ' + s.us.contain.toFixed(2) + ', ' + s.us.doctrine };
 });
+T('V0.9.2: bütçe fazlası ve hazine kullanımı aylık ruble hesabında korunur', function () {
+  var E = CW.Economy, e = { treasury: 0, policy: { emission: 0.5 } }, a = E.financing(e, { bal: 120, principalDue: 24 });
+  e.treasury = a.cash; var b = E.financing(e, { bal: -120, principalDue: 24 });
+  return { ok: a.cash === 8 && a.bonds === 0 && b.cash === 0 && b.draw === 8 && b.emission === 1 && b.bonds === 3 && a.due + a.deposit === 10 && b.draw + b.emission + b.bonds === 12, info: 'hazine ' + a.cash + ' → ' + b.cash + ', tahvil ' + b.bonds };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
