@@ -75,6 +75,12 @@
     return best;
   };
   L.demSideOf = function (c) { var h = L.DEMHIST[c.id]; if (!h) return null; var x = h.filter(function (e) { return e[0] === c.leader; })[0]; return x ? x[2] : (c.demSide || null); };
+  // Skandalda kanat değişirse hükümet adı da değişir; seçim takvimi korunur.
+  L.changeDemSide = function (s, c, side) {
+    var hp = L.demPick(c, CW.year(s.t), side);
+    c.demSide = side; c.leader = hp ? hp[0] : side === 'L' ? 'Sol koalisyon hükümeti' : 'Sağ koalisyon hükümeti';
+    c.leftGov = false; c.govSince = s.t; CW.Memory.leaderChanged(s, c.id);
+  };
   // Seçimsiz el değiştirme: aynı kanat iktidardayken tarihteki yıl içinde (ülkeye göre sabit ay)
   L.demMonth = function (s) {
     var yr = CW.year(s.t);

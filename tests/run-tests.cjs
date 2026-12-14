@@ -1583,6 +1583,12 @@ T('V0.9.2: tarafsızlık ilanı askerî bağı bitirir, eski kayıtta da onarıl
   var fixed = []; CW.Save.runMigrations(s, fixed);
   return { ok: live && c.suStatus === 'strategic' && fixed.some(function (x) { return x.indexOf(c.name) >= 0; }), info: 'tarafsızlık ilanı ve eski kayıt onarıldı' };
 });
+T('V0.9.2: demokratik hükümet kanadı değiştiğinde lider de değişir', function () {
+  var s = ng(341), c = s.countries.TUR; s.t = 304; c.gov = 'democracy'; c.demSide = 'R'; c.leader = 'Süleyman Demirel';
+  CW.Leaders.changeDemSide(s, c, 'L'); var live = c.demSide === 'L' && CW.Leaders.demSideOf(c) === 'L' && c.leader !== 'Süleyman Demirel';
+  c.leader = 'Süleyman Demirel'; s.mig = 7; CW.Save.runMigrations(s, []);
+  return { ok: live && c.demSide === 'L' && CW.Leaders.demSideOf(c) === 'L' && c.leader !== 'Süleyman Demirel', info: c.leader };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

@@ -395,6 +395,9 @@
     } },
     { id: 7, ver: '0.9.2', why: 'Tarafsızlıkla çelişen eski askerî bağlar', fn: function (s, fixed) {
       Object.values(s.countries).forEach(function (c) { if (CW.Diplomacy.enforceNeutrality(s, c)) fixed.push('Tarafsızlıkla uyumsuz askerî bağlar düzeltildi: ' + c.name); });
+    } },
+    { id: 8, ver: '0.9.2', why: 'Seçim kanadıyla çelişen hükümet başkanı', fn: function (s, fixed) {
+      Object.values(s.countries).forEach(function (c) { if (!c.alive || c.gov !== 'democracy' || !c.govSince || !c.demSide || !CW.Leaders.DEMHIST[c.id]) return; var old = CW.Leaders.DEMHIST[c.id].filter(function (x) { return x[0] === c.leader; })[0]; if (!old || old[2] === c.demSide) return; var hp = CW.Leaders.demPick(c, CW.year(s.t), c.demSide); c.leader = hp ? hp[0] : c.demSide === 'L' ? 'Sol koalisyon hükümeti' : 'Sağ koalisyon hükümeti'; fixed.push('Hükümet başkanı düzeltildi: ' + c.name); });
     } }
   ];
   S.runMigrations = function (s, fixed) {
