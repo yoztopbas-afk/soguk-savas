@@ -68,7 +68,7 @@
     ],
     EEC: [
       { k: 'integ', n: 'Ticari bütünleşme', run: function (s, o) { var m = mem(s, o); for (var i = 0; i < m.length; i++) for (var j = i + 1; j < m.length; j++) { var r = T().get(s, m[i], m[j]); if (r) r.trade = Math.min(100, r.trade + 1); } coh(o, 0.02); return 'Ortak gümrük ve tarım politikası derinleşti'; } },
-      { k: 'join', n: 'Üyelik müzakeresi', cond: function (s, o) { return O.eecCand(s, o) !== null; }, run: function (s, o) { var x = O.eecCand(s, o), veto = mem(s, o).filter(function (m) { return T().trust(s, m, x) < 0; })[0]; if (veto) { coh(o, -0.02); return CW.cname(s, veto) + ', ' + CW.cname(s, x) + '\'in üyeliğini veto etti'; } D().joinOrg(s, o.id, x); return CW.cname(s, x) + ' topluluğa katıldı'; } },
+      { k: 'join', n: 'Üyelik müzakeresi', cond: function (s, o) { return O.eecCand(s, o) !== null; }, run: function (s, o) { var x = O.eecCand(s, o), veto = mem(s, o).filter(function (m) { return T().trust(s, m, x) < 0; })[0]; if (veto) { coh(o, -0.02); return CW.cname(s, veto) + ', ' + CW.cname(s, x) + '\'in üyeliğini veto etti'; } if (!D().joinOrg(s, o.id, x)) return CW.cname(s, x) + ' üyelik koşullarını karşılamadı'; return CW.cname(s, x) + ' topluluğa katıldı'; } },
       { k: 'indep', n: 'Avrupa\'nın bağımsızlığı', cond: function (s, o) { return mem(s, o).some(function (m) { return sovOf(s, m) >= 0.75; }); }, run: function (s, o) { coh(o, 0.01); o.indep = (o.indep || 0) + 1; return 'Avrupa\'nın ABD\'den bağımsız dış politikası tartışıldı'; } }
     ]
   };

@@ -76,6 +76,6 @@
 
   // Batı Almanya'nın NATO'ya girişi: Bonn Moskova'ya güvenmiyorsa, tarafsızlık anlaşması yoksa ve rejim değişmediyse
   H.def({ id: 'brd_nato', from: 1955, to: 1975, p: 0.04, y: 1955, real: 'Batı Almanya NATO\'ya katıldı; Moskova Varşova Paktı\'nı kurdu.', game: 'Batı Almanya NATO\'ya katıldı',
-    cond: function (s) { var c = s.countries.BRD; if (!c || !c.alive) return 'Batı Almanya yok'; if (s.flags.brdNato) return 'zaten üye'; if (s.flags.germanNeutral) return 'Almanya tarafsızlık anlaşması imzaladı'; if (c.gov === 'communist' || c.suStatus === 'satellite') return 'Bonn\'da yönetim değişti'; if (!s.orgs.NATO || !s.orgs.NATO.active) return 'NATO yok'; return s.rel.BRD.SU.trust < 0 ? null : 'Bonn Moskova ile yakınlaşmayı seçti'; },
-    fire: function (s) { s.flags.brdNato = s.t; Dp().joinOrg(s, 'NATO', 'BRD'); CW.Events.queue(s, 'brd_nato'); } });
+    cond: function (s) { var c = s.countries.BRD; if (!c || !c.alive) return 'Batı Almanya yok'; if (s.flags.brdNato || CW.isMember(s, 'NATO', 'BRD')) return 'zaten üye'; if (s.flags.germanNeutral) return 'Almanya tarafsızlık anlaşması imzaladı'; if (c.gov === 'communist' || c.suStatus === 'satellite') return 'Bonn\'da yönetim değişti'; if (!s.orgs.NATO || !s.orgs.NATO.active) return 'NATO yok'; return s.rel.BRD.SU.trust < 0 ? null : 'Bonn Moskova ile yakınlaşmayı seçti'; },
+    fire: function (s) { if (!Dp().joinOrg(s, 'NATO', 'BRD')) return false; s.flags.brdNato = s.t; CW.Events.queue(s, 'brd_nato'); } });
 })();

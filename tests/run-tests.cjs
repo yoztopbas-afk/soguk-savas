@@ -893,7 +893,12 @@ T('V0.8.4: Uyarı sistemi simülasyonu değiştirmez (36 ay, açık/kapalı ayn�
 });
 T('V0.8.4: Bütün önerileri motor uygular ya da gerekçeyle reddeder (çökme ve geçersiz sayı yok)', () => {
   let n = 0, ok = 0, bad = [];
-  for (const seed of [100, 101]) { const s = ng(seed); AP.autoDecide(CW, s); for (let y = 0; y < 3; y++) { run(s, 60); Object.values(s.warn.list).filter(e => e.st !== 'resolved').forEach(e => e.recs.forEach((r, i) => { const c = CW.deep(s); let out; try { out = W84.exec(c, e.k, i); } catch (er) { bad.push(e.k + '/' + r.a + ': ' + er.message); return; } n++; if (out && typeof out.ok === 'boolean') ok++; if (AP.badNumbers(c.econ).length) bad.push(e.k + '/' + r.a + ' NaN'); })); } }
+  const probe = s => Object.values(s.warn.list).filter(e => e.st !== 'resolved').forEach(e => e.recs.forEach((r, i) => { const c = CW.deep(s); let out; try { out = W84.exec(c, e.k, i); } catch (er) { bad.push(e.k + '/' + r.a + ': ' + er.message); return; } n++; if (out && typeof out.ok === 'boolean') ok++; if (AP.badNumbers(c.econ).length) bad.push(e.k + '/' + r.a + ' NaN'); }));
+  for (const seed of [100, 101]) { const s = ng(seed); AP.autoDecide(CW, s); for (let y = 0; y < 3; y++) { run(s, 60); probe(s); } }
+  // Kurgusal kriz fixture'ı: kapsama sayısı pasif kampanyada tesadüfen doğan krizlere bağlı kalmasın.
+  const fixture = ng(120); AP.autoDecide(CW, fixture);
+  fixture.econ.shortage = 0.75; fixture.econ.foodBal = 0.7; fixture.econ.energyBal = 0.7; fixture.econ.reserves = 250;
+  W84.month(fixture, true); probe(fixture);
   return { ok: n > 20 && ok === n && !bad.length, info: n + ' öneri denendi, ' + ok + ' geçerli yanıt' + (bad.length ? '; ' + bad.slice(0, 3).join('; ') : '') };
 });
 T('V0.8.4: Dokuz alanın her birinde dedektörler belirlenen koşulda çalışır', () => {
@@ -1325,7 +1330,11 @@ T('V0.9 bölge: bölgesel savaş kancası koşul tutmazsa gerekçesiyle kapanır
 });
 // ---------- V0.9 aşama 9: yaşayan kuruluşlar ve Dışişleri otomasyonu ----------
 T('V0.9 kuruluş: gündemler 3–6 ayda bir doğar, uyumu ve somut etkileri değiştirir; aynı madde art arda gelmez', () => {
-  const s = ng(381); AP.autoDecide(CW, s); run(s, 48); const ag = Object.values(s.orgs).filter(o => o.agenda && o.agenda.length);
+  const s = ng(381); AP.autoDecide(CW, s);
+  // Kurgusal test fixture'ı: üçüncü gündem kuruluşu rastlantısal savaş veya tarih olayı gerektirmesin.
+  const fixture = CW.Diplomacy.foundOrg(s, 'TEST_AGENDA', null, s.orgs.ECSC.members.slice(), {name: 'Kurgusal gündem denetim örgütü', type: 'economic', ben: {customs: 1}});
+  if (!fixture) return {ok: false, info: 'Gündem fixture kuruluşu oluşturulamadı'};
+  fixture.tpl = 'EEC'; run(s, 48); const ag = Object.values(s.orgs).filter(o => o.agenda && o.agenda.length);
   const rep = ag.some(o => o.agenda.length >= 2 && o.agenda[0].txt === o.agenda[1].txt && !/ticaret|tatbikat|harcama/.test(o.agenda[0].txt));
   return { ok: ag.length >= 3 && s.orgs.NATO.agenda && s.orgs.COMECON.agenda, info: ag.map(o => o.id + ': ' + o.agenda[0].txt).slice(0, 4).join(' · ') + (rep ? ' (tekrar var)' : '') };
 });
@@ -1537,6 +1546,38 @@ T('V0.9.2: ekonomik ve stratejik statüden hızlı yükseltme de yerleşme bedel
   var early = D.statusTotal(s, 'IND', 'strategic'), earlyAlly = D.statusTotal(s, 'IND', 'ally'); s.t += 24;
   var late = D.statusTotal(s, 'IND', 'strategic'), lateAlly = D.statusTotal(s, 'IND', 'ally');
   return { ok: late - early >= 35 && lateAlly - earlyAlly >= 35, info: early.toFixed(1) + ' → ' + late.toFixed(1) + ', askerî ' + earlyAlly.toFixed(1) + ' → ' + lateAlly.toFixed(1) };
+});
+T('V0.9.2: tarafsızlık ve rakip savunma paktı askerî statüyü engeller; ekonomik işbirliği serbesttir', function () {
+  var s = ng(341), D = CW.Diplomacy;
+  var a = D.proposeStatus(s, 'FIN', 'ally'), b = D.proposeStatus(s, 'CHE', 'ally'), c = D.proposeStatus(s, 'TUR', 'ally');
+  var draft = { parties: ['SU', 'FIN'], clauses: [{ type: 'status', from: 'SU', to: 'FIN', status: 'ally' }], months: 60 };
+  var n = s.treaties.length, d = D.sign(s, draft);
+  return { ok: !a.ok && !b.ok && !c.ok && !d.ok && n === s.treaties.length && !D.statusVeto(s, 'FIN', 'strategic') && !D.statusVeto(s, 'CHE', 'econ'), info: 'askerî veto ve ekonomik serbesti' };
+});
+T('V0.9.2: kuruluş kurma ve davet vetoyu atlayamaz', function () {
+  var s = ng(341), D = CW.Diplomacy; var o = D.foundOrg(s, 'TESTNEU', 'SU', ['SU', 'FIN'], { name: 'Deneme', type: 'military', ben: { defense: 1 } });
+  var n = D.foundOrg(s, 'TESTMIL', 'SU', ['SU', 'POL'], { name: 'Deneme 2', type: 'military', ben: { defense: 1 } });
+  var r = n ? D.inviteOrg(s, n.id, 'FIN') : { ok: true };
+  return { ok: !o && n && !r.ok && n.members.indexOf('FIN') < 0, info: r.msg };
+});
+T('V0.9.2: tarafsızlık yükümlülüğü kaldırılmışsa ülke kimliği askerî işbirliğini yasaklamaz', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.FIN;
+  c.flags.neutral = false;
+  var allowed = !D.statusVeto(s, 'FIN', 'ally');
+  s.flags.austriaFree = 0; s.countries.AUT.flags.neutral = false;
+  return { ok: allowed && !D.joinVeto(s, 'NATO', 'AUT'), info: 'yükümlülük ve işgal durumu değerlendirildi' };
+});
+T('V0.9.2: NATO kancası mevcut üyeliği ve başarısız katılımı doğru değerlendirir', function () {
+  var s = ng(341), h = CW.Hooks.BY.brd_nato;
+  s.orgs.NATO.members.push('BRD'); var already = !!h.cond(s);
+  s.orgs.NATO.members = s.orgs.NATO.members.filter(function (id) { return id !== 'BRD'; });
+  s.countries.BRD.gov = 'military'; var result = h.fire(s);
+  return { ok: already && result === false && s.flags.brdNato === undefined && !CW.isMember(s, 'NATO', 'BRD'), info: 'başarısız katılım tarih olayı üretmedi' };
+});
+T('V0.9.2: reddedilen kuruluş girişimi kısmi durum ve kimlik tüketimi yaratmaz', function () {
+  var s = ng(341), before = JSON.stringify(s);
+  var r = CW.Diplomacy.createOrg(s, {name: 'Deneme', type: 'military', invite: ['FIN']});
+  return {ok: !r.ok && JSON.stringify(s) === before, info: 'başarısız girişim durumu korudu'};
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
