@@ -111,3 +111,6 @@ Kaynak snapshot de7cda203a28a66257afe098ef7ddf8bffb8fb58; yalnız eski toplu tic
 
 ### 16f4 — izole yeniden doğrulama
 Kaynak snapshot 24d6667b4e2632694ec14a92a68c40a0a312ee5d; yalnız eski toplu ticaret askısı beklentisi yeni sözleşmeye göre düzeltildi. Başarısız 16c koşusunda build geçti, unit269/270; tek hata eski suspended beklentisiydi. Sonraki bağımlı 16d koşusu iptal edildi. Tarih eşikleri korunuyor. Bu aşamanın altı kontrolü yeniden gerekli.
+
+### 17 — En son sürüm eşitlemesi (aday)
+Bağımsız düzeltmelerin son bütünleşik kaynağı 4880fb48789f3b728aa87f27ea4b51437d49577b altı test ve aynı işte iki634ay performans koşusunu tamamladı. Aday17 git apply --check geçti; package.json/CW.VERSION0.9.2 oldu. Eski package-lock üst ve kök paket sürümü0.8.8’den0.9.2’ye eşitlendi; kurulum veya bağımlılık güncellemesi yapılmadı. Kayıt VERSION3/SCHEMA0.9 korunur. Son sürüm metadatası için altı test ayrıca gerekli; teslim henüz raporlanmaz.
