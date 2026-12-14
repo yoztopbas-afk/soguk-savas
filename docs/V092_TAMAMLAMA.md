@@ -66,3 +66,6 @@ Test fixture'ı iki çözünürlükte seed=1953 ile sabitlendi. Ekonomi karşıl
 
 ### 16a — KGB harcama kaydı (aday)
 Son ay harcaması üç aylık ortalama gibi sunuluyordu. En çok üç gerçek ödeme kaydı, eksik geçmişte açık uyarı ve yeni otomatik program tavanı açıklaması eklendi. Hedefli set: 42 geçti, 0 kaldı. Altı tam kontrol bekleniyor.
+
+### 16b — Birlik toplamları (aday)
+Merkezî model nüfusu ayrı bölgesel nüfusu dışlıyordu; toplam GSYH kapsamı açık değildi. Bölgesel üretim eklenirken merkez hesabındaki mal aktarımı çıkarılır; toplam reel/nominal GSYH ve kişi başı gelir tüm üye nüfusunu kullanır. Merkezî denge motoru değişmedi; kapsamı arayüzde açık etiketlendi. Hedefli set: 44 geçti, 0 kaldı. Altı tam kontrol bekleniyor.

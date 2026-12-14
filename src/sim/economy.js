@@ -16,6 +16,12 @@
   };
   // Birlik ekonomisinin nüfusu: 1953 cumhuriyetleri (sonradan katılanların ayrı bölgesel hesabı var: CW.Union)
   E.pop = function (s) { return CW.sum(Object.values(s.reps).filter(function (r) { return r.status === 'member' && !r.econ; }), function (r) { return r.pop; }); };
+  // Bölgesel üretimin merkeze akan payı e.gdp içinde zaten vardır; toplamda bir kez sayılır.
+  E.unionTotals = function (s) {
+    var e = s.econ, regions = CW.Union ? CW.sum(CW.Union.list(s), CW.Union.gdpR) : 0;
+    var center = Math.max(0, e.gdp - (e.repInflow || 0)), real = center + regions, pop = E.popAll(s);
+    return { pop: pop, centerPop: E.pop(s), center: center, regions: regions, real: real, nominal: real * e.P, perCap: pop > 0 ? real * 1000 / pop : 0 };
+  };
   E.popAll = function (s) { return CW.sum(Object.values(s.reps).filter(function (r) { return r.status === 'member'; }), function (r) { return r.pop; }); };
   E.satellites = function (s) { return Object.values(s.countries).filter(function (c) { return c.alive && (c.suStatus === 'satellite' || c.suStatus === 'dependent'); }).length; };
   // V0.9 (§13.1): etki alanının bedeli her müttefikin somut durumundan. Ortalama ~0,2 mlr ₽/yıl (V0.8.8 sabitiyle aynı düzey);

@@ -1748,6 +1748,18 @@ T('V0.9.2: KGB otomasyon tavanını sıfırlamak mevcut elle açılan programı 
   G.month(s);
   return {ok: r.ok && G.has(s, 'IND', 'collect') && !g.prog.IND.collect.paused && g.spent > 0 && G.summary(s).avg3 === null, info: 'tavan yeni otomatik kabulü sınırlar; mevcut ödeme ve onay sınırları korunur'};
 });
+T('V0.9.2: Birlik toplamında yeni cumhuriyetin üretimi ve nüfusu bir kez sayılır', function () {
+  var s = ng(341), E = CW.Economy, U = CW.Union, before = E.unionTotals(s), id = 'KURGUSAL_TEST';
+  s.reps[id] = {status: 'member', pop: 10, econ: {gdp: 57}}; s.econ.repInflow = 3; s.econ.gdp += 3; s.econ.P = 2;
+  var t = E.unionTotals(s), expected = before.real + 57 * U.RATE;
+  return {ok: Math.abs(t.real - expected) < 1e-8 && t.pop === before.pop + 10 && t.centerPop === before.centerPop && t.nominal === t.real * 2 && t.perCap === t.real * 1000 / t.pop, info: 'merkez aktarımı çıkarıldı; bölgesel üretim ve tüm üye nüfusu aynı kapsamda'};
+});
+T('V0.9.2: Birlik toplamı ayrılmış cumhuriyeti dışlar; yeni üye yoksa merkez hesabına eşittir', function () {
+  var s = ng(341), E = CW.Economy, first = E.unionTotals(s);
+  s.reps.KURGUSAL_TEST = {status: 'independent', pop: 100, econ: {gdp: 1000}};
+  var before = JSON.stringify(s), t = E.unionTotals(s);
+  return {ok: first.real === s.econ.gdp && first.pop === E.pop(s) && t.real === first.real && t.pop === first.pop && before === JSON.stringify(s), info: 'okuma saf; ayrılan üretim ve nüfus dahil değil'};
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

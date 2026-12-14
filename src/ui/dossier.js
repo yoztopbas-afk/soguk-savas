@@ -24,6 +24,8 @@
       rel('Toplum', s.satisfaction, 0, 100, '', 'Halk memnuniyeti') +
       rel('Siyasi istikrar', (s.partySupport + s.control) / 2, 0, 100, 'c', 'Parti desteği ve devlet kontrolü') +
       rel('Devlet aygıtı', CW.clamp(100 - cap.ratio * 60, 0, 100), 0, 100, 'c', 'Yük ' + CW.fmt(cap.load, 1) + ' / kapasite ' + CW.fmt(cap.cap, 1));
+    var UT = CW.Economy.unionTotals(s);
+    h += '<div class="small">Birlik reel GSYH: ' + CW.fmt(UT.real, 1) + ' mlr ₽ · nominal: ' + CW.fmt(UT.nominal, 1) + ' mlr ₽ · kişi başı reel: ' + CW.fmt(UT.perCap, 0) + ' ₽ (tüm üye nüfusu).</div>';
     var B = CW.Economy.brief(s);
     h += '<h3>Öncelikli konular</h3>';
     var items = [];
