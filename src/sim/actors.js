@@ -224,11 +224,7 @@
   // ---------- ABD: oyuncudan bağımsız ek davranışlar ----------
   CW.US.extra = function (s) {
     var u = s.us, yr = CW.year(s.t); u.flags = u.flags || {};
-    // Müttefiklere ekonomik yardım ve ticaret anlaşmaları (Marshall tarzı; hegemonya ve bütçeye bağlı)
-    if (s.t % 6 === 3 && u.aid > 0.004 && !u.crisis.debt) {
-      var al = Object.values(s.countries).filter(function (c) { return c.alive && CW.inBloc(s, c.id) < 0 && c.stab < 0.65; });
-      if (al.length) { var c = CW.pick(s, al); c.aidUS += 2; c.stab = Math.min(0.95, c.stab + 0.02); CW.remember(s, c.id, 'USA', 'aid', 4, 'ABD ekonomik desteği'); if (CW.chance(s, 0.4)) CW.news(s, 'ABD ' + c.name + ' ile yeni ticaret ve yardım anlaşması imzaladı', null, 1, 'world'); }
-    }
+    // V0.9.3: müttefik yardımı da US.ai → Statesmanship.usStrategy üzerinden fonlanır.
     // İttifak gerginliği: yüksek ABD hegemonyası + bağımsızlıkçı müttefik (ör. Fransa) → askerî kanattan uzaklaşma
     var fr = s.countries.FRA;
     if (fr && fr.alive && yr >= 1958 && !u.flags.franceStrain && CW.isMember(s, 'NATO', 'FRA') && u.hegemony > 0.6 && s.rel.FRA.USA.trust < 45 && CW.chance(s, 0.01)) {

@@ -7,6 +7,18 @@
     s.treaties.forEach(function (t) { if (t.status !== 'active') return; t.clauses.forEach(function (c) { if (c.type === 'support' && c.live && !c.broken && c.to === sp && c.topic === topic && (topic !== 'crisis' || s.crisis && c.crisis === s.crisis.id)) ids[c.from] = true; }); });
     return Object.keys(ids).length;
   };
+  G.nonaggression = function (s, a, b) {
+    return s.treaties.some(function (t) { return t.geo && t.status === 'active' && t.clauses.some(function (c) { return c.live && !c.broken && c.type === 'nonaggression' && (c.from === a && c.to === b || c.from === b && c.to === a); }); });
+  };
+  G.attack = function (s, a, b) {
+    s.treaties.forEach(function (t) { if (!t.geo || t.status !== 'active') return; t.clauses.forEach(function (c) {
+      if (c.live && !c.broken && c.type === 'nonaggression' && (c.from === a && c.to === b || c.from === b && c.to === a)) { c.broken = true; c.live = false; G.promise(s, a, b, false, 'Saldırmazlık paktına rağmen saldırı: ' + t.name); }
+    }); });
+  };
+  G.dollarIntegration = function (s, id) {
+    var c = s.countries[id], institutional = CW.isMember(s, 'BW', id) ? 0.15 : 0, econ = s.rel[id] ? Math.max(0, s.rel[id].USA.econ) / 100 : 0;
+    return CW.clamp(institutional + econ * 0.5 + Math.min(0.1, Math.max(0, c.aidUS || 0) / Math.max(1, c.gdp)), 0, 0.8);
+  };
   G.interventionCap = function (s, w, target) {
     var host = (w.usSide > 0 ? w.a : w.b).filter(function (id) { return id !== 'USA' && s.countries[id]; })[0];
     if (host && target >= 5 && G.deterrence(s, 'SU', host) > G.deterrence(s, 'USA', host) + 0.75) target = 4;
@@ -97,7 +109,10 @@
       if (amt < 1) return;
       var clauses = [{ type: 'aid', from: 'USA', to: c.id, amt: amt }, { type: 'support', from: c.id, to: 'USA', topic: 'un' }];
       if (s.us.posture === 'rollback' && c.sov < 0.65) clauses[1] = { type: 'port', from: c.id, to: 'USA' };
+      var prior = g.offers.filter(function (o) { return o.country === c.id && o.status === 'declined'; }).slice(-1)[0];
+      if (prior && prior.draft.clauses.some(function (x) { return x.type === 'port'; })) clauses[1] = { type: 'support', from: c.id, to: 'USA', topic: 'un' };
       if (s.us.posture === 'detente') clauses[1] = { type: 'nonaggression', from: 'USA', to: c.id };
+      if (CW.World.atWar(s, c.id) && s.us.posture !== 'detente' && s.us.mil > 5 && G.deterrence(s, 'USA', c.id) >= G.deterrence(s, 'SU', c.id)) clauses.push({ type: 'mil_aid', from: 'USA', to: c.id });
       var d = { geo: true, proposer: 'USA', parties: ['USA', c.id], clauses: clauses, months: 12 };
       if (D.validate(s, d, true)) return;
       g.offers.push({ id: CW.uid(s, 'usoffer'), country: c.id, public: true, start: s.t, deadline: s.t + CW.TUNE.geo.offerMonths, status: 'pending', draft: d }); g.reviewed[c.id] = s.t;

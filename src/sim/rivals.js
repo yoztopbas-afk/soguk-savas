@@ -109,6 +109,7 @@
       return c.alive && ['SU', 'CHN', 'MNG', 'PRK'].indexOf(c.id) < 0 && c.region !== 'europe' && c.terr.length && (c.gov === 'communist' || ['satellite', 'dependent', 'ally'].indexOf(c.suStatus) >= 0) && c.suStatus !== 'soviet' && c.stab < 0.65 && !CW.World.atWar(s, c.id) && !(s.countries['MUJ_' + c.id] && s.countries['MUJ_' + c.id].alive) && !(c.flags && c.flags.garrison > s.t);
     });
     if (!tg.length) return null;
+    if (CW.Statesmanship) { var b = CW.Statesmanship.usBudget(s); if (b.cash < CW.TUNE.geo.rebelCost || s.us.mil < 1) return null; b.cash -= CW.TUNE.geo.rebelCost; b.spent += CW.TUNE.geo.rebelCost; s.us.mil -= 1; }
     var c = CW.pick(s, tg), id = 'MUJ_' + c.id;
     s.countries[id] = { id: id, name: c.name + ' direniş cephesi', terr: [], region: c.region, gov: 'authoritarian', eco: -0.6, gdp: 0.4, pop: 0.5, mil: Math.max(2, c.mil * 0.35), stab: 0.6, suStatus: 'none', leader: 'Direniş komutanlığı', g: 0, left: 0.05, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
     s.rel[id] = { SU: { trust: -60, econ: 0, mil: 0, threat: 0 }, USA: { trust: 50, econ: 0, mil: 0, threat: 0 } };

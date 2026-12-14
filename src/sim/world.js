@@ -354,7 +354,7 @@
     var dollar = 0, alt = 0, tot = 0;
     Object.values(s.countries).forEach(function (c) {
       if (!c.alive || c.id === 'USA') return; var g = c.id === 'SU' ? s.econ.gdp * 3.8 : c.gdp; tot += g;
-      if (CW.isMember(s, 'BW', c.id)) dollar += g * 0.8 + (CW.orient(s, c.id) < -0.2 ? g * 0.2 : 0);
+      dollar += g * (CW.Statesmanship ? CW.Statesmanship.dollarIntegration(s, c.id) : 0);
       alt += g * (CW.Statesmanship ? CW.Statesmanship.integration(s, c.id) : (c.id === 'SU' ? 1 : 0));
     });
     var share = u.gdp / (u.gdp + tot);

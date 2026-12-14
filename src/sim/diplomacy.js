@@ -49,9 +49,9 @@
   Dp.atWarSides = function (s, wid, id) { var w = s.wars.filter(function (x) { return x.id === wid; })[0]; if (!w) return 0; if (w.a.indexOf(id) >= 0 || (w.supA || []).indexOf(id) >= 0) return 1; if (w.b.indexOf(id) >= 0 || (w.supB || []).indexOf(id) >= 0) return -1; return 0; };
 
   // X ülkesi açısından madde değeri
-  Dp.value = function (s, cl, xid) {
+  Dp.value = function (s, cl, xid, proposer) {
     var X = s.countries[xid]; if (!X) return { v: 0, why: '' };
-    var nato = CW.isMember(s, 'NATO', xid), need = Dp.need(X), rel = s.rel[xid] ? s.rel[xid].SU : { trust: 0, threat: 0 };
+    var nato = CW.isMember(s, 'NATO', xid), need = Dp.need(X), rel = s.rel[xid] ? s.rel[xid][proposer === 'USA' ? 'USA' : 'SU'] : { trust: 0, threat: 0 };
     var nonal = Math.abs(CW.orient(s, xid)) < 0.3 && ['IND', 'EGY', 'YUG', 'IDN', 'MMR', 'AFG', 'SWE', 'AUT', 'FIN', 'CHE'].indexOf(xid) >= 0;
     var ratio = function (amt) { return (amt || 0) / Math.max(1, X.gdp * 1000); };
     var v = 0, why = '';
@@ -77,8 +77,8 @@
       case 'embargo_lift': v = cl.from === xid ? 4 - (nato ? (s.us.posture === 'detente' ? 4 : 11) : 0) - 5 * s.us.hegemony : 15; why = cl.from === xid ? 'ABD baskısına karşı ticaret kazancı' : 'Ambargonun kalkması'; break;
       case 'embargo': v = cl.from === xid ? -5 - (s.rel[xid] && cl.to === 'SU' ? rel.trust / 5 : 0) : -20; why = 'Ambargo maliyeti'; break;
       case 'tech': v = cl.to === xid ? 12 + 3 * Math.max(0, s.sci.lvl[cl.field] - 1) : -10 - (nato ? 10 : 0); why = cl.to === xid ? 'Teknoloji kazanımı' : 'Teknoloji kaybı ve müttefik tepkisi'; break;
-      case 'mil_aid': v = cl.to === xid ? 6 + rel.threat / 6 + (CW.World.atWar(s, xid) ? 15 : 0) - (nato ? 30 : 0) - (nonal ? 3 : 0) : -8; why = 'Güvenlik ihtiyacı'; break;
-      case 'security_guarantee': v = cl.to === xid ? (s.rel[xid].USA.threat + (CW.World.atWar(s, xid) ? 20 : 0)) / 4 + rel.trust / 10 - (nato ? 40 : 0) - (nonal ? 8 : 0) : -15; why = 'Güvenlik garantisi'; break;
+      case 'mil_aid': v = cl.to === xid ? 6 + rel.threat / 6 + (CW.World.atWar(s, xid) ? 15 : 0) - (nato && proposer !== 'USA' ? 30 : 0) - (nonal ? 3 : 0) : -8; why = 'Güvenlik ihtiyacı'; break;
+      case 'security_guarantee': v = cl.to === xid ? (s.rel[xid][proposer === 'USA' ? 'SU' : 'USA'].threat + (CW.World.atWar(s, xid) ? 20 : 0)) / 4 + rel.trust / 10 - (nato && proposer !== 'USA' ? 40 : 0) - (nonal ? 8 : 0) : -15; why = 'Güvenlik garantisi'; break;
       case 'nonaggression': v = 5 + rel.threat / 4 - (nato ? 8 : 0); why = 'Tehdit azalması'; break;
       case 'reduce_presence': var side = Dp.atWarSides(s, cl.war, xid), w = s.wars.filter(function (x) { return x.id === cl.war; })[0];
         if (w) { var suSide = w.suSide || 0; v = side && suSide ? (side === suSide ? -20 : 25) : (w.stake && w.stake[xid] ? w.stake[xid] : 3); } else v = 4; why = 'Çatışmadaki çıkarlar'; break;
@@ -115,14 +115,15 @@
     if (cl.type !== 'org_join' && cl.type !== 'armscontrol') { var v0 = v; v = CW.World.weigh(s, xid, cl, v); if (Math.abs(v - v0) > 1.5) why += v > v0 ? ' (öncelikli çıkar)' : ' (öncelik değil)'; }
     return { v: v, why: why };
   };
-  Dp.globalMod = function (s, xid) {
-    var X = s.countries[xid], rel = s.rel[xid].SU, fm = s.chars[s.inst.foreign.head], parts = [];
+  Dp.globalMod = function (s, xid, proposer) {
+    var sp = proposer === 'USA' ? 'USA' : 'SU';
+    var X = s.countries[xid], rel = s.rel[xid][sp], fm = sp === 'SU' ? s.chars[s.inst.foreign.head] : null, parts = [];
     parts.push(['Güven', rel.trust / 6]);
-    var viol = CW.sum(s.memory.filter(function (m) { return m.a === xid && m.b === 'SU' && m.type === 'violation'; }), function (m) { return m.mag * CW.Memory.weight(s, m); }) / 2;
+    var viol = CW.sum(s.memory.filter(function (m) { return m.a === xid && m.b === sp && m.type === 'violation'; }), function (m) { return m.mag * CW.Memory.weight(s, m); }) / 2;
     if (viol) parts.push(['Geçmişte bozulan sözler', viol]);
     if (fm) parts.push(['Dışişleri aygıtı', 2 + (s.inst.foreign.autonomy - 1) * 1.5]); // V0.9 karar A: kurumsal, bakan yeteneğinden bağımsız
-    if (X.suStatus === 'satellite') parts.push(['Moskova\'ya bağımlılık', 14]);
-    if (X.eco < -0.75) parts.push(['Antikomünist yönetim', -6]);
+    if (sp === 'SU' && X.suStatus === 'satellite') parts.push(['Moskova\'ya bağımlılık', 14]);
+    if (sp === 'SU' && X.eco < -0.75) parts.push(['Antikomünist yönetim', -6]);
     var fear = s.memory.filter(function (m) { return m.a === xid && m.b === 'SU' && m.type === 'threat' && s.t - m.t < 6; }).length;
     if (fear && X.mil < 10 && CW.neighbors(s, xid).indexOf('SU') >= 0) parts.push(['Baskı altında boyun eğme', 6]);
     return { v: CW.sum(parts, function (p) { return p[1]; }), parts: parts };
@@ -139,9 +140,9 @@
       draft.clauses.forEach(function (cl, i) {
         if (Dp.involved(cl).indexOf(xid) < 0 && !(cl.type === 'reduce_presence' || cl.type === 'ceasefire')) return;
         if ((cl.type === 'reduce_presence' || cl.type === 'ceasefire') && Dp.involved(cl).indexOf(xid) < 0 && !Dp.atWarSides(s, cl.war, xid) && !(draft.parties.indexOf(xid) >= 0)) return;
-        var r = Dp.value(s, cl, xid); items.push({ i: i, v: r.v, why: r.why }); total += r.v;
+        var r = Dp.value(s, cl, xid, draft.proposer); items.push({ i: i, v: r.v, why: r.why }); total += r.v;
       });
-      var gm = Dp.globalMod(s, xid); total += gm.v;
+      var gm = Dp.globalMod(s, xid, draft.proposer); total += gm.v;
       if (CW.Statesmanship) total += CW.Statesmanship.score(s, draft, xid);
       if (draft.clauses.some(function (c) { return c.type === 'credit' && c.from === xid && c.to === 'SU'; })) { var rt = s.econ.rating === undefined ? 70 : s.econ.rating; if (rt < 70) { items.push({ i: -1, v: -(70 - rt) / 2.5, why: 'SSCB\'nin kredi notu ' + CW.fmt(rt) + '/100 (ödeme geçmişi)' }); total -= (70 - rt) / 2.5; } }
       var rc = Dp.recent(s, xid, 24); if (rc >= 2) { items.push({ i: -1, v: -4 * (rc - 1), why: 'Kısa sürede çok sayıda anlaşma (' + rc + '): yeni imzanın değeri düşük' }); total -= 4 * (rc - 1); }

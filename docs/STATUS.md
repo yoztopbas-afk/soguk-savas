@@ -7,7 +7,7 @@
 
 ## V0.9.3 geliştirmesi — 15 Aralık 2026
 
-Dal `v0.9.3`, taban a4f7445. İlk temel commit 2fcbf31 için altı zorunlu test Actions 49419169864 üzerinde geçti. İkinci geliştirme: bütçeden ayrılan ABD yardım kaynağı, fonlanmış teklifler/teslimat, askerî müdahale kapasitesi, koşullu siyasi haklar, gerçek kriz tavizleri, ekonomik ağ ağırlıkları ve lider masası. `node tests/statesmanship.cjs`: 22/22 geçti (yerel, tek süreç ~3 sn). İkinci değişikliklerin altı zorunlu testi, tarayıcı doğrulaması ve12 tam kampanyası henüz yapılmadı; sonuç bekleniyor. Sürüm0.9.2 korunuyor.
+Dal `v0.9.3`, taban a4f7445. İlk temel commit 2fcbf31 için altı zorunlu test Actions 49419169864 üzerinde geçti. Bütçeli ABD teklifleri/teslimatı, kaynak kontrollü gizli ve askerî destek, koşullu siyasi haklar, kriz tavizleri, ekonomik ağlar ve lider masası uygulandı. `node tests/statesmanship.cjs`: 28/28 geçti (yerel, tek süreç ~4 sn). İki özgün 1978 kaydı açıldı; migrasyon tekrarı ve kayıt döngüsü idempotent. Geniş regresyon, yeni tarayıcı kontrolleri,12 kampanya ve karşılaştırmalı performans sonuçları bekleniyor; sürüm0.9.2 korunuyor. Ayrıntı: V093_UYGULAMA.md.
 
 ## V0.9.2 — önceki doğrulanmış teslim
 

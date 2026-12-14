@@ -175,6 +175,7 @@
   Mi.startWar = function (s, att, def, opts) {
     opts = opts || {};
     var D2 = s.countries[def], A2 = s.countries[att]; if (!D2 || !A2) return null;
+    if (CW.Statesmanship && (!opts.type || opts.type === 'interstate')) CW.Statesmanship.attack(s, att, def);
     var terr = opts.terr || D2.terr.slice(0, 3);
     var w = { id: CW.uid(s, 'w'), name: opts.name || (CW.cname(s, att) + '–' + CW.cname(s, def) + ' Savaşı'), type: opts.type || 'interstate', a: [att], b: [def], supA: [], supB: [], terr: terr.map(function (t) { return { id: t, ctrl: opts.ctrl0 === undefined ? 0.1 : opts.ctrl0, own: s.terr[t] }; }),
       moraleA: 0.7, moraleB: 0.7, months: 0, active: true, cas: { a: 0, b: 0, su: 0 }, suSide: 0, suLevel: 0, usSide: 0, usLevel: 0, start: s.t, stake: {}, goal: opts.goal || 'border', insurgent: opts.insurgent || null };
@@ -319,6 +320,7 @@
     if (CW.World.atWar(s, c.id) || c.stab < 0.4) return;
     CW.neighbors(s, c.id).forEach(function (n) {
       var R = s.countries[n]; if (!R || !R.alive || n === 'SU' || n === 'USA') return;
+      if (CW.Statesmanship && CW.Statesmanship.nonaggression(s, c.id, n)) return;
       var h = s.pairs[CW.Diplomacy.pk(c.id, n)] || 0; if (h < 50) return;
       if (c.mil < R.mil * 1.3 || CW.World.atWar(s, n)) return;
       if (R.suGuarantee || R.suStatus === 'satellite' || (CW.isMember(s, 'NATO', n) && !CW.isMember(s, 'NATO', c.id))) return;

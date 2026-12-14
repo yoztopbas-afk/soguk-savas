@@ -9,6 +9,13 @@ Başlangıç: V0.9.2 `a4f7445`; dal `v0.9.3`. VERSION 3 / SCHEMA '0.9' korunur. 
 
 Son görev: lider kanalı ve koşullu taahhüt temeli uygulanıyor. Henüz doğrulanmış V0.9.3 teslimi yok; sürüm numarası artırılmadı. Yerel ağır test başlatılmadı (başlangıç boş RAM yaklaşık 860 MB).
 
+### V0.9.3 / 02–03 — Kaynaklar, ortak karar yolu ve doğrulama
+- ABD yardımının ikinci ücretsiz dağıtıcısı kaldırıldı; fonlanmış anlaşma teslimatı tek yoldur. CIA açılışı/aylık programı, gerilla desteği ve askerî müdahale kaynak kontrolünden geçer. Bütçe payı zaten ABD açığındaki yardım kaleminin içindedir, iki kez borç yazılmaz.
+- Lider masasında karşı teklif, imza ve arşiv bulunur. Gizli kişilik ve yardım kaybı yalnız Know aralıkları/güven/rapor yaşı ile gösterilir. BM desteği veto itibar maliyetini, kriz desteği ilgili krizin uzlaşmasını etkiler. Saldırmazlık ihlali hafızaya ve güvenilirliğe işler.
+- Ekonomik ağlar olgunlaşmış ikili ticaret, ödeme sistemi, teknoloji, fiilî yardım ve mevcut ekonomik ilişkiler üzerinden sınırlı ağırlık alır. BW mevcut IMF/Dünya Bankası toplam kurum temsili olarak korunmuştur; ayrı bir IMF/Dünya Bankası/GATT motoru eklenmemiştir.
+- `node tests/statesmanship.cjs`: 28/28 (tek süreç, ~4 sn). İki özgün 1978 kaydı açıldı; 10 migrasyonun doğrudan tekrarında ve kayıt/yüklemede hash korundu. Bu kontrol oyun ilerletme testi değildir.
+- 12 kampanya runner'ı altı politikayı iki seed ile, 634 aya veya gerçek oyun sonuna kadar yürütür. Çöküş/ölüm sonuçları yeniden canlandırılmaz. Guard/NaN/uygulanamayan karar hata sayılır. Her kampanya ayrı tek süreç, 180 sn üst sınır; yerelde çalıştırılmadı. CI sonuçları bekleniyor.
+
 ### V0.9.3 / 01 — Lider kanalı ve koşullu taahhüt temeli
 - `statesmanship.js` mevcut Diplomacy değerleme, imza, madde başlatma ve hak kapatma yollarına bağlandı; ikinci anlaşma motoru kurulmadı. Liman, BM/kriz desteği ve askerî işbirliği kısıtı, önceki maddeye bağlı aşamalar ve lider görüşme kaydı eklendi. Persona sayıları tarihsel suçlama değildir.
 - Migration10 ek alanları deterministik hazırlar; devlet anlaşmalarını/statülerini değiştirmez. Bilinen dünya anlık görüntüsüne gizli özellikler eklenir; arayüz doğrudan okumayacak.

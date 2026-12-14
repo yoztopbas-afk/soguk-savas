@@ -46,7 +46,6 @@
     var v = G.personal(s, c, sp) * CW.TUNE.geo.personalWeight + (G.reliability(s, sp) - 0.6) * CW.TUNE.geo.credWeight;
     v += p.diplomacy * 2 + p.ideology * (sp === 'SU' ? c.eco : -c.eco) * 4;
     v -= p.reliability * Math.max(0, 0.6 - G.reliability(s, sp)) * 8;
-    if (sp === 'USA' && s.rel[id]) v += (s.rel[id].USA.trust - s.rel[id].SU.trust) / 6 - (c.suStatus === 'satellite' ? 14 : 0) + (c.eco < -0.75 ? 6 : 0);
     draft.clauses.forEach(function (x) {
       if (x.from === id && ['base', 'port', 'limit_cooperation', 'support'].indexOf(x.type) >= 0) v -= p.sovereignty * (x.type === 'base' ? 18 : 5);
       if (x.to === id && ['aid', 'credit', 'trade', 'mil_aid'].indexOf(x.type) >= 0) v += p.pragmatism * 3;
@@ -96,6 +95,7 @@
     if (!draft || !Array.isArray(draft.parties) || draft.parties.length !== 2 || draft.parties.indexOf('SU') < 0 || draft.parties.indexOf(t.country) < 0) return CW.fail('Görüşme tarafları değiştirilemez');
     var d = CW.deep(draft); d.geo = true; d.proposer = 'SU';
     var why = Dp.validate(s, d); if (why) return CW.fail(why);
+    t.leader = G.persona(s, s.countries[t.country], true).key;
     var ev = Dp.evaluate(s, d)[t.country];
     if (ev.accept) { t.answer = { status: 'accepted', draft: d }; t.round++; return CW.ok('Lider teklifi kabul etti; imza ve uygulama bekleniyor'); }
     var counter = CW.deep(d), hasBase = false;

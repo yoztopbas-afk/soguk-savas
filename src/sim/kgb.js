@@ -269,6 +269,7 @@
     var C = G.init(s) && s.cia;
     Object.keys(C.prog).forEach(function (id) {
       var c = s.countries[id], pr = C.prog[id]; if (!c || !c.alive || c.suStatus === 'satellite') { delete C.prog[id]; return; }
+      if (CW.Statesmanship) { var budget = CW.Statesmanship.usBudget(s); if (pr.paidT !== s.t) { if (budget.cash < CW.TUNE.geo.covertMonthly) return; budget.cash -= CW.TUNE.geo.covertMonthly; budget.spent += CW.TUNE.geo.covertMonthly; pr.paidT = s.t; } else return; }
       var sh = 1 - (c.shield || 0), F = P().get(c, pr.fund);
       if (F) { F.org = CW.clamp(F.org + 0.003 * sh, 0, 1); F.sup += 0.0004 * sh; }
       c.usBacked = Math.min(1, (c.usBacked || 0) * 0.98 + 0.02 * sh); c.subv = Math.min(0.2, (c.subv || 0) + 0.004 * sh);
