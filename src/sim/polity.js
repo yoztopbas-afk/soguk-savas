@@ -175,7 +175,7 @@
   P.real = real;
 
   P.init = function (s) {
-    Object.keys(s.countries).forEach(function (id) { var c = s.countries[id]; if (!real(c) || c.pol) return; P.newPol(s, c); if (c.gov === 'democracy' && !c.demSide) { c.demSide = P.vote(s, c) > 0.5 ? 'L' : 'R'; P.coalition(s, c); P.resat(s, c); } });
+    Object.keys(s.countries).forEach(function (id) { var c = s.countries[id]; if (!real(c) || c.pol) return; P.newPol(s, c); if (c.gov === 'democracy' && !c.demSide) { c.demSide = (CW.Leaders && CW.Leaders.demSideOf(c)) || (P.vote(s, c) > 0.5 ? 'L' : 'R'); P.coalition(s, c); P.resat(s, c); } });
   };
   // ---------- Aylık ----------
   P.month = function (s) {

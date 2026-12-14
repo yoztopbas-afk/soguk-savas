@@ -66,3 +66,9 @@ Kök neden: statü teklifleri ve kuruluş kurma/davet yolu aynı vetoları kulla
 - Kaynaklar: `src/sim/diplomacy.js`, `src/sim/events.js`, `src/sim/turn.js`, `tests/run-tests.cjs`.
 - [Actions 49299848950](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49299848950), kaynak SHA `f863454ae1015aadf971ba2d23681c6025e6b5a1`: build çıkış 0 (0 sn); unit çıkış 0 (228 sn); history çıkış 0 (36 sn); scenarios çıkış 0 (19 sn); fuzz çıkış 0 (42 sn); ui çıkış 0 (75 sn). Toplam: 259 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
 - Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-14-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+### V0.9.2 / 15 — fix: lider seçim koalisyon ve rejim profillerini ortak geçişle tutarlı yap (doğrulandı)
+- Kök neden/sonuç: Takvim tek başına hükümet değiştirmez; yeni devlet ve rejim önce geçerli siyasi profil taşır. Zayıf komünist parti doğrudan rejim çağrısıyla da tek parti düzenine geçemez.
+- Kaynaklar: `src/sim/actors.js`, `src/sim/kgb.js`, `src/sim/leaders.js`, `src/sim/polity.js`, `src/sim/regime.js`, `src/sim/state.js`, `src/sim/turn.js`, `src/sim/world.js`, `tests/run-tests.cjs`.
+- [Actions 49303340102](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49303340102), kaynak SHA `59bdf1105ddfb7a3c5655298b822d626795bd7df`: build çıkış 0 (0 sn); unit çıkış 0 (267 sn); history çıkış 0 (37 sn); scenarios çıkış 0 (19 sn); fuzz çıkış 0 (43 sn); ui çıkış 0 (75 sn). Toplam: 265 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-15-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.

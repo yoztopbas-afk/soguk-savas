@@ -1692,6 +1692,47 @@ T('V0.9.2: Macar tarafsızlığını kabul eden tarihsel karar gerçek yüküml�
   CW.Events.DEFS.hungary_crisis.opts[1].eff(s);
   return {ok: c.gov === 'democracy' && c.pol.gov === 'democracy' && CW.Diplomacy.neutral(c) && !!CW.Diplomacy.statusVeto(s, 'HUN', 'ally') && c.bases.indexOf('SU') < 0, info: 'karar metni, rejim geçişi ve tarafsızlık bayrağı uyumlu'};
 });
+T('V0.9.2: demokratik hükümet kanadı değiştiğinde lider de değişir', function () {
+  var s = ng(341), c = s.countries.TUR; s.t = 304; c.gov = 'democracy'; c.demSide = 'R'; c.leader = 'Süleyman Demirel';
+  CW.Leaders.changeDemSide(s, c, 'L'); var live = c.demSide === 'L' && CW.Leaders.demSideOf(c) === 'L' && c.leader !== 'Süleyman Demirel';
+  c.leader = 'Süleyman Demirel'; s.mig = 7; CW.Save.runMigrations(s, []);
+  return { ok: live && c.demSide === 'L' && CW.Leaders.demSideOf(c) === 'L' && c.leader !== 'Süleyman Demirel', info: c.leader };
+});
+T('V0.9.2: demokratik profil geçersiz kanadı reddeder ve takvim tek başına lideri değiştirmez', function () {
+  var s = ng(341), c = s.countries.FRA, before = JSON.stringify(s), invalid = CW.Leaders.changeDemSide(s, c, 'X');
+  var safe = !invalid.ok && JSON.stringify(s) === before; s.t = (1955 - 1953) * 12 - 2 + CW.hashStr('FRA1955') % 12;
+  c.gov = 'democracy'; c.demSide = 'R'; c.leader = 'Seçilmiş sağ kabine'; c.govSince = s.t - 12;
+  CW.Leaders.demMonth(s);
+  return {ok: safe && c.leader === 'Seçilmiş sağ kabine', info: 'geçersiz komut etkisiz; seçim veya gerçek hükümet değişimi gereklidir'};
+});
+T('V0.9.2: yeni devlet doğduğu anda parti, koalisyon ve lider profili taşır; geçersiz bağımsızlık etkisizdir', function () {
+  var s = ng(341); s.t = 60; var c = CW.World.independence(s, 'GHA', 'democracy');
+  var valid = c && c.cp && c.pol && c.pol.gov === c.gov && c.pol.coal.length > 0 && c.leader && c.ldr && CW.year(s.t) - c.ldr.born < 70 && CW.isMember(s, 'UN', c.id);
+  var before = JSON.stringify(s), invalid = CW.World.independence(s, 'ZZZ');
+  return {ok: valid && invalid === null && JSON.stringify(s) === before, info: c ? c.leader + ', ' + c.demSide : 'GHA oluşmadı'};
+});
+T('V0.9.2: yeni oyunun boş liderleri ve rejim geçişinin koalisyonu tutarlı başlar', function () {
+  var s = ng(341), valid = Object.values(s.countries).filter(CW.Polity.real).every(function (c) { return c.cp && c.pol && c.ldr && c.leader && c.leader.trim(); });
+  var c = s.countries.HUN; CW.Regime.change(s, c, {gov: 'democracy', lead: 'reform', path: 'revolution'});
+  var expected = CW.deep(c.pol.coal); CW.Polity.coalition(s, c);
+  return {ok: valid && c.pol.gov === 'democracy' && CW.Leaders.demSideOf(c) === c.demSide && JSON.stringify(expected) === JSON.stringify(c.pol.coal), info: c.leader + ' / ' + c.demSide};
+});
+T('V0.9.2: halefiyet rejim değişimini ortak yoldan yapar; ayrışmış ülkede tarihsel halef zorlanmaz', function () {
+  var s = ng(341), c = s.countries.ESP; s.t = (1975 - 1953) * 12;
+  CW.Leaders.replace(s, c, 'transition');
+  var coherent = c.gov === 'democracy' && c.pol.gov === c.gov && CW.Leaders.demSideOf(c) === c.demSide;
+  var e = s.countries.EGY; CW.Leaders.init(s, e); e.ldr.diverged = true; var idx = e.ldr.idx;
+  var next = CW.Leaders.next(s, e, 'death');
+  return {ok: coherent && next === null && idx === e.ldr.idx, info: c.leader + '; alternatif tarih halefiyeti korundu'};
+});
+T('V0.9.2: doğrudan rejim türü çağrısı da gerçek parti gücünü atlayamaz; geçersiz tür etkisizdir', function () {
+  var a = ng(341), weak = a.countries.ISR; weak.left = 0.8; weak.cp.str = 0.05; weak.cp.org = 0.7; CW.Polity.syncLeft(a, weak);
+  var low = CW.Regime.change(a, weak, {gov: 'communist', lead: 'left'});
+  var b = ng(341), strong = b.countries.ISR; strong.left = 0.8; strong.cp.str = 0.6; strong.cp.org = 0.7; CW.Polity.syncLeft(b, strong);
+  var high = CW.Regime.change(b, strong, {gov: 'communist', lead: 'left'}), before = JSON.stringify(b);
+  CW.Regime.change(b, strong, {gov: 'gecersiz'});
+  return {ok: low === 'natleft' && high === 'communist' && JSON.stringify(b) === before, info: low + ' / ' + high + '; geçersiz tür durumu korudu'};
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

@@ -74,12 +74,31 @@
     if (!best || yr - best[1] > 10) { var fut = h.filter(function (x) { return x[2] === side && x[1] > yr + 1 && x[1] - yr <= 6; })[0]; best = fut || null; }
     return best;
   };
-  L.demSideOf = function (c) { var h = L.DEMHIST[c.id]; if (!h) return null; var x = h.filter(function (e) { return e[0] === c.leader; })[0]; return x ? x[2] : (c.demSide || null); };
+  L.demSideOf = function (c) {
+    var name = typeof c.leader === 'string' ? c.leader.replace(/ \(.*\)$/, '') : '', h = L.DEMHIST[c.id], x = h && h.filter(function (e) { return e[0] === name; })[0];
+    if (x) return x[2];
+    if (/Sol koalisyon|Sosyal demokrat|Halk cephesi/i.test(name)) return 'L';
+    if (/Sağ koalisyon|Merkez sağ|Muhafazakâr/i.test(name)) return 'R';
+    return c.demSide || null;
+  };
+  // Kanat, lider adı ve koalisyon aynı siyasi profilde güncellenir; seçim tarihi ayrı tutulur.
+  L.demProfile = function (s, c, side, resetFront) {
+    if (!c || !c.alive || c.gov !== 'democracy' || ['L', 'R'].indexOf(side) < 0) return CW.fail('Geçerli demokratik ülke ve hükümet kanadı gerekli');
+    var hp = L.demPick(c, CW.year(s.t), side);
+    c.demSide = side; c.leader = hp ? hp[0] : side === 'L' ? 'Sol koalisyon hükümeti' : 'Sağ koalisyon hükümeti';
+    if (resetFront || side !== 'L') c.leftGov = false;
+    if (CW.Polity) { if (!c.pol) CW.Polity.newPol(s, c); else CW.Polity.coalition(s, c); }
+    return CW.ok('Hükümet profili güncellendi');
+  };
+  L.changeDemSide = function (s, c, side) {
+    var r = L.demProfile(s, c, side, true); if (!r.ok) return r;
+    c.govSince = s.t; CW.Memory.leaderChanged(s, c.id); return r;
+  };
   // Seçimsiz el değiştirme: aynı kanat iktidardayken tarihteki yıl içinde (ülkeye göre sabit ay)
   L.demMonth = function (s) {
     var yr = CW.year(s.t);
     Object.keys(L.DEMHIST).forEach(function (id) {
-      var c = s.countries[id]; if (!c || !c.alive || c.gov !== 'democracy' || c.leftGov) return;
+      var c = s.countries[id]; if (!c || !c.alive || c.gov !== 'democracy' || c.leftGov || c.govSince !== s.t) return;
       if (CW.monthOf(s.t) !== CW.hashStr(id + yr) % 12) return;
       var side = c.demSide || L.demSideOf(c); if (!side) return;
       var x = L.DEMHIST[id].filter(function (e) { return e[1] === yr && e[2] === side; })[0];
@@ -89,21 +108,34 @@
       if (c.gdp > 150) CW.hist(s, c.name + '\'da hükümet başkanı değişti: ' + x[0] + '.', 1, 'world');
     });
   };
-  var GEN = { military: 'Askerî yönetim', authoritarian: 'Tek parti yönetimi', monarchy: 'Hanedan halefi', communist: 'Parti yönetimi', democracy: 'Seçilmiş hükümet' };
+  var GEN = { natleft: 'Milliyetçi-solcu hükümet', relnat: 'Dinî-milliyetçi hükümet', military: 'Askerî yönetim', authoritarian: 'Tek parti yönetimi', monarchy: 'Hanedan halefi', communist: 'Parti yönetimi', democracy: 'Seçilmiş hükümet' };
   var DEM_KEEP = ['democracy']; // demokrasilerde kişi yerine hükümet adı (seçimler belirler)
 
   L.init = function (s, c) {
     if (c.ldr) return c.ldr;
     var h = L.HIST[c.id], first = h && h[0];
-    var born = first ? first[1] : 1953 - 50 - (CW.hashStr(c.id) % 18);
+    var born = first && (s.t < 2 || c.leader === first[0]) ? first[1] : CW.year(s.t) - 50 - (CW.hashStr(c.id) % 18);
     c.ldr = { born: born, since: (c.govSince || 0), idx: 0, gov0: c.gov };
     if (first && c.gov !== 'democracy' && (s.t < 2 || c.leader === first[0])) c.leader = first[0];
     return c.ldr;
   };
+  // Başlangıç ve yeni devlet, ilk seçim/halefiyet çağrısından önce geçerli profil taşır.
+  L.ensureProfile = function (s, c) {
+    if (!c || !CW.Polity || !CW.Polity.real(c)) return false;
+    var changed = false, fresh = !c.pol;
+    if (!c.cp && CW.Influence) { CW.Influence.cp(s, c); changed = true; }
+    if (fresh) { CW.Polity.newPol(s, c); changed = true; }
+    if (c.gov === 'democracy' && ['L', 'R'].indexOf(c.demSide) < 0) { c.demSide = L.demSideOf(c) || (CW.Polity.vote(s, c) > 0.5 ? 'L' : 'R'); CW.Polity.coalition(s, c); changed = true; }
+    if (typeof c.leader !== 'string' || !c.leader.trim()) { if (c.gov === 'democracy') L.demProfile(s, c, c.demSide); else c.leader = GEN[c.gov] || 'Yeni yönetim'; changed = true; }
+    if (fresh) CW.Polity.resat(s, c);
+    if (!c.ldr) { L.init(s, c); changed = true; }
+    if (c.ldr.gov0 && c.gov !== c.ldr.gov0 && !c.ldr.diverged) { c.ldr.diverged = true; changed = true; }
+    return changed;
+  };
   // Tarihsel halef: listede sıradaki kişi ve yılı yaklaşık uyuyorsa (±4 yıl) ya da önceki öldüyse sıradaki
   L.next = function (s, c, how) {
     var h = L.HIST[c.id], yr = CW.year(s.t), d = c.ldr;
-    var diverged = c.gov !== d.gov0 && (c.gov === 'communist' || d.gov0 === 'communist'); // tarih ayrıştı: devrim ya da rejim çöküşü
+    var diverged = d.diverged || c.gov !== d.gov0 && (c.gov === 'communist' || d.gov0 === 'communist'); // tarih ayrıştı: devrim ya da rejim çöküşü
     if (h && !diverged && d.idx + 1 < h.length) {
       var n = h[d.idx + 1];
       if (!n[2] || Math.abs(yr - n[2]) <= 4 || how === 'death') { d.idx++; return { name: n[0], born: n[1], gov: n[3] || null }; }
@@ -111,11 +143,21 @@
     return null;
   };
   L.replace = function (s, c, how) {
-    var d = L.init(s, c), old = c.leader, n = L.next(s, c, how), yr = CW.year(s.t);
-    if (n) { c.leader = n.name; d.born = n.born; if (n.gov && n.gov !== c.gov) { c.gov = n.gov; c.govSince = s.t; d.gov0 = n.gov; c.eco = CW.clamp(c.eco + (n.gov === 'democracy' ? 0.1 : -0.1), -1, 1); } }
-    else { if (how === 'coup' && c.gov !== 'military' && c.gov !== 'communist') { c.gov = 'military'; c.govSince = s.t; d.gov0 = 'military'; c.eco = CW.clamp(c.eco - 0.2, -1, 1); } c.leader = GEN[c.gov] || 'Yeni yönetim'; d.born = yr - 48 - (CW.hashStr(c.id + s.t) % 15); }
+    var d = L.init(s, c), old = c.leader, n = L.next(s, c, how), yr = CW.year(s.t), changedGov = false;
+    if (n) {
+      if (n.gov && n.gov !== c.gov) {
+        CW.Regime.change(s, c, {gov: n.gov, lead: ({democracy: 'reform', military: 'army', communist: 'left', natleft: 'nat', relnat: 'rel', monarchy: 'mon', authoritarian: 'sec'})[n.gov] || 'mid', path: how === 'coup' ? 'coup' : 'succession'}); changedGov = true;
+        var side = L.demSideOf({id: c.id, leader: n.name, demSide: null});
+        if (c.gov !== 'democracy' || side === c.demSide) { c.leader = n.name; d.born = n.born; d.diverged = c.gov !== n.gov; }
+        else d.born = yr - 50 - (CW.hashStr(c.id + s.t) % 15);
+        d.gov0 = c.gov;
+      } else { c.leader = n.name; d.born = n.born; }
+    } else {
+      if (how === 'coup' && c.gov !== 'military' && c.gov !== 'communist') { CW.Regime.change(s, c, {gov: 'military', lead: 'army', path: 'coup'}); changedGov = true; d.gov0 = c.gov; }
+      c.leader = GEN[c.gov] || 'Yeni yönetim'; d.born = yr - 48 - (CW.hashStr(c.id + s.t) % 15);
+    }
     if (c.id === 'CHN' && old === 'Mao Zedong') { s.flags.maoDead = s.t; CW.hist(s, 'Mao Zedong öldü.', 3, 'world'); }
-    d.since = s.t; CW.Memory.leaderChanged(s, c.id);
+    d.since = s.t; if (!changedGov) CW.Memory.leaderChanged(s, c.id);
     var txt = how === 'death' ? (old + ' öldü; yerine ' + c.leader + ' geçti.') : how === 'coup' ? (c.name + '\'da darbe: ' + old + ' devrildi, iktidarda ' + c.leader + '.') : (c.name + '\'da iktidar değişti: ' + c.leader + '.');
     CW.news(s, txt, null, c.gdp > 40 ? 2 : 1, 'world');
     if (c.gdp > 25 || L.HIST[c.id]) CW.hist(s, c.name + ': ' + txt, how === 'coup' ? 2 : 1, 'world');
