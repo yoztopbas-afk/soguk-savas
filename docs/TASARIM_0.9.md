@@ -891,3 +891,9 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - Kaynak: diplomacy.js, hooks.js, orgs.js; beş yeni regresyon ve iki eski testte deterministik, açık kurgusal fixture. Eşikler korunmuştur; gerekçe ve başarısız ara koşular V092_TAMAMLAMA.md içinde.
 - Kuruluş kurma/davet/imza veto kurallarını uygular; reddedilen kuruluş girişimi kısmi durum veya kimlik tüketmez. Tarafsızlık kaldırılmışsa ülke kimliği kalıcı yasak değildir. NATO'ya zaten üye Batı Almanya için tekrar katılım olayı doğmaz; başarısız katılım başarılı sayılmaz.
 - Ham CI günlüğü: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-09-success.log. V0.9.2'nin tamamı henüz bitmedi; sırada ortak anlaşma doğrulaması ve süreli haklar var.
+
+### V0.9.2 / 10 — fix: ortak anlaşma doğrulamasını ve gerçek askerî yardım aktarımını uygula (doğrulandı)
+- Kök neden/sonuç: İmza doğrulamayı atlıyordu ve bölgesel AI tanımsız arms maddesi üretiyordu. Oyuncu/AI ortak doğrulama kullanır; üçüncü taraf yardımı gerçek stoktan gelir, SSCB faydası ve aynı ay mükerrer aktarım üretmez. Migration 4 eski madde ve adını onarır.
+- Kaynaklar: `src/data/tuning.js`, `src/sim/diplomacy.js`, `src/sim/region.js`, `src/sim/ties.js`, `src/sim/turn.js`, `src/sim/world.js`, `tests/run-tests.cjs`.
+- [Actions 49292803457](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49292803457), kaynak SHA `865b0a8`: build çıkış 0 (0 sn); unit çıkış 0 (198 sn); history çıkış 0 (32 sn); scenarios çıkış 0 (18 sn); fuzz çıkış 0 (38 sn); ui çıkış 0 (74 sn). Toplam: 247 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-10-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.

@@ -81,6 +81,8 @@
       refSD: 0.06,             // referandum sonucunun belirsizliği (standart sapma)
       lenderCapGdp: 10,        // tek bir alacaklının toplam kredisi: GSYH (milyar $) × 10 milyon $
       techCooldown: 60,        // aynı alacaklıdan aynı alanda teknoloji transferi aralığı (ay)
+      foreignArmsMonthly: 0.15, // KALİBRASYON: üçüncü tarafın aylık azami teçhizat aktarımı
+      foreignArmsRetain: 0.98, // KALİBRASYON: yabancı teçhizatın aylık elde kalma payı
       armsGap: 48              // silah sınırlama aşamaları arası en kısa süre (ay)
     }
   };
