@@ -1626,8 +1626,9 @@ T('V0.9.2: ölü veya tutuklu başkanın office alanı bozuk olsa da bütün kur
   return {ok: ok, info: 'ölü ve tutuklu başkanların eski kurum referansları onarıldı'};
 });
 T('V0.9.2: süreli üs ve güvence hakkı sonlanır, ikinci yürürlükteki anlaşma hakkı korur', function () {
-  var s = ng(341), D = CW.Diplomacy, F = s.countries.FIN;
-  function sign(months) { D.sign(s, { parties: ['SU', 'FIN'], clauses: [{ type: 'base', from: 'FIN', to: 'SU' }, { type: 'security_guarantee', from: 'SU', to: 'FIN' }], months: months }); return s.treaties[s.treaties.length - 1]; }
+  // Tarafsız olmayan ev sahibi fixture'ı; test aynı iki anlaşma ve aynı bitiş eşiklerini korur.
+  var s = ng(341), D = CW.Diplomacy, F = s.countries.IND;
+  function sign(months) { D.sign(s, { parties: ['SU', 'IND'], clauses: [{ type: 'base', from: 'IND', to: 'SU' }, { type: 'security_guarantee', from: 'SU', to: 'IND' }], months: months }); return s.treaties[s.treaties.length - 1]; }
   var a = sign(12), b = sign(24); s.t += 12; D.tickTreaty(s, a); var kept = F.bases.indexOf('SU') >= 0 && F.suGuarantee;
   s.t += 12; D.tickTreaty(s, b);
   return { ok: kept && a.status === 'expired' && b.status === 'expired' && F.bases.indexOf('SU') < 0 && !F.suGuarantee, info: 'ilk bitişte hak korundu, son bitişte kalktı' };
@@ -1663,6 +1664,33 @@ T('V0.9.2: kriz tavizi karar öncesinde anlaşma adıyla görünür, statüko ve
   M.applyDeal(s, s.crisis, 'face'); var kept = s.countries.CUB.bases.indexOf('SU') >= 0 && t.clauses[0].live;
   M.crisisCheck(s, 'berlin_BRD'); M.endCrisis(s, 'su_backdown');
   return {ok: pure && visible && /Kurgusal Küba üs fixture/.test(preview) && kept && s.countries.CUB.bases.indexOf('SU') >= 0 && t.status === 'active' && t.clauses[1].live, info: 'gerçek taviz önizlemesi, statüko ve ilgisiz krizde hak koruması'};
+});
+T('V0.9.2: tarafsızlık ilanı askerî bağı bitirir, eski kayıtta da onarılır', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.IND; c.suStatus = 'ally';
+  D.sign(s, { parties: ['SU', 'IND'], clauses: [{ type: 'neutrality', from: 'IND', to: 'SU' }], months: 60 });
+  var live = c.suStatus === 'strategic' && D.neutral(c); c.suStatus = 'dependent'; s.mig = 6;
+  var fixed = []; CW.Save.runMigrations(s, fixed);
+  return { ok: live && c.suStatus === 'strategic' && fixed.some(function (x) { return x.indexOf(c.name) >= 0; }), info: 'tarafsızlık ilanı ve eski kayıt onarıldı' };
+});
+T('V0.9.2: tarafsız ülkede yeni üs ve dış savunma sözü reddedilir; ekonomik kuruluş korunur', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.IND;
+  D.sign(s, {parties: ['SU', 'IND'], clauses: [{type: 'base', from: 'IND', to: 'SU'}, {type: 'trade', from: 'SU', to: 'IND', lvl: 1}], months: 60});
+  c.suStatus = 'ally'; s.orgs.COMECON.members.push('IND');
+  var r = D.sign(s, {parties: ['SU', 'IND'], clauses: [{type: 'neutrality', from: 'IND'}], months: 0});
+  var before = JSON.stringify(s), bad = D.sign(s, {parties: ['SU', 'IND'], clauses: [{type: 'base', from: 'IND', to: 'SU'}], months: 60});
+  var unchanged = before === JSON.stringify(s), guarantee = D.sign(s, {parties: ['IND', 'EGY'], clauses: [{type: 'security_guarantee', from: 'IND', to: 'EGY'}], months: 60});
+  return {ok: r.ok && c.suStatus === 'strategic' && c.bases.indexOf('SU') < 0 && CW.isMember(s, 'COMECON', 'IND') && !bad.ok && unchanged && !guarantee.ok, info: 'üs ve askerî bağ kapandı; stratejik ortaklık ve ekonomik üyelik sürdü'};
+});
+T('V0.9.2: İngiltere önderliğindeki Batı paktı da zıt askerî yükümlülüğü veto eder', function () {
+  var s = ng(341), D = CW.Diplomacy; s.orgs.CENTO = {id: 'CENTO', name: 'Kurgusal CENTO fixture', active: true, leader: 'GBR', members: ['GBR', 'IRN'], ben: {defense: 1}};
+  var west = D.statusVeto(s, 'IRN', 'ally'); s.countries.PAK.suStatus = 'ally';
+  var opposite = D.joinVeto(s, 'CENTO', 'PAK'); s.countries.PAK.suStatus = 'none';
+  return {ok: !!west && !!opposite && !D.joinVeto(s, 'CENTO', 'PAK'), info: 'siyasi liderin güncel askerî bağlarıyla karşıt pakt denetlendi'};
+});
+T('V0.9.2: Macar tarafsızlığını kabul eden tarihsel karar gerçek yükümlülük ve siyasi geçiş oluşturur', function () {
+  var s = ng(341), c = s.countries.HUN; s.t = 36;
+  CW.Events.DEFS.hungary_crisis.opts[1].eff(s);
+  return {ok: c.gov === 'democracy' && c.pol.gov === 'democracy' && CW.Diplomacy.neutral(c) && !!CW.Diplomacy.statusVeto(s, 'HUN', 'ally') && c.bases.indexOf('SU') < 0, info: 'karar metni, rejim geçişi ve tarafsızlık bayrağı uyumlu'};
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
