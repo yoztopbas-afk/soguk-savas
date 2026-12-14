@@ -597,11 +597,14 @@
     else if (st === 'soviet') { add('Devletin sona ermesi', -70); add('Moskova\'ya güven', r.trust * 0.5); add(X.gov === 'communist' ? 'Sosyalist yönetim' : 'Sosyalist olmayan yönetim', X.gov === 'communist' ? 15 : -50); add('Solun toplumsal desteği', X.left * 30); if (s.laws.federal >= 2) add('Gerçek federalizm (geniş özerklik)', 10); add('İç istikrar (bağımsız yaşayabilir)', -X.stab * 10); }
     else add('Geçersiz', -50);
     var up = (Dp.RANK[st] || 0) > (Dp.RANK[cur] || 0);
+    // KALİBRASYON: yeni statünün taahhütleri yerleşmeden üst basamak daha pahalıdır;
+    // gerçek koşullar olağanüstü iyiyse teklif yine kabul edilebilir, genel eylem kotası yoktur.
+    var since = X.flags && X.flags.stSince !== undefined ? s.t - X.flags.stSince : 999;
+    if (up && (Dp.RANK[cur] || 0) >= 1 && since < 24) add('Mevcut statü henüz yeni (' + since + ' ay)', -(24 - since) * (Dp.RANK[st] < 4 ? 1.5 : 1));
     if (up && Dp.RANK[st] >= 4) {
       add('Büyük nüfus: egemenlikten kolay vazgeçmez', -Math.min(st === 'soviet' ? 50 : 35, X.pop / (st === 'soviet' ? 6 : 10)));
       if (Dp.PRIDE[xid]) add('Ulusal gurur ve kendi büyük güç hedefleri', -Dp.PRIDE[xid] * (st === 'soviet' ? 1 : st === 'satellite' ? 0.7 : 0.4));
-      var since = X.flags && X.flags.stSince !== undefined ? s.t - X.flags.stSince : 999;
-      if (since < 24) add('Mevcut statü henüz yeni (' + since + ' ay)', -(24 - since));
+
       var age = X.govSince > 0 ? s.t - X.govSince : 999;
       if (age < 48) add('Yeni rejim henüz yerleşmedi (' + age + ' ay)', -(48 - age) * 0.6);
     }
