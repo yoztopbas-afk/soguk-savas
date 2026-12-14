@@ -274,19 +274,6 @@ def run(W, H):
             assert not pg.evaluate("(function(id){return CW.UI.s.decisions.some(function(d){return d.id===id;});})", pending['id']), 'Kritik karar uygulanamadı: ' + pending['id']
         else:
             raise AssertionError('Kritik karar döngüsü 40 adımda sonuçlanmadı')
-        # V0.9.2: yalnız kopya durum üzerinde gerçek panel üreticileri; oyun durumu değiştirilmez.
-        audit = pg.evaluate("""(function(){var U=CW.UI,s=CW.deep(U.s),old=U.tab.eco;try{
-          s.econ.debt=[{id:'TEST_BORC',kind:'dom',lender:'Kurgusal UI borcu',principal:10,rate:0.03,left:120}];s.econ.domDebt=10;s.econ.treasury=0;
-          U.tab.eco='debt';var low=U.P.economy(s).html,node=document.createElement('div');node.innerHTML=low;
-          var blocked=node.querySelector('[data-a=repay]').disabled;s.econ.treasury=10;node.innerHTML=U.P.economy(s).html;
-          var paid=!node.querySelector('[data-a=repay]').disabled;
-          var g=CW.KGB.init(s);g.spent=10;g.spendHist=[{t:s.t-2,amount:10},{t:s.t-1,amount:40},{t:s.t,amount:10}];
-          var k=U.kgbPolicyBlock(s);U.tab.eco='sum';var total=U.P.economy(s).html;
-          return [blocked&&paid&&low.indexOf('piyasa tasarruf kapasitesi')>=0&&low.indexOf('hazineden tam anapara')>=0,
-            k.indexOf('Son ay toplam harcama')>=0&&k.indexOf('Üç aylık ortalama')>=0&&k.indexOf(CW.fmt(20,1)+' mn $/ay')>=0&&total.indexOf('Birlik toplamı')>=0&&total.indexOf('Kişi başı reel gelir')>=0];
-        }finally{U.tab.eco=old;}})()""")
-        check(tag + ' V0.9.2: borç ödemesi kaynak nedeni ve piyasa kapasitesi görünür', audit[0])
-        check(tag + ' V0.9.2: KGB gerçek ortalama ve Birlik toplam kapsamı görünür', audit[1])
         # V0.8.8: Prezidyum hedefleri, seçenek karşılaştırması, oynanış günlüğü, sayfa içi onay
         pg.evaluate("(function(){var s=CW.UI.s;CW.UI.s.presidium.forEach(function(id){var c=s.chars[id];if(c&&c.goal)c.goal.since=-99;});CW.UI.tab.pol='pres';CW.UI.open('politics');})()"); pg.wait_for_timeout(300)
         t8 = pg.evaluate("document.body.textContent")

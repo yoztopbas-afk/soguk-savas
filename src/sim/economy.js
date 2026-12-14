@@ -108,19 +108,11 @@
 
   // Aylık ruble finansmanı: önce vadesi gelen anapara ve bütçe dengesi, sonra hazine, emisyon ve tahvil.
   // Hazine bir döviz rezervi değildir. Eski kayıtlarda geçmiş fazlalar tahmin edilmez; bakiye sıfırdan başlar.
-  E.creditTerms = function (e, B) {
-    var C = CW.TUNE.credit, nominal = Math.max(1, e.gdp * e.P), due = (B.principalDue || 0) / 12;
-    var stress = Math.max(0, (e.domDebt || 0) / nominal - C.debtKnee) + 2 * Math.max(0, (e.inflY || 0) - C.inflationKnee) + 2 * Math.max(0, (B.exp && B.exp.interest || 0) / Math.max(1, B.R || nominal * 0.3) - C.serviceKnee);
-    var confidence = 1 / (1 + stress), liquid = Math.max(0, e.M) * C.liquidShare * confidence;
-    return { confidence: confidence, available: liquid, monthly: Math.min(liquid, (nominal * C.savingShare / 12 + due) * confidence) };
-  };
   E.financing = function (e, B) {
     var bal = B.bal / 12, due = (B.principalDue || 0) / 12, cash = Math.max(0, e.treasury || 0);
     var gap = Math.max(0, due - bal), draw = Math.min(cash, gap), deposit = Math.max(0, bal - due);
     var emission = Math.max(0, -bal - draw) * e.policy.emission;
-    var wanted = Math.max(0, gap - draw - emission), terms = E.creditTerms(e, B), bonds = Math.min(wanted, terms.monthly);
-    var forced = wanted - bonds;
-    return { due: due, draw: draw, deposit: deposit, emission: emission + forced, policyEmission: emission, forcedEmission: forced, bonds: bonds, capacity: terms.monthly, confidence: terms.confidence, cash: cash + deposit - draw };
+    return { due: due, draw: draw, deposit: deposit, emission: emission, bonds: Math.max(0, gap - draw - emission), cash: cash + deposit - draw };
   };
 
   E.month = function (s) {
@@ -231,9 +223,7 @@
     var nomG = (e.gdp / e.gdpPrev - 1);
     var wagePush = [-0.002, 0.0, 0.004][P.wages + 1];
     var absorb = (P.rate - 0.03) * 0.25 / 12;
-    var finance = E.financing(e, B); e.finance = finance;
-    // Satılamayan tahvil ücretsiz kaynak değildir: açıkça kaydedilen emisyon ve siyasi bedel doğurur.
-    s.unrest += Math.min(2, finance.forcedEmission / Math.max(1, e.gdp * e.P) * 12 * CW.TUNE.credit.protest);
+    var finance = E.financing(e, B);
     e.M = Math.max(10, e.M * (1 + 0.85 * nomG + wagePush - absorb) + finance.emission + finance.draw - finance.deposit);
     var f = CW.clamp([0.05, 0.45, 0.9][L.prices] + 0.05 * L.ownership, 0, 0.95);
     var O = e.M / (e.kM * G * e.P) - 1;
@@ -428,28 +418,20 @@
   };
   E.issueBonds = function (s, amt, term) {
     amt = +amt; term = +term;
-    if (!isFinite(amt) || !(amt > 0) || amt > s.econ.gdp * s.econ.P * 0.2) return CW.fail('Tahvil tutarı GSYH\'nin %20\'sini aşamaz');
+    if (!(amt > 0) || amt > s.econ.gdp * 0.2) return CW.fail('Tahvil tutarı GSYH\'nin %20\'sini aşamaz');
     if ([60, 120, 240].indexOf(term) < 0) return CW.fail('Vade 60, 120 veya 240 ay olmalı');
-    var terms = E.creditTerms(s.econ, s.econ.budget);
-    if (amt > terms.available) return CW.fail('İç piyasanın mevcut tasarruf ve kredi güveni bu tahvili karşılamıyor');
     var rate = E.domRate(s) + (term === 240 ? 0.005 : term === 60 ? -0.005 : 0);
     s.econ.debt.push({ id: CW.uid(s, 'd'), kind: 'dom', lender: 'Devlet tahvili ' + CW.year(s.t), principal: amt, rate: rate, term: term, left: term });
-    s.econ.M -= amt; s.econ.treasury = (s.econ.treasury || 0) + amt; // Halktan hazineye ruble aktarımı; yeni para yaratılmaz.
+    s.econ.M = Math.max(10, s.econ.M - amt * 0.6); // halkın tasarrufunu emer
     s.econ.domDebt += amt;
     return CW.ok(CW.fmt(amt, 1) + ' milyar ruble tahvil %' + CW.fmt(rate * 100, 1) + ' faizle ihraç edildi. Piyasadaki para fazlası azaldı.');
   };
   E.repay = function (s, id) {
     var d = s.econ.debt.filter(function (x) { return x.id === id; })[0]; if (!d) return CW.fail('Borç bulunamadı');
     if (d.kind === 'ext') { var usd = d.principal; if (s.econ.reserves < usd + 100) return CW.fail('Yetersiz döviz rezervi'); s.econ.reserves -= usd; }
-    else {
-      if ((s.econ.treasury || 0) < d.principal) return CW.fail('Erken anapara ödemesi için hazinede yeterli ruble yok');
-      s.econ.treasury -= d.principal; s.econ.M += d.principal;
-    }
+    else { s.econ.M += d.principal * 0.5; s.flags.prepaid = (s.flags.prepaid || 0) + d.principal; }
     d.principal = 0; d.left = 0; s.econ.debt = s.econ.debt.filter(function (x) { return x !== d; });
-    s.econ.domDebt = CW.sum(s.econ.debt.filter(function (x) { return x.kind === 'dom'; }), function (x) { return x.principal; });
-    s.econ.extDebt = CW.sum(s.econ.debt.filter(function (x) { return x.kind === 'ext'; }), function (x) { return x.principal; });
-    E.computeBudget(s);
-    return CW.ok('Borç erken kapatıldı' + (d.kind === 'dom' ? ' (hazine ruble bakiyesinden)' : ''));
+    return CW.ok('Borç erken kapatıldı' + (d.kind === 'dom' ? ' (para basılarak finanse edildi; enflasyon/kıtlık baskısı)' : ''));
   };
   E.restructure = function (s, id) {
     var d = s.econ.debt.filter(function (x) { return x.id === id; })[0]; if (!d) return CW.fail('Borç bulunamadı');

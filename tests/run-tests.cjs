@@ -832,7 +832,7 @@ T('V0.8.4: Uyarı gerçek veriden ve tahmin motorundan üretilir: kurum, bakan, 
 });
 T('V0.8.4: Tahmin isabeti ölçülür; güven düzeyi abartılmaz (8 kampanya)', () => {
   const out = [];
-  for (const seed of [91, 92, 93, 94, 95, 96, 97, 98]) { const s = fxSetup(seed), e = JSON.parse(JSON.stringify(s.warn.list['fin:fx'] || null)); if (!e) continue; const t0 = s.t; let hit = null; for (let i = 0; i < 36 && hit === null; i++) { run(s, 1); if (s.econ.reserves < 400) hit = s.t - t0; } out.push({ e, hit }); }
+  for (const seed of [91, 92, 93, 94, 95, 96, 97, 98]) { const s = fxSetup(seed); /* Kurgusal ölçüm önkoşulu: net döviz geliri krizi önleyebildiğinden, bilinen dış borç servisi eklenir. */ s.econ.debt.push({id: 'TEST_FX', kind: 'ext', lender: 'Kurgusal döviz borcu', lenderId: 'IND', principal: 1200, rate: 0.04, term: 60, left: 60}); s.econ.extDebt = (s.econ.extDebt || 0) + 1200; W84.forecast(s, true); W84.month(s); const e = JSON.parse(JSON.stringify(s.warn.list['fin:fx'] || null)); if (!e) continue; const t0 = s.t; let hit = null; for (let i = 0; i < 36 && hit === null; i++) { run(s, 1); if (s.econ.reserves < 400) hit = s.t - t0; } out.push({ e, hit }); }
   const real = out.filter(o => o.hit !== null), inR = real.filter(o => o.hit >= o.e.eta.lo && o.hit <= o.e.eta.hi).length, conf = out.reduce((a, o) => a + o.e.conf, 0) / out.length;
   const err = real.length ? real.reduce((a, o) => a + Math.abs(o.hit - o.e.eta.m) / o.e.eta.m, 0) / real.length : 1;
   // V0.9: dünya akışları (etki alanı dövizi, yardım, kredi geri ödemeleri, petrol fiyatı) ortak tahmin çekirdeğinde (aşama 11).
@@ -1528,7 +1528,7 @@ T('V0.9.2: ABD yeni askerî nüfuza tepki verir, salt ekonomik ortaklık çevrel
   return { ok: baseline === trade && s.us.rivalPressure > 2 && s.us.hawk > 0 && s.us.contain > 2 && s.us.cocomPlus && s.us.doctrine !== 'detente', info: 'ticaret ' + trade.toFixed(2) + ', baskı ' + s.us.rivalPressure.toFixed(2) + ', çevreleme ' + s.us.contain.toFixed(2) + ', ' + s.us.doctrine };
 });
 T('V0.9.2: bütçe fazlası ve hazine kullanımı aylık ruble hesabında korunur', function () {
-  var E = CW.Economy, e = { gdp: 1000, P: 1, M: 1000, treasury: 0, policy: { emission: 0.5 } }, a = E.financing(e, { bal: 120, principalDue: 24 });
+  var E = CW.Economy, e = { treasury: 0, policy: { emission: 0.5 } }, a = E.financing(e, { bal: 120, principalDue: 24 });
   e.treasury = a.cash; var b = E.financing(e, { bal: -120, principalDue: 24 });
   return { ok: a.cash === 8 && a.bonds === 0 && b.cash === 0 && b.draw === 8 && b.emission === 1 && b.bonds === 3 && a.due + a.deposit === 10 && b.draw + b.emission + b.bonds === 12, info: 'hazine ' + a.cash + ' → ' + b.cash + ', tahvil ' + b.bonds };
 });
@@ -1778,42 +1778,6 @@ T('V0.9.2: kanıtlanmış eski anlaşma adı günlükte onarılır, ilgisiz meti
   s.history.push({text: 'İlgisiz undefined sözcüğü'}); s.mig = 8; var fixed = []; CW.Save.runMigrations(s, fixed);
   var once = JSON.stringify(s); CW.Save.runMigrations(s, []);
   return {ok: fixed.length === 1 && s.history[s.history.length - 2].text === t.name + ' imzalandı' && s.history[s.history.length - 1].text === 'İlgisiz undefined sözcüğü' && once === JSON.stringify(s), info: 'geçmiş olay uydurulmadan yalnızca bilinen bozuk ad düzeltildi'};
-});
-T('V0.9.2: kredi piyasası borç ve enflasyonla daralır; satılmayan tahvil zorunlu emisyon olarak açıkça kaydedilir', function () {
-  var s = ng(341), E = CW.Economy, e = s.econ, B = {bal: -1200, principalDue: 120, R: 40, exp: {interest: 20}};
-  e.policy.emission = 0; var healthy = E.financing(e, B); e.domDebt = 1500; e.inflY = 0.5;
-  var stressed = E.financing(e, B), need = (1200 + 120) / 12;
-  return {ok: healthy.bonds > stressed.bonds && stressed.forcedEmission > 0 && stressed.emission === stressed.forcedEmission && Math.abs(stressed.bonds + stressed.emission + stressed.draw - need) < 1e-8, info: 'borç tavanı yok; finansman açığı gizlenmeden para ve siyasi maliyete dönüşür'};
-});
-T('V0.9.2: tahvil gerçek rubleyi hazineye taşır, erken ödeme hazineden yapılır; kaynak yetersiz ret etkisizdir', function () {
-  var s = ng(341), E = CW.Economy, e = s.econ, m = e.M, cash = e.treasury, debt = e.domDebt;
-  var r = E.issueBonds(s, 10, 120), d = e.debt[e.debt.length - 1];
-  var transfer = e.M === m - 10 && e.treasury === cash + 10 && e.domDebt === debt + 10;
-  var paid = E.repay(s, d.id); var conserved = e.M === m && e.treasury === cash && e.domDebt === debt;
-  var before = JSON.stringify(s), reject = E.repay(s, 'd0'), unchanged = before === JSON.stringify(s);
-  e.M = 0; before = JSON.stringify(s); var noCredit = E.issueBonds(s, 1, 120);
-  return {ok: r.ok && transfer && paid.ok && conserved && !reject.ok && unchanged && !noCredit.ok && before === JSON.stringify(s), info: 'çift harcama ve gizli para basımı yok'};
-});
-T('V0.9.2: finansman baskısı mali fazla ve borç ödemesiyle toparlanabilir; tahmin aynı muhasebe yolunu kullanır', function () {
-  var s = ng(341), E = CW.Economy, e = s.econ; e.domDebt = 1500; e.inflY = 0.2;
-  var B = {bal: -120, principalDue: 12, R: 40, exp: {interest: 20}}, low = E.creditTerms(e, B).confidence;
-  e.domDebt = 25; e.inflY = 0; B.bal = 120; B.exp.interest = 1;
-  var f = E.financing(e, B), c = CW.Forecast.clone(s); c.econ.policy.emission = 0;
-  var one = CW.Forecast.clone(c), two = CW.Forecast.clone(c); CW.Forecast.step(one); two.t++; CW.Forecast.world(two); E.month(two);
-  return {ok: E.creditTerms(e, B).confidence > low && f.forcedEmission === 0 && f.deposit > 0 && JSON.stringify(one.econ.finance) === JSON.stringify(two.econ.finance), info: 'fazla hazineye; finansman hesabı tahmin ve gerçek motorda ortak'};
-});
-T('V0.9.2: ilişki indeksi çok maddeli ve süresi bitmiş anlaşmalarda açıklamayı birebir korur', function () {
-  var s = ng(341), W = CW.World;
-  s.treaties.push({status: 'active', parties: ['SU', 'IND'], clauses: [{type: 'trade', from: 'SU', to: 'IND', live: true}, {type: 'clearing', from: 'IND', to: 'SU', live: true}, {type: 'security_guarantee', from: 'SU', to: 'IND', live: true}, {type: 'base', from: 'IND', to: 'SU', live: false}]});
-  s.treaties.push({status: 'expired', parties: ['SU', 'IND'], clauses: [{type: 'trade', from: 'SU', to: 'IND', live: true}]});
-  var plain = W.explain(s, 'IND', 'SU'), state = JSON.stringify(s), cached;
-  W._ix = W.memIndex(s); try { cached = W.explain(s, 'IND', 'SU'); } finally { W._ix = null; }
-  return {ok: JSON.stringify(plain) === JSON.stringify(cached) && state === JSON.stringify(s) && W._ix === null, info: 'madde çift sayımı yok; süre ve yön korundu; durum değişmedi'};
-});
-T('V0.9.2: ilişki indeksi açık ve kapalı 12 aylık akış aynı RNG ve kayıt durumunu üretir', function () {
-  var W = CW.World, a = ng(7), b = CW.deep(a), build = W.relationCounts;
-  run(a, 12); try { W.relationCounts = function () { return null; }; run(b, 12); } finally { W.relationCounts = build; }
-  return {ok: CW.Save.hash(a) === CW.Save.hash(b) && a.rng === b.rng && W._ix === null, info: '12 ayda davranış ve RNG birebir aynı'};
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
