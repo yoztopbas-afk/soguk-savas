@@ -137,7 +137,7 @@
       case 'kompromat':
         if (CW.chance(s, 0.04 * eff)) {
           c.scandal = s.t; if (c.pol) { c.pol.leg = Math.max(0.05, c.pol.leg - 0.12); c.pol.f.forEach(function (x) { if (c.pol.coal.indexOf(x.k) >= 0) x.sat = Math.max(0.02, x.sat - 0.1); }); }
-          if (c.gov === 'democracy') { CW.Leaders.changeDemSide(s, c, c.demSide === 'L' ? 'R' : 'L'); CW.hist(s, c.name + '\'da skandal: hükümet düştü.', 1, 'world'); } else { c.stab = Math.max(0.02, c.stab - 0.08); CW.hist(s, c.name + '\'da yönetimi sarsan skandal.', 1, 'world'); }
+          if (c.gov === 'democracy') { c.demSide = c.demSide === 'L' ? 'R' : 'L'; CW.hist(s, c.name + '\'da skandal: hükümet düştü.', 1, 'world'); } else { c.stab = Math.max(0.02, c.stab - 0.08); CW.hist(s, c.name + '\'da yönetimi sarsan skandal.', 1, 'world'); }
           G.log(s, CW.cname(s, id) + ': kompromat yayımlandı; hükümet sarsıldı.', id); G.stop(s, id, k, 'hedefe ulaştı');
         }
         break;

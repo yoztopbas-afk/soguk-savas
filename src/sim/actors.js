@@ -189,7 +189,7 @@
           CW.note(s, 'diplomacy', c.name + '\'da sosyalist koalisyon', 'Güçlü sol koalisyon seçimle iktidara geldi; çok partili düzen sürüyor. Yeni hükümetin reformları ve dış politikası kendi koşullarına bağlı.', 'country:' + c.id);
         } else CW.hist(s, c.name + '\'da komünistlerin katıldığı halk cephesi hükümeti kuruldu.', 2, 'world');
       }
-      c.eco = CW.clamp(c.eco + (leftWin ? 0.06 : -0.06), -1, 1); c.govSince = s.t; if (CW.Polity && c.pol) CW.Polity.coalition(s, c);
+      c.eco = CW.clamp(c.eco + (leftWin ? 0.06 : -0.06), -1, 1); c.govSince = s.t;
       if (old !== c.leader) { CW.Memory.leaderChanged(s, c.id); CW.news(s, c.name + '\'da seçim: ' + c.leader + ' iktidarda', null, 1, 'world'); if (c.gdp > 250 && !c.leftGov) CW.hist(s, c.name + '\'da seçimler: ' + c.leader + '.', 1, 'world'); }
     });
     // 3) Çin'in bağımsız kutup davranışı

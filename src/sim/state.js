@@ -112,7 +112,6 @@
     if (CW.Ties) CW.Ties.seed(s); // V0.9: üçüncü ülke ilişki ağı
     if (CW.Region) CW.Region.seedRivals(s); // V0.9: gündem ülkelerinin tarihsel rakiplikleri
     if (CW.Polity) CW.Polity.init(s); // V0.9: dünya ülkelerinde güç odakları
-    if (CW.Leaders) Object.values(s.countries).forEach(function (c) { CW.Leaders.ensureProfile(s, c); });
     if (CW.Know) { CW.Know.seed(s); CW.Know.month(s); } // V0.9: KGB istasyonları ve ilk raporlar
     if (CW.KGB) CW.KGB.init(s); // V0.9: KGB politikası, programlar, CIA
     CW.Economy.computeBudget(s);

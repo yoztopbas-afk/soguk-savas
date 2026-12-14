@@ -66,15 +66,14 @@
   // ---------- Rejim değişikliği ----------
   // opts: { forced: 'left'|'right', lead, gov, path: 'coup'|'revolution'|'foreign'|'counter', why }
   R.change = function (s, c, opts) {
-    opts = opts || {}; if (opts.gov && !GOVTXT[opts.gov]) return c.gov; if (!c.pol) P().newPol(s, c);
+    opts = opts || {}; if (!c.pol) P().newPol(s, c);
     var old = c.gov, lead = opts.lead || leadOf(s, c, opts.forced), gov = opts.gov || R.outcome(s, c, lead);
-    if (c.suStatus === 'satellite' && old === 'communist' && gov === 'natleft') gov = 'communist';
-    if (gov === 'communist' && old !== 'communist' && !R.leftStrong(c)) gov = 'natleft'; // uydu: reformcu-milliyetçi parti yönetimi
+    if (c.suStatus === 'satellite' && gov === 'natleft') gov = 'communist'; // uydu: reformcu-milliyetçi parti yönetimi
     var inner = gov === old && old === 'communist' && !opts.gov; // parti içi değişim: rejim aynı, çizgi ve kadro değişir
     if (gov === old && !opts.gov && !inner) gov = lead === 'army' ? (old === 'military' ? 'authoritarian' : 'military') : old;
     var T = P().TYPES[lead] || { eco: 0, pole: 0, sov: 0.5 };
     var path = opts.path || (lead === 'army' || lead === 'sec' ? 'coup' : 'revolution');
-    c.gov = gov; c.govSince = s.t; c.stab = 0.45; if (c.ldr && old !== gov) c.ldr.diverged = true;
+    c.gov = gov; c.govSince = s.t; c.stab = 0.45;
     c.eco = CW.clamp((c.eco || 0) * 0.5 + T.eco * 0.5 + (gov === 'communist' ? 0.3 : 0), -1, 1);
     c.sov = CW.clamp((c.sov || 0.5) * 0.7 + T.sov * 0.3, 0.05, 0.98);
     c.leader = inner ? (lead === 'reform' ? 'Reformcu parti yönetimi' : lead === 'nat' || lead === 'reg' ? 'Milliyetçi parti yönetimi' : lead === 'cadre' ? 'Radikal parti yönetimi' : 'Yeni parti yönetimi') : c.suStatus === 'satellite' && gov === 'communist' && old === 'communist' ? 'Reformcu-milliyetçi parti yönetimi' : LEADER[gov] || 'Yeni yönetim';
@@ -86,12 +85,10 @@
     if (c.suBacked > 0.3 && T.pole > 0) CW.remember(s, c.id, 'SU', 'aid', 8, 'Sovyet destekli değişiklik yeni yönetimi iktidara getirdi');
     c.suBacked = 0; c.usBacked = 0;
     CW.Memory.leaderChanged(s, c.id);
-    if (gov === 'democracy') { c.demSide = null; c.demSide = P().vote(s, c) > 0.5 ? 'L' : 'R'; c.leftGov = false; } else { delete c.demSide; c.leftGov = false; }
     c.pol.gov = gov; P().regime(s, c);
-    if (gov === 'democracy' && CW.Leaders) CW.Leaders.demProfile(s, c, c.demSide, true);
     R.begin(s, c, old, lead, path);
     if (inner) { CW.hist(s, c.name + '\'da parti içi değişim: ' + c.leader.toLowerCase() + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLowerCase() : lead) + ').', 2, 'world'); CW.news(s, c.name + '\'da parti yönetimi değişti', null, 1, 'world'); return gov; }
-    var how = { coup: 'askerî darbe', revolution: lead === 'left' || lead === 'cadre' ? 'devrim' : 'ayaklanma', foreign: 'dış müdahale', counter: 'karşı darbe', election: 'seçim', succession: 'halefiyet' }[path] || 'yönetim değişikliği';
+    var how = { coup: 'askerî darbe', revolution: lead === 'left' || lead === 'cadre' ? 'devrim' : 'ayaklanma', foreign: 'dış müdahale', counter: 'karşı darbe', election: 'seçim' }[path] || 'yönetim değişikliği';
     CW.hist(s, c.name + '\'da ' + how + ': ' + (GOVTXT[old] || old) + ' yerine ' + (GOVTXT[gov] || gov) + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLowerCase() : lead) + ').', 2, 'world');
     CW.news(s, c.name + '\'da ' + how, {
       su: T.pole > 0.1 ? c.name + ' halkı emperyalist kuklaları devirdi.' : c.name + '\'da gerici güçler halkın iradesini çiğnedi.',

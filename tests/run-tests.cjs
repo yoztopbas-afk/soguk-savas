@@ -1626,9 +1626,8 @@ T('V0.9.2: ölü veya tutuklu başkanın office alanı bozuk olsa da bütün kur
   return {ok: ok, info: 'ölü ve tutuklu başkanların eski kurum referansları onarıldı'};
 });
 T('V0.9.2: süreli üs ve güvence hakkı sonlanır, ikinci yürürlükteki anlaşma hakkı korur', function () {
-  // Tarafsız olmayan ev sahibi fixture'ı; test aynı iki anlaşma ve aynı bitiş eşiklerini korur.
-  var s = ng(341), D = CW.Diplomacy, F = s.countries.IND;
-  function sign(months) { D.sign(s, { parties: ['SU', 'IND'], clauses: [{ type: 'base', from: 'IND', to: 'SU' }, { type: 'security_guarantee', from: 'SU', to: 'IND' }], months: months }); return s.treaties[s.treaties.length - 1]; }
+  var s = ng(341), D = CW.Diplomacy, F = s.countries.FIN;
+  function sign(months) { D.sign(s, { parties: ['SU', 'FIN'], clauses: [{ type: 'base', from: 'FIN', to: 'SU' }, { type: 'security_guarantee', from: 'SU', to: 'FIN' }], months: months }); return s.treaties[s.treaties.length - 1]; }
   var a = sign(12), b = sign(24); s.t += 12; D.tickTreaty(s, a); var kept = F.bases.indexOf('SU') >= 0 && F.suGuarantee;
   s.t += 12; D.tickTreaty(s, b);
   return { ok: kept && a.status === 'expired' && b.status === 'expired' && F.bases.indexOf('SU') < 0 && !F.suGuarantee, info: 'ilk bitişte hak korundu, son bitişte kalktı' };
@@ -1664,74 +1663,6 @@ T('V0.9.2: kriz tavizi karar öncesinde anlaşma adıyla görünür, statüko ve
   M.applyDeal(s, s.crisis, 'face'); var kept = s.countries.CUB.bases.indexOf('SU') >= 0 && t.clauses[0].live;
   M.crisisCheck(s, 'berlin_BRD'); M.endCrisis(s, 'su_backdown');
   return {ok: pure && visible && /Kurgusal Küba üs fixture/.test(preview) && kept && s.countries.CUB.bases.indexOf('SU') >= 0 && t.status === 'active' && t.clauses[1].live, info: 'gerçek taviz önizlemesi, statüko ve ilgisiz krizde hak koruması'};
-});
-T('V0.9.2: tarafsızlık ilanı askerî bağı bitirir, eski kayıtta da onarılır', function () {
-  var s = ng(341), D = CW.Diplomacy, c = s.countries.IND; c.suStatus = 'ally';
-  D.sign(s, { parties: ['SU', 'IND'], clauses: [{ type: 'neutrality', from: 'IND', to: 'SU' }], months: 60 });
-  var live = c.suStatus === 'strategic' && D.neutral(c); c.suStatus = 'dependent'; s.mig = 6;
-  var fixed = []; CW.Save.runMigrations(s, fixed);
-  return { ok: live && c.suStatus === 'strategic' && fixed.some(function (x) { return x.indexOf(c.name) >= 0; }), info: 'tarafsızlık ilanı ve eski kayıt onarıldı' };
-});
-T('V0.9.2: tarafsız ülkede yeni üs ve dış savunma sözü reddedilir; ekonomik kuruluş korunur', function () {
-  var s = ng(341), D = CW.Diplomacy, c = s.countries.IND;
-  D.sign(s, {parties: ['SU', 'IND'], clauses: [{type: 'base', from: 'IND', to: 'SU'}, {type: 'trade', from: 'SU', to: 'IND', lvl: 1}], months: 60});
-  c.suStatus = 'ally'; s.orgs.COMECON.members.push('IND');
-  var r = D.sign(s, {parties: ['SU', 'IND'], clauses: [{type: 'neutrality', from: 'IND'}], months: 0});
-  var before = JSON.stringify(s), bad = D.sign(s, {parties: ['SU', 'IND'], clauses: [{type: 'base', from: 'IND', to: 'SU'}], months: 60});
-  var unchanged = before === JSON.stringify(s), guarantee = D.sign(s, {parties: ['IND', 'EGY'], clauses: [{type: 'security_guarantee', from: 'IND', to: 'EGY'}], months: 60});
-  return {ok: r.ok && c.suStatus === 'strategic' && c.bases.indexOf('SU') < 0 && CW.isMember(s, 'COMECON', 'IND') && !bad.ok && unchanged && !guarantee.ok, info: 'üs ve askerî bağ kapandı; stratejik ortaklık ve ekonomik üyelik sürdü'};
-});
-T('V0.9.2: İngiltere önderliğindeki Batı paktı da zıt askerî yükümlülüğü veto eder', function () {
-  var s = ng(341), D = CW.Diplomacy; s.orgs.CENTO = {id: 'CENTO', name: 'Kurgusal CENTO fixture', active: true, leader: 'GBR', members: ['GBR', 'IRN'], ben: {defense: 1}};
-  var west = D.statusVeto(s, 'IRN', 'ally'); s.countries.PAK.suStatus = 'ally';
-  var opposite = D.joinVeto(s, 'CENTO', 'PAK'); s.countries.PAK.suStatus = 'none';
-  return {ok: !!west && !!opposite && !D.joinVeto(s, 'CENTO', 'PAK'), info: 'siyasi liderin güncel askerî bağlarıyla karşıt pakt denetlendi'};
-});
-T('V0.9.2: Macar tarafsızlığını kabul eden tarihsel karar gerçek yükümlülük ve siyasi geçiş oluşturur', function () {
-  var s = ng(341), c = s.countries.HUN; s.t = 36;
-  CW.Events.DEFS.hungary_crisis.opts[1].eff(s);
-  return {ok: c.gov === 'democracy' && c.pol.gov === 'democracy' && CW.Diplomacy.neutral(c) && !!CW.Diplomacy.statusVeto(s, 'HUN', 'ally') && c.bases.indexOf('SU') < 0, info: 'karar metni, rejim geçişi ve tarafsızlık bayrağı uyumlu'};
-});
-T('V0.9.2: demokratik hükümet kanadı değiştiğinde lider de değişir', function () {
-  var s = ng(341), c = s.countries.TUR; s.t = 304; c.gov = 'democracy'; c.demSide = 'R'; c.leader = 'Süleyman Demirel';
-  CW.Leaders.changeDemSide(s, c, 'L'); var live = c.demSide === 'L' && CW.Leaders.demSideOf(c) === 'L' && c.leader !== 'Süleyman Demirel';
-  c.leader = 'Süleyman Demirel'; s.mig = 7; CW.Save.runMigrations(s, []);
-  return { ok: live && c.demSide === 'L' && CW.Leaders.demSideOf(c) === 'L' && c.leader !== 'Süleyman Demirel', info: c.leader };
-});
-T('V0.9.2: demokratik profil geçersiz kanadı reddeder ve takvim tek başına lideri değiştirmez', function () {
-  var s = ng(341), c = s.countries.FRA, before = JSON.stringify(s), invalid = CW.Leaders.changeDemSide(s, c, 'X');
-  var safe = !invalid.ok && JSON.stringify(s) === before; s.t = (1955 - 1953) * 12 - 2 + CW.hashStr('FRA1955') % 12;
-  c.gov = 'democracy'; c.demSide = 'R'; c.leader = 'Seçilmiş sağ kabine'; c.govSince = s.t - 12;
-  CW.Leaders.demMonth(s);
-  return {ok: safe && c.leader === 'Seçilmiş sağ kabine', info: 'geçersiz komut etkisiz; seçim veya gerçek hükümet değişimi gereklidir'};
-});
-T('V0.9.2: yeni devlet doğduğu anda parti, koalisyon ve lider profili taşır; geçersiz bağımsızlık etkisizdir', function () {
-  var s = ng(341); s.t = 60; var c = CW.World.independence(s, 'GHA', 'democracy');
-  var valid = c && c.cp && c.pol && c.pol.gov === c.gov && c.pol.coal.length > 0 && c.leader && c.ldr && CW.year(s.t) - c.ldr.born < 70 && CW.isMember(s, 'UN', c.id);
-  var before = JSON.stringify(s), invalid = CW.World.independence(s, 'ZZZ');
-  return {ok: valid && invalid === null && JSON.stringify(s) === before, info: c ? c.leader + ', ' + c.demSide : 'GHA oluşmadı'};
-});
-T('V0.9.2: yeni oyunun boş liderleri ve rejim geçişinin koalisyonu tutarlı başlar', function () {
-  var s = ng(341), valid = Object.values(s.countries).filter(CW.Polity.real).every(function (c) { return c.cp && c.pol && c.ldr && c.leader && c.leader.trim(); });
-  var c = s.countries.HUN; CW.Regime.change(s, c, {gov: 'democracy', lead: 'reform', path: 'revolution'});
-  var expected = CW.deep(c.pol.coal); CW.Polity.coalition(s, c);
-  return {ok: valid && c.pol.gov === 'democracy' && CW.Leaders.demSideOf(c) === c.demSide && JSON.stringify(expected) === JSON.stringify(c.pol.coal), info: c.leader + ' / ' + c.demSide};
-});
-T('V0.9.2: halefiyet rejim değişimini ortak yoldan yapar; ayrışmış ülkede tarihsel halef zorlanmaz', function () {
-  var s = ng(341), c = s.countries.ESP; s.t = (1975 - 1953) * 12;
-  CW.Leaders.replace(s, c, 'transition');
-  var coherent = c.gov === 'democracy' && c.pol.gov === c.gov && CW.Leaders.demSideOf(c) === c.demSide;
-  var e = s.countries.EGY; CW.Leaders.init(s, e); e.ldr.diverged = true; var idx = e.ldr.idx;
-  var next = CW.Leaders.next(s, e, 'death');
-  return {ok: coherent && next === null && idx === e.ldr.idx, info: c.leader + '; alternatif tarih halefiyeti korundu'};
-});
-T('V0.9.2: doğrudan rejim türü çağrısı da gerçek parti gücünü atlayamaz; geçersiz tür etkisizdir', function () {
-  var a = ng(341), weak = a.countries.ISR; weak.left = 0.8; weak.cp.str = 0.05; weak.cp.org = 0.7; CW.Polity.syncLeft(a, weak);
-  var low = CW.Regime.change(a, weak, {gov: 'communist', lead: 'left'});
-  var b = ng(341), strong = b.countries.ISR; strong.left = 0.8; strong.cp.str = 0.6; strong.cp.org = 0.7; CW.Polity.syncLeft(b, strong);
-  var high = CW.Regime.change(b, strong, {gov: 'communist', lead: 'left'}), before = JSON.stringify(b);
-  CW.Regime.change(b, strong, {gov: 'gecersiz'});
-  return {ok: low === 'natleft' && high === 'communist' && JSON.stringify(b) === before, info: low + ' / ' + high + '; geçersiz tür durumu korudu'};
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

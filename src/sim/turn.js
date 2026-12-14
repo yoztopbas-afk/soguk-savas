@@ -405,17 +405,6 @@
           if (before && !after) fixed.push('Sona eren süreli hak kaldırıldı: ' + t.name);
         });
       });
-    } },
-    { id: 7, ver: '0.9.2', why: 'Tarafsızlıkla çelişen eski askerî bağlar', fn: function (s, fixed) {
-      Object.values(s.countries).forEach(function (c) { if (CW.Diplomacy.enforceNeutrality(s, c)) fixed.push('Tarafsızlıkla uyumsuz askerî bağlar düzeltildi: ' + c.name); });
-    } },
-    { id: 8, ver: '0.9.2', why: 'Seçim ve yeni devlet siyasi profilleri', fn: function (s, fixed) {
-      Object.values(s.countries).forEach(function (c) {
-        if (!CW.Polity.real(c)) return;
-        var changed = CW.Leaders.ensureProfile(s, c);
-        if (c.gov === 'democracy' && c.govSince !== undefined && c.demSide && CW.Leaders.demSideOf(c) !== c.demSide) { CW.Leaders.demProfile(s, c, c.demSide); changed = true; }
-        if (changed) fixed.push('Siyasi profil ve hükümet başkanı onarıldı: ' + c.name);
-      });
     } }
   ];
   S.runMigrations = function (s, fixed) {

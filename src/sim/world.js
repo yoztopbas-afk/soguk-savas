@@ -291,10 +291,9 @@
     s.rel[id] = { SU: { trust: Math.min(45, 10 + sup * 50 + (char === 'communist' ? 10 : 0)), econ: 5, mil: 0, threat: 10 }, USA: { trust: char === 'communist' ? -15 : char === 'natleft' ? 0 : 10, econ: 15, mil: 0, threat: 5 } };
     if (o.ins && s.rel[o.ins.id]) s.rel[id].SU.trust = Math.max(s.rel[id].SU.trust, Math.min(45, s.rel[o.ins.id].SU.trust));
     if (char === 'communist') { c.leader = 'Ulusal kurtuluş cephesinin parti yönetimi'; } else if (char === 'natleft') c.leader = armed ? 'Kurtuluş cephesi hükümeti' : 'Bağımsızlık hareketinin hükümeti';
-    if (CW.Leaders) CW.Leaders.ensureProfile(s, c);
     if (owner) CW.remember(s, id, col.owner, col.war ? 'war' : 'occupation', col.war ? -30 : -12, 'Sömürge yönetimi');
     if (col.suSupport) CW.remember(s, id, 'SU', 'aid', 15, 'Bağımsızlık mücadelesine Sovyet desteği');
-    if (s.orgs.UN) CW.Diplomacy.joinOrg(s, 'UN', id, true);
+    if (s.orgs.UN) s.orgs.UN.members.push(id);
     CW.hist(s, c.name + ' bağımsızlığını kazandı.', 2, 'world');
     CW.news(s, c.name + ' bağımsız oldu', { su: c.name + ' halkı sömürgecilik zincirini kırdı. Sovyet halkı yeni devleti selamlıyor.', west: c.name + ' bağımsızlığa kavuştu; Batı ile bağların sürmesi bekleniyor.', nam: 'Bağlantısız dünyaya yeni bir üye: ' + c.name + '.' }, 2, 'world');
     CW.note(s, 'world', c.name + ' bağımsız oldu', 'Yeni devletle ilişki kurma fırsatı.', 'country:' + id);
