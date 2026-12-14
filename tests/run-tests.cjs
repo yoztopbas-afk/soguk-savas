@@ -1559,6 +1559,10 @@ T('V0.9.2: bölgesel askerî yardım tanımlı madde kullanır; eski arms onarı
   var fixed = []; CW.Save.runMigrations(s, fixed); var second = []; CW.Save.runMigrations(s, second);
   return { ok: !bad.ok && unchanged && good.ok && t.clauses[0].type === 'mil_aid' && fixed.length === 1 && second.length === 0, info: fixed.join('; ') };
 });
+T('V0.9.2: görevden ayrılan lider kurum başkanı olarak kalmaz', function () {
+  var s = ng(341, 'beria'), c = CW.leader(s), k = c.office; CW.Events.oust(s, 'malenkov', 'görevden ayrıldı');
+  return { ok: c.retired && !c.office && (!k || s.inst[k].head !== c.id) && s.leaderId === 'malenkov' && s.presidium.indexOf(c.id) < 0, info: c.name + ' → ' + CW.leader(s).name };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

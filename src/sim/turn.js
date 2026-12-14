@@ -382,6 +382,9 @@
     } },
     { id: 4, ver: '0.9.2', why: 'Bölgesel askerî yardım maddesi', fn: function (s, fixed) {
       (s.treaties || []).forEach(function (t) { (t.clauses || []).forEach(function (c) { if (c.type === 'arms') { c.type = 'mil_aid'; fixed.push('Askerî yardım maddesi düzeltildi: ' + t.name); } }); });
+    } },
+    { id: 5, ver: '0.9.2', why: 'Emekli kurum başkanları', fn: function (s, fixed) {
+      Object.keys(s.inst || {}).forEach(function (k) { var c = s.chars[s.inst[k].head]; if (!c || !c.retired) return; CW.Politics.vacate(s, c); if (s.inst[k].head === c.id) CW.Politics.vacateOffice(s, k); fixed.push('Emekli kurum başkanı değiştirildi: ' + c.name); });
     } }
   ];
   S.runMigrations = function (s, fixed) {
