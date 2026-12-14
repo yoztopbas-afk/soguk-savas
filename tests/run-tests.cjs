@@ -1605,7 +1605,7 @@ T('V0.9.2: yabancı askerî yardım bağışçının stokundan gelir ve SSCB ba�
 });
 T('V0.9.2: görevden ayrılan lider kurum başkanı olarak kalmaz', function () {
   var s = ng(341, 'beria'), c = CW.leader(s), k = c.office; CW.Events.oust(s, 'malenkov', 'görevden ayrıldı');
-  return { ok: c.retired && !c.office && (!k || s.inst[k].head !== c.id) && s.leaderId === 'malenkov' && CW.leader(s).goal.k === 'steady' && s.presidium.indexOf(c.id) < 0, info: c.name + ' → ' + CW.leader(s).name };
+  return { ok: c.retired && !c.office && (!k || s.inst[k].head !== c.id) && s.leaderId === 'malenkov' && CW.leader(s).goal.k === 'steady' && s.notes.some(function (n) { return /geçici olarak atandı/.test(n.title); }) && s.presidium.indexOf(c.id) < 0, info: c.name + ' → ' + CW.leader(s).name };
 });
 T('V0.9.2: tutuklu ve görevden alınmış başkanlar otomatik yeniden atanmaz; eski kayıt onarımı idempotenttir', function () {
   var s = ng(341), P = CW.Politics, c = s.chars[s.inst.economy.head], k = 'economy'; s.power = 90;

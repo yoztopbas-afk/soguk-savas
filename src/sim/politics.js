@@ -285,7 +285,7 @@
   Po.vacate = function (s, c) {
     s.presidium = s.presidium.filter(function (x) { return x !== c.id; });
     c.office = null;
-    Object.keys(s.inst).forEach(function (k) { if (s.inst[k].head === c.id) { s.inst[k].head = null; Po.vacateOffice(s, k); } });
+    Object.keys(s.inst).forEach(function (k) { if (s.inst[k].head === c.id) { s.inst[k].head = null; Po.vacateOffice(s, k); var next = s.chars[s.inst[k].head]; CW.note(s, 'politics', s.inst[k].name + ': ' + next.name + ' geçici olarak atandı', 'İsterseniz Kurumlar panelinden başka bir atama yapabilirsiniz.', 'institutions'); } });
   };
   Po.available = function (s) { var y = CW.year(s.t); return Object.values(s.chars).filter(function (c) { return c.alive && !c.retired && !c.arrested && c.from <= y && CW.age(s, c) >= 30; }); };
   Po.bestFor = function (s, inst) {
