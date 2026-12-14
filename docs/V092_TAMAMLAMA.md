@@ -63,3 +63,6 @@ Test fixture'ı iki çözünürlükte seed=1953 ile sabitlendi. Ekonomi karşıl
 14 kaynak ve regresyon dosyası f863454 adayıyla birebir yeniden kuruldu. Bu adayın CI 49299848950 koşusunda altı komut başarıyla tamamlandı; ayrıntılı sayılar CI günlüğü alınarak kaydedilecek. Yeni ortak UI fixture düzeltmesi üretim kaynaklarını değiştirmedi. 13'ün deterministik UI sonucu beklenirken 14 tekrar ağır teste alınmadı; 14 kaynak kimliği aynıdır. Geliştirme dalına aktarımı 13 doğrulamasından sonra yapılacak.
 
 15, 590f44c kaynak ve regresyon dosyasıyla birebir yeniden kuruldu; ortak deterministik UI fixture korunuyor. Son kaydedilen hedefli set 40/40. Yeni oyun/yeni devlet profili, seçim koalisyonu, takvimin tek başına kişi dayatmaması, halefiyetin yetkili rejim yolu, zayıf parti/gerçek örgüt şartının doğrudan gov türü çağrısında da korunması ve migration 8 bu adayın kapsamıdır. Portre verisi veya yeni tarihsel kişi eklenmedi. Tam altı komut yeni kaynak snapshot'ı için gerekli; henüz geliştirme dalına alınmadı.
+
+### 16a — KGB harcama kaydı (aday)
+Son ay harcaması üç aylık ortalama gibi sunuluyordu. En çok üç gerçek ödeme kaydı, eksik geçmişte açık uyarı ve yeni otomatik program tavanı açıklaması eklendi. Hedefli set: 42 geçti, 0 kaldı. Altı tam kontrol bekleniyor.
