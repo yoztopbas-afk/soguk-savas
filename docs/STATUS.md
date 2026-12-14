@@ -68,6 +68,13 @@
 - [Actions 49355969059](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49355969059), kaynak SHA `0c73b19ced6b7fbd15a8d8e04d7a8083ead5c807`: build çıkış 0 (0 sn); unit çıkış 0 (210 sn); history çıkış 0 (29 sn); scenarios çıkış 0 (15 sn); fuzz çıkış 0 (33 sn); ui çıkış 0 (74 sn). Toplam: 269 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
 - Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16b-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
 
+
+### V0.9.2 / 16c2 — fix: siyasi statü kaybında geçerli ticaret sözleşmelerini koru (doğrulandı)
+- Kök neden/sonuç: Statü kaybı artık bütün karma ticaret anlaşmalarını askıya almaz. Siyasi kayıp ve rakip kazancı sürer; anlaşma gerçek vade veya ihlalde kapanır. Eski toplu askı testi yeni sözleşmeye göre siyasi bedel ve hak korumasını birlikte doğrular.
+- Kaynaklar: `src/sim/influence.js`, `tests/run-tests.cjs`.
+- [Actions 49360194497](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49360194497), kaynak SHA `54ad408a1c2dabef9b6188e1fa2c6cc3969d055f`: build çıkış 0 (0 sn); unit çıkış 0 (223 sn); history çıkış 0 (35 sn); scenarios çıkış 0 (18 sn); fuzz çıkış 0 (40 sn); ui çıkış 0 (76 sn). Toplam: 270 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16c2-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
 ## Tamamlanan özellikler (çalışıyor ve testli)
 
 ### V0.9.1 — Oyun testi düzeltmeleri (kullanıcının Mart 1953–Ekim 1955 kampanyası)

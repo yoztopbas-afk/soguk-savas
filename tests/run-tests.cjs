@@ -343,11 +343,11 @@ T('V0.4: Yardım bağımlılık biriktirir; bağımlılık ve dış tehdit stat�
   const parts = CW.Diplomacy.statusParts(s, 'AFG', 'dependent'); const p1 = CW.Diplomacy.statusTotal(s, 'AFG', 'dependent');
   return { ok: c.dep > 15 && p1 > p0 && parts.some(p => /bağımlılık/.test(p[0])) && parts.some(p => /Dış tehdit/.test(p[0])), info: 'bağımlılık ' + c.dep.toFixed(0) + ', bağımlı müttefik puanı ' + p0.toFixed(0) + ' → ' + p1.toFixed(0) };
 });
-T('V0.4: Ortaklığı kaybetmenin bedeli var (ticaret anlaşmaları askıya alınır)', () => {
+T('V0.4: Ortaklık kaybının siyasi bedeli vardır; geçerli ticaret sözleşmesi korunur', () => {
   const s = ng(36); AP.autoDecide(CW, s); CW.Diplomacy.applyStatus(s, 'IND', 'econ'); CW.Diplomacy.sign(s, { parties: ['SU', 'IND'], clauses: [{ type: 'trade', from: 'SU', to: 'IND', lvl: 2 }], months: 60 });
-  CW.Influence.month(s); s.countries.IND.suStatus = 'none'; CW.Influence.month(s);
+  CW.Influence.month(s); const hegemony = s.us.hegemony; s.countries.IND.suStatus = 'none'; CW.Influence.month(s);
   const t = s.treaties.filter(x => x.parties.indexOf('IND') >= 0).pop();
-  return { ok: t.status === 'suspended', info: 'ticaret anlaşması: ' + t.status };
+  return { ok: t.status === 'active' && t.clauses.some(x => x.type === 'trade' && x.live) && s.countries.IND.flags.stLost === s.t && s.us.hegemony > hegemony && s.history.some(x => /statüsünden çıktı/.test(x.text)), info: 'geçerli ticaret: ' + t.status + '; siyasi kayıp ve rakip kazancı kaydedildi' };
 });
 T('V0.4: Sovyet askerî gücü savunma bütçesine bağlı; zayıflık ABD\'yi şahinleştirir', () => {
   const base = ng(37); AP.autoDecide(CW, base); const a = JSON.parse(JSON.stringify(base)), b = JSON.parse(JSON.stringify(base));
@@ -1759,6 +1759,14 @@ T('V0.9.2: Birlik toplamı ayrılmış cumhuriyeti dışlar; yeni üye yoksa mer
   s.reps.KURGUSAL_TEST = {status: 'independent', pop: 100, econ: {gdp: 1000}};
   var before = JSON.stringify(s), t = E.unionTotals(s);
   return {ok: first.real === s.econ.gdp && first.pop === E.pop(s) && t.real === first.real && t.pop === first.pop && before === JSON.stringify(s), info: 'okuma saf; ayrılan üretim ve nüfus dahil değil'};
+});
+T('V0.9.2: siyasi statü kaybı geçerli karma anlaşmanın ticaret ve güvence haklarını topluca silemez', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.TUR;
+  var signed = D.sign(s, {parties: ['SU', 'TUR'], clauses: [{type: 'trade', from: 'SU', to: 'TUR', lvl: 1}, {type: 'security_guarantee', from: 'SU', to: 'TUR'}], months: 12});
+  var t = s.treaties[s.treaties.length - 1]; c.suStatus = 'none'; CW.Influence.lost(s, c, 'dependent');
+  var kept = t.status === 'active' && c.suGuarantee;
+  s.t = 12; D.tickTreaty(s, t);
+  return {ok: signed.ok && kept && t.status === 'expired' && !c.suGuarantee, info: 'statü kaybında sözleşme korundu; gerçek vadesinde kapandı'};
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
