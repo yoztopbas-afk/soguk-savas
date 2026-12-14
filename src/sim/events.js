@@ -344,11 +344,11 @@
     opts: function (s) {
       var k = s.crisis; if (!k) return [{ t: 'Tamam', eff: function () { } }];
       var o = [
-        { t: 'Gerilimi düşür ve geri adım at (kesin çözüm; prestij ve ordu desteği kaybı)', eff: function (s2) { CW.Military.crisisAct(s2, 'deescalate'); } }];
+        { t: 'Gerilimi düşür ve geri adım at (kesin çözüm; prestij ve ordu desteği kaybı)' + (CW.Military.crisisConcession(s, k) ? ' — ' + CW.Military.crisisConcession(s, k) : ''), eff: function (s2) { CW.Military.crisisAct(s2, 'deescalate'); } }];
       var Mi = CW.Military, pc = function (op) { return ' (KGB tahminiyle ~%' + CW.fmt(Mi.crisisOdds(s, op).p * 100) + ')'; };
-      if (k.usOffer) o.push({ t: 'ABD\'nin teklifini kabul et: ' + k.usOffer.text, eff: function (s2) { Mi.crisisAct(s2, 'accept_us'); } });
+      if (k.usOffer) o.push({ t: 'ABD\'nin teklifini kabul et: ' + k.usOffer.text + (k.usOffer.deal !== 'face' && Mi.crisisConcession(s, k) ? ' — ' + Mi.crisisConcession(s, k) : ''), eff: function (s2) { Mi.crisisAct(s2, 'accept_us'); } });
       if (!k.back) o.push({ t: 'Gizli kanal aç (ABD\'nin gerçek kararlılığını öğren, anlaşma şansı artar)', eff: function (s2) { Mi.crisisAct(s2, 'backchannel'); } });
-      Object.keys(Mi.DEALS).forEach(function (pk) { if (k.tried && k.tried[pk]) return; o.push({ t: 'Öneri: ' + Mi.DEALS[pk].name + pc('deal_' + pk), eff: function (s2) { Mi.crisisAct(s2, 'deal_' + pk); } }); });
+      Object.keys(Mi.DEALS).forEach(function (pk) { if (k.tried && k.tried[pk]) return; o.push({ t: 'Öneri: ' + Mi.DEALS[pk].name + pc('deal_' + pk) + (Mi.crisisConcession(s, k) ? ' — ' + (pk === 'face' ? 'Mevcut üs hakları korunur.' : Mi.crisisConcession(s, k)) : ''), eff: function (s2) { Mi.crisisAct(s2, 'deal_' + pk); } }); });
       if (!k.un) o.push({ t: 'Krizi BM\'ye taşı' + pc('un'), eff: function (s2) { Mi.crisisAct(s2, 'un'); } });
       o.push({ t: 'Tutumu koru' + (Mi.accidentRisk(k) ? ' (kaza riski ayda %' + CW.fmt(Mi.accidentRisk(k) * 100) + ')' : ''), eff: function (s2) { Mi.crisisAct(s2, 'hold'); } });
       if (s.flags.hotline) o.push({ t: 'Doğrudan hattı kullan', eff: function (s2) { CW.Military.crisisAct(s2, 'hotline'); } });

@@ -402,7 +402,7 @@
     if (pk === 'guarantee') { if (k.stake && s.countries[k.stake]) { var C = s.countries[k.stake]; C.flags = C.flags || {}; C.flags.usGuarantee = s.t; C.usBacked = 0; } s.culture.prestige -= fromUS ? 0 : 1; if (k.cause.indexOf('base') === 0 && fromUS) s.flags.usMissilesTurkeyOut = s.t; }
     if (pk === 'trade') { s.culture.prestige -= 2; s.us.cocomPlus = false; s.flags.crisisTrade = s.t; s.us.approval -= 0.02; }
     if (pk === 'face') { s.culture.soft += 2; }
-    Mi.endCrisis(s, how); s.flags.crisisDeal = s.t; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Krizin müzakereyle çözümü');
+    Mi.endCrisis(s, how, pk === 'face'); s.flags.crisisDeal = s.t; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Krizin müzakereyle çözümü');
     CW.Politics.factionShock(s, pk === 'trade' ? { techno: 3, mil: -4, hard: -3 } : { reform: 2, mil: -2 });
   };
   // Bakanların kriz tavsiyesi (hizip ve kurumdan)
@@ -453,9 +453,27 @@
     }
     return CW.fail('Geçersiz');
   };
-  Mi.endCrisis = function (s, how) {
-    var k = s.crisis; if (!k) return; s.crisis = null;
-    s.tension = Math.max(0, s.tension - 15);
+  // Oyuncunun bildiği Sovyet anlaşmaları üzerinden gerçek tavizi gösterir; RNG ve durum değişmez.
+  Mi.crisisConcession = function (s, k) {
+    if (!k || String(k.cause || '').indexOf('base_') !== 0) return '';
+    var host = k.stake || k.cause.slice(5), names = s.treaties.filter(function (t) { return t.status === 'active' && t.clauses.some(function (c) { return c.type === 'base' && c.from === host && c.to === 'SU' && !c.broken; }); }).map(function (t) { return t.name; });
+    var c = s.countries[host];
+    if (!names.length && (!c || (c.bases || []).indexOf('SU') < 0)) return 'Bu krizde geri çekilecek etkin Sovyet üs hakkı kalmadı.';
+    return CW.cname(s, host) + ' ülkesindeki Sovyet üs hakkı sonlandırılacak' + (names.length ? ' (anlaşmalar: ' + names.join('; ') + ')' : '') + '. Diğer anlaşma maddeleri korunacak.';
+  };
+  Mi.endCrisis = function (s, how, keepStatusQuo) {
+    var k = s.crisis; if (!k) return;
+    // Üs krizinde geri çekilme sözü yalnız gerilimi değil, krize konu olan üs hakkını da değiştirir.
+    if (String(k.cause || '').indexOf('base_') === 0 && (how === 'su_backdown' || (how === 'deal' && !keepStatusQuo))) {
+      var target = k.stake || k.cause.slice(5), host = s.countries[target], had = host && (host.bases || []).indexOf('SU') >= 0, changed = false, Dp = CW.Diplomacy;
+      s.treaties.forEach(function (t) { if (t.status !== 'active') return; var affected = false; t.clauses.forEach(function (c) {
+        if (c.type === 'base' && c.from === target && c.to === 'SU' && !c.broken) { affected = true; changed = true; c.broken = true; c.live = false; Dp.closeRight(s, c); }
+      }); if (affected && t.clauses.every(function (c) { return c.broken; })) Dp.endTreaty(s, t, 'cancelled'); });
+      if (host) host.bases = (host.bases || []).filter(function (b) { return b !== 'SU'; });
+      if (had || changed) CW.hist(s, CW.cname(s, target) + ' üzerindeki Sovyet üs hakkı kriz uzlaşmasıyla kaldırıldı.', 2, 'military');
+    }
+    s.crisis = null;
+    CW.tens(s, -15);
     var txt = { calm: 'kendiliğinden yatıştı', su_backdown: 'Moskova\'nın geri adımıyla sona erdi', us_backdown: 'Washington\'ın geri adımıyla sona erdi', deal: 'karşılıklı tavizlerle çözüldü' }[how];
     CW.hist(s, k.name + ' ' + txt + '.', 3, 'military');
     CW.news(s, k.name + ' ' + txt, null, 3);
