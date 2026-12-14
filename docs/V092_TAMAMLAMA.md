@@ -69,3 +69,6 @@ Son ay harcaması üç aylık ortalama gibi sunuluyordu. En çok üç gerçek ö
 
 ### 16b — Birlik toplamları (aday)
 Merkezî model nüfusu ayrı bölgesel nüfusu dışlıyordu; toplam GSYH kapsamı açık değildi. Bölgesel üretim eklenirken merkez hesabındaki mal aktarımı çıkarılır; toplam reel/nominal GSYH ve kişi başı gelir tüm üye nüfusunu kullanır. Merkezî denge motoru değişmedi; kapsamı arayüzde açık etiketlendi. Hedefli set: 44 geçti, 0 kaldı. Altı tam kontrol bekleniyor.
+
+### 16c — Statü kaybı ve anlaşma bağımsızlığı (aday)
+I.lost siyasi statü düşüşünde ticaret içeren bütün karma anlaşmaları askıya alıyordu. Toplu askı kaldırıldı; ihlal, fesih, taraf kaybı ve gerçek vade mevcut ortak sona erme yolunda kalır. Hedefli yeni regresyon: 1 geçti, 0 kaldı. Altı tam kontrol bekleniyor.

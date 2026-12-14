@@ -123,14 +123,13 @@
     // Bilim kurumu
     I.science(s);
   };
-  // Statü kaybı: ticaret anlaşmaları askıya alınır, ABD kazanır
+  // Statü kaybı siyasi nüfuzu azaltır; geçerli anlaşmalar kendi ihlal ve sona erme kurallarını izler.
   I.lost = function (s, c, from) {
-    var n = 0; c.flags.stLost = s.t; // V0.9 düzeltme: yakın zamanda ortaklığı bitiren ülke hemen geri dönmez
-    s.treaties.forEach(function (t) { if (t.status === 'active' && t.parties.indexOf(c.id) >= 0 && t.parties.indexOf('SU') >= 0 && t.clauses.some(function (k) { return k.type === 'trade' || k.type === 'clearing'; })) { CW.Diplomacy.endTreaty(s, t, 'suspended'); n++; } });
+    c.flags.stLost = s.t; // V0.9 düzeltme: yakın zamanda ortaklığı bitiren ülke hemen geri dönmez
     s.us.hegemony = Math.min(1, s.us.hegemony + c.gdp / 40000);
     CW.remember(s, 'SU', c.id, 'snub', -8, c.name + ' Moskova ile ortaklığı bitirdi');
-    CW.hist(s, c.name + ' Sovyet ' + CW.World.statusName(from).toLowerCase() + ' statüsünden çıktı' + (n ? '; ' + n + ' ticaret anlaşması askıya alındı' : '') + '.', 2, 'diplomacy');
-    CW.note(s, 'diplomacy', c.name + ' Moskova\'dan uzaklaştı', 'Statü: ' + CW.World.statusName(from) + ' → ' + CW.World.statusName(c.suStatus || 'none') + '. ' + (n ? n + ' ticaret anlaşması askıya alındı. ' : '') + 'Pazar ve hammadde payımız küçüldü; ABD nüfuzunu genişletti.', 'country:' + c.id);
+    CW.hist(s, c.name + ' Sovyet ' + CW.World.statusName(from).toLowerCase() + ' statüsünden çıktı' + '.', 2, 'diplomacy');
+    CW.note(s, 'diplomacy', c.name + ' Moskova\'dan uzaklaştı', 'Statü: ' + CW.World.statusName(from) + ' → ' + CW.World.statusName(c.suStatus || 'none') + '. ' + 'Geçerli anlaşmalar yürürlükte; siyasi nüfuz payımız küçüldü ve ABD nüfuzunu genişletti.', 'country:' + c.id);
   };
 
   // ---------- İç muhalefet (aydınlar, gençlik) ----------

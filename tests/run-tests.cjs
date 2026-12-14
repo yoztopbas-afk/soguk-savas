@@ -1760,6 +1760,14 @@ T('V0.9.2: Birlik toplamı ayrılmış cumhuriyeti dışlar; yeni üye yoksa mer
   var before = JSON.stringify(s), t = E.unionTotals(s);
   return {ok: first.real === s.econ.gdp && first.pop === E.pop(s) && t.real === first.real && t.pop === first.pop && before === JSON.stringify(s), info: 'okuma saf; ayrılan üretim ve nüfus dahil değil'};
 });
+T('V0.9.2: siyasi statü kaybı geçerli karma anlaşmanın ticaret ve güvence haklarını topluca silemez', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.TUR;
+  var signed = D.sign(s, {parties: ['SU', 'TUR'], clauses: [{type: 'trade', from: 'SU', to: 'TUR', lvl: 1}, {type: 'security_guarantee', from: 'SU', to: 'TUR'}], months: 12});
+  var t = s.treaties[s.treaties.length - 1]; c.suStatus = 'none'; CW.Influence.lost(s, c, 'dependent');
+  var kept = t.status === 'active' && c.suGuarantee;
+  s.t = 12; D.tickTreaty(s, t);
+  return {ok: signed.ok && kept && t.status === 'expired' && !c.suGuarantee, info: 'statü kaybında sözleşme korundu; gerçek vadesinde kapandı'};
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
