@@ -105,3 +105,6 @@ Finansman motoru ile karar öncesi hazine/kredi açıklaması aynı bağımsız 
 
 ### 16d3 — Tahmin ölçümü için belirgin döviz yükümlülüğü
 16d2 CI: build çıkış0, unit271/272 (218 sn); tek başarısızlık eski tahmin örnek sayısıdır: 6/8 uyarı, altısında gerçek kriz, süre hatası%33 ve güven%47. Net ihracatın krizi önlediği iki senaryoda uyarı çıkmaması doğrudur; başlangıç ithalat tercihi tek başına ölçüm önkoşulu değildir. Sekiz seed, 36 ay ve >=7 uyarı, >=3 gerçekleşme, hata<0.6, güven<0.6 eşikleri aynen korunur. Ölçüm öncesine açıkça kurgusal 1200 mn$ dış borç/60 ay/%4 ödeme yükümlülüğü eklendi; gerçek ortak ekonomi motoru tahmin ve fiilî akışta bunu işler. Gerekli tahmin açıkça yenilenir. Yeni hedefli sonuç: 8/8 uyarı ve gerçekleşme;7 aralıkta; hata%26; güven%51. Kaynak oyun mantığı/RNG sırf test için değiştirilmedi. Eski e3 CI önkoşul nedeniyle iptal edildi.
+
+### 16e4 — izole yeniden doğrulama
+Kaynak snapshot de7cda203a28a66257afe098ef7ddf8bffb8fb58; yalnız eski toplu ticaret askısı beklentisi yeni sözleşmeye göre düzeltildi. Başarısız 16c koşusunda build geçti, unit269/270; tek hata eski suspended beklentisiydi. Sonraki bağımlı 16d koşusu iptal edildi. Tarih eşikleri korunuyor. Bu aşamanın altı kontrolü yeniden gerekli.
