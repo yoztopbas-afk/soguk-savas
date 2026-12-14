@@ -945,3 +945,9 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - Kaynaklar: `src/sim/influence.js`, `tests/run-tests.cjs`.
 - [Actions 49360194497](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49360194497), kaynak SHA `54ad408a1c2dabef9b6188e1fa2c6cc3969d055f`: build çıkış 0 (0 sn); unit çıkış 0 (223 sn); history çıkış 0 (35 sn); scenarios çıkış 0 (18 sn); fuzz çıkış 0 (40 sn); ui çıkış 0 (76 sn). Toplam: 270 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
 - Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16c2-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+### V0.9.2 / 16d3 — fix: başlangıç güvenlik statüsünü ve eski askerî yardım günlük adlarını düzelt (doğrulandı)
+- Kök neden/sonuç: PRK ekonomik bağımlılık uydurulmadan güvenlik müttefiki başlar. Migration9 kanıtlanmış eski undefined anlaşma adlarını geçmiş metinlerde onarır. Sekiz seedli tahmin ölçümünün risk önkoşulu açık kurgusal döviz borcu ile belirginleştirildi; örnek ve hata güven eşikleri korundu.
+- Kaynaklar: `src/data/countries.js`, `src/sim/turn.js`, `tests/run-tests.cjs`.
+- [Actions 49363588829](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49363588829), kaynak SHA `9bcad6f8d37930e6d9e8218200af6138e03e5d7d`: build çıkış 0 (0 sn); unit çıkış 0 (181 sn); history çıkış 0 (29 sn); scenarios çıkış 0 (16 sn); fuzz çıkış 0 (34 sn); ui çıkış 0 (75 sn). Toplam: 272 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16d3-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.

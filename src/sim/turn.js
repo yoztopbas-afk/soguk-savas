@@ -416,6 +416,19 @@
         if (c.gov === 'democracy' && c.govSince !== undefined && c.demSide && CW.Leaders.demSideOf(c) !== c.demSide) { CW.Leaders.demProfile(s, c, c.demSide); changed = true; }
         if (changed) fixed.push('Siyasi profil ve hükümet başkanı onarıldı: ' + c.name);
       });
+    } },
+    { id: 9, ver: '0.9.2', why: 'Eski askerî yardım anlaşmasının günlük adı', fn: function (s, fixed) {
+      var lists = [s.history || [], s.news || [], s.notes || []];
+      (s.leaders || []).forEach(function (l) { lists.push(l.log || []); });
+      (s.treaties || []).forEach(function (t) {
+        if (!(t.clauses || []).some(function (c) { return c.type === 'mil_aid'; })) return;
+        var old = t.parties.map(function (id) { return CW.cname(s, id); }).join('–') + ' undefined';
+        var name = t.name && t.name.indexOf('undefined') < 0 ? t.name : CW.Diplomacy.autoName(s, t), count = 0;
+        lists.forEach(function (list) { list.forEach(function (row) { ['title', 'text'].forEach(function (key) {
+          if (typeof row[key] === 'string' && row[key].indexOf(old) >= 0) { row[key] = row[key].split(old).join(name); count++; }
+        }); }); });
+        if (count) fixed.push('Eski askerî yardım günlük adı onarıldı: ' + name);
+      });
     } }
   ];
   S.runMigrations = function (s, fixed) {

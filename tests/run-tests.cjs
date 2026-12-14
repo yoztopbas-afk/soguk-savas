@@ -832,7 +832,7 @@ T('V0.8.4: Uyarı gerçek veriden ve tahmin motorundan üretilir: kurum, bakan, 
 });
 T('V0.8.4: Tahmin isabeti ölçülür; güven düzeyi abartılmaz (8 kampanya)', () => {
   const out = [];
-  for (const seed of [91, 92, 93, 94, 95, 96, 97, 98]) { const s = fxSetup(seed), e = JSON.parse(JSON.stringify(s.warn.list['fin:fx'] || null)); if (!e) continue; const t0 = s.t; let hit = null; for (let i = 0; i < 36 && hit === null; i++) { run(s, 1); if (s.econ.reserves < 400) hit = s.t - t0; } out.push({ e, hit }); }
+  for (const seed of [91, 92, 93, 94, 95, 96, 97, 98]) { const s = fxSetup(seed); /* Kurgusal ölçüm önkoşulu: net döviz geliri krizi önleyebildiğinden, bilinen dış borç servisi eklenir. */ s.econ.debt.push({id: 'TEST_FX', kind: 'ext', lender: 'Kurgusal döviz borcu', lenderId: 'IND', principal: 1200, rate: 0.04, term: 60, left: 60}); s.econ.extDebt = (s.econ.extDebt || 0) + 1200; W84.forecast(s, true); W84.month(s); const e = JSON.parse(JSON.stringify(s.warn.list['fin:fx'] || null)); if (!e) continue; const t0 = s.t; let hit = null; for (let i = 0; i < 36 && hit === null; i++) { run(s, 1); if (s.econ.reserves < 400) hit = s.t - t0; } out.push({ e, hit }); }
   const real = out.filter(o => o.hit !== null), inR = real.filter(o => o.hit >= o.e.eta.lo && o.hit <= o.e.eta.hi).length, conf = out.reduce((a, o) => a + o.e.conf, 0) / out.length;
   const err = real.length ? real.reduce((a, o) => a + Math.abs(o.hit - o.e.eta.m) / o.e.eta.m, 0) / real.length : 1;
   // V0.9: dünya akışları (etki alanı dövizi, yardım, kredi geri ödemeleri, petrol fiyatı) ortak tahmin çekirdeğinde (aşama 11).
@@ -1767,6 +1767,17 @@ T('V0.9.2: siyasi statü kaybı geçerli karma anlaşmanın ticaret ve güvence 
   var kept = t.status === 'active' && c.suGuarantee;
   s.t = 12; D.tickTreaty(s, t);
   return {ok: signed.ok && kept && t.status === 'expired' && !c.suGuarantee, info: 'statü kaybında sözleşme korundu; gerçek vadesinde kapandı'};
+});
+T('V0.9.2: Kuzey Kore başlangıçta güvenlik müttefikidir, sıfır ekonomik bağımlılık bağımlı statü gibi sunulmaz', function () {
+  var s = ng(341), c = s.countries.PRK, dep = CW.Influence.dependencyTarget(s, c);
+  return {ok: c.suStatus === 'ally' && CW.Influence.depOf(c) === 0 && dep >= 0 && dep < 40 && s.rel.PRK.SU.mil > 0 && c.gov === 'communist', info: 'ekonomik bağımlılık icat edilmedi; askerî ilişki ve siyasi rejim korundu'};
+});
+T('V0.9.2: kanıtlanmış eski anlaşma adı günlükte onarılır, ilgisiz metin ve ikinci yükleme değişmez', function () {
+  var s = ng(341), t = {parties: ['CHN', 'PRK'], clauses: [{type: 'mil_aid', from: 'CHN', to: 'PRK'}], name: 'Çin–Kore Askerî yardım'};
+  s.treaties.push(t); s.history.push({text: CW.cname(s, 'CHN') + '–' + CW.cname(s, 'PRK') + ' undefined imzalandı'});
+  s.history.push({text: 'İlgisiz undefined sözcüğü'}); s.mig = 8; var fixed = []; CW.Save.runMigrations(s, fixed);
+  var once = JSON.stringify(s); CW.Save.runMigrations(s, []);
+  return {ok: fixed.length === 1 && s.history[s.history.length - 2].text === t.name + ' imzalandı' && s.history[s.history.length - 1].text === 'İlgisiz undefined sözcüğü' && once === JSON.stringify(s), info: 'geçmiş olay uydurulmadan yalnızca bilinen bozuk ad düzeltildi'};
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
