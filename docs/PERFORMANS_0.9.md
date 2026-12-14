@@ -1,5 +1,7 @@
 # V0.9 performans raporu
 
+**V0.9.2 güncel ölçüm:** [teslim raporundaki performans tablosu](V092_SONUC_RAPORU.md#performans-ve-sınırlar). Aynı EPYC/Node22 işinde başlangıç ve son aday karşılaştırıldı. 1953 ortalaması 29,63 ms ve 2006 kaydı 1.516.363 bayt hedefleri aşıyor; 1990lar ortalaması 37,87 ms. Aşağıdaki Xeon ölçümü önceki V0.9 çalışmasıdır.
+
 **Ölçüm:** 14 Aralık 2026 · Node v22.23.5 · Intel Xeon @ 2,10 GHz, 2 çekirdek · tek işlem, sıralı, başka test çalışmıyor.
 **Yöntem:** `newGame` → otomatik oyuncu (`tests/autoplay.cjs`) ile Mart 1953'ten Ocak 2006'ya 634 ay. Süre, otomatik oyuncunun kararları dahil `Turn.advanceMonth` çağrısının süresidir. Bekçi (`CW.Guard.test`) zamanlama koşusunda kapalı; ayrı bir koşuda açık.
 

@@ -1,9 +1,17 @@
-# Durum (STATUS) — V0.9
+# Durum (STATUS) — V0.9.2
 
-**Sürüm:** 0.9.1 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 14 Aralık 2026
-**Boyut:** 69 modül, tek HTML ~4,1 MB (portreler gömülü; çevrimdışı).
+**Sürüm:** 0.9.2 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 14 Aralık 2026
+**Boyut:** 69 modül, tek HTML ~4,37 MB (portreler gömülü; çevrimdışı).
 **Tasarım:** `docs/TASARIM_0.9.md` (13 aşama; §30 uygulama günlüğü). Olay denetimi: `docs/OLAY_DENETIMI_0.9.md`. Performans: `docs/PERFORMANS_0.9.md`.
 
+
+## V0.9.2 — güncel teslim
+
+Tüm 6.1–6.9 ve 7.1–7.9 düzeltmeleri tamamlandı; ayrıntı [V092_SONUC_RAPORU.md](V092_SONUC_RAPORU.md). Son altı test çıkış 0: Toplam: 277 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 68 geçti, 0 kaldı. 7 senaryo ve 3×420 fuzz geçti. İki 1978 kaydı 36’şar ay aktif kararlarla ilerledi; Guard/NaN/uygulanamayan karar 0. VERSION 3 / SCHEMA 0.9 ve 9 idempotent migration korunuyor. Son kaynak commit `7daa46bb71299a5c09dcd07cb1da687774aa5bb1`; Actions 49371116951.
+
+Teslim: `dist/soguk-savas.html` ve Git dışında `soguk-savas-v0.9.2.html`. Performans: 1953 ortalama 29,63 ms ve 2006 kayıt boyutu 1.516.363 bayt hedefleri aşıyor; 1990lar ortalama 37,87 ms. Ortalama/p95 ve yerel Windows sınırı sonuç raporunda ayrıldı. V0.9.3 listesi korundu, geliştirilmedi.
+
+## Önceki sürüm ve aşama notları (tarihsel)
 
 ### V0.9.2 / 09 — Tarafsızlık ve kuruluşlar (doğrulandı)
 - Commit: 4802e3fe7638cd8a570d68689757bc91fa1a9445. CI kaynak adayı a4e2ee3 ile src ve tests/run-tests.cjs farkı yoktur.
