@@ -405,6 +405,8 @@
     var u = s.us, th = U.threat(s), old = u.posture;
     var det = (s.tension > 68 ? 0.4 : 0) + (u.weariness > 0.45 ? 0.3 : 0) + (u.approval < 0.4 ? 0.15 : 0) + (u.hawk < 0.1 ? 0.25 : 0) + (s.flags.hotline ? 0.1 : 0) - u.hawk * 0.5 + (s.rel.USA.SU.trust > 10 ? 0.25 : 0);
     var roll = u.hawk * 0.6 + (th > 55 ? 0.2 : 0) - (s.tension > 75 ? 0.4 : 0) - u.weariness * 0.5;
+    // KALİBRASYON: yeni Sovyet askerî nüfuzu kalıcı bir tehditse yumuşama daha zor, fakat imkânsız değildir.
+    det -= (u.rivalPressure || 0) * 0.14; roll += (u.rivalPressure || 0) * 0.12;
     u.posture = det > 0.45 ? 'detente' : roll > 0.55 ? 'rollback' : 'containment';
     if (old !== u.posture) {
       var nm = { detente: 'yumuşama (détente)', rollback: 'geri itme (rollback)', containment: 'çevreleme' }[u.posture];

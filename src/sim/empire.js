@@ -103,7 +103,9 @@
       if (want && CW.chance(s, 0.01)) { r.voiceCd = s.t + 48; CW.Events.queue(s, 'rep_voice', { rep: r.id }); }
     });
     // ABD çevreleme stratejisi
-    u.contain = Math.max(0, (u.contain || 0) - 0.025);
+    // KALİBRASYON: sürekli genişleme karşısında çevreleme yalnızca zamanla sıfıra inmez.
+    var pressure = u.rivalPressure || 0, contain = Math.max(0, (u.contain || 0) - 0.025);
+    u.contain = CW.clamp(contain + Math.max(0, pressure - contain) * 0.06, 0, 5);
     if (u.cocomPlus && u.contain < 1) { u.cocomPlus = false; CW.news(s, 'Batı, Sovyetlere yönelik ek teknoloji kısıtlamalarını gevşetti', null, 1, 'world'); }
     if (u.contain > 0.3) {
       CW.tens(s, 0.03 * u.contain);
@@ -115,7 +117,7 @@
         var nr = EM.newReps(s).filter(function (r) { return r.nat > 25; });
         if (nr.length) { var R = CW.pick(s, nr); R.nat += 4; R.protest = (R.protest || 0) + 0.08; var seen = CW.chance(s, 0.3 + (s.intel.q || 0.3) * 0.5); if (seen) CW.note(s, 'intel', 'KGB: ' + R.name + '\'da ayrılıkçılara Batı desteği', 'Batılı servislerin ' + R.name + '\'daki milliyetçi gruplara para, radyo yayını ve yayın desteği verdiği tespit edildi.', 'republic:' + R.id); }
       }
-      if (u.contain > 2 && !u.cocomPlus) { u.cocomPlus = true; u.cocom = true; CW.note(s, 'world', 'Batı teknoloji ambargosunu sıkılaştırdı', 'Birliğin genişlemesine karşı CoCom listeleri genişletildi ve yeniden yürürlüğe kondu: bilişim ve sanayi araştırmaları %15 daha pahalı. Çevreleme baskısı 1\'in altına inince sıkılaştırma kalkar.', null); CW.hist(s, 'Batı, Sovyet genişlemesine karşı teknoloji ambargosunu sıkılaştırdı.', 2, 'world'); }
+      if (u.contain > 2 && !u.cocomPlus) { u.cocomPlus = true; u.cocom = true; CW.note(s, 'world', 'Batı teknoloji ambargosunu sıkılaştırdı', 'Sovyet askerî ve siyasi genişlemesine karşı CoCom listeleri genişletildi ve yeniden yürürlüğe kondu: bilişim ve sanayi araştırmaları %15 daha pahalı. Çevreleme baskısı 1\'in altına inince sıkılaştırma kalkar.', null); CW.hist(s, 'Batı, Sovyet genişlemesine karşı teknoloji ambargosunu sıkılaştırdı.', 2, 'world'); }
     }
   };
   // Birlik genişlediğinde çağrılır (Politics.addRepublic)

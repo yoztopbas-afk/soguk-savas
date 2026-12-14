@@ -18,6 +18,26 @@
   R.doc = function (s) { return R.DOCTRINES[s.us.doctrine || 'massive']; };
   R.mult = function (s, k) { var v = R.doc(s)[k]; if (k === 'intervene') v -= (s.uspol ? s.uspol.syndrome * 1.5 : 0) + (s.nuke && s.nuke.parity ? 0.3 : 0); return v; };
   R.suWeak = function (s) { return (s.flags.secessions || 0) >= 3 || CW.Influence.milRatio(s) < 0.5 || (s.flags.erosion || 0) > 15 || (s.flags.chronic || 0) > 48; };
+  // KALİBRASYON: 1953'teki blok Washington için yeni bir şok değildir. Yeni askerî/siyasi
+  // bağlar ve gözlemlenmiş müdahaleler tepki doğurur; salt ticaret ortaklığı tehdit sayılmaz.
+  R.pressureTarget = function (s) {
+    var weight = { ally: 0.4, dependent: 0.7, satellite: 1, soviet: 1.2 };
+    var initial = {}; CW.DATA.countries.forEach(function (c) { initial[c.id] = weight[c.suStatus] || 0; });
+    var expansion = 0, bases = 0, exposed = 0;
+    Object.values(s.countries).forEach(function (c) {
+      if (c.id === 'SU' || c.id === 'USA' || /^(INS|REB|MUJ)_/.test(c.id)) return;
+      if (c.alive || c.suStatus === 'soviet') expansion += Math.max(0, (weight[c.suStatus] || 0) - (initial[c.id] || 0));
+      if (c.alive && (c.bases || []).indexOf('SU') >= 0) bases++;
+    });
+    (s.memory || []).forEach(function (m) { if (m.a === 'USA' && m.b === 'SU' && m.type === 'intervention' && m.mag < 0 && s.t - m.t < 60) exposed += -m.mag * Math.max(0, 1 - (s.t - m.t) / 60); });
+    return CW.clamp(Math.max(0, expansion - 2) * 0.45 + bases * 0.2 + exposed * 0.035, 0, 5);
+  };
+  R.pressureMonth = function (s) {
+    var u = s.us, target = R.pressureTarget(s), old = u.rivalPressure || 0;
+    u.rivalPressure = old + (target - old) * 0.08;
+    if (u.rivalPressure > 0.8) u.hawk = CW.clamp(u.hawk + (Math.min(0.8, -0.2 + u.rivalPressure * 0.2) - u.hawk) * 0.04, -0.8, 1);
+    if (old <= 2 && u.rivalPressure > 2) CW.note(s, 'intel', 'Washington Sovyet genişlemesini tehdit olarak görüyor', 'Yeni askerî ve siyasi bağlar ile ifşa olmuş müdahaleler Amerikan çevreleme baskısını artırıyor. Ticari işbirliği tek başına bu tepkiyi doğurmaz.', 'intel');
+  };
   R.scores = function (s) {
     var u = s.us, yr = CW.year(s.t), mr = CW.Influence.milRatio(s);
     var near = function (c, w) { var d = (yr - c) / w; return Math.exp(-d * d); };
@@ -29,6 +49,8 @@
       reagan: near(1984, 5) + (mr > 0.9 ? 0.3 : 0) + u.hawk * 0.4 + ((s.counters.interventions || 0) > 3 ? 0.15 : 0) - u.weariness * 0.4 + (CW.Real ? CW.Real.burdenScore(s) : 0),
       hegemony: (R.suWeak(s) ? 1.2 : 0) + (yr >= 1990 ? near(1997, 8) * 0.5 : 0)
     };
+    var pressure = u.rivalPressure || 0;
+    sc.detente -= pressure * 0.27; sc.flexible += pressure * 0.12; sc.reagan += pressure * 0.35;
     if (u.doctrine) sc[u.doctrine] += 0.25;
     return sc;
   };
@@ -46,6 +68,7 @@
 
   R.month = function (s) {
     var u = s.us, yr = CW.year(s.t);
+    R.pressureMonth(s);
     if (!u.doctrine) R.pickDoctrine(s);
     else if (s.t % 12 === 6 && s.t - (u.docSince || 0) >= 36) R.pickDoctrine(s);
     var d = u.doctrine;
