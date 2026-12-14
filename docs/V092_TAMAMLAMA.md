@@ -75,3 +75,6 @@ I.lost siyasi statü düşüşünde ticaret içeren bütün karma anlaşmaları 
 
 ### 16d — Küçük veri bütünlüğü (aday)
 PRK ekonomik bağımlılığı sıfırken bağımlı statüdeydi; yeni oyun güvenlik müttefikliğiyle başlar, uydurma yardım/bağımlılık eklenmez. İki 1978 kaydında 6 ve 4 bozuk günlük başlığı/metni bulundu: eski arms türünün undefined anlaşma adı. Migration 9 yalnızca kanıtlanmış taraf adı ve askerî yardım sözleşmesini eşler; olay içeriği değişmez. Yeni iki regresyon dahil V0.9.2 seti 44 geçti, 0 kaldı. Altı tam kontrol bekleniyor.
+
+### 16e — Gerçek ruble finansmanı ve kredi kapasitesi (aday)
+Otomatik artık açık sınırsız tahvile yazılıyordu; elle tahvil hazine geliri üretmiyor, erken kapama gizli yarım emisyon yaratıyordu. Kredi kapasitesi nominal üretim, likit tasarruf, borç/faiz yükü ve enflasyon güveniyle hesaplanır; borç tavanı veya zorunlu çöküş yoktur. Satılamayan bölüm açıkça zorunlu emisyon olur ve siyasi baskı yaratır. Elle tahvil para arzından hazineye, erken ödeme hazineden para arzına tam ruble aktarır; yetersiz kaynak ret durumunu korur. TUNE.credit kalibrasyonları tarihsel sayı değildir. Forecast aynı motor yolunu kullanır. V0.9.2 hedefli set 47/47; mevcut iki borç/faiz regresyonu 2/2. Altı tam kontrol ve tarih bantları bekleniyor; eşikler değiştirilmedi.
