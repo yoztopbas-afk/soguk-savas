@@ -1511,6 +1511,13 @@ T('V0.9.2: kalıcı güvensizlik bağımlı müttefikliği ve uygunsuz kuruluş 
   CW.Diplomacy.reviewDependency(s, c); var first = c.suStatus; s.t += 11; CW.Diplomacy.reviewDependency(s, c); var short = c.suStatus; s.t++; CW.Diplomacy.reviewDependency(s, c);
   return { ok: first === 'dependent' && short === 'dependent' && c.suStatus === 'none' && !CW.isMember(s, 'COMECON', 'TUR'), info: first + ' → ' + c.suStatus };
 });
+T('V0.9.2: ABD yeni askerî nüfuza tepki verir, salt ekonomik ortaklık çevreleme doğurmaz', function () {
+  var s = ng(341), R = CW.Rivals, baseline = R.pressureTarget(s), ids = ['ISR', 'EGY', 'TUR', 'IND', 'FRA', 'MEX', 'IRN', 'BRA', 'ITA', 'GRC'];
+  ids.forEach(function (id) { s.countries[id].suStatus = 'econ'; }); var trade = R.pressureTarget(s);
+  ids.forEach(function (id) { s.countries[id].suStatus = 'satellite'; }); s.us.hawk = -0.6; s.us.doctrine = 'detente'; s.t = 306;
+  for (var i = 0; i < 36; i++) { R.pressureMonth(s); CW.Empire.month(s); } R.pickDoctrine(s); CW.US.posture(s);
+  return { ok: baseline === trade && s.us.rivalPressure > 2 && s.us.hawk > 0 && s.us.contain > 2 && s.us.cocomPlus && s.us.doctrine !== 'detente', info: 'ticaret ' + trade.toFixed(2) + ', baskı ' + s.us.rivalPressure.toFixed(2) + ', çevreleme ' + s.us.contain.toFixed(2) + ', ' + s.us.doctrine };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
