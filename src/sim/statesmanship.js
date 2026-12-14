@@ -13,8 +13,8 @@
     var key = CW.hashStr(c.id + '|' + (c.id === 'USA' ? s.us.pres : c.leader) + '|' + c.govSince), old = c.id === 'USA' ? s.geo && s.geo.usPersona : c.ldr && c.ldr.persona;
     if (old && old.key === key) return old;
     var p = { key: key, personal: { SU: 0, USA: 0 }, since: s.t };
-    Object.keys(G.TRAITS).forEach(function (k) { p[k] = CW.round(0.25 + (CW.hashStr(key + '|' + k) % 501) / 1000, 3); });
-    p.sovereignty = CW.round(CW.clamp((c.sov === undefined ? 0.5 : c.sov) * 0.7 + p.sovereignty * 0.3, 0, 1), 3);
+    Object.keys(G.TRAITS).forEach(function (k) { p[k] = CW.round(CW.TUNE.geo.persona.low + (CW.hashStr(key + '|' + k) % CW.TUNE.geo.persona.range) / 1000, 3); });
+    p.sovereignty = CW.round(CW.clamp((c.sov === undefined ? 0.5 : c.sov) * CW.TUNE.geo.persona.sovShare + p.sovereignty * (1 - CW.TUNE.geo.persona.sovShare), 0, 1), 3);
     if (!readOnly) { if (c.id === 'USA') G.init(s).usPersona = p; else { if (!c.ldr) CW.Leaders.init(s, c); c.ldr.persona = p; } }
     return p;
   };
@@ -22,7 +22,7 @@
   G.memory = function (s, id, sp, value, text) {
     var p = G.persona(s, s.countries[id]); if (!p) return;
     ['SU', 'USA'].forEach(function (x) { p.personal[x] = G.personal(s, s.countries[id], x); });
-    p.personal[sp] = CW.clamp((p.personal[sp] || 0) + value, -20, 20); p.since = s.t;
+    p.personal[sp] = CW.clamp((p.personal[sp] || 0) + value, -CW.TUNE.geo.persona.cap, CW.TUNE.geo.persona.cap); p.since = s.t;
     p.counterparts = { SU: CW.leader(s).id, USA: s.us.pres };
     G.log(s, CW.cname(s, id) + ': ' + text);
   };
@@ -43,16 +43,17 @@
   G.score = function (s, draft, id) {
     if (!draft.geo) return 0;
     var c = s.countries[id], p = G.persona(s, c, true), sp = draft.proposer || 'SU'; if (!p) return 0;
+    var P = CW.TUNE.geo.persona;
     var v = G.personal(s, c, sp) * CW.TUNE.geo.personalWeight + (G.reliability(s, sp) - 0.6) * CW.TUNE.geo.credWeight;
-    v += p.diplomacy * 2 + p.ideology * (sp === 'SU' ? c.eco : -c.eco) * 4;
-    v -= p.reliability * Math.max(0, 0.6 - G.reliability(s, sp)) * 8;
+    v += p.diplomacy * P.diplomacy + p.ideology * (sp === 'SU' ? c.eco : -c.eco) * P.ideology;
+    v -= p.reliability * Math.max(0, 0.6 - G.reliability(s, sp)) * P.reliability;
     draft.clauses.forEach(function (x) {
-      if (x.from === id && ['base', 'port', 'limit_cooperation', 'support'].indexOf(x.type) >= 0) v -= p.sovereignty * (x.type === 'base' ? 18 : 5);
-      if (x.to === id && ['aid', 'credit', 'trade', 'mil_aid'].indexOf(x.type) >= 0) v += p.pragmatism * 3;
-      if (x.to === id && x.type === 'security_guarantee') v += G.deterrence(s, sp, id) * (1 - p.risk) * 2;
-      if (x.to === id && x.type === 'aid') v += p.ambition * p.interest * (c.pol && c.pol.leg < 0.5 ? 3 : 0);
+      if (x.from === id && ['base', 'port', 'limit_cooperation', 'support'].indexOf(x.type) >= 0) v -= p.sovereignty * (x.type === 'base' ? P.baseCost : P.accessCost);
+      if (x.to === id && ['aid', 'credit', 'trade', 'mil_aid'].indexOf(x.type) >= 0) v += p.pragmatism * P.pragmaticGain;
+      if (x.to === id && x.type === 'security_guarantee') v += G.deterrence(s, sp, id) * (1 - p.risk) * P.guaranteeGain;
+      if (x.to === id && x.type === 'aid') v += p.ambition * p.interest * (c.pol && c.pol.leg < 0.5 ? P.ambitionGain : 0);
     });
-    return CW.clamp(v, -30, 15);
+    return CW.clamp(v, P.scoreLow, P.scoreHigh);
   };
   G.validate = function (s, draft) {
     for (var i = 0; i < draft.clauses.length; i++) {
@@ -68,6 +69,7 @@
   };
   G.startClause = function (s, t, c) {
     var f = s.countries[c.from];
+    if (t.geo && c.type === 'reduce_presence' && c.from === 'USA') { var w = s.wars.filter(function (x) { return x.id === c.war; })[0]; if (w) c.geoCap = Math.max(0, (w.usLevel || 0) - 2); }
     if (c.type === 'port') { f.ports = f.ports || []; if (f.ports.indexOf(c.to) < 0) f.ports.push(c.to); }
     if (c.type === 'support') { f.dipSupport = f.dipSupport || {}; f.dipSupport[c.to] = { topic: c.topic, crisis: c.crisis || null }; }
     if (c.type === 'limit_cooperation') { f.milRestricted = f.milRestricted || {}; f.milRestricted[c.target] = true; }
@@ -83,10 +85,17 @@
   G.open = function (s, id, mode) {
     var c = s.countries[id];
     if (!c || !c.alive || id === 'SU' || ['bilateral', 'summit', 'secret', 'crisis'].indexOf(mode) < 0) return CW.fail('Geçerli lider ve görüşme türü gerekli');
+    if (mode === 'crisis' && (!s.crisis || id !== 'USA')) return CW.fail('Kriz kanalı yalnız mevcut süper güç krizi için açılır');
     if (mode === 'secret' && !CW.Know.embassy(s, id) && CW.KGB.lvl(s, id) < 1) return CW.fail('Gizli kanal için diplomatik veya istihbarat erişimi yok');
     var g = G.init(s), exists = g.talks.filter(function (x) { return x.country === id && x.status === 'open'; })[0];
-    if (exists) return CW.ok('Mevcut görüşme sürüyor', { talk: exists.id });
+    if (exists) {
+      var key = G.persona(s, c, true).key;
+      if (key !== exists.leader) { exists.leader = key; exists.answer = null; exists.deadline = s.t + CW.TUNE.geo.talkMonths; }
+      if (mode === 'crisis') { exists.mode = mode; exists.crisis = s.crisis.id; }
+      return CW.ok('Mevcut görüşme sürüyor', { talk: exists.id });
+    }
     var t = { id: CW.uid(s, 'talk'), country: id, mode: mode, leader: G.persona(s, c).key, start: s.t, deadline: s.t + CW.TUNE.geo.talkMonths, status: 'open', round: 0, answer: null };
+    if (mode === 'crisis') t.crisis = s.crisis.id;
     g.talks.push(t); G.log(s, c.name + ' ile ' + mode + ' görüşmesi açıldı.'); return CW.ok('Lider görüşmesi açıldı', { talk: t.id });
   };
   G.submit = function (s, id, draft) {
@@ -104,6 +113,7 @@
     if (hasBase) counter.months = Math.min(counter.months || 36, 36);
     if (hasBase && ev.counter) counter.clauses.push(CW.deep(ev.counter));
     if (hasBase && !ev.counter && !counter.clauses.some(function (c) { return c.to === t.country && c.type === 'aid'; })) counter.clauses.push({ type: 'aid', from: 'SU', to: t.country, amt: Math.min(500, Math.max(100, Math.round(s.countries[t.country].gdp * 4))) });
+    if (hasBase) counter.clauses.forEach(function (c) { if (c.type === 'aid' && c.to === t.country) c.amt = Math.max(c.amt, Math.min(500, Math.max(100, Math.round(s.countries[t.country].gdp * 4)))); });
     var validCounter = (hasBase || ev.counter) && !Dp.validate(s, counter) && Dp.evaluate(s, counter)[t.country].accept;
     t.answer = { status: validCounter ? 'counter' : 'rejected', draft: validCounter ? counter : d };
     t.round++; return CW.ok(t.answer.status === 'counter' ? 'Karşı teklif: sınırlı taahhüt veya karşılıklı kazanç isteniyor' : 'Lider teklifi reddetti');
@@ -111,11 +121,19 @@
   G.accept = function (s, id) {
     var t = G.init(s).talks.filter(function (x) { return x.id === id; })[0];
     if (!t || t.status !== 'open' || !t.answer || ['counter', 'accepted'].indexOf(t.answer.status) < 0 || s.t >= t.deadline) return CW.fail('İmzalanabilir karşı teklif yok');
-    if (G.persona(s, s.countries[t.country]).key !== t.leader) return CW.fail('Lider değişti; yeni yönetimle teklif yeniden görüşülmeli');
+    if (G.persona(s, s.countries[t.country], true).key !== t.leader) return CW.fail('Lider değişti; yeni yönetimle teklif yeniden görüşülmeli');
     var r = Dp.propose(s, t.answer.draft); if (!r.ok) return r;
     t.status = 'signed'; t.treaty = r.treaty; G.memory(s, t.country, 'SU', 2, 'Lider görüşmesi anlaşmayla tamamlandı'); return r;
   };
   G.reject = function (s, id) { var t = G.init(s).talks.filter(function (x) { return x.id === id && x.status === 'open'; })[0]; if (!t) return CW.fail('Açık görüşme yok'); t.status = 'closed'; return CW.ok('Görüşme kapatıldı'); };
+  G.resolveTalk = function (s, id, deal) {
+    var t = s.geo && s.geo.talks.filter(function (x) { return x.id === id; })[0];
+    if (!t || t.status !== 'open' || t.mode !== 'crisis' || !s.crisis || t.crisis !== s.crisis.id || s.t >= t.deadline || !CW.Military.DEALS[deal]) return CW.fail('Güncel bir kriz kanalı ve geçerli uzlaşma paketi gerekli');
+    if (G.persona(s, s.countries.USA, true).key !== t.leader) return CW.fail('ABD yönetimi değişti; kanalı yeniden açın');
+    var r = CW.Military.crisisAct(s, 'deal_' + deal); if (!r.ok) return r; t.round++;
+    if (!s.crisis) { t.status = 'resolved'; G.log(s, 'Lider kanalı mevcut kriz motorunda uzlaşmayı tamamladı.'); }
+    return r;
+  };
   G.month = function (s) {
     var g = G.init(s);
     if (G.regionalCrisis) G.regionalCrisis(s);

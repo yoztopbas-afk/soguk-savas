@@ -224,7 +224,11 @@
   // ---------- ABD: oyuncudan bağımsız ek davranışlar ----------
   CW.US.extra = function (s) {
     var u = s.us, yr = CW.year(s.t); u.flags = u.flags || {};
-    // V0.9.3: müttefik yardımı da US.ai → Statesmanship.usStrategy üzerinden fonlanır.
+    // V0.9.3: eski istikrar desteği aynı anlaşma doğrulama/ödeme yoluna bağlanır.
+    if (s.t % 6 === 3 && u.aid > 0.004 && !u.crisis.debt) {
+      var al = Object.values(s.countries).filter(function (c) { return c.alive && CW.inBloc(s, c.id) < 0 && c.stab < 0.65; });
+      if (al.length) { var ac = CW.pick(s, al), ar = CW.Statesmanship.allyAid(s, ac); if (ar.ok && CW.chance(s, 0.4)) CW.news(s, 'ABD ' + ac.name + ' için fonlanmış istikrar yardımı sağladı', null, 1, 'world'); }
+    }
     // İttifak gerginliği: yüksek ABD hegemonyası + bağımsızlıkçı müttefik (ör. Fransa) → askerî kanattan uzaklaşma
     var fr = s.countries.FRA;
     if (fr && fr.alive && yr >= 1958 && !u.flags.franceStrain && CW.isMember(s, 'NATO', 'FRA') && u.hegemony > 0.6 && s.rel.FRA.USA.trust < 45 && CW.chance(s, 0.01)) {

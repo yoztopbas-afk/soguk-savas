@@ -7,7 +7,7 @@
 
 ## V0.9.3 geliştirmesi — 15 Aralık 2026
 
-Dal `v0.9.3`, taban a4f7445. İlk temel commit 2fcbf31 için altı zorunlu test Actions 49419169864 üzerinde geçti. Bütçeli ABD teklifleri/teslimatı, kaynak kontrollü gizli ve askerî destek, koşullu siyasi haklar, kriz tavizleri, ekonomik ağlar ve lider masası uygulandı. `node tests/statesmanship.cjs`: 28/28 geçti (yerel, tek süreç ~4 sn). İki özgün 1978 kaydı açıldı; migrasyon tekrarı ve kayıt döngüsü idempotent. Geniş regresyon, yeni tarayıcı kontrolleri,12 kampanya ve karşılaştırmalı performans sonuçları bekleniyor; sürüm0.9.2 korunuyor. Ayrıntı: V093_UYGULAMA.md.
+Dal `v0.9.3`, taban a4f7445. İlk iki geliştirme commitinin altı zorunlu testi geçti (Actions 49419169864,49420871795). Sonraki aday 7c8452c: hedefli28/28, unit276/277; kalan Japon tarihsel lider akışı hatası, eski müttefik istikrar desteğinin fonlanmış ortak anlaşma yoluna geri bağlanmasıyla düzeltildi; 14 yıllık seed94 hedefli tekrar geçti, beklentiler değiştirilmedi. Son hedefli33/33 (~5 sn). İki özgün 1978 kaydı V092 motoruyla karşılaştırıldı; ülkeler ve ana sistemler değişmedi, migrasyon tekrarı/kayıt döngüsü idempotent. Yeni tam regresyon, tarayıcı,12 kampanya ve performans sonuçları bekleniyor; sürüm0.9.2 korunuyor.
 
 ## V0.9.2 — önceki doğrulanmış teslim
 

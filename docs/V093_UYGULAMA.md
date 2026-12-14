@@ -16,6 +16,12 @@ Son görev: lider kanalı ve koşullu taahhüt temeli uygulanıyor. Henüz doğr
 - `node tests/statesmanship.cjs`: 28/28 (tek süreç, ~4 sn). İki özgün 1978 kaydı açıldı; 10 migrasyonun doğrudan tekrarında ve kayıt/yüklemede hash korundu. Bu kontrol oyun ilerletme testi değildir.
 - 12 kampanya runner'ı altı politikayı iki seed ile, 634 aya veya gerçek oyun sonuna kadar yürütür. Çöküş/ölüm sonuçları yeniden canlandırılmaz. Guard/NaN/uygulanamayan karar hata sayılır. Her kampanya ayrı tek süreç, 180 sn üst sınır; yerelde çalıştırılmadı. CI sonuçları bekleniyor.
 
+### V0.9.3 / 04 — Regresyon ve hak denetimi
+- 7c8452c CI: 28 hedefli kontrol geçti, unit276/277. Seed94 Japonya sağ koalisyondan ayrıldığı için ikinci tarihsel lider görülmedi. Eski istikrar yardımının kaldırılması siyasi davranışı değiştirmişti. Eski etki korundu; artık 140 milyon $ peşin fonlanan, bir aylık gerçek yardım anlaşmasıyla ödenir. Kaynak yokken etki ve anlaşma yok. Test beklentileri değiştirilmedi. Aynı14 yıllık hedefli senaryo yeni kaynakta geçti (GBR4,BRD2,JPN2 tarihsel lider; Çin sınır savaşı ve bomba kaydı var).
+- CIA açılış maliyeti gerçek açılışa taşındı; aynı programın tekrar çağrılması para veya aylık etki tüketmiyor. Üçüncü taraf anlaşması SSCB tarafından feshedilemiyor. Koşullu maddelerin editörü, bağımlı madde silme, lider kanalından mevcut kriz müzakeresi ve bölgesel karşılıklı destek azaltma eklendi. ABD, geri çekilme vadesi boyunca yeniden eski desteğe çıkamıyor.
+- Ekonomik ağ hesabı aylık tek anlaşma taramasına indirildi; kalıcı önbellek veya kayıt şişmesi eklenmedi. Ana yeni denge katsayıları TUNE.geo içinde kalibrasyon olarak tutulur.
+- Son `node tests/statesmanship.cjs`:33/33, tek süreç yaklaşık5sn. Tam komutlar ve yeni UI/kampanyalar yeniden CI'ya gönderiliyor; henüz başarılı teslim ilan edilmedi.
+
 ### V0.9.3 / 01 — Lider kanalı ve koşullu taahhüt temeli
 - `statesmanship.js` mevcut Diplomacy değerleme, imza, madde başlatma ve hak kapatma yollarına bağlandı; ikinci anlaşma motoru kurulmadı. Liman, BM/kriz desteği ve askerî işbirliği kısıtı, önceki maddeye bağlı aşamalar ve lider görüşme kaydı eklendi. Persona sayıları tarihsel suçlama değildir.
 - Migration10 ek alanları deterministik hazırlar; devlet anlaşmalarını/statülerini değiştirmez. Bilinen dünya anlık görüntüsüne gizli özellikler eklenir; arayüz doğrudan okumayacak.

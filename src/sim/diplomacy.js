@@ -415,6 +415,7 @@
   };
   Dp.cancel = function (s, id) {
     var t = s.treaties.filter(function (x) { return x.id === id; })[0]; if (!t || t.status !== 'active') return CW.fail('Aktif anlaşma yok');
+    if (!Dp.hasSU(t)) return CW.fail('SSCB taraf olmadığı bir devletler arası anlaşmayı feshedemez');
     Dp.endTreaty(s, t, 'cancelled');
     var early = !t.months || s.t - t.start < t.months;
     if (early && t.geo) t.parties.forEach(function (p) { if (p !== 'SU') CW.Statesmanship.promise(s, 'SU', p, false, 'Erken fesih: ' + t.name); });

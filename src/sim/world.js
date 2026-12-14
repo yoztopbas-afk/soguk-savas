@@ -351,11 +351,11 @@
     u.deficit = u.defense + u.aid + social + u.debt * u.rate * 0.7 - rev;
     u.debt = Math.max(0.1, u.debt + u.deficit / 12 - u.debt * (u.growth + u.infl) / 12 + (u.hegemony < 0.4 ? u.debt * 0.001 : 0));
     // Hegemonya: dolar ağı vs alternatif ağlar
-    var dollar = 0, alt = 0, tot = 0;
+    var dollar = 0, alt = 0, tot = 0, integration = CW.Statesmanship ? CW.Statesmanship.integrations(s) : null;
     Object.values(s.countries).forEach(function (c) {
       if (!c.alive || c.id === 'USA') return; var g = c.id === 'SU' ? s.econ.gdp * 3.8 : c.gdp; tot += g;
       dollar += g * (CW.Statesmanship ? CW.Statesmanship.dollarIntegration(s, c.id) : 0);
-      alt += g * (CW.Statesmanship ? CW.Statesmanship.integration(s, c.id) : (c.id === 'SU' ? 1 : 0));
+      alt += g * (CW.Statesmanship ? CW.Statesmanship.integration(s, c.id, integration) : (c.id === 'SU' ? 1 : 0));
     });
     var share = u.gdp / (u.gdp + tot);
     var hT = CW.clamp(0.25 + 0.55 * dollar / Math.max(1, dollar + alt) + 0.4 * (share - 0.3) - (u.flags && u.flags.goldShock ? 0.05 : 0) - (u.debt > 1.2 ? 0.1 : 0), 0.1, 0.95);
@@ -468,7 +468,7 @@
     // 2) Gizli operasyonlar
     if (u.posture !== 'detente' && CW.chance(s, (0.03 + u.hawk * 0.03) * (CW.Rivals ? CW.Rivals.mult(s, 'covert') : 1))) {
       var tg = Object.values(s.countries).filter(function (c) { return c.alive && c.id !== 'SU' && c.suStatus !== 'satellite' && c.suStatus !== 'soviet' && (c.gov === 'communist' || c.eco > 0.15) && c.stab < 0.62 && ['americas', 'mideast', 'asia', 'africa'].indexOf(c.region) >= 0; });
-      if (tg.length && CW.Statesmanship.usBudget(s).cash >= CW.TUNE.geo.covertCost) { var c = CW.pick(s, tg); var gb = CW.Statesmanship.usBudget(s); gb.cash -= CW.TUNE.geo.covertCost; gb.spent += CW.TUNE.geo.covertCost; if (CW.KGB) CW.KGB.ciaOpen(s, c); else { c.usBacked = (c.usBacked || 0) + 0.6; c.subv = (c.subv || 0) + 0.12; } } // V0.9: CIA programı (KGB modülü)
+      if (tg.length) { var c = CW.pick(s, tg); if (CW.KGB) CW.KGB.ciaOpen(s, c); } // V0.9.3: kaynak kontrolü ortak CIA açılış yolunda
     }
     // 3) Bölgesel ittifaklar
     var yr = CW.year(s.t);

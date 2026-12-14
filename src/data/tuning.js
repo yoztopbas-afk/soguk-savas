@@ -10,7 +10,9 @@
     // KALİBRASYON: iç piyasada tasarruf akışı ve borç çevirme güveni; bir borç tavanı değildir.
     credit: { savingShare: 0.15, liquidShare: 0.5, debtKnee: 0.5, inflationKnee: 0.08, serviceKnee: 0.2, protest: 2 },
     // KALİBRASYON: siyasi pazarlık modeli; tarihsel kişilik veya suçlama değildir.
-    geo: { memoryMonths: 60, personalWeight: 0.35, credWeight: 15, promiseGain: 0.02, promiseLoss: 0.08, talkMonths: 6, reviewMonths: 3, offerMonths: 3, maxOffers: 2, usCarryMonths: 6, aidFraction: 0.2, aidMax: 120, leaderWaste: 0.25, covertCost: 12, covertMonthly: 2, rebelCost: 60, warFraction: 0.1, crisisCooldown: 60 },
+    geo: { memoryMonths: 60, personalWeight: 0.35, credWeight: 15, promiseGain: 0.02, promiseLoss: 0.08, talkMonths: 6, reviewMonths: 3, offerMonths: 3, maxOffers: 2, usCarryMonths: 6, aidFraction: 0.2, aidMax: 120, leaderWaste: 0.25, covertCost: 12, allyGrant: 140, allyStability: 0.02, covertMonthly: 2, rebelCost: 60, warFraction: 0.1, crisisCooldown: 60, supportStep: 0.02, supportCap: 0.1, reviewCooldown: 24,
+    persona: { low: 0.25, range: 501, sovShare: 0.7, cap: 20, diplomacy: 2, ideology: 4, reliability: 8, baseCost: 18, accessCost: 5, pragmaticGain: 3, guaranteeGain: 2, ambitionGain: 3, scoreLow: -30, scoreHigh: 15 },
+    network: { maturity: 60, clearing: 0.6, trade: 0.2, tech: 0.05, aid: 0.1, cap: 0.75, bw: 0.15, economic: 0.5, dollarCap: 0.8 } },
     // --- Kıtlık (economy.js, politics.js) ---
     short: {
       satSlope: 40,        // kıtlık 0–0.3 arası: memnuniyet −40 × kıtlık

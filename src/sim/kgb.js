@@ -260,6 +260,7 @@
   // finanse eder, subay ağı kurar, koşullar olgunlaşınca darbe dener. Oyuncu bunları istasyonu ölçüsünde görür (Know.foreignOps).
   G.ciaOpen = function (s, c) {
     var C = G.init(s) && s.cia; if (!P().real(c) || C.prog[c.id]) return;
+    if (CW.Statesmanship) { var budget = CW.Statesmanship.usBudget(s); if (budget.cash < CW.TUNE.geo.covertCost) return; budget.cash -= CW.TUNE.geo.covertCost; budget.spent += CW.TUNE.geo.covertCost; }
     var right = ['army', 'biz', 'rel', 'mon', 'land'].filter(function (k) { return P().get(c, k); })[0] || 'army';
     C.prog[c.id] = { t0: s.t, fund: right, off: 0 };
     C.arch = C.arch || []; C.arch.push({ id: c.id, t0: s.t, fund: right }); if (C.arch.length > 200) C.arch.splice(0, 50); // V0.9: arşivler açıldığında gösterilir

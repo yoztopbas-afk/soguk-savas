@@ -397,7 +397,11 @@
     else if (opt === 'negotiate') p = 0.35 + det * 2.5 - u.hawk * 0.25 + hot * 1.5 + trust;
     else if (opt === 'escalate') p = (1 - r) * 0.35 * CW.clamp(CW.Influence.milRatio(s), 0.5, 1.3) * (CW.Nuke ? CW.Nuke.escMult(s) : 1);
     else if (opt === 'un') p = 0.3 + (s.culture.soft || 0) / 250 + (1 - r) * 0.15;
-    if (CW.Statesmanship && (opt === 'un' || opt === 'negotiate' || opt.indexOf('deal_') === 0)) p += CW.clamp((CW.Statesmanship.support(s, 'SU', 'crisis') - CW.Statesmanship.support(s, 'USA', 'crisis')) * 0.02, -0.1, 0.1);
+    if (CW.Statesmanship && (opt === 'un' || opt === 'negotiate' || opt.indexOf('deal_') === 0)) {
+      var votes = CW.Statesmanship.support(s, 'SU', 'crisis') - CW.Statesmanship.support(s, 'USA', 'crisis');
+      if (opt === 'un') votes += CW.Statesmanship.support(s, 'SU', 'un') - CW.Statesmanship.support(s, 'USA', 'un');
+      p += CW.clamp(votes * CW.TUNE.geo.supportStep, -CW.TUNE.geo.supportCap, CW.TUNE.geo.supportCap);
+    }
     return { p: CW.clamp(p, 0.02, 0.95) };
   };
   Mi.applyDeal = function (s, k, pk, fromUS) {

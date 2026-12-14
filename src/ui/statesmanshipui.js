@@ -12,6 +12,7 @@
     var loss = CW.Know.num(s, id, 'aidLoss'); h += '<p>Yardımın hedefe ulaşmama tahmini: ' + (loss.hidden ? E(loss.why) : '%' + CW.fmt(loss.lo * 100) + '–' + CW.fmt(loss.hi * 100) + ' · güven ' + CW.Know.CONFTXT(loss.conf) + ' · ' + loss.age + ' ay önce') + '</p></div></details>';
     (g ? g.talks : []).filter(function (t) { return t.country === id && t.status === 'open'; }).forEach(function (t) {
       h += '<div class="card" data-talk="' + t.id + '"><b>Açık lider kanalı</b> · ' + Math.max(0, t.deadline - s.t) + ' ay kaldı · tur ' + t.round;
+      if (t.mode === 'crisis' && s.crisis && t.crisis === s.crisis.id) h += '<label class="f">Mevcut kriz için somut uzlaşma</label><select id="geoDeal">' + Object.keys(CW.Military.DEALS).map(function (k) { return '<option value="' + k + '">' + E(CW.Military.DEALS[k].name) + '</option>'; }).join('') + '</select>' + btn('Kriz paketini müzakere et', 'geoResolve', { v: t.id }) + '<p class="small muted">Sonuç mevcut kriz pazarlığına bağlıdır; kabul edilen tavizler hemen uygulanır.</p>';
       h += '<label class="f">Teklif paketi</label><select id="geoPackage"><option value="trade">Karşılıklı ticaret</option><option value="support">Yardım karşılığında BM desteği</option><option value="base">Yardım karşılığında üs</option><option value="port">Yardım karşılığında sınırlı liman</option><option value="neutrality">Yardım karşılığında tarafsızlık</option><option value="guarantee">Güvenlik garantisi ve saldırmazlık</option><option value="armscontrol">ABD ile silah kontrolü</option></select><label class="f">Yıllık yardım (milyon $)</label><input id="geoAmount" type="number" min="1" max="5000" value="200"><label class="f">Süre (ay)</label><select id="geoMonths"><option>12</option><option selected>36</option><option>60</option></select>' + btn('Teklifi ilet', 'geoSubmit', { v: t.id });
       if (t.answer) h += '<p class="pill">İletilen yanıt: ' + ({ accepted: 'Kabul — imza bekliyor', counter: 'Karşı teklif', rejected: 'Ret' }[t.answer.status]) + '</p><ol>' + t.answer.draft.clauses.map(function (x) { return '<li>' + E(CW.Diplomacy.clauseText(s, x)) + '</li>'; }).join('') + '</ol>' + (t.answer.status !== 'rejected' ? btn('Koşulları imzala', 'geoAccept', { v: t.id }) : '');
       h += btn('Görüşmeyi kapat', 'geoReject', { v: t.id }, null, 'sec') + '</div>';
@@ -32,5 +33,6 @@
     U.res(G.submit(U.s, t.id, { parties: ['SU', id], clauses: clauses, months: +document.getElementById('geoMonths').value }));
   };
   H.geoAccept = function (el) { U.res(G.accept(U.s, el.dataset.v)); };
+  H.geoResolve = function (el) { U.res(G.resolveTalk(U.s, el.dataset.v, document.getElementById('geoDeal').value)); };
   H.geoReject = function (el) { U.res(G.reject(U.s, el.dataset.v)); };
 })();

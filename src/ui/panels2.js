@@ -42,7 +42,7 @@
   };
   U.treatyCard = function (s, t, act) {
     var el = s.t - t.start;
-    return '<div class="card ' + (t.status === 'broken' ? 'bad' : '') + '"><div class="row"><b>' + E(t.name) + '</b><span class="sp"></span><span class="small muted">' + CW.dateStr(t.start) + (t.months ? ' · ' + Math.max(0, t.months - el) + ' ay kaldı' : ' · süresiz') + '</span></div><ul class="small">' + t.clauses.map(function (c) { return '<li>' + E(Dp.clauseText(s, c)) + (c.broken ? ' <b class="neg">(ihlal edildi)</b>' : !c.live ? ' <span class="muted">(' + (c.phase - el) + ' ay sonra yürürlüğe girecek)</span>' : '') + '</li>'; }).join('') + '</ul>' + (act ? btn('Feshet', 'cancelTreaty', { v: t.id }, null, 'sm danger') : '<span class="pill">' + ({ expired: 'süresi doldu', broken: 'bozuldu', cancelled: 'feshedildi' }[t.status]) + '</span>') + '</div>';
+    return '<div class="card ' + (t.status === 'broken' ? 'bad' : '') + '"><div class="row"><b>' + E(t.name) + '</b><span class="sp"></span><span class="small muted">' + CW.dateStr(t.start) + (t.months ? ' · ' + Math.max(0, t.months - el) + ' ay kaldı' : ' · süresiz') + '</span></div><ul class="small">' + t.clauses.map(function (c) { return '<li>' + E(Dp.clauseText(s, c)) + (c.broken ? ' <b class="neg">(ihlal edildi)</b>' : !c.live ? ' <span class="muted">(' + (c.requires !== undefined ? 'önkoşul bekleniyor' : Math.max(0, c.phase - el) + ' ay sonra yürürlüğe girecek') + ')</span>' : '') + '</li>'; }).join('') + '</ul>' + (act && Dp.hasSU(t) ? btn('Feshet', 'cancelTreaty', { v: t.id }, null, 'sm danger') : '<span class="pill">' + ({ active: 'yürürlükte', expired: 'süresi doldu', broken: 'bozuldu', cancelled: 'feshedildi' }[t.status]) + '</span>') + '</div>';
   };
   H.dipSort = function (el) { U.dipSort = el.dataset.v; U.render(); };
   H.cancelTreaty = function (el) { if (!U.conf('Erken fesih, ortakların hafızasına söz ihlali olarak kaydedilir. Devam edilsin mi?')) return; U.res(Dp.cancel(U.s, el.dataset.v)); };
@@ -79,6 +79,7 @@
     if (t === 'concession') f += '<label class="f">Taviz</label><select id="cbKind">' + Object.keys(Dp.CONCESSIONS).map(function (k) { return '<option value="' + k + '"' + (cb.kind === k ? ' selected' : '') + '>' + Dp.CONCESSIONS[k] + '</option>'; }).join('') + '</select>';
     if (t === 'org_join') f += '<label class="f">Kuruluş</label><select id="cbOrg">' + Object.values(s.orgs).filter(function (o) { return o.active; }).map(function (o) { return '<option value="' + o.id + '">' + E(o.name) + '</option>'; }).join('') + '</select>';
     if (t === 'territory') { var fromC = s.countries[cb.from]; f += '<label class="f">Bölge</label><select id="cbTerr">' + (fromC ? fromC.terr.map(function (x) { return '<option value="' + x + '">' + x + '</option>'; }).join('') : '') + '</select>'; }
+    if (d.clauses.length) f += '<label class="f">Önkoşul (isteğe bağlı)</label><select id="cbRequires"><option value="">Önkoşul yok</option>' + d.clauses.map(function (x, i) { return '<option value="' + i + '">' + (i + 1) + '. madde yürürlükteyse</option>'; }).join('') + '</select>';
     f += '<label class="f">Yürürlüğe giriş</label><select id="cbPhase">' + [0, 6, 12, 24].map(function (m) { return '<option value="' + m + '"' + (cb.phase === m ? ' selected' : '') + '>' + (m ? m + ' ay sonra' : 'Hemen') + '</option>'; }).join('') + '</select>';
     h += '<div class="card"><b>Madde ekle</b>' + f + '<div style="margin-top:6px">' + btn('Maddeyi ekle', 'cbAdd', {}, d.parties.length < 2 ? 'Önce taraf ekleyin' : null) + '</div></div>';
     // Taslak
@@ -103,12 +104,13 @@
     if (g('cbFrom') !== undefined) cb.from = g('cbFrom'); if (g('cbTo') !== undefined) cb.to = g('cbTo');
     if (g('cbLvl')) cb.lvl = +g('cbLvl'); if (g('cbAmt')) cb.amt = +g('cbAmt'); if (g('cbRate')) cb.rate = +g('cbRate'); if (g('cbTerm')) cb.term = +g('cbTerm');
     if (g('cbField')) cb.field = g('cbField'); if (g('cbWar') !== undefined) cb.war = g('cbWar'); if (g('cbKind')) cb.kind = g('cbKind'); if (g('cbOrg')) cb.org = g('cbOrg'); if (g('cbTerr')) cb.terr = g('cbTerr');
-    cb.phase = +(g('cbPhase') || 0); cb.topic = g('cbTopic'); cb.target = g('cbTarget');
+    cb.phase = +(g('cbPhase') || 0); cb.topic = g('cbTopic'); cb.target = g('cbTarget'); cb.requires = g('cbRequires');
     if (document.getElementById('dName')) U.draft.name = document.getElementById('dName').value;
   };
   H.cbType = function (el) { readCb(); U.cb.type = el.value; U.render(); };
   H.dAddP = function () { var v = document.getElementById('dAddP').value; if (v && U.draft.parties.indexOf(v) < 0) U.draft.parties.push(v); if (!U.cb.to || U.cb.to === 'SU') U.cb.to = v; U.dEval = null; U.render(); };
-  H.dRemP = function (el) { var v = el.dataset.v; U.draft.parties = U.draft.parties.filter(function (p) { return p !== v; }); U.draft.clauses = U.draft.clauses.filter(function (c) { return c.from !== v && c.to !== v; }); U.dEval = null; U.render(); };
+  U.pruneDraft = function (remove) { var gone = {}, map = {}, keep = []; U.draft.clauses.forEach(function (c, i) { if (remove(c, i) || c.requires !== undefined && gone[c.requires]) gone[i] = true; if (!gone[i]) { map[i] = keep.length; keep.push(c); } }); keep.forEach(function (c) { if (c.requires !== undefined) c.requires = map[c.requires]; }); U.draft.clauses = keep; };
+  H.dRemP = function (el) { var v = el.dataset.v; U.draft.parties = U.draft.parties.filter(function (p) { return p !== v; }); U.pruneDraft(function (c) { return c.from === v || c.to === v; }); U.dEval = null; U.render(); };
   H.cbAdd = function () {
     readCb(); var cb = U.cb, c = { type: cb.type, phase: cb.phase };
     var s = U.s;
@@ -128,9 +130,10 @@
     if (cb.type === 'org_join') c.org = cb.org;
     if (cb.type === 'territory') { if (!cb.terr) return U.toast('Bölge seçin', 'bad'); c.terr = cb.terr; }
     if (cb.type === 'armscontrol') { c.from = 'SU'; c.to = 'USA'; if (U.draft.parties.indexOf('USA') < 0) U.draft.parties.push('USA'); }
+    if (cb.requires !== undefined && cb.requires !== '') c.requires = +cb.requires;
     U.draft.clauses.push(c); U.dEval = null; U.render();
   };
-  H.dRemC = function (el) { U.draft.clauses.splice(+el.dataset.v, 1); U.dEval = null; U.render(); };
+  H.dRemC = function (el) { U.pruneDraft(function (c, i) { return i === +el.dataset.v; }); U.dEval = null; U.render(); };
   H.dMonths = function (el) { U.draft.months = +el.value; };
   H.dClear = function () { U.draft = newDraft(); U.dEval = null; U.render(); };
   H.dEval = function () { readCb(); var err = Dp.validate(U.s, U.draft); if (err) return U.toast(err, 'bad'); U.dEval = Dp.evaluate(U.s, U.draft); U.render(); };

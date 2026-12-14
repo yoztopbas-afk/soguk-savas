@@ -16,10 +16,11 @@
     }); });
   };
   G.dollarIntegration = function (s, id) {
-    var c = s.countries[id], institutional = CW.isMember(s, 'BW', id) ? 0.15 : 0, econ = s.rel[id] ? Math.max(0, s.rel[id].USA.econ) / 100 : 0;
-    return CW.clamp(institutional + econ * 0.5 + Math.min(0.1, Math.max(0, c.aidUS || 0) / Math.max(1, c.gdp)), 0, 0.8);
+    var N = CW.TUNE.geo.network, c = s.countries[id], institutional = CW.isMember(s, 'BW', id) ? N.bw : 0, econ = s.rel[id] ? Math.max(0, s.rel[id].USA.econ) / 100 : 0;
+    return CW.clamp(institutional + econ * N.economic + Math.min(N.aid, Math.max(0, c.aidUS || 0) / Math.max(1, c.gdp)), 0, N.dollarCap);
   };
   G.interventionCap = function (s, w, target) {
+    s.treaties.forEach(function (t) { if (t.status !== 'active') return; t.clauses.forEach(function (c) { if (c.type === 'reduce_presence' && c.live && !c.broken && c.from === 'USA' && c.war === w.id && c.geoCap !== undefined) target = Math.min(target, c.geoCap); }); });
     var host = (w.usSide > 0 ? w.a : w.b).filter(function (id) { return id !== 'USA' && s.countries[id]; })[0];
     if (host && target >= 5 && G.deterrence(s, 'SU', host) > G.deterrence(s, 'USA', host) + 0.75) target = 4;
     var other = CW.sum(s.wars.filter(function (x) { return x !== w && x.active; }), function (x) { return CW.Military.COST[x.usLevel || 0] / CW.Economy.RUB_USD; });
@@ -59,31 +60,46 @@
     } else if (c.from === 'SU') x.aidSU -= c.amt / 1000 * 1.2 * waste;
     if (p) x.aidLoss = waste; // Gizli gerçek: yalnız Know anlık görüntüsüyle oyuncuya ulaşır.
   };
+  // Eski müttefik istikrar yardımı korunur; artık peşin fonlanan tek aylık teslimattır.
+  G.allyAid = function (s, c) {
+    G.usBudget(s);
+    var r = D.sign(s, { geo: true, proposer: 'USA', parties: ['USA', c.id], clauses: [{ type: 'aid', from: 'USA', to: c.id, amt: CW.TUNE.geo.allyGrant * 12 }], months: 1 });
+    if (r.ok) c.stab = Math.min(0.95, c.stab + CW.TUNE.geo.allyStability);
+    return r;
+  };
   G.settlement = function (s, t, status) {
     if (!t.geo || t.settled) return; t.settled = true;
     if (t.escrow > 0 && s.geo.us) { s.geo.us.cash += t.escrow; s.geo.us.refunded += t.escrow; t.escrow = 0; }
     if (status === 'expired') ['SU', 'USA'].forEach(function (sp) {
-      if (t.parties.indexOf(sp) < 0) return;
+      if (t.parties.indexOf(sp) < 0 || !t.clauses.some(function (c) { return c.from === sp; })) return;
       t.parties.forEach(function (id) { if (id !== sp && !t.clauses.some(function (c) { return c.from === sp && c.broken; })) G.promise(s, sp, id, true, 'Vadesi tamamlanan anlaşma: ' + t.name); });
     });
   };
-  G.integration = function (s, id) {
-    if (id === 'SU') return 1;
-    var trade = 0, clearing = false, tech = 0;
+  G.integrations = function (s) {
+    var N = CW.TUNE.geo.network, net = {}, out = { SU: 1 };
     s.treaties.forEach(function (t) {
-      if (t.status !== 'active' || t.parties.indexOf('SU') < 0 || t.parties.indexOf(id) < 0) return;
-      var maturity = CW.clamp((s.t - t.start) / 60, 0, 1);
+      if (t.status !== 'active' || t.parties.indexOf('SU') < 0) return;
+      var maturity = CW.clamp((s.t - t.start) / N.maturity, 0, 1);
       t.clauses.forEach(function (c) {
-        if (!c.live || c.broken || [c.from, c.to].indexOf(id) < 0) return;
-        if (c.type === 'trade') trade = Math.max(trade, (c.lvl || 1) / 3 * maturity);
-        if (c.type === 'clearing') clearing = true;
-        if (c.type === 'tech') tech = Math.max(tech, 0.05 * maturity);
+        if (!c.live || c.broken || c.from !== 'SU' && c.to !== 'SU') return;
+        [c.from, c.to].forEach(function (id) {
+          if (!id || id === 'SU') return;
+          var x = net[id] || (net[id] = { trade: 0, clearing: false, tech: 0 });
+          if (c.type === 'trade') x.trade = Math.max(x.trade, (c.lvl || 1) / 3 * maturity);
+          if (c.type === 'clearing') x.clearing = true;
+          if (c.type === 'tech') x.tech = Math.max(x.tech, N.tech * maturity);
+        });
       });
     });
-    var c = s.countries[id], aid = Math.min(0.1, Math.max(0, c.aidSU || 0) / Math.max(1, c.gdp));
-    // Üyelik tek başına GSYH taşımaz. İkili ticaretin fiilen olgunlaşması gerekir.
-    return CW.clamp(trade * (clearing ? 0.6 : 0.2) + tech + aid, 0, 0.75);
+    Object.values(s.countries).forEach(function (c) {
+      if (c.id === 'SU') return;
+      var x = net[c.id] || { trade: 0, clearing: false, tech: 0 }, aid = Math.min(N.aid, Math.max(0, c.aidSU || 0) / Math.max(1, c.gdp));
+      out[c.id] = CW.clamp(x.trade * (x.clearing ? N.clearing : N.trade) + x.tech + aid, 0, N.cap);
+    });
+    return out;
   };
+  // Üyelik tek başına GSYH taşımaz; ay içinde bütün anlaşmalar yalnız bir kez taranır.
+  G.integration = function (s, id, index) { return (index || G.integrations(s))[id] || 0; };
   G.priority = function (s, c) {
     if (!CW.Polity.real(c) || c.id === 'USA' || !s.rel[c.id] || c.suStatus === 'satellite') return -1;
     var r = s.rel[c.id].USA, dispute = CW.World.atWar(s, c.id) ? 3 : 0;
@@ -103,7 +119,7 @@
       var r = D.sign(s, o.draft); o.status = r.ok ? 'signed' : 'declined'; if (r.ok) { o.treaty = r.treaty; G.memory(s, c.id, 'USA', 2, 'Washington ile müzakere tamamlandı'); }
     });
     if (s.t % CW.TUNE.geo.reviewMonths !== 0 || b.cash < 1) return;
-    var targets = Object.values(s.countries).map(function (c) { return { c: c, p: G.priority(s, c) }; }).filter(function (x) { return x.p > 0 && (!g.reviewed[x.c.id] || s.t - g.reviewed[x.c.id] >= 24); }).sort(function (a, b) { return b.p - a.p || a.c.id.localeCompare(b.c.id); }).slice(0, CW.TUNE.geo.maxOffers);
+    var targets = Object.values(s.countries).map(function (c) { return { c: c, p: G.priority(s, c) }; }).filter(function (x) { return x.p > 0 && (!g.reviewed[x.c.id] || s.t - g.reviewed[x.c.id] >= CW.TUNE.geo.reviewCooldown); }).sort(function (a, b) { return b.p - a.p || a.c.id.localeCompare(b.c.id); }).slice(0, CW.TUNE.geo.maxOffers);
     targets.forEach(function (x) {
       var c = x.c, amt = Math.floor(Math.min(CW.TUNE.geo.aidMax, b.cash / CW.TUNE.geo.maxOffers, Math.max(20, c.gdp * 2)));
       if (amt < 1) return;
@@ -128,6 +144,10 @@
   };
   G.crisisTerms = function (s, k, pk, fromUS) {
     var c = s.countries[k.stake];
+    if (k.cause.indexOf('regional_') === 0 && (pk === 'mutual' || pk === 'guarantee')) {
+      var w = s.wars.filter(function (x) { return x.active && x.a.concat(x.b).indexOf(k.stake) >= 0; })[0];
+      if (w) { var clauses = [{ type: 'reduce_presence', from: 'SU', to: 'USA', war: w.id }]; if (pk === 'mutual') clauses.push({ type: 'reduce_presence', from: 'USA', to: 'SU', war: w.id }); D.sign(s, { geo: true, parties: ['SU', 'USA'], clauses: clauses, months: 24, name: c.name + ' bölgesel gerilimi azaltma protokolü' }); }
+    }
     if (pk === 'guarantee' && c && c.alive) D.sign(s, { geo: true, proposer: 'USA', parties: ['USA', c.id], clauses: [{ type: 'nonaggression', from: 'USA', to: c.id }], months: 60 });
     if ((pk === 'mutual' || pk === 'guarantee' && fromUS) && k.cause.indexOf('base') === 0) {
       var t = s.countries.TUR;
