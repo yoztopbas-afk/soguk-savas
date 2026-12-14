@@ -1565,6 +1565,11 @@ T('V0.9.2: NATO kancası mevcut üyeliği ve başarısız katılımı doğru de�
   s.countries.BRD.gov = 'military'; var result = h.fire(s);
   return { ok: already && result === false && s.flags.brdNato === undefined && !CW.isMember(s, 'NATO', 'BRD'), info: 'başarısız katılım tarih olayı üretmedi' };
 });
+T('V0.9.2: reddedilen kuruluş girişimi kısmi durum ve kimlik tüketimi yaratmaz', function () {
+  var s = ng(341), before = JSON.stringify(s);
+  var r = CW.Diplomacy.createOrg(s, {name: 'Deneme', type: 'military', invite: ['FIN']});
+  return {ok: !r.ok && JSON.stringify(s) === before, info: 'başarısız girişim durumu korudu'};
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

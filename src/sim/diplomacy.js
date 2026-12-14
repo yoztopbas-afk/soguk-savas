@@ -733,9 +733,9 @@
     var tpl = custom || D.potentialOrgs.filter(function (p) { return p.id === pid; })[0]; if (!tpl) return null;
     if (s.orgs[pid] && s.orgs[pid].active) return s.orgs[pid];
     var o = { id: pid, name: tpl.name, type: tpl.type, founded: CW.year(s.t), members: [], ben: CW.deep(tpl.ben || {}), leader: leader, cohesion: 0.6, note: tpl.note || '', hist: !custom, active: true, foundedT: s.t };
-    s.orgs[pid] = o;
+    var previous = s.orgs[pid]; s.orgs[pid] = o;
     var eligible = invite.filter(function (x, i) { return invite.indexOf(x) === i && s.countries[x] && s.countries[x].alive && !Dp.orgRule(s, pid, x) && !Dp.joinVeto(s, pid, x) && (x === leader || x === 'SU' || x === 'USA' || Dp.orgUtility(s, x, o) > 3); });
-    if (eligible.length < 2) { o.active = false; return null; }
+    if (eligible.length < 2) { if (previous) s.orgs[pid] = previous; else delete s.orgs[pid]; return null; }
     eligible.forEach(function (x) { Dp.joinOrg(s, pid, x, true); });
     CW.hist(s, o.name + ' kuruldu (' + o.members.map(function (m) { return CW.cname(s, m); }).join(', ') + ').', 2, 'diplomacy');
     CW.news(s, o.name + ' kuruldu', { su: leader === 'SU' ? 'Barış ve sosyalizm için yeni bir dayanışma örgütü.' : 'Emperyalist bloklaşma yeni bir adım attı: ' + o.name + '.', west: leader === 'SU' ? 'Moskova kendi bloğunu kurumsallaştırıyor.' : 'Özgür dünya ' + o.name + ' ile güçleniyor.', nam: 'Yeni kuruluş: ' + o.name + '.' }, 2);
@@ -747,10 +747,10 @@
     if (spec.type === 'military') ben.defense = 1;
     var inv = (spec.invite || []).filter(function (x) { return s.countries[x] && s.countries[x].alive && x !== 'SU'; });
     if (!inv.length) return CW.fail('En az bir ülke davet edilmeli');
-    var id = spec.id || ('ORG' + CW.uid(s, ''));
+    var oldUid = s.uid, id = spec.id || ('ORG' + CW.uid(s, ''));
     if (s.orgs[id] && s.orgs[id].active) return CW.fail('Bu kuruluş zaten var');
     var o = Dp.foundOrg(s, id, 'SU', ['SU'].concat(inv), { name: spec.name, type: spec.type, ben: ben, note: 'Moskova tarafından kuruldu' });
-    if (!o) return CW.fail('Davet edilen ülkelerin hiçbiri katılmayı kabul etmedi.');
+    if (!o) { if (oldUid === undefined) delete s.uid; else s.uid = oldUid; return CW.fail('Davet edilen ülkelerin hiçbiri katılmayı kabul etmedi.'); }
     var declined = inv.filter(function (x) { return o.members.indexOf(x) < 0; });
     return CW.ok(o.name + ' kuruldu. Üyeler: ' + o.members.map(function (m) { return CW.cname(s, m); }).join(', ') + (declined.length ? '. Reddedenler: ' + declined.map(function (m) { return CW.cname(s, m); }).join(', ') : ''));
   };
