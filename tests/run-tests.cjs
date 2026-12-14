@@ -1465,6 +1465,32 @@ T('V0.9 Dışişleri: süresi dolan rutin anlaşmayı karşı taraf kabul ederse
   const ren = s.treaties.filter(t => /Finlandiya/.test(t.name) && t.status === 'active').length;
   return { ok: r.ok && ren >= 1 && (s.fa.log || []).some(l => /yenilendi/.test(l.txt)), info: (s.fa.log || []).slice(0, 2).map(l => l.txt).join(' | ') };
 });
+// V0.9.2: ana bölge ve kayıt onarımı için hedefli regresyonlar. Mevcut testler değişmedi.
+T('V0.9.2: sınır savaşı ve ateşkes ana bölgeyi devredemez; ikincil bölge ve ilhak mümkün', function () {
+  function attempt(territory, goal, result) {
+    var s = ng(898809); AP.autoDecide(CW, s);
+    var w = CW.Military.startWar(s, 'ISR', 'JOR', { terr: territory, goal: goal, ctrl0: 0.8 });
+    CW.Military.endWar(s, w, result); return s;
+  }
+  var a = attempt(['JOR'], 'border', 'A'), b = attempt(['JOR'], 'border', 'ceasefire'),
+      c = attempt(['PSE'], 'border', 'A'), d = attempt(['JOR', 'PSE'], 'annex', 'A');
+  return { ok: a.terr.JOR === 'JOR' && a.countries.JOR.alive && b.terr.JOR === 'JOR' && c.terr.PSE === 'ISR' && c.terr.JOR === 'JOR' && d.terr.JOR === 'ISR' && !d.countries.JOR.alive, info: 'yenilgi ' + a.terr.JOR + ', ateşkes ' + b.terr.JOR + ', ikincil ' + c.terr.PSE + ', ilhak ' + d.terr.JOR };
+});
+T('V0.9.2: eski kayıtta kanıtlanmış karşılıklı ana bölge devri atomik onarılır; ikinci onarım etkisiz', function () {
+  var s = ng(898809); AP.autoDecide(CW, s);
+  // Eski motorun hatalı devrini savaş kaydı ve harita sahipliğiyle temsil et.
+  var w = CW.Military.startWar(s, 'ISR', 'JOR', { terr: ['JOR'], goal: 'border', ctrl0: 0.8 });
+  w.active = false; w.result = 'A'; w.end = s.t;
+  CW.Military.transfer(s, 'JOR', 'ISR', 'Eski sınır savaşı');
+  s.t += 12;
+  var w2 = CW.Military.startWar(s, 'EGY', 'ISR', { terr: ['ISR'], goal: 'border', ctrl0: 0.8 });
+  w2.active = false; w2.result = 'A'; w2.end = s.t;
+  CW.Military.transfer(s, 'ISR', 'EGY', 'Eski sınır savaşı');
+  s.mig = 2; var fixed = [], rng = s.rng, uid = s.uid, wars = s.wars.length;
+  CW.Save.runMigrations(s, fixed); var snapshot = JSON.stringify(s), repeated = [];
+  CW.Save.MIGRATIONS.filter(function (m) { return m.id === 3; })[0].fn(s, repeated);
+  return { ok: s.mig === 3 && s.terr.JOR === 'JOR' && s.terr.ISR === 'ISR' && s.terr.PSE === 'JOR' && s.countries.JOR.alive && s.countries.ISR.alive && s.countries.EGY.alive && fixed.length === 2 && repeated.length === 0 && JSON.stringify(s) === snapshot && s.rng === rng && s.uid === uid && s.wars.length === wars, info: fixed.join('; ') };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

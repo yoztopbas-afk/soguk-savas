@@ -347,6 +347,38 @@
       var o = s.orgs && s.orgs.NATO, F0 = ['USA', 'CAN', 'GBR', 'FRA', 'BEL', 'NLD', 'LUX', 'NOR', 'DNK', 'ISL', 'PRT', 'ITA', 'GRC', 'TUR', 'BRD'];
       if (!o || !CW.Diplomacy || !CW.Diplomacy.joinVeto) return;
       o.members.slice().forEach(function (m) { if (F0.indexOf(m) >= 0) return; var why = CW.Diplomacy.joinVeto(s, 'NATO', m); if (why) { o.members = o.members.filter(function (x) { return x !== m; }); fixed.push('NATO üyeliği geri alındı: ' + CW.cname(s, m) + ' (' + why + ')'); } });
+    } },
+    // Yalnız savaş kaydının açıkça kanıtladığı ana bölge devrini onar; geçerli ilhakları ve belirsiz vakaları bırak.
+    { id: 3, ver: '0.9.2', why: 'Sınır savaşında devredilmiş ana bölgeler', fn: function (s, fixed) {
+      var repairs = [], wars = s.wars || [];
+      Object.keys(s.countries).forEach(function (id) {
+        var c = s.countries[id], terr = CW.Military.homeTerr(id), owner = s.terr[terr], other = s.countries[owner];
+        if (!c.alive || !other || !other.alive || owner === id || owner === 'SU' || id === 'SU' || s.colonies[terr]) return;
+        if (!other.terr || other.terr.indexOf(terr) < 0 || c.terr.indexOf(terr) >= 0) return;
+        // Aktif cepheye veya daha sonraki bir savaşa müdahale etme. En son tamamlanmış savaş delil olmalı.
+        var involved = wars.filter(function (w) { return (w.terr || []).some(function (t) { return t.id === terr; }); });
+        if (involved.some(function (w) { return w.active; })) return;
+        involved.sort(function (a, b) { return (b.end || 0) - (a.end || 0); });
+        var w = involved[0]; if (!w || w.type !== 'interstate' || w.goal !== 'border' || w.insurgent) return;
+        var t = w.terr.filter(function (x) { return x.id === terr; })[0];
+        if (!t || t.own !== id) return;
+        var a = w.result === 'A' || (w.result === 'ceasefire' && t.ctrl > 0.5);
+        var to = a ? w.a[0] : (w.result === 'B' || w.result === 'ceasefire') ? w.b[0] : null;
+        if (to !== owner) return;
+        repairs.push({ terr: terr, from: owner, to: id, war: w.id });
+      });
+      // Bütün iadeleri tek işlem olarak değerlendir. Birbirinin toprağını tutan devletler geçici olarak yok olmasın.
+      var counts = {}; Object.keys(s.countries).forEach(function (id) { counts[id] = (s.countries[id].terr || []).length; });
+      repairs.forEach(function (r) { counts[r.from]--; counts[r.to]++; });
+      if (repairs.some(function (r) { return counts[r.from] <= 0; })) return;
+      repairs.forEach(function (r) {
+        s.terr[r.terr] = r.to;
+        s.countries[r.from].terr = s.countries[r.from].terr.filter(function (x) { return x !== r.terr; });
+        if (s.countries[r.to].terr.indexOf(r.terr) < 0) s.countries[r.to].terr.push(r.terr);
+        (s.occ || []).forEach(function (o) { if (!o.done && o.terr === r.terr && o.war === r.war && o.by === r.from && o.from === r.to) { o.done = s.t; o.how = 'kayıt onarımı'; } });
+        fixed.push('Ana bölge iade edildi: ' + r.terr + ' (' + CW.cname(s, r.from) + ' → ' + CW.cname(s, r.to) + ')');
+      });
+      if (repairs.length) s.mapDirty = true;
     } }
   ];
   S.runMigrations = function (s, fixed) {
