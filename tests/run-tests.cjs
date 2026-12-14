@@ -1501,6 +1501,11 @@ T('V0.9.2: yüksek komünist parti oyuyla seçim kazanılsa da çok partili düz
   var won = false, i; for (i = 0; i < 160; i++) { s.t++; CW.World.thirdParties(s); won = won || !!c.leftGov; if (c.gov !== 'democracy') break; }
   return { ok: won && c.gov === 'democracy', info: 'seçimle sol koalisyon ' + won + ', rejim ' + c.gov };
 });
+T('V0.9.2: küçük ülke yardımı otomatik tam bağımlılık yaratmaz; alternatif destek bağımlılığı azaltır', function () {
+  var s = ng(35), c = s.countries.AFG; c.gdp = 1; c.aidSU = 0.1; c.aidUS = 0; c.milAid = 0; c.bases = []; c.suGuarantee = false; c.techGift = 0; s.rel.AFG.SU.econ = 0;
+  var low = CW.Influence.dependencyTarget(s, c); c.aidSU = 0.6; var high = CW.Influence.dependencyTarget(s, c); c.aidUS = 0.6; var alt = CW.Influence.dependencyTarget(s, c);
+  return { ok: low > 0 && low < 35 && high > low && high < 65 && alt < high, info: 'düşük yardım ' + low.toFixed(1) + ', yüksek ' + high.toFixed(1) + ', alternatif ' + alt.toFixed(1) };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

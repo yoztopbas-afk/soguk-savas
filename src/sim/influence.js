@@ -25,6 +25,14 @@
     return c.cp;
   };
   I.depOf = function (c) { return c.dep || 0; };
+  // KALİBRASYON: aidSU/aidUS yakın dönemde birikmiş destek endeksleridir; yıllık yardım tutarı değildir.
+  // Yardım tek başına azalan getiri sağlar; rakip finansmanı, ticaret ve güvenlik bağları ayrı değerlendirilir.
+  I.dependencyTarget = function (s, c) {
+    var r = s.rel[c.id].SU, g = Math.max(0.1, c.gdp), a = Math.max(0, c.aidSU || 0) / g, b = Math.max(0, c.aidUS || 0) / g;
+    var aid = 60 * a / (0.12 + a + b), m = Math.max(0, c.milAid || 0);
+    var arms = 25 * m / (m + Math.max(2, c.mil * 0.5));
+    return CW.clamp(aid + arms + (c.bases.indexOf('SU') >= 0 ? 10 : 0) + CW.clamp(r.econ, 0, 100) * 0.2 + (c.suGuarantee ? 10 : 0) + Math.min(8, (c.techGift || 0) * 2), 0, 100);
+  };
   // Dış tehdit: düşman komşular, ABD/Çin baskısı (0–100)
   I.threat = function (s, cid) {
     var c = s.countries[cid]; if (!c) return 0;
@@ -46,7 +54,7 @@
       if (!c.alive || c.id === 'SU' || c.id === 'USA' || /^INS_|^REB_/.test(c.id)) return;
       var cp = I.cp(s, c), rel = s.rel[c.id]; if (!rel) return;
       // Bağımlılık: Sovyet yardımı, kredisi, silahı, üsleri ve ticaret
-      var depT = Math.min(100, (c.aidSU || 0) / Math.max(1, c.gdp) * 900 + (c.milAid || 0) * 1.5 + (c.bases.indexOf('SU') >= 0 ? 15 : 0) + rel.SU.econ * 0.25 + (c.suGuarantee ? 10 : 0) + (c.techGift || 0) * 2);
+      var depT = I.dependencyTarget(s, c);
       c.dep = (c.dep || 0) + (depT - (c.dep || 0)) * 0.03;
       // Bağımlılık güveni ve solu besler (yavaş, birikimli)
       rel.SU.trust = CW.clamp(rel.SU.trust + c.dep * 0.0015 - (c.dep > 60 && c.gov !== 'communist' ? 0.03 : 0), -100, 100);
