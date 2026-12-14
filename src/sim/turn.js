@@ -382,6 +382,16 @@
     } },
     { id: 4, ver: '0.9.2', why: 'Bölgesel askerî yardım maddesi', fn: function (s, fixed) {
       (s.treaties || []).forEach(function (t) { (t.clauses || []).forEach(function (c) { if (c.type === 'arms') { c.type = 'mil_aid'; fixed.push('Askerî yardım maddesi düzeltildi: ' + t.name); if (/undefined/.test(t.name || '')) t.name = CW.Diplomacy.autoName(s, t); } }); });
+    } },
+    { id: 5, ver: '0.9.2', why: 'Geçersiz kurum başkanları ve lider hedefi', fn: function (s, fixed) {
+      Object.keys(s.inst || {}).forEach(function (k) {
+        var id = s.inst[k].head, c = s.chars[id];
+        if (c && c.alive && !c.retired && !c.arrested && !c.dismissed) return;
+        if (c) CW.Politics.vacate(s, c);
+        if (s.inst[k].head === id) { s.inst[k].head = null; CW.Politics.vacateOffice(s, k); }
+        fixed.push('Geçersiz kurum başkanı değiştirildi: ' + (c ? c.name : k));
+      });
+      var L = CW.leader(s); if (L && L.goal && L.goal.k === 'throne') { L.goal = { k: 'steady', tgt: null, prog: 0, mood: 0, since: s.t }; fixed.push('Görevdeki liderin eski halefiyet hedefi kapatıldı'); }
     } }
   ];
   S.runMigrations = function (s, fixed) {
