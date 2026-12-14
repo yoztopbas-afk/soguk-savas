@@ -56,7 +56,8 @@
       var orgT = 0.12 + c.left * 0.5 + cp.base * 0.6 + (cp.legal ? 0.06 : -0.04) - (!cp.legal && (c.gov === 'military' || c.gov === 'authoritarian') ? 0.06 : 0);
       cp.org = CW.clamp(cp.org + (orgT - cp.org) * 0.01 + fund * 0.12 + c.dep * 0.00004, 0.02, 1);
       cp.base *= 0.9995; // tarihsel taban zamanla aşınır (Moskova'nın çekiciliği yenilemezse)
-      var strT = CW.clamp(cp.base * 0.55 + c.left * 0.6 + cp.org * 0.12 + (s.culture.soft - 50) * 0.001 - (cp.legal ? 0 : 0.06), 0, 0.7);
+      // KALİBRASYON: sendikal/sosyal demokrat destek, komünist partinin kendi tabanından bağımsız biçimde parti gücüne dönüşmez.
+      var strT = CW.clamp(cp.base * 0.75 + Math.min(c.left, cp.base * 2) * 0.2 + cp.org * 0.1 + (s.culture.soft - 50) * 0.0004 + fund * 0.9 - (cp.legal ? 0 : 0.04), 0, 0.7);
       cp.str += (strT - cp.str) * 0.02;
       if (c.flags.leftLegal && !cp.legal && c.gov === 'democracy') { cp.legal = true; CW.news(s, c.name + ': komünist parti yeniden yasal', null, 1, 'world'); }
       // Batı karşı önlemi: güçlenen partiyi yasaklatma (ABD'ye yakın demokrasilerde)
