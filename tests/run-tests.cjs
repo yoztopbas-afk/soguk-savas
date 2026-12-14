@@ -1506,6 +1506,11 @@ T('V0.9.2: küçük ülke yardımı otomatik tam bağımlılık yaratmaz; altern
   var low = CW.Influence.dependencyTarget(s, c); c.aidSU = 0.6; var high = CW.Influence.dependencyTarget(s, c); c.aidUS = 0.6; var alt = CW.Influence.dependencyTarget(s, c);
   return { ok: low > 0 && low < 35 && high > low && high < 65 && alt < high, info: 'düşük yardım ' + low.toFixed(1) + ', yüksek ' + high.toFixed(1) + ', alternatif ' + alt.toFixed(1) };
 });
+T('V0.9.2: kalıcı güvensizlik bağımlı müttefikliği ve uygunsuz kuruluş üyeliğini bitirir', function () {
+  var s = ng(341), c = s.countries.TUR; c.suStatus = 'dependent'; c.dep = 20; s.rel.TUR.SU.trust = -43; CW.Diplomacy.joinOrg(s, 'COMECON', 'TUR');
+  CW.Diplomacy.reviewDependency(s, c); var first = c.suStatus; s.t += 11; CW.Diplomacy.reviewDependency(s, c); var short = c.suStatus; s.t++; CW.Diplomacy.reviewDependency(s, c);
+  return { ok: first === 'dependent' && short === 'dependent' && c.suStatus === 'none' && !CW.isMember(s, 'COMECON', 'TUR'), info: first + ' → ' + c.suStatus };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
