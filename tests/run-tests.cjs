@@ -1563,6 +1563,13 @@ T('V0.9.2: görevden ayrılan lider kurum başkanı olarak kalmaz', function () 
   var s = ng(341, 'beria'), c = CW.leader(s), k = c.office; CW.Events.oust(s, 'malenkov', 'görevden ayrıldı');
   return { ok: c.retired && !c.office && (!k || s.inst[k].head !== c.id) && s.leaderId === 'malenkov' && s.presidium.indexOf(c.id) < 0, info: c.name + ' → ' + CW.leader(s).name };
 });
+T('V0.9.2: süreli üs ve güvence hakkı sonlanır, ikinci yürürlükteki anlaşma hakkı korur', function () {
+  var s = ng(341), D = CW.Diplomacy, F = s.countries.FIN;
+  function sign(months) { D.sign(s, { parties: ['SU', 'FIN'], clauses: [{ type: 'base', from: 'FIN', to: 'SU' }, { type: 'security_guarantee', from: 'SU', to: 'FIN' }], months: months }); return s.treaties[s.treaties.length - 1]; }
+  var a = sign(12), b = sign(24); s.t += 12; D.tickTreaty(s, a); var kept = F.bases.indexOf('SU') >= 0 && F.suGuarantee;
+  s.t += 12; D.tickTreaty(s, b);
+  return { ok: kept && a.status === 'expired' && b.status === 'expired' && F.bases.indexOf('SU') < 0 && !F.suGuarantee, info: 'ilk bitişte hak korundu, son bitişte kalktı' };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

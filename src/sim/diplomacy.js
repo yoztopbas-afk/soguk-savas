@@ -312,6 +312,16 @@
       case 'status': if (Dp.hasSU(t)) Dp.applyStatus(s, c.to, c.status, 'treaty'); break;
     }
   };
+  // Süreli haklar yalnız yürürlükteki ve başlamış bir maddeyle varlığını sürdürür.
+  // Bir hak için ikinci aktif anlaşma varsa ilk anlaşmanın sonu o hakkı kaldırmaz.
+  Dp.closeRight = function (s, c) {
+    if (c.type !== 'base' && c.type !== 'security_guarantee') return;
+    if (s.treaties.some(function (t) { return t.status === 'active' && t.clauses.some(function (x) { return x !== c && x.live && !x.broken && x.type === c.type && x.from === c.from && x.to === c.to; }); })) return;
+    var X = s.countries[c.to], F = s.countries[c.from];
+    if (c.type === 'base' && F) F.bases = (F.bases || []).filter(function (b) { return b !== c.to; });
+    if (c.type === 'security_guarantee' && X) { if (c.from === 'SU') X.suGuarantee = false; else X.guar = (X.guar || []).filter(function (b) { return b !== c.from; }); }
+  };
+  Dp.endTreaty = function (s, t, status) { t.status = status; t.clauses.forEach(function (c) { if (c.live && !c.broken) Dp.closeRight(s, c); }); };
   Dp.tickTreaty = function (s, t) {
     var el = s.t - t.start;
     t.clauses.forEach(function (c) {
@@ -327,7 +337,7 @@
       if (c.type === 'cultural' && Dp.hasSU(t)) { s.culture.soft += 0.01; }
     });
     if (t.months && el >= t.months) {
-      t.status = 'expired';
+      Dp.endTreaty(s, t, 'expired');
       var routine = CW.Orgs && s.fa && s.fa.pol && s.fa.pol.renew && Dp.hasSU(t) && t.clauses.every(function (c) { return CW.Orgs.ROUTINE[c.type]; });
       if (!routine) CW.note(s, 'diplomacy', 'Anlaşma süresi doldu: ' + t.name, 'Yenilemek için Diplomasi panelinden yeni anlaşma önerin.', 'treaties'); // V0.9: rutin olanları Dışişleri yeniler ve aylık raporda bildirir
     }
@@ -351,7 +361,8 @@
       if (t.status !== 'active') return;
       Dp.tickTreaty(s, t);
       // Uyum: yapay zekâ taraflarının taahhüt ihlali (V0.9: yalnızca SSCB'nin taraf olduğu anlaşmalarda; diğerleri ilişki motorunda)
-      if (!Dp.hasSU(t)) { t.parties.forEach(function (p) { if (s.countries[p] && !s.countries[p].alive) t.status = 'broken'; }); return; }
+      if (t.status !== 'active') return;
+      if (!Dp.hasSU(t)) { if (t.parties.some(function (p) { return s.countries[p] && !s.countries[p].alive; })) Dp.endTreaty(s, t, 'broken'); return; }
       t.parties.forEach(function (p) {
         if (p === 'SU' || p === 'USA' || !s.countries[p]) return;
         var X = s.countries[p];
@@ -359,11 +370,11 @@
         if (hostile && CW.chance(s, 0.08) || !X.alive) {
           var own = t.clauses.filter(function (c) { return c.from === p && !c.broken; });
           if (!own.length) return;
-          own.forEach(function (c) { c.broken = true; c.live = false; });
+          own.forEach(function (c) { c.broken = true; c.live = false; Dp.closeRight(s, c); });
           CW.remember(s, 'SU', p, 'violation', -20, CW.cname(s, p) + ' "' + t.name + '" taahhütlerini ihlal etti');
           CW.note(s, 'diplomacy', CW.cname(s, p) + ' anlaşmayı ihlal etti', t.name + ': kendi maddelerinin uygulanmasını durdurdu.', 'treaties', true);
           CW.hist(s, CW.cname(s, p) + ', ' + t.name + ' taahhütlerini ihlal etti.', 2, 'diplomacy');
-          if (t.clauses.every(function (c) { return c.broken || c.from === 'SU'; })) t.status = 'broken';
+          if (t.clauses.every(function (c) { return c.broken || c.from === 'SU'; })) Dp.endTreaty(s, t, 'broken');
         }
       });
     });
@@ -371,10 +382,9 @@
   };
   Dp.cancel = function (s, id) {
     var t = s.treaties.filter(function (x) { return x.id === id; })[0]; if (!t || t.status !== 'active') return CW.fail('Aktif anlaşma yok');
-    t.status = 'cancelled';
+    Dp.endTreaty(s, t, 'cancelled');
     var early = !t.months || s.t - t.start < t.months;
     t.parties.forEach(function (p) { if (p !== 'SU' && s.countries[p] && early) CW.remember(s, p, 'SU', 'violation', -18, 'SSCB "' + t.name + '" anlaşmasını tek taraflı feshetti'); });
-    t.clauses.forEach(function (c) { if (c.type === 'security_guarantee' && c.from === 'SU' && s.countries[c.to]) s.countries[c.to].suGuarantee = false; if (c.type === 'base' && s.countries[c.from]) s.countries[c.from].bases = s.countries[c.from].bases.filter(function (b) { return b !== c.to; }); });
     CW.hist(s, 'SSCB ' + t.name + ' anlaşmasını feshetti.', 2, 'diplomacy');
     CW.Economy.computeBudget(s);
     return CW.ok('Anlaşma feshedildi' + (early ? '; erken fesih ortakların hafızasına söz ihlali olarak kaydedildi.' : '.'));

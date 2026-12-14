@@ -385,6 +385,13 @@
     } },
     { id: 5, ver: '0.9.2', why: 'Emekli kurum başkanları', fn: function (s, fixed) {
       Object.keys(s.inst || {}).forEach(function (k) { var c = s.chars[s.inst[k].head]; if (!c || !c.retired) return; CW.Politics.vacate(s, c); if (s.inst[k].head === c.id) CW.Politics.vacateOffice(s, k); fixed.push('Emekli kurum başkanı değiştirildi: ' + c.name); });
+    } },
+    { id: 6, ver: '0.9.2', why: 'Sona eren anlaşmaların süreli hakları', fn: function (s, fixed) {
+      (s.treaties || []).forEach(function (t) { if (t.status === 'active') return; (t.clauses || []).forEach(function (c) {
+        if (c.type !== 'base' && c.type !== 'security_guarantee') return;
+        var F = s.countries[c.from], X = s.countries[c.to], before = c.type === 'base' ? F && (F.bases || []).indexOf(c.to) >= 0 : X && (c.from === 'SU' ? X.suGuarantee : (X.guar || []).indexOf(c.from) >= 0);
+        if (c.live && before) { CW.Diplomacy.closeRight(s, c); var after = c.type === 'base' ? F && (F.bases || []).indexOf(c.to) >= 0 : X && (c.from === 'SU' ? X.suGuarantee : (X.guar || []).indexOf(c.from) >= 0); if (!after) fixed.push('Sona eren süreli hak kaldırıldı: ' + t.name); }
+      }); });
     } }
   ];
   S.runMigrations = function (s, fixed) {
