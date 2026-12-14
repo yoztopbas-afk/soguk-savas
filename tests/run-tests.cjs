@@ -1491,6 +1491,16 @@ T('V0.9.2: eski kayıtta kanıtlanmış karşılıklı ana bölge devri atomik o
   CW.Save.MIGRATIONS.filter(function (m) { return m.id === 3; })[0].fn(s, repeated);
   return { ok: s.mig === 3 && s.terr.JOR === 'JOR' && s.terr.ISR === 'ISR' && s.terr.PSE === 'JOR' && s.countries.JOR.alive && s.countries.ISR.alive && s.countries.EGY.alive && fixed.length === 2 && repeated.length === 0 && JSON.stringify(s) === snapshot && s.rng === rng && s.uid === uid && s.wars.length === wars, info: fixed.join('; ') };
 });
+T('V0.9.2: genel sol destek ve Sovyet desteği zayıf komünist partiyi devrimci parti yapmaz', function () {
+  var s = ng(341), c = s.countries.ISR; c.left = 0.78; c.cp.org = 0.65; c.cp.str = 0.08; c.suBacked = 0.8; CW.Polity.syncLeft(s, c);
+  var weak = CW.Regime.outcome(s, c, 'left'); c.cp.str = 0.45; CW.Polity.syncLeft(s, c); var strong = CW.Regime.outcome(s, c, 'left');
+  return { ok: weak !== 'communist' && strong === 'communist', info: 'zayıf parti ' + weak + ', güçlü parti ' + strong };
+});
+T('V0.9.2: yüksek komünist parti oyuyla seçim kazanılsa da çok partili düzen sürer', function () {
+  var s = ng(898809), c = s.countries.ISR; AP.autoDecide(CW, s); c.left = 0.75; c.cp.str = 0.65; c.cp.org = 0.8; c.cp.legal = true; CW.Polity.syncLeft(s, c);
+  var won = false, i; for (i = 0; i < 160; i++) { s.t++; CW.World.thirdParties(s); won = won || !!c.leftGov; if (c.gov !== 'democracy') break; }
+  return { ok: won && c.gov === 'democracy', info: 'seçimle sol koalisyon ' + won + ', rejim ' + c.gov };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

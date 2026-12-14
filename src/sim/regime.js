@@ -25,8 +25,8 @@
     });
     return out.sort(function (a, b) { return b.w - a.w; });
   };
-  // Güçlü sol: geniş ve örgütlü sol hareket + kayda değer bir komünist parti (ya da güçlü Sovyet desteği)
-  R.leftStrong = function (c) { var L = P().get(c, 'left'), cp = c.cp || { str: 0 }; return !!(L && L.sup >= 0.25 && L.org >= 0.35 && (cp.str >= 0.15 || (c.suBacked || 0) > 0.5)); };
+  // KALİBRASYON: genel sol destek tek başına devrimci parti gücü değildir; dış destek bu koşulların yerine geçmez.
+  R.leftStrong = function (c) { var L = P().get(c, 'left'), cp = c.cp || {}; return !!(L && L.sup >= 0.25 && L.org >= 0.35 && cp.org >= 0.35 && cp.str >= Math.max(0.15, L.sup * 0.4)); };
   // Sonuç yönetim türü: önde olan odak + diğerlerinin gücü
   R.outcome = function (s, c, lead) {
     var pw = function (k) { var x = P().get(c, k); return x ? P().pow(x) : 0; }, L = P().get(c, 'left');

@@ -116,7 +116,10 @@
       case 'collect': case 'watch': break; // bilgi: Know katmanında
       case 'fund':
         if (F) { bump(F, 'org', 0.004 * eff * (1 - F.org)); F.sup += 0.0006 * eff; }
-        if (p.foc === 'left' && c.gov !== 'communist') { var cp = CW.Influence.cp(s, c); cp.org = CW.clamp(cp.org + 0.004 * eff * (1 - cp.org), 0, 1); c.left = CW.clamp(c.left + 0.0006 * eff, 0, 0.95); }
+        if (p.foc === 'left' && c.gov !== 'communist') { var cp = CW.Influence.cp(s, c); cp.org = CW.clamp(cp.org + 0.004 * eff * (1 - cp.org), 0, 1); c.left = CW.clamp(c.left + 0.0006 * eff, 0, 0.95);
+          // KALİBRASYON: hedefli parti finansmanı partinin kendi tabanını da yavaşça güçlendirir.
+          if (cp.base === undefined) cp.base = cp.str; cp.base = CW.clamp(cp.base + 0.0008 * eff * (1 - cp.base), 0, 0.7);
+        }
         if (P().TYPES[p.foc] && P().TYPES[p.foc].pole > 0) c.suBacked = Math.min(1, (c.suBacked || 0) + 0.01 * eff);
         break;
       case 'strike':
