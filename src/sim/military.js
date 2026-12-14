@@ -225,6 +225,8 @@
     CW.news(s, 'Sovyet tankları ' + c.name + '\'de', { su: c.name + '\'de karşıdevrimci girişim kardeş halkın çağrısıyla bastırıldı.', west: 'Moskova ' + c.name + '\'de halk hareketini zorla ezdi; dünya kamuoyu öfkeli.', nam: 'Egemenlik ilkesi bir kez daha çiğnendi.' }, 3, 'military');
     return CW.ok('Müdahale tamamlandı; kontrol yeniden sağlandı.');
   };
+  // Ülke kimliğiyle eşleşen ana bölge; farklı bölge kodu taşıyan merkezler açıkça tanımlanır.
+  Mi.homeTerr = function (id) { return { SU: 'R_MOS', CSK: 'CZE', YUG: 'SRB', DRV: 'VNN' }[id] || id; };
   Mi.endWar = function (s, w, res) {
     if (!w.active) return; w.active = false; w.end = s.t; w.result = res;
     var winners = res === 'A' ? w.a : res === 'B' ? w.b : [], losers = res === 'A' ? w.b : res === 'B' ? w.a : [];
@@ -250,11 +252,21 @@
       if (w.goal === 'annex' && T && T.alive) { CW.Diplomacy.joinUnion(s, tg, 'annex'); newOwners = []; }
       else if (w.goal === 'regime' && T) { T.flags = T.flags || {}; T.flags.garrison = s.t + 60; T.left = Math.max(T.left, 0.4); T.stab = Math.max(T.stab, 0.45); T.gov = 'communist'; T.eco = 0.8; T.suStatus = 'satellite'; T.leader = 'Moskova destekli hükümet'; T.relBase = T.relBase || {}; T.relBase.SU = 20; newOwners = []; }
     }
-    // V0.9: devletlerarası sınır savaşı bir devleti haritadan silemez — kaybedenin son toprağı (başkent bölgesi) el değiştirmez.
-    // Bütün bir devletin ilhakı yalnızca açık ilhak hedefli savaşta, iç savaşta ve sömürge savaşında olur (aşama 8: barış koşulları).
+    // Sınır savaşı ana bölgeyi devredemez; başka bir bölgenin elde kalması ana bölgenin korunmasını kaldırmaz.
+    // Son toprak koruması da sürer. İlhak, sömürge ve iç savaşın kendi kuralları değişmez.
     if (w.type === 'interstate' && w.goal !== 'annex' && !w.insurgent) {
-      var lose = {}; newOwners.forEach(function (p) { var c0 = s.terr[p[0]]; lose[c0] = (lose[c0] || 0) + 1; });
-      newOwners = newOwners.filter(function (p) { var c0 = s.terr[p[0]], C0 = s.countries[c0]; if (!C0 || s.colonies[p[0]]) return true; if (C0.terr.length - lose[c0] > 0) return true; lose[c0]--; CW.remember(s, c0, p[1], 'war', -15, 'Yenilgi ve işgal'); C0.stab = Math.max(0.05, C0.stab - 0.1); return false; });
+      var lose = {}, protect = function (p) {
+        var c0 = s.terr[p[0]], C0 = s.countries[c0];
+        if (C0) { CW.remember(s, c0, p[1], 'war', -15, 'Yenilgi ve işgal'); C0.stab = Math.max(0.05, C0.stab - 0.1); }
+      };
+      // Önce ana bölgeleri ayır: son toprak hesabı yalnız gerçekten devredilebilecek bölgeleri saysın.
+      newOwners = newOwners.filter(function (p) {
+        var c0 = s.terr[p[0]];
+        if (!s.colonies[p[0]] && s.countries[c0] && p[0] === Mi.homeTerr(c0)) { protect(p); return false; }
+        return true;
+      });
+      newOwners.forEach(function (p) { var c0 = s.terr[p[0]]; lose[c0] = (lose[c0] || 0) + 1; });
+      newOwners = newOwners.filter(function (p) { var c0 = s.terr[p[0]], C0 = s.countries[c0]; if (!C0 || s.colonies[p[0]]) return true; if (C0.terr.length - lose[c0] > 0) return true; lose[c0]--; protect(p); return false; });
     }
     var moved = [];
     newOwners.forEach(function (p) { if (p[1] === 'SU' || (w.id === 'w_indochina' && p[0] === 'LAO')) return; Mi.transfer(s, p[0], p[1], w.name); moved.push(p); });
