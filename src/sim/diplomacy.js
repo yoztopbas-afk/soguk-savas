@@ -301,15 +301,15 @@
       case 'territory': CW.Military.transfer(s, c.terr, c.to, 'anlaşma'); break;
       case 'base': if (X && F && F.bases.indexOf(c.to) < 0) F.bases.push(c.to); if (c.to === 'SU' && F.region === 'americas') CW.Military.crisisCheck(s, 'base_' + c.from); break;
       case 'ceasefire': var w = s.wars.filter(function (x) { return x.id === c.war; })[0]; if (w && w.active) CW.Military.endWar(s, w, 'ceasefire'); break;
-      case 'neutrality': ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].forEach(function (o) { Dp.leaveOrg(s, o, c.from, true); }); F.flags.neutral = s.t; break;
-      case 'org_join': Dp.joinOrg(s, c.org, c.from); break;
+      case 'neutrality': F.flags.neutral = s.t; Dp.enforceNeutrality(s, F); break;
+      case 'org_join': if (!CW.isMember(s, c.org, c.from) && !Dp.joinOrg(s, c.org, c.from)) { c.broken = true; c.live = false; } break;
       case 'reduce_presence': var w2 = s.wars.filter(function (x) { return x.id === c.war; })[0];
         if (w2 && c.from === 'SU') { w2.suCap = Math.min(w2.suLevel, Math.max(1, w2.suLevel - 2)); w2.suLevel = w2.suCap; }
         else if (w2 && c.from === 'USA') { w2.usLevel = Math.max(0, (w2.usLevel || 0) - 2); }
         break;
       case 'armscontrol': if (!(Dp.hasSU(t) && t.parties.indexOf('USA') >= 0)) break; s.tension = Math.max(0, s.tension - 10); s.flags.armsControl = Math.min(3, (s.flags.armsControl || 0) + 1); s.flags.armsTreatyT = s.t; s.flags.hot_arms = s.t + 48; s.us.defense = Math.max(0.04, s.us.defense - 0.006); break; // V0.8.2: aşama sayısı (0–3), taban %4
       case 'cultural': if (Dp.hasSU(t)) { var oth = c.to === 'SU' ? F : X; if (oth) oth.cul = (oth.cul || 0) + 1; } break;
-      case 'status': if (Dp.hasSU(t)) Dp.applyStatus(s, c.to, c.status, 'treaty'); break;
+      case 'status': if (Dp.hasSU(t)) { if (Dp.statusVeto(s, c.to, c.status)) { c.broken = true; c.live = false; } else Dp.applyStatus(s, c.to, c.status, 'treaty'); } break;
     }
   };
   // Süreli haklar yalnız yürürlükteki ve başlamış bir maddeyle varlığını sürdürür.
@@ -593,6 +593,16 @@
   Dp.sov = function (X) { return X && X.sov !== undefined ? X.sov : 0.5; }; // V0.9: egemenlik ekseni
   // Tarafsızlık askerî yükümlülüğü engeller, ekonomik ve diplomatik işbirliğini değil.
   Dp.neutral = function (c) { var n = c.flags && c.flags.neutral; return n === false ? false : n !== undefined && n !== null || ['CHE', 'FIN'].indexOf(c.id) >= 0; };
+  Dp.enforceNeutrality = function (s, c) {
+    var changed = false;
+    if (!c || !c.alive || !Dp.neutral(c)) return false;
+    if (Dp.RANK[c.suStatus] >= 3 && c.suStatus !== 'soviet') { c.suStatus = 'strategic'; c.flags.stSince = s.t; changed = true; }
+    Object.keys(s.orgs).forEach(function (oid) {
+      var o = s.orgs[oid]; if (!o.active || o.members.indexOf(c.id) < 0) return;
+      if ((o.ben && o.ben.defense) || ['NATO', 'WARSAW', 'SEATO', 'CENTO', 'ANZUS'].indexOf(oid) >= 0 || Dp.orgRule(s, oid, c.id)) { Dp.leaveOrg(s, oid, c.id, true); changed = true; }
+    });
+    return changed;
+  };
   Dp.statusVeto = function (s, cid, st) {
     var c = s.countries[cid]; if (!c || !c.alive || s.colonies[cid] || /^(INS|REB|MUJ)_/.test(cid)) return 'Bağımsız devlet gerekli';
     if ((Dp.RANK[st] || 0) < 3 || (Dp.RANK[st] || 0) <= (Dp.RANK[c.suStatus] || 0)) return null;

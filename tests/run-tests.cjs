@@ -1576,6 +1576,13 @@ T('V0.9.2: üs krizinde geri çekilme ilgili maddeyi kapatır, diğer anlaşma m
   var t = s.treaties[s.treaties.length - 1]; M.endCrisis(s, 'su_backdown');
   return { ok: r.ok && !s.crisis && c.bases.indexOf('SU') < 0 && t.clauses[0].broken && !t.clauses[0].live && t.clauses[1].live && t.status === 'active', info: 'üs kaldırıldı, ticaret sürdü' };
 });
+T('V0.9.2: tarafsızlık ilanı askerî bağı bitirir, eski kayıtta da onarılır', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.IND; c.suStatus = 'ally';
+  D.sign(s, { parties: ['SU', 'IND'], clauses: [{ type: 'neutrality', from: 'IND', to: 'SU' }], months: 60 });
+  var live = c.suStatus === 'strategic' && D.neutral(c); c.suStatus = 'dependent'; s.mig = 6;
+  var fixed = []; CW.Save.runMigrations(s, fixed);
+  return { ok: live && c.suStatus === 'strategic' && fixed.some(function (x) { return x.indexOf(c.name) >= 0; }), info: 'tarafsızlık ilanı ve eski kayıt onarıldı' };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

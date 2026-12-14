@@ -392,6 +392,9 @@
         var F = s.countries[c.from], X = s.countries[c.to], before = c.type === 'base' ? F && (F.bases || []).indexOf(c.to) >= 0 : X && (c.from === 'SU' ? X.suGuarantee : (X.guar || []).indexOf(c.from) >= 0);
         if (c.live && before) { CW.Diplomacy.closeRight(s, c); var after = c.type === 'base' ? F && (F.bases || []).indexOf(c.to) >= 0 : X && (c.from === 'SU' ? X.suGuarantee : (X.guar || []).indexOf(c.from) >= 0); if (!after) fixed.push('Sona eren süreli hak kaldırıldı: ' + t.name); }
       }); });
+    } },
+    { id: 7, ver: '0.9.2', why: 'Tarafsızlıkla çelişen eski askerî bağlar', fn: function (s, fixed) {
+      Object.values(s.countries).forEach(function (c) { if (CW.Diplomacy.enforceNeutrality(s, c)) fixed.push('Tarafsızlıkla uyumsuz askerî bağlar düzeltildi: ' + c.name); });
     } }
   ];
   S.runMigrations = function (s, fixed) {
