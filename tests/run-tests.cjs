@@ -1538,6 +1538,33 @@ T('V0.9.2: ekonomik ve stratejik statüden hızlı yükseltme de yerleşme bedel
   var late = D.statusTotal(s, 'IND', 'strategic'), lateAlly = D.statusTotal(s, 'IND', 'ally');
   return { ok: late - early >= 35 && lateAlly - earlyAlly >= 35, info: early.toFixed(1) + ' → ' + late.toFixed(1) + ', askerî ' + earlyAlly.toFixed(1) + ' → ' + lateAlly.toFixed(1) };
 });
+T('V0.9.2: tarafsızlık ve rakip savunma paktı askerî statüyü engeller; ekonomik işbirliği serbesttir', function () {
+  var s = ng(341), D = CW.Diplomacy;
+  var a = D.proposeStatus(s, 'FIN', 'ally'), b = D.proposeStatus(s, 'CHE', 'ally'), c = D.proposeStatus(s, 'TUR', 'ally');
+  var draft = { parties: ['SU', 'FIN'], clauses: [{ type: 'status', from: 'SU', to: 'FIN', status: 'ally' }], months: 60 };
+  var n = s.treaties.length, d = D.sign(s, draft);
+  return { ok: !a.ok && !b.ok && !c.ok && !d.ok && n === s.treaties.length && !D.statusVeto(s, 'FIN', 'strategic') && !D.statusVeto(s, 'CHE', 'econ'), info: 'askerî veto ve ekonomik serbesti' };
+});
+T('V0.9.2: kuruluş kurma ve davet vetoyu atlayamaz', function () {
+  var s = ng(341), D = CW.Diplomacy; var o = D.foundOrg(s, 'TESTNEU', 'SU', ['SU', 'FIN'], { name: 'Deneme', type: 'military', ben: { defense: 1 } });
+  var n = D.foundOrg(s, 'TESTMIL', 'SU', ['SU', 'POL'], { name: 'Deneme 2', type: 'military', ben: { defense: 1 } });
+  var r = n ? D.inviteOrg(s, n.id, 'FIN') : { ok: true };
+  return { ok: !o && n && !r.ok && n.members.indexOf('FIN') < 0, info: r.msg };
+});
+T('V0.9.2: tarafsızlık yükümlülüğü kaldırılmışsa ülke kimliği askerî işbirliğini yasaklamaz', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.FIN;
+  c.flags.neutral = false;
+  var allowed = !D.statusVeto(s, 'FIN', 'ally');
+  s.flags.austriaFree = 0; s.countries.AUT.flags.neutral = false;
+  return { ok: allowed && !D.joinVeto(s, 'NATO', 'AUT'), info: 'yükümlülük ve işgal durumu değerlendirildi' };
+});
+T('V0.9.2: NATO kancası mevcut üyeliği ve başarısız katılımı doğru değerlendirir', function () {
+  var s = ng(341), h = CW.Hooks.BY.brd_nato;
+  s.orgs.NATO.members.push('BRD'); var already = !!h.cond(s);
+  s.orgs.NATO.members = s.orgs.NATO.members.filter(function (id) { return id !== 'BRD'; });
+  s.countries.BRD.gov = 'military'; var result = h.fire(s);
+  return { ok: already && result === false && s.flags.brdNato === undefined && !CW.isMember(s, 'NATO', 'BRD'), info: 'başarısız katılım tarih olayı üretmedi' };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
