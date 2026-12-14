@@ -236,6 +236,7 @@
   Dp.concDone = function (s, cl) { if (cl.kind === 'berlin' && s.flags.berlinOpen) return true; if (cl.kind === 'austriaNeutral' && s.flags.austriaFree) return true; if (cl.kind === 'leftLegal' && cl.from && s.countries[cl.from] && s.countries[cl.from].flags.leftLegal) return true; return !!s.flags[Dp.concKey(cl)]; };
   Dp.recent = function (s, xid, months) { return s.treaties.filter(function (t) { return t.parties.indexOf(xid) >= 0 && t.parties.indexOf('SU') >= 0 && s.t - t.start < months; }).length; };
   Dp.sign = function (s, draft, ev) {
+    if (!draft || !draft.clauses || !draft.clauses.length || draft.clauses.some(function (c) { return !c || !Dp.TYPES[c.type]; })) return CW.fail('Geçersiz anlaşma maddesi');
     var invalid = draft.clauses.map(function (c) { return c.type === 'status' ? Dp.statusVeto(s, c.to, c.status) : c.type === 'org_join' ? Dp.orgRule(s, c.org, c.from) || Dp.joinVeto(s, c.org, c.from) : null; }).filter(Boolean)[0];
     if (invalid) return CW.fail(invalid);
     var t = { id: CW.uid(s, 't'), name: draft.name || Dp.autoName(s, draft), parties: draft.parties.slice(), clauses: CW.deep(draft.clauses), start: s.t, months: +draft.months || 0, status: 'active', proposer: draft.proposer || 'SU' };
@@ -252,7 +253,7 @@
     if (CW.Ties && CW.Ties.onEvent) CW.Ties.onEvent(s, 'treaty', t.parties);
     // V0.9 "düşmanımın dostu": güvenlik, silah, üs ve statü maddeleri karşı tarafın rakiplerince hatırlanır
     if (CW.Ties) t.clauses.forEach(function (c) {
-      var heavy = { security_guarantee: 8, alliance: 8, base: 6, status: 6, arms: 6, tech: c.field === 'defense' ? 5 : 0, aid: 2, credit: 1 }[c.type] || 0;
+      var heavy = { security_guarantee: 8, alliance: 8, base: 6, status: 6, mil_aid: 6, tech: c.field === 'defense' ? 5 : 0, aid: 2, credit: 1 }[c.type] || 0;
       if (heavy && c.from && c.to && c.from !== c.to) CW.Ties.backing(s, c.from, c.to, heavy, CW.cname(s, c.from) + ' rakibimiz ' + CW.cname(s, c.to) + ' ile ' + (Dp.TYPES[c.type] || 'anlaşma').toLowerCase() + ' yaptı');
     });
     if (su) CW.Economy.computeBudget(s);

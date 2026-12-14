@@ -75,9 +75,9 @@
       var cand = Object.keys(s.countries).filter(function (b) { var B = s.countries[b]; return b !== a && real(s, b) && b !== 'SU' && b !== 'USA' && B.region === A.region && B.gdp < A.gdp * 0.6 && (s.pairs[pk(a, b)] || 0) < 30 && CW.Ties.trust(s, b, a) > 5; });
       if (!cand.length) return;
       var b = cand.sort(function (x, y) { return CW.Ties.trust(s, y, a) - CW.Ties.trust(s, x, a); })[CW.hashStr(a + s.t) % Math.min(3, cand.length)];
-      var hasAid = s.treaties.some(function (t) { return t.status === 'active' && t.parties.indexOf(a) >= 0 && t.parties.indexOf(b) >= 0 && t.clauses.some(function (c) { return c.type === 'aid' || c.type === 'arms'; }); }); if (hasAid) return;
+      var hasAid = s.treaties.some(function (t) { return t.status === 'active' && t.parties.indexOf(a) >= 0 && t.parties.indexOf(b) >= 0 && t.clauses.some(function (c) { return c.type === 'aid' || c.type === 'mil_aid'; }); }); if (hasAid) return;
       var threatened = CW.Ties.rivalsOf(s, b, 50).length > 0;
-      CW.Diplomacy.sign(s, { parties: [a, b], clauses: [{ type: threatened && A.mil > 15 ? 'arms' : 'aid', from: a, to: b, amt: Math.round(A.gdp * 0.3) }], months: 36, proposer: a });
+      CW.Diplomacy.sign(s, { parties: [a, b], clauses: [{ type: threatened && A.mil > 15 ? 'mil_aid' : 'aid', from: a, to: b, amt: Math.round(A.gdp * 0.3) }], months: 36, proposer: a });
     });
   };
 

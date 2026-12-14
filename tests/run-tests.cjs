@@ -1489,7 +1489,7 @@ T('V0.9.2: eski kayıtta kanıtlanmış karşılıklı ana bölge devri atomik o
   s.mig = 2; var fixed = [], rng = s.rng, uid = s.uid, wars = s.wars.length;
   CW.Save.runMigrations(s, fixed); var snapshot = JSON.stringify(s), repeated = [];
   CW.Save.MIGRATIONS.filter(function (m) { return m.id === 3; })[0].fn(s, repeated);
-  return { ok: s.mig === 3 && s.terr.JOR === 'JOR' && s.terr.ISR === 'ISR' && s.terr.PSE === 'JOR' && s.countries.JOR.alive && s.countries.ISR.alive && s.countries.EGY.alive && fixed.length === 2 && repeated.length === 0 && JSON.stringify(s) === snapshot && s.rng === rng && s.uid === uid && s.wars.length === wars, info: fixed.join('; ') };
+  return { ok: s.mig === CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id && s.terr.JOR === 'JOR' && s.terr.ISR === 'ISR' && s.terr.PSE === 'JOR' && s.countries.JOR.alive && s.countries.ISR.alive && s.countries.EGY.alive && fixed.length === 2 && repeated.length === 0 && JSON.stringify(s) === snapshot && s.rng === rng && s.uid === uid && s.wars.length === wars, info: fixed.join('; ') };
 });
 T('V0.9.2: genel sol destek ve Sovyet desteği zayıf komünist partiyi devrimci parti yapmaz', function () {
   var s = ng(341), c = s.countries.ISR; c.left = 0.78; c.cp.org = 0.65; c.cp.str = 0.08; c.suBacked = 0.8; CW.Polity.syncLeft(s, c);
@@ -1550,6 +1550,14 @@ T('V0.9.2: kuruluş kurma ve davet vetoyu atlayamaz', function () {
   var n = D.foundOrg(s, 'TESTMIL', 'SU', ['SU', 'POL'], { name: 'Deneme 2', type: 'military', ben: { defense: 1 } });
   var r = n ? D.inviteOrg(s, n.id, 'FIN') : { ok: true };
   return { ok: !o && n && !r.ok && n.members.indexOf('FIN') < 0, info: r.msg };
+});
+T('V0.9.2: bölgesel askerî yardım tanımlı madde kullanır; eski arms onarılır', function () {
+  var s = ng(341), D = CW.Diplomacy, n = s.treaties.length;
+  var draft = { parties: ['IND', 'EGY'], clauses: [{ type: 'arms', from: 'IND', to: 'EGY', amt: 10 }], months: 36, proposer: 'IND' };
+  var bad = D.sign(s, draft); var unchanged = s.treaties.length === n;
+  draft.clauses[0].type = 'mil_aid'; var good = D.sign(s, draft); var t = s.treaties[s.treaties.length - 1]; t.clauses[0].type = 'arms'; s.mig = 3;
+  var fixed = []; CW.Save.runMigrations(s, fixed); var second = []; CW.Save.runMigrations(s, second);
+  return { ok: !bad.ok && unchanged && good.ok && t.clauses[0].type === 'mil_aid' && fixed.length === 1 && second.length === 0, info: fixed.join('; ') };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
