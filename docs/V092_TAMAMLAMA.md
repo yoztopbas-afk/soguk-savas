@@ -51,3 +51,5 @@ Kontrollü yerel teşhis: aynı seed 7 ve aynı 444 ayda (son 36 ayın tahıl or
 Mevcut tarım verim yaygınlaşmasının katsayıları CW.TUNE.agri içine taşındı: earlyRate=0,027 ve catchupYears=25 korunuyor; lateRate 0,005 → 0,01. İlk 25 yıl aynı; 36. yılda diğer girdiler sabitken üretim çarpanı yaklaşık %3,2 artar. Kalibrasyon değeridir, tarihsel kesinlik veya zorunlu tarih olayı değildir. Reel ekonomi ve Forecast aynı Economy.month formülünü kullanır. Kaybolmuş tarafın anlaşması artık tick öncesinde kapanır. Hedefli set 28/28 (9,6 sn). Yeni tam altı test henüz gerekli.
 
 13 ve 14 yerel adayları a12852e/e15010c commit'lerinde korunuyor. Kaynak 12'yi tek başına doğrulamak için bu iki aday normal ters değişiklikle test ağacından geçici çıkarıldı; geçmiş silinmedi ve force push yapılmadı. 12 doğrulanınca sırayla yeniden uygulanacak ve ayrı test edilecek.
+
+13, kalibrasyonlu 12 tabanı üstüne kaynak/test diff'i check ile yeniden uygulandı. Başlangıç adayı a12852e'deki üs krizi davranışı aynıdır; bağımlı 12 tabanı 339b2c0 ile yenilendi. Hedefli set 30/30 (9,7 sn). Tam altı test ayrı CI snapshot'ında gereklidir; önceki iptal edilen koşu başarı sayılmaz.
