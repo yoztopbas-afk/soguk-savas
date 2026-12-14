@@ -19,3 +19,11 @@ Tamamlanma koşulları: bağımsız düzeltme başına altı test; iki 1978 kayd
 ## 09 — Tarafsızlık ve kuruluş katılımı (doğrulamada)
 
 Kök neden: statü teklifleri ve kuruluş kurma/davet yolu aynı vetoları kullanmıyor; tarihsel kanca üyeliğin sonucunu kontrol etmiyor. Kaynak: diplomacy.js, hooks.js, orgs.js. Dört yeni regresyonla toplam 15 hedefli V0.9.2 kontrolü geçti (yaklaşık 1 sn). Tarafsızlık kaldırılmışsa Finlandiya ve işgali bitmiş Avusturya ülke kimliği nedeniyle kalıcı yasakla karşılaşmaz. Tam altı test henüz bu aday için çalışmadı; geliştirme dalına aktarılmadı.
+
+### V0.9.2 hazırlık — 14 Aralık 2026
+- Devralınan dal: ea7be05 (ilk sekiz düzeltme mevcut). Orijinal 1978 kayıtları ve ZIP depo dışında tutuldu.
+- Başlangıç CI doğrulaması: [Actions 49287910475](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49287910475). Altı komutun çıkışı 0: build; unit 239/239 (193 sn); history 21 bant/0 sapma (26 sn); 7 senaryo (14 sn); fuzz 3x420 (31 sn); UI 64/64 (74 sn). Tek worker ve sıralı.
+- Yerel UI kontrolü sistem RAM kullanımı %95'e yaklaşınca kendi süreç ağacı durdurularak kesildi; başarı olarak sayılmadı. Ham yerel çıktı ve ayrıntılı ilerleme docs/V092_TAMAMLAMA.md içinde.
+- Tarafsızlık/kuruluş adayı doğrulama dalında; tam test sonucu gelmeden geliştirme dalına alınmayacak. V0.9.2 tamamlanmadı, sürüm numarası artırılmadı.
+
+09 adayının ilk tam CI koşusu (49288126488): build geçti; unit 241 geçti / 2 kaldı (315 sn), kalan komutlar başarısızlıkta durdu. SEATO/CENTO/ANZUS kurucu garantörleri mevcut bölge kurallarında eksikti; üyelik vetoları atlanmadan uygunluk listeleri düzeltildi. Gündem testinin üçüncü kuruluş beklentisi için bağımsız kanıt: aynı seed 381, 48 ay, ea7be05 kodunda UN.agenda=2 ve brd_nato=1; düzeltilmiş kodda UN.agenda yok ve tekrar brd_nato olayı yok. Koşula bağlı savaşların sayısı gündem birim testi önkoşulu değildir. Eşik (>=3), 48 ay, NATO/COMECON beklentileri korunup açık kurgusal ekonomik kuruluş fixture'ı eklendi. Yeni hedefli set 18/18 geçti. Aynı iki hatayı taşıyan sonraki CI koşusu 49289014886 iptal edildi; başarı sayılmadı. Son kaynak için tam altı test yeniden gerekli.

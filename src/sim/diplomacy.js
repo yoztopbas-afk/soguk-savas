@@ -688,9 +688,9 @@
   Dp.ORG_RULE = {
     WARSAW: function (X) { return X.region === 'europe' && (X.gov === 'communist' || ['satellite', 'dependent'].indexOf(X.suStatus) >= 0) ? null : 'Varşova Paktı yalnızca Avrupa\'daki sosyalist ve Moskova\'ya bağlı devletler içindir'; },
     NATO: function (X) { return X.region === 'europe' || X.id === 'USA' || X.id === 'CAN' || X.id === 'TUR' ? null : 'NATO Kuzey Atlantik ülkeleriyle sınırlı'; },
-    SEATO: function (X) { return ['asia', 'oceania'].indexOf(X.region) >= 0 && X.gov !== 'communist' && !X.flags.newState && ['IND', 'IDN', 'MMR', 'NPL', 'BTN', 'AFG', 'LKA', 'KHM', 'LAO', 'JPN', 'KOR', 'TWN', 'CHN', 'MNG', 'PRK'].indexOf(X.id) < 0 ? null : 'SEATO\'ya bu ülke katılmaz'; },
-    CENTO: function (X) { return X.region === 'mideast' || X.id === 'PAK' ? null : 'CENTO Orta Doğu ile sınırlı'; },
-    ANZUS: function (X) { return ['AUS', 'NZL'].indexOf(X.id) >= 0 ? null : 'ANZUS üç ülkeyle sınırlı'; },
+    SEATO: function (X) { return (['asia', 'oceania'].indexOf(X.region) >= 0 || ['USA', 'GBR', 'FRA'].indexOf(X.id) >= 0) && X.gov !== 'communist' && !X.flags.newState && ['IND', 'IDN', 'MMR', 'NPL', 'BTN', 'AFG', 'LKA', 'KHM', 'LAO', 'JPN', 'KOR', 'TWN', 'CHN', 'MNG', 'PRK'].indexOf(X.id) < 0 ? null : 'SEATO\'ya bu ülke katılmaz'; },
+    CENTO: function (X) { return X.region === 'mideast' || X.id === 'PAK' || X.id === 'GBR' ? null : 'CENTO Orta Doğu ile sınırlı'; },
+    ANZUS: function (X) { return ['USA', 'AUS', 'NZL'].indexOf(X.id) >= 0 ? null : 'ANZUS üç ülkeyle sınırlı'; },
     OAS: function (X) { return X.region === 'americas' ? null : 'Amerika kıtası örgütü'; },
     OAU: function (X) { return X.region === 'africa' ? null : 'Afrika örgütü'; },
     ARAB: function (X) { return X.region === 'mideast' || ['EGY', 'LBY', 'SDN', 'MAR', 'TUN', 'DZA', 'MRT', 'SOM', 'DJI'].indexOf(X.id) >= 0 ? (['ISR', 'IRN', 'TUR'].indexOf(X.id) < 0 ? null : 'Arap Birliği yalnızca Arap devletleri') : 'Arap Birliği yalnızca Arap devletleri'; },

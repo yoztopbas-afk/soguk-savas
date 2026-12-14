@@ -1325,7 +1325,11 @@ T('V0.9 bölge: bölgesel savaş kancası koşul tutmazsa gerekçesiyle kapanır
 });
 // ---------- V0.9 aşama 9: yaşayan kuruluşlar ve Dışişleri otomasyonu ----------
 T('V0.9 kuruluş: gündemler 3–6 ayda bir doğar, uyumu ve somut etkileri değiştirir; aynı madde art arda gelmez', () => {
-  const s = ng(381); AP.autoDecide(CW, s); run(s, 48); const ag = Object.values(s.orgs).filter(o => o.agenda && o.agenda.length);
+  const s = ng(381); AP.autoDecide(CW, s);
+  // Kurgusal test fixture'ı: üçüncü gündem kuruluşu rastlantısal savaş veya tarih olayı gerektirmesin.
+  const fixture = CW.Diplomacy.foundOrg(s, 'TEST_AGENDA', null, s.orgs.ECSC.members.slice(), {name: 'Kurgusal gündem denetim örgütü', type: 'economic', ben: {customs: 1}});
+  if (!fixture) return {ok: false, info: 'Gündem fixture kuruluşu oluşturulamadı'};
+  fixture.tpl = 'EEC'; run(s, 48); const ag = Object.values(s.orgs).filter(o => o.agenda && o.agenda.length);
   const rep = ag.some(o => o.agenda.length >= 2 && o.agenda[0].txt === o.agenda[1].txt && !/ticaret|tatbikat|harcama/.test(o.agenda[0].txt));
   return { ok: ag.length >= 3 && s.orgs.NATO.agenda && s.orgs.COMECON.agenda, info: ag.map(o => o.id + ': ' + o.agenda[0].txt).slice(0, 4).join(' · ') + (rep ? ' (tekrar var)' : '') };
 });
