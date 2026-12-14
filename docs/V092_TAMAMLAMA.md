@@ -102,3 +102,9 @@ Kök neden: statü teklifleri ve kuruluş kurma/davet yolu aynı vetoları kulla
 - Kaynaklar: `src/data/tuning.js`, `src/sim/economy.js`, `src/ui/panels.js`, `tests/run-tests.cjs`, `tests/ui-smoke.py`.
 - [Actions 49363669257](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49363669257), kaynak SHA `7f1f59262f235def605435a2a002c061f97769d9`: build çıkış 0 (0 sn); unit çıkış 0 (235 sn); history çıkış 0 (41 sn); scenarios çıkış 0 (22 sn); fuzz çıkış 0 (45 sn); ui çıkış 0 (76 sn). Toplam: 275 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 68 geçti, 0 kaldı.
 - Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16e4-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+### V0.9.2 / 16f4 — perf: ilişki sayımlarını davranışı koruyan geçici indeksle hızlandır (doğrulandı)
+- Kök neden/sonuç: Profilde tekrar eden ilişki anlaşma taramaları tek geçişte sayılır; indeks yalnız eşzamanlı hesapta kullanılıp temizlenir. Açık kapalı 12 ay kayıt karması ve RNG aynı. Altı kontrol ve aynı makinede iki sıralı 634 ay ölçümü tamamlandı. 1953 ortalama29.63ms ve kayıt1516363bayt hedefleri aştı; 1990 ortalama37.87ms. Aşımlar sonuç raporunda korunacak.
+- Kaynaklar: `src/sim/world.js`, `tests/run-tests.cjs`, `tools/measure-v092.cjs`.
+- [Actions 49365130202](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49365130202), kaynak SHA `4880fb48789f3b728aa87f27ea4b51437d49577b`: build çıkış 0 (0 sn); unit çıkış 0 (246 sn); history çıkış 0 (39 sn); scenarios çıkış 0 (23 sn); fuzz çıkış 0 (47 sn); ui çıkış 0 (77 sn). Toplam: 277 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 68 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16f4-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
