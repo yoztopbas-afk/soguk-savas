@@ -2,6 +2,8 @@
 
 ## V0.9.4.1 — geliştirme sürüyor
 
+05: Gizli maddenin kamu sonucu uygulandığı anda kaydolur; üyelik haberi gizli bedelleri otomatik ifşa etmez. Mevcut KGB/CIA erişimi korunur; kısmi öğrenilen hükümler diğer maddeleri açmaz. Kısmi/tam gerçek ifşa tek ceza üretir. Yeni hedefli 26/26 ve protokol 24/24 geçti (~4,4 sn toplam). Eski otomatik üyelik-ifşa testi yeni açık kurala göre kamu sonucu + gerçek ifşa kontrolüne dönüştürüldü. Sıradaki: madde durumları ve bildirim kökü.
+
 04: Aynı kuruluş/devlet/süre kapsamı tekrar satılamaz; yeni süre uzatımının yalnız ek kapsamı değerlenir ve kapanışta çakışan süre ikinci kez ödüllendirilmez. İmza/lider hafızası uzatımda tekrarlanmaz; aynı ayrılmanın çakışan maddeleri tek ceza üretir. Koşullu/askıda/ihlal edilmiş kapsam ayrılır. Yeni hedefli 22/22, mevcut bütünlük 40/40 geçti. Bir test fixture’ı 1953’te olmayan Varşova Paktı yerine açıkça kurgusal ikinci kuruluşla düzeltildi. Sıradaki: kamu sonucu ve gizli hükümler.
 
 03: Süreli anlaşmada başlangıç >= bitiş ortak doğrulamada reddedilir; editör/karşı teklif/lider/konferans/doğrudan yabancı imza aynı denetimi kullanır. Süresiz ve geçerli gecikmeler korunur. Migration14 eski uygulanmamış imkânsız maddeleri silmeden, para vermeden açıkça işaretler. `node tests/v0941-treaties.cjs` 16/16 geçti (~1,4 sn). Sıradaki: üyeliği sürdürme kapsamı ve uzatımı.

@@ -43,6 +43,11 @@
     return { title: 'Diplomasi', html: h };
   };
   U.treatyCard = function (s, t, act) {
+    if(!Dp.visible(s,t))return '';
+    if(!Dp.fullKnown(s,t)){
+      var known=t.clauses.filter(function(c,i){return Dp.clauseVisible(s,t,i);});
+      return '<div class="card small"><b>'+E(Dp.secrecyState(s,t))+'</b><p class="muted">Anlaşmanın adı, tam taraf listesi ve başlangıç tarihi doğrulanmadı.</p>'+ (known.length?'<ul>'+known.map(function(c){return '<li>'+E(Dp.clauseText(s,c))+'</li>';}).join('')+'</ul>':'<p>Hükümlere ilişkin bilgi mevcut değil.</p>')+'</div>';
+    }
     var el = s.t - t.start;
     return '<div class="card ' + (t.status === 'broken' ? 'bad' : '') + '"><div class="row"><b>' + E(t.name) + (t.secret ? ' · gizli' + (t.revealed ? ' (ifşa)' : t.intelSeen && !Dp.hasSU(t) ? ' (istihbarat raporu)' : '') : '') + '</b><span class="sp"></span><span class="small muted">' + CW.dateStr(t.start) + (t.months ? ' · ' + Math.max(0, t.months - el) + ' ay kaldı' : ' · süresiz') + '</span></div><ul class="small">' + t.clauses.map(function (c) { return '<li>' + E(Dp.clauseText(s, c)) + ' <span class="muted">(' + E(Dp.clauseState(s, t, c)) + ')</span>' + U.breachControls(s, t, c) + '</li>'; }).join('') + '</ul>' + (act && Dp.hasSU(t) ? btn('Feshet', 'cancelTreaty', { v: t.id }, null, 'sm danger') : '<span class="pill">' + ({ active: 'yürürlükte', expired: 'süresi doldu', broken: 'bozuldu', cancelled: 'feshedildi' }[t.status]) + '</span>') + '</div>';
   };

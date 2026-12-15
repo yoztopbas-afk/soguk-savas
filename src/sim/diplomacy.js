@@ -337,6 +337,7 @@
       case 'cultural': if (Dp.hasSU(t)) { var oth = c.to === 'SU' ? F : X; if (oth) oth.cul = (oth.cul || 0) + 1; } break;
       case 'status': if (Dp.hasSU(t)) { if (Dp.statusVeto(s, c.to, c.status)) { c.broken = true; c.live = false; } else Dp.applyStatus(s, c.to, c.status, 'treaty'); } break;
     }
+    if(Dp.publicOutcome)Dp.publicOutcome(s,t,c);
   };
   // Süreli haklar yalnız yürürlükteki ve başlamış bir maddeyle varlığını sürdürür.
   // Bir hak için ikinci aktif anlaşma varsa ilk anlaşmanın sonu o hakkı kaldırmaz.
@@ -355,7 +356,7 @@
     if (t.months && el >= t.months) {
       Dp.endTreaty(s, t, 'expired');
       var routine = CW.Orgs && s.fa && s.fa.pol && s.fa.pol.renew && Dp.hasSU(t) && t.clauses.every(function (c) { return CW.Orgs.ROUTINE[c.type]; });
-      if (!routine && (!Dp.visible || Dp.visible(s,t))) CW.note(s, 'diplomacy', 'Anlaşma süresi doldu: ' + t.name, 'Yenilemek için Diplomasi panelinden yeni anlaşma önerin.', 'treaties'); // Gizli yabancı anlaşmanın kapanışı oyuncuya sızmaz.
+      if (!routine && (!Dp.fullKnown || Dp.fullKnown(s,t))) CW.note(s, 'diplomacy', 'Anlaşma süresi doldu: ' + t.name, 'Yenilemek için Diplomasi panelinden yeni anlaşma önerin.', 'treaties'); // Gizli yabancı anlaşmanın kapanışı oyuncuya sızmaz.
     }
     if (t.status !== 'active') return;
     if (t.lastTickT === s.t) return; t.lastTickT = s.t;

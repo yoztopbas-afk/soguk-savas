@@ -28,21 +28,33 @@
     g.usPlan = {since:s.t,review:s.t+P.planMonths,president:s.us.pres,doctrine:s.us.posture,pressure:pressure,goals:candidates.slice(0,2)};
     return g.usPlan;
   };
-  D.visible = function (s, t) { return !t.secret || D.hasSU(t) || !!t.revealed || !!t.intelSeen; };
-  D.exposeTreaty = function (s, t, reason) {
+  D.fullKnown = function(s,t){return !t.secret||D.hasSU(t)||!!t.revealed||!!t.intelSeen&&!Array.isArray(t.intelSeen.clauses);};
+  D.clauseVisible = function(s,t,index){return D.fullKnown(s,t)||(t.revealedClauses||[]).indexOf(index)>=0||!!t.intelSeen&&Array.isArray(t.intelSeen.clauses)&&t.intelSeen.clauses.indexOf(index)>=0;};
+  D.visible = function (s, t) { return D.fullKnown(s,t)||!!t.suspected||(t.revealedClauses||[]).length>0||!!t.intelSeen&&Array.isArray(t.intelSeen.clauses)&&t.intelSeen.clauses.length>0; };
+  D.secrecyState = function(s,t){return !t.secret?'Açık anlaşma':t.revealed?'Tam ifşa':(t.revealedClauses||[]).length?'Kısmi ifşa':t.intelSeen?'İstihbarat raporu':t.suspected?'Varlığından şüphe ediliyor':(t.publicOutcomes||[]).length?'Kamuya açık sonuç; hükümler gizli':'Gizli anlaşma';};
+  D.publicOutcome = function(s,t,c){
+    if(!t.secret||!c.executed||c.broken||c.state==='failed'||['org_join','territory','neutrality','status'].indexOf(c.type)<0)return;
+    var index=t.clauses.indexOf(c);t.publicOutcomes=t.publicOutcomes||[];
+    if(!t.publicOutcomes.some(function(x){return x.index===index;}))t.publicOutcomes.push({index:index,t:s.t,type:c.type});
+    // Kamu üyeliği zaten ortak siyasi haber yolundan duyurulur; gizli bedel/hükümler ifşa edilmez.
+  };
+  D.exposeTreaty = function (s, t, reason, indices) {
     if (!t.secret || t.revealed) return false;
-    t.revealed = s.t + 1; t.leakReason = reason;
-    CW.news(s, 'Gizli anlaşma açığa çıktı: ' + t.name, null, 2, 'diplomacy');
-    CW.hist(s, 'Gizli anlaşma ortaya çıktı: ' + t.name + '. ' + reason, 2, 'diplomacy');
-    t.parties.forEach(function (p) { t.parties.forEach(function (q) { if (p !== q) CW.remember(s, p, q, 'violation', -CW.TUNE.protocol.leakTrust, 'Gizli taahhüdün ifşası: ' + t.name); }); });
+    var partial=Array.isArray(indices),known=t.revealedClauses||[],fresh=partial?indices.filter(function(i){return typeof i==='number'&&Math.floor(i)===i&&i>=0&&i<t.clauses.length&&known.indexOf(i)<0;}):[];
+    if(partial&&!fresh.length)return false;
+    if(partial)t.revealedClauses=known.concat(fresh.filter(function(i,n){return fresh.indexOf(i)===n;}));else t.revealed = s.t + 1;
+    t.leakReason = reason;
+    CW.news(s, partial?'Gizli bir anlaşmanın bazı hükümleri açığa çıktı':'Gizli anlaşma açığa çıktı: ' + t.name, null, 2, 'diplomacy');
+    CW.hist(s, partial?'Gizli bir anlaşmanın bazı hükümleri öğrenildi.':'Gizli anlaşma ortaya çıktı: ' + t.name + '. ' + reason, 2, 'diplomacy');
+    if(t.exposurePenaltyApplied)return true;t.exposurePenaltyApplied=true;
+    t.parties.forEach(function (p) { t.parties.forEach(function (q) { if (p !== q) CW.remember(s, p, q, 'violation', -CW.TUNE.protocol.leakTrust, partial?'Gizli taahhüdün kısmi ifşası':'Gizli taahhüdün ifşası: ' + t.name); }); });
     if (D.hasSU(t)) { G.init(s).credibility.SU = Math.max(0, G.reliability(s, 'SU') - CW.TUNE.protocol.leakCred); CW.note(s, 'diplomacy', 'Gizli taahhüt ifşa oldu', t.name + ': ' + reason + '. İlişkiler ve güvenilirlik etkilendi; anlaşma masasında yeniden müzakere edilebilir.', 'treaties'); }
     return true;
   };
   D.monthSecrets = function (s) {
     s.treaties.forEach(function (t) {
       if (!t.secret || t.status !== 'active' || t.revealed) return;
-      var visible = t.clauses.some(function (c) { return c.executed && !c.broken && ['org_join', 'territory', 'neutrality', 'status'].indexOf(c.type) >= 0; });
-      if (visible) { D.exposeTreaty(s, t, 'Kamuya açık üyelik, toprak veya statü değişimi gizli taahhüdü görünür kıldı'); return; }
+      t.clauses.forEach(function(c){D.publicOutcome(s,t,c);});
       // Yeni casus motoru yok: yalnız mevcut KGB rapor erişimi / mevcut CIA programı kullanılır.
       if (!D.hasSU(t) && !t.intelSeen && t.parties.some(function (id) { var snap = s.kgb && s.kgb.snap && s.kgb.snap[id]; return CW.Know.lvl(s, id) >= 3 && snap && snap.t >= t.start; })) { t.intelSeen = { t: s.t, confidence: 'yüksek', reason: 'Mevcut güçlü istasyonun güncel raporu' }; CW.note(s, 'intel', 'Gizli anlaşmaya ilişkin rapor', t.name + ' · yüksek güven, rapor tarihi ' + CW.dateStr(s.t) + '. Kamuya açık değil.', 'intel'); }
       if (D.hasSU(t) && t.parties.some(function (id) { var p = s.cia && s.cia.prog[id]; return id !== 'SU' && p && p.off > CW.TUNE.protocol.ciaLeakAt && s.t - p.t0 >= CW.TUNE.protocol.leakMonths; })) D.exposeTreaty(s, t, 'Mevcut CIA faaliyetinin ortak yönetimdeki subay erişimi');
