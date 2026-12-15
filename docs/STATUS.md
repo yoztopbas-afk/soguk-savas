@@ -1,5 +1,9 @@
 # Durum (STATUS) — V0.9.4
 
+## V0.9.4.1 — geliştirme sürüyor
+
+Taban c7548fd; tek dal v0.9.4.1. Beş bildirilen anlaşma kusuru eski V094 kaynağında yeniden üretildi; ham başlangıç kanıtı docs/raporlar/v0941-baslangic.json. İlk düzeltme teslimat/uygulama oranına bağlı tekil kapanış ödülü. `node tests/v0941-treaties.cjs` 8/8; `node tests/statesmanship.cjs` 43/43 geçti (tek süreç, yaklaşık 0,6/2,9 sn). Nihai tam testler ve teslim henüz yapılmadı. 100 kampanya görevi kullanıcı isteğiyle iptal edildi; tamamlanmış gibi raporlanmaz. Plan: V0.9.4.1_PLAN.md. Sıradaki adım gizli üyelik bilgisinin oyuncu görünümünden ayrılması.
+
 ## V0.9.4 — teslim, 15 Aralık 2026
 
 Kaynakdbd1235 / [Actions49528236755](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49528236755): altı komut çıkış0;277unit,21tarih bandı,7senaryo,3seed/420ay üst sınırı fuzz;105hedefli ve138tarayıcı kontrolü;12kampanyada9×2006/3×doğal çöküş,Guard/NaN/uygulanamayan0. Son salt okunur borç sütunu düzeltmesi b1527e4 sonrası107hedefli geçti;3ayda durum/RNG hash eşdeğerliği korundu. İlk12çıktının dış borç sütunu geçersiz işaretlendi, diğer sonuçlar korundu.

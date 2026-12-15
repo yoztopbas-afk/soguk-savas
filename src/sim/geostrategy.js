@@ -80,9 +80,11 @@
     if ((!t.geo && t.escrow === undefined) || t.settled) return; t.settled = true;
     if (t.escrow > 0 && s.geo.us) { s.geo.us.cash += t.escrow; s.geo.us.refunded += t.escrow; t.escrow = 0; }
     if (!t.geo) return;
-    if (status === 'expired') ['SU', 'USA'].forEach(function (sp) {
-      if (t.parties.indexOf(sp) < 0 || !t.clauses.some(function (c) { return c.from === sp; })) return;
-      t.parties.forEach(function (id) { if (id !== sp && !t.clauses.some(function (c) { return c.from === sp && c.broken; })) G.promise(s, sp, id, true, 'Vadesi tamamlanan anlaşma: ' + t.name); });
+    if (status === 'expired') t.parties.forEach(function (sp) {
+      var own = t.clauses.filter(function (c) { return c.from === sp; });
+      if (!own.length) return;
+      var fraction = own.some(function(c){return c.broken;}) ? 0 : CW.sum(own, function (c) { return D.fulfillment(s, t, c); }) / own.length;
+      t.parties.forEach(function (id) { if (id !== sp) G.promise(s, sp, id, true, 'Gerçekleşen taahhütlerin kapanışı: ' + t.name, fraction / (t.parties.length - 1)); });
     });
   };
   G.integrations = function (s) {

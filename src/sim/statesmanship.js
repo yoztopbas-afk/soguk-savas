@@ -32,10 +32,12 @@
   };
   G.log = function (s, text) { var g = G.init(s); g.log.unshift({ t: s.t, text: text }); if (g.log.length > 24) g.log.length = 24; };
   G.reliability = function (s, id) { return s.geo && s.geo.credibility[id] !== undefined ? s.geo.credibility[id] : 0.6; };
-  G.promise = function (s, who, other, kept, reason) {
-    var g = G.init(s); g.credibility[who] = CW.clamp(G.reliability(s, who) + (kept ? CW.TUNE.geo.promiseGain : -CW.TUNE.geo.promiseLoss), 0, 1);
-    CW.remember(s, other, who, kept ? 'treaty' : 'violation', kept ? 4 : -12, reason);
-    if (other !== 'SU') G.memory(s, other, who, kept ? 2 : -5, reason);
+  G.promise = function (s, who, other, kept, reason, fraction) {
+    var weight = fraction === undefined ? 1 : CW.clamp(fraction, 0, 1);
+    if (!weight) return;
+    var g = G.init(s); g.credibility[who] = CW.clamp(G.reliability(s, who) + (kept ? CW.TUNE.geo.promiseGain : -CW.TUNE.geo.promiseLoss) * weight, 0, 1);
+    CW.remember(s, other, who, kept ? 'treaty' : 'violation', (kept ? 4 : -12) * weight, reason);
+    if (other !== 'SU') G.memory(s, other, who, (kept ? 2 : -5) * weight, reason);
   };
   G.deterrence = function (s, sp, id) {
     var c = s.countries[id], power = sp === 'SU' ? s.countries.SU.mil : s.us.mil;

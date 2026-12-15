@@ -2,6 +2,19 @@
 (function () {
   'use strict';
   var D = CW.Diplomacy;
+  // Gerçek teslimat/uygulama kanıtı; koşulun hiç açılmaması başarı veya ihlal değildir.
+  D.fulfillment = function (s, t, c) {
+    if (c.broken || c.state === 'failed' || c.waivedUntil !== undefined) return 0;
+    var duration = Math.max(0, (t.months || Math.max(0, s.t - t.start)) - (c.phase || 0));
+    if (c.type === 'aid') return c.amt > 0 && duration > 0 ? CW.clamp((c.delivered || 0) / (c.amt * duration / 12), 0, 1) : 0;
+    if (c.type === 'credit') return c.amt > 0 ? CW.clamp((c.delivered || 0) / c.amt, 0, 1) : 0;
+    if (c.type === 'mil_aid') {
+      var monthly = c.from === 'SU' ? 0.15 : CW.TUNE.dip.foreignArmsMonthly;
+      return duration > 0 ? CW.clamp((c.delivered || 0) / (monthly * duration), 0, 1) : 0;
+    }
+    if (['tech','concession','territory','ceasefire','neutrality','org_join','reduce_presence','armscontrol','status'].indexOf(c.type) >= 0) return c.executed ? 1 : 0;
+    return duration > 0 ? CW.clamp((c.appliedMonths || 0) / duration, 0, 1) : 0;
+  };
   D.TYPES.org_maintain = 'Kuruluş üyeliğini sürdürme';
   D.pendingPactVeto = function (s,oid,id) {
     var o=s.orgs[oid]; if(!o||!D.milOrg(o)||!D.pactSide(s,o))return null;

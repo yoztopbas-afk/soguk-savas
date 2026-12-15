@@ -364,6 +364,7 @@
       if (!ready) { if (c.live) { c.live = false; Dp.closeRight(s, c); } return; }
       if (!c.live && el >= c.phase) Dp.startClause(s, t, c);
       if (!c.live) return;
+      if (c.appliedT !== s.t) { c.appliedT = s.t; c.appliedMonths = (c.appliedMonths || 0) + 1; }
       var X = s.countries[c.to];
       if (c.type === 'aid' && c.from === 'SU' && X) { X.aidSU += c.amt / 1000 * 1.2; c.delivered = (c.delivered || 0) + c.amt / 12; }
       if (CW.Statesmanship && CW.Statesmanship.delivery) CW.Statesmanship.delivery(s, t, c);

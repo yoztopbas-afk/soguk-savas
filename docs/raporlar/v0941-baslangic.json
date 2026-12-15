@@ -1,0 +1,14 @@
+{
+  "taban": "c7548fd (oyun kaynağı 4bf56ae ile aynı)",
+  "komut": "node tests/v0941-before.cjs C:/Users/Sadi/Documents/soguk-savas-v094",
+  "seed": 20261215,
+  "fixture": "Sentetik kontrollü test; tarihsel veri değil",
+  "bulgular": [
+    {"id": 1, "delivered": 0, "credibility": 0.62},
+    {"id": 2, "visible": false, "sizanAd": "Kurgusal gizli üyelik", "sizanKimlik": "t7", "sizanTarih": "Eylül 1953"},
+    {"id": 3, "phase": 12, "months": 12, "accepted": true, "status": "expired", "member": false},
+    {"id": 4, "acceptedTwice": true, "additionalMemory": 1},
+    {"id": 5, "publicMember": true, "visibleBeforeMonthlyCheck": false, "fullyRevealedAfterCheck": true}
+  ],
+  "bagimsizZip": "Downloads ve Documents kökünde bulunamadı; aynı beş kusur korunmuş V094 kaynağında doğrudan yeniden üretildi."
+}
