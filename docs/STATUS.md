@@ -2,6 +2,8 @@
 
 ## V0.9.4.1 — geliştirme sürüyor
 
+08: Ekonomi → Hazine ekranına dört kullanım, gerçek kaynak/borç payı, tutar/kalan bakiye, süre/para arzı/faiz/risk ve ortak Forecast karşılaştırması bağlandı. Önizleme sonrası oyun/tutar değişirse uygulama yeni önizleme ister. İç borç ekranı da bu önizlemeye yönlenir; kalan fon iadesi açık mali etkiyle gösterilir. `node --check src/ui/treasuryui.js` ve `node tools/build.cjs` geçti (77 modül). Tarayıcı akışları henüz çalıştırılmadı; aynı dal CI doğrulamasına hazırlanıyor.
+
 07: Ortak hazine motoru eklendi. Gerçek nakit/aylık tahmin/yaklaşan anapara ve açık ayrılır. Fon bir defa ayrılır; uygulandıkça dolaşıma ve mevcut sermaye hesabına geçer, normal yıllık bütçeye ikinci gider yazılmaz. Geçici hizmet desteği boş kapasiteyle sınırlı; fiyat fonu mevcut yasanın yürürlüğünü bekler. Kısmi iç/dış ödeme ve yüksek faiz önceliği mevcut `repay` yoluna bağlandı; döviz/ruble ayrımı korundu. 17/17 yeni muhasebe kontrolü geçti (~3,5 sn, tek süreç); nihai kampanya/perf/UI henüz yapılmadı. Sıradaki: hazine ekranı ve önizleme.
 
 06: Uygulama başarısızlığı artık kasıtlı ihlal/ceza değildir; madde kartı tarih/önkoşul/uygulama/kısmi-tam sonuç/askı/başarısızlık/ihlal durumlarını ayırır. Eksik eski `failed.reason` → “undefined” gösterimi, eksik ihlal ctx çökmesi ve geçersiz ülke adı çözümlemesi düzeltildi. Claude’un özgül not örneği bulunamadı; aynı sorunun kesin kaynağı bulundu iddiası yok. Yeni imza/yenilemede eski teslimat metadata’sı taşınmaz. Hedefli31/31 ve bütünlük40/40 geçti (~4,7 sn). Ara kontrolde başarısız maddenin yeniden bekleyen sayılması yakalanıp kaynak koşulu düzeltildi. Sıradaki: ortak hazine muhasebesi.

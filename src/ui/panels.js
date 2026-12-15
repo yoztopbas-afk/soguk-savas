@@ -44,9 +44,10 @@
     return h;
   };
   P.economy = function (s) {
-    var e = s.econ, B = e.budget, T = U.tabs('eco', [['brief', 'Durum ve kararlar'], ['bud', 'Bütçe ve politika'], ['inv', 'Yatırımlar'], ['plan', 'Beş yıllık plan'], ['debt', 'Borç ve döviz'], ['prog', 'Programlar'], ['sum', 'Göstergeler'], ['det', 'Ayrıntılı veri']]);
+    var e = s.econ, B = e.budget, T = U.tabs('eco', [['brief', 'Durum ve kararlar'], ['bud', 'Bütçe ve politika'], ['treasury','Hazine'], ['inv', 'Yatırımlar'], ['plan', 'Beş yıllık plan'], ['debt', 'Borç ve döviz'], ['prog', 'Programlar'], ['sum', 'Göstergeler'], ['det', 'Ayrıntılı veri']]);
     var h = T.html;
     if (T.cur === 'brief') h += U.ecoBrief(s);
+    if (T.cur === 'treasury' && U.treasuryPanel) h += U.treasuryPanel(s);
     if (T.cur === 'plan' && U.planTab) h += U.planTab(s); // V0.8.7
     if (T.cur === 'sum') {
       h += '<div class="card"><b>' + CW.Economy.model(s) + '</b><div class="muted">Planlama: ' + D.laws.planning.levels[s.laws.planning] + ' · Fiyatlar: ' + D.laws.prices.levels[s.laws.prices] + ' · Mülkiyet: ' + D.laws.ownership.levels[s.laws.ownership] + '</div></div>';
@@ -121,7 +122,7 @@
   H.polSel = function (el) { U.res(CW.Economy.setPolicy(U.s, el.dataset.k, +el.value)); };
   H.polChk = function (el) { U.res(CW.Economy.setPolicy(U.s, el.dataset.k, el.checked)); };
   H.share = function () { var sh = {}; document.querySelectorAll('[data-c=share]').forEach(function (x) { sh[x.dataset.k] = +x.value; }); U.res(CW.Economy.setShares(U.s, sh)); };
-  H.repay = function (el) { U.res(CW.Economy.repay(U.s, el.dataset.v)); };
+  H.repay = function (el) { var d=U.s.econ.debt.filter(function(x){return x.id===el.dataset.v;})[0];if(d&&d.kind==='dom'){U.treasuryDraft={kind:'repay',target:'consumer',debt:d.id,amount:d.principal};U.treasuryForecast=null;U.treasuryReviewed=null;U.tab.eco='treasury';U.open('economy');return;}U.res(CW.Economy.repay(U.s, el.dataset.v)); };
   H.restructure = function (el) { U.res(CW.Economy.restructure(U.s, el.dataset.v)); };
   H.bonds = function () { U.res(CW.Economy.issueBonds(U.s, document.getElementById('bondAmt').value, document.getElementById('bondTerm').value)); };
   H.gold = function () { U.res(CW.Economy.sellGold(U.s, document.getElementById('goldT').value)); };
