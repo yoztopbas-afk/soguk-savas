@@ -381,7 +381,7 @@
       if (repairs.length) s.mapDirty = true;
     } },
     { id: 4, ver: '0.9.2', why: 'Bölgesel askerî yardım maddesi', fn: function (s, fixed) {
-      (s.treaties || []).forEach(function (t) { (t.clauses || []).forEach(function (c) { if (c.type === 'arms') { c.type = 'mil_aid'; fixed.push('Askerî yardım maddesi düzeltildi: ' + t.name); if (/undefined/.test(t.name || '')) t.name = CW.Diplomacy.autoName(s, t); } }); });
+      (s.treaties || []).forEach(function (t) { (t.clauses || []).forEach(function (c) { if (c.type === 'arms') { c.type = 'mil_aid'; if (!t.name || /undefined/.test(t.name)) t.name = CW.Diplomacy.autoName(s, t); fixed.push('Askerî yardım maddesi düzeltildi: ' + t.name); } }); });
     } },
     { id: 5, ver: '0.9.2', why: 'Geçersiz kurum başkanları ve lider hedefi', fn: function (s, fixed) {
       Object.keys(s.inst || {}).forEach(function (k) {

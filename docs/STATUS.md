@@ -2,6 +2,8 @@
 
 ## V0.9.4.1 — geliştirme sürüyor
 
+Ek doğrulama: Özgün iki1978 kaydı salt okunur açıldı; migration15, tüm migrasyonlarda idempotentlik ve kayıt/yükleme geçti (~1,7 sn). Gerçek `undefined` onarım bildirimi kaynağı bulundu: eski askerî yardım maddesi mesajı anlaşma adı onarılmadan oluşturuluyordu. Eski kaynakta özgün1978 dosyasıyla yeniden üretildi; mesaj sırası düzeltildi, özgün dosyalar değişmedi. Yeni hedefli32/32 geçti. Kanıt: docs/raporlar/v0941-legacy1978.json.
+
 08: Ekonomi → Hazine ekranına dört kullanım, gerçek kaynak/borç payı, tutar/kalan bakiye, süre/para arzı/faiz/risk ve ortak Forecast karşılaştırması bağlandı. Önizleme sonrası oyun/tutar değişirse uygulama yeni önizleme ister. İç borç ekranı da bu önizlemeye yönlenir; kalan fon iadesi açık mali etkiyle gösterilir. `node --check src/ui/treasuryui.js` ve `node tools/build.cjs` geçti (77 modül). Tarayıcı akışları henüz çalıştırılmadı; aynı dal CI doğrulamasına hazırlanıyor.
 
 07: Ortak hazine motoru eklendi. Gerçek nakit/aylık tahmin/yaklaşan anapara ve açık ayrılır. Fon bir defa ayrılır; uygulandıkça dolaşıma ve mevcut sermaye hesabına geçer, normal yıllık bütçeye ikinci gider yazılmaz. Geçici hizmet desteği boş kapasiteyle sınırlı; fiyat fonu mevcut yasanın yürürlüğünü bekler. Kısmi iç/dış ödeme ve yüksek faiz önceliği mevcut `repay` yoluna bağlandı; döviz/ruble ayrımı korundu. 17/17 yeni muhasebe kontrolü geçti (~3,5 sn, tek süreç); nihai kampanya/perf/UI henüz yapılmadı. Sıradaki: hazine ekranı ve önizleme.

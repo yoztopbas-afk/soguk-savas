@@ -1,0 +1,64 @@
+{
+  "readOnly": true,
+  "rows": [
+    {
+      "label": "soguk-savas-1978-7.json",
+      "month": 304,
+      "migration": 15,
+      "treasury": 0,
+      "roundtrip": true,
+      "idempotent": true,
+      "repairs": [
+        "Ana bölge iade edildi: ISR (Mısır → İsrail)",
+        "Ana bölge iade edildi: JOR (İsrail → Ürdün)",
+        "Askerî yardım maddesi düzeltildi: Çin Halk Cumhuriyeti–Kuzey Kore Askerî yardım",
+        "Askerî yardım maddesi düzeltildi: Türkiye–Mısır Askerî yardım",
+        "Tarafsızlıkla uyumsuz askerî bağlar düzeltildi: Finlandiya",
+        "Tarafsızlıkla uyumsuz askerî bağlar düzeltildi: Türkiye",
+        "Siyasi profil ve hükümet başkanı onarıldı: İspanya",
+        "Siyasi profil ve hükümet başkanı onarıldı: Türkiye",
+        "Siyasi profil ve hükümet başkanı onarıldı: El Salvador",
+        "Siyasi profil ve hükümet başkanı onarıldı: Küba",
+        "Siyasi profil ve hükümet başkanı onarıldı: Bolivya",
+        "Siyasi profil ve hükümet başkanı onarıldı: Mısır",
+        "Siyasi profil ve hükümet başkanı onarıldı: Liberya",
+        "Siyasi profil ve hükümet başkanı onarıldı: İsrail",
+        "Siyasi profil ve hükümet başkanı onarıldı: Maskat ve Umman",
+        "Siyasi profil ve hükümet başkanı onarıldı: İran",
+        "Siyasi profil ve hükümet başkanı onarıldı: Kamboçya",
+        "Siyasi profil ve hükümet başkanı onarıldı: İspanyol Ginesi",
+        "Siyasi profil ve hükümet başkanı onarıldı: Portekiz Timoru",
+        "Eski askerî yardım günlük adı onarıldı: Çin Halk Cumhuriyeti–Kuzey Kore Askerî yardım",
+        "Eski askerî yardım günlük adı onarıldı: Türkiye–Mısır Askerî yardım"
+      ]
+    },
+    {
+      "label": "GPT_Soguk_Savas_Aktif_1978.json",
+      "month": 304,
+      "migration": 15,
+      "treasury": 0,
+      "roundtrip": true,
+      "idempotent": true,
+      "repairs": [
+        "Askerî yardım maddesi düzeltildi: Çin Halk Cumhuriyeti–Kuzey Kore Askerî yardım",
+        "Sona eren süreli hak kaldırıldı: GPT — liman/üs ve yardım (Küba)",
+        "Sona eren süreli hak kaldırıldı: GPT — liman/üs ve yardım (Küba)",
+        "Sona eren süreli hak kaldırıldı: GPT — liman/üs ve yardım (Suriye)",
+        "Sona eren süreli hak kaldırıldı: GPT — liman/üs ve yardım (Suriye)",
+        "Sona eren süreli hak kaldırıldı: GPT — liman/üs ve yardım (Mısır)",
+        "Sona eren süreli hak kaldırıldı: GPT — liman/üs ve yardım (Mısır)",
+        "Tarafsızlıkla uyumsuz askerî bağlar düzeltildi: Finlandiya",
+        "Siyasi profil ve hükümet başkanı onarıldı: İspanya",
+        "Siyasi profil ve hükümet başkanı onarıldı: Portekiz",
+        "Siyasi profil ve hükümet başkanı onarıldı: Guatemala",
+        "Siyasi profil ve hükümet başkanı onarıldı: Peru",
+        "Siyasi profil ve hükümet başkanı onarıldı: Liberya",
+        "Siyasi profil ve hükümet başkanı onarıldı: Maskat ve Umman",
+        "Siyasi profil ve hükümet başkanı onarıldı: İran",
+        "Siyasi profil ve hükümet başkanı onarıldı: Kamboçya",
+        "Siyasi profil ve hükümet başkanı onarıldı: İspanyol Ginesi",
+        "Eski askerî yardım günlük adı onarıldı: Çin Halk Cumhuriyeti–Kuzey Kore Askerî yardım"
+      ]
+    }
+  ]
+}
