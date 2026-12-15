@@ -23,11 +23,13 @@ jobs:
         run: |
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
-      - name: Alti zorunlu test (tek worker, sirali)
+      - name: Sirali test kayit aracini hazirla
         shell: bash
         run: |
           mkdir -p validation
-          run_test() {
+          cat > validation/run-test.sh <<'SH'
+          #!/usr/bin/env bash
+          set -e
             name="$1"; shift
             start=$(date +%s)
             set +e
@@ -38,19 +40,30 @@ jobs:
             echo "$name exit=$code seconds=$elapsed" | tee -a validation/summary.txt
             cat "validation/$name.stdout.log"
             cat "validation/$name.stderr.log" >&2
-            return "$code"
-          }
-          run_test build node tools/build.cjs
-          run_test targeted node tests/statesmanship.cjs
-          run_test integrity node tests/treaty-integrity.cjs
-          run_test protocols node tests/diplomatic-protocols.cjs
-          run_test ui-v093 python3 tests/ui-v093.py
-          run_test ui-v094 python3 tests/ui-v094.py
-          run_test unit node tests/run-tests.cjs
-          run_test history node tests/history.cjs
-          run_test scenarios node tests/scenarios.cjs
-          run_test fuzz node tests/fuzz.cjs 3 420
-          run_test ui python3 tests/ui-smoke.py
+            exit "$code"
+          SH
+      - name: Tek HTML build
+        run: bash validation/run-test.sh build node tools/build.cjs
+      - name: V093 hedefli 43
+        run: bash validation/run-test.sh targeted node tests/statesmanship.cjs
+      - name: V094 butunluk
+        run: bash validation/run-test.sh integrity node tests/treaty-integrity.cjs
+      - name: V094 protokoller
+        run: bash validation/run-test.sh protocols node tests/diplomatic-protocols.cjs
+      - name: V093 arayuz 34
+        run: bash validation/run-test.sh ui-v093 python3 tests/ui-v093.py
+      - name: V094 arayuz
+        run: bash validation/run-test.sh ui-v094 python3 tests/ui-v094.py
+      - name: Unit 277 (tek worker)
+        run: bash validation/run-test.sh unit node tests/run-tests.cjs
+      - name: Tarih 21 bant
+        run: bash validation/run-test.sh history node tests/history.cjs
+      - name: Yedi senaryo
+        run: bash validation/run-test.sh scenarios node tests/scenarios.cjs
+      - name: Fuzz 3 seed 420 ay ust sinir
+        run: bash validation/run-test.sh fuzz node tests/fuzz.cjs 3 420
+      - name: Eski arayuz 68
+        run: bash validation/run-test.sh ui python3 tests/ui-smoke.py
       - name: On iki tam kampanya (tek worker, sirali)
         if: success() && contains(github.event.head_commit.message, '[campaigns]')
         run: |

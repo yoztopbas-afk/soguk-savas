@@ -51,7 +51,7 @@
 
   // X ülkesi açısından madde değeri
   Dp.value = function (s, cl, xid, proposer) {
-    if (Dp.rightCoverage && Dp.rightCoverage(s, cl) >= 0) return { v: 0, why: 'Mevcut hak; yeni taviz değildir' };
+    if (cl.type !== 'concession' && Dp.rightCoverage && Dp.rightCoverage(s, cl) >= 0) return { v: 0, why: 'Mevcut hak; yeni taviz değildir' };
     var X = s.countries[xid]; if (!X) return { v: 0, why: '' };
     var nato = CW.isMember(s, 'NATO', xid), need = Dp.need(X), rel = s.rel[xid] ? s.rel[xid][proposer === 'USA' ? 'USA' : 'SU'] : { trust: 0, threat: 0 };
     var nonal = Math.abs(CW.orient(s, xid)) < 0.3 && ['IND', 'EGY', 'YUG', 'IDN', 'MMR', 'AFG', 'SWE', 'AUT', 'FIN', 'CHE'].indexOf(xid) >= 0;

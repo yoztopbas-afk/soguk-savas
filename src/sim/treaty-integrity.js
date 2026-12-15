@@ -17,7 +17,7 @@
       t.clauses.forEach(function (cl) {
         if (cl.type !== 'org_join' || cl.org !== oid || cl.from !== id) return;
         if (t.status === 'active' && !cl.broken && !cl.executed && (!t.months || s.t - t.start < t.months)) pending = { treaty: t, clause: cl };
-        else if (!pending) { status = cl.broken ? 'breached' : cl.executed ? 'former' : 'failed'; reason = cl.reason || (cl.executed ? 'Eski üye' : 'Önceki taahhüt tamamlanmadı'); }
+        else if (!pending) { status = cl.state === 'failed' ? 'failed' : cl.broken ? 'breached' : cl.executed ? 'former' : 'failed'; reason = cl.reason || (cl.executed ? 'Eski üye' : 'Önceki taahhüt tamamlanmadı'); }
       });
     });
     if (pending) {

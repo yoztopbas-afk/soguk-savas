@@ -2,6 +2,8 @@
 
 ## V0.9.4 geliştirmesi — 15 Aralık 2026
 
+İkinci CI kaynak697714e: V09343, bütünlük32, protokol22, V093 UI34 ve V094 UI36 geçti. Unit276/277: verilmiş taviz olumsuz değerlemesi yeni hak sorgusunca yanlışlıkla sıfırlanıyordu; eski test beklentisi değiştirilmeden düzeltildi. Son bütünlük35/35 ve protokol22/22 yerelde geçti. Son kaynak için altı komut, 12 kampanya ve perf yeniden CI'ya gönderiliyor; önceki koşuda bu aşamalara gelinmedi.
+
 Ayrı `v0.9.4` dalı, taban `ccb806a`. COMECON mükerrer imzalı/gecikmeli katılım gerçek yeni oyun durumunda yeniden üretildi. Ortak üyelik sorgusu, atomik hak/çelişki denetimi, gerçek teslimata bağlı koşullar, üyeliği sürdürme yükümlülüğü ve tek seferlik ihlal kaydı eklendi. Yetim/lideri değişmiş/savaşa girmiş görüşme güvenli kapanır veya yeniden değerlendirilir. Gizli anlaşma ile kanal ayrıldı; konferanslar ortak çok taraflı Diplomacy yolunda kısmi anlaşma oluşturur. ABD'nin üç yıllık odak ve ilerleme kaydı, 27 kaynaklı siyasi profil eklendi. Portreler ve VERSION3/SCHEMA0.9 korunuyor.
 
 Gerçek yerel sonuç: `node tests/statesmanship.cjs` 43/43; `node tests/treaty-integrity.cjs` 30/30; `node tests/diplomatic-protocols.cjs` 22/22. `node tools/build.cjs` başarılı (75 modül). İki özgün 1978 kaydı açıldı, 11 migrasyonun tekrarı ve kayıt döngüsü geçti; V092 tabanına karşı anlaşmalar/ekonomi/ilişkiler ve persona dışındaki ülke alanları aynı. HTML iki gömülü betikle ayrıştırıldı; yeni oyun döngüsü geçti. VERSION3/SCHEMA0.9; aday etiketi 0.9.4. Uzun altı komut, yeni tarayıcı akışları, 12 kampanya ve aynı CPU performans kıyası henüz çalıştırılmadı. Bu aşama tamamlanmış V0.9.4 teslimi değildir. Boş RAM ~1,1GB; yerel ağır kampanya başlatılmadı. Sırada CI doğrulaması.
