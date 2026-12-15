@@ -7,7 +7,7 @@
 
 ## V0.9.3 geliştirmesi — 15 Aralık 2026
 
-Dal `v0.9.3`, taban a4f7445. İlk iki geliştirme commitinin altı zorunlu testi geçti. Japon lider akışı regresyonu fonlanmış müttefik istikrar desteğiyle düzeltildi. d25e2fd:34 hedefli geçti, unit276/277; Çin ittifaktan ülke AI adımında ayrıldığında sonraki tarih kontrolü kopuşu kaydetmiyordu. Gerçek önceki ittifak ve ideolojik koşullarla ay sırası boşluğu düzeltildi; alternatif rejim/ittifaksız durum testleri koruyor. Son hedefli36/36 (~5 sn). Eski test beklentileri değiştirilmedi. İki1978 kaydının V092 karşılaştırması/migrasyon tekrarı/kayıt döngüsü geçti. Tam regresyon, UI,12 kampanya ve performans yeniden bekleniyor; sürüm0.9.2. Ayrıntı: V0.9.3_CHANGELOG.md (aday).
+Dal `v0.9.3`, taban a4f7445. 1e66c6e CI:36 hedefli ve277/277 unit geçti; tarih20/21,1980 SSCB/ABD oranı bant dışında. Ağ kıyasında Sovyet iç üretimi sayılırken ABD iç üretimi dolar ağından dışlanıyordu; aynı üretim kapsamı düzeltildi, bantlar değiştirilmedi. Geçersiz ülke seçimi etkin lidere döner; Pekin anlatısı güncel lideri kullanır. Son hedefli38/38 (~6 sn). Eski test beklentileri değişmedi. İki1978 kaydının V092 karşılaştırması/migrasyon tekrarı/kayıt döngüsü geçti. Tam regresyon, UI,12 kampanya ve performans yeniden bekleniyor; sürüm0.9.2. Ayrıntı: V0.9.3_CHANGELOG.md (aday).
 
 ## V0.9.2 — önceki doğrulanmış teslim
 

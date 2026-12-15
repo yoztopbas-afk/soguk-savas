@@ -184,7 +184,7 @@
       { t: 'Görmezden gel: blöf olduğunu düşünüyoruz', eff: function (s) { s.flags.sdiAnswer = 'none'; CW.Politics.factionShock(s, { mil: -4 }); } }
     ] });
   def({ id: 'us_china_opening', defIdx: 1, cat: 'diplomacy', critical: false, once: true, title: 'Washington–Pekin yakınlaşması', cond: no,
-    text: 'Amerikan başkanı Pekin\'de Mao ile el sıkıştı. İki ülke Sovyet "hegemonyacılığına" karşı ortak bildiri yayımladı. Üçgen diplomasi başladı: artık Moskova iki cephede rakiple karşı karşıya.',
+    text: function (s) { var c = s.countries.CHN; return 'Amerikan başkanı Pekin\'de ' + (c && c.alive ? c.leader : 'Çin temsilcileri') + ' ile görüştü. İki ülke Sovyet "hegemonyacılığına" karşı ortak bildiri yayımladı. Üçgen diplomasi başladı: artık Moskova iki cephede rakiple karşı karşıya.'; },
     opts: [
       { t: 'Pekin\'e yaklaş: sınır görüşmeleri ve ticaret teklifi', eff: function (s) { var C = s.countries.CHN; C.relBase.SU = (C.relBase.SU || 0) + 12; CW.remember(s, 'CHN', 'SU', 'treaty', 8, 'Sovyet sınır görüşmesi teklifi'); CW.Politics.factionShock(s, { hard: -3, reform: 2 }); } },
       { t: 'Washington ile yumuşamayı derinleştir, ABD\'yi Pekin\'den uzak tut', eff: function (s) { CW.tens(s, -(6)); CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Sovyet yumuşama girişimi'); s.us.hawk = Math.max(0, s.us.hawk - 0.03); } },

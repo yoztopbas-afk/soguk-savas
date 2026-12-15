@@ -38,6 +38,7 @@ with sync_playwright() as p:
         check(tag+'KGB aralığı ve güveni görünür', 'güven' in page.locator('#pbody').inner_text())
         # Gizli kişilik gerçeğine UI erişmeye kalkarsa test hata verir.
         check(tag+'Arayüz gizli kişiliği doğrudan okumaz',page.evaluate("(()=>{const G=CW.Statesmanship,old=G.persona;G.persona=()=>{throw Error('gizli kişilik sızıntısı')};try{return CW.UI.leaderDesk(CW.UI.s).includes('KGB')}finally{G.persona=old}})()"))
+        check(tag+'Artık geçerli olmayan ülke seçimi etkin lidere döner',page.evaluate("(()=>{const U=CW.UI,old=U.geoCountry;U.geoCountry='ZZZ';try{const html=U.leaderDesk(U.s);return !!html&&U.s.countries[U.geoCountry].alive}finally{U.geoCountry=old}})()"))
         # Açık kurgusal fixture: zorlayıcı üs talebi, düşük güven, pazarlık.
         page.evaluate("CW.UI.s.rel.EGY.SU.trust=0")
         page.locator('[data-a=geoOpen]').click()

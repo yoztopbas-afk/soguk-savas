@@ -4,6 +4,8 @@
   var U = CW.UI, G = CW.Statesmanship, E = CW.esc, H = U.H, btn = U.btn;
   U.leaderDesk = function (s) {
     var id = U.geoCountry || 'EGY', c = s.countries[id], g = s.geo, opts = Object.values(s.countries).filter(function (x) { return x.alive && x.id !== 'SU' && (x.id === 'USA' || CW.Polity.real(x)); });
+    if (!opts.length) return '<p class="muted">Görüşülebilecek etkin devlet lideri yok.</p>';
+    if (!c || !c.alive || !opts.some(function (x) { return x.id === id; })) { id = opts[0].id; c = s.countries[id]; U.geoCountry = id; }
     var h = '<p class="muted small">Kişilik değerleri tarihsel hüküm değil, oyun kalibrasyonudur. KGB değerlendirmeleri tahmindir; imza anında kaynaklar ve muhatabın kararı yeniden doğrulanır.</p>';
     h += '<div class="card"><label>Görüşülecek lider</label><select data-c="geoCountry">' + opts.map(function (x) { return '<option value="' + x.id + '"' + (x.id === id ? ' selected' : '') + '>' + E(x.name) + '</option>'; }).join('') + '</select><p>' + E(id === 'USA' ? s.us.presName : c.leader) + '</p>';
     h += '<select id="geoMode"><option value="bilateral">İkili görüşme</option><option value="summit">Zirve oturumu</option><option value="secret">Gizli diplomatik kanal</option><option value="crisis">Kriz diplomasisi</option></select>' + btn('Görüşmeyi aç', 'geoOpen', { v: id }) + '</div>';

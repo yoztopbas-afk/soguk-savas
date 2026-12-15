@@ -42,12 +42,12 @@ jobs:
           }
           run_test build node tools/build.cjs
           run_test targeted node tests/statesmanship.cjs
+          run_test ui-v093 python3 tests/ui-v093.py
           run_test unit node tests/run-tests.cjs
           run_test history node tests/history.cjs
           run_test scenarios node tests/scenarios.cjs
           run_test fuzz node tests/fuzz.cjs 3 420
           run_test ui python3 tests/ui-smoke.py
-          run_test ui-v093 python3 tests/ui-v093.py
       - name: On iki tam kampanya (tek worker, sirali)
         if: success() && contains(github.event.head_commit.message, '[campaigns]')
         run: |

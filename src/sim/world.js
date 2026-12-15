@@ -354,7 +354,9 @@
     u.deficit = u.defense + u.aid + social + u.debt * u.rate * 0.7 - rev;
     u.debt = Math.max(0.1, u.debt + u.deficit / 12 - u.debt * (u.growth + u.infl) / 12 + (u.hegemony < 0.4 ? u.debt * 0.001 : 0));
     // Hegemonya: dolar ağı vs alternatif ağlar
-    var dollar = 0, alt = 0, tot = 0, integration = CW.Statesmanship ? CW.Statesmanship.integrations(s) : null;
+    // Aynı kapsam: iki ödeme ağının da kendi ülkesindeki üretimi sayılır.
+    // SSCB alt ağında tam sayılırken ABD'yi dolar ağından dışlamak asimetrik olurdu.
+    var dollar = u.gdp, alt = 0, tot = 0, integration = CW.Statesmanship ? CW.Statesmanship.integrations(s) : null;
     Object.values(s.countries).forEach(function (c) {
       if (!c.alive || c.id === 'USA') return; var g = c.id === 'SU' ? s.econ.gdp * 3.8 : c.gdp; tot += g;
       dollar += g * (CW.Statesmanship ? CW.Statesmanship.dollarIntegration(s, c.id) : 0);
