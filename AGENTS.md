@@ -88,3 +88,14 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.8.8 Prezidyum hırsları (`sim/ambition.js`), Çin kararları (`sim/chinaai.js`), 1991 sonrası olaylar (`sim/post91.js`) ve Batı'daki tarihsel liderler (`Leaders.DEMHIST`) rastgelelik kullanmaz: zamanlama tohuma bağlı sabit aydır. Kişisel hedefin sadakat etkisi `Politics.charLoyalty` içinde adlandırılmış bileşendir.
 - V0.8.8: `window.confirm` / `alert` KULLANMAYIN (yayınlanan sayfada çalışmaz). Onay için `if (!U.conf('…')) return;` (sayfa içi pencere, eylemi yeniden çalıştırır), dosya vermek için `U.saveFile`, panoya `U.copyText`.
 - Arayüz eklentileri çekirdek fonksiyonları sarmalamaz; `U.hook(ad, fn)` ile kaydolur (app.js başındaki listeye bak). Yeni bir kanca noktası gerekiyorsa app.js'ye `U.runHooks` çağrısı ekle.
+
+## GitHub çalışma kuralları
+
+- `main` oynanan, doğrulanmış sürümdür. Her sürüm testleri geçip kullanıcı onaylayınca pull request ile `main`'e birleşir; doğrudan `main`'e yazılmaz.
+- Sürüm başına tek dal (`v0.9.5` gibi). Ayrı doğrulama dalı açılmaz; CI aynı dalda çalışır. Birleşen dal silinir.
+- Her teslim bir git etiketi (`v0.9.5`) ve derlenmiş HTML'in eklendiği bir GitHub Release ile işaretlenir.
+- Commit mesajları Türkçe karakterlerle yazılır (ASCII'ye çevrilmez).
+- Ham ölçüm ve rapor dosyaları `docs/raporlar/` altına konur; `docs/` ana belgeler içindir (STATUS, TASARIM, ARCHITECTURE, oyun testleri).
+- Her sürümün değişiklik günlüğü 5–10 maddelik "oyuncu için ne değişti" özetiyle başlar; teknik ayrıntı altta.
+- `docs/STATUS.md` tek doğruluk kaynağıdır: sürüm, son test sonuçları, bilinen sorunlar, açık hedefler her teslimde güncellenir.
+- Arayüz testi yerelde çalıştırılamıyorsa GitHub Actions sonucu kabul edilir; çalıştırma bağlantısı ve sonuç satırları raporlanır.
