@@ -356,6 +356,8 @@
         h += '<div class="card"><b class="serif">' + CW.dateStr(R.t) + '</b>' + sec('Bu ay ne değişti', R.changes) + sec('Ekonomi', R.econ) + sec('İç gelişmeler', R.internal) + sec('Dünya ve diplomasi', R.diplo) + sec('Tamamlananlar', R.done) + sec('Yeni sorunlar', R.issues) + sec('Fırsatlar', R.chances) + '</div>';
       });
     }
+    var race=CW.Late.competition(s);
+    h += '<details><summary>Dönemin ekonomik ve diplomatik karnesi</summary><p class="small muted">Hayatta kalmakla sınırlı olmayan mevcut durum ölçümleri; kesin bir kazanma puanı değildir. Kaynak ve birlik değişimleri karşılaştırmayı etkiler.</p><table><tr><td>Kişi başına üretim</td><td>'+CW.fmt(race.perCap,1)+'</td></tr><tr><td>Yaşam standardı / teknoloji ortalaması</td><td>'+CW.fmt(race.living,2)+' / '+CW.fmt(race.technology,2)+'</td></tr><tr><td>İç borç / millî gelir</td><td>'+CW.pct(race.domesticDebtRatio)+'</td></tr><tr><td>Dış borç / döviz (milyon $)</td><td>'+CW.fmt(race.externalDebtMN)+' / '+CW.fmt(race.reserves)+'</td></tr><tr><td>Gıda dengesi</td><td>'+CW.fmt(race.foodBalance,2)+'</td></tr><tr><td>Ortak / kuruluş uyumu</td><td>'+race.partners+' / '+CW.pct(race.orgCohesion)+'</td></tr><tr><td>Taahhüt: uygulanmış / ihlal / toplam</td><td>'+race.kept+' / '+race.breaches+' / '+race.obligations+'</td></tr><tr><td>Siyasi güvenilirlik</td><td>'+CW.pct(race.credibility)+'</td></tr></table></details>';
     return { title: 'Genel Bakış', html: h };
   };
   // ================= HABERLER =================

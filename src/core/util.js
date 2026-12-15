@@ -2,7 +2,7 @@
 var CW = (typeof CW !== 'undefined') ? CW : {};
 (function () {
   'use strict';
-  CW.VERSION = '0.9.3';
+  CW.VERSION = '0.9.4';
   // mulberry32 — durum oyun kaydında tutulur, böylece kayıt/yükleme deterministiktir
   CW.rng = function (s) {
     var t = (s.rng = (s.rng + 0x6D2B79F5) >>> 0);

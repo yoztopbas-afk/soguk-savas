@@ -62,7 +62,8 @@
       c.delivered = (c.delivered || 0) + paid;
       if (due - paid > 1e-8 && c.missedT !== s.t) {
         c.missedT = s.t; c.arrears = (c.arrears || 0) + due - paid;
-        G.promise(s, 'USA', c.to, false, 'Yardım taksiti ödenmedi: ' + t.name);
+        if (D.breach) D.breach(s, t, c, 'Yardım taksiti tam ödenmedi: ' + CW.fmt(paid,1) + ' / ' + CW.fmt(due,1) + ' milyon $');
+        else G.promise(s, 'USA', c.to, false, 'Yardım taksiti ödenmedi: ' + t.name);
         if (c.to === 'SU' && (c.noticeT === undefined || s.t - c.noticeT >= 6)) { c.noticeT = s.t; CW.note(s, 'diplomacy', 'ABD yardım taksiti ödenmedi', t.name + ': ' + CW.fmt(paid, 1) + ' / ' + CW.fmt(due, 1) + ' milyon $ ödendi. Verilmeyen kısım rezervlere yazılmadı.', 'treaties'); }
       }
     } else if (c.from === 'SU') x.aidSU -= c.amt / 1000 * 1.2 * waste;

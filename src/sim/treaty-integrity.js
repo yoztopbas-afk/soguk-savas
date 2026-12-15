@@ -41,6 +41,9 @@
     for (var i = 0; i < d.clauses.length; i++) {
       var c = d.clauses[i], f = s.countries[c.from], x = s.countries[c.to];
       if (!c) return 'Geçersiz madde';
+      if (['ceasefire','armscontrol'].indexOf(c.type) < 0 && (!f || !f.alive)) return 'Maddenin etkin yükümlü devleti gerekli';
+      if (['concession','neutrality','org_join','org_maintain','reduce_presence','ceasefire','armscontrol'].indexOf(c.type) < 0 && (!x || !x.alive)) return 'Maddenin etkin alıcı/hedef devleti gerekli';
+      if (c.type === 'concession' && c.kind === 'recognize' && !x) return 'Tanıma için geçerli hedef devlet gerekli';
       if (c.type === 'org_join') { var m = D.membership(s, c.org, c.from); if (!m.canJoin) return m.reason; }
       if (c.type === 'org_maintain' && (!c.org || !s.orgs[c.org] || !CW.isMember(s, c.org, c.from))) return 'Üyeliği sürdürme yükümlülüğü etkin üyelik gerektirir';
       if (c.type === 'status' && x && x.suStatus === c.status) return 'Bu siyasi statü zaten mevcut';
@@ -103,6 +106,7 @@
     var other = t.parties.filter(function (id) { return id !== c.from; })[0];
     if (other && CW.Statesmanship) CW.Statesmanship.promise(s, c.from, other, false, reason + ': ' + t.name);
     if (D.hasSU(t)) CW.note(s, 'diplomacy', 'Taahhüt ihlali: ' + t.name, reason + '. Diplomasi → Anlaşmalar: protesto, açıklama, askıya alma, yeniden müzakere, geçici feragat, fesih veya yaptırım.', 'treaties');
+    if (D.hasSU(t) && c.from !== 'SU' && ['base','security_guarantee','org_maintain'].indexOf(c.type) >= 0 && !s.decisions.some(function (d) { return d.ev === 'treaty_breach' && d.ctx && d.ctx.treaty === t.id; })) CW.Events.queue(s, 'treaty_breach', {treaty:t.id,index:t.clauses.indexOf(c)});
   };
   D.respond = function (s, tid, index, action) {
     var t = s.treaties.filter(function (x) { return x.id === tid; })[0], c = t && t.clauses[index];

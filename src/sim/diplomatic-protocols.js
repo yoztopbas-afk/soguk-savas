@@ -2,6 +2,11 @@
 (function () {
   'use strict';
   var D = CW.Diplomacy, G = CW.Statesmanship;
+  CW.Events.DEFS.treaty_breach = {id:'treaty_breach',cat:'diplomacy',critical:false,repeat:true,title:'Önemli diplomatik taahhüt ihlali',cond:function(){return false;},text:function(s,x){var t=s.treaties.filter(function(t){return t.id===x.treaty;})[0],c=t&&t.clauses[x.index];return t&&c?t.name+': '+(c.reason||'Taahhüt yerine getirilmedi')+'. Karşılık, gelecekteki yardım ve ilişkileri etkileyebilir.':'Anlaşmanın durumu değişti; arşivden incelenebilir.';},opts:function(s,x){
+    var t=s.treaties.filter(function(t){return t.id===x.treaty;})[0],c=t&&t.clauses[x.index],out=[{t:'Kayda al ve anlaşma ekranından izle',eff:function(){}}];
+    if(!t||t.status!=='active'||!c||!c.broken)return out;
+    [['protest','Protesto: ilişki maliyeti'],['explain','Açıklama iste'],['suspend','Gelecekteki Sovyet yardımını askıya al'],['waive','Üyeliği sürdürme yükümlülüğünden 12 ay feragat et'],['cancel','Anlaşmayı feshet: erken fesih maliyeti'],['sanction','Ekonomik yaptırım: ilişki maliyeti']].forEach(function(a){if(c.responses&&c.responses[a[0]]!==undefined)return;out.push({t:a[1],eff:function(s2){D.respond(s2,x.treaty,x.index,a[0]);}});});return out;
+  }};
   G.usPlan = function (s) {
     var g = G.init(s), p = g.usPlan, pol = s.uspol || {}, P = CW.TUNE.protocol;
     if (p) p.goals.forEach(function (goal) {
@@ -84,8 +89,8 @@
   D.mediate = function (s, a, b, action) {
     var A = s.countries[a], B = s.countries[b], host = CW.Ties.host(s, a, b), trust = Math.min(CW.Ties.trust(s, a, b), CW.Ties.trust(s, b, a));
     if (!A || !B || !CW.Polity.real(A) || !CW.Polity.real(B) || a === b || ['neutral', 'mediate', 'support_a'].indexOf(action) < 0 || host <= 0 && trust >= 0) return CW.fail('Gerçek bir devletler arası anlaşmazlık gerekli');
-    var g = G.init(s), key = CW.Ties.key(a, b), mark = g.mediations && g.mediations[key];
-    if (mark && mark.t === s.t) return CW.fail('Bu anlaşmazlıkta aynı ayın diplomatik girişimi kaydedildi');
+    var g = G.init(s), key = CW.Ties.key(a, b), mark = g.mediations && g.mediations[key], context = CW.hashStr([host, trust, CW.World.atWar(s,a), CW.World.atWar(s,b)].join('|'));
+    if (mark && mark.context === context && mark.actions && mark.actions[action]) return CW.fail('Aynı koşullardaki bu siyasi tutum zaten kayıtta; tekrar ödül verilmez');
     var result;
     if (action === 'neutral') result = 'Tarafsız kalındı; güven ve çıkar çatışması değişmedi';
     if (action === 'support_a') { CW.remember(s, a, 'SU', 'treaty', CW.TUNE.protocol.mediationTrust, 'Anlaşmazlıkta siyasi destek'); CW.remember(s, b, 'SU', 'violation', -CW.TUNE.protocol.mediationTrust, 'Rakibine verilen siyasi destek'); CW.Ties.backing(s, 'SU', a, CW.TUNE.protocol.mediationTrust, 'Anlaşmazlıkta taraf tutma'); result = A.name + ' desteklendi; diğer tarafla ilişki maliyeti doğdu'; }
@@ -96,6 +101,7 @@
       if (s.pairs[key]) s.pairs[key] = Math.max(0, s.pairs[key] - CW.TUNE.protocol.mediationHost);
       result = 'Kabul edilen saldırmazlık anlaşması ve sınırlı gerginlik azalması; temel toprak/egemenlik çıkarları korunuyor';
     }
-    (g.mediations || (g.mediations = {}))[key] = {t:s.t,action:action}; return CW.ok(result);
+    var actions = mark && mark.context === context ? mark.actions || {} : {}; actions[action] = true;
+    (g.mediations || (g.mediations = {}))[key] = {t:s.t,context:context,actions:actions}; return CW.ok(result);
   };
 })();

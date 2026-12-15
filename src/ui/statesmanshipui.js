@@ -22,11 +22,14 @@
       h += btn('Görüşmeyi kapat', 'geoReject', { v: t.id }, null, 'sec') + '</div>';
     });
     var offers = (g ? g.offers : []).filter(function (o) { return o.public; });
+    var disputes = Object.keys(s.pairs || {}).filter(function (key) { var ids=key.split('|'); return s.pairs[key]>0 && ids.length===2 && ids.every(function (id) { return CW.Polity.real(s.countries[id]); }); });
+    if(disputes.length) h += '<h3>Devletler arası anlaşmazlıklar</h3><select id="geoDispute">' + disputes.map(function(key) { return '<option value="' + E(key) + '">' + key.split('|').map(function(id){return E(CW.cname(s,id));}).join(' / ') + '</option>'; }).join('') + '</select><select id="geoMediation"><option value="mediate">Saldırmazlık için arabuluculuk</option><option value="neutral">Tarafsız kal</option><option value="support_a">İlk tarafı siyasi destekle</option></select>' + btn('Girişimde bulun','geoMediate',{},null,'sec') + '<p class="small muted">Arabuluculuk iki ülkenin ortak anlaşma değerlendirmesine bağlıdır. Taraf tutmak diğer tarafla ilişki maliyeti doğurur. Savaş varsa ateşkes gündemiyle konferans masası kullanılır.</p>';
     h += '<h3>Washington’un açıklanan teklifleri</h3>' + (offers.length ? offers.slice(-8).reverse().map(function (o) { return '<div class="card small">' + E(CW.cname(s, o.country)) + ' · ' + CW.dateStr(o.start) + ' · ' + E({ pending: 'yanıt bekliyor', signed: 'imzalandı', declined: 'reddedildi', expired: 'süresi doldu', unfunded: 'kaynak ayrılamadı' }[o.status]) + '<ul>' + o.draft.clauses.map(function (x) { return '<li>' + E(CW.Diplomacy.clauseText(s, x)) + '</li>'; }).join('') + '</ul></div>'; }).join('') : '<p class="muted">Açıklanmış yeni teklif yok.</p>');
     h += '<h3>Görüşme ve taahhüt arşivi</h3>' + (g ? g.log : []).slice(0, 12).map(function (x) { return '<p class="small">' + CW.dateStr(x.t) + ' · ' + E(x.text) + '</p>'; }).join('');
     return h;
   };
   H.geoEdit = function (el) { var t=U.s.geo.talks.filter(function(x){return x.id===el.dataset.v;})[0]; if(!t)return; U.draft=CW.deep(t.answer ? t.answer.draft : {parties:['SU',t.country],clauses:[],months:36}); U.geoTalk=t.id; U.cb=null; U.dEval=null; U.tab.dip='editor'; U.render(); };
+  H.geoMediate = function () { var ids=document.getElementById('geoDispute').value.split('|'); U.res(CW.Diplomacy.mediate(U.s,ids[0],ids[1],document.getElementById('geoMediation').value)); };
   H.geoCountry = function (el) { U.geoCountry = el.value; U.render(); };
   H.geoOpen = function (el) { U.res(G.open(U.s, el.dataset.v, document.getElementById('geoMode').value)); };
   H.geoSubmit = function (el) {

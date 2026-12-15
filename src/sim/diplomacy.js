@@ -452,7 +452,7 @@
       if (c.id === 'BRD' && !s.flags.berlinOpen && CW.year(s.t) >= 1955) tpl.push(['berlin', 1.4]);
       if (s.econ.foodBal < 0.97 && ['CAN', 'ARG', 'AUS'].indexOf(c.id) >= 0) tpl.push(['grain', 4]);
       if (CW.neighbors(s, c.id).indexOf('SU') >= 0 && r.threat > 25 && c.suStatus === 'none') tpl.push(['troops', 1 + r.threat / 30]);
-      if (r.trust > 55 && c.suStatus !== 'satellite' && !CW.isMember(s, 'COMECON', c.id) && c.gov === 'communist') tpl.push(['joincomecon', 1.5]);
+      if (r.trust > 55 && c.suStatus !== 'satellite' && Dp.membership(s, 'COMECON', c.id).canJoin && c.gov === 'communist') tpl.push(['joincomecon', 1.5]);
       if (s.flags['claims_' + c.id]) tpl.push(['claims', 3]);
       tpl.forEach(function (x) { cands.push({ c: c, kind: x[0], w: x[1] * (0.5 + Math.sqrt(c.gdp) / 15) }); });
     });
@@ -481,15 +481,17 @@
       case 'claims': title = c.name + ' toprak taleplerinden vazgeçilmesini istiyor'; text = c.name + ', Moskova\'nın geçmişteki toprak taleplerinden resmen vazgeçmesi hâlinde ilişkileri normalleştirmeye hazır. Bu, mevcut ittifaklarını kendiliğinden değiştirmez.'; cl = [{ type: 'concession', from: 'SU', to: id, kind: 'withdrawClaims' }, { type: 'trade', from: 'SU', to: id, lvl: 1 }]; break;
     }
     if (!cl.length) return;
-    c.reqCd = s.t + 10;
+    if (!c.alive || (c.reqCd && s.t < c.reqCd) || s.decisions.some(function (d) { return d.prop && d.prop.from === id; })) return;
     var draft = { parties: ['SU', id], clauses: cl, months: 60, proposer: id, from: id, kind: kind };
     draft.name = Dp.autoName(s, draft);
+    var invalid = Dp.validate(s, draft); if (invalid) return; c.reqCd = s.t + 10;
+    text = 'Gönderen: ' + (c.leader || c.name + ' hükümeti') + '. ' + text;
     var sv = Dp.suValue(s, draft);
     var I = s.inst.foreign;
     var minor = ['aid', 'credit', 'tradeW', 'troops', 'grain'].indexOf(kind) >= 0 && c.gdp < 100;
     if (I.auto && I.autonomy >= 1 && minor) {
       var acc = sv > 0 || (kind === 'grain');
-      if (acc) Dp.sign(s, draft, null); else CW.remember(s, id, 'SU', 'snub', -3, 'Moskova talebimizi geri çevirdi');
+      if (acc) { var signed = Dp.sign(s, draft, null); acc = !!signed.ok; } else CW.remember(s, id, 'SU', 'snub', -3, 'Moskova talebimizi geri çevirdi');
       CW.note(s, 'diplomacy', 'Bakanlık kararı: ' + title, (acc ? 'Kabul edildi' : 'Reddedildi') + ' (dışişleri otomasyonu). Bakanlık değerlendirmesi: ' + (sv > 0 ? 'çıkarımıza' : 'maliyetli') + '.', 'treaties');
       return;
     }
@@ -497,13 +499,13 @@
   };
   Dp.answer = function (s, decId, accept) {
     var d = s.decisions.filter(function (x) { return x.id === decId; })[0]; if (!d || !d.prop) return CW.fail('Teklif bulunamadı');
-    s.decisions = s.decisions.filter(function (x) { return x !== d; });
     var p = d.prop;
     if (accept) {
-      if (p.from === 'USA') { return Dp.sign(s, p, null); }
       var err = Dp.validate(s, p); if (err) return CW.fail(err);
-      return Dp.sign(s, p, null);
+      var signed = Dp.sign(s, p, null); if (!signed.ok) return signed;
+      s.decisions = s.decisions.filter(function (x) { return x !== d; }); return signed;
     }
+    s.decisions = s.decisions.filter(function (x) { return x !== d; });
     if (p.from && s.countries[p.from]) CW.remember(s, p.from, 'SU', 'snub', -4, 'Moskova talebimizi reddetti: ' + d.title);
     return CW.ok('Teklif reddedildi.');
   };

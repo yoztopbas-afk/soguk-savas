@@ -8,6 +8,12 @@
 (function () {
   'use strict';
   var LG = CW.Late = {};
+  // Salt okunur dönem karşılaştırması: hayatta kalma tek başarı ölçütü değildir.
+  LG.competition = function (s) {
+    var e=s.econ, totals=CW.Economy.unionTotals(s), orgs=Object.values(s.orgs).filter(function(o){return o.active&&o.members.indexOf('SU')>=0;}), obligations=0, kept=0, breaches=0;
+    s.treaties.forEach(function(t){if(t.parties.indexOf('SU')<0)return;t.clauses.forEach(function(c){if(c.from!=='SU')return;obligations++;if(c.broken)breaches++;else if(c.executed&&(c.live||t.status==='expired'))kept++;});});
+    return {perCap:totals.perCap,living:e.ls,technology:CW.sum(Object.keys(s.sci.lvl),function(k){return s.sci.lvl[k];})/Math.max(1,Object.keys(s.sci.lvl).length),domesticDebtRatio:(e.domDebt||0)/Math.max(1,e.gdp*e.P),externalDebtMN:CW.sum(e.debt,function(d){return d.principal;}),reserves:e.reserves,foodBalance:e.foodBal,militaryRatio:s.countries.SU.mil/Math.max(1,s.us.mil),economicRatio:totals.real/Math.max(1,s.us.gdp),partners:Object.values(s.countries).filter(function(c){return c.alive&&c.id!=='SU'&&c.id!=='USA'&&c.suStatus&&c.suStatus!=='none';}).length,orgCohesion:orgs.length?CW.sum(orgs,function(o){return o.cohesion;})/orgs.length:0,credibility:CW.Statesmanship?CW.Statesmanship.reliability(s,'SU'):0.6,obligations:obligations,kept:kept,breaches:breaches,tension:s.tension,satisfaction:s.satisfaction,stability:s.control};
+  };
   LG.avgAge = function (s) { var ids = (s.presidium || []).filter(function (id) { return s.chars[id] && s.chars[id].alive !== false; }); if (!ids.length) return 55; return CW.sum(ids, function (id) { return CW.age(s, s.chars[id]); }) / ids.length; };
   // Bilgi devrimi açığı: tavandan düşülür (Economy.ceilParts içinde)
   LG.infoGap = function (s) {
