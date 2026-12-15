@@ -137,9 +137,9 @@
     if (action === 'cancel') return D.cancel(s, tid);
     c.responses = c.responses || {}; c.responses[action] = s.t;
     if (action === 'suspend') t.clauses.forEach(function (z) { if (z.from === 'SU' && ['aid', 'credit', 'mil_aid'].indexOf(z.type) >= 0) { z.suspended = true; z.live = false; } });
-    if (action === 'waive') c.waivedUntil = s.t + 12;
-    if (action === 'sanction') { s.countries.SU.flags['embargo_' + c.from] = true; CW.remember(s, c.from, 'SU', 'violation', -6, 'Taahhüt ihlaline karşı ekonomik yaptırım'); }
-    if (action === 'protest') CW.remember(s, c.from, 'SU', 'violation', -2, 'Resmî diplomatik protesto');
+    if (action === 'waive') c.waivedUntil = s.t + CW.TUNE.protocol.waiveMonths;
+    if (action === 'sanction') { s.countries.SU.flags['embargo_' + c.from] = true; CW.remember(s, c.from, 'SU', 'violation', -CW.TUNE.protocol.sanctionTrust, 'Taahhüt ihlaline karşı ekonomik yaptırım'); }
+    if (action === 'protest') CW.remember(s, c.from, 'SU', 'violation', -CW.TUNE.protocol.protestTrust, 'Resmî diplomatik protesto');
     if (action === 'explain') { c.explanation = 'Açıklama talebi kaydedildi. Saptanan neden: ' + (c.reason || 'Taahhüt uygulanamadı') + '.'; }
     return CW.ok('İhlale yanıt kaydedildi: ' + action + (c.explanation && action === 'explain' ? ' · ' + c.explanation : ''));
   };

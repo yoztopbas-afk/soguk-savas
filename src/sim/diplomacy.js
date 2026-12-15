@@ -105,7 +105,7 @@
         why = 'Savaşın seyri'; break;
       case 'neutrality': v = -20 * Math.abs(CW.inBloc(s, xid)) + (nonal ? 6 : 0) + rel.threat / 5 - (nato ? 15 : 0); why = 'Blok bağları'; break;
       case 'org_join': v = Dp.orgUtility(s, xid, s.orgs[cl.org]); why = 'Kuruluş üyeliğinin faydası'; break;
-      case 'org_maintain': v = cl.from === xid ? -4 : 4; why = 'Mevcut üyeliği sürdürme yükümlülüğü'; break;
+      case 'org_maintain': v = (cl.from === xid ? -1 : 1) * CW.TUNE.protocol.maintenanceValue; why = 'Mevcut üyeliği sürdürme yükümlülüğü'; break;
       case 'armscontrol': v = 0; break;
       case 'status': v = Dp.statusValue(s, xid, cl.status); why = 'Statü değişikliği'; break;
     }
@@ -304,7 +304,7 @@
       case 'credit':
         if (c.from === 'SU') { X.loansFromSU = (X.loansFromSU || 0) + 1; c.disb = 12; X.debt += c.amt; }
         else if (c.to !== 'SU') { if (X) X.debt = (X.debt || 0) + c.amt; } // V0.8.2: iki yabancı ülke arasındaki kredi SSCB'yi ilgilendirmez
-        else { s.econ.reserves += c.amt; s.econ.debt.push({ id: CW.uid(s, 'd'), kind: 'ext', lender: CW.cname(s, c.from), lenderId: c.from, principal: c.amt, rate: Dp.rate(c), term: c.term || 120, left: c.term || 120 }); }
+        else { s.econ.reserves += c.amt; c.delivered = (c.delivered || 0) + c.amt; s.econ.debt.push({ id: CW.uid(s, 'd'), kind: 'ext', lender: CW.cname(s, c.from), lenderId: c.from, principal: c.amt, rate: Dp.rate(c), term: c.term || 120, left: c.term || 120 }); }
         break;
       case 'embargo_lift': if (c.to === 'SU') { F.flags.cocomExempt = true; if (c.from === 'USA') s.us.cocom = false; if (CW.isMember(s, 'NATO', c.from)) CW.remember(s, 'USA', c.from, 'violation', -3, CW.cname(s, c.from) + ' Sovyet ambargosunu deldi'); } else F.flags['embargo_' + c.to] = false; break;
       case 'embargo': F.flags['embargo_' + c.to] = true; break;

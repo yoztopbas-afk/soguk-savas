@@ -85,7 +85,7 @@
       stormUp: 0.005, stormDown: 0.0075, stormSat: -1.5
     },
     // KALİBRASYON: gizlilik ve arabuluculuk siyasi sonuçları; tarihsel kesinlik değildir.
-    protocol: { leakTrust: 4, leakCred: 0.03, ciaLeakAt: 0.75, leakMonths: 12, mediationTrust: 3, mediationHost: 0.05, planFocus: 3, planTrust: 25, planMonths: 36, profileWeight: 2 },
+    protocol: { leakTrust: 4, leakCred: 0.03, ciaLeakAt: 0.75, leakMonths: 12, mediationTrust: 3, mediationHost: 0.05, planFocus: 3, planTrust: 25, planMonths: 36, profileWeight: 2, maintenanceValue: 4, waiveMonths: 12, sanctionTrust: 6, protestTrust: 2 },
     // --- Diplomasi (diplomacy.js) ---
     dip: {
       refSD: 0.06,             // referandum sonucunun belirsizliği (standart sapma)

@@ -2,6 +2,8 @@
 
 ## V0.9.4 geliştirmesi — 15 Aralık 2026
 
+Son teslimat denetimi: dış kredinin SSCB rezervine geçen parası teslimat kaydına yazılmadığından bağlı madde bekleyebiliyordu; kayıt eklendi ve tek ödeme/bağlı hak testi geçti. Yeni kalibrasyon sabitleri aynı değerlerle TUNE'a taşındı; yedi yanıt senaryosunda d90c434 ile durum hash'leri aynı. Son38 bütünlük+43 V093+22 protokol kontrolü geçti. Önceki uzun koşu kaynak değişeceği için kontrollü durduruldu; 12 kampanya tamamlandı sayılmıyor. Son kaynak tüm komutlar/kampanya/perf için yeniden gönderiliyor.
+
 Kaynak6125c9a / Actions49524906840: altı zorunlu komut ve V09343+bütünlük35+protokol22, UI34+36 geçti. Kampanyalar sürerken aynı liderin `govSince` değişiminde hafızayı sıfırlayan V093 kaynaklı hata doğrulandı; eski koşu kaynak değişeceği için kontrollü durduruldu (12 tamamlanmış kampanya sayılmaz). Kişi kimliği dönem tarihinden ayrıldı, eski anahtar/hafıza korunur; migration12 eklendi. Son yerel37+43+22 ve V093 sentetik kayıt uyumu geçti. Son kaynak tüm zincir için yeniden gönderiliyor.
 
 İkinci CI kaynak697714e: V09343, bütünlük32, protokol22, V093 UI34 ve V094 UI36 geçti. Unit276/277: verilmiş taviz olumsuz değerlemesi yeni hak sorgusunca yanlışlıkla sıfırlanıyordu; eski test beklentisi değiştirilmeden düzeltildi. Son bütünlük35/35 ve protokol22/22 yerelde geçti. Son kaynak için altı komut, 12 kampanya ve perf yeniden CI'ya gönderiliyor; önceki koşuda bu aşamalara gelinmedi.
