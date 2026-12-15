@@ -433,7 +433,8 @@
     { id: 10, ver: '0.9.3', why: 'Lider kanalı ve siyasi hafıza için ek alanlar', fn: function (s) {
       CW.Statesmanship.init(s); Object.values(s.countries).forEach(function (c) { CW.Statesmanship.persona(s, c); });
     } },
-    { id: 11, ver: '0.9.4', why: 'Tarihsel siyasi profiller; nötr kişisel çıkar varsayımı', fn: function (s) { Object.values(s.countries).forEach(function (c) { if (!CW.Statesmanship.profile(s,c)) return; var p=CW.Statesmanship.persona(s,c); if(p) { p.interest=0.5; p.opportunism=0.5; } }); } }
+    { id: 11, ver: '0.9.4', why: 'Tarihsel siyasi profiller; nötr kişisel çıkar varsayımı', fn: function (s) { Object.values(s.countries).forEach(function (c) { if (!CW.Statesmanship.profile(s,c)) return; var p=CW.Statesmanship.persona(s,c); if(p) { p.interest=0.5; p.opportunism=0.5; } }); } },
+    { id: 12, ver: '0.9.4', why: 'Aynı liderin hükümet dönemi değişirken kişisel kimliğini koru', fn: function(s) { CW.Statesmanship.init(s); Object.values(s.countries).forEach(function(c){CW.Statesmanship.persona(s,c);}); } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

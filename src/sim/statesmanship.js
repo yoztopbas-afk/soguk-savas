@@ -11,9 +11,10 @@
   };
   G.persona = function (s, c, readOnly) {
     if (!c || !(CW.Polity.real(c) || c.id === 'USA' && c.alive)) return null;
-    var key = CW.hashStr(c.id + '|' + (c.id === 'USA' ? s.us.pres : c.leader) + '|' + c.govSince), old = c.id === 'USA' ? s.geo && s.geo.usPersona : c.ldr && c.ldr.persona;
-    if (old && old.key === key) return old;
-    var p = { key: key, personal: { SU: 0, USA: 0 }, since: s.t };
+    var identity = c.id + '|' + (c.id === 'USA' ? s.us.pres : c.leader), key = CW.hashStr(identity + '|' + c.govSince), old = c.id === 'USA' ? s.geo && s.geo.usPersona : c.ldr && c.ldr.persona;
+    // Aynı kişinin yeni hükümet dönemi kişisel hafızayı silmez. Eski kaydın doğrulanmış anahtarı korunur.
+    if (old && (old.identity === identity || old.key === key)) { if (!readOnly && old.identity === undefined) old.identity = identity; return old; }
+    var p = { key: key, identity: identity, personal: { SU: 0, USA: 0 }, since: s.t };
     Object.keys(G.TRAITS).forEach(function (k) { p[k] = CW.round(CW.TUNE.geo.persona.low + (CW.hashStr(key + '|' + k) % CW.TUNE.geo.persona.range) / 1000, 3); });
     // Tarihsel kişilere kaynaklanmamış kişisel çıkar/yolsuzluk isnadı yapılmaz: ortak nötr model varsayımı.
     if (G.profile(s, c)) { p.interest = 0.5; p.opportunism = 0.5; }

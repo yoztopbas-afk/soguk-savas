@@ -2,6 +2,8 @@
 
 ## V0.9.4 geliştirmesi — 15 Aralık 2026
 
+Kaynak6125c9a / Actions49524906840: altı zorunlu komut ve V09343+bütünlük35+protokol22, UI34+36 geçti. Kampanyalar sürerken aynı liderin `govSince` değişiminde hafızayı sıfırlayan V093 kaynaklı hata doğrulandı; eski koşu kaynak değişeceği için kontrollü durduruldu (12 tamamlanmış kampanya sayılmaz). Kişi kimliği dönem tarihinden ayrıldı, eski anahtar/hafıza korunur; migration12 eklendi. Son yerel37+43+22 ve V093 sentetik kayıt uyumu geçti. Son kaynak tüm zincir için yeniden gönderiliyor.
+
 İkinci CI kaynak697714e: V09343, bütünlük32, protokol22, V093 UI34 ve V094 UI36 geçti. Unit276/277: verilmiş taviz olumsuz değerlemesi yeni hak sorgusunca yanlışlıkla sıfırlanıyordu; eski test beklentisi değiştirilmeden düzeltildi. Son bütünlük35/35 ve protokol22/22 yerelde geçti. Son kaynak için altı komut, 12 kampanya ve perf yeniden CI'ya gönderiliyor; önceki koşuda bu aşamalara gelinmedi.
 
 Ayrı `v0.9.4` dalı, taban `ccb806a`. COMECON mükerrer imzalı/gecikmeli katılım gerçek yeni oyun durumunda yeniden üretildi. Ortak üyelik sorgusu, atomik hak/çelişki denetimi, gerçek teslimata bağlı koşullar, üyeliği sürdürme yükümlülüğü ve tek seferlik ihlal kaydı eklendi. Yetim/lideri değişmiş/savaşa girmiş görüşme güvenli kapanır veya yeniden değerlendirilir. Gizli anlaşma ile kanal ayrıldı; konferanslar ortak çok taraflı Diplomacy yolunda kısmi anlaşma oluşturur. ABD'nin üç yıllık odak ve ilerleme kaydı, 27 kaynaklı siyasi profil eklendi. Portreler ve VERSION3/SCHEMA0.9 korunuyor.
