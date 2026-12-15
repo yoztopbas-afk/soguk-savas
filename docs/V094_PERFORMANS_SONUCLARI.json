@@ -1,0 +1,166 @@
+{
+  "source": "dbd1235d60d6327b4219ff1084f528cb93f10543",
+  "run": 49528236755,
+  "date": "2026-12-15",
+  "method": "Aynı koşuda/CPU/Node, iki sıralı seed7 kampanyası, 634 ay, Guard kapalı, Node RSS örneklemesi.",
+  "measurements": [
+    {
+      "sha": "ccb806adc82710cbd2f5577deadb1d5e183f31b8",
+      "node": "v22.23.5",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logicalCpus": 4,
+      "seed": 7,
+      "worker": 1,
+      "months": 634,
+      "elapsedMs": 17014.626878,
+      "cpuUsage": {
+        "user": 20863687,
+        "system": 326697
+      },
+      "rssMiB": 208.98046875,
+      "first1953": {
+        "months": 10,
+        "meanMs": 24.338732599999993,
+        "p95Ms": 83.96374999999998
+      },
+      "years1990": {
+        "months": 120,
+        "meanMs": 30.396940775000044,
+        "p95Ms": 60.08713700000044
+      },
+      "all": {
+        "months": 634,
+        "meanMs": 26.749761014195563,
+        "p95Ms": 57.94382299999961
+      },
+      "saveBytes": 1618259,
+      "stateDigest": "2fcb5b4a0f2fb279a841fdcd083400963989a828069cacf5fb53d2b37946560e",
+      "targets": {
+        "first1953": 25,
+        "years1990": 45,
+        "saveBytes": 1500000
+      },
+      "largestFields": [
+        [
+          "countries",
+          229975
+        ],
+        [
+          "history",
+          191284
+        ],
+        [
+          "memory",
+          173286
+        ],
+        [
+          "tmem",
+          162927
+        ],
+        [
+          "stats",
+          154942
+        ],
+        [
+          "ties",
+          142021
+        ]
+      ],
+      "invalidNumbers": [],
+      "unappliedDecisions": [],
+      "shortage": 0.5493442584987932,
+      "debt": 367.1102725150647,
+      "finance": {
+        "due": 5.732573661657909,
+        "draw": 0,
+        "deposit": 0,
+        "emission": 2.558685988379949,
+        "policyEmission": 2.558685988379949,
+        "forcedEmission": 0,
+        "bonds": 8.291259650037858,
+        "capacity": 22.399350413014655,
+        "confidence": 1,
+        "cash": 0
+      }
+    },
+    {
+      "sha": "dbd1235d60d6327b4219ff1084f528cb93f10543",
+      "node": "v22.23.5",
+      "cpu": "AMD EPYC 9V74 80-Core Processor",
+      "logicalCpus": 4,
+      "seed": 7,
+      "worker": 1,
+      "months": 634,
+      "elapsedMs": 17388.821104000002,
+      "cpuUsage": {
+        "user": 20935847,
+        "system": 303157
+      },
+      "rssMiB": 221.98828125,
+      "first1953": {
+        "months": 10,
+        "meanMs": 23.6383309,
+        "p95Ms": 83.00205500000001
+      },
+      "years1990": {
+        "months": 120,
+        "meanMs": 30.46349839166672,
+        "p95Ms": 61.03031699999883
+      },
+      "all": {
+        "months": 634,
+        "meanMs": 27.32790133438491,
+        "p95Ms": 59.74118300000009
+      },
+      "saveBytes": 1629416,
+      "stateDigest": "459a4b1e239dca0348b8eff1fef4be7d8a5e2be28a88f03edf0605eba9d4fce7",
+      "targets": {
+        "first1953": 25,
+        "years1990": 45,
+        "saveBytes": 1500000
+      },
+      "largestFields": [
+        [
+          "countries",
+          235542
+        ],
+        [
+          "history",
+          191284
+        ],
+        [
+          "memory",
+          173291
+        ],
+        [
+          "tmem",
+          162695
+        ],
+        [
+          "stats",
+          154943
+        ],
+        [
+          "ties",
+          142021
+        ]
+      ],
+      "invalidNumbers": [],
+      "unappliedDecisions": [],
+      "shortage": 0.5493441745399695,
+      "debt": 367.1102405432896,
+      "finance": {
+        "due": 5.7325732856827125,
+        "draw": 0,
+        "deposit": 0,
+        "emission": 2.5586853590143996,
+        "policyEmission": 2.5586853590143996,
+        "forcedEmission": 0,
+        "bonds": 8.291258644697113,
+        "capacity": 22.39934883392404,
+        "confidence": 1,
+        "cash": 0
+      }
+    }
+  ]
+}

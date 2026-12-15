@@ -1,21 +1,15 @@
-# Durum (STATUS) — V0.9.3
+# Durum (STATUS) — V0.9.4
 
-## V0.9.4 geliştirmesi — 15 Aralık 2026
+## V0.9.4 — teslim, 15 Aralık 2026
 
-Kredi düzeltmesinin eski kayıt ayağı da tamamlandı: migration13 yalnız `executed`/`disb` kanıtından eksik teslimat metadata'sı çıkarır; rezerv veya borcu yeniden değiştirmez. Son40+43+22 hedefli kontrol ve iki1978 kaydının 13 migrasyon/roundtrip/V092 alan eşitliği geçti. Düzeltme sonrası nihai kaynak için tek worker tam CI zinciri yeniden gönderiliyor; önceki aday kampanya sonuçları tamamlanmış doğrulama sayılmıyor.
+Kaynakdbd1235 / [Actions49528236755](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49528236755): altı komut çıkış0;277unit,21tarih bandı,7senaryo,3seed/420ay üst sınırı fuzz;105hedefli ve138tarayıcı kontrolü;12kampanyada9×2006/3×doğal çöküş,Guard/NaN/uygulanamayan0. Son salt okunur borç sütunu düzeltmesi b1527e4 sonrası107hedefli geçti;3ayda durum/RNG hash eşdeğerliği korundu. İlk12çıktının dış borç sütunu geçersiz işaretlendi, diğer sonuçlar korundu.
 
-Son teslimat denetimi: dış kredinin SSCB rezervine geçen parası teslimat kaydına yazılmadığından bağlı madde bekleyebiliyordu; kayıt eklendi ve tek ödeme/bağlı hak testi geçti. Yeni kalibrasyon sabitleri aynı değerlerle TUNE'a taşındı; yedi yanıt senaryosunda d90c434 ile durum hash'leri aynı. Son38 bütünlük+43 V093+22 protokol kontrolü geçti. Önceki uzun koşu kaynak değişeceği için kontrollü durduruldu; 12 kampanya tamamlandı sayılmıyor. Son kaynak tüm komutlar/kampanya/perf için yeniden gönderiliyor.
+Ortak üyelik/hak/teslimat/ihlal doğrulaması; null lider/görüşme ve aynı kişinin yeni dönem hafızası düzeltildi. Gizli anlaşma, kısmi konferans, arabuluculuk,27siyasi profil ve3yıllık ABD odağı mevcut motorlara bağlandı. VERSION3/SCHEMA0.9;13idempotent migrasyon,iki1978 ve V093sentetik kayıt uyumu geçti. Teslim `soguk-savas-v0.9.4.html` ve `dist/soguk-savas.html` (aynı içerik).
 
-Kaynak6125c9a / Actions49524906840: altı zorunlu komut ve V09343+bütünlük35+protokol22, UI34+36 geçti. Kampanyalar sürerken aynı liderin `govSince` değişiminde hafızayı sıfırlayan V093 kaynaklı hata doğrulandı; eski koşu kaynak değişeceği için kontrollü durduruldu (12 tamamlanmış kampanya sayılmaz). Kişi kimliği dönem tarihinden ayrıldı, eski anahtar/hafıza korunur; migration12 eklendi. Son yerel37+43+22 ve V093 sentetik kayıt uyumu geçti. Son kaynak tüm zincir için yeniden gönderiliyor.
+Aynı9V74/Node22:1953ort23,64ms,1990lar30,46ms;2006kayıt1.629.416B ile1,5MBhedefi aşılmıştır. Node RSS221,99MiB; fiziksel Windows/mobil ölçülmedi. Kapsamlı yeni yardım dengesi, tüm sızıntı/hizip dalları ve yeni lider mektup zincirleri tamamlanmadı. Ayrıntı/gerçek sınırlar [V0.9.4_CHANGELOG.md](V0.9.4_CHANGELOG.md). Sıradaki öneri kayıpsız kayıt küçültme; başlatılmadı. V0.10 yok.
 
-İkinci CI kaynak697714e: V09343, bütünlük32, protokol22, V093 UI34 ve V094 UI36 geçti. Unit276/277: verilmiş taviz olumsuz değerlemesi yeni hak sorgusunca yanlışlıkla sıfırlanıyordu; eski test beklentisi değiştirilmeden düzeltildi. Son bütünlük35/35 ve protokol22/22 yerelde geçti. Son kaynak için altı komut, 12 kampanya ve perf yeniden CI'ya gönderiliyor; önceki koşuda bu aşamalara gelinmedi.
-
-Ayrı `v0.9.4` dalı, taban `ccb806a`. COMECON mükerrer imzalı/gecikmeli katılım gerçek yeni oyun durumunda yeniden üretildi. Ortak üyelik sorgusu, atomik hak/çelişki denetimi, gerçek teslimata bağlı koşullar, üyeliği sürdürme yükümlülüğü ve tek seferlik ihlal kaydı eklendi. Yetim/lideri değişmiş/savaşa girmiş görüşme güvenli kapanır veya yeniden değerlendirilir. Gizli anlaşma ile kanal ayrıldı; konferanslar ortak çok taraflı Diplomacy yolunda kısmi anlaşma oluşturur. ABD'nin üç yıllık odak ve ilerleme kaydı, 27 kaynaklı siyasi profil eklendi. Portreler ve VERSION3/SCHEMA0.9 korunuyor.
-
-Gerçek yerel sonuç: `node tests/statesmanship.cjs` 43/43; `node tests/treaty-integrity.cjs` 30/30; `node tests/diplomatic-protocols.cjs` 22/22. `node tools/build.cjs` başarılı (75 modül). İki özgün 1978 kaydı açıldı, 11 migrasyonun tekrarı ve kayıt döngüsü geçti; V092 tabanına karşı anlaşmalar/ekonomi/ilişkiler ve persona dışındaki ülke alanları aynı. HTML iki gömülü betikle ayrıştırıldı; yeni oyun döngüsü geçti. VERSION3/SCHEMA0.9; aday etiketi 0.9.4. Uzun altı komut, yeni tarayıcı akışları, 12 kampanya ve aynı CPU performans kıyası henüz çalıştırılmadı. Bu aşama tamamlanmış V0.9.4 teslimi değildir. Boş RAM ~1,1GB; yerel ağır kampanya başlatılmadı. Sırada CI doğrulaması.
-
-**Sürüm:** 0.9.3 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 15 Aralık 2026
-**Boyut:** 72 modül, tek HTML ~4,2 MiB (portreler gömülü; çevrimdışı).
+**Sürüm:** 0.9.4 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 15 Aralık 2026
+**Boyut:** 75 modül, tek HTML ~4,25 MiB (portreler gömülü; çevrimdışı).
 **Tasarım:** `docs/TASARIM_0.9.md` (13 aşama; §30 uygulama günlüğü). Olay denetimi: `docs/OLAY_DENETIMI_0.9.md`. Performans: `docs/PERFORMANS_0.9.md`.
 
 

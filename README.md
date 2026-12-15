@@ -4,7 +4,7 @@ Tarayıcıda çevrimdışı çalışan bir Soğuk Savaş grand strategy oyunu. 5
 
 Arka planda karmaşık bir simülasyon çalışır, ön planda devlet liderinin vereceği anlaşılır kararlar durur. Oyuncu muhasebeci, general ya da fabrika müdürü değildir.
 
-V0.9.4: ortak üyelik ve hak denetimi, teslimata bağlı taahhütler, ihlal yanıtları, tarihsel siyasi profiller, gizli anlaşmalar ve kısmi konferans uzlaşmaları. **Diplomasi → Lider görüşmeleri / Anlaşma masası**. Doğrulama adayı; güncel test durumu [STATUS](docs/STATUS.md) içinde.
+V0.9.4: ortak üyelik ve hak denetimi, teslimata bağlı taahhütler, ihlal yanıtları, tarihsel siyasi profiller, gizli anlaşmalar ve kısmi konferans uzlaşmaları. **Diplomasi → Lider görüşmeleri / Anlaşma masası**. [Sürüm, test ve açık kapsam raporu](docs/V0.9.4_CHANGELOG.md). Oynanabilir dosya: `soguk-savas-v0.9.4.html` (derleme: `dist/soguk-savas.html`).
 
 ## Nasıl başlatılır
 
