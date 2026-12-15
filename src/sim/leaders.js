@@ -178,6 +178,6 @@
     });
     L.demMonth(s); // V0.8.8
     // ABD'nin ülke kaydı ABD modeliyle eşitlenir
-    var U = s.countries.USA; if (U && s.us) { U.gdp = s.us.gdp; U.leader = s.us.presName || U.leader; }
+    var U = s.countries.USA; if (U && s.us) { U.gdp = s.us.gdp; U.mil = s.us.mil; U.leader = s.us.presName || U.leader; }
   };
 })();

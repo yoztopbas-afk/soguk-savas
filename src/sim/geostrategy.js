@@ -40,10 +40,10 @@
     }
     return b;
   };
-  G.usCost = function (d) { return d.geo ? CW.sum(d.clauses, function (c) { return c.type === 'aid' && c.from === 'USA' ? c.amt * (d.months || 12) / 12 : 0; }) : 0; };
+  G.usCost = function (d) { return CW.sum(d.clauses, function (c) { return c && c.type === 'aid' && c.from === 'USA' ? c.amt * (d.months || 12) / 12 : 0; }); };
   G.fundingError = function (s, d) {
     var cost = G.usCost(d), b = s.geo && s.geo.us;
-    if (cost && (!d.months || d.months > 36 || !b || cost > b.cash)) return 'ABD yardım taahhüdü için ayrılmış kaynak yetersiz veya vade belirsiz';
+    if (cost && (!d.months || !b || cost > b.cash)) return 'ABD yardım taahhüdü için ayrılmış kaynak yetersiz veya vade belirsiz';
     return null;
   };
   G.fund = function (s, t) {
@@ -51,12 +51,20 @@
     var b = s.geo.us; b.cash -= cost; b.spent += cost; t.escrow = cost;
   };
   G.delivery = function (s, t, c) {
-    if (!t.geo || c.type !== 'aid' || c.to === 'SU') return;
+    if (c.type !== 'aid' || !t.geo && c.from !== 'USA') return;
     var x = s.countries[c.to], p = G.persona(s, x, true), waste = p ? p.interest * p.opportunism * CW.TUNE.geo.leaderWaste : 0;
     if (c.from === 'USA') {
-      var paid = Math.min(t.escrow || 0, c.amt / 12); t.escrow -= paid;
-      x.aidUS += paid / 1000 * 12 * 1.2 * (1 - waste);
+      var due = c.amt / 12, paid;
+      if (t.escrow !== undefined) { paid = Math.min(Math.max(0, t.escrow), due); t.escrow = Math.max(0, t.escrow - paid); }
+      else { var b = G.usBudget(s); paid = Math.min(b.cash, due); b.cash -= paid; b.spent += paid; } // V092 sözleşmesinin gelecekteki taksiti
+      if (c.to === 'SU') s.econ.reserves += paid;
+      else x.aidUS += paid / 1000 * 12 * 1.2 * (1 - waste);
       c.delivered = (c.delivered || 0) + paid;
+      if (due - paid > 1e-8 && c.missedT !== s.t) {
+        c.missedT = s.t; c.arrears = (c.arrears || 0) + due - paid;
+        G.promise(s, 'USA', c.to, false, 'Yardım taksiti ödenmedi: ' + t.name);
+        if (c.to === 'SU' && (c.noticeT === undefined || s.t - c.noticeT >= 6)) { c.noticeT = s.t; CW.note(s, 'diplomacy', 'ABD yardım taksiti ödenmedi', t.name + ': ' + CW.fmt(paid, 1) + ' / ' + CW.fmt(due, 1) + ' milyon $ ödendi. Verilmeyen kısım rezervlere yazılmadı.', 'treaties'); }
+      }
     } else if (c.from === 'SU') x.aidSU -= c.amt / 1000 * 1.2 * waste;
     if (p) x.aidLoss = waste; // Gizli gerçek: yalnız Know anlık görüntüsüyle oyuncuya ulaşır.
   };
@@ -68,8 +76,9 @@
     return r;
   };
   G.settlement = function (s, t, status) {
-    if (!t.geo || t.settled) return; t.settled = true;
+    if ((!t.geo && t.escrow === undefined) || t.settled) return; t.settled = true;
     if (t.escrow > 0 && s.geo.us) { s.geo.us.cash += t.escrow; s.geo.us.refunded += t.escrow; t.escrow = 0; }
+    if (!t.geo) return;
     if (status === 'expired') ['SU', 'USA'].forEach(function (sp) {
       if (t.parties.indexOf(sp) < 0 || !t.clauses.some(function (c) { return c.from === sp; })) return;
       t.parties.forEach(function (id) { if (id !== sp && !t.clauses.some(function (c) { return c.from === sp && c.broken; })) G.promise(s, sp, id, true, 'Vadesi tamamlanan anlaşma: ' + t.name); });

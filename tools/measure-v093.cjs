@@ -38,7 +38,7 @@ function measure(sha) {
     sha: sha === 'HEAD' ? git(['rev-parse', 'HEAD']) : sha, node: process.version, cpu: os.cpus()[0].model, logicalCpus: os.cpus().length,
     seed: 7, worker: 1, months: s.t, elapsedMs: performance.now() - start, cpuUsage: process.cpuUsage(cpu), rssMiB: rss / 1048576,
     first1953: summarize(times.filter(x => x.year === 1953)), years1990: summarize(times.filter(x => x.year >= 1990 && x.year < 2000)), all: summarize(times),
-    saveBytes: bytes, targets: {first1953: 25, years1990: 45, saveBytes: 1500000},
+    saveBytes: bytes, stateDigest: require('crypto').createHash('sha256').update(JSON.stringify(JSON.parse(save).state)).digest('hex'), targets: {first1953: 25, years1990: 45, saveBytes: 1500000},
     largestFields: Object.keys(s).map(k => [k, Buffer.byteLength(JSON.stringify(s[k]))]).sort((a, b) => b[1] - a[1]).slice(0, 6),
     invalidNumbers: AP.badNumbers(s), unappliedDecisions: AP.failures, shortage: s.econ.shortage, debt: s.econ.domDebt, finance: s.econ.finance
   };

@@ -7,7 +7,7 @@
 
 ## V0.9.3 geliştirmesi — 15 Aralık 2026
 
-Dal `v0.9.3`, taban a4f7445. 1e66c6e CI:277/277 unit, tarih20/21; ödeme ağında ABD iç üretiminin dışlanması düzeltildi, bantlar aynı. 8465a19:38 hedefli geçti; yeni UI testi KGB ayrıntısı kapalıyken/ilk aylık rapor yokken güven arıyordu. Test gerçek bir aylık kapanışı ve ayrıntıyı açmayı kullanacak şekilde düzeltildi; beklenti korunur. Eski testler değişmedi. İki1978 kaydının uyumluluğu geçti. Tam regresyon/UI/12 kampanya/perf bekleniyor; sürüm0.9.2. Ayrıntı: V0.9.3_CHANGELOG.md (aday).
+Dal `v0.9.3`, taban a4f7445. 8b9506e / Actions49428739135: altı komut geçti;277 unit,21 tarih bandı,7 senaryo,3×420 üst limitli fuzz,68 eski+34 yeni UI. İlk12 kampanya:8'i Ocak2006,4'ü gerçek Sovyet çöküşü; Guard/NaN/uygulanamayan karar0. Aynı EPYC9V74/Node22:1953ort23,26ms,1990lar29,19ms,RSS210,23MiB,kayıt1.605.565B (1,5MB hedefi aşılır). Son denetimde ABD→SSCB yardımının geri iade hatası ve ABD silah teslimatının eski ülke kopyasından düşmesi düzeltildi. Yerel43/43; son kaynakla altı komut/12 kampanya/perf yeniden bekleniyor. Sürüm0.9.2. Ayrıntı: V0.9.3_CHANGELOG.md.
 
 ## V0.9.2 — önceki doğrulanmış teslim
 

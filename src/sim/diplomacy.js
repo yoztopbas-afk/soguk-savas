@@ -361,14 +361,17 @@
       var X = s.countries[c.to];
       if (c.type === 'aid' && c.from === 'SU' && X) { X.aidSU += c.amt / 1000 * 1.2; }
       if (CW.Statesmanship && CW.Statesmanship.delivery) CW.Statesmanship.delivery(s, t, c);
-      if (c.type === 'aid' && c.to === 'SU') { s.econ.reserves += c.amt / 12; }
+      if (c.type === 'aid' && c.to === 'SU' && !(c.from === 'USA' && CW.Statesmanship && CW.Statesmanship.delivery)) { s.econ.reserves += c.amt / 12; }
       if (c.type === 'credit' && c.from === 'SU' && c.disb > 0) { c.disb--; X.aidSU += c.amt / 1000 / 12 * 1.5; }
       if (c.type === 'credit' && c.from === 'SU' && !c.disb && X && el > 24 && el < 24 + (c.term || 120)) { s.econ.reserves += c.amt / (c.term || 120) * (X.stab > 0.3 ? 1 : 0.2); }
       if (c.type === 'mil_aid' && c.from === 'SU' && X) { X.milAid = (X.milAid || 0) + 0.15; }
-      if (c.type === 'mil_aid' && !Dp.hasSU(t) && X && c.suppliedT !== s.t) {
+      if (c.type === 'mil_aid' && c.from !== 'SU' && X && c.suppliedT !== s.t) {
         c.suppliedT = s.t;
-        var F = s.countries[c.from], supplied = F ? Math.min(Math.max(0, F.mil), CW.TUNE.dip.foreignArmsMonthly) : 0;
-        if (supplied > 0) { F.mil -= supplied; X.foreignMilAid = (X.foreignMilAid || 0) + supplied; }
+        var F = s.countries[c.from], stock = c.from === 'USA' ? s.us.mil : F ? F.mil : 0, supplied = Math.min(Math.max(0, stock), CW.TUNE.dip.foreignArmsMonthly);
+        if (supplied > 0) {
+          if (c.from === 'USA') { s.us.mil -= supplied; F.mil = s.us.mil; } else F.mil -= supplied;
+          if (c.to === 'SU') X.mil += supplied; else X.foreignMilAid = (X.foreignMilAid || 0) + supplied;
+        }
       }
       if (c.type === 'cultural' && Dp.hasSU(t)) { s.culture.soft += 0.01; }
     });
