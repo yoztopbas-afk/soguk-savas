@@ -2,6 +2,8 @@
 
 ## V0.9.4 geliştirmesi — 15 Aralık 2026
 
+Kredi düzeltmesinin eski kayıt ayağı da tamamlandı: migration13 yalnız `executed`/`disb` kanıtından eksik teslimat metadata'sı çıkarır; rezerv veya borcu yeniden değiştirmez. Son40+43+22 hedefli kontrol ve iki1978 kaydının 13 migrasyon/roundtrip/V092 alan eşitliği geçti. Düzeltme sonrası nihai kaynak için tek worker tam CI zinciri yeniden gönderiliyor; önceki aday kampanya sonuçları tamamlanmış doğrulama sayılmıyor.
+
 Son teslimat denetimi: dış kredinin SSCB rezervine geçen parası teslimat kaydına yazılmadığından bağlı madde bekleyebiliyordu; kayıt eklendi ve tek ödeme/bağlı hak testi geçti. Yeni kalibrasyon sabitleri aynı değerlerle TUNE'a taşındı; yedi yanıt senaryosunda d90c434 ile durum hash'leri aynı. Son38 bütünlük+43 V093+22 protokol kontrolü geçti. Önceki uzun koşu kaynak değişeceği için kontrollü durduruldu; 12 kampanya tamamlandı sayılmıyor. Son kaynak tüm komutlar/kampanya/perf için yeniden gönderiliyor.
 
 Kaynak6125c9a / Actions49524906840: altı zorunlu komut ve V09343+bütünlük35+protokol22, UI34+36 geçti. Kampanyalar sürerken aynı liderin `govSince` değişiminde hafızayı sıfırlayan V093 kaynaklı hata doğrulandı; eski koşu kaynak değişeceği için kontrollü durduruldu (12 tamamlanmış kampanya sayılmaz). Kişi kimliği dönem tarihinden ayrıldı, eski anahtar/hafıza korunur; migration12 eklendi. Son yerel37+43+22 ve V093 sentetik kayıt uyumu geçti. Son kaynak tüm zincir için yeniden gönderiliyor.

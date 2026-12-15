@@ -434,7 +434,14 @@
       CW.Statesmanship.init(s); Object.values(s.countries).forEach(function (c) { CW.Statesmanship.persona(s, c); });
     } },
     { id: 11, ver: '0.9.4', why: 'Tarihsel siyasi profiller; nötr kişisel çıkar varsayımı', fn: function (s) { Object.values(s.countries).forEach(function (c) { if (!CW.Statesmanship.profile(s,c)) return; var p=CW.Statesmanship.persona(s,c); if(p) { p.interest=0.5; p.opportunism=0.5; } }); } },
-    { id: 12, ver: '0.9.4', why: 'Aynı liderin hükümet dönemi değişirken kişisel kimliğini koru', fn: function(s) { CW.Statesmanship.init(s); Object.values(s.countries).forEach(function(c){CW.Statesmanship.persona(s,c);}); } }
+    { id: 12, ver: '0.9.4', why: 'Aynı liderin hükümet dönemi değişirken kişisel kimliğini koru', fn: function(s) { CW.Statesmanship.init(s); Object.values(s.countries).forEach(function(c){CW.Statesmanship.persona(s,c);}); } },
+    { id: 13, ver: '0.9.4', why: 'Önceden uygulanmış kredinin kanıtlı teslimat kaydı; ikinci kez para verilmez', fn: function(s) {
+      s.treaties.forEach(function(t){t.clauses.forEach(function(c){
+        if(c.type!=='credit'||!c.executed||c.delivered!==undefined||!(c.amt>0))return;
+        if(c.from!=='SU'&&c.to==='SU')c.delivered=c.amt;
+        else if(c.from==='SU'&&typeof c.disb==='number'&&c.disb>=0&&c.disb<=12)c.delivered=(12-c.disb)*c.amt/12;
+      });});
+    } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;
