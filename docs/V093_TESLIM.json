@@ -11,5 +11,6 @@
   "bundleParses": true,
   "newGameRoundtrip": true,
   "simulationSource": "73e1627f064a837a77bbc2154d151a1aea85ea01",
-  "validationRun": 49432962830
+  "validationRun": 49432962830,
+  "releaseSource": "b1958332f92dd8ef0cc9b615af5f7a997db91590"
 }
