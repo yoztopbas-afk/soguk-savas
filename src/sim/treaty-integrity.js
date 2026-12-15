@@ -3,6 +3,10 @@
   'use strict';
   var D = CW.Diplomacy;
   D.TYPES.org_maintain = 'Kuruluş üyeliğini sürdürme';
+  D.pendingPactVeto = function (s,oid,id) {
+    var o=s.orgs[oid]; if(!o||!D.milOrg(o)||!D.pactSide(s,o))return null;
+    return s.treaties.some(function(t){return t.status==='active'&&(!t.months||s.t-t.start<t.months)&&t.clauses.some(function(c){return !c.broken&&!c.executed&&c.from===id&&(c.type==='neutrality'||c.type==='org_join'&&D.milOrg(s.orgs[c.org])&&D.pactSide(s,s.orgs[c.org])===-D.pactSide(s,o));});})?'İmzalı bekleyen tarafsızlık veya karşıt savunma taahhüdü var':null;
+  };
   D.membership = function (s, oid, id, ignore) {
     var o = s.orgs[oid], c = s.countries[id], status = 'not_member', reason = 'Üye değil', pending = null;
     if (!o || !o.active) return { status: 'ineligible', canJoin: false, reason: 'Kuruluş yok veya etkin değil' };
@@ -27,7 +31,7 @@
     return { status: status, canJoin: true, reason: reason };
   };
   D.rightKey = function (c) {
-    if (['base', 'port', 'security_guarantee', 'support', 'limit_cooperation', 'nonaggression', 'tech', 'concession'].indexOf(c.type) < 0) return null;
+    if (['base', 'port', 'security_guarantee', 'support', 'limit_cooperation', 'nonaggression', 'tech', 'concession', 'armscontrol'].indexOf(c.type) < 0) return null;
     var pair = c.type === 'nonaggression' ? [c.from, c.to].sort() : [c.from, c.to];
     return [c.type].concat(pair, [c.target || '', c.field || '', c.kind || '', c.topic || '', c.crisis || '']).join('|');
   };
@@ -65,10 +69,27 @@
       if (c.type === 'port' && f && (f.ports || []).indexOf(c.to) >= 0 && covered < 0) return 'Bu liman hakkı zaten verilmiş';
       if (c.type === 'security_guarantee' && x && (c.from === 'SU' ? x.suGuarantee : (x.guar || []).indexOf(c.from) >= 0) && covered < 0) return 'Güvenlik garantisi zaten mevcut';
       var military = c.type === 'base' || c.type === 'security_guarantee' || c.type === 'mil_aid' || c.type === 'org_join' && D.milOrg(s.orgs[c.org]);
+      if (military && s.treaties.some(function (t) { return t.status === 'active' && (!t.months || s.t-t.start<t.months) && t.clauses.some(function(z){
+        if(z.broken)return false;
+        if(z.type==='neutrality' && (z.from===c.from||z.from===c.to) && !z.executed)return true;
+        return c.type==='org_join'&&z.type==='org_join'&&z.from===c.from&&D.milOrg(s.orgs[z.org])&&D.pactSide(s,s.orgs[z.org])===-D.pactSide(s,s.orgs[c.org])&&D.pactSide(s,s.orgs[c.org]);
+      }); })) return 'Imzalı bekleyen tarafsızlık veya karşıt savunma yükümlülüğüyle çelişiyor';
       if (military && d.clauses.some(function (z) { return z.type === 'neutrality' && (z.from === c.from || z.from === c.to); })) return 'Tarafsızlık ile askerî yükümlülük aynı pakette çelişiyor';
       if (c.type === 'mil_aid' && d.clauses.some(function (z) { return z.type === 'limit_cooperation' && z.from === c.to && z.target === c.from; })) return 'Askerî yardım aynı paketteki kısıtlamayla çelişiyor';
       if (c.type === 'org_join' && D.milOrg(s.orgs[c.org]) && d.clauses.some(function (z) { return z !== c && z.type === 'org_join' && z.from === c.from && D.milOrg(s.orgs[z.org]) && D.pactSide(s, s.orgs[z.org]) === -D.pactSide(s, s.orgs[c.org]) && D.pactSide(s, s.orgs[c.org]); })) return 'Karşıt savunma paktları aynı pakette olamaz';
     }
+    return null;
+  };
+  D.runtimeVeto = function (s,t,c) {
+    if(c.executed)return null;
+    if(c.type==='org_join') {var m=D.membership(s,c.org,c.from,t.id);return m.canJoin||m.status==='active'?null:m.reason;}
+    if(c.type==='status')return D.statusVeto(s,c.to,c.status);
+    var f=s.countries[c.from],x=s.countries[c.to];
+    if(c.type==='base'&&f&&D.neutral(f))return 'Ev sahibi tarafsızlık yükümlülüğü taşıyor';
+    var host=['base','port'].indexOf(c.type)>=0?f:['mil_aid','security_guarantee'].indexOf(c.type)>=0?x:null,partner=host===f?c.to:c.from;
+    if(host&&host.milRestricted&&host.milRestricted[partner])return 'Yürürlükteki anlaşma bu askerî işbirliğini sınırlandırıyor';
+    if(c.type==='territory'&&s.terr[c.terr]!==c.from)return 'Devredilecek bölge artık yükümlü devlette değil';
+    if(c.type==='concession'&&D.concDone(s,c))return 'Taviz başka bir yoldan zaten verilmiş';
     return null;
   };
   D.conditionMet = function (s, q) {

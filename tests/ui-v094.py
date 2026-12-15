@@ -38,6 +38,7 @@ with sync_playwright() as p:
   check(tag+'Anlaşma kartı vade beklediğini gösterir','Tarih bekleniyor' in page.locator('#pbody').inner_text())
   page.evaluate("CW.UI.side('country',{id:'CHN'})");page.locator('#sbody .tab',has_text='Müzakere').click()
   check(tag+'İmzalı katılım için ikinci davet devre dışıdır',page.locator('[data-a=orgInv2][data-k=COMECON]').is_disabled())
+  page.locator('.nav[data-v=diplomacy]').click()
   page.locator('#pbody .tab',has_text='Kuruluşlar').click()
   check(tag+'Kuruluş görünümü bekleyen katılımı gösterir','Bekleyen katılımlar' in page.locator('#pbody').inner_text())
   page.evaluate("(()=>{const s=CW.UI.s;s.t=6;const t=s.treaties.find(t=>t.clauses.some(c=>c.type==='org_join'&&c.from==='CHN'));CW.Diplomacy.tickTreaty(s,t);CW.UI.render();})()")

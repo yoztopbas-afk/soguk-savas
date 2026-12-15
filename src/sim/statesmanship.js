@@ -70,6 +70,7 @@
       if (c.type === 'support' && c.topic === 'crisis' && (!s.crisis || c.crisis !== s.crisis.id)) return 'Krizin kimliği güncel değil';
       if (c.type === 'limit_cooperation' && (!s.countries[c.target] || !s.countries[c.target].alive || c.target === c.from)) return 'Sınırlandırılacak askerî ortak geçersiz';
       if (c.type === 'mil_aid' && s.countries[c.to] && s.countries[c.to].milRestricted && s.countries[c.to].milRestricted[c.from]) return 'Mevcut anlaşma bu askerî işbirliğini sınırlandırıyor';
+      if (['base','port'].indexOf(c.type) >= 0 && s.countries[c.from] && s.countries[c.from].milRestricted && s.countries[c.from].milRestricted[c.to]) return 'Mevcut anlaşma bu askerî erişimi sınırlandırıyor';
     }
     return G.fundingError ? G.fundingError(s, draft) : null;
   };

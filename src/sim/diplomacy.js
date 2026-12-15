@@ -294,6 +294,7 @@
   // Madde başlangıcı (tek seferlik etkiler). V0.9: etkiler veren/alan/yararlanan taraflara göre uygulanır;
   // "SSCB her anlaşmanın tarafıdır" varsayımı yoktur.
   Dp.startClause = function (s, t, c) {
+    var veto = Dp.runtimeVeto && Dp.runtimeVeto(s,t,c); if (veto) { c.state='failed'; Dp.breach(s,t,c,veto); return; }
     c.live = true;
     if (c.executed && ['credit', 'tech', 'concession', 'territory', 'ceasefire', 'neutrality', 'org_join', 'reduce_presence', 'armscontrol', 'cultural', 'status'].indexOf(c.type) >= 0) return;
     c.executed = true;
@@ -841,6 +842,7 @@
   Dp.joinVeto = function (s, oid, cid) {
     var X = s.countries[cid], o = s.orgs[oid]; if (!X || !o) return 'yok';
     var mil = Dp.milOrg(o), side = Dp.pactSide(s, o);
+    var pending = Dp.pendingPactVeto && Dp.pendingPactVeto(s,oid,cid); if(pending)return pending;
     if (mil && cid === 'AUT' && s.flags.austriaFree === undefined) return 'Avusturya dört gücün işgali altında; askerî bloğa giremez';
     if (!X.alive || s.colonies[cid] || /^(INS|REB|MUJ)_/.test(cid)) return 'Bağımsız devlet gerekli';
     if (mil && Dp.neutral(X)) return X.name + ' tarafsızlığını ilan etti';
