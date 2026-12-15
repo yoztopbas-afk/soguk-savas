@@ -69,12 +69,12 @@
     }
     if (T.cur === 'neg') {
       h += '<p class="small">Her madde bu ülkenin gözünden değerlendirilir (çıkar profili, güven, geçmiş). Maddeleri seçip anlaşma masasında birleştirebilir, başka ülkeleri de ekleyebilirsiniz.</p>';
-      h += pf.topics.map(function (tp, i) { return '<div class="topic"><span class="st ' + tp.st + '">' + { open: 'açık', cond: 'koşullu', closed: 'kapalı' }[tp.st] + '</span><span class="tt">' + E(tp.text) + '</span><span class="muted small">' + CW.sgn(tp.v) + '</span>' + btn('Ekle', 'topic', { id: c.id, v: i }, null, 'sm sec') + '</div>'; }).join('');
+      h += pf.topics.map(function (tp, i) { return '<div class="topic"><span class="st ' + tp.st + '">' + { open: 'açık', cond: 'koşullu', closed: 'kapalı' }[tp.st] + '</span><span class="tt">' + E(tp.text) + '</span><span class="muted small">' + CW.sgn(tp.v) + '</span>' + btn('Ekle', 'topic', { id: c.id, v: i }, tp.reason || null, 'sm sec') + '</div>'; }).join('');
       h += '<div class="muted small" style="margin-top:4px">Açık: kendi başına kabul edilebilir. Koşullu: karşılığında bir şey ister. Kapalı: bu koşullarda reddeder.</div>';
       if (c.id !== 'USA') {
         h += U.statusBlock(s, c);
-        var my = Object.values(s.orgs).filter(function (o) { return o.active && o.leader === 'SU' && o.members.indexOf(c.id) < 0; });
-        if (my.length) h += '<h3>Kuruluşa davet</h3>' + my.map(function (o) { return btn(E(o.name) + ' (fayda ' + CW.fmt(Dp.orgUtility(s, c.id, o)) + ')', 'orgInv2', { k: o.id, v: c.id }, null, 'sm sec'); }).join('');
+        var my = Object.values(s.orgs).filter(function (o) { return o.active && o.leader === 'SU'; });
+        if (my.length) h += '<h3>Kuruluşa davet</h3>' + my.map(function (o) { var m = Dp.membership(s, o.id, c.id); return '<div class="small">' + btn(E(o.name) + ' (fayda ' + CW.fmt(Dp.orgUtility(s, c.id, o)) + ')', 'orgInv2', { k: o.id, v: c.id }, m.canJoin ? null : m.reason, 'sm sec') + ' ' + E(m.reason) + '</div>'; }).join('');
       }
     }
     if (T.cur === 'act') {

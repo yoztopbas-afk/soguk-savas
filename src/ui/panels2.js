@@ -18,7 +18,7 @@
     if (T.cur === 'leaders') h += U.leaderDesk(s);
     if (T.cur === 'editor') h += U.editor(s);
     if (T.cur === 'treaties') {
-      var act = s.treaties.filter(function (t) { return t.status === 'active'; }), old = s.treaties.filter(function (t) { return t.status !== 'active'; });
+      var act = s.treaties.filter(function (t) { return Dp.visible(s, t) && t.status === 'active'; }), old = s.treaties.filter(function (t) { return Dp.visible(s, t) && t.status !== 'active'; });
       h += '<h3>Yürürlükte (' + act.length + ')</h3>' + (act.length ? act.map(function (t) { return U.treatyCard(s, t, true); }).join('') : '<p class="muted">Yok.</p>');
       if (old.length) h += '<h3>Sona eren / bozulan</h3>' + old.slice(-15).reverse().map(function (t) { return U.treatyCard(s, t, false); }).join('');
     }
@@ -28,9 +28,10 @@
         var mine = o.leader === 'SU' && o.active;
         h += '<div class="card"><div class="row"><b>' + E(o.name) + '</b><span class="sp"></span>' + (o.active ? (o.members.indexOf('SU') >= 0 ? '<span class="pill red">üye</span>' : '') : '<span class="pill">dağıldı ' + CW.dateStr(o.dissolved) + '</span>') + '</div><div class="small muted">' + ({ political: 'Siyasi', military: 'Askerî', economic: 'Ekonomik', financial: 'Finansal', scientific: 'Bilimsel' }[o.type]) + ' · ' + (o.founded || '') + ' · uyum ' + CW.fmt(o.cohesion * 100) + '/100' + (o.leader ? ' · önder: ' + CW.cname(s, o.leader) : '') + '</div>' +
           '<div class="small">' + Object.keys(o.ben).map(function (b) { return '<span class="pill ben">' + (D.orgBenefits[b] || b) + '</span>'; }).join('') + '</div><details><summary class="small">Üyeler (' + o.members.length + ')</summary><div class="small">' + o.members.map(function (m) { return CW.cname(s, m); }).join(', ') + '</div></details>' + (o.note ? '<div class="muted small">' + E(o.note) + '</div>' : '');
+        var pending = Object.values(s.countries).map(function (c) { var m = Dp.membership(s, o.id, c.id); return m.status === 'waiting' || m.status === 'committed' ? CW.cname(s, c.id) + ': ' + m.reason : ''; }).filter(Boolean); if (pending.length) h += '<p class="small">Bekleyen katılımlar: ' + pending.map(E).join('<br>') + '</p>';
         if (o.agenda && o.agenda.length) h += '<div class="small"><span class="muted">Gündem:</span> ' + o.agenda.slice(0, 3).map(function (a) { return E(CW.dateStr(a.t)) + ' — ' + E(a.txt); }).join('<br>') + '</div>'; // V0.9: yaşayan kuruluşlar
         if (mine) {
-          h += '<div class="row small"><select id="inv_' + o.id + '">' + countryOpts(s, null, function (c) { return o.members.indexOf(c.id) < 0 && c.id !== 'USA'; }) + '</select>' + btn('Davet et', 'orgInvite', { v: o.id }, null, 'sm') + '</div><div class="row small">Amaç: ' + Object.keys(D.orgBenefits).map(function (b) { return '<label><input type="checkbox" data-c="orgBen" data-k="' + o.id + '" data-v="' + b + '"' + (o.ben[b] ? ' checked' : '') + '> ' + D.orgBenefits[b].split(' (')[0] + '</label>'; }).join(' ') + '</div>' + btn('Kuruluşu feshet', 'orgDissolve', { v: o.id }, null, 'sm danger');
+          h += '<div class="row small"><select id="inv_' + o.id + '">' + countryOpts(s, null, function (c) { return Dp.membership(s, o.id, c.id).canJoin && c.id !== 'USA'; }) + '</select>' + btn('Davet et', 'orgInvite', { v: o.id }, null, 'sm') + '</div><div class="row small">Amaç: ' + Object.keys(D.orgBenefits).map(function (b) { return '<label><input type="checkbox" data-c="orgBen" data-k="' + o.id + '" data-v="' + b + '"' + (o.ben[b] ? ' checked' : '') + '> ' + D.orgBenefits[b].split(' (')[0] + '</label>'; }).join(' ') + '</div>' + btn('Kuruluşu feshet', 'orgDissolve', { v: o.id }, null, 'sm danger');
         }
         h += '</div>';
       });
@@ -42,8 +43,14 @@
   };
   U.treatyCard = function (s, t, act) {
     var el = s.t - t.start;
-    return '<div class="card ' + (t.status === 'broken' ? 'bad' : '') + '"><div class="row"><b>' + E(t.name) + '</b><span class="sp"></span><span class="small muted">' + CW.dateStr(t.start) + (t.months ? ' · ' + Math.max(0, t.months - el) + ' ay kaldı' : ' · süresiz') + '</span></div><ul class="small">' + t.clauses.map(function (c) { return '<li>' + E(Dp.clauseText(s, c)) + (c.broken ? ' <b class="neg">(ihlal edildi)</b>' : !c.live ? ' <span class="muted">(' + (c.requires !== undefined ? 'önkoşul bekleniyor' : Math.max(0, c.phase - el) + ' ay sonra yürürlüğe girecek') + ')</span>' : '') + '</li>'; }).join('') + '</ul>' + (act && Dp.hasSU(t) ? btn('Feshet', 'cancelTreaty', { v: t.id }, null, 'sm danger') : '<span class="pill">' + ({ active: 'yürürlükte', expired: 'süresi doldu', broken: 'bozuldu', cancelled: 'feshedildi' }[t.status]) + '</span>') + '</div>';
+    return '<div class="card ' + (t.status === 'broken' ? 'bad' : '') + '"><div class="row"><b>' + E(t.name) + (t.secret ? ' · gizli' + (t.revealed ? ' (ifşa)' : t.intelSeen && !Dp.hasSU(t) ? ' (istihbarat raporu)' : '') : '') + '</b><span class="sp"></span><span class="small muted">' + CW.dateStr(t.start) + (t.months ? ' · ' + Math.max(0, t.months - el) + ' ay kaldı' : ' · süresiz') + '</span></div><ul class="small">' + t.clauses.map(function (c) { return '<li>' + E(Dp.clauseText(s, c)) + ' <span class="muted">(' + E(Dp.clauseState(s, t, c)) + ')</span>' + U.breachControls(s, t, c) + '</li>'; }).join('') + '</ul>' + (act && Dp.hasSU(t) ? btn('Feshet', 'cancelTreaty', { v: t.id }, null, 'sm danger') : '<span class="pill">' + ({ active: 'yürürlükte', expired: 'süresi doldu', broken: 'bozuldu', cancelled: 'feshedildi' }[t.status]) + '</span>') + '</div>';
   };
+  U.breachControls = function (s, t, c) {
+    if (!c.broken || c.from === 'SU' || !Dp.hasSU(t) || t.status !== 'active') return '';
+    var i = t.clauses.indexOf(c), key = t.id + '_' + i;
+    return '<div class="row small"><select id="breach_' + key + '">' + [['protest','Protesto'],['explain','Açıklama iste'],['suspend','Gelecek yardımı durdur'],['renegotiate','Yeniden müzakere'],['waive','12 ay feragat'],['cancel','Anlaşmayı feshet'],['sanction','Ekonomik yaptırım']].map(function (x) { return '<option value="' + x[0] + '"' + (c.responses && c.responses[x[0]] !== undefined ? ' disabled' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' + btn('Yanıtla', 'treatyRespond', {v:t.id,k:i}, null, 'sm sec') + '</div><p class="muted small">Askıya alma yalnız gelecekteki kendi yardımınızı keser. Fesih ve yaptırım ilişkileri etkiler. Feragat 12 ay boyunca üyeliği sürdürme koşulunu esnetir; yeni teslimat yaratmaz.</p>';
+  };
+  H.treatyRespond = function (el) { var a = document.getElementById('breach_' + el.dataset.v + '_' + el.dataset.k).value; if (a === 'cancel' && !U.conf('Erken fesih ilişkileri etkiler. Devam edilsin mi?')) return; U.res(Dp.respond(U.s, el.dataset.v, +el.dataset.k, a)); };
   H.dipSort = function (el) { U.dipSort = el.dataset.v; U.render(); };
   H.cancelTreaty = function (el) { if (!U.conf('Erken fesih, ortakların hafızasına söz ihlali olarak kaydedilir. Devam edilsin mi?')) return; U.res(Dp.cancel(U.s, el.dataset.v)); };
   H.orgInvite = function (el) { U.res(Dp.inviteOrg(U.s, el.dataset.v, document.getElementById('inv_' + el.dataset.v).value)); };
@@ -68,7 +75,7 @@
     var pOpts = function (sel, extraAll) { return (extraAll ? alive(s).concat([{ id: 'SU', name: 'SSCB' }]) : d.parties.map(function (p) { return { id: p, name: CW.cname(s, p) }; })).map(function (p) { return '<option value="' + p.id + '"' + (p.id === sel ? ' selected' : '') + '>' + E(p.name) + '</option>'; }).join(''); };
     var t = cb.type, f = '';
     f += '<label class="f">Madde türü</label><select data-c="cbType">' + Object.keys(Dp.TYPES).filter(function (k) { return k !== 'status'; }).map(function (k) { return '<option value="' + k + '"' + (k === t ? ' selected' : '') + '>' + Dp.TYPES[k] + '</option>'; }).join('') + '</select>';
-    var needFrom = ['ceasefire', 'armscontrol'].indexOf(t) < 0, needTo = ['concession', 'neutrality', 'org_join', 'reduce_presence', 'ceasefire', 'armscontrol'].indexOf(t) < 0 || (t === 'concession' && cb.kind === 'recognize') || t === 'concession';
+    var needFrom = ['ceasefire', 'armscontrol'].indexOf(t) < 0, needTo = ['concession', 'neutrality', 'org_join', 'org_maintain', 'reduce_presence', 'ceasefire', 'armscontrol'].indexOf(t) < 0 || (t === 'concession' && cb.kind === 'recognize') || t === 'concession';
     if (needFrom) f += '<div class="grid2"><div><label class="f">Veren / yükümlü taraf</label><select id="cbFrom">' + pOpts(cb.from) + '</select></div>' + (needTo ? '<div><label class="f">Alan / hedef taraf</label><select id="cbTo">' + pOpts(cb.to, t === 'embargo') + '</select></div>' : '') + '</div>';
     if (t === 'support') f += '<label class="f">Destek konusu</label><select id="cbTopic"><option value="un">BM</option><option value="crisis">Mevcut kriz</option></select>';
     if (t === 'limit_cooperation') f += '<label class="f">Askerî işbirliği sınırlandırılacak devlet</label><select id="cbTarget">' + pOpts(cb.target, true) + '</select>';
@@ -77,15 +84,16 @@
     if (t === 'tech') f += '<label class="f">Alan</label><select id="cbField">' + Object.keys(D.fields).map(function (k) { return '<option value="' + k + '"' + (cb.field === k ? ' selected' : '') + '>' + D.fields[k].name + '</option>'; }).join('') + '</select>';
     if (t === 'reduce_presence' || t === 'ceasefire') { var wars = s.wars.filter(function (w) { return w.active; }); f += '<label class="f">Savaş</label><select id="cbWar">' + (wars.length ? wars.map(function (w) { return '<option value="' + w.id + '">' + E(w.name) + '</option>'; }).join('') : '<option value="">Aktif savaş yok</option>') + '</select>'; }
     if (t === 'concession') f += '<label class="f">Taviz</label><select id="cbKind">' + Object.keys(Dp.CONCESSIONS).map(function (k) { return '<option value="' + k + '"' + (cb.kind === k ? ' selected' : '') + '>' + Dp.CONCESSIONS[k] + '</option>'; }).join('') + '</select>';
-    if (t === 'org_join') f += '<label class="f">Kuruluş</label><select id="cbOrg">' + Object.values(s.orgs).filter(function (o) { return o.active; }).map(function (o) { return '<option value="' + o.id + '">' + E(o.name) + '</option>'; }).join('') + '</select>';
+    if (t === 'org_join' || t === 'org_maintain') f += '<label class="f">Kuruluş</label><select id="cbOrg">' + Object.values(s.orgs).filter(function (o) { return o.active; }).map(function (o) { return '<option value="' + o.id + '">' + E(o.name) + '</option>'; }).join('') + '</select>';
     if (t === 'territory') { var fromC = s.countries[cb.from]; f += '<label class="f">Bölge</label><select id="cbTerr">' + (fromC ? fromC.terr.map(function (x) { return '<option value="' + x + '">' + x + '</option>'; }).join('') : '') + '</select>'; }
-    if (d.clauses.length) f += '<label class="f">Önkoşul (isteğe bağlı)</label><select id="cbRequires"><option value="">Önkoşul yok</option>' + d.clauses.map(function (x, i) { return '<option value="' + i + '">' + (i + 1) + '. madde yürürlükteyse</option>'; }).join('') + '</select>';
-    f += '<label class="f">Yürürlüğe giriş</label><select id="cbPhase">' + [0, 6, 12, 24].map(function (m) { return '<option value="' + m + '"' + (cb.phase === m ? ' selected' : '') + '>' + (m ? m + ' ay sonra' : 'Hemen') + '</option>'; }).join('') + '</select>';
+    if (d.clauses.length) f += '<label class="f">Önkoşul (isteğe bağlı)</label><select id="cbRequires"><option value="">Önkoşul yok</option>' + d.clauses.map(function (x, i) { return '<option value="' + i + '">' + (i + 1) + '. madde gerçekten uygulanmışsa</option>'; }).join('') + '</select>';
+    f += '<label class="f">Siyasi koşul</label><select id="cbCondition"><option value="">Yok</option><option value="trust">Muhatabın Moskova güveni en az 50</option><option value="peace">İki taraf arasında savaş olmaması</option></select>';
+      f += '<label class="f">Yürürlüğe giriş</label><select id="cbPhase">' + [0, 6, 12, 24].map(function (m) { return '<option value="' + m + '"' + (cb.phase === m ? ' selected' : '') + '>' + (m ? m + ' ay sonra' : 'Hemen') + '</option>'; }).join('') + '</select>';
     h += '<div class="card"><b>Madde ekle</b>' + f + '<div style="margin-top:6px">' + btn('Maddeyi ekle', 'cbAdd', {}, d.parties.length < 2 ? 'Önce taraf ekleyin' : null) + '</div></div>';
     // Taslak
     h += '<div class="card"><b>Taslak</b>' + (d.clauses.length ? '<ol class="small">' + d.clauses.map(function (c, i) { var rej = U.dEval && Object.keys(U.dEval).some(function (k) { return U.dEval[k].rejected.indexOf(i) >= 0; }); return '<li' + (rej ? ' class="neg"' : '') + '>' + E(Dp.clauseText(s, c)) + (c.phase ? ' <span class="muted">(+' + c.phase + ' ay)</span>' : '') + ' <a href="#" data-a="dRemC" data-v="' + i + '">✕</a>' + (rej ? ' <b>reddedildi</b>' : '') + '</li>'; }).join('') + '</ol>' : '<p class="muted small">Henüz madde yok.</p>') +
       '<div class="grid2"><div><label class="f">Süre</label><select data-c="dMonths">' + [[12, '1 yıl'], [36, '3 yıl'], [60, '5 yıl'], [120, '10 yıl'], [0, 'Süresiz']].map(function (m) { return '<option value="' + m[0] + '"' + (d.months === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></div><div><label class="f">Ad (isteğe bağlı)</label><input type="text" id="dName" value="' + E(d.name || '') + '"></div></div>' +
-      '<div class="row" style="margin-top:8px">' + btn('Tarafların görüşünü al', 'dEval', {}, d.clauses.length ? null : 'Madde yok', 'sec') + btn('Resmî teklif sun', 'dPropose', {}, d.clauses.length ? null : 'Madde yok') + btn('Temizle', 'dClear', {}, null, 'sec') + '</div>' +
+      '<label class="small"><input type="checkbox" id="dSecret"' + (d.secret ? ' checked' : '') + '> Gizli anlaşma (gizli kanaldan bağımsız). Üyelik/toprak/statü gibi gözlenebilir sonuçlar ifşaya yol açabilir.</label>' + (U.geoTalk ? btn('Lider kanalına bu taslağı ilet', 'geoDraftSubmit', {v:U.geoTalk}, d.clauses.length ? null : 'Madde yok', 'sec') : '') + U.conferenceBlock(s) + '<div class="row" style="margin-top:8px">' + btn('Tarafların görüşünü al', 'dEval', {}, d.clauses.length ? null : 'Madde yok', 'sec') + btn('Resmî teklif sun', 'dPropose', {}, d.clauses.length ? null : 'Madde yok') + btn('Temizle', 'dClear', {}, null, 'sec') + '</div>' +
       '<div class="muted small">Bakanlık değerlendirmesi (SSCB açısından): ' + CW.fmt(Dp.suValue(s, d)) + '</div></div>';
     if (U.dEval) {
       h += '<h3>Tarafların değerlendirmesi</h3>';
@@ -106,6 +114,7 @@
     if (g('cbField')) cb.field = g('cbField'); if (g('cbWar') !== undefined) cb.war = g('cbWar'); if (g('cbKind')) cb.kind = g('cbKind'); if (g('cbOrg')) cb.org = g('cbOrg'); if (g('cbTerr')) cb.terr = g('cbTerr');
     cb.phase = +(g('cbPhase') || 0); cb.topic = g('cbTopic'); cb.target = g('cbTarget'); cb.requires = g('cbRequires');
     if (document.getElementById('dName')) U.draft.name = document.getElementById('dName').value;
+    if (document.getElementById('dSecret')) U.draft.secret = document.getElementById('dSecret').checked; cb.condition = g('cbCondition');
   };
   H.cbType = function (el) { readCb(); U.cb.type = el.value; U.render(); };
   H.dAddP = function () { var v = document.getElementById('dAddP').value; if (v && U.draft.parties.indexOf(v) < 0) U.draft.parties.push(v); if (!U.cb.to || U.cb.to === 'SU') U.cb.to = v; U.dEval = null; U.render(); };
@@ -127,15 +136,25 @@
     if (cb.type === 'tech') c.field = cb.field;
     if (cb.type === 'reduce_presence' || cb.type === 'ceasefire') { if (!cb.war) return U.toast('Aktif savaş yok', 'bad'); c.war = cb.war; }
     if (cb.type === 'concession') c.kind = cb.kind;
-    if (cb.type === 'org_join') c.org = cb.org;
+    if (cb.type === 'org_join' || cb.type === 'org_maintain') c.org = cb.org;
     if (cb.type === 'territory') { if (!cb.terr) return U.toast('Bölge seçin', 'bad'); c.terr = cb.terr; }
     if (cb.type === 'armscontrol') { c.from = 'SU'; c.to = 'USA'; if (U.draft.parties.indexOf('USA') < 0) U.draft.parties.push('USA'); }
     if (cb.requires !== undefined && cb.requires !== '') c.requires = +cb.requires;
+    if (cb.condition === 'trust') c.condition = {kind:'trust',id:cb.from === 'SU' ? cb.to : cb.from,sp:'SU',min:50};
+    if (cb.condition === 'peace') c.condition = {kind:'peace',a:cb.from,b:cb.to || U.draft.parties.filter(function (id) { return id !== cb.from; })[0]};
     U.draft.clauses.push(c); U.dEval = null; U.render();
   };
   H.dRemC = function (el) { U.pruneDraft(function (c, i) { return i === +el.dataset.v; }); U.dEval = null; U.render(); };
   H.dMonths = function (el) { U.draft.months = +el.value; };
   H.dClear = function () { U.draft = newDraft(); U.dEval = null; U.render(); };
+  U.conferenceBlock = function (s) {
+    var h = '<p class="small muted">Konferans: aynı taslağın bütün davetlileri kendi çıkarlarına göre karar verir. Ret, çekilme ve kısmi uzlaşma mümkündür; sırf toplantı için itibar verilmez.</p>' + btn('Bu gündemle konferans çağır', 'dConference', {}, U.draft.parties.length >= 3 ? null : 'En az üç taraf gerekli', 'sm sec');
+    (s.geo && s.geo.conferences || []).slice(-5).reverse().forEach(function (c) { h += '<div class="small"><b>' + E(c.draft.name || 'Çok taraflı konferans') + '</b> · ' + E({invited:'davetler bekliyor',consensus:'tam uzlaşma',partial:'kısmi uzlaşma',communique:'bağlayıcı sonuç yok',failed:'sonuçlanamadı'}[c.status]) + '<p>' + Object.keys(c.invitations).map(function (id) { return E(CW.cname(s,id)) + ': ' + E({host:'ev sahibi',pending:'yanıt bekliyor',attending:'katılıyor',declined:'reddetti',withdrew:'çekildi'}[c.invitations[id]]); }).join(' · ') + '</p>' + (c.status === 'invited' ? btn('Oturumu yürüt', 'dConferenceRound', {v:c.id}, null, 'sm') : E(c.result || '')) + '</div>'; });
+    return h;
+  };
+  H.dConference = function () { readCb(); U.res(Dp.convene(U.s, U.draft)); };
+  H.dConferenceRound = function (el) { U.res(Dp.conferenceRound(U.s,el.dataset.v)); };
+  H.geoDraftSubmit = function (el) { readCb(); var r = CW.Statesmanship.submit(U.s,el.dataset.v,U.draft); if(r.ok) { U.tab.dip='leaders'; U.geoTalk=null; } U.res(r); };
   H.dEval = function () { readCb(); var err = Dp.validate(U.s, U.draft); if (err) return U.toast(err, 'bad'); U.dEval = Dp.evaluate(U.s, U.draft); U.render(); };
   H.dCounter = function (el) { var r = U.dEval && U.dEval[el.dataset.v]; if (r && r.counter) { U.draft.clauses.push(CW.deep(r.counter)); U.dEval = Dp.evaluate(U.s, U.draft); U.render(); } };
   H.dPropose = function () {

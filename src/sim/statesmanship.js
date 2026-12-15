@@ -4,6 +4,7 @@
   'use strict';
   var G = CW.Statesmanship = {}, Dp = CW.Diplomacy;
   G.TRAITS = { ideology: 'İdeolojik bağlılık', sovereignty: 'Egemenlik hassasiyeti', pragmatism: 'Pragmatizm', ambition: 'İktidar hırsı', risk: 'Risk eğilimi', reliability: 'Sözlere bağlılık', opportunism: 'Fırsatçılık', interest: 'Kişisel çıkar eğilimi', diplomacy: 'Uzlaşma eğilimi' };
+  G.profile = function (s, c) { return c && (CW.LEADER_PROFILES || {})[c.id === 'USA' ? s.us.presName : c.leader] || null; };
   G.init = function (s) {
     if (!s.geo) s.geo = { talks: [], credibility: { SU: 0.6, USA: 0.6 }, log: [], offers: [], crises: [], reviewed: {} };
     return s.geo;
@@ -14,6 +15,8 @@
     if (old && old.key === key) return old;
     var p = { key: key, personal: { SU: 0, USA: 0 }, since: s.t };
     Object.keys(G.TRAITS).forEach(function (k) { p[k] = CW.round(CW.TUNE.geo.persona.low + (CW.hashStr(key + '|' + k) % CW.TUNE.geo.persona.range) / 1000, 3); });
+    // Tarihsel kişilere kaynaklanmamış kişisel çıkar/yolsuzluk isnadı yapılmaz: ortak nötr model varsayımı.
+    if (G.profile(s, c)) { p.interest = 0.5; p.opportunism = 0.5; }
     p.sovereignty = CW.round(CW.clamp((c.sov === undefined ? 0.5 : c.sov) * CW.TUNE.geo.persona.sovShare + p.sovereignty * (1 - CW.TUNE.geo.persona.sovShare), 0, 1), 3);
     if (!readOnly) { if (c.id === 'USA') G.init(s).usPersona = p; else { if (!c.ldr) CW.Leaders.init(s, c); c.ldr.persona = p; } }
     return p;
@@ -48,6 +51,9 @@
     v += p.diplomacy * P.diplomacy + p.ideology * (sp === 'SU' ? c.eco : -c.eco) * P.ideology;
     v -= p.reliability * Math.max(0, 0.6 - G.reliability(s, sp)) * P.reliability;
     draft.clauses.forEach(function (x) {
+      var profile = G.profile(s, c);
+      if (profile && x.to === id && profile.welcome.indexOf(x.type) >= 0) v += CW.TUNE.protocol.profileWeight;
+      if (profile && x.from === id && profile.sensitive.indexOf(x.type) >= 0) v -= CW.TUNE.protocol.profileWeight;
       if (x.from === id && ['base', 'port', 'limit_cooperation', 'support'].indexOf(x.type) >= 0) v -= p.sovereignty * (x.type === 'base' ? P.baseCost : P.accessCost);
       if (x.to === id && ['aid', 'credit', 'trade', 'mil_aid'].indexOf(x.type) >= 0) v += p.pragmatism * P.pragmaticGain;
       if (x.to === id && x.type === 'security_guarantee') v += G.deterrence(s, sp, id) * (1 - p.risk) * P.guaranteeGain;
@@ -84,6 +90,7 @@
   };
   G.open = function (s, id, mode) {
     var c = s.countries[id];
+    if (!G.persona(s, c, true)) return CW.fail('Görüşülebilecek etkin devlet lideri yok');
     if (!c || !c.alive || id === 'SU' || ['bilateral', 'summit', 'secret', 'crisis'].indexOf(mode) < 0) return CW.fail('Geçerli lider ve görüşme türü gerekli');
     if (mode === 'crisis' && (!s.crisis || id !== 'USA')) return CW.fail('Kriz kanalı yalnız mevcut süper güç krizi için açılır');
     if (mode === 'secret' && !CW.Know.embassy(s, id) && CW.KGB.lvl(s, id) < 1) return CW.fail('Gizli kanal için diplomatik veya istihbarat erişimi yok');
@@ -101,8 +108,9 @@
   G.submit = function (s, id, draft) {
     var g = G.init(s), t = g.talks.filter(function (x) { return x.id === id; })[0];
     if (!t || t.status !== 'open' || s.t >= t.deadline) return CW.fail('Görüşme açık değil');
+    var invalidActor = G.checkTalk(s, t); if (invalidActor) return CW.fail(invalidActor);
     if (!draft || !Array.isArray(draft.parties) || draft.parties.length !== 2 || draft.parties.indexOf('SU') < 0 || draft.parties.indexOf(t.country) < 0) return CW.fail('Görüşme tarafları değiştirilemez');
-    var d = CW.deep(draft); d.geo = true; d.proposer = 'SU';
+    var d = CW.deep(draft); d.geo = true; d.proposer = 'SU'; // Kanalın gizliliği ile anlaşmanın gizliliği ayrı tercihlerdir.
     var why = Dp.validate(s, d); if (why) return CW.fail(why);
     t.leader = G.persona(s, s.countries[t.country], true).key;
     var ev = Dp.evaluate(s, d)[t.country];
@@ -121,6 +129,7 @@
   G.accept = function (s, id) {
     var t = G.init(s).talks.filter(function (x) { return x.id === id; })[0];
     if (!t || t.status !== 'open' || !t.answer || ['counter', 'accepted'].indexOf(t.answer.status) < 0 || s.t >= t.deadline) return CW.fail('İmzalanabilir karşı teklif yok');
+    var invalidActor = G.checkTalk(s, t); if (invalidActor) return CW.fail(invalidActor);
     if (G.persona(s, s.countries[t.country], true).key !== t.leader) return CW.fail('Lider değişti; yeni yönetimle teklif yeniden görüşülmeli');
     var r = Dp.propose(s, t.answer.draft); if (!r.ok) return r;
     t.status = 'signed'; t.treaty = r.treaty; G.memory(s, t.country, 'SU', 2, 'Lider görüşmesi anlaşmayla tamamlandı'); return r;
@@ -129,15 +138,24 @@
   G.resolveTalk = function (s, id, deal) {
     var t = s.geo && s.geo.talks.filter(function (x) { return x.id === id; })[0];
     if (!t || t.status !== 'open' || t.mode !== 'crisis' || !s.crisis || t.crisis !== s.crisis.id || s.t >= t.deadline || !CW.Military.DEALS[deal]) return CW.fail('Güncel bir kriz kanalı ve geçerli uzlaşma paketi gerekli');
+    var invalidActor = G.checkTalk(s, t); if (invalidActor) return CW.fail(invalidActor);
     if (G.persona(s, s.countries.USA, true).key !== t.leader) return CW.fail('ABD yönetimi değişti; kanalı yeniden açın');
     var r = CW.Military.crisisAct(s, 'deal_' + deal); if (!r.ok) return r; t.round++;
     if (!s.crisis) { t.status = 'resolved'; G.log(s, 'Lider kanalı mevcut kriz motorunda uzlaşmayı tamamladı.'); }
     return r;
   };
+  G.checkTalk = function (s, t) {
+    var p = G.persona(s, s.countries[t.country], true);
+    if (!p) { t.status = 'closed'; t.reason = 'Muhatap devlet veya bağımsız liderlik ortadan kalktı'; t.answer = null; return t.reason; }
+    if (s.wars.some(function (w) { return w.active && (w.a.indexOf('SU') >= 0 && w.b.indexOf(t.country) >= 0 || w.b.indexOf('SU') >= 0 && w.a.indexOf(t.country) >= 0); })) { t.status = 'closed'; t.reason = 'Taraflar arasında savaş başladı; barış maddeleri için anlaşma masası gerekli'; t.answer = null; return t.reason; }
+    if (p.key !== t.leader) { t.leader = p.key; t.answer = null; t.deadline = s.t + CW.TUNE.geo.talkMonths; return 'Lider değişti; teklif yeni yönetimle yeniden değerlendirilmeli'; }
+    return null;
+  };
   G.month = function (s) {
     var g = G.init(s);
     if (G.regionalCrisis) G.regionalCrisis(s);
     Object.values(s.countries).forEach(function (c) { G.persona(s, c); });
+    g.talks.forEach(function (t) { if (t.status === 'open') G.checkTalk(s, t); });
     g.talks.forEach(function (t) { if (t.status === 'open' && s.t >= t.deadline) { t.status = 'expired'; G.log(s, CW.cname(s, t.country) + ' görüşmesinin süresi doldu.'); } });
     g.talks = g.talks.filter(function (t) { return t.status === 'open' || s.t - t.start < 24; });
   };

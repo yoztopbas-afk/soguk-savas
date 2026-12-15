@@ -6,7 +6,8 @@
     var id = U.geoCountry || 'EGY', c = s.countries[id], g = s.geo, opts = Object.values(s.countries).filter(function (x) { return x.alive && x.id !== 'SU' && (x.id === 'USA' || CW.Polity.real(x)); });
     if (!opts.length) return '<p class="muted">Görüşülebilecek etkin devlet lideri yok.</p>';
     if (!c || !c.alive || !opts.some(function (x) { return x.id === id; })) { id = opts[0].id; c = s.countries[id]; U.geoCountry = id; }
-    var h = '<p class="muted small">Kişilik değerleri tarihsel hüküm değil, oyun kalibrasyonudur. KGB değerlendirmeleri tahmindir; imza anında kaynaklar ve muhatabın kararı yeniden doğrulanır.</p>';
+    var profile = G.profile(s, c);
+    var h = (profile ? '<div class="small"><b>Bilinen siyasi öncelik:</b> ' + E(profile.priority) + '<br><b>Hassasiyet:</b> ' + E(profile.redLine) + '<br><span class="muted">Tarihsel kamu politikası özeti; güncel devlet çıkarları ve koşullar belirleyicidir.</span></div>' : '') + '<p class="muted small">Kişilik değerleri tarihsel hüküm değil, oyun kalibrasyonudur. KGB değerlendirmeleri tahmindir; imza anında kaynaklar ve muhatabın kararı yeniden doğrulanır.</p>';
     h += '<div class="card"><label>Görüşülecek lider</label><select data-c="geoCountry">' + opts.map(function (x) { return '<option value="' + x.id + '"' + (x.id === id ? ' selected' : '') + '>' + E(x.name) + '</option>'; }).join('') + '</select><p>' + E(id === 'USA' ? s.us.presName : c.leader) + '</p>';
     h += '<select id="geoMode"><option value="bilateral">İkili görüşme</option><option value="summit">Zirve oturumu</option><option value="secret">Gizli diplomatik kanal</option><option value="crisis">Kriz diplomasisi</option></select>' + btn('Görüşmeyi aç', 'geoOpen', { v: id }) + '</div>';
     h += '<details><summary>KGB lider değerlendirmesi</summary><div class="card small">';
@@ -17,6 +18,7 @@
       if (t.mode === 'crisis' && s.crisis && t.crisis === s.crisis.id) h += '<label class="f">Mevcut kriz için somut uzlaşma</label><select id="geoDeal">' + Object.keys(CW.Military.DEALS).map(function (k) { return '<option value="' + k + '">' + E(CW.Military.DEALS[k].name) + '</option>'; }).join('') + '</select>' + btn('Kriz paketini müzakere et', 'geoResolve', { v: t.id }) + '<p class="small muted">Sonuç mevcut kriz pazarlığına bağlıdır; kabul edilen tavizler hemen uygulanır.</p>';
       h += '<label class="f">Teklif paketi</label><select id="geoPackage"><option value="trade">Karşılıklı ticaret</option><option value="support">Yardım karşılığında BM desteği</option><option value="base">Yardım karşılığında üs</option><option value="port">Yardım karşılığında sınırlı liman</option><option value="neutrality">Yardım karşılığında tarafsızlık</option><option value="guarantee">Güvenlik garantisi ve saldırmazlık</option><option value="armscontrol">ABD ile silah kontrolü</option></select><label class="f">Yıllık yardım (milyon $)</label><input id="geoAmount" type="number" min="1" max="5000" value="200"><label class="f">Süre (ay)</label><select id="geoMonths"><option>12</option><option selected>36</option><option>60</option></select>' + btn('Teklifi ilet', 'geoSubmit', { v: t.id });
       if (t.answer) h += '<p class="pill">İletilen yanıt: ' + ({ accepted: 'Kabul — imza bekliyor', counter: 'Karşı teklif', rejected: 'Ret' }[t.answer.status]) + '</p><ol>' + t.answer.draft.clauses.map(function (x) { return '<li>' + E(CW.Diplomacy.clauseText(s, x)) + '</li>'; }).join('') + '</ol>' + (t.answer.status !== 'rejected' ? btn('Koşulları imzala', 'geoAccept', { v: t.id }) : '');
+      h += btn('Özel taslak / karşı teklifi düzenle', 'geoEdit', {v:t.id}, null, 'sec');
       h += btn('Görüşmeyi kapat', 'geoReject', { v: t.id }, null, 'sec') + '</div>';
     });
     var offers = (g ? g.offers : []).filter(function (o) { return o.public; });
@@ -24,6 +26,7 @@
     h += '<h3>Görüşme ve taahhüt arşivi</h3>' + (g ? g.log : []).slice(0, 12).map(function (x) { return '<p class="small">' + CW.dateStr(x.t) + ' · ' + E(x.text) + '</p>'; }).join('');
     return h;
   };
+  H.geoEdit = function (el) { var t=U.s.geo.talks.filter(function(x){return x.id===el.dataset.v;})[0]; if(!t)return; U.draft=CW.deep(t.answer ? t.answer.draft : {parties:['SU',t.country],clauses:[],months:36}); U.geoTalk=t.id; U.cb=null; U.dEval=null; U.tab.dip='editor'; U.render(); };
   H.geoCountry = function (el) { U.geoCountry = el.value; U.render(); };
   H.geoOpen = function (el) { U.res(G.open(U.s, el.dataset.v, document.getElementById('geoMode').value)); };
   H.geoSubmit = function (el) {

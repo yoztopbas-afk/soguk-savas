@@ -1,5 +1,11 @@
 # Durum (STATUS) — V0.9.3
 
+## V0.9.4 geliştirmesi — 15 Aralık 2026
+
+Ayrı `v0.9.4` dalı, taban `ccb806a`. COMECON mükerrer imzalı/gecikmeli katılım gerçek yeni oyun durumunda yeniden üretildi. Ortak üyelik sorgusu, atomik hak/çelişki denetimi, gerçek teslimata bağlı koşullar, üyeliği sürdürme yükümlülüğü ve tek seferlik ihlal kaydı eklendi. Yetim/lideri değişmiş/savaşa girmiş görüşme güvenli kapanır veya yeniden değerlendirilir. Gizli anlaşma ile kanal ayrıldı; konferanslar ortak çok taraflı Diplomacy yolunda kısmi anlaşma oluşturur. ABD'nin üç yıllık odak ve ilerleme kaydı, 27 kaynaklı siyasi profil eklendi. Portreler ve VERSION3/SCHEMA0.9 korunuyor.
+
+Gerçek yerel sonuç: `node tests/statesmanship.cjs` 43/43; `node tests/treaty-integrity.cjs` 30/30; `node tests/diplomatic-protocols.cjs` 15/15 (profil eklenmesinden önce). `node tools/build.cjs` başarılı. Uzun altı komut, yeni tarayıcı akışları, 12 kampanya ve aynı CPU performans kıyası henüz çalıştırılmadı. Bu aşama tamamlanmış V0.9.4 teslimi değildir. Boş RAM ~1,1GB; yerel ağır kampanya başlatılmadı. Sırada arayüz/regresyon, kayıt uyumu ve CI doğrulaması.
+
 **Sürüm:** 0.9.3 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 15 Aralık 2026
 **Boyut:** 72 modül, tek HTML ~4,2 MiB (portreler gömülü; çevrimdışı).
 **Tasarım:** `docs/TASARIM_0.9.md` (13 aşama; §30 uygulama günlüğü). Olay denetimi: `docs/OLAY_DENETIMI_0.9.md`. Performans: `docs/PERFORMANS_0.9.md`.

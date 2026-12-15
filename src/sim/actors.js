@@ -130,7 +130,8 @@
         if (cl.type === 'neutrality' && !CW.inBloc(s, id)) return;
         if (cl.type === 'concession' && cl.kind === 'austriaNeutral' && (id !== 'AUT' || s.flags.austriaFree)) return;
         var v = Dp().value(s, cl, id).v + gm;
-        topics.push({ cl: cl, v: Math.round(v), st: v >= 0 ? 'open' : v > -20 ? 'cond' : 'closed', text: cl.special || Dp().clauseText(s, cl) });
+        var reason = Dp().validate(s, {parties:['SU',id],clauses:[cl],months:36});
+        topics.push({ cl: cl, reason: reason, v: Math.round(v), st: v >= 0 ? 'open' : v > -20 ? 'cond' : 'closed', text: cl.special || Dp().clauseText(s, cl) });
       });
     }
     var expects = (SPECIAL[id] || []).map(function (x) { return x[1]; });
