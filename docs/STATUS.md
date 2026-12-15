@@ -1,5 +1,9 @@
 # Durum (STATUS) — V0.9.4
 
+##100 kampanya raporu — çalışıyor
+
+Kullanıcının açık100kampanya isteğiyle ayrı `test/v094-100-campaigns` dalı açıldı; oyun kaynağı4bf56ae sabit.10oynayış×10eşleşmiş seed,2006/Ocak veya doğal oyun sonu; CI tek worker/ardışık10batch. Yerel `node tests/campaign-100.cjs --self-test` geçti (10API+3×2ay,~2,1sn). Henüz100sonuç yok; başarı iddiası yok. Görev sadece test/rapor; simülasyon düzeltmesi yapılmadı. Plan: [V094_100_TEST_PLANI.md](V094_100_TEST_PLANI.md).
+
 ## V0.9.4 — teslim, 15 Aralık 2026
 
 Kaynakdbd1235 / [Actions49528236755](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49528236755): altı komut çıkış0;277unit,21tarih bandı,7senaryo,3seed/420ay üst sınırı fuzz;105hedefli ve138tarayıcı kontrolü;12kampanyada9×2006/3×doğal çöküş,Guard/NaN/uygulanamayan0. Son salt okunur borç sütunu düzeltmesi b1527e4 sonrası107hedefli geçti;3ayda durum/RNG hash eşdeğerliği korundu. İlk12çıktının dış borç sütunu geçersiz işaretlendi, diğer sonuçlar korundu.

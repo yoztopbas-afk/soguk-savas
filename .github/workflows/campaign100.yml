@@ -1,0 +1,47 @@
+name: V094 100 kampanya denetimi
+on:
+  push:
+    branches: [test/v094-100-campaigns]
+permissions:
+  contents: read
+concurrency:
+  group: v094-100-campaigns
+  cancel-in-progress: false
+jobs:
+  preflight:
+    if: contains(github.event.head_commit.message, '[100-campaigns]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test edilen oyun kaynagini sabit tut
+        run: |
+          git fetch --no-tags --depth=1 origin 4bf56ae9fc560aa697f896326e4de5d11b416633
+          git diff --exit-code 4bf56ae9fc560aa697f896326e4de5d11b416633 -- src AGENTS.md
+          node tests/campaign-100.cjs --self-test
+  campaigns:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        batch: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ayni seed ile10 farkli oynayis (tek alt surec)
+        run: node tests/campaign-100.cjs --batch ${{ matrix.batch }}
+      - name: Tam sonuclari ve hata yeniden uretimini sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: campaign100-b${{ matrix.batch }}-${{ github.sha }}
+          path: validation/campaign100/
+          retention-days: 14
