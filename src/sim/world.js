@@ -262,7 +262,10 @@
     }
     // Çin–Sovyet ayrılığı (koşullu)
     var tr = s.rel.CHN.SU.trust;
-    if (c.suStatus === 'ally' && tr < -15 && !s.flags.sinoSplit) {
+    // Ülke AI'si ay sonunda statüyü düşürmüş olabilir; nüfuz katmanındaki önceki statü
+    // gerçek ittifakın geçen ay var olduğunu gösterir. İdeolojik kopuş bu sıra farkında kaybolmaz.
+    var justLeft = c.suStatus === 'none' && c.flags.lastSt === 'ally' && c.gov === 'communist' && !s.flags.maoDead && (s.flags.destalin || s.flags.sinoPolemic);
+    if ((c.suStatus === 'ally' || justLeft) && tr < -15 && !s.flags.sinoSplit) {
       s.flags.sinoSplit = s.t; c.suStatus = 'none'; CW.remember(s, 'CHN', 'SU', 'split', -30, 'Çin–Sovyet ayrılığı');
       CW.hist(s, 'Çin–Sovyet ittifakı çöktü.', 3, 'world');
       CW.news(s, 'Pekin Moskova ile ideolojik kopuşu ilan etti', { su: 'Çin yönetiminin sekter tutumu sosyalist kampın birliğine zarar veriyor.', west: 'Komünist blokta büyük çatlak: Çin Moskova\'ya meydan okuyor.', nam: 'Sosyalist dünyada iki merkez doğuyor.' }, 3);

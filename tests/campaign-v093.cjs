@@ -17,7 +17,8 @@ if(process.argv[2]!=='--child'){
   CW.Guard.test=true;CW.Guard.errors.length=0;
   function action(r){if(r?.ok)actions++;else rejected++;}
   function decide(){let guard=0;while(s.decisions.length&&s.phase==='play'&&guard++<40){const d=s.decisions[0],opts=CW.Events.options(s,d),def=CW.Events.defaultIdx(s,d);let k=def;
-    if(style==='diplomatic'&&d.kind==='proposal') k=0;
+    if(style==='historical'&&['gulag_amnesty','mar53_secretariat','beria_question'].includes(d.ev)) k=0;
+    else if(style==='diplomatic'&&d.kind==='proposal') k=0;
     else if(style==='aggressive'&&d.ev!=='crisis_turn') k=opts.findIndex(x=>!x.why&&/destekle|müdahale|kabul|yardım/i.test(x.t));
     else if(style==='economy') k=opts.findIndex(x=>!x.why&&/ticaret|yatırım|reform|kademeli|uzlaş/i.test(x.t));
     else if(style==='nuclear'&&d.ev==='crisis_turn') k=opts.findIndex(x=>!x.why&&/müzakere|gizli kanal|uzlaş|geri adım/i.test(x.t));

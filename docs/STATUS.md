@@ -7,7 +7,7 @@
 
 ## V0.9.3 geliştirmesi — 15 Aralık 2026
 
-Dal `v0.9.3`, taban a4f7445. İlk iki geliştirme commitinin altı zorunlu testi geçti (Actions 49419169864,49420871795). Sonraki aday 7c8452c: hedefli28/28, unit276/277; Japon lider akışı regresyonu fonlanmış müttefik istikrar desteğiyle düzeltildi; 14 yıllık seed94 hedefli tekrar geçti, beklentiler değiştirilmedi. Son hedefli34/34 (~5 sn); ABD başkanının kişisel ilişkisi de özel değerlendirmeye bağlandı. İki özgün 1978 kaydı V092 motoruyla karşılaştırıldı; ülkeler ve ana sistemler değişmedi, migrasyon/kayıt döngüsü idempotent. Tam regresyon, tarayıcı,12 kampanya ve performans sonuçları bekleniyor; sürüm0.9.2 korunuyor. Sonuç dosyası: V0.9.3_CHANGELOG.md (henüz aday).
+Dal `v0.9.3`, taban a4f7445. İlk iki geliştirme commitinin altı zorunlu testi geçti. Japon lider akışı regresyonu fonlanmış müttefik istikrar desteğiyle düzeltildi. d25e2fd:34 hedefli geçti, unit276/277; Çin ittifaktan ülke AI adımında ayrıldığında sonraki tarih kontrolü kopuşu kaydetmiyordu. Gerçek önceki ittifak ve ideolojik koşullarla ay sırası boşluğu düzeltildi; alternatif rejim/ittifaksız durum testleri koruyor. Son hedefli36/36 (~5 sn). Eski test beklentileri değiştirilmedi. İki1978 kaydının V092 karşılaştırması/migrasyon tekrarı/kayıt döngüsü geçti. Tam regresyon, UI,12 kampanya ve performans yeniden bekleniyor; sürüm0.9.2. Ayrıntı: V0.9.3_CHANGELOG.md (aday).
 
 ## V0.9.2 — önceki doğrulanmış teslim
 
