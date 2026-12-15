@@ -1,0 +1,80 @@
+"""Tek worker; iki çözünürlükte gerçek UI eylemleri. Nakit/kapasite fixture'ları kurgusaldır."""
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+results=[]
+def check(name,ok):
+ results.append((name,bool(ok)))
+ if not ok: raise AssertionError(name)
+ print('GEÇTİ '+name,flush=True)
+with sync_playwright() as p:
+ for width,height in [(1366,768),(1920,1080)]:
+  browser=p.chromium.launch();page=browser.new_page(viewport={'width':width,'height':height});page.set_default_timeout(12000)
+  errors=[];requests=[];page.on('pageerror',lambda e:errors.append(str(e)))
+  def route(r):
+   if r.request.url.startswith(('file:','data:')):r.continue_()
+   else:requests.append(r.request.url);r.abort()
+  page.route('**/*',route);page.goto((Path(__file__).parent.parent/'dist/soguk-savas.html').resolve().as_uri())
+  page.locator('#seedIn').fill('20261215');page.get_by_role('button',name='Yönetimi devral').click()
+  for _ in range(16):
+   if not page.locator('#modal.open').count():break
+   page.locator('#modal .opt:not([disabled])').first.click()
+  tag=str(width)+' '
+  # Her fixture aynı yeni oyun koşuluna döner; zorunlu kararlar geçerli komutlarla çözülür.
+  def fixture(extra=''):
+   page.evaluate("""(extra=>{const s=CW.newGame({seed:20261215});for(let n=0;s.decisions.length&&n<80;n++){const d=s.decisions[0],o=CW.Events.options(s,d),def=CW.Events.defaultIdx(s,d),i=o[def]&&!o[def].why?def:o.findIndex(x=>!x.why);const r=CW.Events.choose(s,d.id,i);if(!r.ok)throw Error(r.msg);}s.econ.treasury=200;Function('s',extra)(s);CW.UI.setState(s);CW.UI.tab.eco='treasury';CW.UI.open('economy');})(%s)"""%__import__('json').dumps(extra))
+  def treasury(kind,target=None,amount='12'):
+   page.locator('#treasuryKind').select_option(kind)
+   if target:page.locator('#treasuryTarget').select_option(target)
+   page.locator('#treasuryAmount').fill(amount);page.locator('#treasuryAmount').blur()
+  fixture()
+  check(tag+'Hazine ekranı gerçek kaynak ve tahmini akışı ayrı gösterir','Aylık tahmini denge' in page.locator('#pbody').inner_text() and 'Şimdi kullanılabilir' in page.locator('#pbody').inner_text())
+  check(tag+'Dört gerçek stratejik seçenek var',page.locator('#treasuryKind option').count()==4)
+  treasury('invest','consumer','24');before=page.evaluate('CW.Save.hash(CW.UI.s)');cash=page.evaluate('CW.UI.s.econ.treasury')
+  page.locator('[data-a=treasuryPreview]').click()
+  check(tag+'Önizleme durum/RNG değiştirmez',before==page.evaluate('CW.Save.hash(CW.UI.s)'))
+  check(tag+'Önizleme süre, para arzı, risk ve kalan hazineyi açıklar',all(x in page.locator('#treasuryPreview').inner_text() for x in ['Kalan hazine','Para arzı','Yıllık faiz','Risk','nominal uygulama']))
+  page.locator('[data-a=treasuryExecute]').click()
+  check(tag+'Gerçek yatırım düğmesi fonu bir kez ayırır',page.evaluate('CW.UI.s.econ.treasury')==cash-24 and page.evaluate('CW.UI.s.econ.treasuryUse.projects.length')==1)
+  treasury('invest','consumer','99999');before=page.evaluate('CW.Save.hash(CW.UI.s)')
+  check(tag+'Yetersiz hazine düğmesi kapalı ve nedeni görünür',page.locator('[data-a=treasuryPreview]').is_disabled() and 'gerçekleşmiş ruble yok' in page.locator('#treasuryReason').inner_text())
+  check(tag+'Yetersiz işlem durumu korur',before==page.evaluate('CW.Save.hash(CW.UI.s)'))
+  treasury('welfare','services','12');page.locator('[data-a=treasuryPreview]').click()
+  check(tag+'Hizmet desteği fiziksel mal yaratmadığını ve kapasiteyi açıklar','fiziksel mal üretmez' in page.locator('#treasuryPreview').inner_text() and 'hizmet kapasitesi' in page.locator('#treasuryPreview').inner_text())
+  page.locator('[data-a=treasuryExecute]').click()
+  check(tag+'Refah seçeneği gerçek ayrılmış fon yaratır',page.evaluate("CW.UI.s.econ.treasuryUse.projects.some(p=>p.kind==='welfare')"))
+  treasury('reform',amount='12')
+  check(tag+'Siyasi onaysız reform finansmanı nedenli engellenir',page.locator('[data-a=treasuryPreview]').is_disabled() and 'siyasi onay' in page.locator('#treasuryReason').inner_text())
+  fixture("s.pendingLaws.push({law:'prices',to:1,left:12,total:12});")
+  treasury('reform',amount='12');page.locator('[data-a=treasuryPreview]').click();page.locator('[data-a=treasuryExecute]').click()
+  check(tag+'Kabul edilmiş reform fonu gerçek yasayı bekler',page.evaluate("CW.UI.s.laws.prices===0&&CW.UI.s.econ.treasuryUse.projects[0].waitingForLaw"))
+  fixture("s.econ.debt=[{id:'ui-debt',kind:'dom',lender:'Kurgusal test tahvili',principal:10,rate:.1,left:120}];s.econ.domDebt=10;CW.Economy.computeBudget(s);")
+  treasury('repay',amount='4');page.locator('#treasuryDebt').select_option('ui-debt');m=page.evaluate('CW.UI.s.econ.M');page.locator('[data-a=treasuryPreview]').click()
+  check(tag+'Kısmi ödeme gerçek faiz tasarrufunu önizler','0,40' in page.locator('#treasuryPreview').inner_text())
+  page.locator('[data-a=treasuryExecute]').click()
+  check(tag+'Kısmi borç ödemesi hazine/anapara/para arzını doğru değiştirir',page.evaluate('CW.UI.s.econ.treasury===196&&CW.UI.s.econ.debt[0].principal===6') and page.evaluate('CW.UI.s.econ.M')==m+4)
+  treasury('invest','consumer','12');page.locator('[data-a=treasuryPreview]').click();before=page.evaluate('CW.Save.hash(CW.UI.s)');page.evaluate('CW.UI.s.power-=1');changed=page.evaluate('CW.Save.hash(CW.UI.s)');page.locator('[data-a=treasuryExecute]').click()
+  check(tag+'Eskimiş önizleme harcama yapamaz',changed==page.evaluate('CW.Save.hash(CW.UI.s)') and before!=changed)
+  # Gizli üyelik motor tarafından bilinir, ülke/kuruluş/ret metninden sızmaz.
+  fixture("CW.Diplomacy.sign(s,{secret:true,geo:true,name:'GIZLI_941_MARKER',parties:['POL','CHN'],clauses:[{type:'org_join',from:'CHN',org:'COMECON',phase:6}],months:12});")
+  page.locator('.nav[data-v=diplomacy]').click();page.locator('#pbody .tab',has_text='Kuruluşlar').click()
+  check(tag+'Kuruluş bekleyen listesi gizli adı/tarihi sızdırmaz','GIZLI_941_MARKER' not in page.locator('#pbody').inner_text() and 'İmzalı üyelik taahhüdü' not in page.locator('#pbody').inner_text())
+  page.evaluate("CW.Map.click('CHN')");page.locator('#sbody .tab',has_text='Müzakere').click()
+  check(tag+'Ülke düğmesi gizli ayrıntı yerine genel neden gösterir',page.locator('[data-a=orgInv2][data-k=COMECON]').is_disabled() and 'GIZLI_941_MARKER' not in page.locator('#sbody').inner_text())
+  page.locator('.nav[data-v=diplomacy]').click();page.evaluate("CW.UI.draft={parties:['SU','CHN'],clauses:[{type:'org_join',from:'CHN',org:'COMECON'}],months:12};CW.UI.tab.dip='editor';CW.UI.render();")
+  before=page.evaluate('CW.Save.hash(CW.UI.s)');page.locator('[data-a=dPropose]').click()
+  check(tag+'Gerçek teklif gizli taahhüdü bozamaz ve metin sızdırmaz',before==page.evaluate('CW.Save.hash(CW.UI.s)') and 'GIZLI_941_MARKER' not in page.locator('body').inner_text())
+  fixture();page.locator('.nav[data-v=diplomacy]').click();page.evaluate("CW.UI.draft={parties:['SU','CHN'],clauses:[{type:'org_join',from:'CHN',org:'COMECON',phase:12}],months:12};CW.UI.tab.dip='editor';CW.UI.render();")
+  before=page.evaluate('CW.Save.hash(CW.UI.s)');page.locator('[data-a=dPropose]').click()
+  check(tag+'Bitişe eşit başlangıç editörde gerçek imzayı engeller',before==page.evaluate('CW.Save.hash(CW.UI.s)'))
+  fixture("CW.Diplomacy.sign(s,{parties:['SU','POL'],clauses:[{type:'org_maintain',from:'POL',org:'COMECON'}],months:12});")
+  page.locator('.nav[data-v=diplomacy]').click();page.evaluate("CW.UI.draft={parties:['SU','POL'],clauses:[{type:'org_maintain',from:'POL',org:'COMECON'}],months:12};CW.UI.tab.dip='editor';CW.UI.render();")
+  before=page.evaluate('CW.Save.hash(CW.UI.s)');page.locator('[data-a=dPropose]').click();check(tag+'Mükerrer sürdürme imzası UI’dan da atomik reddedilir',before==page.evaluate('CW.Save.hash(CW.UI.s)'))
+  fixture("const r=CW.Diplomacy.sign(s,{parties:['SU','CHN'],clauses:[{type:'org_join',from:'CHN',org:'COMECON',phase:6}],months:12});const c=s.treaties.find(t=>t.id===r.treaty).clauses[0];c.state='failed';delete c.reason;")
+  page.locator('.nav[data-v=diplomacy]').click();page.locator('#pbody .tab',has_text='Anlaşmalar').click()
+  text=page.locator('#pbody').inner_text();check(tag+'Eksik eski bildirim nedeni açıkça gösterilir; undefined yok','eski kayıtta mevcut değil' in text and all(x not in text for x in ['undefined','null','NaN','[object Object]']))
+  fixture();treasury('invest','consumer','24');page.locator('[data-a=treasuryPreview]').click();page.locator('[data-a=treasuryExecute]').click()
+  page.locator('.nav[data-v=save]').click();page.locator('#pbody .btn',has_text='Kaydet').first.click();before=page.evaluate('CW.Save.hash(CW.UI.s)');page.locator('#pbody .btn',has_text='Yükle').first.click()
+  check(tag+'Hazine kuyruğu gerçek kayıt/yüklemede korunur',before==page.evaluate('CW.Save.hash(CW.UI.s)'))
+  check(tag+'JavaScript hatası yok',not errors);check(tag+'Çevrimdışı ağ isteği yok',not requests);check(tag+'Yatay taşma yok',page.evaluate('document.documentElement.scrollWidth<=innerWidth'))
+  browser.close()
+print('Toplam: %d geçti, %d kaldı'%(sum(ok for _,ok in results),sum(not ok for _,ok in results)))

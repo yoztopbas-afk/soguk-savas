@@ -1,0 +1,84 @@
+name: V0941 doğrulama
+on:
+  push:
+    branches: [v0.9.4.1]
+permissions:
+  contents: read
+concurrency:
+  group: v0941-doğrulama
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Eski kaynakları salt okunur örnekler için hazırla
+        shell: bash
+        run: |
+          mkdir -p validation/v092-base validation/v093-base validation/v094-base docs/raporlar/v0941-ci
+          git fetch --no-tags --depth=1 origin a4f7445ea8daa857cff9b284bb78b62fe9246d73 ccb806adc82710cbd2f5577deadb1d5e183f31b8 c7548fd05a8dfbd2dee12ad14b60c72ce0a8b95c
+          git archive a4f7445ea8daa857cff9b284bb78b62fe9246d73 src tests/load.cjs | tar -x -C validation/v092-base
+          git archive ccb806adc82710cbd2f5577deadb1d5e183f31b8 src tests/load.cjs | tar -x -C validation/v093-base
+          git archive c7548fd05a8dfbd2dee12ad14b60c72ce0a8b95c src tests/load.cjs | tar -x -C validation/v094-base
+          cat > validation/run-test.sh <<'SH'
+          #!/usr/bin/env bash
+          set -e
+          name="$1"; shift
+          start=$(date +%s)
+          set +e
+          timeout --signal=TERM --kill-after=5s 1200s "$@" > "docs/raporlar/v0941-ci/$name.stdout.txt" 2> "docs/raporlar/v0941-ci/$name.stderr.txt"
+          code=$?
+          set -e
+          elapsed=$(( $(date +%s) - start ))
+          echo "$name exit=$code seconds=$elapsed" | tee -a docs/raporlar/v0941-ci/summary.txt
+          tail -n 3 "docs/raporlar/v0941-ci/$name.stdout.txt"
+          if [ "$code" -ne 0 ]; then cat "docs/raporlar/v0941-ci/$name.stderr.txt"; fi
+          exit "$code"
+          SH
+      - name: Tarayıcı ortamı (yerel kurulum yok)
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Build ve hedefli regresyonlar (sıralı)
+        run: |
+          bash validation/run-test.sh build node tools/build.cjs
+          bash validation/run-test.sh before node tests/v0941-before.cjs validation/v094-base
+          bash validation/run-test.sh treaties node tests/v0941-treaties.cjs
+          bash validation/run-test.sh treasury node tests/v0941-treasury.cjs --record docs/raporlar/v0941-ci/treasury-resources.json
+          bash validation/run-test.sh compat node tests/v0941-compat.cjs --sources docs/raporlar/v0941-ci/compat.json
+          bash validation/run-test.sh statesmanship node tests/statesmanship.cjs
+          bash validation/run-test.sh integrity node tests/treaty-integrity.cjs
+          bash validation/run-test.sh protocols node tests/diplomatic-protocols.cjs
+      - name: Yeni ve mevcut gerçek arayüz akışları (tek tarayıcı)
+        run: |
+          bash validation/run-test.sh ui-v0941 python3 tests/ui-v0941.py
+          bash validation/run-test.sh ui-v093 python3 tests/ui-v093.py
+          bash validation/run-test.sh ui-v094 python3 tests/ui-v094.py
+          bash validation/run-test.sh ui-smoke python3 tests/ui-smoke.py
+      - name: Zorunlu tam teknik testler (tek worker)
+        run: |
+          bash validation/run-test.sh unit node tests/run-tests.cjs
+          bash validation/run-test.sh history node tests/history.cjs
+          bash validation/run-test.sh scenarios node tests/scenarios.cjs
+          bash validation/run-test.sh fuzz node tests/fuzz.cjs 3 420
+      - name: Beş sınırlı hazine politikası karşılaştırması
+        run: bash validation/run-test.sh campaigns node tests/campaign-v0941.cjs --run docs/raporlar/v0941-ci/campaigns.json
+      - name: Aynı CPU üzerinde performans ve müdahalesiz eşdeğerlik
+        run: bash validation/run-test.sh performance node tools/measure-v0941.cjs --run
+      - name: Ham kanıtları sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v0941-${{ github.sha }}
+          path: |
+            docs/raporlar/v0941-ci/
+            docs/raporlar/v0941-performance/
+            tests/*results.txt
+          retention-days: 14

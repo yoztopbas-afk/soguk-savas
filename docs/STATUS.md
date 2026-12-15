@@ -1,4 +1,4 @@
-# Durum (STATUS) — V0.9.4
+# Durum (STATUS) — V0.9.4.1 geliştirme adayı
 
 ## V0.9.4.1 — geliştirme sürüyor
 
