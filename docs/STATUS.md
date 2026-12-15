@@ -2,6 +2,8 @@
 
 ## V0.9.4.1 — geliştirme sürüyor
 
+02: `membershipTruth` motor gerçeğini, `membership` oyuncunun erişebildiği görünümü verir. Gizli üyelik ve karşıt pakt retleri ayrıntı sızdırmaz; gizli yabancı anlaşmanın kapanış notu görünürlük denetiminden geçer. `node tests/v0941-treaties.cjs` 11/11, `node tests/treaty-integrity.cjs` 40/40 geçti (~3,4 sn toplam, tek süreç). Tarayıcı akışları nihai CI’da sınanacak. Sıradaki: süre/başlangıç doğrulaması.
+
 Taban c7548fd; tek dal v0.9.4.1. Beş bildirilen anlaşma kusuru eski V094 kaynağında yeniden üretildi; ham başlangıç kanıtı docs/raporlar/v0941-baslangic.json. İlk düzeltme teslimat/uygulama oranına bağlı tekil kapanış ödülü. `node tests/v0941-treaties.cjs` 8/8; `node tests/statesmanship.cjs` 43/43 geçti (tek süreç, yaklaşık 0,6/2,9 sn). Nihai tam testler ve teslim henüz yapılmadı. 100 kampanya görevi kullanıcı isteğiyle iptal edildi; tamamlanmış gibi raporlanmaz. Plan: V0.9.4.1_PLAN.md. Sıradaki adım gizli üyelik bilgisinin oyuncu görünümünden ayrılması.
 
 ## V0.9.4 — teslim, 15 Aralık 2026

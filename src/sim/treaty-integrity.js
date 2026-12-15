@@ -18,10 +18,12 @@
   D.TYPES.org_maintain = 'Kuruluş üyeliğini sürdürme';
   D.pendingPactVeto = function (s,oid,id) {
     var o=s.orgs[oid]; if(!o||!D.milOrg(o)||!D.pactSide(s,o))return null;
-    return s.treaties.some(function(t){return t.status==='active'&&(!t.months||s.t-t.start<t.months)&&t.clauses.some(function(c){return !c.broken&&!c.executed&&c.from===id&&(c.type==='neutrality'||c.type==='org_join'&&D.milOrg(s.orgs[c.org])&&D.pactSide(s,s.orgs[c.org])===-D.pactSide(s,o));});})?'İmzalı bekleyen tarafsızlık veya karşıt savunma taahhüdü var':null;
+    var match=s.treaties.filter(function(t){return t.status==='active'&&(!t.months||s.t-t.start<t.months)&&t.clauses.some(function(c){return !c.broken&&!c.executed&&c.from===id&&(c.type==='neutrality'||c.type==='org_join'&&D.milOrg(s.orgs[c.org])&&D.pactSide(s,s.orgs[c.org])===-D.pactSide(s,o));});})[0];
+    return match ? (D.visible(s,match)?'İmzalı bekleyen tarafsızlık veya karşıt savunma taahhüdü var':D.unavailableReason) : null;
   };
-  D.membership = function (s, oid, id, ignore) {
-    var o = s.orgs[oid], c = s.countries[id], status = 'not_member', reason = 'Üye değil', pending = null;
+  D.unavailableReason = 'Teklif şu anda uygulanamıyor; Dışişleri ek doğrulama öneriyor.';
+  D.membershipTruth = function (s, oid, id, ignore) {
+    var o = s.orgs[oid], c = s.countries[id], status = 'not_member', reason = 'Üye değil', pending = null, history = null;
     if (!o || !o.active) return { status: 'ineligible', canJoin: false, reason: 'Kuruluş yok veya etkin değil' };
     if (!c || !c.alive || !(CW.Polity.real(c) || id === 'SU' || id === 'USA')) return { status: 'ineligible', canJoin: false, reason: 'Bağımsız ve etkin devlet gerekli' };
     if (o.members.indexOf(id) >= 0) return { status: 'active', canJoin: false, reason: 'Zaten etkin üye' };
@@ -30,7 +32,7 @@
       t.clauses.forEach(function (cl) {
         if (cl.type !== 'org_join' || cl.org !== oid || cl.from !== id) return;
         if (t.status === 'active' && !cl.broken && !cl.executed && (!t.months || s.t - t.start < t.months)) pending = { treaty: t, clause: cl };
-        else if (!pending) { status = cl.state === 'failed' ? 'failed' : cl.broken ? 'breached' : cl.executed ? 'former' : 'failed'; reason = cl.reason || (cl.executed ? 'Eski üye' : 'Önceki taahhüt tamamlanmadı'); }
+        else if (!pending) { status = cl.state === 'failed' ? 'failed' : cl.broken ? 'breached' : cl.executed ? 'former' : 'failed'; reason = cl.reason || (cl.executed ? 'Eski üye' : 'Önceki taahhüt tamamlanmadı'); history = t.id; }
       });
     });
     if (pending) {
@@ -41,7 +43,14 @@
     var veto = D.orgRule(s, oid, id) || D.joinVeto(s, oid, id);
     if (veto) return { status: 'ineligible', canJoin: false, reason: veto };
     if (status === 'not_member' && s.geo && s.geo.talks.some(function (t) { return t.status === 'open' && t.answer && t.answer.draft.clauses.some(function (cl) { return cl.type === 'org_join' && cl.org === oid && cl.from === id; }); })) { status = 'negotiating'; reason = 'İmzasız görüşme sürüyor; üyelik kazanılmadı'; }
-    return { status: status, canJoin: true, reason: reason };
+    return { status: status, canJoin: true, reason: reason, treaty: history };
+  };
+  // Oyuncu görünümü gizli kaynağın adını, tarihini, türünü veya kimliğini taşımaz.
+  // Motor gerçeği mükerrer işlem kontrolünde korunur; istihbarat erişimi D.visible'dan gelir.
+  D.membership = function (s, oid, id, ignore) {
+    var m = D.membershipTruth(s,oid,id,ignore), t = m.treaty && s.treaties.filter(function(x){return x.id===m.treaty;})[0];
+    if (t && !D.visible(s,t)) return m.canJoin ? {status:'not_member',canJoin:true,reason:'Üye değil'} : {status:'unavailable',canJoin:false,reason:D.unavailableReason};
+    return m;
   };
   D.rightKey = function (c) {
     if (['base', 'port', 'security_guarantee', 'support', 'limit_cooperation', 'nonaggression', 'tech', 'concession', 'armscontrol'].indexOf(c.type) < 0) return null;
@@ -82,11 +91,12 @@
       if (c.type === 'port' && f && (f.ports || []).indexOf(c.to) >= 0 && covered < 0) return 'Bu liman hakkı zaten verilmiş';
       if (c.type === 'security_guarantee' && x && (c.from === 'SU' ? x.suGuarantee : (x.guar || []).indexOf(c.from) >= 0) && covered < 0) return 'Güvenlik garantisi zaten mevcut';
       var military = c.type === 'base' || c.type === 'security_guarantee' || c.type === 'mil_aid' || c.type === 'org_join' && D.milOrg(s.orgs[c.org]);
-      if (military && s.treaties.some(function (t) { return t.status === 'active' && (!t.months || s.t-t.start<t.months) && t.clauses.some(function(z){
+      var conflict = military && s.treaties.filter(function (t) { return t.status === 'active' && (!t.months || s.t-t.start<t.months) && t.clauses.some(function(z){
         if(z.broken)return false;
         if(z.type==='neutrality' && (z.from===c.from||z.from===c.to) && !z.executed)return true;
         return c.type==='org_join'&&z.type==='org_join'&&z.from===c.from&&D.milOrg(s.orgs[z.org])&&D.pactSide(s,s.orgs[z.org])===-D.pactSide(s,s.orgs[c.org])&&D.pactSide(s,s.orgs[c.org]);
-      }); })) return 'Imzalı bekleyen tarafsızlık veya karşıt savunma yükümlülüğüyle çelişiyor';
+      }); })[0];
+      if (conflict) return D.visible(s,conflict) ? 'İmzalı bekleyen tarafsızlık veya karşıt savunma yükümlülüğüyle çelişiyor' : D.unavailableReason;
       if (military && d.clauses.some(function (z) { return z.type === 'neutrality' && (z.from === c.from || z.from === c.to); })) return 'Tarafsızlık ile askerî yükümlülük aynı pakette çelişiyor';
       if (c.type === 'mil_aid' && d.clauses.some(function (z) { return z.type === 'limit_cooperation' && z.from === c.to && z.target === c.from; })) return 'Askerî yardım aynı paketteki kısıtlamayla çelişiyor';
       if (c.type === 'org_join' && D.milOrg(s.orgs[c.org]) && d.clauses.some(function (z) { return z !== c && z.type === 'org_join' && z.from === c.from && D.milOrg(s.orgs[z.org]) && D.pactSide(s, s.orgs[z.org]) === -D.pactSide(s, s.orgs[c.org]) && D.pactSide(s, s.orgs[c.org]); })) return 'Karşıt savunma paktları aynı pakette olamaz';

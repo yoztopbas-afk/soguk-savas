@@ -353,7 +353,7 @@
     if (t.months && el >= t.months) {
       Dp.endTreaty(s, t, 'expired');
       var routine = CW.Orgs && s.fa && s.fa.pol && s.fa.pol.renew && Dp.hasSU(t) && t.clauses.every(function (c) { return CW.Orgs.ROUTINE[c.type]; });
-      if (!routine) CW.note(s, 'diplomacy', 'Anlaşma süresi doldu: ' + t.name, 'Yenilemek için Diplomasi panelinden yeni anlaşma önerin.', 'treaties'); // V0.9: rutin olanları Dışişleri yeniler ve aylık raporda bildirir
+      if (!routine && (!Dp.visible || Dp.visible(s,t))) CW.note(s, 'diplomacy', 'Anlaşma süresi doldu: ' + t.name, 'Yenilemek için Diplomasi panelinden yeni anlaşma önerin.', 'treaties'); // Gizli yabancı anlaşmanın kapanışı oyuncuya sızmaz.
     }
     if (t.status !== 'active') return;
     if (t.lastTickT === s.t) return; t.lastTickT = s.t;
