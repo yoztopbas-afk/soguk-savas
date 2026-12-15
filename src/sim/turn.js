@@ -444,6 +444,7 @@
     } },
     { id: 14, ver: '0.9.4.1', why: 'Eski anlaşmalarda bitişten sonra başlayan uygulanmamış maddeleri açıkça işaretle', fn: function(s,fixed) {
       s.treaties.forEach(function(t){t.clauses.forEach(function(c){
+        if(c.state==='failed'&&c.broken){c.broken=false;fixed.push('Başarısız uygulama ihlalden ayrıldı: '+t.name);}
         if (!t.months || (c.phase||0)<t.months || c.executed || c.timingRepair) return;
         c.timingRepair=true; c.state='failed'; c.live=false;
         c.reason='Başlangıç ayı anlaşma bitişinden önce değil; eski kayıttaki madde uygulanamaz.';

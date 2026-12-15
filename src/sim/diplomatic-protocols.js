@@ -2,9 +2,9 @@
 (function () {
   'use strict';
   var D = CW.Diplomacy, G = CW.Statesmanship;
-  CW.Events.DEFS.treaty_breach = {id:'treaty_breach',cat:'diplomacy',critical:false,repeat:true,title:'Önemli diplomatik taahhüt ihlali',cond:function(){return false;},text:function(s,x){var t=s.treaties.filter(function(t){return t.id===x.treaty;})[0],c=t&&t.clauses[x.index];return t&&c?t.name+': '+(c.reason||'Taahhüt yerine getirilmedi')+'. Karşılık, gelecekteki yardım ve ilişkileri etkileyebilir.':'Anlaşmanın durumu değişti; arşivden incelenebilir.';},opts:function(s,x){
-    var t=s.treaties.filter(function(t){return t.id===x.treaty;})[0],c=t&&t.clauses[x.index],out=[{t:'Kayda al ve anlaşma ekranından izle',eff:function(){}}];
-    if(!t||t.status!=='active'||!c||!c.broken)return out;
+  CW.Events.DEFS.treaty_breach = {id:'treaty_breach',cat:'diplomacy',critical:false,repeat:true,title:'Önemli diplomatik taahhüt ihlali',cond:function(){return false;},text:function(s,x){x=x||{};var t=s.treaties.filter(function(t){return t.id===x.treaty;})[0],c=t&&t.clauses[x.index];return t&&c&&D.hasSU(t)?t.name+': '+(c.reason||'Taahhüt yerine getirilmedi')+'. Karşılık, gelecekteki yardım ve ilişkileri etkileyebilir.':'Anlaşmanın durumu değişti; ayrıntılı bilgi mevcut değil.';},opts:function(s,x){
+    x=x||{};var t=s.treaties.filter(function(t){return t.id===x.treaty;})[0],c=t&&t.clauses[x.index],out=[{t:'Kayda al ve anlaşma ekranından izle',eff:function(){}}];
+    if(!t||!D.hasSU(t)||t.status!=='active'||!c||!c.broken)return out;
     [['protest','Protesto: ilişki maliyeti'],['explain','Açıklama iste'],['suspend','Gelecekteki Sovyet yardımını askıya al'],['waive','Üyeliği sürdürme yükümlülüğünden 12 ay feragat et'],['cancel','Anlaşmayı feshet: erken fesih maliyeti'],['sanction','Ekonomik yaptırım: ilişki maliyeti']].forEach(function(a){if(c.responses&&c.responses[a[0]]!==undefined)return;out.push({t:a[1],eff:function(s2){D.respond(s2,x.treaty,x.index,a[0]);}});});return out;
   }};
   G.usPlan = function (s) {

@@ -31,7 +31,7 @@
       if (t.id === ignore) return;
       t.clauses.forEach(function (cl) {
         if (cl.type !== 'org_join' || cl.org !== oid || cl.from !== id) return;
-        if (t.status === 'active' && !cl.broken && !cl.executed && (!t.months || s.t - t.start < t.months)) pending = { treaty: t, clause: cl };
+        if (t.status === 'active' && !cl.broken && cl.state!=='failed' && !cl.executed && (!t.months || s.t - t.start < t.months)) pending = { treaty: t, clause: cl };
         else if (!pending) { status = cl.state === 'failed' ? 'failed' : cl.broken ? 'breached' : cl.executed ? 'former' : 'failed'; reason = cl.reason || (cl.executed ? 'Eski üye' : 'Önceki taahhüt tamamlanmadı'); history = t.id; }
       });
     });
@@ -144,7 +144,7 @@
     return false;
   };
   D.requirementMet = function (s, t, c) {
-    if (c.suspended || c.broken || !D.conditionMet(s, c.condition)) return false;
+    if (c.suspended || c.broken || c.state==='failed' || !D.conditionMet(s, c.condition)) return false;
     if (c.requires === undefined) return true;
     var r = t.clauses[c.requires];
     if (r && r.type === 'org_maintain' && r.broken && r.waivedUntil > s.t) return true;
@@ -154,16 +154,22 @@
     return !!r.executed;
   };
   D.clauseState = function (s, t, c) {
+    if (c.state === 'failed') return 'Uygulanamadı: ' + (c.reason || 'Uygulama nedeni eski kayıtta mevcut değil');
     if (c.broken) return 'İhlal edildi' + (c.reason ? ': ' + c.reason : '');
     if (c.suspended) return 'Askıya alındı';
-    if (c.state === 'failed') return 'Uygulanamadı: ' + c.reason;
     if (c.type === 'org_join' && c.executed) return 'Katılım tamamlandı' + (CW.isMember(s, c.org, c.from) ? ' · etkin üyelik' : ' · artık üye değil');
-    if (t.status !== 'active') return 'Sona erdi';
+    if (t.status !== 'active') {
+      if(t.status==='expired'&&!c.executed&&(c.condition||c.requires!==undefined))return 'Ön koşul gerçekleşmeden süresi doldu';
+      if(!c.executed)return 'Uygulanamadı · sona erdi';
+      var fraction=D.fulfillment(s,t,c);
+      return fraction>=1-1e-8?'Tamamlandı':fraction>0?'Kısmen tamamlandı · sona erdi':'Başlamış taahhüt tamamlanmadan sona erdi';
+    }
     if (s.t - t.start < (c.phase || 0)) return 'Tarih bekleniyor: ' + CW.dateStr(t.start + c.phase);
     if (!D.requirementMet(s, t, c)) return 'Gerçek teslimat / siyasi önkoşul bekleniyor';
     if (['aid', 'credit', 'mil_aid'].indexOf(c.type) >= 0) return 'Uygulanıyor · teslim edilen ' + CW.fmt(c.delivered || 0, 1);
     return c.live ? 'Yürürlükte' : 'İmzalandı · uygulama bekleniyor';
   };
+  D.failClause = function(s,t,c,reason){var live=c.live;c.live=false;c.state='failed';c.failedT=s.t;c.reason=reason;if(live)D.closeRight(s,c);};
   D.breach = function (s, t, c, reason) {
     if (c.breachT !== undefined) return;
     c.breachT = s.t; c.broken = true; c.reason = reason;

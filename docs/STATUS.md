@@ -2,6 +2,8 @@
 
 ## V0.9.4.1 — geliştirme sürüyor
 
+06: Uygulama başarısızlığı artık kasıtlı ihlal/ceza değildir; madde kartı tarih/önkoşul/uygulama/kısmi-tam sonuç/askı/başarısızlık/ihlal durumlarını ayırır. Eksik eski `failed.reason` → “undefined” gösterimi, eksik ihlal ctx çökmesi ve geçersiz ülke adı çözümlemesi düzeltildi. Claude’un özgül not örneği bulunamadı; aynı sorunun kesin kaynağı bulundu iddiası yok. Yeni imza/yenilemede eski teslimat metadata’sı taşınmaz. Hedefli31/31 ve bütünlük40/40 geçti (~4,7 sn). Ara kontrolde başarısız maddenin yeniden bekleyen sayılması yakalanıp kaynak koşulu düzeltildi. Sıradaki: ortak hazine muhasebesi.
+
 05: Gizli maddenin kamu sonucu uygulandığı anda kaydolur; üyelik haberi gizli bedelleri otomatik ifşa etmez. Mevcut KGB/CIA erişimi korunur; kısmi öğrenilen hükümler diğer maddeleri açmaz. Kısmi/tam gerçek ifşa tek ceza üretir. Yeni hedefli 26/26 ve protokol 24/24 geçti (~4,4 sn toplam). Eski otomatik üyelik-ifşa testi yeni açık kurala göre kamu sonucu + gerçek ifşa kontrolüne dönüştürüldü. Sıradaki: madde durumları ve bildirim kökü.
 
 04: Aynı kuruluş/devlet/süre kapsamı tekrar satılamaz; yeni süre uzatımının yalnız ek kapsamı değerlenir ve kapanışta çakışan süre ikinci kez ödüllendirilmez. İmza/lider hafızası uzatımda tekrarlanmaz; aynı ayrılmanın çakışan maddeleri tek ceza üretir. Koşullu/askıda/ihlal edilmiş kapsam ayrılır. Yeni hedefli 22/22, mevcut bütünlük 40/40 geçti. Bir test fixture’ı 1953’te olmayan Varşova Paktı yerine açıkça kurgusal ikinci kuruluşla düzeltildi. Sıradaki: kamu sonucu ve gizli hükümler.

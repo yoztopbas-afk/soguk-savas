@@ -153,7 +153,7 @@
   // Başlangıç egemenlik değerleri (KALİBRASYON: bağımsız dış politika geleneği; tarihsel kesinlik iddiası yok)
   var SOV0 = { FRA: 0.8, YUG: 0.9, CHN: 0.85, IND: 0.8, EGY: 0.75, IDN: 0.75, TUR: 0.65, GBR: 0.55, BRD: 0.35, JPN: 0.4, ESP: 0.6, SWE: 0.75, CHE: 0.85, AUT: 0.6, FIN: 0.7, ALB: 0.8, ROU: 0.6, POL: 0.5, HUN: 0.4, CSK: 0.35, DDR: 0.2, BGR: 0.25, MNG: 0.3, PRK: 0.6, ISR: 0.65, IRN: 0.6, CUB: 0.7, ARG: 0.7, BRA: 0.6, MEX: 0.7, PAK: 0.5, KOR: 0.35, TWN: 0.3, ITA: 0.4, CAN: 0.45, AUS: 0.45, IRL: 0.75, BUR: 0.75, MMR: 0.75, AFG: 0.8, ETH: 0.7, SAU: 0.6, IRQ: 0.55, SYR: 0.65 };
   CW.sovOf = function (c) { if (SOV0[c.id] !== undefined) return SOV0[c.id]; var v = 0.5 + (c.gdp > 100 ? 0.1 : 0) - (c.suStatus === 'satellite' ? 0.25 : 0); return CW.clamp(v, 0.1, 0.95); };
-  CW.cname = function (s, id) { return id === 'SU' ? 'SSCB' : id === 'USA' ? 'ABD' : (s.countries[id] ? s.countries[id].name : id); };
+  CW.cname = function (s, id) { return typeof id!=='string'||!id?'Bilinmeyen ülke':id === 'SU' ? 'SSCB' : id === 'USA' ? 'ABD' : (s.countries[id] && s.countries[id].name ? s.countries[id].name : id); };
   CW.leader = function (s) { return s.chars[s.leaderId]; };
   CW.age = function (s, ch) { return CW.year(s.t) - ch.born; };
   CW.isMember = function (s, org, id) { return !!(s.orgs[org] && s.orgs[org].active && s.orgs[org].members.indexOf(id) >= 0); };
