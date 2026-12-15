@@ -6,6 +6,7 @@ results = []
 def check(name, ok):
     results.append((name, bool(ok)))
     if not ok: raise AssertionError(name)
+    print('GEÇTİ '+name, flush=True)
 with sync_playwright() as p:
     for width, height in [(1366,768),(1920,1080)]:
         browser=p.chromium.launch()
@@ -22,6 +23,8 @@ with sync_playwright() as p:
         for _ in range(12):
             if not page.locator('#modal.open').count(): break
             page.locator('#modal .opt:not([disabled])').first.click()
+        # Gerçek ilk aylık kapanış: kararlar ortak komutla uygulanır, KGB rapor periyodu işler.
+        page.evaluate("""(()=>{const s=CW.UI.s,r=CW.Turn.advanceMonth(s,function(x){let n=0;while(x.decisions.length&&n++<40){const d=x.decisions[0],a=CW.Events.choose(x,d.id,CW.Events.defaultIdx(x,d));if(!a.ok)throw Error(a.msg);}});if(!r.ok)throw Error(r.msg);CW.UI.res(r);})()""")
         tag=str(width)+' '
         page.locator('.nav[data-v=diplomacy]').click()
         page.locator('#pbody .tab',has_text='Lider görüşmeleri').click()
@@ -35,6 +38,7 @@ with sync_playwright() as p:
         check(tag+'Teklifin yanıtı görünür',page.locator('[data-talk] ol li').count()>0)
         page.locator('[data-a=geoAccept]').click()
         check(tag+'İmza gerçek ticaret anlaşması oluşturur',page.evaluate("CW.UI.s.treaties.some(t=>t.geo&&t.parties.includes('EGY')&&t.status==='active')"))
+        page.locator('summary',has_text='KGB lider değerlendirmesi').click()
         check(tag+'KGB aralığı ve güveni görünür', 'güven' in page.locator('#pbody').inner_text())
         # Gizli kişilik gerçeğine UI erişmeye kalkarsa test hata verir.
         check(tag+'Arayüz gizli kişiliği doğrudan okumaz',page.evaluate("(()=>{const G=CW.Statesmanship,old=G.persona;G.persona=()=>{throw Error('gizli kişilik sızıntısı')};try{return CW.UI.leaderDesk(CW.UI.s).includes('KGB')}finally{G.persona=old}})()"))
@@ -70,5 +74,4 @@ with sync_playwright() as p:
         check(tag+'JavaScript hatası yok',not errors)
         check(tag+'Çevrimdışı ağ isteği yok',not requests)
         browser.close()
-for name,ok in results: print(('GEÇTİ ' if ok else 'KALDI ')+name)
 print('Toplam: %d geçti, %d kaldı'%(sum(ok for _,ok in results),sum(not ok for _,ok in results)))
