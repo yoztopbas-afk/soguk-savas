@@ -136,7 +136,7 @@
     var invalidActor = G.checkTalk(s, t); if (invalidActor) return CW.fail(invalidActor);
     if (G.persona(s, s.countries[t.country], true).key !== t.leader) return CW.fail('Lider değişti; yeni yönetimle teklif yeniden görüşülmeli');
     var r = Dp.propose(s, t.answer.draft); if (!r.ok) return r;
-    t.status = 'signed'; t.treaty = r.treaty; G.memory(s, t.country, 'SU', 2, 'Lider görüşmesi anlaşmayla tamamlandı'); return r;
+    t.status = 'signed'; t.treaty = r.treaty; var signed=s.treaties.filter(function(x){return x.id===r.treaty;})[0]; if(!signed.extension)G.memory(s, t.country, 'SU', 2, 'Lider görüşmesi anlaşmayla tamamlandı'); return r;
   };
   G.reject = function (s, id) { var t = G.init(s).talks.filter(function (x) { return x.id === id && x.status === 'open'; })[0]; if (!t) return CW.fail('Açık görüşme yok'); t.status = 'closed'; return CW.ok('Görüşme kapatıldı'); };
   G.resolveTalk = function (s, id, deal) {

@@ -13,7 +13,7 @@
       return duration > 0 ? CW.clamp((c.delivered || 0) / (monthly * duration), 0, 1) : 0;
     }
     if (['tech','concession','territory','ceasefire','neutrality','org_join','reduce_presence','armscontrol','status'].indexOf(c.type) >= 0) return c.executed ? 1 : 0;
-    return duration > 0 ? CW.clamp((c.appliedMonths || 0) / duration, 0, 1) : 0;
+    return duration > 0 ? CW.clamp((c.appliedMonths || 0) / duration, 0, 1) * (c.type==='org_maintain'&&c.newCoverageRatio!==undefined?c.newCoverageRatio:1) : 0;
   };
   D.TYPES.org_maintain = 'Kuruluş üyeliğini sürdürme';
   D.pendingPactVeto = function (s,oid,id) {
@@ -53,11 +53,30 @@
     return m;
   };
   D.rightKey = function (c) {
+    if (c.type === 'org_maintain') return ['org_maintain',c.from,c.org].join('|');
     if (['base', 'port', 'security_guarantee', 'support', 'limit_cooperation', 'nonaggression', 'tech', 'concession', 'armscontrol'].indexOf(c.type) < 0) return null;
     var pair = c.type === 'nonaggression' ? [c.from, c.to].sort() : [c.from, c.to];
     return [c.type].concat(pair, [c.target || '', c.field || '', c.kind || '', c.topic || '', c.crisis || '']).join('|');
   };
-  D.rightCoverage = function (s, c) {
+  D.maintenanceScope = function (t,c) {
+    var q=c.condition ? JSON.stringify([c.condition.kind,c.condition.id,c.condition.sp,c.condition.min,c.condition.org,c.condition.a,c.condition.b]) : '';
+    if(c.requires!==undefined){var r=t&&t.clauses[c.requires];q+='|requires:'+JSON.stringify(r?[r.type,r.from,r.to,r.org,r.amt,r.phase||0,r.condition||null]:c.requires);}
+    return q;
+  };
+  D.maintenanceDelta = function (s,c,d) {
+    var start=s.t+(c.phase||0),end=d&&d.months?s.t+d.months:1e12,scope=D.maintenanceScope(d,c),ranges=[];
+    s.treaties.forEach(function(t){if(t.status!=='active'||t.months&&s.t>=t.start+t.months)return;t.clauses.forEach(function(x){
+      if(x.type!=='org_maintain'||D.rightKey(x)!==D.rightKey(c)||x.broken||x.suspended||x.state==='failed'||x.waivedUntil>s.t)return;
+      var oldScope=D.maintenanceScope(t,x);if(oldScope&&oldScope!==scope)return;
+      var a=Math.max(start,t.start+(x.phase||0)),b=Math.min(end,t.months?t.start+t.months:1e12);if(b>a)ranges.push([a,b]);
+    });});
+    ranges.sort(function(a,b){return a[0]-b[0];});var covered=0,right=-1,left=-1;
+    ranges.forEach(function(r){if(r[0]>right){if(right>=0)covered+=right-left;left=r[0];right=r[1];}else right=Math.max(right,r[1]);});
+    if(right>=0)covered+=right-left;
+    return {ratio:end>start?CW.clamp(1-covered/(end-start),0,1):0,coveredEnd:right,newMonths:Math.max(0,end-start-covered)};
+  };
+  D.rightCoverage = function (s, c, draft) {
+    if(c.type==='org_maintain')return D.maintenanceDelta(s,c,draft).coveredEnd;
     var key = D.rightKey(c), end = -1;
     if (!key) return end;
     s.treaties.forEach(function (t) { if (t.status !== 'active' || t.months && s.t - t.start >= t.months) return; t.clauses.forEach(function (x) { if (!x.broken && D.rightKey(x) === key) end = Math.max(end, t.months ? t.start + t.months : 1e12); }); });
@@ -72,6 +91,7 @@
       if (c.type === 'concession' && c.kind === 'recognize' && !x) return 'Tanıma için geçerli hedef devlet gerekli';
       if (c.type === 'org_join') { var m = D.membership(s, c.org, c.from); if (!m.canJoin) return m.reason; }
       if (c.type === 'org_maintain' && (!c.org || !s.orgs[c.org] || !CW.isMember(s, c.org, c.from))) return 'Üyeliği sürdürme yükümlülüğü etkin üyelik gerektirir';
+      if (c.type === 'org_maintain' && D.maintenanceDelta(s,c,d).ratio<=1e-9) return 'Aynı kapsamdaki üyeliği sürdürme taahhüdü bu süreyi zaten karşılıyor; yalnız yeni süre veya daha güçlü yükümlülük görüşülebilir.';
       if (c.type === 'status' && x && x.suStatus === c.status) return 'Bu siyasi statü zaten mevcut';
       if (c.type === 'concession' && (!D.CONCESSIONS[c.kind] || !f)) return 'Geçerli taviz ve yükümlü devlet gerekli';
       if (c.type === 'concession' && D.concDone(s, c)) return 'Bu siyasi taviz zaten verilmiş';
@@ -86,7 +106,7 @@
       }
       var covered = D.rightCoverage(s, c);
       // Mevcut hakkın süresini uzatmak mümkündür; yeni taviz değeri veya imza ödülü yoktur.
-      if (covered >= 0 && (['base', 'port', 'security_guarantee', 'nonaggression'].indexOf(c.type) < 0 || (d.months ? s.t + d.months : 1e12) <= covered)) return 'Hak veya taahhüt zaten mevcut: ' + D.TYPES[c.type];
+      if (c.type!=='org_maintain' && covered >= 0 && (['base', 'port', 'security_guarantee', 'nonaggression'].indexOf(c.type) < 0 || (d.months ? s.t + d.months : 1e12) <= covered)) return 'Hak veya taahhüt zaten mevcut: ' + D.TYPES[c.type];
       if (c.type === 'base' && f && (f.bases || []).indexOf(c.to) >= 0 && covered < 0) return 'Bu üs hakkı zaten verilmiş';
       if (c.type === 'port' && f && (f.ports || []).indexOf(c.to) >= 0 && covered < 0) return 'Bu liman hakkı zaten verilmiş';
       if (c.type === 'security_guarantee' && x && (c.from === 'SU' ? x.suGuarantee : (x.guar || []).indexOf(c.from) >= 0) && covered < 0) return 'Güvenlik garantisi zaten mevcut';
@@ -147,6 +167,12 @@
     if (c.breachT !== undefined) return;
     c.breachT = s.t; c.broken = true; c.reason = reason;
     var live = c.live; c.live = false; if (live) D.closeRight(s, c);
+    if(c.type==='org_maintain'){
+      var o=s.orgs[c.org],episode=o&&o.departures&&o.departures[c.from]||0;
+      c.maintenanceIncident=episode;
+      var shared=s.treaties.some(function(old){return old.clauses.some(function(x){return x!==c&&x.type==='org_maintain'&&D.rightKey(x)===D.rightKey(c)&&x.breachT!==undefined&&x.maintenanceIncident===episode;});});
+      if(shared){c.breachShared=true;return;}
+    }
     var other = t.parties.filter(function (id) { return id !== c.from; })[0];
     if (other && CW.Statesmanship) CW.Statesmanship.promise(s, c.from, other, false, reason + ': ' + t.name);
     if (D.hasSU(t)) CW.note(s, 'diplomacy', 'Taahhüt ihlali: ' + t.name, reason + '. Diplomasi → Anlaşmalar: protesto, açıklama, askıya alma, yeniden müzakere, geçici feragat, fesih veya yaptırım.', 'treaties');
