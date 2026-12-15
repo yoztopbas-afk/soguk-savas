@@ -225,6 +225,7 @@
       if (!c || !Dp.TYPES[c.type]) return 'Geçersiz madde';
       if (['trade', 'clearing', 'credit', 'aid', 'tech', 'mil_aid', 'security_guarantee', 'base', 'cultural', 'nonaggression', 'status'].indexOf(c.type) >= 0 && (!c.from || !c.to)) return 'Madde için gönderen ve alıcı gerekli';
       if (c.phase !== undefined && !(num(c.phase, 0, 600) && Math.round(c.phase) === c.phase)) return 'Madde başlangıç ayı 0–600 arasında tam sayı olmalı';
+      if (+draft.months > 0 && (c.phase || 0) >= +draft.months) return 'Madde başlangıcı (' + (c.phase || 0) + '. ay), anlaşmanın bitişinden (' + draft.months + '. ay) önce olmalı; son ayda yeni yükümlülük başlayamaz.';
       if (c.type === 'mil_aid' && c.amt !== undefined && !num(c.amt, 1, 5000)) return 'Askerî yardım tutarı 1–5000 arasında olmalı';
       if (c.from && c.to && c.from === c.to) return 'Madde bir tarafı kendisiyle eşleştiriyor';
       var key = c.type === 'credit' || c.type === 'aid' || c.type === 'trade' || c.type === 'clearing' || c.type === 'cultural' || c.type === 'nonaggression' ? c.type + '|' + [c.from, c.to].sort().join('|') : c.type === 'armscontrol' ? 'armscontrol' : [c.type, c.from || '', c.to || '', c.field || '', c.kind || '', c.terr || '', c.war || '', c.org || '', c.status || ''].join('|');

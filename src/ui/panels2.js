@@ -157,7 +157,7 @@
   H.dConferenceRound = function (el) { U.res(Dp.conferenceRound(U.s,el.dataset.v)); };
   H.geoDraftSubmit = function (el) { readCb(); var r = CW.Statesmanship.submit(U.s,el.dataset.v,U.draft); if(r.ok) { U.tab.dip='leaders'; U.geoTalk=null; } U.res(r); };
   H.dEval = function () { readCb(); var err = Dp.validate(U.s, U.draft); if (err) return U.toast(err, 'bad'); U.dEval = Dp.evaluate(U.s, U.draft); U.render(); };
-  H.dCounter = function (el) { var r = U.dEval && U.dEval[el.dataset.v]; if (r && r.counter) { U.draft.clauses.push(CW.deep(r.counter)); U.dEval = Dp.evaluate(U.s, U.draft); U.render(); } };
+  H.dCounter = function (el) { var r = U.dEval && U.dEval[el.dataset.v]; if (r && r.counter) { var draft=CW.deep(U.draft); draft.clauses.push(CW.deep(r.counter)); var why=Dp.validate(U.s,draft); if(why)return U.toast(why,'bad'); U.draft=draft; U.dEval = Dp.evaluate(U.s, U.draft); U.render(); } };
   H.dPropose = function () {
     readCb(); var r = Dp.propose(U.s, U.draft);
     if (r.ok) { U.draft = newDraft(); U.dEval = null; U.tab.dip = 'treaties'; U.res(r); }

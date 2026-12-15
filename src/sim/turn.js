@@ -441,6 +441,14 @@
         if(c.from!=='SU'&&c.to==='SU')c.delivered=c.amt;
         else if(c.from==='SU'&&typeof c.disb==='number'&&c.disb>=0&&c.disb<=12)c.delivered=(12-c.disb)*c.amt/12;
       });});
+    } },
+    { id: 14, ver: '0.9.4.1', why: 'Eski anlaşmalarda bitişten sonra başlayan uygulanmamış maddeleri açıkça işaretle', fn: function(s,fixed) {
+      s.treaties.forEach(function(t){t.clauses.forEach(function(c){
+        if (!t.months || (c.phase||0)<t.months || c.executed || c.timingRepair) return;
+        c.timingRepair=true; c.state='failed'; c.live=false;
+        c.reason='Başlangıç ayı anlaşma bitişinden önce değil; eski kayıttaki madde uygulanamaz.';
+        fixed.push('Anlaşma tarih onarımı: '+t.name+' · '+CW.Diplomacy.TYPES[c.type]);
+      });});
     } }
   ];
   S.runMigrations = function (s, fixed) {
