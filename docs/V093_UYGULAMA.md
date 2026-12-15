@@ -7,7 +7,7 @@ Başlangıç: V0.9.2 `a4f7445`; dal `v0.9.3`. VERSION 3 / SCHEMA '0.9' korunur. 
 3. Siyasi destek, sınırlı liman erişimi ve askerî işbirliği kısıtı gerçek haklara dönüşür; aşamalı/koşullu maddeler aynı Dp doğrulamasından geçer. Krizler mevcut Military.crisis pazarlığıyla somut karşılıklı taviz uygular.
 4. Diplomasi paneline lider kanalı ve gerçek taahhüt raporu; KGB değerlendirmeleri Know katmanında. Altı komut, 16 istek senaryosu, 12 sıralı kampanya ve tarayıcı denetimi yapılır. Kaynak baskısı nedeniyle uzun koşular CI ortamında yürütülür.
 
-Son görev: lider kanalı ve koşullu taahhüt temeli uygulanıyor. Henüz doğrulanmış V0.9.3 teslimi yok; sürüm numarası artırılmadı. Yerel ağır test başlatılmadı (başlangıç boş RAM yaklaşık 860 MB).
+Teslim doğrulaması tamamlandı: kaynak73e1627, Actions49432962830. Altı komut,43 hedefli,102 tarayıcı kontrolü ve son12 kampanya geçti. Aşağıdaki aşama notları tarihsel ara sonuçlardır; güncel sonuç V0.9.3_CHANGELOG.md içindedir. Yerel ağır test başlatılmadı; uzun koşular tek worker ile CI’da yapıldı.
 
 ### V0.9.3 / 02–03 — Kaynaklar, ortak karar yolu ve doğrulama
 - ABD yardımının ikinci ücretsiz dağıtıcısı kaldırıldı; fonlanmış anlaşma teslimatı tek yoldur. CIA açılışı/aylık programı, gerilla desteği ve askerî müdahale kaynak kontrolünden geçer. Bütçe payı zaten ABD açığındaki yardım kaleminin içindedir, iki kez borç yazılmaz.
@@ -26,3 +26,9 @@ Son görev: lider kanalı ve koşullu taahhüt temeli uygulanıyor. Henüz doğr
 - `statesmanship.js` mevcut Diplomacy değerleme, imza, madde başlatma ve hak kapatma yollarına bağlandı; ikinci anlaşma motoru kurulmadı. Liman, BM/kriz desteği ve askerî işbirliği kısıtı, önceki maddeye bağlı aşamalar ve lider görüşme kaydı eklendi. Persona sayıları tarihsel suçlama değildir.
 - Migration10 ek alanları deterministik hazırlar; devlet anlaşmalarını/statülerini değiştirmez. Bilinen dünya anlık görüntüsüne gizli özellikler eklenir; arayüz doğrudan okumayacak.
 - `node tests/statesmanship.cjs`: 7/7 geçti, yaklaşık2sn; ilk kayıt döngüsü hatası yeni oyunda eksik reviews varsayılanından geldi, varsayılan başlangıçta oluşturuldu. Önizleme saflığı, vade/koşul, lider değişimi ve ret atomikliği denetlendi. Tam altı komut CI’da bekleniyor; V0.9.3 tamamlanmadı.
+
+### V0.9.3 / 05 — Teslim kapanışı
+- Son kaynak73e1627:277/277 unit,21/21 tarih bandı,7 senaryo,3seed/420ay üst limitli fuzz;68 eski+34 yeni UI;43/43 hedefli kontrol. Son12 kampanya8×2006,4×gerçek çöküş; bütünlük hatası0.
+- ABD→SSCB ödenen para artık verene iade olmaz; kurum kanalından da bütçe kontrolü vardır. Silah yardımı gerçek verici gücünden düşer; SSCB alıcıysa teslimat uygulanır.
+- Rapor kalıplarında teklif edilmemiş pazar erişimi ve otomatik sözleşme iptali iddiası kaldırıldı. Bundan sonra yalnız sürüm metadata’sı ve teslim belgeleri güncellendi.
+- Sürüm0.9.3; kayıt VERSION3/SCHEMA0.9. Performansın iki açık hedefi son raporda belirtilmiştir. V0.10 başlatılmadı.

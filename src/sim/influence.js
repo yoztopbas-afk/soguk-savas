@@ -245,7 +245,7 @@
   var def = function (d) { CW.Events.DEFS[d.id] = d; };
   def({ id: 'rival_offer', cat: 'diplomacy', critical: false, repeat: true, title: 'Washington ortağımıza göz dikti',
     cond: function () { return false; }, // yalnızca nüfuz modülü kuyruğa alır
-    text: function (s, x) { var c = s.countries[x.cid], r = s.rel[x.cid]; if (!c || !r) return 'Ortaklık tehlikede.'; return c.name + ' ile ortaklığımız (' + CW.World.statusName(c.suStatus) + ') tehlikede. ABD yardım ve pazar vaat ediyor; ' + c.name + '\'nin Washington\'a güveni ' + CW.fmt(r.USA.trust) + ', bize ' + CW.fmt(r.SU.trust) + '. Kaybedersek ticaret anlaşmaları askıya alınır, pazar ve hammadde payımız küçülür, ABD nüfuzunu genişletir.'; },
+    text: function (s, x) { var c = s.countries[x.cid], r = s.rel[x.cid]; if (!c || !r) return 'Ortaklık tehlikede.'; return c.name + ' ile ortaklığımız (' + CW.World.statusName(c.suStatus) + ') tehlikede. ABD ekonomik yardım ve siyasi işbirliği teklif ediyor; ' + c.name + '\'nin Washington\'a güveni ' + CW.fmt(r.USA.trust) + ', bize ' + CW.fmt(r.SU.trust) + '. Ortaklığın zayıflaması ticari ayrıcalıklarımızı, pazar ve hammadde payımızı riske atar. Geçerli anlaşmalar kendi şartlarına göre sürer.'; },
     opts: function (s, x) {
       var c = s.countries[x.cid], cost = Math.round(Math.max(60, c.gdp * 4));
       return [
@@ -261,7 +261,7 @@
       var ids = (x.ids || []).filter(function (id) { return s.countries[id] && s.countries[id].alive; });
       var st = ids.filter(function (id) { return I.strategic(s, s.countries[id]); }), ro = ids.filter(function (id) { return st.indexOf(id) < 0; });
       var tot = ids.reduce(function (a, id) { return a + I.counterCost(s.countries[id]); }, 0);
-      return 'Washington son dönemde ' + ids.length + ' ortağımıza yardım ve pazar teklif etti. ' +
+      return 'Washington son dönemde ' + ids.length + ' ortağımıza ekonomik yardım ve siyasi işbirliği teklifi sundu. ' +
         (st.length ? 'Stratejik önemde: ' + names(s, st).join(', ') + '; bunların kaybı ticaret anlaşmalarını ve bölgedeki konumumuzu sarsar. ' : '') +
         (ro.length ? 'Rutin: ' + names(s, ro).join(', ') + '; bakanlık bu ülkelere verilecek yanıtın kendisine bırakılmasını öneriyor. ' : '') +
         'Hepsine karşı teklif toplam ' + CW.fmt(tot) + ' milyon $ tutar.';

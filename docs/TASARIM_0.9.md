@@ -980,3 +980,9 @@ Her aşama bitince burada kısaca kaydedilir: ne yapıldı, hangi testler, sapma
 - `statesmanship.js` mevcut Diplomacy değerleme, imza, madde başlatma ve hak kapatma yollarına bağlandı; ikinci anlaşma motoru kurulmadı. Liman, BM/kriz desteği ve askerî işbirliği kısıtı, önceki maddeye bağlı aşamalar ve lider görüşme kaydı eklendi. Persona sayıları tarihsel suçlama değildir.
 - Migration10 ek alanları deterministik hazırlar; devlet anlaşmalarını/statülerini değiştirmez. Bilinen dünya anlık görüntüsüne gizli özellikler eklenir; arayüz doğrudan okumayacak.
 - `node tests/statesmanship.cjs`: 7/7 geçti, yaklaşık2sn; ilk kayıt döngüsü hatası yeni oyunda eksik reviews varsayılanından geldi, varsayılan başlangıçta oluşturuldu. Önizleme saflığı, vade/koşul, lider değişimi ve ret atomikliği denetlendi. Tam altı komut CI’da bekleniyor; V0.9.3 tamamlanmadı.
+
+### V0.9.3 teslim kapanışı — 15 Aralık 2026
+- Lider görüşmeleri, kişisel/devlet hafızası, koşullu siyasi haklar, kaynaklı ABD rekabeti ve gerçek kriz tavizleri mevcut motorlara bağlandı. Sayısal kişilikler kalibrasyondur; tarihsel suçlama değildir.
+- Kaynak73e1627 / Actions49432962830: altı zorunlu komut,277 unit,21 tarih bandı,7 senaryo,43 hedefli,102 tarayıcı kontrolü ve12 tam politika kampanyası geçti. Son kampanyalarda8×Ocak2006,4×gerçek çöküş; Guard/NaN/uygulanamayan karar0.
+-10 migrasyon idempotent; iki1978 kaydı V092 yükleyicisiyle karşılaştırıldı. VERSION3/SCHEMA0.9 değişmedi. Son rapor: V0.9.3_CHANGELOG.md; ham sayısal kanıtlar V093_KAMPANYA_SONUCLARI.json ve V093_PERFORMANS_SONUCLARI.json.
+- Sürüm numarası sonunda0.9.3 yapıldı.1953ortalama25ms ve1,5MB kayıt hedefleri açık olarak raporlandı; V0.10 başlatılmadı.

@@ -1,13 +1,17 @@
-# Durum (STATUS) — V0.9.2
+# Durum (STATUS) — V0.9.3
 
-**Sürüm:** 0.9.2 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 14 Aralık 2026
-**Boyut:** 69 modül, tek HTML ~4,37 MB (portreler gömülü; çevrimdışı).
+**Sürüm:** 0.9.3 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 15 Aralık 2026
+**Boyut:** 72 modül, tek HTML ~4,2 MiB (portreler gömülü; çevrimdışı).
 **Tasarım:** `docs/TASARIM_0.9.md` (13 aşama; §30 uygulama günlüğü). Olay denetimi: `docs/OLAY_DENETIMI_0.9.md`. Performans: `docs/PERFORMANS_0.9.md`.
 
 
-## V0.9.3 geliştirmesi — 15 Aralık 2026
+## V0.9.3 — doğrulanmış teslim, 15 Aralık 2026
 
-Dal `v0.9.3`, taban a4f7445. 8b9506e / Actions49428739135: altı komut geçti;277 unit,21 tarih bandı,7 senaryo,3×420 üst limitli fuzz,68 eski+34 yeni UI. İlk12 kampanya:8'i Ocak2006,4'ü gerçek Sovyet çöküşü; Guard/NaN/uygulanamayan karar0. Aynı EPYC9V74/Node22:1953ort23,26ms,1990lar29,19ms,RSS210,23MiB,kayıt1.605.565B (1,5MB hedefi aşılır). Son denetimde ABD→SSCB yardımının geri iade hatası ve ABD silah teslimatının eski ülke kopyasından düşmesi düzeltildi. Yerel43/43; son kaynakla altı komut/12 kampanya/perf yeniden bekleniyor. Sürüm0.9.2. Ayrıntı: V0.9.3_CHANGELOG.md.
+Kaynak73e1627 / [Actions49432962830](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49432962830): altı zorunlu komut çıkış0;277 unit,21 tarih bandı,7 senaryo,3seed/420ay üst limitli fuzz,68 eski+34 yeni tarayıcı kontrolü,43 hedefli kontrol geçti. Son12 politika kampanyasının8’i Ocak2006’ya ulaştı,4’ü gerçek Sovyet çöküşüyle bitti; Guard/NaN/uygulanamayan karar0. Önceki12 koşu ayrı arşivlendi. İki1978 kaydı ve10 idempotent migrasyon uyumu korundu.
+
+Teslim: `dist/soguk-savas.html` ve `soguk-savas-v0.9.3.html`. Sürüm etiketi ve rapor cümleleri doğrulama sonrasında güncellendi; simülasyon mantığı değişmedi. Şema VERSION3/SCHEMA0.9. Sonuç: [V0.9.3_CHANGELOG.md](V0.9.3_CHANGELOG.md).
+
+Açık performans hedefleri: aynı EPYC7763/Node22 ölçümünde1953ort31,50ms (>25), kayıt1.618.259B (>1,5MB).1990lar38,97ms (<45), Node RSS208,34MiB; fiziksel Windows tarayıcı belleği ölçülmedi. Ayrı IMF/Dünya Bankası/GATT yönetim motoru ve çok taraflı konferans simülatörü eklenmedi. V0.10 başlatılmadı.
 
 ## V0.9.2 — önceki doğrulanmış teslim
 

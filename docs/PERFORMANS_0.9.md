@@ -1,5 +1,7 @@
 # V0.9 performans raporu
 
+**V0.9.3 son ölçüm (15 Aralık 2026):** [V0.9.3_CHANGELOG.md](V0.9.3_CHANGELOG.md). Aynı AMD EPYC7763/Node22.23.5, tek worker, seed7/634ay:1953ortalama31,50ms/p95112,05ms;1990lar38,97ms/p9577,15ms; Node RSS208,34MiB; kayıt1.618.259B.1953ortalama ve1,5MB kayıt hedefi açık. [Ham kompakt ölçümler](V093_PERFORMANS_SONUCLARI.json). Aşağıdaki diğer ölçümler tarihsel sürümlere aittir.
+
 **V0.9.2 güncel ölçüm:** [teslim raporundaki performans tablosu](V092_SONUC_RAPORU.md#performans-ve-sınırlar). Aynı EPYC/Node22 işinde başlangıç ve son aday karşılaştırıldı. 1953 ortalaması 29,63 ms ve 2006 kaydı 1.516.363 bayt hedefleri aşıyor; 1990lar ortalaması 37,87 ms. Aşağıdaki Xeon ölçümü önceki V0.9 çalışmasıdır.
 
 **Ölçüm:** 14 Aralık 2026 · Node v22.23.5 · Intel Xeon @ 2,10 GHz, 2 çekirdek · tek işlem, sıralı, başka test çalışmıyor.
