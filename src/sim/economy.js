@@ -125,6 +125,7 @@
 
   E.month = function (s) {
     E.diffuse(s); // V0.9: teknolojinin ekonomide yaygınlaşması
+    var funded=null;
     var e = s.econ, P = e.policy, L = s.laws, TA = CW.TUNE.agri;
     var pop = E.pop(s); e.popTotal = pop;
     e.labor = pop * 0.505 * (L.security === 0 ? 0.985 : 1) * (1 - Math.min(0.05, s.counters.casualtiesRecent || 0));
@@ -228,6 +229,7 @@
     // Para, fiyatlar, kıtlık
     E.computeBudget(s, { out: out, foodAvail: foodAvail });
     var B = e.budget;
+    funded=E.treasuryMonth?E.treasuryMonth(s):null;
     var nomG = (e.gdp / e.gdpPrev - 1);
     var wagePush = [-0.002, 0.0, 0.004][P.wages + 1];
     var absorb = (P.rate - 0.03) * 0.25 / 12;
@@ -255,11 +257,12 @@
     var entInv = 0.18 * (out.energy + out.heavy + out.consumer) * (1 - [0.8, 0.6, 0.45, 0.3][L.planning]) + 0.03 * out.agri;
     var stateInv = P.invest * e.gdp * (B.cut ? 0.85 : 1);
     var progInv = CW.sum(e.programs, function (p) { return p.inv || 0; });
-    var totInv = stateInv + entInv; e.totInv = totInv + progInv;
+    var totInv = stateInv + entInv; e.totInv = totInv + progInv + (funded?CW.sum(Object.values(funded)):0);
     var ieff = CW.clamp(0.85 + 0.1 * eff - 0.05 * (L.planning === 0 ? 1 : 0), 0.6, 1.1);
     var wsh = CW.sum(S, function (k) { return e.inv[k]; });
     S.forEach(function (k) {
       var inv = totInv * e.inv[k] / wsh;
+      if(funded&&funded[k])inv+=funded[k];
       e.programs.forEach(function (p) { if (p.sec === k) inv += p.inv; });
       e.sec[k].K += (inv * ieff - 0.045 * e.sec[k].K) / 12;
     });
@@ -438,18 +441,20 @@
     s.econ.domDebt += amt;
     return CW.ok(CW.fmt(amt, 1) + ' milyar ruble tahvil %' + CW.fmt(rate * 100, 1) + ' faizle ihraç edildi. Piyasadaki para fazlası azaldı.');
   };
-  E.repay = function (s, id) {
+  E.repay = function (s, id, amount) {
     var d = s.econ.debt.filter(function (x) { return x.id === id; })[0]; if (!d) return CW.fail('Borç bulunamadı');
-    if (d.kind === 'ext') { var usd = d.principal; if (s.econ.reserves < usd + 100) return CW.fail('Yetersiz döviz rezervi'); s.econ.reserves -= usd; }
+    amount=amount===undefined?d.principal:amount;
+    if(typeof amount!=='number'||!isFinite(amount)||amount<=0||amount>d.principal)return CW.fail('Ödeme pozitif, sonlu ve kalan anaparayı aşmayan bir tutar olmalı');
+    if (d.kind === 'ext') { if (s.econ.reserves < amount + 100) return CW.fail('Yetersiz döviz rezervi'); s.econ.reserves -= amount; }
     else {
-      if ((s.econ.treasury || 0) < d.principal) return CW.fail('Erken anapara ödemesi için hazinede yeterli ruble yok');
-      s.econ.treasury -= d.principal; s.econ.M += d.principal;
+      if ((s.econ.treasury || 0) < amount) return CW.fail('Erken anapara ödemesi için hazinede yeterli ruble yok');
+      s.econ.treasury -= amount; s.econ.M += amount;
     }
-    d.principal = 0; d.left = 0; s.econ.debt = s.econ.debt.filter(function (x) { return x !== d; });
+    d.principal = Math.max(0,d.principal-amount); if(d.principal<=1e-9){d.principal=0;d.left=0;s.econ.debt = s.econ.debt.filter(function (x) { return x !== d; });}
     s.econ.domDebt = CW.sum(s.econ.debt.filter(function (x) { return x.kind === 'dom'; }), function (x) { return x.principal; });
     s.econ.extDebt = CW.sum(s.econ.debt.filter(function (x) { return x.kind === 'ext'; }), function (x) { return x.principal; });
     E.computeBudget(s);
-    return CW.ok('Borç erken kapatıldı' + (d.kind === 'dom' ? ' (hazine ruble bakiyesinden)' : ''));
+    return CW.ok((d.principal>0?'Kısmi anapara ödendi':'Borç erken kapatıldı') + (d.kind === 'dom' ? ' (hazine ruble bakiyesinden)' : ' (döviz rezervinden)'));
   };
   E.restructure = function (s, id) {
     var d = s.econ.debt.filter(function (x) { return x.id === id; })[0]; if (!d) return CW.fail('Borç bulunamadı');

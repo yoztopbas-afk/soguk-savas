@@ -86,6 +86,9 @@
     },
     // KALİBRASYON: gizlilik ve arabuluculuk siyasi sonuçları; tarihsel kesinlik değildir.
     protocol: { leakTrust: 4, leakCred: 0.03, ciaLeakAt: 0.75, leakMonths: 12, mediationTrust: 3, mediationHost: 0.05, planFocus: 3, planTrust: 25, planMonths: 36, profileWeight: 2, maintenanceValue: 4, waiveMonths: 12, sanctionTrust: 6, protestTrust: 2 },
+    // KALİBRASYON: hazine projelerinin süreleri mevcut üretim programları ölçeğindedir.
+    // Hizmet eğimi mevcut sosyal bütçe kalemiyle aynı; genel memnuniyet/kıtlık dengesi değişmez.
+    treasury: {investMonths:{agri:36,energy:48,heavy:48,consumer:24,defense:48,infra:60,housing:60,social:36},supportMonths:12,projectLoad:2,serviceSatSlope:150,oldTransitionFloor:0.005},
     // --- Diplomasi (diplomacy.js) ---
     dip: {
       refSD: 0.06,             // referandum sonucunun belirsizliği (standart sapma)

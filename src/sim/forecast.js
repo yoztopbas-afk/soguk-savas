@@ -69,7 +69,7 @@
     for (var m = 1; m <= M; m++) { F.step(c); c._m = m; if (m === 1 || m === 12 || m === 24 || m === M) marks[m] = snap(c, g0); if (m === 12) marks[12].fac = F.facTargets(c); }
     return marks;
   };
-  var keyOf = function (s) { var e = s.econ; return s.t + '|' + s.day + '|' + JSON.stringify(e.policy) + JSON.stringify(e.inv) + '|' + s.pendingLaws.length + '|' + e.programs.length + '|' + CW.round(e.reserves, 0) + '|' + CW.round(e.M, 2); };
+  var keyOf = function (s) { var e = s.econ; return s.t + '|' + s.day + '|' + JSON.stringify(e.policy) + JSON.stringify(e.inv) + '|' + s.pendingLaws.length + '|' + e.programs.length + '|' + CW.round(e.reserves, 0) + '|' + CW.round(e.M, 2) + '|' + e.treasury + '|' + JSON.stringify(e.treasuryUse||null) + '|' + JSON.stringify(e.debt); };
   var cache = { key: null, val: null };
   F.baseline = function (s) {
     var k = keyOf(s); if (cache.key === k) return cache.val;
@@ -103,6 +103,7 @@
   };
   F.option = function (s, id) { return F.compare(s, function (c) { return CW.Economy.applyOption(c, id); }); };
   F.program = function (s, id) { return F.compare(s, function (c) { return CW.Economy.startProgram(c, id); }); };
+  F.treasury = function(s,spec){var q=CW.Economy.treasuryQuote(s,spec);return q.ok?F.compare(s,function(c){return CW.Economy.useTreasury(c,spec);}):{fail:q.msg};};
 
   // Okunabilir özet satırları (arayüz için)
   F.lines = function (fc) {

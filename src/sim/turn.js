@@ -450,6 +450,11 @@
         c.reason='Başlangıç ayı anlaşma bitişinden önce değil; eski kayıttaki madde uygulanamaz.';
         fixed.push('Anlaşma tarih onarımı: '+t.name+' · '+CW.Diplomacy.TYPES[c.type]);
       });});
+    } },
+    { id: 15, ver: '0.9.4.1', why: 'Fonlanmış hazine işlemlerinin ek muhasebe metadata’sı; geçmişe para/yatırım verilmez', fn:function(s){
+      var L=s.econ.treasuryUse;if(!L)return;
+      if(!Array.isArray(L.projects))L.projects=[];if(!Array.isArray(L.log))L.log=[];
+      ['committed','spent','refunded'].forEach(function(k){if(L[k]===undefined)L[k]=0;});
     } }
   ];
   S.runMigrations = function (s, fixed) {

@@ -88,6 +88,7 @@
     var d = D.laws[pl.law];
     if (['planning', 'prices', 'ownership'].indexOf(pl.law) >= 0 && pl.to > old) s.econ.shock += 0.025 * (pl.law === 'prices' && pl.to === 2 ? 2 : 1);
     if (pl.law === 'prices' && pl.to === 2) s.econ.costPush = 0.2;
+    if (pl.law === 'prices' && pl.to > old) s.flags.priceReformT=s.t;
     if (pl.law === 'security' && pl.to > old && old === 0) { s.flags.amnesty = s.t; s.econ.labor *= 1.01; }
     if (pl.law === 'participation' && pl.to >= 3) s.flags.multiparty = s.t;
     CW.hist(s, d.name + ': ' + d.levels[pl.to] + ' yürürlüğe girdi.', 2, 'politics');
@@ -160,6 +161,7 @@
       ['Beş yıllık plan: tutulan ve tutulmayan vaatler', s.plan ? s.plan.satFx || 0 : 0, 'plan'] // V0.8.7
     ];
     if (CW.Empire) std = std.concat(CW.Empire.satParts(s, r));
+    if(CW.Economy.treasurySocial&&CW.Economy.treasurySocial(s)>0)std.push(['Hazine: gerçekleşen geçici hizmet desteği',CW.Economy.treasurySocial(s),'treasurySocial']);
     return r.econ ? CW.Union.satParts(s, r, std) : std;
   };
   Po.repSatTarget = function (s, r, c) { return CW.sum(Po.repSatParts(s, r, c), function (x) { return x[1]; }); };

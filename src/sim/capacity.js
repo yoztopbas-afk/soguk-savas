@@ -29,6 +29,7 @@
     var it = [], D = CW.DATA;
     s.pendingLaws.forEach(function (p) { it.push({ k: 'law', label: 'Yasa uygulaması: ' + D.laws[p.law].name, load: p.forced ? 2.5 : 1.5 }); });
     (s.econ.programs || []).forEach(function (p) { var d = CW.Economy.PROG[p.id]; it.push({ k: 'prog', label: 'Devlet programı: ' + (d ? d.name : p.id), load: 2 }); });
+    ((s.econ.treasuryUse||{}).projects||[]).forEach(function(p){it.push({k:'treasury',label:'Fonlanmış hazine programı: '+CW.Economy.TREASURY_NAMES[p.kind],load:CW.TUNE.treasury.projectLoad});});
     s.sci.active.forEach(function (p) { var d = CW.Science.def(p.id); it.push({ k: 'sci', label: 'Bilimsel proje: ' + (d ? d.name : p.id), load: 1 }); });
     s.wars.forEach(function (w) { if (!w.active) return; var direct = w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0; var lv = direct ? 6 : (w.suLevel || 0); if (lv >= 3) it.push({ k: 'war', label: 'Askerî taahhüt: ' + w.name, load: lv - 2 }); });
     var aidN = 0; s.treaties.forEach(function (t) { if (t.status !== 'active') return; t.clauses.forEach(function (c) { if (c.from === 'SU' && c.live !== false && ['aid', 'credit', 'mil_aid', 'tech'].indexOf(c.type) >= 0) aidN++; }); });
