@@ -1635,10 +1635,13 @@ T('V0.9.2: süreli üs ve güvence hakkı sonlanır, ikinci yürürlükteki anla
 });
 T('V0.9.2: sona erme gelecekteki maddeyi başlatmaz ve kalıcı teknoloji kazanımını geri almaz', function () {
   var s = ng(341), D = CW.Diplomacy, c = s.countries.IND, before = c.techGift || 0;
-  var r = D.sign(s, {parties: ['SU', 'IND'], clauses: [{type: 'tech', from: 'SU', to: 'IND', field: 'industry'}, {type: 'tech', from: 'SU', to: 'IND', field: 'defense', phase: 12}], months: 12});
+  var original = JSON.stringify(s), invalid = D.sign(s, {parties: ['SU', 'IND'], clauses: [{type: 'tech', from: 'SU', to: 'IND', field: 'defense', phase: 12}], months: 12});
+  var rejected = !invalid.ok && JSON.stringify(s) === original;
+  s.rel.IND.SU.trust = 0;
+  var r = D.sign(s, {parties: ['SU', 'IND'], clauses: [{type: 'tech', from: 'SU', to: 'IND', field: 'industry'}, {type: 'tech', from: 'SU', to: 'IND', field: 'defense', phase: 6, condition: {kind: 'trust', id: 'IND', sp: 'SU', min: 100}}], months: 12});
   var t = s.treaties[s.treaties.length - 1], immediate = c.techGift;
   s.t += 12; D.tickTreaty(s, t); var after = JSON.stringify(s); D.tickTreaty(s, t);
-  return {ok: r.ok && immediate === before + 1 && c.techGift === immediate && !t.clauses[1].live && t.status === 'expired' && JSON.stringify(s) === after, info: 'gelecek madde uygulanmadı; verilmiş teknoloji korundu; tekrar etkisiz'};
+  return {ok: rejected && r.ok && immediate === before + 1 && c.techGift === immediate && !t.clauses[1].live && !t.clauses[1].executed && t.status === 'expired' && JSON.stringify(s) === after, info: 'imkânsız tarih atomik reddedildi; açılmayan koşul sona ermede uygulanmadı; verilmiş teknoloji korundu; tekrar etkisiz'};
 });
 T('V0.9.2: devlet ortadan kalkınca yabancı üs ve garanti sona erer; eski bozuk hak da onarılır', function () {
   var s = ng(341), D = CW.Diplomacy, c = s.countries.EGY;

@@ -2,6 +2,8 @@
 
 ## V0.9.4.1 — geliştirme sürüyor
 
+18 Aralık devamı: CI49582049675’te yeni49 ve mevcut107 hedefli kontrol, yeni48 + mevcut138 UI kontrolü geçti. Tam unit276/277: eski sona erme testi artık geçersiz phase12/months12 imzasını kabul bekliyordu. Test, imkânsız tarihin atomik reddini ve geçerli koşullu gelecekteki maddenin sona ermede uygulanmamasını birlikte denetleyecek şekilde uyarlandı; üretim kaynağı değişmedi. Tarih/senaryo/fuzz/kampanya/perf bu başarısızlık nedeniyle henüz çalışmadı; yeni CI sonucu beklenecek.
+
 Ek doğrulama: Özgün iki1978 kaydı salt okunur açıldı; migration15, tüm migrasyonlarda idempotentlik ve kayıt/yükleme geçti (~1,7 sn). Gerçek `undefined` onarım bildirimi kaynağı bulundu: eski askerî yardım maddesi mesajı anlaşma adı onarılmadan oluşturuluyordu. Eski kaynakta özgün1978 dosyasıyla yeniden üretildi; mesaj sırası düzeltildi, özgün dosyalar değişmedi. Yeni hedefli32/32 geçti. Kanıt: docs/raporlar/v0941-legacy1978.json.
 
 08: Ekonomi → Hazine ekranına dört kullanım, gerçek kaynak/borç payı, tutar/kalan bakiye, süre/para arzı/faiz/risk ve ortak Forecast karşılaştırması bağlandı. Önizleme sonrası oyun/tutar değişirse uygulama yeni önizleme ister. İç borç ekranı da bu önizlemeye yönlenir; kalan fon iadesi açık mali etkiyle gösterilir. `node --check src/ui/treasuryui.js` ve `node tools/build.cjs` geçti (77 modül). Tarayıcı akışları henüz çalıştırılmadı; aynı dal CI doğrulamasına hazırlanıyor.
