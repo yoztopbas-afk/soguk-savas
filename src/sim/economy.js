@@ -221,7 +221,7 @@
       e.rating = Math.max(0, (e.rating === undefined ? 70 : e.rating) - 6);
       E.arrearsCrisis(s);
     }
-    e.debt = e.debt.filter(function (d) { return d.left > 0 && d.principal > 0.001; });
+    e.debt = e.debt.filter(function (d) { return d.left > 0 && d.principal > 0; });
     // Tüketim ve yaşam standardı
     var G = out.consumer + foodAvail * 0.6 + out.housing;
     var ls0 = 1 / ((22 + 39 * 0.6 + 5 + 10 * 0.8) / 189);
@@ -450,7 +450,7 @@
       if ((s.econ.treasury || 0) < amount) return CW.fail('Erken anapara ödemesi için hazinede yeterli ruble yok');
       s.econ.treasury -= amount; s.econ.M += amount;
     }
-    d.principal = Math.max(0,d.principal-amount); if(d.principal<=1e-9){d.principal=0;d.left=0;s.econ.debt = s.econ.debt.filter(function (x) { return x !== d; });}
+    d.principal = Math.max(0,d.principal-amount); if(d.principal===0){d.left=0;s.econ.debt = s.econ.debt.filter(function (x) { return x !== d; });}
     s.econ.domDebt = CW.sum(s.econ.debt.filter(function (x) { return x.kind === 'dom'; }), function (x) { return x.principal; });
     s.econ.extDebt = CW.sum(s.econ.debt.filter(function (x) { return x.kind === 'ext'; }), function (x) { return x.principal; });
     E.computeBudget(s);

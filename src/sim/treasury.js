@@ -27,14 +27,17 @@
       if(!waiting&&!recent&&!(s.laws.prices>0&&(s.econ.costPush||0)>conf.oldTransitionFloor))return CW.fail('Kabul edilmiş bir fiyat reformu veya halen süren fiyat geçişi gerekli; hazine siyasi onay yerine geçmez');
       months=conf.supportMonths;target='services';
     }
-    if(amount>info.cash+1e-9)return CW.fail('Hazinede bu kadar gerçekleşmiş ruble yok; gelecekteki fazla harcanamaz');
+    if(amount>info.cash)return CW.fail('Hazinede bu kadar gerçekleşmiş ruble yok; gelecekteki fazla harcanamaz');
     if(kind==='repay'){
       var debts=s.econ.debt.filter(function(d){return d.kind==='dom'&&d.principal>0&&(!spec.debt||d.id===spec.debt);}).slice().sort(function(a,b){return b.rate-a.rate||String(a.id).localeCompare(String(b.id));});
+      if(amount>CW.sum(debts,function(d){return d.principal;}))return CW.fail('Seçili iç borç anaparası bu tutarı karşılamıyor; dış borç dövizle ödenir');
       var left=amount;debts.forEach(function(d){var paid=Math.min(left,d.principal);if(paid>0){payments.push({id:d.id,amount:paid,interest:paid*d.rate});left-=paid;}});
       if(left>1e-8)return CW.fail('Seçili iç borç anaparası bu tutarı karşılamıyor; dış borç dövizle ödenir');
+      amount=CW.sum(payments,function(p){return p.amount;});
+      if(amount>info.cash)return CW.fail('Planlanan borç ödemesi mevcut hazineyi aşıyor');
       var after=CW.deep(s);payments.forEach(function(p){E.repay(after,p.id,p.amount);});
-      if(E.treasuryInfo(after).cash+1e-9<E.treasuryInfo(after).reserved)return CW.fail('Bu ödeme diğer yaklaşan yükümlülükler için gereken hazineyi tüketiyor');
-    }else if(amount>info.available+1e-9)return CW.fail('Yaklaşan anapara ve aylık açık için ayrılan kaynak sonrası kullanılabilir hazine yetersiz');
+      if(E.treasuryInfo(after).cash<E.treasuryInfo(after).reserved)return CW.fail('Bu ödeme diğer yaklaşan yükümlülükler için gereken hazineyi tüketiyor');
+    }else if(amount>info.available)return CW.fail('Yaklaşan anapara ve aylık açık için ayrılan kaynak sonrası kullanılabilir hazine yetersiz');
     var realTarget=kind==='invest'?target:target==='distribution'?'infra':target==='services'?null:target;
     return CW.ok('Hazine önizlemesi',{kind:kind,target:target,sector:realTarget,amount:amount,remainingTreasury:info.cash-amount,available:info.available,months:months,waitingForLaw:waiting,payments:payments,
       immediateMoney:kind==='repay'?amount:0,interestSaving:CW.sum(payments,function(p){return p.interest;}),serviceCapacity:target==='services'?E.treasuryServiceCapacity(s):null,
