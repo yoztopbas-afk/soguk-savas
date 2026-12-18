@@ -1,28 +1,14 @@
-# Durum (STATUS) — V0.9.4.1 geliştirme adayı
+# Durum (STATUS) — V0.9.4.1
 
-## V0.9.4.1 — geliştirme sürüyor
+## V0.9.4.1 — teslim,18 Aralık 2026
 
-Son sınır denetimleri: Kısmi ödeme sonrası 0,001 mlr ₽ altı anaparanın eski aylık temizleme eşiğiyle bedelsiz silinmesi düzeltildi; nakit/kullanılabilir tutarı çok küçük farkla aşma da atomik reddedilir. Hazine20/20 geçti. Başarısız pakt maddesinin bekleyen taahhüt gibi yeni üyeliği engellemesi ortak hak/veto okumalarında düzeltildi. Kampanya gözlemcisi gerçek bütçe durumunu değiştirmeden kopyadan okur. Nihai CI bu kaynakla tekrarlanacak.
+Tek dal v0.9.4.1; taban c7548fd (güncel AGENTS dahil). Kaynak d86ae2f / [CI50343148003](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/50343148003) başarılı:277 unit,21 bant,7 senaryo,3 seed/420 ay üst sınırı fuzz;160 hedefli ve186 UI kontrolü.5×36 ay kontrollü +5×634 ay kampanya; Guard/NaN/uygulanamayan0,50 roundtrip.
 
-18 Aralık devamı: CI49582049675’te yeni49 ve mevcut107 hedefli kontrol, yeni48 + mevcut138 UI kontrolü geçti. Tam unit276/277: eski sona erme testi artık geçersiz phase12/months12 imzasını kabul bekliyordu. Test, imkânsız tarihin atomik reddini ve geçerli koşullu gelecekteki maddenin sona ermede uygulanmamasını birlikte denetleyecek şekilde uyarlandı; üretim kaynağı değişmedi. Tarih/senaryo/fuzz/kampanya/perf bu başarısızlık nedeniyle henüz çalışmadı; yeni CI sonucu beklenecek.
+Beş anlaşma kusuru, başarısızlık/ihlal ayrımı ve gerçek 1978 undefined onarım bildirimi düzeltildi. Hazine dört gerçek kullanıma, ortak Forecast’a ve atomik nakit/borç denetimine bağlı. Kısmi ödeme küçük anaparayı korur. VERSION3/SCHEMA0.9;15idempotent migrasyon. Üç eski sürüm sentetik ve iki özgün 1978 kayıt uyumu geçti.
 
-Ek doğrulama: Özgün iki1978 kaydı salt okunur açıldı; migration15, tüm migrasyonlarda idempotentlik ve kayıt/yükleme geçti (~1,7 sn). Gerçek `undefined` onarım bildirimi kaynağı bulundu: eski askerî yardım maddesi mesajı anlaşma adı onarılmadan oluşturuluyordu. Eski kaynakta özgün1978 dosyasıyla yeniden üretildi; mesaj sırası düzeltildi, özgün dosyalar değişmedi. Yeni hedefli32/32 geçti. Kanıt: docs/raporlar/v0941-legacy1978.json.
+Teslim `soguk-savas-v0.9.4.1.html` / dist eşit: 4481837 bayt, SHA256 `d4b993a50b15d793388d638252c8f0d83ce0588ef5d91faa16818e4244f0c836`. [Değişiklik günlüğü](V0.9.4.1_CHANGELOG.md), [tam sonuç raporu](raporlar/V0941_SONUC_RAPORU.md), [Release](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.9.4.1). Eski V094teslimi korundu; main birleştirilmedi.
 
-08: Ekonomi → Hazine ekranına dört kullanım, gerçek kaynak/borç payı, tutar/kalan bakiye, süre/para arzı/faiz/risk ve ortak Forecast karşılaştırması bağlandı. Önizleme sonrası oyun/tutar değişirse uygulama yeni önizleme ister. İç borç ekranı da bu önizlemeye yönlenir; kalan fon iadesi açık mali etkiyle gösterilir. `node --check src/ui/treasuryui.js` ve `node tools/build.cjs` geçti (77 modül). Tarayıcı akışları henüz çalıştırılmadı; aynı dal CI doğrulamasına hazırlanıyor.
-
-07: Ortak hazine motoru eklendi. Gerçek nakit/aylık tahmin/yaklaşan anapara ve açık ayrılır. Fon bir defa ayrılır; uygulandıkça dolaşıma ve mevcut sermaye hesabına geçer, normal yıllık bütçeye ikinci gider yazılmaz. Geçici hizmet desteği boş kapasiteyle sınırlı; fiyat fonu mevcut yasanın yürürlüğünü bekler. Kısmi iç/dış ödeme ve yüksek faiz önceliği mevcut `repay` yoluna bağlandı; döviz/ruble ayrımı korundu. 17/17 yeni muhasebe kontrolü geçti (~3,5 sn, tek süreç); nihai kampanya/perf/UI henüz yapılmadı. Sıradaki: hazine ekranı ve önizleme.
-
-06: Uygulama başarısızlığı artık kasıtlı ihlal/ceza değildir; madde kartı tarih/önkoşul/uygulama/kısmi-tam sonuç/askı/başarısızlık/ihlal durumlarını ayırır. Eksik eski `failed.reason` → “undefined” gösterimi, eksik ihlal ctx çökmesi ve geçersiz ülke adı çözümlemesi düzeltildi. Claude’un özgül not örneği bulunamadı; aynı sorunun kesin kaynağı bulundu iddiası yok. Yeni imza/yenilemede eski teslimat metadata’sı taşınmaz. Hedefli31/31 ve bütünlük40/40 geçti (~4,7 sn). Ara kontrolde başarısız maddenin yeniden bekleyen sayılması yakalanıp kaynak koşulu düzeltildi. Sıradaki: ortak hazine muhasebesi.
-
-05: Gizli maddenin kamu sonucu uygulandığı anda kaydolur; üyelik haberi gizli bedelleri otomatik ifşa etmez. Mevcut KGB/CIA erişimi korunur; kısmi öğrenilen hükümler diğer maddeleri açmaz. Kısmi/tam gerçek ifşa tek ceza üretir. Yeni hedefli 26/26 ve protokol 24/24 geçti (~4,4 sn toplam). Eski otomatik üyelik-ifşa testi yeni açık kurala göre kamu sonucu + gerçek ifşa kontrolüne dönüştürüldü. Sıradaki: madde durumları ve bildirim kökü.
-
-04: Aynı kuruluş/devlet/süre kapsamı tekrar satılamaz; yeni süre uzatımının yalnız ek kapsamı değerlenir ve kapanışta çakışan süre ikinci kez ödüllendirilmez. İmza/lider hafızası uzatımda tekrarlanmaz; aynı ayrılmanın çakışan maddeleri tek ceza üretir. Koşullu/askıda/ihlal edilmiş kapsam ayrılır. Yeni hedefli 22/22, mevcut bütünlük 40/40 geçti. Bir test fixture’ı 1953’te olmayan Varşova Paktı yerine açıkça kurgusal ikinci kuruluşla düzeltildi. Sıradaki: kamu sonucu ve gizli hükümler.
-
-03: Süreli anlaşmada başlangıç >= bitiş ortak doğrulamada reddedilir; editör/karşı teklif/lider/konferans/doğrudan yabancı imza aynı denetimi kullanır. Süresiz ve geçerli gecikmeler korunur. Migration14 eski uygulanmamış imkânsız maddeleri silmeden, para vermeden açıkça işaretler. `node tests/v0941-treaties.cjs` 16/16 geçti (~1,4 sn). Sıradaki: üyeliği sürdürme kapsamı ve uzatımı.
-
-02: `membershipTruth` motor gerçeğini, `membership` oyuncunun erişebildiği görünümü verir. Gizli üyelik ve karşıt pakt retleri ayrıntı sızdırmaz; gizli yabancı anlaşmanın kapanış notu görünürlük denetiminden geçer. `node tests/v0941-treaties.cjs` 11/11, `node tests/treaty-integrity.cjs` 40/40 geçti (~3,4 sn toplam, tek süreç). Tarayıcı akışları nihai CI’da sınanacak. Sıradaki: süre/başlangıç doğrulaması.
-
-Taban c7548fd; tek dal v0.9.4.1. Beş bildirilen anlaşma kusuru eski V094 kaynağında yeniden üretildi; ham başlangıç kanıtı docs/raporlar/v0941-baslangic.json. İlk düzeltme teslimat/uygulama oranına bağlı tekil kapanış ödülü. `node tests/v0941-treaties.cjs` 8/8; `node tests/statesmanship.cjs` 43/43 geçti (tek süreç, yaklaşık 0,6/2,9 sn). Nihai tam testler ve teslim henüz yapılmadı. 100 kampanya görevi kullanıcı isteğiyle iptal edildi; tamamlanmış gibi raporlanmaz. Plan: V0.9.4.1_PLAN.md. Sıradaki adım gizli üyelik bilgisinin oyuncu görünümünden ayrılması.
+AynıINTEL(R) XEON(R) PLATINUM 8573C/v22.24.0:1953ort 28.58ms (>25),1990’lar 35.53ms,genel 32.35ms;Node RSS 219.73 MiB.2006 kayıt 1649435 bayt (>1,5 MB). Windows/mobil ölçülmedi; hizmet fonu kapasiteye bağlı bekleyebilir. Genel parasal/refah kalibrasyonu V0.9.5’e bırakıldı. Önceki100kampanya görevi kullanıcı isteğiyle iptal edildi; tamamlanmış sayılmaz. Sıradaki öneri kullanıcı incelemesi/main onayı; yeni sürüm başlatılmadı.
 
 ## V0.9.4 — teslim, 15 Aralık 2026
 

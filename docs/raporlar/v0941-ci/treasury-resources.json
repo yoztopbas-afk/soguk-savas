@@ -1,0 +1,908 @@
+{
+  "fixture": "Kontrollü, kurgusal hazine/nakit/kapasite fixture’ları; tarihsel veri değil",
+  "records": [
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "consumer",
+        "amount": 24
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 176,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "consumer",
+        "amount": 24
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 176,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "agri",
+        "amount": 1
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 199,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "energy",
+        "amount": 1
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 199,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "heavy",
+        "amount": 1
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 199,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "consumer",
+        "amount": 1
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 199,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "defense",
+        "amount": 1
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 199,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "infra",
+        "amount": 1
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 199,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "housing",
+        "amount": 1
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 199,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "social",
+        "amount": 1
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 199,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "welfare",
+        "target": "consumer",
+        "amount": 12
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 188,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "welfare",
+        "target": "housing",
+        "amount": 12
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 188,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "welfare",
+        "target": "distribution",
+        "amount": 12
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 188,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "welfare",
+        "target": "services",
+        "amount": 12
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 200
+        }
+      },
+      "after": {
+        "cash": 188,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 200
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "welfare",
+        "target": "services",
+        "amount": 12
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 188,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "reform",
+        "amount": 12
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 200
+        }
+      },
+      "after": {
+        "cash": 188,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 200
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "repay",
+        "debt": "partial",
+        "amount": 4
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 10,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 196,
+        "M": 84,
+        "usd": 1500,
+        "dom": 6,
+        "ext": 0,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "repay",
+        "amount": 12
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 20,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 188,
+        "M": 92,
+        "usd": 1500,
+        "dom": 8,
+        "ext": 0,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "heavy",
+        "amount": 48
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 152,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "heavy",
+        "amount": 48
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 152,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "invest",
+        "target": "agri",
+        "amount": 36
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 164,
+        "M": 80,
+        "usd": 1500,
+        "dom": 25,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    },
+    {
+      "spec": {
+        "kind": "repay",
+        "debt": "small-rest",
+        "amount": 9.9995
+      },
+      "before": {
+        "cash": 200,
+        "M": 80,
+        "usd": 1500,
+        "dom": 10,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      },
+      "after": {
+        "cash": 190.0005,
+        "M": 89.9995,
+        "usd": 1500,
+        "dom": 0.0005000000000006111,
+        "ext": 0,
+        "gdp": 150,
+        "capacity": {
+          "agri": 88,
+          "energy": 42,
+          "heavy": 105,
+          "consumer": 44,
+          "defense": 45,
+          "infra": 32,
+          "housing": 30,
+          "social": 25
+        }
+      }
+    }
+  ]
+}

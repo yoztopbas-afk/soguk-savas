@@ -1,0 +1,258 @@
+{
+  "date": "2026-12-18",
+  "version": "0.9.4.1",
+  "source": "d86ae2f712e7b346554007a524db989c5f5adfa4",
+  "base": "c7548fd05a8dfbd2dee12ad14b60c72ce0a8b95c",
+  "run": 50343148003,
+  "url": "https://github.com/yoztopbas-afk/soguk-savas/actions/runs/50343148003",
+  "artifact": {
+    "id": 17249251123,
+    "sha256": "a597c635f2938048d1db4ff41c29c2e9da8155182452146de6c98cfe454d75f2",
+    "zipBytes": 139722,
+    "retentionDays": 14
+  },
+  "html": {
+    "file": "soguk-savas-v0.9.4.1.html",
+    "bytes": 4481837,
+    "sha256": "d4b993a50b15d793388d638252c8f0d83ce0588ef5d91faa16818e4244f0c836",
+    "equalToDist": true,
+    "build": "Git bloblarından kanonik LF kaynak arşivi; mevcut tools/build.cjs,77modül"
+  },
+  "release": {
+    "tag": "v0.9.4.1",
+    "url": "https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.9.4.1"
+  },
+  "tests": [
+    {
+      "test": "build",
+      "exit": 0,
+      "seconds": 0
+    },
+    {
+      "test": "before",
+      "exit": 0,
+      "seconds": 2
+    },
+    {
+      "test": "treaties",
+      "exit": 0,
+      "seconds": 2
+    },
+    {
+      "test": "treasury",
+      "exit": 0,
+      "seconds": 4
+    },
+    {
+      "test": "compat",
+      "exit": 0,
+      "seconds": 1
+    },
+    {
+      "test": "statesmanship",
+      "exit": 0,
+      "seconds": 3
+    },
+    {
+      "test": "integrity",
+      "exit": 0,
+      "seconds": 3
+    },
+    {
+      "test": "protocols",
+      "exit": 0,
+      "seconds": 2
+    },
+    {
+      "test": "ui-v0941",
+      "exit": 0,
+      "seconds": 7
+    },
+    {
+      "test": "ui-v093",
+      "exit": 0,
+      "seconds": 4
+    },
+    {
+      "test": "ui-v094",
+      "exit": 0,
+      "seconds": 4
+    },
+    {
+      "test": "ui-smoke",
+      "exit": 0,
+      "seconds": 77
+    },
+    {
+      "test": "unit",
+      "exit": 0,
+      "seconds": 244
+    },
+    {
+      "test": "history",
+      "exit": 0,
+      "seconds": 39
+    },
+    {
+      "test": "scenarios",
+      "exit": 0,
+      "seconds": 22
+    },
+    {
+      "test": "fuzz",
+      "exit": 0,
+      "seconds": 44
+    },
+    {
+      "test": "campaigns",
+      "exit": 0,
+      "seconds": 402
+    },
+    {
+      "test": "performance",
+      "exit": 0,
+      "seconds": 41
+    }
+  ],
+  "outcomes": {
+    "controlled": 5,
+    "full": 5,
+    "targetReached": 10,
+    "naturalEnd": 0,
+    "technicalFailure": 0,
+    "roundtrips": 50
+  },
+  "performance": {
+    "baseline": {
+      "which": "baseline",
+      "source": "c7548fd05a8dfbd2dee12ad14b60c72ce0a8b95c",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "logicalCpus": 4,
+      "node": "v22.24.0",
+      "seed": 7,
+      "worker": 1,
+      "months": 634,
+      "outcome": "targetReached",
+      "elapsedMs": 20172.420261000003,
+      "rssMiB": 219.86328125,
+      "first1953": {
+        "months": 10,
+        "meanMs": 28.530346400000006,
+        "p95Ms": 98.179235
+      },
+      "years1990": {
+        "months": 120,
+        "meanMs": 35.92381932499999,
+        "p95Ms": 69.06656499999735
+      },
+      "all": {
+        "months": 634,
+        "meanMs": 31.75517881230288,
+        "p95Ms": 67.57749999999942
+      },
+      "saveBytes": 1629416,
+      "badNumbers": [],
+      "final": {
+        "t": 634,
+        "date": "Ocak 2006",
+        "treasury": 0,
+        "committed": 0,
+        "spent": 0,
+        "refunded": 0,
+        "escrow": 0,
+        "money": 693.3412007394364,
+        "budget": -48.605680372337645,
+        "domesticDebt": 367.1102405432896,
+        "externalDebt": 0,
+        "interest": 21.287518799337054,
+        "gdp": 566.5946614050048,
+        "capacity": {
+          "agri": 165.8095606354501,
+          "energy": 150.29767056630297,
+          "heavy": 302.5350801739456,
+          "consumer": 105.4306560844364,
+          "defense": 139.31183826028152,
+          "infra": 126.84810954181091,
+          "housing": 104.13749672354336,
+          "social": 69.88684044458597
+        },
+        "consumerOutput": 80.31744789657931,
+        "foodOutput": 101.40742929113509,
+        "housingOutput": 23.408340843072626,
+        "living": 1.9996152887418108,
+        "shortage": 0.5493441745399695,
+        "satisfaction": 31.18740272801463,
+        "reserves": 11305.536682098626
+      }
+    },
+    "current": {
+      "which": "current",
+      "source": "d86ae2f712e7b346554007a524db989c5f5adfa4",
+      "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+      "logicalCpus": 4,
+      "node": "v22.24.0",
+      "seed": 7,
+      "worker": 1,
+      "months": 634,
+      "outcome": "targetReached",
+      "elapsedMs": 20557.519952,
+      "rssMiB": 219.734375,
+      "first1953": {
+        "months": 10,
+        "meanMs": 28.583765,
+        "p95Ms": 98.586084
+      },
+      "years1990": {
+        "months": 120,
+        "meanMs": 35.52925128333325,
+        "p95Ms": 70.42205699999977
+      },
+      "all": {
+        "months": 634,
+        "meanMs": 32.35223055678235,
+        "p95Ms": 68.63898400000107
+      },
+      "saveBytes": 1649435,
+      "badNumbers": [],
+      "final": {
+        "t": 634,
+        "date": "Ocak 2006",
+        "treasury": 0,
+        "committed": 0,
+        "spent": 0,
+        "refunded": 0,
+        "escrow": 0,
+        "money": 693.4342385467373,
+        "budget": -45.84745082129018,
+        "domesticDebt": 358.29605581965546,
+        "externalDebt": 0,
+        "interest": 20.281542720248382,
+        "gdp": 571.7022683485495,
+        "capacity": {
+          "agri": 165.27838822929527,
+          "energy": 149.80443904630232,
+          "heavy": 301.54861713394394,
+          "consumer": 105.08918810905121,
+          "defense": 138.8565476264347,
+          "infra": 126.43075979411796,
+          "housing": 103.79602874815825,
+          "social": 69.65919512766246
+        },
+        "consumerOutput": 79.87156630650713,
+        "foodOutput": 109.10931049192199,
+        "housingOutput": 23.277698258655743,
+        "living": 2.009262477640808,
+        "shortage": 0.5798422801249913,
+        "satisfaction": 32.32992105529138,
+        "reserves": 12140.226349547305
+      }
+    },
+    "unused": {
+      "months": 12,
+      "seed": 94001,
+      "mode": "yalnız ortak Economy.month; hazine kullanılmıyor, iki kaynak ekonomik alanları ve RNG birebir eşit",
+      "equal": true
+    }
+  },
+  "mainMerged": false
+}

@@ -1,0 +1,34 @@
+GEÇTİ 01 Hiç açılmayan koşullu yardım ödül/ihlal üretmez; kapanış tekildir
+GEÇTİ 02 Gerçek tam yardım mevcut ödülü korur
+GEÇTİ 03 Kısmi teslimat yalnız gerçekleşen oranı ödüllendirir
+GEÇTİ 04 Bir başarılı madde uygulanmayan ikinci maddeyi tamamlamaz
+GEÇTİ 05 Sürekli hak gerçek uygulama aylarıyla değerlendirilir
+GEÇTİ 06 Karşılıklı kapanış ve gerçek ihlal ödül üretmez
+GEÇTİ 07 ABD ve üçüncü taraf uygulanmayan maddeye ödül alamaz
+GEÇTİ 08 Aynı tarafın gerçek ihlali diğer maddeyle ödüle dönüşmez
+GEÇTİ 09 Gizli üyelik motorca korunur; oyuncu adı/tarihi/kimliği öğrenemez
+GEÇTİ 10 Yetkili mevcut istihbarat erişimi üyelik ayrıntısını açar
+GEÇTİ 11 Gizli yabancı anlaşma bitiş bildirimiyle sızmaz
+GEÇTİ 12 Bitişte veya sonrasında başlayan madde bütün doğrudan yollarda atomik reddedilir
+GEÇTİ 13 Geçerli gecikme ve süresiz gecikme korunur
+GEÇTİ 14 Konferans ve yabancı doğrudan teklif imkânsız tarihi reddeder
+GEÇTİ 15 Bağlı maddenin matematiksel olarak imkânsız başlangıcı paketi reddeder
+GEÇTİ 16 Eski imkânsız madde idempotent onarılır; para ve yükümlülük listesi korunur
+GEÇTİ 17 Özdeş ve daha kısa üyeliği sürdürme paketi atomik reddedilir
+GEÇTİ 18 Gerçek uzatım yalnız yeni yarıyı değerler; imza hafızası yenilenmez
+GEÇTİ 19 Koşullu, askıda ve ihlal edilmiş kapsam otomatik güçlü kapsam sayılmaz
+GEÇTİ 20 Aynı ayrılma birden fazla taahhütte tek ceza üretir
+GEÇTİ 21 Diğer kuruluşta aynı ortak üyelik kapsamı kuralları geçerlidir
+GEÇTİ 22 Uzatım kapanışı çakışan eski süreyi ikinci kez ödüllendirmez
+GEÇTİ 23 Gizli üyeliğin kamu sonucu aynı işlemde kaydolur; bedel ifşa olmaz
+GEÇTİ 24 Kamu sonucu gizlilik skandalı veya güvenilirlik cezası yaratmaz
+GEÇTİ 25 Kısmi öğrenme diğer gizli üyelik maddesini açmaz
+GEÇTİ 26 Kısmi ve ardından tam gerçek ifşa aynı cezayı tekrar kesmez
+GEÇTİ 27 Eski kayıtta başarısız madde nedeni eksikse undefined gösterilmez
+GEÇTİ 28 Uygulanamayan madde kasıtlı ihlal ve siyasi ceza değildir
+GEÇTİ 29 Süresi dolan hiç açılmamış koşul tamamlandı gösterilmez
+GEÇTİ 30 Eksik olay bağlamı ve ülke kimliği çökme veya sahte ad üretmez
+GEÇTİ 31 Eski teslimat metadata’sı yeni imzaya taşınıp ödül yaratamaz
+GEÇTİ 32 Eski askerî yardım adı onarım bildirimine düzeltilmeden yazılmaz
+GEÇTİ 33 Uygulanamamış pakt taahhüdü yeni üyeliği bekleyen söz diye engellemez
+Toplam: 33 geçti, 0 kaldı

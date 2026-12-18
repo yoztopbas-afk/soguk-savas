@@ -1,0 +1,41 @@
+GEÇTİ 01 Etkin üye yeniden davet edilemez
+GEÇTİ 02 İmzalı gelecek katılım iki kez satılamaz veya doğrudan davet edilemez
+GEÇTİ 03 Hemen katılım gerçek üyelik oluşturur
+GEÇTİ 04 Tarihli katılım yalnız vadesinde uygulanır
+GEÇTİ 05 Siyasi koşul gerçek ilişkiyi bekler
+GEÇTİ 06 Uygunluk ve etkin olmayan kuruluş gerekçesi
+GEÇTİ 07 Geçersiz ülke ve kuruluş imzadan önce atomik reddedilir
+GEÇTİ 08 Yardım anlaşması bitince tamamlanan üyelik kalır
+GEÇTİ 09 Açık üyelik sürdürme yükümlülüğü ayrılınca ihlal olur
+GEÇTİ 10 Her iki davet arayüzü ortak üyelik sorgusunu kullanır
+GEÇTİ 11 Koşullu taahhüt kayıt döngüsünde korunur
+GEÇTİ 12 Aynı üs hakkı yeni anlaşmayla ödül üretmez
+GEÇTİ 13 İlk ay verilen tanıma yeniden satılamaz
+GEÇTİ 14 Tarafsızlık ve askerî hak çelişkisi atomik reddedilir
+GEÇTİ 15 Yardıma bağlı katılım ilk gerçek ödemeyi bekler
+GEÇTİ 16 Başarısız imza kaynak, güven, RNG ve kimlik değiştirmez
+GEÇTİ 17 Üyelik ihlalinde aylar boyunca tek ceza
+GEÇTİ 18 Kısmi uygulama ve karşılıklılık açık durum taşır
+GEÇTİ 19 Lider değişimi eski kabulü güvenli geçersiz kılar
+GEÇTİ 20 Ortadan kalkan devletin bekleyen kabulü çökmez
+GEÇTİ 21 Geçersiz aktör kanalı açamaz; eski yetim görüşme aylık güvenli kapanır
+GEÇTİ 22 İmzasız üyelik taslağı etkin üye yapmaz
+GEÇTİ 23 Uygulama tarihinde uygunluk kaybı sessiz başarı veya kasıtlı ihlal sayılmaz
+GEÇTİ 24 Süre uzatımı diğer eski hak kapandığında hakkı korur
+GEÇTİ 25 Geçersiz döngü ve anlamsız siyasi koşul reddedilir
+GEÇTİ 26 Aynı teknoloji taahhüdü beklerken tekrar satılamaz
+GEÇTİ 27 İhlale askıya alma gelecekteki yardımı durdurur
+GEÇTİ 28 Ekonomik katılım askerî pakt veya savaş taahhüdü vermez
+GEÇTİ 29 Savaşta eski lider görüşmesi kapanır
+GEÇTİ 30 Yetkisiz ihlal yanıtı atomik reddedilir
+GEÇTİ 31 Bekleyen karşıt askerî pakt doğrudan katılım yolunu da engeller
+GEÇTİ 32 Askerî kısıt sonradan oluşursa ertelenmiş erişim gerekçeli uygulanamaz
+GEÇTİ 33 Önceden verilmiş taviz değerlemesi olumsuz kalır, ücretsiz uzatma sayılmaz
+GEÇTİ 34 Başarısız üyelik kaydı uygunluk geri gelince ihlalden ayrı okunur
+GEÇTİ 35 Gerçek müttefik kopuş riski belirsiz uyarıdır; istihbarat gerçeğini açmaz
+GEÇTİ 36 Aynı liderin yeni hükümet dönemi açık kabulü ve kişisel hafızayı silmez
+GEÇTİ 37 V093 persona kimliği migrasyonda eski görüşme anahtarını ve hafızayı korur
+GEÇTİ 38 SSCB rezervine geçen gerçek dış kredi bağlı hakkı açar; iki kez ödenmez
+GEÇTİ 39 Eski ödenmiş dış kredi migrasyonda yeniden para vermeden bağlı hakkı korur
+GEÇTİ 40 Eski Sovyet kredisi yalnız kanıtlı disb taksitlerinden teslimat çıkarır
+Toplam: 40 geçti, 0 kaldı

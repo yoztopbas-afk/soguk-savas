@@ -1,0 +1,13 @@
+build exit=0 seconds=0
+before exit=0 seconds=0
+treaties exit=0 seconds=3
+treasury exit=0 seconds=3
+compat exit=0 seconds=1
+statesmanship exit=0 seconds=3
+integrity exit=0 seconds=3
+protocols exit=0 seconds=2
+ui-v0941 exit=0 seconds=6
+ui-v093 exit=0 seconds=4
+ui-v094 exit=0 seconds=5
+ui-smoke exit=0 seconds=77
+unit exit=1 seconds=250
