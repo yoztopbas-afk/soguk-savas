@@ -2,6 +2,8 @@
 
 ## V0.9.4.1 — geliştirme sürüyor
 
+Son sınır denetimleri: Kısmi ödeme sonrası 0,001 mlr ₽ altı anaparanın eski aylık temizleme eşiğiyle bedelsiz silinmesi düzeltildi; nakit/kullanılabilir tutarı çok küçük farkla aşma da atomik reddedilir. Hazine20/20 geçti. Başarısız pakt maddesinin bekleyen taahhüt gibi yeni üyeliği engellemesi ortak hak/veto okumalarında düzeltildi. Kampanya gözlemcisi gerçek bütçe durumunu değiştirmeden kopyadan okur. Nihai CI bu kaynakla tekrarlanacak.
+
 18 Aralık devamı: CI49582049675’te yeni49 ve mevcut107 hedefli kontrol, yeni48 + mevcut138 UI kontrolü geçti. Tam unit276/277: eski sona erme testi artık geçersiz phase12/months12 imzasını kabul bekliyordu. Test, imkânsız tarihin atomik reddini ve geçerli koşullu gelecekteki maddenin sona ermede uygulanmamasını birlikte denetleyecek şekilde uyarlandı; üretim kaynağı değişmedi. Tarih/senaryo/fuzz/kampanya/perf bu başarısızlık nedeniyle henüz çalışmadı; yeni CI sonucu beklenecek.
 
 Ek doğrulama: Özgün iki1978 kaydı salt okunur açıldı; migration15, tüm migrasyonlarda idempotentlik ve kayıt/yükleme geçti (~1,7 sn). Gerçek `undefined` onarım bildirimi kaynağı bulundu: eski askerî yardım maddesi mesajı anlaşma adı onarılmadan oluşturuluyordu. Eski kaynakta özgün1978 dosyasıyla yeniden üretildi; mesaj sırası düzeltildi, özgün dosyalar değişmedi. Yeni hedefli32/32 geçti. Kanıt: docs/raporlar/v0941-legacy1978.json.

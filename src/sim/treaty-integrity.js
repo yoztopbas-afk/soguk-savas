@@ -18,7 +18,7 @@
   D.TYPES.org_maintain = 'Kuruluş üyeliğini sürdürme';
   D.pendingPactVeto = function (s,oid,id) {
     var o=s.orgs[oid]; if(!o||!D.milOrg(o)||!D.pactSide(s,o))return null;
-    var match=s.treaties.filter(function(t){return t.status==='active'&&(!t.months||s.t-t.start<t.months)&&t.clauses.some(function(c){return !c.broken&&!c.executed&&c.from===id&&(c.type==='neutrality'||c.type==='org_join'&&D.milOrg(s.orgs[c.org])&&D.pactSide(s,s.orgs[c.org])===-D.pactSide(s,o));});})[0];
+    var match=s.treaties.filter(function(t){return t.status==='active'&&(!t.months||s.t-t.start<t.months)&&t.clauses.some(function(c){return !c.broken&&c.state!=='failed'&&!c.executed&&c.from===id&&(c.type==='neutrality'||c.type==='org_join'&&D.milOrg(s.orgs[c.org])&&D.pactSide(s,s.orgs[c.org])===-D.pactSide(s,o));});})[0];
     return match ? (D.fullKnown(s,match)?'İmzalı bekleyen tarafsızlık veya karşıt savunma taahhüdü var':D.unavailableReason) : null;
   };
   D.unavailableReason = 'Teklif şu anda uygulanamıyor; Dışişleri ek doğrulama öneriyor.';
@@ -80,7 +80,7 @@
     if(c.type==='org_maintain')return D.maintenanceDelta(s,c,draft).coveredEnd;
     var key = D.rightKey(c), end = -1;
     if (!key) return end;
-    s.treaties.forEach(function (t) { if (t.status !== 'active' || t.months && s.t - t.start >= t.months) return; t.clauses.forEach(function (x) { if (!x.broken && D.rightKey(x) === key) end = Math.max(end, t.months ? t.start + t.months : 1e12); }); });
+    s.treaties.forEach(function (t) { if (t.status !== 'active' || t.months && s.t - t.start >= t.months) return; t.clauses.forEach(function (x) { if (!x.broken && x.state!=='failed' && D.rightKey(x) === key) end = Math.max(end, t.months ? t.start + t.months : 1e12); }); });
     return end;
   };
   D.integrityValidation = function (s, d) {
@@ -113,7 +113,7 @@
       if (c.type === 'security_guarantee' && x && (c.from === 'SU' ? x.suGuarantee : (x.guar || []).indexOf(c.from) >= 0) && covered < 0) return 'Güvenlik garantisi zaten mevcut';
       var military = c.type === 'base' || c.type === 'security_guarantee' || c.type === 'mil_aid' || c.type === 'org_join' && D.milOrg(s.orgs[c.org]);
       var conflict = military && s.treaties.filter(function (t) { return t.status === 'active' && (!t.months || s.t-t.start<t.months) && t.clauses.some(function(z){
-        if(z.broken)return false;
+        if(z.broken||z.state==='failed')return false;
         if(z.type==='neutrality' && (z.from===c.from||z.from===c.to) && !z.executed)return true;
         return c.type==='org_join'&&z.type==='org_join'&&z.from===c.from&&D.milOrg(s.orgs[z.org])&&D.pactSide(s,s.orgs[z.org])===-D.pactSide(s,s.orgs[c.org])&&D.pactSide(s,s.orgs[c.org]);
       }); })[0];
