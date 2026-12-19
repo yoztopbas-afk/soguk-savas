@@ -53,7 +53,7 @@ V0.9 aşama 10'da blok payının ABD büyümesine etkisi yılda ±0,4 puanla sı
 
 ---
 
-## C. Zafer, yenilgi ve başarı anları (V0.10)
+## C. Zafer, yenilgi ve başarı anları (V0.9.6)
 
 ### C1. Zafer yolları
 Oyuncu baştan seçmez; oyun yaklaşılan yolu gösterir. Biri gerçekleşince zafer ekranı ve tarih kitabı sonu; oyuncu isterse devam eder.
@@ -78,7 +78,7 @@ Yenilgiler: Birliğin dağılması, nükleer savaş (ortak felaket), devrim ya d
 
 ---
 
-## D. ABD iç krizi (V0.10, B'nin üzerine)
+## D. ABD iç krizi (V0.9.6, B'nin üzerine)
 
 Tek bir "ABD çöktü" olayı değil, aşamalı zincir:
 1. **Ekonomik kriz:** B kanallarından birkaç yıl üst üste daralma.
@@ -127,5 +127,5 @@ Bu, C1'deki "ABD'nin geri çekilmesi" zaferinin en uç biçimidir.
 
 ## Uygulama sırası
 1. **V0.9.5:** A1 ölçüm → E1–E3 (aynı ekonomi kodu) → A2/A3 → E4–E5 ve anlaşılırlık → F → B (önce petrol ve görünürlük, sonra madenler, pazar, silahlanma yükü). Her madde ayrı commit ve ayrı ölçüm (1978 kaydı + tohum 7, 1953–2006).
-2. **V0.10:** C (zafer yolları, on yıl raporu, tarihle karşılaştırma önce) → D.
+2. **V0.9.6:** C (zafer yolları, on yıl raporu, tarihle karşılaştırma önce) → D.
 3. Her aşamada altı zorunlu test; tarih bantları bozulursa test gevşetilmez, neden raporlanır.

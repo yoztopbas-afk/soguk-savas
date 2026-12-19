@@ -51,6 +51,7 @@
       if (s.phase === 'play') T.review(s, prevT);
       if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)
       if (CW.Legacy) CW.Legacy.month(s);
+      if (CW.Victory) CW.Victory.month(s); // V0.9.6
       if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)
       if (CW.Guard) CW.Guard.month(s); // V0.9: ay sonu kenetleme ve tanılama kaydı
       // V0.8.6: on yıllık değerlendirme (yalnızca kayıt)
@@ -192,6 +193,12 @@
       su_collapse: ['Sovyet süper güç düzeninin çözülmesi', 'Ekonomik kriz, mali çöküş, nüfuz kaybı ve merkezî otoritenin dağılması birbirini besledi. Birlik artık bir süper güç olarak işlemiyor. Tarih, bu dönemi hangi kararların hızlandırdığını tartışacak.'],
       retire: ['Kampanya burada kapandı', 'Moskova\'daki yönetim tarihin hükmünü bu noktada vermeyi seçti. Dünya durmuyor; kitabın son sayfası şimdilik burada yazıldı. Dilerseniz kaldığınız yerden devam edebilirsiniz.'],
       us_collapse: ['ABD süper güç düzeninin çözülmesi', 'Washington; ekonomik bunalım, mali kriz, toplumsal çalkantı ve küresel nüfuz kaybını aynı anda yönetemedi. Amerikan düzeni geri dönülmez biçimde dağıldı ve Sovyetler Birliği dünyanın belirleyici gücü olarak kaldı.'],
+      v_econ: ['Ekonomik zafer', 'Sovyet halkı beş yıldır Amerikalılardan daha yüksek bir kişi başı gelirle yaşıyor. Sosyalizmin üstünlüğü artık propaganda değil, istatistik. Dilerseniz devam edebilirsiniz.'],
+      v_geo: ['Jeopolitik zafer', 'On yıl boyunca dünya ekonomisinin yarısından fazlası Moskova\'nın etki alanında kaldı. Dünyanın ağırlık merkezi kaydı. Dilerseniz devam edebilirsiniz.'],
+      v_coex: ['Barış içinde bir arada yaşama', 'Silahlanma yarışı antlaşmalarla bitti ve on yıl boyunca gerilim düşük kaldı. Soğuk Savaş, kimse kazanmadan ama Birlik ayakta kalarak sona erdi. Dilerseniz devam edebilirsiniz.'],
+      v_reform: ['Reform zaferi', 'Sovyetler Birliği köklü bir reformdan geçti ve dağılmadan yeni bin yıla girdi: gerçek tarihin 1991\'i bu dünyada yaşanmadı. Dilerseniz devam edebilirsiniz.'],
+      v_retreat: ['ABD\'nin geri çekilmesi', 'Washington dünyadan çekildi; Batı ittifakı eski anlamını yitirdi. Moskova savaşmadan Soğuk Savaş\'ı kazandı. Dilerseniz devam edebilirsiniz.'],
+      us_civilwar: ['Amerikan iç savaşı', 'Ekonomik çöküşün ardından gelen toplumsal ve siyasi kriz, Amerika\'yı silahlı bir iç savaşa sürükledi. Dünya düzeni artık Moskova\'nın etrafında kuruluyor. Dilerseniz devam edebilirsiniz.'],
       us_eclipse: ['Barışçıl üstünlük', 'Sovyet ekonomisi, bilimi ve uluslararası ortaklıkları on yıl boyunca ABD\'yi geride bıraktı; dolar sisteminin çekim gücü azaldı. Washington hâlâ güçlü, ancak artık dünyanın tek ekonomik merkezi değil. Soğuk Savaş, nükleer felaket olmadan Moskova lehine sona erdi.']
     }[type];
     s.phase = 'over'; s.over = { type: type, t: s.t, title: map[0], text: map[1] };
@@ -199,7 +206,7 @@
     CW.hist(s, map[0] + '.', 5, 'politics'); s.over.hidx = s.history.length - 1; // V0.9: devam edilirse bu geçici kapanış kaydı kaldırılır
     if (CW.PlayLog) CW.PlayLog.end(s, type);
   };
-  T.CONTINUABLE = { us_collapse: true, us_eclipse: true, retire: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
+  T.CONTINUABLE = { us_collapse: true, us_eclipse: true, retire: true, v_econ: true, v_geo: true, v_coex: true, v_reform: true, v_retreat: true, us_civilwar: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
   // V0.9: devam, geçici kapanışın bütün izlerini geri alır (tarihçe kaydı, dönem kapanış notu, dönem karnesi);
   // liderin dönemi kesintisiz sürer. Yaşanmış ABD sonları tekrar tetiklenmesin diye kaydedilir.
   T.continueAfter = function (s) {
