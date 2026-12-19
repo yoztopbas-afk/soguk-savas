@@ -44,6 +44,19 @@
     return h;
   };
   // V0.9.5 (E): üretim, erişilebilen refah ve memnuniyet; aralarındaki farkın nedeni tek cümleyle
+  // V0.9.5 (B): ABD ekonomisine baskı dökümü
+  U.usPressBlock = function (s) {
+    var P = CW.Influence.usPressure(s), why = CW.Influence.oilWeaponCheck(s), f = function (v) { return (v <= 0 ? '−' : '+') + CW.fmt(Math.abs(v) * 100, 2) + ' puan'; };
+    var h = '<h3>ABD ekonomisine baskı</h3><table>' +
+      '<tr><td>Petrol (Moskova\'ya bağlı üreticilerin ağırlıklı payı %' + CW.fmt(P.oilSh * 100) + (P.weapon ? ', ambargo sürüyor' : '') + ')</td><td class="r">' + f(P.ch.oil) + '</td></tr>' +
+      '<tr><td>Stratejik madenler (kobalt, krom, bakır; pay %' + CW.fmt(P.minSh * 100) + ')</td><td class="r">' + f(P.ch.minerals) + '</td></tr>' +
+      '<tr><td>Pazar ve yatırım kaybı (blok payı)</td><td class="r">' + f(P.ch.markets) + '</td></tr>' +
+      '<tr><td>Silahlanma yükü</td><td class="r">' + f(P.ch.arms) + '</td></tr>' +
+      '<tr><th>ABD yıllık büyümesine toplam etki</th><th class="r">' + f(P.tot + P.ch.markets) + '</th></tr></table>';
+    h += '<div class="small muted">Ekonomik ortaklık tek başına ABD\'yi etkilemez. Petrol üreticileri, Zaire, Zambiya ve Güney Afrika gibi maden ülkeleri ve silahlanma yarışı etkiler. ABD baskıya uyum sağlar' + (P.adapt > 0.05 ? ' (petrol bağımlılığını şimdiden %' + CW.fmt(P.adapt * 100) + ' azalttı)' : '') + ' ve sertleşir.</div>';
+    h += '<div>' + btn('Petrol silahı: Batı\'ya ambargo', 'oilWeapon', {}, why || '') + '</div>';
+    return h;
+  };
   U.welfareBlock = function (s) {
     var e = s.econ, sp = e.shortParts || { money: 0, food: 0, goods: 0 }, prog = CW.Politics.progressTerm ? CW.Politics.progressTerm(s) : 0;
     var lsg = e.lsSlow ? (e.ls / e.lsSlow - 1) / 5 : 0.015, lsr = e.ls / e.expect, why;
@@ -138,6 +151,7 @@
     }
     return { title: 'Ekonomi ve Planlama', html: h };
   };
+  H.oilWeapon = function () { U.res(CW.Influence.oilWeapon(U.s)); };
   H.ecoPkg = function (el) { U.res(CW.Economy.applyPackage(U.s, el.dataset.v)); };
   H.ecoOpt = function (el) { var r = CW.Economy.applyOption(U.s, el.dataset.v); if (r.ok && !r.msg) r.msg = 'Karar uygulandı'; U.res(r); };
   H.ecoProb = function (el) { U.ecoProb = el.dataset.v; U.render(); };
@@ -356,6 +370,7 @@
       h += '<div class="grid3">' + kpi('Yıllık büyüme', CW.pct(e.growth), e.growth < 0.02 ? 'neg' : 'pos') + kpi('Yaşam standardı', CW.fmt(e.ls, 2)) + kpi('Halk memnuniyeti', CW.fmt(s.satisfaction)) + kpi('Parti desteği', CW.fmt(s.partySupport)) + kpi('Devlet kontrolü', CW.fmt(s.control)) + kpi('Liderlik gücü', CW.fmt(s.power)) + kpi('Döviz rezervi', CW.fmt(e.reserves) + ' mn $') + kpi('Uluslararası gerilim', CW.fmt(s.tension)) + kpi('Çekicilik', CW.fmt(s.culture.soft)) + '</div>';
       var sec0 = h; h = '';
       if (s.bloc && s.bloc.su !== undefined) h += '<h3>Blok gücü</h3><div class="grid3">' + kpi('Moskova\'nın etki alanı', '%' + CW.fmt(s.bloc.su * 100), '', 'Statülere göre ağırlıklı, dünya GSYH\'si payı (başlangıç %' + CW.fmt(s.bloc.su0 * 100) + ')') + kpi('ABD\'nin etki alanı', '%' + CW.fmt(s.bloc.us * 100), '', 'Batı\'ya yönelmiş bağlantısız ülkeler (başlangıç %' + CW.fmt(s.bloc.us0 * 100) + ')') + kpi('Bloktan gelen döviz', CW.fmt(s.bloc.fx) + ' mn $/yıl', 'pos', 'Ticaret, hammadde ve ödemeler') + '</div><div class="muted small">Etki alanı büyüdükçe ABD\'nin pazarları ve büyümesi daralır (şu an ABD büyümesine etkisi ' + CW.sgn((s.us.blocAdj || 0) * 100, 1) + ' puan). Askerî denge: SSCB/ABD %' + CW.fmt(CW.Influence.milRatio(s) * 100) + '. İç muhalefet: ' + CW.fmt(s.dissent || 0) + '/100.</div>';
+      h += U.usPressBlock(s);
       var blocB = h; h = '';
       h += U.empireBlock(s);
       h += U.rivalBlock(s);

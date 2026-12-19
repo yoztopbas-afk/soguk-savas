@@ -124,7 +124,7 @@
   };
 
   // V0.9.5 (F): memnuniyet 45'in altında uzun süre kalırsa parti tabanı hafifçe aşınır (en fazla 6 puan)
-  Po.malaisePenalty = function (s) { var m = (s.flags && s.flags.malaise) || 0; return CW.clamp((m - 12) * 0.05, 0, 6); };
+  Po.malaisePenalty = function (s) { var m = (s.flags && s.flags.malaise) || 0; return CW.clamp((m - 12) * 0.06, 0, 6); };
   Po.recalc = function (s) {
     var tot = 0; Object.keys(s.factions).forEach(function (f) { tot += s.factions[f].str * s.factions[f].app; });
     s.partySupport = tot - Po.malaisePenalty(s); // V0.9.5 (F)
@@ -148,7 +148,7 @@
       ['Tüketim malı kıtlığı ve kuyruklar', e.shortage <= CW.TUNE.short.satKnee ? -CW.TUNE.short.satSlope * e.shortage : -CW.TUNE.short.satSlope * CW.TUNE.short.satKnee - CW.TUNE.short.satAfterKnee * (e.shortage - CW.TUNE.short.satKnee), 'short'], // V0.8.3: 0,3 üstünde azalan ek etki (KALİBRASYON; önceden kıtlık 1,0'da −40)
       ['Gıda açığı', -60 * Math.max(0, 0.98 - e.foodBal), 'food'],
       // V0.3: bütçe kararlarının halka doğrudan yansıyan kalemleri (başlangıç politikasında sıfır)
-      ['Eğitim, sağlık ve sosyal hizmetler', 150 * (e.policy.social - 0.06), 'social'],
+      ['Eğitim, sağlık ve sosyal hizmetler', Po.socialTerm(e.policy.social), 'social'],
       ['Gıda fiyat desteği', [-4, 0, 3][e.policy.foodSub], 'foodsub'],
       ['Ücret politikası', [-3, 0, 2][e.policy.wages + 1], 'wages'],
       ['Basın, haklar ve katılım', 2 * L.press + 2 * L.rights + 3 * L.participation, 'free'],
@@ -181,7 +181,9 @@
     s.pendingLaws.forEach(function (p) { p.left = CW.round(p.left - spd, 2); if (p.left <= 0) lawDone(s, p); });
     s.pendingLaws = s.pendingLaws.filter(function (p) { return p.left > 0; });
   };
-  Po.progressTerm = function (s) { var e = s.econ; if (!e.lsSlow) return 0; var gr = (e.ls / e.lsSlow - 1) / 5; return CW.clamp((gr - 0.015) * 300, -6, 6); };
+  // V0.9.5 (E): ilk birkaç puanlık sosyal harcama artışı daha görünür; sonrası azalan getiriyle (en yüksek düzey eskisinden düşük)
+  Po.socialTerm = function (x) { var d = x - 0.06; return d > 0 ? 250 * Math.min(d, 0.03) + 100 * Math.max(0, d - 0.03) : 150 * d; };
+  Po.progressTerm = function (s) { var e = s.econ; if (!e.lsSlow) return 0; var gr = (e.ls / e.lsSlow - 1) / 5; return CW.clamp((gr - 0.015) * 200, -5, 5); };
   Po.expectStep = function (s) {
     var e = s.econ, L = s.laws;
     e.expect += (e.ls * (1.012 + 0.03 * L.press + 0.02 * (s.culture.exchange ? 1 : 0) + (s.culture.filmEmbargoSU ? -0.01 : 0.01)) - e.expect) * 0.015;

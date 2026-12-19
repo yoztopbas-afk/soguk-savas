@@ -1,4 +1,9 @@
-# Durum (STATUS) — V0.9.4.1
+# Durum (STATUS) — V0.9.5
+
+## V0.9.5 — 19 Aralık 2026 (dal `v0.9.5`, main onayı bekliyor)
+
+Ekonomi dengesi ve anlaşılırlık (E), bütçe/döviz kanalları (A), kademeli siyasi yıpranma (F), ABD'ye baskı kanalları ve petrol silahı (B). Tasarım: [TASARIM_0.9.5.md](TASARIM_0.9.5.md); ayrıntı ve ölçümler: [V0.9.5_CHANGELOG.md](V0.9.5_CHANGELOG.md). Testler: 281 unit, 21 bant 0 sapma, senaryo 0, fuzz 0, UI 68, Codex ek testleri 225 kontrol — hepsi geçti (yerel). V0.10'a kalanlar: C (zafer ve başarı) ve D (ABD iç kriz zinciri).
+
 
 ## V0.9.4.1 — teslim,18 Aralık 2026
 
