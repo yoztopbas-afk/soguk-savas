@@ -2,7 +2,7 @@
 
 ## V0.9.6.1 — 19 Aralık 2026 (dal `v0.9.6.1`, main onayı bekliyor)
 
-GPT incelemelerindeki 16 hatanın düzeltilmesi ve zafer yollarının ulaşılabilirlik ölçümü. Ayrıntı: [V0.9.6.1_CHANGELOG.md](V0.9.6.1_CHANGELOG.md). Açık: ABD krizi ve jeopolitik zafer basit botlarla ulaşılamıyor (insan oyunda ölçülmeli); kayıt boyutu ~1,65 MB (hedef 1,5).
+GPT incelemelerindeki 22 hatanın düzeltilmesi, ABD krizinin durgunlukla da başlaması ve ulaşılabilirlik ölçümü. Aktif oyuncu botuyla reform (1999) ve ekonomik (2004) zaferleri doğal oyunda geliyor; ABD krizi başlayabiliyor. Ayrıntı: [V0.9.6.1_CHANGELOG.md](V0.9.6.1_CHANGELOG.md). Testler: 292 unit ve diğer bütün setler geçti. Açık: kayıt boyutu 1,59–1,85 MB (hedef 1,5); jeopolitik ve geri çekilme zaferleri doğal oyunda henüz gelmedi.
 
 
 ## V0.9.6 — 19 Aralık 2026 (dal `v0.9.6`, V0.9.5 üzerine; main onayı bekliyor)

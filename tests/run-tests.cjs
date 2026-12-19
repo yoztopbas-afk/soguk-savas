@@ -1881,6 +1881,29 @@ T('V0.9.6.1: 35 altı yıpranma kendi sayacıyla; ABD siyasi krizden toparlanabi
   var rec = s.usc.stage <= 1 && !s.usc.outcome; s.usc.stage = 1; s.econ.reserves = 0; var why = CW.Victory.kgbCheck(s);
   return { ok: !mildNow && rec && !!why, info: 'toparlandı: ' + rec + ' · KGB: ' + why };
 });
+T('V0.9.6.1b: ekonomik ortaklık statüsü ABD pazarını değiştirmez; ifşa gerçekten etkiler; petrol eşiği katılımcılarla', function () {
+  var I = CW.Influence, V = CW.Victory, s = ng(7); V.init(s); I.month(s); var a = CW.deep(s), b = CW.deep(s);
+  ['BRD', 'FRA', 'JPN', 'GBR', 'ITA'].forEach(function (id) { b.countries[id].suStatus = 'econ'; }); I.month(a); I.month(b);
+  var mk = a.us.blocAdj === b.us.blocAdj;
+  var k = ng(7); V.init(k); k.usc.stage = 1; k.econ.reserves = 2000; var lv = CW.KGB.lvl, rg = CW.rng, h0 = k.us.hawk, t0 = k.tension;
+  CW.KGB.lvl = function () { return 2; }; CW.rng = function () { return 0; }; try { V.kgbDeepen(k); } finally { CW.KGB.lvl = lv; CW.rng = rg; }
+  var o = ng(7); o.t = 120; Object.keys(I.OIL).forEach(function (id) { if (o.countries[id]) { o.countries[id].alive = true; o.countries[id].suStatus = 'strategic'; } }); o.countries.SAU.suStatus = 'ally';
+  var oilBlocked = !!I.oilWeaponCheck(o);
+  return { ok: mk && k.us.hawk > h0 && k.tension > t0 && oilBlocked, info: 'pazar aynı: ' + mk + ', ifşa sonrası şahinlik ' + h0.toFixed(2) + '→' + k.us.hawk.toFixed(2) + ', tek katılımcıyla ambargo kapalı' };
+});
+T('V0.9.6.1b: dönüm noktaları gerçek dünya payıyla; gerilim gerçek 12 aylık ortalama; güven 100\'ü aşmaz', function () {
+  var V = CW.Victory, b = ng(7); b.t = 100; V.init(b); b.vic.silent = 0; b.bloc = { su: 0.4 }; V.month(b); var ms = b.vic.ms.ms_bloc25 === undefined && b.vic.ms.ms_bloc40 === undefined;
+  var s = ng(7); V.init(s); for (var i = 0; i < 12; i++) { s.t++; s.tension = 100; V.month(s); } for (i = 0; i < 12; i++) { s.t++; s.tension = 10; V.month(s); }
+  var c = ng(7); run(c, 1); Object.keys(c.rel).forEach(function (id) { if (c.rel[id].USA) c.rel[id].USA.trust = 99; }); c.us.contain = 5; for (i = 0; i < 24; i++) CW.Empire.month(c);
+  var over = Object.keys(c.rel).filter(function (id) { return c.rel[id].USA && c.rel[id].USA.trust > 100; }).length;
+  return { ok: ms && Math.abs(s.vic.tens12 - 10) < 1e-9 && over === 0, info: 'ortalama ' + s.vic.tens12 + ', sınır aşımı ' + over };
+});
+T('V0.9.6.1b: ABD krizi üç yıl %1 altı büyümeyle de başlar; 12 ay sağlam büyümeyle biter', function () {
+  var V = CW.Victory, s = ng(7); V.init(s); var i;
+  for (i = 0; i < 35; i++) { s.us.growth = 0.005; V.uscMonth(s); } var before = s.usc.stage; s.us.growth = 0.005; V.uscMonth(s); var started = s.usc.stage;
+  for (i = 0; i < 12; i++) { s.us.growth = 0.03; s.us.unrest = 0.1; V.uscMonth(s); }
+  return { ok: before === 0 && started === 1 && s.usc.stage === 0, info: '35 ay: ' + before + ', 36 ay: ' + started + ', toparlanma sonrası: ' + s.usc.stage };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

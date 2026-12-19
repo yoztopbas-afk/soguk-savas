@@ -118,7 +118,7 @@
       CW.tens(s, 0.03 * u.contain);
       if (CW.chance(s, 0.02 * u.contain)) {
         var nb = CW.neighbors(s, 'SU').filter(function (o) { var C = s.countries[o]; return C && C.alive && o !== 'USA' && (C.suStatus || 'none') === 'none' && s.rel[o] && s.rel[o].USA; });
-        if (nb.length) { var o = CW.pick(s, nb), C = s.countries[o]; s.rel[o].USA.trust += 6; C.aidUS = (C.aidUS || 0) + 0.2; if (CW.chance(s, 0.25) && C.bases.indexOf('USA') < 0) C.bases.push('USA'); CW.news(s, 'Washington ' + C.name + '\'a çevreleme yardımı ve askerî destek verdi', null, 1, 'world'); }
+        if (nb.length) { var o = CW.pick(s, nb), C = s.countries[o]; s.rel[o].USA.trust = CW.clamp(s.rel[o].USA.trust + 6, -100, 100); C.aidUS = (C.aidUS || 0) + 0.2; if (CW.chance(s, 0.25) && C.bases.indexOf('USA') < 0) C.bases.push('USA'); CW.news(s, 'Washington ' + C.name + '\'a çevreleme yardımı ve askerî destek verdi', null, 1, 'world'); }
       }
       if (u.contain > 1 && CW.chance(s, 0.008 * u.contain)) {
         var nr = EM.newReps(s).filter(function (r) { return r.nat > 25; });
