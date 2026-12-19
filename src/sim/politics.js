@@ -123,9 +123,11 @@
     return CW.clamp(v, 0, 100);
   };
 
+  // V0.9.5 (F): memnuniyet 45'in altında uzun süre kalırsa parti tabanı hafifçe aşınır (en fazla 6 puan)
+  Po.malaisePenalty = function (s) { var m = (s.flags && s.flags.malaise) || 0; return CW.clamp((m - 12) * 0.05, 0, 6); };
   Po.recalc = function (s) {
     var tot = 0; Object.keys(s.factions).forEach(function (f) { tot += s.factions[f].str * s.factions[f].app; });
-    s.partySupport = tot;
+    s.partySupport = tot - Po.malaisePenalty(s); // V0.9.5 (F)
     Object.values(s.chars).forEach(function (c) { if (c.alive) c.loyal = Po.charLoyalty(s, c); });
   };
 
