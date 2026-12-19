@@ -43,10 +43,33 @@
     h += '<div class="hint">' + (r > c ? 'Kişi başı gelir sistemin tavanını aştı: verimlilik geriliyor. Tavanı yükseltmek için reform ya da bilgisayarlaşma gerekir.' : r > c * 0.85 ? 'Tavana yaklaşıyorsunuz: büyüme yavaşlayacak. Daha yükseğe çıkmak reform ya da bilgisayarlaşma ister.' : 'Tavanın altındasınız: yakalama büyümesi sürüyor.') + '</div>';
     return h;
   };
+  // V0.9.5 (E): üretim, erişilebilen refah ve memnuniyet; aralarındaki farkın nedeni tek cümleyle
+  U.welfareBlock = function (s) {
+    var e = s.econ, sp = e.shortParts || { money: 0, food: 0, goods: 0 }, prog = CW.Politics.progressTerm ? CW.Politics.progressTerm(s) : 0;
+    var lsg = e.lsSlow ? (e.ls / e.lsSlow - 1) / 5 : 0.015, lsr = e.ls / e.expect, why;
+    var top = sp.money >= sp.food && sp.money >= sp.goods ? 'money' : (sp.food >= sp.goods ? 'food' : 'goods');
+    if (e.shortage > 0.25 && top === 'money') why = 'Üretim var ama raflar boş: halkın elindeki para satın alınabilecek maldan fazla.';
+    else if (e.shortage > 0.25 && top === 'food') why = 'Gıda yetersiz: kuyruklar ekmek ve et için.';
+    else if (e.shortage > 0.25) why = 'Enerji ve hammadde yetmiyor: fabrikalar tam kapasite çalışamıyor.';
+    else if (lsr < 1) why = 'Refah artıyor ama halkın beklentisinin gerisinde kalıyor.';
+    else if (lsg < 0.01) why = 'Son yıllarda refah neredeyse durdu; halk ilerleme görmüyor.';
+    else why = 'Üretim ve refah birlikte artıyor; halk bunu hissediyor.';
+    var h = '<div class="card"><div class="grid3">' + kpi('Üretim (yıllık büyüme)', CW.pct(e.growth), e.growth < 0.02 ? 'neg' : 'pos') +
+      kpi('Erişilebilen refah', CW.fmt(e.ls, 2), lsg < 0.01 ? 'neg' : 'pos', 'son 5 yıl yılda ' + CW.pct(lsg)) +
+      kpi('Memnuniyet', CW.fmt(s.satisfaction), s.satisfaction < 35 ? 'neg' : (s.satisfaction >= 50 ? 'pos' : '')) + '</div><div><b>' + E(why) + '</b></div>';
+    var rows = [['Para fazlası', sp.money, 'Fiyat reformu, ücret artışını durdurma, faiz artışı ya da tüketim malı ithalatı (Bütçe ve politika).'],
+      ['Gıda', sp.food, 'Tahıl ithalatı, tarım yatırımı ya da tarım reformu (Bütçe ve politika, Yatırımlar).'],
+      ['Enerji ve hammadde', sp.goods, 'Enerji yatırımı (Yatırımlar).']];
+    if (e.shortage > 0.05) h += '<h4>Kıtlığın nedenleri</h4><table>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="r">' + CW.fmt(Math.min(1, r[1]) * 100) + '</td><td class="small">' + (r[1] > 0.03 ? E(r[2]) : '') + '</td></tr>'; }).join('') + '</table>';
+    if ((e.shortAcc || 0) >= 2) h += '<div class="warn small">Kıtlık ' + CW.fmt(e.shortAcc, 0) + ' yıldır yüksek. Ana neden: ' + { money: 'para fazlası', food: 'gıda', goods: 'enerji ve hammadde' }[top] + '. Kıtlık 0,25\'in altına inince sayaç hızla düşer.</div>';
+    if ((e.autoProg || 0) > 0.001 || (e.taxRelief || 0) > 0.001) h += '<div class="small muted">Maliye, kalıcı bütçe fazlasını kullanıyor: GSYH\'nin %' + CW.fmt((e.autoProg || 0) * 100, 1) + '\'i konut ve tüketim yatırımına' + ((e.taxRelief || 0) > 0.001 ? ', devir vergisinde %' + CW.fmt(e.taxRelief * 100) + ' indirim' : '') + '.</div>';
+    h += '<div class="small muted">Memnuniyete katkı: son yıllardaki ilerleme ' + (prog >= 0 ? '+' : '') + CW.fmt(prog, 1) + '.</div>';
+    return h + '</div>';
+  };
   P.economy = function (s) {
     var e = s.econ, B = e.budget, T = U.tabs('eco', [['brief', 'Durum ve kararlar'], ['bud', 'Bütçe ve politika'], ['treasury','Hazine'], ['inv', 'Yatırımlar'], ['plan', 'Beş yıllık plan'], ['debt', 'Borç ve döviz'], ['prog', 'Programlar'], ['sum', 'Göstergeler'], ['det', 'Ayrıntılı veri']]);
     var h = T.html;
-    if (T.cur === 'brief') h += U.ecoBrief(s);
+    if (T.cur === 'brief') h += U.welfareBlock(s) + U.ecoBrief(s);
     if (T.cur === 'treasury' && U.treasuryPanel) h += U.treasuryPanel(s);
     if (T.cur === 'plan' && U.planTab) h += U.planTab(s); // V0.8.7
     if (T.cur === 'sum') {
