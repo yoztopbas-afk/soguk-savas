@@ -27,12 +27,12 @@
       prog: function (s) { return CW.clamp(CW.Economy.catchNow(s), 0, 1); }, ok: function (s) { return CW.Economy.catchNow(s) >= 1; } },
     { id: 'v_geo', name: 'Jeopolitik zafer', need: 120, goal: 'Dünya ekonomisinin yarısından fazlasını 10 yıl Moskova\'nın etki alanında tutmak',
       prog: function (s) { return CW.clamp(V.worldShare(s) / 0.5, 0, 1); }, ok: function (s) { return V.worldShare(s) >= 0.5; } },
-    { id: 'v_coex', name: 'Barış içinde bir arada yaşama', need: 120, goal: 'Silah sınırlamasının son aşaması ve 10 yıl düşük gerilim (30 altı)',
+    { id: 'v_coex', name: 'Barış içinde bir arada yaşama', need: 120, goal: 'Silah sınırlamasının son aşaması ve 10 yıl düşük gerilim (12 aylık ortalama 30 altı)',
       prog: function (s) { return CW.clamp(((s.flags.armsControl || 0) / 3) * 0.6 + CW.clamp((60 - s.tension) / 30, 0, 1) * 0.4, 0, 1); },
-      ok: function (s) { return (s.flags.armsControl || 0) >= 3 && s.tension < 30; } },
-    { id: 'v_reform', name: 'Reform zaferi', need: 60, goal: 'Çok partili sistem ya da piyasa sosyalizmi en az 5 yıl yürürlükte; 2000 sonrası, Birlik ayakta, memnuniyet 5 yıl boyunca 45+ ve büyüme sürüyor',
+      ok: function (s) { return (s.flags.armsControl || 0) >= 3 && (s.vic.tens12 !== undefined ? s.vic.tens12 : s.tension) < 30; } }, // 12 aylık ortalama gerilim: tek bir krizin 10 yılı sıfırlamaması için
+    { id: 'v_reform', name: 'Reform zaferi', need: 60, goal: 'Çok partili sistem ya da piyasa sosyalizmi yürürlükteyken 1995\'ten itibaren 5 yıl kesintisiz: Birlik ayakta, memnuniyet 45+, ekonomi büyüyor',
       prog: function (s) { var r = Math.max(s.laws.participation / 3, s.laws.planning / 2); return CW.clamp(r, 0, 1) * CW.clamp((yr(s) - 1953) / 47, 0, 1); },
-      ok: function (s) { return yr(s) >= 1995 && (s.laws.participation >= 3 || s.laws.planning >= 2) && (s.flags.secessions || 0) < 2 && s.satisfaction >= 45 && s.econ.growth > 0.01; } }, // 60 ay kesintisiz: 2000'de kazanmak için reform en geç 1995'te
+      ok: function (s) { return yr(s) >= 1995 && (s.laws.participation >= 3 || s.laws.planning >= 2) && (s.flags.secessions || 0) < 2 && s.satisfaction >= 45 && s.econ.growth > 0; } }, // KALİBRASYON (ölçüm): %1 eşiği tek bir zayıf yılda 51 aylık birikimi sıfırlıyordu // 60 ay kesintisiz: 2000'de kazanmak için reform en geç 1995'te
     { id: 'v_retreat', name: 'ABD\'nin geri çekilmesi', need: 1, goal: 'ABD dünyadan gerçekten çekilir: Avrasya\'daki üsleri ve ittifak garantileri biter, dış yardımı ve savunması (GSYH\'nin %6\'sı altı) düşer, NATO dağılır',
       prog: function (s) { var R = V.retreatState(s); return (R.basesGone + R.aidLow + R.defLow + R.natoGone) / 4; },
       ok: function (s) { return V.retreatDone(s); } }
@@ -144,6 +144,7 @@
     if (s.phase !== 'play') return;
     var G = V.init(s);
     if (s.flags.sinoSplit) s.flags.sinoSplitEver = 1;
+    G.tens12 = G.tens12 === undefined ? s.tension : G.tens12 + (s.tension - G.tens12) / 12;
     V.retreatMonth(s);
     V.MS.forEach(function (m) {
       if (G.ms[m[0]]) return; var ok = false; try { ok = !!m[3](s); } catch (e) { ok = false; }

@@ -1,4 +1,9 @@
-# Durum (STATUS) — V0.9.6
+# Durum (STATUS) — V0.9.6.1
+
+## V0.9.6.1 — 19 Aralık 2026 (dal `v0.9.6.1`, main onayı bekliyor)
+
+GPT incelemelerindeki 16 hatanın düzeltilmesi ve zafer yollarının ulaşılabilirlik ölçümü. Ayrıntı: [V0.9.6.1_CHANGELOG.md](V0.9.6.1_CHANGELOG.md). Açık: ABD krizi ve jeopolitik zafer basit botlarla ulaşılamıyor (insan oyunda ölçülmeli); kayıt boyutu ~1,65 MB (hedef 1,5).
+
 
 ## V0.9.6 — 19 Aralık 2026 (dal `v0.9.6`, V0.9.5 üzerine; main onayı bekliyor)
 
