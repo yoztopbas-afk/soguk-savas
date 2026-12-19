@@ -90,7 +90,7 @@
     var yr = CW.year(s.t);
     s.bloc = s.bloc || { su0: null, us0: null };
     var tot = 0, suW = 0, usW = 0, suFx = 0, rivalQ = [], mkSU = 0, mkUS = 0;
-    var trd = {}; s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('SU') < 0) return; if (t.clauses.some(function (k) { return k.live && (k.type === 'trade' || k.type === 'clearing'); })) t.parties.forEach(function (p) { trd[p] = 1; }); });
+    var trd = {}; s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('SU') < 0) return; var lv = 0; t.clauses.forEach(function (k) { if (k.live && k.type === 'trade') lv = Math.max(lv, k.lvl || 1); if (k.live && k.type === 'clearing') lv = Math.max(lv, 1); }); if (lv) t.parties.forEach(function (p) { trd[p] = Math.max(trd[p] || 0, lv); }); }); // V0.9.6.1: ticaret derinliği (düzey 1–3)
     Object.values(s.countries).forEach(function (c) {
       if (!c.alive || c.id === 'SU' || c.id === 'USA' || /^INS_|^REB_/.test(c.id)) return;
       var cp = I.cp(s, c), rel = s.rel[c.id]; if (!rel) return;
@@ -120,8 +120,10 @@
       var w = STW[c.suStatus || 'none'] || 0, g = c.gdp;
       tot += g; suW += g * w; if (w === 0 && CW.orient(s, c.id) < -0.25) usW += g;
       // V0.9.6.1: ABD'nin pazar kaybı statüden değil Sovyet ticaretine yönelimden: blok üyeleri ticaretini çoğunlukla SSCB'ye yöneltir; diğerlerinde yalnız ticaret anlaşması sayılır, ABD ile ticaret sürer
-      var redir = (['satellite', 'ally'].indexOf(c.suStatus) >= 0 ? (trd[c.id] ? 0.8 : 0.5) : (trd[c.id] ? (c.suStatus === 'dependent' || c.suStatus === 'strategic' ? 0.4 : 0.2) : 0));
-      mkSU += g * redir; if (CW.orient(s, c.id) < -0.25 || c.suStatus === 'econ') mkUS += g * (1 - redir); // ABD pazarı: Batı yanlısı ülkelerin Sovyetlere yönelmeyen ticareti
+      // Statü sırası korunur (daha yakın statü hiçbir zaman daha az saymaz); ticaret anlaşmasının düzeyi yönelimi artırır
+      var baseR = { satellite: 0.5, dependent: 0.4, ally: 0.3, strategic: 0.1, econ: 0, none: 0 }[c.suStatus || 'none'] || 0, lvT = Math.min(3, trd[c.id] || 0);
+      var redir = Math.min(0.85, baseR + lvT * 0.12);
+      mkSU += g * redir; if (CW.orient(s, c.id) < -0.25) mkUS += g * (1 - redir); // ABD pazarı yalnız yönelime bağlı; Sovyet statüsü onu büyütmez // ABD pazarı: Batı yanlısı ülkelerin Sovyetlere yönelmeyen ticareti
       suFx += g * (c.suStatus === 'econ' && !trd[c.id] ? 0.08 : w) * 0.9; // milyon $/yıl: ticaret fazlası, hammadde, ödeme (V0.9 düzeltme: ticaret anlaşması olmayan ekonomik ortak az döviz getirir)
       // Kaptırma riski: ABD ortağımıza göz dikti
       // V0.9.3: rakip dosyası gerçek ABD teklifi oluşturulduğunda açılır (Statesmanship.usStrategy).

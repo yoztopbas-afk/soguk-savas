@@ -1904,6 +1904,15 @@ T('V0.9.6.1b: ABD krizi üç yıl %1 altı büyümeyle de başlar; 12 ay sağlam
   for (i = 0; i < 12; i++) { s.us.growth = 0.03; s.us.unrest = 0.1; V.uscMonth(s); }
   return { ok: before === 0 && started === 1 && s.usc.stage === 0, info: '35 ay: ' + before + ', 36 ay: ' + started + ', toparlanma sonrası: ' + s.usc.stage };
 });
+T('V0.9.6.1c: pazar hesabı — tarafsız ekonomik ortak etkisiz, statü sırası korunur, ticaret düzeyi önemli', function () {
+  var I = CW.Influence, s = ng(7); CW.Victory.init(s); I.month(s);
+  var T = function (f) { var b = CW.deep(s); f(b); I.month(b); return b; };
+  var base = T(function () {}), neu = T(function (b) { ['IND', 'EGY', 'IDN'].forEach(function (i) { b.countries[i].suStatus = 'econ'; }); });
+  var al = T(function (b) { b.countries.IND.suStatus = 'ally'; }), dp = T(function (b) { b.countries.IND.suStatus = 'dependent'; });
+  var tr = function (l) { return T(function (b) { b.treaties.push({ id: 'tx' + l, status: 'active', parties: ['SU', 'IND'], clauses: [{ type: 'trade', from: 'SU', to: 'IND', lvl: l, live: true }] }); }); };
+  var t1 = tr(1), t3 = tr(3);
+  return { ok: neu.us.blocAdj === base.us.blocAdj && neu.bloc.umk === base.bloc.umk && dp.bloc.mk > al.bloc.mk && t3.bloc.mk > t1.bloc.mk, info: 'müttefik ' + al.bloc.mk.toFixed(4) + ' < bağımlı ' + dp.bloc.mk.toFixed(4) + '; düzey1 ' + t1.bloc.mk.toFixed(4) + ' < düzey3 ' + t3.bloc.mk.toFixed(4) };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
