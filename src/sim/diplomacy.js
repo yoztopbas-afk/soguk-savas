@@ -133,6 +133,15 @@
   };
   Dp.pk = function (a, b) { return a < b ? a + '|' + b : b + '|' + a; };
 
+  Dp.rivalBid = function (s, xid, draft) {
+    if (draft.proposer && draft.proposer !== 'SU') return null;
+    var X = s.countries[xid]; if (!X || ['none', 'econ', 'strategic'].indexOf(X.suStatus || 'none') < 0) return null;
+    var su = CW.sum(draft.clauses.filter(function (c) { return c.from === 'SU' && c.to === xid; }), function (c) { return c.type === 'aid' ? (+c.amt || 0) : c.type === 'credit' ? (+c.amt || 0) * 0.4 : 0; });
+    if (su <= 0) return null;
+    var g = s.geo || {}, us = CW.sum((g.offers || []).filter(function (o) { return o.status === 'pending' && o.country === xid; }), function (o) { return CW.sum(o.draft.clauses.filter(function (c) { return c.type === 'aid' && c.from === 'USA'; }), function (c) { return +c.amt || 0; }); });
+    if (us <= su) return null;
+    return { us: us, su: su, pen: CW.clamp(10 * (us - su) / us, 0, 10) };
+  };
   Dp.evaluate = function (s, draft) {
     Dp._draftSU = CW.sum((draft.clauses || []).filter(function (c) { return c.type === 'credit' && c.to === 'SU'; }), function (c) { return +c.amt || 0; }); // V0.8.2: anlaşmadaki toplam kredi yükü
     var res = {}, parties = draft.parties.filter(function (p) { return p !== 'SU'; });
@@ -146,6 +155,8 @@
         var r = Dp.value(s, cl, xid, draft.proposer, draft); items.push({ i: i, v: r.v, why: r.why }); total += r.v;
       });
       var gm = Dp.globalMod(s, xid, draft.proposer); total += gm.v;
+      // V0.9.7: süper güçler arasında pazarlık — bekleyen bir ABD teklifi varsa ülke Moskova'nın teklifini onunla karşılaştırır
+      var bid = Dp.rivalBid(s, xid, draft); if (bid) { items.push({ i: -1, v: -bid.pen, why: 'Washington\'ın rakip teklifi (' + CW.fmt(bid.us) + ' milyon $ yardım; bizimki ' + CW.fmt(bid.su) + ')' }); total -= bid.pen; }
       if (CW.Statesmanship) total += CW.Statesmanship.score(s, draft, xid);
       if (draft.clauses.some(function (c) { return c.type === 'credit' && c.from === xid && c.to === 'SU'; })) { var rt = s.econ.rating === undefined ? 70 : s.econ.rating; if (rt < 70) { items.push({ i: -1, v: -(70 - rt) / 2.5, why: 'SSCB\'nin kredi notu ' + CW.fmt(rt) + '/100 (ödeme geçmişi)' }); total -= (70 - rt) / 2.5; } }
       var rc = Dp.recent(s, xid, 24); if (rc >= 2) { items.push({ i: -1, v: -4 * (rc - 1), why: 'Kısa sürede çok sayıda anlaşma (' + rc + '): yeni imzanın değeri düşük' }); total -= 4 * (rc - 1); }
@@ -155,9 +166,11 @@
       if (!accept && total > -35 && !rejected.length) {
         // Karşı teklif ülkenin en önemli çıkarına göre şekillenir
         var X = s.countries[xid], gap = -total + 3, I = CW.World.interests(s, xid);
+        if (bid) { counter = { type: 'aid', from: 'SU', to: xid, amt: Math.ceil((bid.us * 1.1 - bid.su) / 50) * 50, phase: 0, note: 'ABD teklifini aşmak için' }; }
         var top = Object.keys(I).filter(function (k) { return ['dev', 'trade', 'tech', 'security'].indexOf(k) >= 0; }).sort(function (a, b) { return I[b] - I[a]; })[0];
         var has = function (t) { return draft.clauses.some(function (c) { return c.type === t && c.to === xid; }); };
-        if (top === 'tech' && !has('tech')) counter = { type: 'tech', from: 'SU', to: xid, field: 'industry', phase: 0 };
+        if (counter) { /* rakip teklif karşı teklifi belirler */ }
+        else if (top === 'tech' && !has('tech')) counter = { type: 'tech', from: 'SU', to: xid, field: 'industry', phase: 0 };
         else if (top === 'security' && !has('nonaggression') && !CW.isMember(s, 'NATO', xid)) counter = { type: 'nonaggression', from: 'SU', to: xid, phase: 0 };
         else if ((top === 'trade' || (X.gdp > 60 && X.eco < 0)) && !has('trade')) counter = { type: 'trade', from: 'SU', to: xid, lvl: 2, phase: 0, note: 'ek ticaret' };
         else { var amt = Math.ceil(Math.max(50, (gap - 10) / 600 * X.gdp * 1000) / 50) * 50; counter = { type: 'credit', from: 'SU', to: xid, amt: Math.min(amt, 2000), rate: 0.02, term: 144, phase: 0 }; }

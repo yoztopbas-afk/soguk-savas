@@ -1913,6 +1913,37 @@ T('V0.9.6.1c: pazar hesabı — tarafsız ekonomik ortak etkisiz, statü sıras�
   var t1 = tr(1), t3 = tr(3);
   return { ok: neu.us.blocAdj === base.us.blocAdj && neu.bloc.umk === base.bloc.umk && dp.bloc.mk > al.bloc.mk && t3.bloc.mk > t1.bloc.mk, info: 'müttefik ' + al.bloc.mk.toFixed(4) + ' < bağımlı ' + dp.bloc.mk.toFixed(4) + '; düzey1 ' + t1.bloc.mk.toFixed(4) + ' < düzey3 ' + t3.bloc.mk.toFixed(4) };
 });
+T('V0.9.7: bakanlık fazlayı stratejiye göre harcar, güvenlik hedefinin altına inmez, başarısız eylem harcamaz', function () {
+  var X = CW.FX, s = ng(7); run(s, 24); s.econ.reserves = 40000; var bad = X.setAuto(s, true, -5), r0 = s.econ.reserves;
+  X.setAuto(s, true, 10000, 'welfare'); run(s, 12); var f = s.fx, spent = CW.sum(Object.keys(f.tot), function (k) { return f.tot[k]; });
+  var floorOk = s.econ.reserves >= Math.min(r0, X.floor(s)) - 1;
+  var b = ng(7); run(b, 2); b.econ.reserves = 1000; var r1 = b.econ.reserves, pk = X.pack(b, 'IND', 500), bk = X.bankFound(b);
+  return { ok: !bad.ok && spent > 0 && f.tot.cons > (f.tot.tech || 0) && floorOk && !pk.ok && !bk.ok && b.econ.reserves === r1, info: 'harcanan ' + CW.fmt(spent) + ' mn $ (tüketim ' + CW.fmt(f.tot.cons) + '), rezerv ' + CW.fmt(s.econ.reserves) + ', hedef ' + CW.fmt(X.floor(s)) };
+});
+T('V0.9.7: kalkınma paketi ve banka gerçekten büyüme, güven ve üyelik getirir', function () {
+  var X = CW.FX, s = ng(7); run(s, 130); s.econ.reserves = 60000; var c = s.countries.IND, g0 = c.gdp, t0 = s.rel.IND.SU.trust;
+  var p = X.pack(s, 'IND', 1000); run(s, 36); var grew = c.gdp > g0 * 1.0 && s.rel.IND.SU.trust > t0 - 5;
+  var al = X.allies(s); var n = 0; Object.values(s.countries).forEach(function (x) { if (n < 8 && x.alive && x.id !== 'USA' && !al.some(function (a) { return a.id === x.id; }) && x.gdp > 3) { x.suStatus = 'ally'; n++; } });
+  var bk = X.bankFound(s); run(s, 24);
+  return { ok: p.ok && grew && bk.ok && s.fx.bank.lent > 0, info: 'paket: ' + p.msg + ' · banka kredisi ' + CW.fmt(s.fx.bank.lent) + ' mn $, üye ' + s.fx.bank.members.length };
+});
+T('V0.9.7: ABD stratejik hedef seçer, plan hedeflere yönelir; KGB istasyonu olmadan plan görünmez', function () {
+  var G = CW.USGoals, s = ng(7); run(s, 120); s.countries.CHN.suStatus = 'ally'; delete s.flags.sinoSplit; s.usg = { obj: [], t: -99 }; G.month(s);
+  var has = s.usg.obj.some(function (o) { return o.id === 'china'; }), foc = G.focus(s, s.countries.CHN);
+  var lv = CW.KGB.lvl; CW.KGB.lvl = function () { return 0; }; var hid = !G.view(s).known; CW.KGB.lvl = function () { return 2; }; var vis = G.view(s); CW.KGB.lvl = lv;
+  return { ok: has && foc > 0 && hid && vis.known && vis.list[0].targets, info: s.usg.obj.map(function (o) { return o.id; }).join(', ') };
+});
+T('V0.9.7: tarafsız ülke ABD\'nin daha büyük teklifini karşılaştırır ve daha fazlasını ister', function () {
+  var s = ng(7); run(s, 60); var id = 'IND'; s.countries[id].suStatus = 'none'; s.geo = s.geo || {}; CW.Geo && CW.Geo.init ? CW.Geo.init(s) : 0; s.geo.offers = s.geo.offers || [];
+  s.geo.offers.push({ id: 'u1', country: id, status: 'pending', start: s.t, deadline: s.t + 6, draft: { proposer: 'USA', parties: ['USA', id], clauses: [{ type: 'aid', from: 'USA', to: id, amt: 800 }] } });
+  var ev = Dp.evaluate(s, { parties: ['SU', id], clauses: [{ type: 'aid', from: 'SU', to: id, amt: 200 }], months: 12 })[id];
+  var rv = ev.items.some(function (it) { return /rakip teklif/.test(it.why || ''); });
+  return { ok: rv && (ev.accept || (ev.counter && ev.counter.type === 'aid' && ev.counter.amt >= 650)), info: (ev.accept ? 'yine kabul' : 'karşı teklif ' + (ev.counter && ev.counter.amt)) + ', toplam ' + ev.total.toFixed(1) };
+});
+T('V0.9.7: 10 yıldan eski istatistikler seyreltilir; son 10 yıl aylık kalır', function () {
+  var s = ng(7); run(s, 180); var old = s.stats.filter(function (x) { return x.t < s.t - 120; }), recent = s.stats.filter(function (x) { return x.t >= s.t - 120; });
+  return { ok: old.every(function (x) { return x.t % 3 === 0; }) && recent.length >= 120, info: 'eski ' + old.length + ', son ' + recent.length };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

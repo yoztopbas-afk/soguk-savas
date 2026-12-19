@@ -70,6 +70,28 @@
     h += '<h3>Dönüm noktaları (' + got.length + '/' + ms.length + ')</h3>' + (got.length ? '<ul>' + got.map(function (m) { return '<li><b>' + E(m.name) + '</b> <span class="small muted">' + (m.t === -1 ? 'kayıttan önce' : E(CW.dateStr(m.t))) + ' — ' + E(m.text) + '</span></li>'; }).join('') + '</ul>' : '<div class="small muted">Henüz yok.</div>');
     return h;
   };
+  // V0.9.7: döviz yönetimi
+  U.fxBlock = function (s) {
+    var X = CW.FX; if (!X) return ''; var f = s.fx || { auto: false, min: 0, strat: 'balanced', last: {}, props: [] }, tg = X.target(s), fl = Math.max(tg, f.min || 0), m = function (v) { return CW.fmt(v / 1000, 1) + ' milyar $'; };
+    var h = '<div class="card"><h3>Döviz rezervi yönetimi</h3><div class="grid3">' + kpi('Mevcut rezerv', m(s.econ.reserves)) + kpi('Güvenlik hedefi', m(tg), '', '3 aylık ithalat ve 12 aylık dış borç servisi; savaş ve krizde büyür') + kpi('Kullanılabilir fazla', m(Math.max(0, s.econ.reserves - fl))) + '</div>';
+    h += '<div class="row">' + btn(f.auto ? 'Yönetimi geri al' : 'Döviz fazlasının yönetimini bakanlığa devret', 'fxAuto', { v: f.auto ? 0 : 1 }) + '</div>';
+    h += '<div class="small">Asgari rezerv: ' + [0, 5000, 10000, 20000, 40000].map(function (v) { return btn(v ? m(v) : 'Yalnız güvenlik hedefi', 'fxMin', { v: v }, '', (f.min || 0) === v ? '' : 'sec'); }).join(' ') + '</div>';
+    h += '<div class="small">Strateji: ' + Object.keys(X.STRATS).map(function (k) { return btn(X.STRATS[k].name, 'fxStrat', { v: k }, '', f.strat === k ? '' : 'sec'); }).join(' ') + '</div>';
+    var last = Object.keys(f.last || {});
+    h += f.auto ? (last.length ? '<table>' + last.map(function (k) { return '<tr><td>' + E(X.CH[k] || k) + '</td><td class="r">' + CW.fmt(f.last[k]) + ' milyon $</td></tr>'; }).join('') + '</table><div class="small muted">Geçen ay. Bakanlık uygun fırsat yoksa parayı rezervde bırakır; fazlanın her ay en çok %12\'sini harcar; emilemeyen pay teknoloji ve tüketime gider.</div>' : '<div class="small muted">Geçen ay harcanacak fazla yoktu.</div>') : '<div class="small muted">Yönetim sizde: fazla, hedefin iki katını aşınca kendiliğinden ithalata döner.</div>';
+    if ((f.props || []).length) h += '<h4>Bakanlığın önerdiği büyük kalkınma paketleri</h4>' + f.props.map(function (p) { var c = s.countries[p.id]; return c ? '<div class="row">' + E(c.name) + ': ' + CW.fmt(p.amt) + ' milyon $, üç yıla yayılır ' + btn('Onayla', 'fxPack', { id: p.id, amt: p.amt }, X.packCheck(s, p.id, p.amt) || '') + '</div>' : ''; }).join('') + '<div class="small muted">Paket ülkenin ekonomisini büyütür, Moskova\'ya güveni ve bağımlılığı artırır. Güven çökerse yatırım kamulaştırılabilir.</div>';
+    var b = f.bank;
+    h += '<h4>Sosyalist Kalkınma Bankası</h4>' + (b ? '<div>Kuruluş ' + E(CW.dateStr(b.t)) + ' · sermaye ' + m(b.cap) + ' · verilen kredi ' + m(b.lent) + ' · ' + b.members.length + ' üye</div>' : '<div>' + btn('Bankayı kur (' + X.BANK_COST + ' milyon $)', 'fxBank', {}, X.bankCheck(s) || '') + '</div><div class="small muted">Üyeler sermaye koyar; banka gelişmekte olan ülkelere kredi verir, altyapı projelerini finanse eder ve Batı finans sistemine alternatif olur. Borç alan ülkeler zamanla üye olabilir.</div>');
+    return h + '</div>';
+  };
+  // V0.9.7: ABD'nin stratejik hedefleri (KGB istasyonu ölçüsünde)
+  U.usGoalsBlock = function (s) {
+    var G = CW.USGoals; if (!G) return ''; var v = G.view(s);
+    var h = '<h3>Washington\'ın stratejik hedefleri</h3>';
+    if (!v.known) return h + '<div class="small muted">' + E(v.why) + '</div>';
+    if (!v.list.length) return h + '<div class="small muted">KGB raporu: şu an öne çıkan uzun vadeli bir hedef yok.</div>';
+    return h + '<ul>' + v.list.map(function (o) { return '<li><b>' + E(o.name) + '</b> <span class="small muted">' + E(CW.dateStr(o.since)) + '\'ten beri' + (o.targets ? (o.targets.length ? ' · hedef: ' + E(o.targets.join(', ')) : '') : ' · hedef ülkeler için daha güçlü istasyon gerekir') + '</span></li>'; }).join('') + '</ul>';
+  };
   U.welfareBlock = function (s) {
     var e = s.econ, sp = e.shortParts || { money: 0, food: 0, goods: 0 }, prog = CW.Politics.progressTerm ? CW.Politics.progressTerm(s) : 0;
     var lsg = e.lsSlow ? (e.ls / e.lsSlow - 1) / 5 : 0.015, lsr = e.ls / e.expect, why;
@@ -95,7 +117,7 @@
   P.economy = function (s) {
     var e = s.econ, B = e.budget, T = U.tabs('eco', [['brief', 'Durum ve kararlar'], ['bud', 'Bütçe ve politika'], ['treasury','Hazine'], ['inv', 'Yatırımlar'], ['plan', 'Beş yıllık plan'], ['debt', 'Borç ve döviz'], ['prog', 'Programlar'], ['sum', 'Göstergeler'], ['det', 'Ayrıntılı veri']]);
     var h = T.html;
-    if (T.cur === 'brief') h += U.welfareBlock(s) + U.ecoBrief(s);
+    if (T.cur === 'brief') h += U.welfareBlock(s) + U.fxBlock(s) + U.ecoBrief(s);
     if (T.cur === 'treasury' && U.treasuryPanel) h += U.treasuryPanel(s);
     if (T.cur === 'plan' && U.planTab) h += U.planTab(s); // V0.8.7
     if (T.cur === 'sum') {
@@ -165,6 +187,11 @@
     return { title: 'Ekonomi ve Planlama', html: h };
   };
   H.kgbUsCrisis = function () { U.res(CW.Victory.kgbDeepen(U.s)); };
+  H.fxAuto = function (el) { U.res(CW.FX.setAuto(U.s, el.dataset.v === '1')); };
+  H.fxMin = function (el) { var f = CW.FX.init(U.s); U.res(CW.FX.setAuto(U.s, f.auto, +el.dataset.v)); };
+  H.fxStrat = function (el) { var f = CW.FX.init(U.s); U.res(CW.FX.setAuto(U.s, f.auto, undefined, el.dataset.v)); };
+  H.fxPack = function (el) { U.res(CW.FX.pack(U.s, el.dataset.id, +el.dataset.amt)); };
+  H.fxBank = function () { U.res(CW.FX.bankFound(U.s)); };
   H.oilWeapon = function () { U.res(CW.Influence.oilWeapon(U.s)); };
   H.ecoPkg = function (el) { U.res(CW.Economy.applyPackage(U.s, el.dataset.v)); };
   H.ecoOpt = function (el) { var r = CW.Economy.applyOption(U.s, el.dataset.v); if (r.ok && !r.msg) r.msg = 'Karar uygulandı'; U.res(r); };
@@ -384,7 +411,7 @@
       h += '<div class="grid3">' + kpi('Yıllık büyüme', CW.pct(e.growth), e.growth < 0.02 ? 'neg' : 'pos') + kpi('Yaşam standardı', CW.fmt(e.ls, 2)) + kpi('Halk memnuniyeti', CW.fmt(s.satisfaction)) + kpi('Parti desteği', CW.fmt(s.partySupport)) + kpi('Devlet kontrolü', CW.fmt(s.control)) + kpi('Liderlik gücü', CW.fmt(s.power)) + kpi('Döviz rezervi', CW.fmt(e.reserves) + ' mn $') + kpi('Uluslararası gerilim', CW.fmt(s.tension)) + kpi('Çekicilik', CW.fmt(s.culture.soft)) + '</div>';
       var sec0 = h; h = '';
       if (s.bloc && s.bloc.su !== undefined) h += '<h3>Blok gücü</h3><div class="grid3">' + kpi('Moskova\'nın etki alanı', '%' + CW.fmt(s.bloc.su * 100), '', 'Statülere göre ağırlıklı, dünya GSYH\'si payı (başlangıç %' + CW.fmt(s.bloc.su0 * 100) + ')') + kpi('ABD\'nin etki alanı', '%' + CW.fmt(s.bloc.us * 100), '', 'Batı\'ya yönelmiş bağlantısız ülkeler (başlangıç %' + CW.fmt(s.bloc.us0 * 100) + ')') + kpi('Bloktan gelen döviz', CW.fmt(s.bloc.fx) + ' mn $/yıl', 'pos', 'Ticaret, hammadde ve ödemeler') + '</div><div class="muted small">Etki alanı büyüdükçe ABD\'nin pazarları ve büyümesi daralır (şu an ABD büyümesine etkisi ' + CW.sgn((s.us.blocAdj || 0) * 100, 1) + ' puan). Askerî denge: SSCB/ABD %' + CW.fmt(CW.Influence.milRatio(s) * 100) + '. İç muhalefet: ' + CW.fmt(s.dissent || 0) + '/100.</div>';
-      h += U.usPressBlock(s) + U.victoryBlock(s);
+      h += U.usPressBlock(s) + U.usGoalsBlock(s) + U.victoryBlock(s);
       var blocB = h; h = '';
       h += U.empireBlock(s);
       h += U.rivalBlock(s);
