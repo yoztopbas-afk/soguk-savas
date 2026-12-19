@@ -199,7 +199,7 @@
     var target = 1500 + 6 * (machImp$ + consImp$ + 30);
     // V0.8.3: ithalat politikası kapalı olsa da bakanlık, rezerv hedefin 2 katını aşınca fazlayı yavaşça tüketim malı ve makineye harcar (atıl döviz birikmez)
     var autoImp$ = P.techImports && e.reserves > target ? (e.reserves - target) * TF.absorbOn * CW.clamp(e.reserves / (3 * target), 1, TF.absorbOnMax) : (e.reserves > target * 2 ? (e.reserves - target * 2) * TF.absorbOff : 0); e.autoImp = autoImp$ * 12;
-    if (e.reserves > E.RES_CAP) { autoImp$ += (e.reserves - E.RES_CAP) * 0.1; e.autoImp = autoImp$; } // V0.9.5 (A3): 12 milyar $ üstü rezerv atıl kalmaz, ithalata döner
+    if (e.reserves > E.RES_CAP) { autoImp$ += (e.reserves - E.RES_CAP) * 0.1; e.autoImp = autoImp$ * 12; } // V0.9.6.1: yıllık tutar (önceki satırla aynı birim) // V0.9.5 (A3): 12 milyar $ üstü rezerv atıl kalmaz, ithalata döner
     consImp$ += autoImp$ * 0.6; machImp$ += autoImp$ * 0.4; // KALİBRASYON: aynı dönemde sınırsız makine ithalatı sınırsız verimlilik artışı yaratmaz.
     var importGain = autoImp$ * 0.4 / 1e6; e.tfp = (e.tfp || 1) * (1 + importGain / (1 + importGain / 0.001));
     // V0.4.1: döviz yoksa makine ve tüketim malı ithalatı yapılamaz (rezerv 300 milyon $'ın altında orantılı kısılır)
@@ -238,6 +238,7 @@
     var wagePush = [-0.002, 0.0, 0.004][P.wages + 1];
     var absorb = (P.rate - 0.03) * 0.25 / 12;
     var finance = E.financing(e, B); e.finance = finance;
+    e.apPaid = e.autoProg || 0; // V0.9.6.1: bu ay bütçeden ödenen oran; sermaye artışı bununla yapılır
     E.fiscalStabilizer(e, B);
     // Satılamayan tahvil ücretsiz kaynak değildir: açıkça kaydedilen emisyon ve siyasi bedel doğurur.
     s.unrest += Math.min(2, finance.forcedEmission / Math.max(1, e.gdp * e.P) * 12 * CW.TUNE.credit.protest);
@@ -266,7 +267,7 @@
     var totInv = stateInv + entInv; e.totInv = totInv + progInv + (funded?CW.sum(Object.values(funded)):0);
     var ieff = CW.clamp(0.85 + 0.1 * eff - 0.05 * (L.planning === 0 ? 1 : 0), 0.6, 1.1);
     var wsh = CW.sum(S, function (k) { return e.inv[k]; });
-    var apInv = (e.autoProg || 0) * e.gdp, AP = { housing: 0.5, consumer: 0.3, social: 0.2 };
+    var apInv = (e.apPaid !== undefined ? e.apPaid : (e.autoProg || 0)) * e.gdp, AP = { housing: 0.5, consumer: 0.3, social: 0.2 };
     S.forEach(function (k) {
       var inv = totInv * e.inv[k] / wsh;
       if(funded&&funded[k])inv+=funded[k];

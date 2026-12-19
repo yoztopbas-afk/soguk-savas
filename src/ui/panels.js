@@ -59,15 +59,15 @@
   };
   // V0.9.6: zafer yolları, dönüm noktaları ve ABD iç krizi
   U.victoryBlock = function (s) {
-    var V = CW.Victory; if (!V) return ''; V.init(s);
+    var V = CW.Victory; if (!V) return '';
     var h = '<h3>Zafer yolları</h3><table>' + V.paths(s).map(function (p) {
       return '<tr><td><b>' + E(p.name) + '</b><div class="small muted">' + E(p.goal) + '</div></td><td class="r">' + (p.won ? 'Kazanıldı' : '%' + CW.fmt(p.prog * 100) + (p.need > 1 && p.months ? '<div class="small">' + p.months + '/' + p.need + ' ay</div>' : '')) + '</td></tr>';
     }).join('') + '</table><div class="small muted">Bir zafer gerçekleşince kampanya tarihin hükmüyle kapanır; dilersen devam edersin. Yenilgiler: Birliğin dağılması, nükleer savaş, iktidarın devrilmesi.</div>';
     var C = s.usc || {}, why = V.kgbCheck(s);
     h += '<h3>ABD iç durumu</h3><div>Aşama: <b>' + E(V.STAGES[C.stage || 0]) + '</b>' + (C.outcome ? ' · son kriz: ' + E(V.OUT[C.outcome][0]) : '') + '</div><div class="small muted">Zincir: ekonomik kriz (iki yıl daralma) → toplumsal huzursuzluk → siyasi kriz → bir yıl içinde sonuç (en olası reform; sağcı yönetim, ayrılık, dünyadan çekilme; iç savaş ancak güçlü örgütlü bir solla ve çok nadir).</div>';
-    h += '<div>' + btn('KGB: ABD krizini derinleştir', 'kgbUsCrisis', {}, why || '') + '</div><div class="small muted">%25 ifşa riski: ifşa olursa Amerikan halkı Moskova\'ya karşı birleşir.</div>';
+    h += '<div>' + btn('KGB: ABD krizini derinleştir', 'kgbUsCrisis', {}, why || '') + '</div><div class="small muted">Bedeli ' + V.KGB_COST + ' milyon $, ABD\'de KGB istasyonu gerekir. İfşa riski %15–40 (istasyon güçlendikçe azalır); ifşa olursa Amerikan halkı Moskova\'ya karşı birleşir.</div>';
     var ms = V.milestones(s), got = ms.filter(function (m) { return m.t !== undefined; });
-    h += '<h3>Dönüm noktaları (' + got.length + '/' + ms.length + ')</h3>' + (got.length ? '<ul>' + got.map(function (m) { return '<li><b>' + E(m.name) + '</b> <span class="small muted">' + E(CW.dateStr(m.t)) + ' — ' + E(m.text) + '</span></li>'; }).join('') + '</ul>' : '<div class="small muted">Henüz yok.</div>');
+    h += '<h3>Dönüm noktaları (' + got.length + '/' + ms.length + ')</h3>' + (got.length ? '<ul>' + got.map(function (m) { return '<li><b>' + E(m.name) + '</b> <span class="small muted">' + (m.t === -1 ? 'kayıttan önce' : E(CW.dateStr(m.t))) + ' — ' + E(m.text) + '</span></li>'; }).join('') + '</ul>' : '<div class="small muted">Henüz yok.</div>');
     return h;
   };
   U.welfareBlock = function (s) {

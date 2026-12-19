@@ -1843,7 +1843,7 @@ T('V0.9.6 C: ekonomik zafer 5 yıl ABD önünde kalınca gelir, kampanya devam e
   try { run(s, 61); } finally { CW.Economy.catchNow = orig; }
   return { ok: s.phase === 'over' && s.over.type === 'v_econ' && CW.Turn.CONTINUABLE.v_econ && s.vic.ms.ms_pc100 !== undefined, info: s.over ? s.over.title + ' · ' + CW.dateStr(s.over.t) : s.phase };
 });
-T('V0.9.6 C: pasif oyunda 2006\'ya kadar zafer yok; kayıt yükleyince geçmiş dönüm noktaları sessiz işaretlenir', function () {
+T('V0.9.6 C: pasif oyunda ilk iki yılda zafer yok; kayıt yükleyince geçmiş dönüm noktaları sessiz işaretlenir', function () {
   var s = ng(7); run(s, 24); var won = s.vic.won.length; var b = CW.deep(s); delete b.vic; b.t = 300; CW.Victory.init(b); var n0 = b.notes.length; CW.Victory.month(b);
   return { ok: won === 0 && s.phase === 'play' && b.notes.length === n0, info: 'zafer ' + won + ', sessiz işaretleme ' + Object.keys(b.vic.ms).length };
 });
@@ -1851,6 +1851,35 @@ T('V0.9.6 D: ABD iç krizi aşamalı ilerler ve bir sonuca bağlanır; KGB yaln�
   var s = ng(7); run(s, 2); var noKgb = !!CW.Victory.kgbCheck(s), seen = {};
   for (var i = 0; i < 160 && s.phase === 'play'; i++) { s.us.growth = -0.03; s.us.approval = Math.min(s.us.approval, 0.25); CW.Victory.uscMonth(s); seen[s.usc.stage] = 1; if (s.usc.stage >= 1 && !s.usc.kgbCd) CW.Victory.kgbDeepen(s); }
   return { ok: noKgb && seen[1] && seen[2] && seen[3] && !!s.usc.outcome && s.usc.stage === 0, info: 'aşamalar ' + Object.keys(seen).join(',') + ' → ' + s.usc.outcome };
+});
+T('V0.9.6.1: petrol ambargosu yaşamayan üreticiyi saymaz; katılmayanın ABD güveni değişmez', function () {
+  var s = ng(7); run(s, 120); ['SAU', 'IRN', 'IRQ', 'LBY', 'VEN'].forEach(function (id) { if (s.countries[id]) s.countries[id].suStatus = 'ally'; });
+  var sh0 = CW.Influence.usPressure(s).oilSh; ['SAU', 'IRN', 'IRQ'].forEach(function (id) { s.countries[id].alive = false; }); var sh1 = CW.Influence.usPressure(s).oilSh;
+  ['SAU', 'IRN', 'IRQ'].forEach(function (id) { s.countries[id].alive = true; }); var mex = s.rel.MEX && s.rel.MEX.USA.trust; CW.Influence.oilWeapon(s);
+  return { ok: sh1 < sh0 - 0.15 && (!s.rel.MEX || s.rel.MEX.USA.trust === mex), info: 'pay ' + sh0.toFixed(2) + ' → ' + sh1.toFixed(2) };
+});
+T('V0.9.6.1: silah sınırlamasının 48 ay arası yürürlükte ve kırmızı hatta da korunur', function () {
+  var s = ng(7); run(s, 1); s.flags.armsControl = 0; delete s.flags.armsTreatyT; delete s.flags.armsAppliedT;
+  Dp.sign(s, { parties: ['SU', 'USA'], clauses: [{ type: 'armscontrol', from: 'SU', to: 'USA' }], months: 120 }); var a = s.flags.armsControl;
+  s.rel.USA.SU.trust = 50; var r = CW.Influence.redLine ? CW.Influence.redLine(s, 'arms') : null; run(s, 2);
+  return { ok: a === 1 && s.flags.armsControl === 1, info: 'aşama ' + s.flags.armsControl + (r ? ' · ' + r.msg : '') };
+});
+T('V0.9.6.1: jeopolitik zafer süper güçleri de sayar; okuma kaydı değiştirmez', function () {
+  var s = ng(7); run(s, 2); var had = !!s.vic; var b = CW.deep(s); delete b.vic; CW.Victory.paths(b); CW.Victory.milestones(b);
+  return { ok: had && b.vic === undefined && CW.Victory.worldShare(s) < 0.4, info: 'dünya payı ' + (CW.Victory.worldShare(s) * 100).toFixed(1) + '%, blok ' + (s.bloc.su * 100).toFixed(1) + '%' };
+});
+T('V0.9.6.1: ABD çekilmesi kademeli; zafer ancak üsler, yardım, savunma ve NATO gerçekten değişince', function () {
+  var s = ng(7); run(s, 100); s.usc.withdraw = s.t; var early = CW.Victory.retreatDone(s), k = 0;
+  while (s.phase === 'play' && k < 180) { run(s, 1); k++; }
+  var R = CW.Victory.retreatState(s);
+  return { ok: !early && s.phase === 'over' && s.over.type === 'v_retreat' && R.bases === 0 && !s.orgs.NATO.active, info: k + ' ayda zafer; üs ' + R.bases + ', NATO ' + (s.orgs.NATO.active ? 'var' : 'dağıldı') };
+});
+T('V0.9.6.1: 35 altı yıpranma kendi sayacıyla; ABD siyasi krizden toparlanabilir; KGB bedelli', function () {
+  var s = ng(7); run(s, 2); s.flags.malaise = 40; s.flags.malaise2 = 0; s.satisfaction = 34; var e0 = s.flags.erosion || 0;
+  s.flags.erosion = 0; var EMm = (CW.Empire || CW.EM); EMm.month(s); var mildNow = (s.flags.erosion || 0) > 0 || s.flags.malaise2 > 1;
+  s.usc = { stage: 3, neg: 30, hold: 0, grow: 0, cd: 0, kgbCd: 0 }; for (var i = 0; i < 8; i++) { s.us.growth = 0.03; s.us.unrest = 0.3; s.us.approval = 0.5; CW.Victory.uscMonth(s); }
+  var rec = s.usc.stage <= 1 && !s.usc.outcome; s.usc.stage = 1; s.econ.reserves = 0; var why = CW.Victory.kgbCheck(s);
+  return { ok: !mildNow && rec && !!why, info: 'toparlandı: ' + rec + ' · KGB: ' + why };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
