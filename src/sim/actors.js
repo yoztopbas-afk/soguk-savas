@@ -213,7 +213,7 @@
       var cand = Object.values(s.countries).filter(function (x) { return x.alive && x.id !== 'CHN' && x.id !== 'USA' && x.suStatus !== 'satellite' && !x.flags.chinaAligned && (x.region === 'asia' || x.region === 'africa') && x.left > 0.25 && CW.orient(s, x.id) > -0.4; });
       if (cand.length && CW.chance(s, 0.35)) {
         var x = CW.pick(s, cand); x.flags.chinaAligned = s.t; x.aidCN = (x.aidCN || 0) + 1;
-        if (s.rel[x.id]) s.rel[x.id].SU.trust -= 4;
+        if (s.rel[x.id]) s.rel[x.id].SU.trust = CW.clamp(s.rel[x.id].SU.trust - 4, -100, 100);
         CW.news(s, 'Çin ' + x.name + '\'a kalkınma yardımı ve uzman gönderiyor', null, 1, 'world');
         CW.hist(s, x.name + ' Pekin\'e yakınlaştı.', 1, 'world');
       }
@@ -233,7 +233,7 @@
     // İttifak gerginliği: yüksek ABD hegemonyası + bağımsızlıkçı müttefik (ör. Fransa) → askerî kanattan uzaklaşma
     var fr = s.countries.FRA;
     if (fr && fr.alive && yr >= 1958 && !u.flags.franceStrain && CW.isMember(s, 'NATO', 'FRA') && u.hegemony > 0.6 && s.rel.FRA.USA.trust < 45 && CW.chance(s, 0.01)) {
-      u.flags.franceStrain = s.t; s.rel.FRA.USA.trust -= 10; fr.flags.nato_partial = s.t; fr.bases = (fr.bases || []).filter(function (b) { return b !== 'USA'; }); // V0.8.3: metin 'askerî kanattan çekildi' diyor; ABD üsleri de kalkar (powers.js fra_gaulle ile aynı)
+      u.flags.franceStrain = s.t; s.rel.FRA.USA.trust = CW.clamp(s.rel.FRA.USA.trust - 10, -100, 100); fr.flags.nato_partial = s.t; fr.bases = (fr.bases || []).filter(function (b) { return b !== 'USA'; }); // V0.8.3: metin 'askerî kanattan çekildi' diyor; ABD üsleri de kalkar (powers.js fra_gaulle ile aynı)
       CW.hist(s, 'Fransa NATO\'nun askerî kanadından çekildiğini açıkladı; ittifak üyeliği sürüyor.', 2, 'world');
       CW.news(s, 'Paris NATO askerî komutasından çekiliyor', { su: 'Batı ittifakında derin çatlak.', west: 'Fransa bağımsız savunma politikası istiyor; ittifak üyeliği sürecek.', nam: 'Avrupa\'da çok kutuplu arayış.' }, 2, 'world');
     }

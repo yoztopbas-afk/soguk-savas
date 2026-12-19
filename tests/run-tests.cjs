@@ -1818,6 +1818,26 @@ T('V0.9.2: ilişki indeksi açık ve kapalı 12 aylık akış aynı RNG ve kayı
   run(a, 12); try { W.relationCounts = function () { return null; }; run(b, 12); } finally { W.relationCounts = build; }
   return {ok: CW.Save.hash(a) === CW.Save.hash(b) && a.rng === b.rng && W._ix === null, info: '12 ayda davranış ve RNG birebir aynı'};
 });
+T('V0.9.5 A2: kalıcı bütçe fazlası önce konut/tüketim yatırımına, sonra vergi indirimine aktarılır', function () {
+  var s = ng(7), e = s.econ; e.policy.defense = 0.03; e.policy.invest = 0.06; run(s, 60);
+  var g = e.gdp * e.P, bal = e.budget.bal / g;
+  return { ok: e.autoProg > 0.02 && bal < 0.04, info: 'program %' + (e.autoProg * 100).toFixed(1) + ', vergi indirimi %' + ((e.taxRelief || 0) * 100).toFixed(0) + ', bakiye %' + (bal * 100).toFixed(1) };
+});
+T('V0.9.5 E1: ithal tüketim malı para fazlası kaynaklı kıtlığı azaltır', function () {
+  var a = ng(7), b = ng(7); a.econ.M *= 1.3; b.econ.M *= 1.3; b.econ.policy.consumerImports = 3; b.econ.reserves = 20000; run(a, 12); run(b, 12);
+  return { ok: b.econ.shortParts.money < a.econ.shortParts.money, info: (a.econ.shortParts.money).toFixed(3) + ' → ' + (b.econ.shortParts.money).toFixed(3) };
+});
+T('V0.9.5 E2/F: ilerleme kalemi dökümde; uzun hoşnutsuzluk parti tabanını sınırlı aşındırır', function () {
+  var s = ng(7); run(s, 24); var has = CW.Politics.satBreakdown(s).parts.some(function (x) { return x[2] === 'progress'; });
+  s.flags.malaise = 120; var pen = CW.Politics.malaisePenalty(s);
+  return { ok: has && pen === 6, info: 'ilerleme kalemi var; azami aşınma ' + pen };
+});
+T('V0.9.5 B: petrol silahı ancak yeterli üretici payıyla açılır ve ABD büyümesini düşürür', function () {
+  var s = ng(7); run(s, 120); var noShare = !!CW.Influence.oilWeaponCheck(s);
+  ['SAU', 'IRN', 'IRQ', 'LBY', 'VEN'].forEach(function (id) { if (s.countries[id]) s.countries[id].suStatus = 'ally'; });
+  var ok = CW.Influence.oilWeapon(s).ok, P = CW.Influence.usPressure(s);
+  return { ok: noShare && ok && P.ch.oil < -0.005 && !!CW.Influence.oilWeaponCheck(s), info: 'payla açıldı; petrol etkisi ' + (P.ch.oil * 100).toFixed(2) + ' puan; tekrar kapalı' };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

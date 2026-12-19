@@ -138,7 +138,7 @@
     if (kind === 'pretext') {
       if (P.pretext) return CW.fail(s.t < P.pretext ? 'Kampanya sürüyor' : 'Gerekçe zaten hazır');
       P.pretext = s.t + 2; s.culture.cred = Math.max(0, s.culture.cred - 0.03);
-      if (s.rel[target]) s.rel[target].SU.trust -= 8;
+      if (s.rel[target]) s.rel[target].SU.trust = CW.clamp(s.rel[target].SU.trust - 8, -100, 100);
       CW.remember(s, target, 'SU', 'threat', -6, 'Sovyet basınında düşmanca kampanya');
       return CW.ok('Basın kampanyası başladı; 2 ay sonra gerekçe hazır olacak.');
     }

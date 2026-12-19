@@ -42,6 +42,44 @@
     var war = CW.World.atWar(s, cid) ? 30 : 0;
     return CW.clamp(Math.max(nb, us, chn) + war * 0.5, 0, 100);
   };
+  // V0.9.5 (B): ABD ekonomisine baskı kanalları. Ekonomik ortaklık tek başına etkisizdir; önemli olan petrol, stratejik maden, pazar ve silahlanma yüküdür.
+  I.OIL = { SAU: 0.2, IRN: 0.12, IRQ: 0.07, KWT: 0.07, ARE: 0.05, LBY: 0.07, NGA: 0.06, VEN: 0.07, DZA: 0.03, IDN: 0.03, QAT: 0.02, MEX: 0.03, AGO: 0.02, GAB: 0.01 };
+  I.MIN = { COD: 0.3, ZAF: 0.25, ZMB: 0.2, CHL: 0.15, ZWE: 0.1, GIN: 0.1 };
+  I.share = function (s, T) { return CW.sum(Object.keys(T), function (id) { var c = s.countries[id]; return c && c.suStatus && c.suStatus !== 'none' ? T[id] * (STW[c.suStatus] || 0) : 0; }); };
+  I.usPressure = function (s) {
+    var yr = CW.year(s.t), u = s.us, oilW = CW.clamp((yr - 1955) / 15, 0.2, 1), adapt = u.oilAdapt || 0;
+    var oilSh = I.share(s, I.OIL), minSh = I.share(s, I.MIN), weapon = s.flags.oilWeapon && s.t < s.flags.oilWeapon;
+    var ch = {
+      oil: -oilSh * 0.012 * oilW * (1 - adapt) - (weapon ? 0.02 * CW.clamp(oilSh / 0.3, 0, 1) * (1 - adapt) : 0),
+      minerals: -minSh * 0.004,
+      markets: Math.min(0, u.blocAdj || 0),
+      arms: -0.004 * CW.clamp(I.milRatio(s) - 1.3, 0, 1) // tarihî eşitlik düzeyi (≈1,0–1,25) ABD'nin kalibre büyümesinde zaten var
+    };
+    var tot = CW.clamp(ch.oil + ch.minerals + ch.arms, -0.03, 0);
+    return { ch: ch, tot: tot, oilSh: oilSh, minSh: minSh, weapon: weapon, adapt: adapt };
+  };
+  I.usPressureMonth = function (s) {
+    var P = I.usPressure(s), u = s.us; u.press = { oil: P.ch.oil, minerals: P.ch.minerals, markets: P.ch.markets, arms: P.ch.arms, tot: P.tot };
+    u.growth += P.tot * 0.12;
+    // ABD cevap verir: baskı sürerse uyum sağlar (stratejik rezerv, tasarruf, yeni kaynaklar) ve sertleşir
+    u.oilAdapt = CW.clamp((u.oilAdapt || 0) + (P.ch.oil < -0.003 ? 0.004 : -0.001), 0, 0.6);
+    if (P.tot < -0.008) { u.hawk = CW.clamp(u.hawk + 0.004, -0.8, 1); u.contain = (u.contain || 0) + 0.01; }
+  };
+  I.oilWeaponCheck = function (s) {
+    var P = I.usPressure(s);
+    if (CW.year(s.t) < 1960) return 'Petrol henüz Batı ekonomisinin can damarı değil (1960 sonrası)';
+    if (P.oilSh < 0.25) return 'Moskova\'ya bağlı üreticilerin dünya petrol ihracatındaki ağırlıklı payı %25\'in altında (şu an %' + CW.fmt(P.oilSh * 100) + ')';
+    if (s.flags.oilWeaponCd && s.t < s.flags.oilWeaponCd) return 'Üreticiler yeni bir ambargoya hazır değil (' + CW.fmt((s.flags.oilWeaponCd - s.t) / 12, 1) + ' yıl)';
+    return null;
+  };
+  I.oilWeapon = function (s) {
+    var why = I.oilWeaponCheck(s); if (why) return CW.fail(why);
+    s.flags.oilWeapon = s.t + 12; s.flags.oilWeaponCd = s.t + 120; s.tension = CW.clamp(s.tension + 8, 0, 100);
+    s.us.hawk = CW.clamp(s.us.hawk + 0.15, -0.8, 1);
+    Object.keys(I.OIL).forEach(function (id) { if (s.rel[id] && s.rel[id].USA) s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust - 10, -100, 100); });
+    CW.hist(s, 'Moskova\'ya yakın petrol üreticileri Batı\'ya ambargo uyguluyor.', 2, 'diplomacy');
+    return CW.ok('Petrol ambargosu başladı: bir yıl boyunca ABD büyümesi düşecek; Washington sertleşiyor.');
+  };
   I.milRatio = function (s) { return s.countries.SU.mil / Math.max(1, s.us.mil) / (CW.Rivals ? CW.Rivals.sdiFactor(s) : 1); }; // 1953: 0,9 (SSCB 90 / ABD 100)
 
   // ---------- Aylık ----------
@@ -97,6 +135,7 @@
     // V0.9 (§13.3): ABD'nin büyümesi kendi dinamiklerinden; blok payı yalnızca ticaret ve pazar üzerinden sınırlı etki
     s.us.blocAdj = CW.clamp((us - s.bloc.us0) * 0.03 - (su - s.bloc.su0) * 0.03, -0.004, 0.004);
     s.us.growth += s.us.blocAdj * 0.12;
+    I.usPressureMonth(s); // V0.9.5 (B)
     // Sovyet askerî gücü savunma harcamasına ve teknolojiye bağlı (V0.4 öncesi sabitti). Projeler ve katılımların eklediği güç korunur.
     var SU = s.countries.SU, e = s.econ;
     if (s.milLast === undefined) { s.milLast = SU.mil; s.milExtra = 0; s.milCore = SU.mil; }
@@ -137,7 +176,8 @@
     var L = s.laws, e = s.econ, yr = CW.year(s.t);
     var edu = CW.clamp((yr - 1953) / 35, 0, 1) * 0.6 + CW.clamp((e.policy.social - 0.04) * 5, 0, 0.4);
     var dT = 6 + 34 * edu + 10 * CW.clamp(Math.log(Math.max(1, e.ls)) / Math.log(4), 0, 1) + 5 * L.press + 3 * (s.culture.exchange ? 1 : 0)
-      - (L.security === 0 ? 10 : L.security === 1 ? 4 : 0) - (L.press === 0 ? 4 : 0) + (s.counters.repression ? 2 : 0) + (e.growth < 0.02 ? 6 : 0) + (CW.USPol ? CW.USPol.infoDissent(s) - 4 : 0);
+      - (L.security === 0 ? 10 : L.security === 1 ? 4 : 0) - (L.press === 0 ? 4 : 0) + (s.counters.repression ? 2 : 0) + (e.growth < 0.02 ? 6 : 0) + (CW.USPol ? CW.USPol.infoDissent(s) - 4 : 0)
+      + CW.clamp(((s.flags.malaise || 0) - 12) * 0.12, 0, 10); // V0.9.5 (F): süren orta düzey hoşnutsuzluk reform taleplerini büyütür
     s.dissent = (s.dissent === undefined ? 5 : s.dissent);
     s.dissent += (CW.clamp(dT, 0, 100) - s.dissent) * 0.02;
     s.unrest += s.dissent / 900;
