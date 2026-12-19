@@ -334,7 +334,7 @@
         if (w2 && c.from === 'SU') { w2.suCap = Math.min(w2.suLevel, Math.max(1, w2.suLevel - 2)); w2.suLevel = w2.suCap; }
         else if (w2 && c.from === 'USA') { w2.usLevel = Math.max(0, (w2.usLevel || 0) - 2); }
         break;
-      case 'armscontrol': if (!(Dp.hasSU(t) && t.parties.indexOf('USA') >= 0)) break; s.tension = Math.max(0, s.tension - 10); s.flags.armsControl = Math.min(3, (s.flags.armsControl || 0) + 1); s.flags.armsTreatyT = s.t; s.flags.hot_arms = s.t + 48; s.us.defense = Math.max(0.04, s.us.defense - 0.006); break; // V0.8.2: aşama sayısı (0–3), taban %4
+      case 'armscontrol': if (!(Dp.hasSU(t) && t.parties.indexOf('USA') >= 0)) break; if (s.flags.armsAppliedT !== undefined && s.t - s.flags.armsAppliedT < CW.TUNE.dip.armsGap) { CW.note(s, 'diplomacy', 'Silah sınırlama maddesi ertelendi', 'Önceki aşamadan bu yana ' + CW.TUNE.dip.armsGap + ' ay geçmediği için yeni aşama yürürlüğe girmedi.', 'diplomacy'); break; } /* V0.9.6.1: süre yürürlükte de denetlenir */ s.tension = Math.max(0, s.tension - 10); s.flags.armsControl = Math.min(3, (s.flags.armsControl || 0) + 1); s.flags.armsTreatyT = s.t; s.flags.armsAppliedT = s.t; s.flags.hot_arms = s.t + 48; s.us.defense = Math.max(0.04, s.us.defense - 0.006); break; // V0.8.2: aşama sayısı (0–3), taban %4
       case 'cultural': if (Dp.hasSU(t)) { var oth = c.to === 'SU' ? F : X; if (oth) oth.cul = (oth.cul || 0) + 1; } break;
       case 'status': if (Dp.hasSU(t)) { if (Dp.statusVeto(s, c.to, c.status)) { c.broken = true; c.live = false; } else Dp.applyStatus(s, c.to, c.status, 'treaty'); } break;
     }

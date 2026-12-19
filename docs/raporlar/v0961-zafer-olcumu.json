@@ -1,0 +1,187 @@
+[
+ {
+  "strat": "pasif",
+  "seed": 7,
+  "son": "Ocak 2006",
+  "zafer": "yok",
+  "enIyi": {
+   "v_econ": 34,
+   "v_geo": 41,
+   "v_coex": 40,
+   "v_reform": 0,
+   "v_retreat": 0
+  },
+  "abdAsama": "0",
+  "abdSonuc": null,
+  "dunyaMaks": 21,
+  "donum": 4,
+  "eylem": {
+   "oil": 0,
+   "kgb": 0,
+   "arms": 0,
+   "laws": 0
+  },
+  "yasalar": {
+   "leadership": 0,
+   "press": 0,
+   "religion": 1,
+   "participation": 0,
+   "ownership": 0,
+   "planning": 0,
+   "prices": 0,
+   "security": 0,
+   "rights": 0,
+   "federal": 1,
+   "foreigntrade": 0,
+   "agri": 0
+  },
+  "seyir": [
+   "1963: mem 49, ABD/kişi 33%, dünya payı 20%, ABD büyüme 5.1, gerilim 32",
+   "1973: mem 47, ABD/kişi 32%, dünya payı 14%, ABD büyüme 2.4, gerilim 28",
+   "1983: mem 41, ABD/kişi 33%, dünya payı 12%, ABD büyüme 2.4, gerilim 31",
+   "1993: mem 39, ABD/kişi 30%, dünya payı 10%, ABD büyüme 2.9, gerilim 37",
+   "2003: mem 34, ABD/kişi 28%, dünya payı 8%, ABD büyüme 4.6, gerilim 34"
+  ]
+ },
+ {
+  "strat": "reform",
+  "seed": 7,
+  "son": "Ocak 2006",
+  "zafer": "v_reform@1999",
+  "enIyi": {
+   "v_econ": 63,
+   "v_geo": 44,
+   "v_coex": 40,
+   "v_reform": 100,
+   "v_retreat": 0
+  },
+  "abdAsama": "0",
+  "abdSonuc": null,
+  "dunyaMaks": 22,
+  "donum": 7,
+  "eylem": {
+   "oil": 0,
+   "kgb": 0,
+   "arms": 0,
+   "laws": 3,
+   "r1995": "3/55/2.9",
+   "r1996": "15/54/2.2",
+   "r1997": "27/49/2.7",
+   "r1998": "39/51/1.8",
+   "r1999": "51/52/3.5",
+   "r2000": "60/59/0.6",
+   "r2001": "60/54/1.7",
+   "r2002": "60/52/1.1",
+   "r2003": "60/52/4.1",
+   "r2004": "60/53/1.1",
+   "r2005": "60/53/4.3"
+  },
+  "yasalar": {
+   "leadership": 0,
+   "press": 0,
+   "religion": 1,
+   "participation": 0,
+   "ownership": 0,
+   "planning": 2,
+   "prices": 1,
+   "security": 0,
+   "rights": 0,
+   "federal": 1,
+   "foreigntrade": 0,
+   "agri": 0
+  },
+  "seyir": [
+   "1963: mem 66, ABD/kişi 42%, dünya payı 22%, ABD büyüme 3.5, gerilim 37",
+   "1973: mem 63, ABD/kişi 51%, dünya payı 18%, ABD büyüme 2.5, gerilim 39",
+   "1983: mem 57, ABD/kişi 57%, dünya payı 16%, ABD büyüme 2.2, gerilim 33",
+   "1993: mem 56, ABD/kişi 59%, dünya payı 13%, ABD büyüme 1.9, gerilim 38",
+   "2003: mem 52, ABD/kişi 63%, dünya payı 10%, ABD büyüme 4.1, gerilim 30"
+  ]
+ },
+ {
+  "strat": "baski",
+  "seed": 7,
+  "son": "Haziran 1985",
+  "zafer": "su_collapse@1985",
+  "enIyi": {
+   "v_econ": 34,
+   "v_geo": 41,
+   "v_coex": 40,
+   "v_reform": 0,
+   "v_retreat": 0
+  },
+  "abdAsama": "0",
+  "abdSonuc": null,
+  "dunyaMaks": 21,
+  "donum": 2,
+  "eylem": {
+   "oil": 0,
+   "kgb": 0,
+   "arms": 0,
+   "laws": 0
+  },
+  "yasalar": {
+   "leadership": 0,
+   "press": 0,
+   "religion": 1,
+   "participation": 0,
+   "ownership": 0,
+   "planning": 0,
+   "prices": 0,
+   "security": 0,
+   "rights": 0,
+   "federal": 1,
+   "foreigntrade": 0,
+   "agri": 0
+  },
+  "seyir": [
+   "1963: mem 37, ABD/kişi 33%, dünya payı 19%, ABD büyüme 3.5, gerilim 31",
+   "1973: mem 25, ABD/kişi 32%, dünya payı 14%, ABD büyüme 2.4, gerilim 30",
+   "1983: mem 23, ABD/kişi 32%, dünya payı 12%, ABD büyüme 1.9, gerilim 24"
+  ]
+ },
+ {
+  "strat": "yumusama",
+  "seed": 7,
+  "son": "Ocak 2006",
+  "zafer": "yok",
+  "enIyi": {
+   "v_econ": 35,
+   "v_geo": 42,
+   "v_coex": 80,
+   "v_reform": 0,
+   "v_retreat": 0
+  },
+  "abdAsama": "0",
+  "abdSonuc": null,
+  "dunyaMaks": 21,
+  "donum": 6,
+  "eylem": {
+   "oil": 0,
+   "kgb": 0,
+   "arms": 2,
+   "laws": 0
+  },
+  "yasalar": {
+   "leadership": 0,
+   "press": 0,
+   "religion": 1,
+   "participation": 0,
+   "ownership": 0,
+   "planning": 0,
+   "prices": 0,
+   "security": 0,
+   "rights": 0,
+   "federal": 1,
+   "foreigntrade": 1,
+   "agri": 0
+  },
+  "seyir": [
+   "1963: mem 55, ABD/kişi 33%, dünya payı 19%, ABD büyüme 4.9, gerilim 34",
+   "1973: mem 53, ABD/kişi 32%, dünya payı 15%, ABD büyüme 2.4, gerilim 34",
+   "1983: mem 52, ABD/kişi 33%, dünya payı 13%, ABD büyüme 2.4, gerilim 34",
+   "1993: mem 54, ABD/kişi 34%, dünya payı 11%, ABD büyüme 2.7, gerilim 31",
+   "2003: mem 50, ABD/kişi 33%, dünya payı 9%, ABD büyüme 4.4, gerilim 32"
+  ]
+ }
+]

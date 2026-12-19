@@ -75,12 +75,13 @@
     // 60 aydan sonra devletin dayanağı birikerek aşınır (terör yavaşlatır, durduramaz); memnuniyet düzelince yavaşça toparlanır
     var terror = s.laws.security === 0 ? 0.4 : 1;
     // V0.9.5 (F): kademeli yıpranma. 45–59 yönetilebilir; 35–44 reform talepleri ve parti tabanında hafif aşınma; 25–34 kronik aşınma; <25 mevcut kriz mekanizmaları.
-    var sat = s.satisfaction, mal = s.flags.malaise || 0;
-    s.flags.malaise = mal = CW.clamp(mal + (sat < 35 ? 1.5 : sat < 45 ? 1 : sat >= 50 ? -1 : -0.3), 0, 120);
-    var mildErode = sat < 35 && mal > 24 && (s.flags.erosion || 0) < 8 ? 0.05 * terror : 0;
+    var sat = s.satisfaction, mal = s.flags.malaise || 0, mal2 = s.flags.malaise2 || 0;
+    s.flags.malaise = mal = CW.clamp(mal + (sat < 45 ? 1 : sat >= 50 ? -1 : -0.3), 0, 120);
+    s.flags.malaise2 = mal2 = CW.clamp(sat < 35 ? mal2 + 1 : mal2 - 2, 0, 120); // V0.9.6.1: 35 altı için ayrı sayaç
+    var mildErode = sat < 35 && mal2 > 24 && (s.flags.erosion || 0) < 8 ? 0.05 * terror : 0;
     s.flags.erosion = CW.clamp((s.flags.erosion || 0) + (s.flags.chronic > 60 ? 0.3 * terror : mildErode ? mildErode : -0.1), 0, 45);
-    if (sat < 35 && mal > 24) Object.values(s.reps).forEach(function (r) { if (r.status === 'member') r.trust -= 0.02; });
-    if (mal >= 24 && (!s.flags.malaiseNote || s.t - s.flags.malaiseNote > 120)) { s.flags.malaiseNote = s.t; CW.note(s, 'politics', sat < 35 ? 'Kronik hoşnutsuzluk devleti yıpratıyor' : 'Reform talepleri büyüyor', sat < 35 ? 'Memnuniyet iki yıldır 35\'in altında. Cumhuriyetlerin Moskova\'ya güveni ve devletin denetimi yavaşça aşınıyor. Memnuniyet 50\'nin üzerine çıkarsa aşınma durur ve geri döner.' : 'Memnuniyet uzun süredir 45\'in altında. Aydınlar ve gençlik reform istiyor, parti tabanı hafifçe aşınıyor. Memnuniyet 50\'nin üzerine çıkarsa bu baskı azalır.'); }
+    if (sat < 35 && mal2 > 24) Object.values(s.reps).forEach(function (r) { if (r.status === 'member') r.trust -= 0.02; });
+    if (mal >= 24 && (!s.flags.malaiseNote || s.t - s.flags.malaiseNote > 120)) { s.flags.malaiseNote = s.t; CW.note(s, 'politics', sat < 35 && mal2 > 24 ? 'Kronik hoşnutsuzluk devleti yıpratıyor' : 'Reform talepleri büyüyor', sat < 35 && mal2 > 24 ? 'Memnuniyet iki yıldır 35\'in altında. Cumhuriyetlerin Moskova\'ya güveni ve devletin denetimi yavaşça aşınıyor. Memnuniyet 50\'nin üzerine çıkarsa aşınma durur ve geri döner.' : 'Memnuniyet uzun süredir 45\'in altında. Aydınlar ve gençlik reform istiyor, parti tabanı hafifçe aşınıyor. Memnuniyet 50\'nin üzerine çıkarsa bu baskı azalır.'); }
     if (s.flags.erosion >= 15 && !s.flags.erosionNote) { s.flags.erosionNote = s.t; CW.note(s, 'politics', 'Devletin dayanağı aşınıyor', 'Yıllardır süren hoşnutsuzluk parti kadrolarını, milisleri ve orduyu yıpratıyor. Denetim düşmeye devam ederse merkezî yönetim çözülecek. Halkın yaşam koşullarını düzeltmek tek kalıcı çare.', 'politics', true); }
     if (s.flags.lowSat >= 18 && (!s.flags.unrestCd || s.t > s.flags.unrestCd)) { s.flags.unrestCd = s.t + 30; s.flags.unrestN = (s.flags.unrestN || 0) + 1; CW.Events.queue(s, 'mass_unrest'); }
     Object.values(s.reps).forEach(function (r) {
@@ -117,7 +118,7 @@
       CW.tens(s, 0.03 * u.contain);
       if (CW.chance(s, 0.02 * u.contain)) {
         var nb = CW.neighbors(s, 'SU').filter(function (o) { var C = s.countries[o]; return C && C.alive && o !== 'USA' && (C.suStatus || 'none') === 'none' && s.rel[o] && s.rel[o].USA; });
-        if (nb.length) { var o = CW.pick(s, nb), C = s.countries[o]; s.rel[o].USA.trust += 6; C.aidUS = (C.aidUS || 0) + 0.2; if (CW.chance(s, 0.25) && C.bases.indexOf('USA') < 0) C.bases.push('USA'); CW.news(s, 'Washington ' + C.name + '\'a çevreleme yardımı ve askerî destek verdi', null, 1, 'world'); }
+        if (nb.length) { var o = CW.pick(s, nb), C = s.countries[o]; s.rel[o].USA.trust = CW.clamp(s.rel[o].USA.trust + 6, -100, 100); C.aidUS = (C.aidUS || 0) + 0.2; if (CW.chance(s, 0.25) && C.bases.indexOf('USA') < 0) C.bases.push('USA'); CW.news(s, 'Washington ' + C.name + '\'a çevreleme yardımı ve askerî destek verdi', null, 1, 'world'); }
       }
       if (u.contain > 1 && CW.chance(s, 0.008 * u.contain)) {
         var nr = EM.newReps(s).filter(function (r) { return r.nat > 25; });

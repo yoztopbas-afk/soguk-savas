@@ -389,6 +389,7 @@
     // Stratejik duruş (6 ayda bir)
     if (s.t % 6 === 3) U.posture(s);
     var defT = { containment: 0.095, rollback: 0.115, detente: 0.075 }[u.posture] + (CW.Rivals ? CW.Rivals.mult(s, 'arms') : 0) + (s.wars.some(function (w) { return w.active && w.usLevel >= 5; }) ? 0.03 : 0) + (u.sputnikShock || 0) + (CW.Real ? CW.Real.usArms(s) : 0);
+    if (s.flags.usIsolation) defT = 0.045; // V0.9.6.1: dünyadan çekilen ABD savunmayı keser
     u.defense += (defT - u.defense) * 0.02; u.defense = CW.clamp(u.defense, 0.03, 0.25); u.sputnikShock = (u.sputnikShock || 0) * 0.99; // V0.8.2: tarihsel taban/tavan
     // Kriz tepkileri ve reformlar
     U.crisisResponse(s);

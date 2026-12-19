@@ -11,6 +11,7 @@
   'use strict';
   var I = CW.Influence = {};
   var STW = { none: 0, econ: 0.25, strategic: 0.4, ally: 0.55, dependent: 0.75, satellite: 0.9, soviet: 1 };
+  I.STW = STW; // V0.9.6.1: zafer ölçüsü aynı ağırlıkları kullanır
   I.STW = STW;
   // 1953'te komünist partisi yasaklı olan ülkeler (yaklaşık)
   var BANNED53 = ['GRC', 'TUR', 'ESP', 'PRT', 'IRN', 'KOR', 'TWN', 'ZAF', 'EGY', 'IRQ', 'SAU', 'JOR', 'PAK', 'THA', 'PHL', 'ARG', 'BRA', 'VEN', 'COL', 'PER', 'GTM', 'NIC', 'HND', 'SLV', 'DOM', 'HTI', 'PRY', 'CUB', 'SYR', 'LBN', 'ETH', 'YEM', 'OMN', 'AFG', 'NPL', 'LBR'];
@@ -45,10 +46,10 @@
   // V0.9.5 (B): ABD ekonomisine baskı kanalları. Ekonomik ortaklık tek başına etkisizdir; önemli olan petrol, stratejik maden, pazar ve silahlanma yüküdür.
   I.OIL = { SAU: 0.2, IRN: 0.12, IRQ: 0.07, KWT: 0.07, ARE: 0.05, LBY: 0.07, NGA: 0.06, VEN: 0.07, DZA: 0.03, IDN: 0.03, QAT: 0.02, MEX: 0.03, AGO: 0.02, GAB: 0.01 };
   I.MIN = { COD: 0.3, ZAF: 0.25, ZMB: 0.2, CHL: 0.15, ZWE: 0.1, GIN: 0.1 };
-  I.share = function (s, T) { return CW.sum(Object.keys(T), function (id) { var c = s.countries[id]; return c && c.suStatus && c.suStatus !== 'none' ? T[id] * (STW[c.suStatus] || 0) : 0; }); };
+  I.share = function (s, T) { return CW.sum(Object.keys(T), function (id) { var c = s.countries[id]; return c && c.alive && c.suStatus && c.suStatus !== 'none' ? T[id] * (STW[c.suStatus] || 0) : 0; }); };
   I.usPressure = function (s) {
     var yr = CW.year(s.t), u = s.us, oilW = CW.clamp((yr - 1955) / 15, 0.2, 1), adapt = u.oilAdapt || 0;
-    var oilSh = I.share(s, I.OIL), minSh = I.share(s, I.MIN), weapon = s.flags.oilWeapon && s.t < s.flags.oilWeapon;
+    var oilSh = I.oilShare(s), minSh = I.share(s, I.MIN), weapon = s.flags.oilWeapon && s.t < s.flags.oilWeapon;
     var ch = {
       oil: -oilSh * 0.012 * oilW * (1 - adapt) - (weapon ? 0.02 * CW.clamp(oilSh / 0.3, 0, 1) * (1 - adapt) : 0),
       minerals: -minSh * 0.004,
@@ -65,10 +66,12 @@
     u.oilAdapt = CW.clamp((u.oilAdapt || 0) + (P.ch.oil < -0.003 ? 0.004 : -0.001), 0, 0.6);
     if (P.tot < -0.008) { u.hawk = CW.clamp(u.hawk + 0.004, -0.8, 1); u.contain = (u.contain || 0) + 0.01; }
   };
+  I.oilMembers = function (s) { return Object.keys(I.OIL).filter(function (id) { var c = s.countries[id]; return c && c.alive && (STW[c.suStatus] || 0) >= 0.55; }); }; // müttefik ve daha yakın
+  I.oilShare = function (s) { return CW.sum(I.oilMembers(s), function (id) { return I.OIL[id]; }); };
   I.oilWeaponCheck = function (s) {
     var P = I.usPressure(s);
     if (CW.year(s.t) < 1960) return 'Petrol henüz Batı ekonomisinin can damarı değil (1960 sonrası)';
-    if (P.oilSh < 0.25) return 'Moskova\'ya bağlı üreticilerin dünya petrol ihracatındaki ağırlıklı payı %25\'in altında (şu an %' + CW.fmt(P.oilSh * 100) + ')';
+    if (P.oilSh < 0.25) return 'Ambargoya katılacak müttefik üreticilerin dünya petrol ihracatındaki payı %25\'in altında (şu an %' + CW.fmt(P.oilSh * 100) + ')';
     if (s.flags.oilWeaponCd && s.t < s.flags.oilWeaponCd) return 'Üreticiler yeni bir ambargoya hazır değil (' + CW.fmt((s.flags.oilWeaponCd - s.t) / 12, 1) + ' yıl)';
     return null;
   };
@@ -76,7 +79,7 @@
     var why = I.oilWeaponCheck(s); if (why) return CW.fail(why);
     s.flags.oilWeapon = s.t + 12; s.flags.oilWeaponCd = s.t + 120; CW.tens(s, 8);
     s.us.hawk = CW.clamp(s.us.hawk + 0.15, -0.8, 1);
-    Object.keys(I.OIL).forEach(function (id) { if (s.rel[id] && s.rel[id].USA) s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust - 10, -100, 100); });
+    I.oilMembers(s).forEach(function (id) { if (s.rel[id] && s.rel[id].USA) s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust - 10, -100, 100); }); // V0.9.6.1: yalnız ambargoya katılanlar
     CW.hist(s, 'Moskova\'ya yakın petrol üreticileri Batı\'ya ambargo uyguluyor.', 2, 'diplomacy');
     return CW.ok('Petrol ambargosu başladı: bir yıl boyunca ABD büyümesi düşecek; Washington sertleşiyor.');
   };
@@ -86,8 +89,8 @@
   I.month = function (s) {
     var yr = CW.year(s.t);
     s.bloc = s.bloc || { su0: null, us0: null };
-    var tot = 0, suW = 0, usW = 0, suFx = 0, rivalQ = [];
-    var trd = {}; s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('SU') < 0) return; if (t.clauses.some(function (k) { return k.live && (k.type === 'trade' || k.type === 'clearing'); })) t.parties.forEach(function (p) { trd[p] = 1; }); });
+    var tot = 0, suW = 0, usW = 0, suFx = 0, rivalQ = [], mkSU = 0, mkUS = 0;
+    var trd = {}; s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('SU') < 0) return; var lv = 0; t.clauses.forEach(function (k) { if (k.live && k.type === 'trade') lv = Math.max(lv, k.lvl || 1); if (k.live && k.type === 'clearing') lv = Math.max(lv, 1); }); if (lv) t.parties.forEach(function (p) { trd[p] = Math.max(trd[p] || 0, lv); }); }); // V0.9.6.1: ticaret derinliği (düzey 1–3)
     Object.values(s.countries).forEach(function (c) {
       if (!c.alive || c.id === 'SU' || c.id === 'USA' || /^INS_|^REB_/.test(c.id)) return;
       var cp = I.cp(s, c), rel = s.rel[c.id]; if (!rel) return;
@@ -116,6 +119,11 @@
       // Etki alanı ekonomisi
       var w = STW[c.suStatus || 'none'] || 0, g = c.gdp;
       tot += g; suW += g * w; if (w === 0 && CW.orient(s, c.id) < -0.25) usW += g;
+      // V0.9.6.1: ABD'nin pazar kaybı statüden değil Sovyet ticaretine yönelimden: blok üyeleri ticaretini çoğunlukla SSCB'ye yöneltir; diğerlerinde yalnız ticaret anlaşması sayılır, ABD ile ticaret sürer
+      // Statü sırası korunur (daha yakın statü hiçbir zaman daha az saymaz); ticaret anlaşmasının düzeyi yönelimi artırır
+      var baseR = { satellite: 0.5, dependent: 0.4, ally: 0.3, strategic: 0.1, econ: 0, none: 0 }[c.suStatus || 'none'] || 0, lvT = Math.min(3, trd[c.id] || 0);
+      var redir = Math.min(0.85, baseR + lvT * 0.12);
+      mkSU += g * redir; if (CW.orient(s, c.id) < -0.25) mkUS += g * (1 - redir); // ABD pazarı yalnız yönelime bağlı; Sovyet statüsü onu büyütmez // ABD pazarı: Batı yanlısı ülkelerin Sovyetlere yönelmeyen ticareti
       suFx += g * (c.suStatus === 'econ' && !trd[c.id] ? 0.08 : w) * 0.9; // milyon $/yıl: ticaret fazlası, hammadde, ödeme (V0.9 düzeltme: ticaret anlaşması olmayan ekonomik ortak az döviz getirir)
       // Kaptırma riski: ABD ortağımıza göz dikti
       // V0.9.3: rakip dosyası gerçek ABD teklifi oluşturulduğunda açılır (Statesmanship.usStrategy).
@@ -128,12 +136,13 @@
     // Blok payları ve ekonomik etkileri
     var su = tot ? suW / tot : 0, us = tot ? usW / tot : 0;
     if (s.bloc.su0 === null) { s.bloc.su0 = su; s.bloc.us0 = us; }
-    s.bloc.su = su; s.bloc.us = us; s.bloc.fx = suFx;
+    var mk = tot ? mkSU / tot : 0, umk = tot ? mkUS / tot : 0; if (s.bloc.mk0 === undefined) s.bloc.mk0 = mk; if (s.bloc.umk0 === undefined) s.bloc.umk0 = umk;
+    s.bloc.su = su; s.bloc.us = us; s.bloc.fx = suFx; s.bloc.mk = mk;
     s.econ.reserves += suFx / 12;
     s.econ.blocFx = suFx;
     // ABD'nin büyümesi pazarlarına bağlı (US.month'tan sonra uygulanır: bir sonraki ay hedefe girer)
     // V0.9 (§13.3): ABD'nin büyümesi kendi dinamiklerinden; blok payı yalnızca ticaret ve pazar üzerinden sınırlı etki
-    s.us.blocAdj = CW.clamp((us - s.bloc.us0) * 0.03 - (su - s.bloc.su0) * 0.03, -0.004, 0.004);
+    s.bloc.umk = umk; s.us.blocAdj = CW.clamp((umk - s.bloc.umk0) * 0.03 - (mk - s.bloc.mk0) * 0.05, -0.004, 0.004); // V0.9.6.1: iki taraf da ticaretten // V0.9.6.1: Sovyet ticaretine kayan pazar
     s.us.growth += s.us.blocAdj * 0.12;
     I.usPressureMonth(s); // V0.9.5 (B)
     // Sovyet askerî gücü savunma harcamasına ve teknolojiye bağlı (V0.4 öncesi sabitti). Projeler ve katılımların eklediği güç korunur.
@@ -212,7 +221,9 @@
     if (k === 'summit') { if (s.crisis) return CW.fail('Kriz sürerken zirve yapılamaz; kriz yönetimini kullanın'); CW.tens(s, -(8)); CW.remember(s, 'USA', 'SU', 'visit', 8, 'Zirve'); u.hawk = Math.max(-0.8, u.hawk - 0.05); }
     if (k === 'arms') {
       if (tr < -35) return CW.fail('Washington\'ın güveni çok düşük (' + CW.fmt(tr) + '); önce zirve ya da küçük adımlar gerekli');
-      if ((s.flags.armsControl || 0) >= 3) return CW.fail('Silah sınırlamanın bütün aşamaları tamamlandı'); s.flags.armsControl = Math.min(3, (s.flags.armsControl || 0) + 1); s.flags.armsTreatyT = s.t; u.defense = Math.max(0.04, u.defense - 0.006); CW.tens(s, -(10));
+      if ((s.flags.armsControl || 0) >= 3) return CW.fail('Silah sınırlamanın bütün aşamaları tamamlandı');
+      var lastA = Math.max(s.flags.armsTreatyT === undefined ? -1e9 : s.flags.armsTreatyT, s.flags.armsAppliedT === undefined ? -1e9 : s.flags.armsAppliedT); if (s.t - lastA < CW.TUNE.dip.armsGap) return CW.fail('Son silah sınırlama anlaşmasından bu yana ' + CW.TUNE.dip.armsGap + ' ay geçmedi'); // V0.9.6.1
+      s.flags.armsControl = Math.min(3, (s.flags.armsControl || 0) + 1); s.flags.armsTreatyT = s.t; s.flags.armsAppliedT = s.t; u.defense = Math.max(0.04, u.defense - 0.006); CW.tens(s, -(10));
       CW.Politics.factionShock(s, { mil: -4, reform: 3, techno: 2 }); CW.remember(s, 'USA', 'SU', 'treaty', 10, 'Silah sınırlama anlaşması');
       CW.hist(s, 'SSCB ve ABD silah sınırlama anlaşması imzaladı (aşama ' + s.flags.armsControl + ').', 2, 'diplomacy');
     }
