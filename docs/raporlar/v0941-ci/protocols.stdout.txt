@@ -1,0 +1,25 @@
+GEÇTİ Gizli imza kamu haberine veya tarih kaydına sızmaz; gerçek liman hakkı işler
+GEÇTİ Gizli kanal açık anlaşmayı kendiliğinden gizlemez
+GEÇTİ Yabancı gizli anlaşma erişimsiz oyuncu listesinde görünmez
+GEÇTİ Kamu üyeliği gizli bedeli ifşa etmez; gerçek ifşa yalnız tek ceza yaratır
+GEÇTİ Gizli anlaşma kaynak kontrolünü atlayamaz
+GEÇTİ Konferans katılım reddiyle gerçek kısmi anlaşma üretir
+GEÇTİ Aynı oturum tekrar işlenmez; bağlayıcı sonuç yoksa ödül yok
+GEÇTİ Konferans davetleri geçersiz devletle atomik reddedilir
+GEÇTİ Kısmi gündem önkoşul numaralarını korur ve sahipsiz maddeleri çıkarır
+GEÇTİ ABD hedefleri aylık oynamaz; ilerleme gerçek ilişkiyle değişir
+GEÇTİ ABD sıfır bütçede yeni teklif veya harcama yaratmaz
+GEÇTİ ABD hedef ülkesi kaybolunca güvenli yeniden değerlendirme yapılır
+GEÇTİ Arabuluculuk gerçek s.ties/s.pairs anlaşmazlığı ister; ideoloji yetmez
+GEÇTİ Taraf tutmak desteklenen ve diğer tarafın gerçek hafızasını etkiler
+GEÇTİ Gizlilik, konferans ve çok yıllı hedefler kayıt döngüsünde korunur
+GEÇTİ 27 tarihsel profil gerekçeli siyasi öncelik taşır; aynı teklif farklı değerlendirilir
+GEÇTİ 11 numaralı migrasyon idempotenttir; devlet anlaşmaları değişmez
+GEÇTİ Her madde türü eksik yükümlüyle kaynak veya kimlik tüketmeden reddedilir
+GEÇTİ Aynı ödenmeyen taksit aylar boyunca yeniden güvenilirlik cezası üretmez
+GEÇTİ Geçersiz gelen teklif kabulü karar kuyruğundan dosya silmez
+GEÇTİ İhtiyaç mektubu güncel lideri ve gerçek teklif maddelerini taşır
+GEÇTİ Dönem karnesi salt okunur ve hayatta kalma dışındaki göstergeleri içerir
+GEÇTİ Karne iç borcu dış borç sütununa ve yanlış para birimine katmaz
+GEÇTİ Güvenilen arabulucu gerçek saldırmazlık anlaşması ve sınırlı uzlaşma üretir
+Toplam: 24 geçti, 0 kaldı

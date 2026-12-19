@@ -22,14 +22,14 @@
     s.wars.forEach(function (w) { if (!w.active) return; var side = w.b.indexOf(target) >= 0 ? w.b : w.a.indexOf(target) >= 0 ? w.a : null; if (side && side.indexOf('USA') >= 0 && b.indexOf('USA') < 0) b.push('USA'); if (side) side.forEach(function (m) { if (m !== target && m !== 'SU' && m !== 'USA' && b.indexOf(m) < 0) b.push(m); }); });
     if (CW.Military.usProtects(s, target) && b.indexOf('USA') < 0) b.push('USA');
     var c = s.countries[target], trustUS = s.rel[target] && s.rel[target].USA ? s.rel[target].USA.trust : 0;
-    var usLevel = b.indexOf('USA') >= 0 ? 5 : (c && (c.suStatus === 'none' || !c.suStatus) && trustUS > 30 ? 3 : trustUS > 0 ? 2 : 0);
+    var usLevel = b.indexOf('USA') >= 0 ? 6 : (c && (c.suStatus === 'none' || !c.suStatus) && trustUS > 30 ? 3 : trustUS > 0 ? 2 : 0);
     return { b: b, sup: sup, usLevel: usLevel };
   };
 
   // Genelkurmay tahmini
   W.staff = function (s, target, goal) {
     var c = s.countries[target], J = W.joiners(s, target), P = W.prep(s, target);
-    var w = { a: ['SU'], b: [target].concat(J.b), supA: [], supB: J.sup, suSide: 1, suLevel: 5, usSide: J.usLevel ? -1 : 0, usLevel: J.usLevel, type: 'interstate', insurgent: null };
+    var w = { a: ['SU'], b: [target].concat(J.b), supA: [], supB: J.sup, suSide: 1, suLevel: 6, usSide: J.usLevel ? -1 : 0, usLevel: J.usLevel, type: 'interstate', insurgent: null };
     var A = Mi().strength(s, w, 1) * (P && P.mob && s.t >= P.mob ? 1.15 : 1) * (s.econ.policy.defense < 0.07 ? 0.85 : 1);
     var B = Mi().strength(s, w, -1);
     var ratio = A / (A + B);
@@ -123,7 +123,7 @@
     if (kind === 'mob') {
       if (P.mob) return CW.fail(s.t < P.mob ? 'Seferberlik hazırlığı sürüyor (' + (P.mob - s.t) + ' ay kaldı)' : 'Seferberlik hazırlığı tamamlandı');
       if (s.econ.policy.defense < 0.06) return CW.fail('Savunma bütçesi seferberlik için çok düşük (en az %6)');
-      P.mob = s.t + 3; CW.Economy.addDomestic(s, 1.5, 'Seferberlik hazırlığı', 60); s.tension += 4;
+      P.mob = s.t + 3; CW.Economy.addDomestic(s, 1.5, 'Seferberlik hazırlığı', 60); CW.tens(s, 4);
       CW.remember(s, target, 'SU', 'threat', -12, 'Sovyet birlikleri sınıra yığıldı');
       CW.Politics.factionShock(s, { mil: 3, reform: -2 });
       CW.hist(s, 'Genelkurmay ' + T.name + ' sınırında seferberlik hazırlığına başladı.', 2, 'military');

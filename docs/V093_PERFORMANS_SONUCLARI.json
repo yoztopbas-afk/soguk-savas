@@ -1,0 +1,166 @@
+{
+  "source": "73e1627f064a837a77bbc2154d151a1aea85ea01",
+  "run": 49432962830,
+  "date": "2026-12-15",
+  "method": "Aynı AMD EPYC 7763/Node22.23.5 üzerinde iki sıralı kampanya, seed7,634 ay,Guard kapalı; Node işlem RSS örneklemesi.",
+  "measurements": [
+    {
+      "sha": "a4f7445ea8daa857cff9b284bb78b62fe9246d73",
+      "node": "v22.23.5",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "logicalCpus": 4,
+      "seed": 7,
+      "worker": 1,
+      "months": 634,
+      "elapsedMs": 20557.780827,
+      "cpuUsage": {
+        "user": 26272243,
+        "system": 360686
+      },
+      "rssMiB": 193.1953125,
+      "first1953": {
+        "months": 10,
+        "meanMs": 32.4837504,
+        "p95Ms": 109.262155
+      },
+      "years1990": {
+        "months": 120,
+        "meanMs": 36.47811214999997,
+        "p95Ms": 74.88507100000061
+      },
+      "all": {
+        "months": 634,
+        "meanMs": 32.32874011671926,
+        "p95Ms": 70.04436200000055
+      },
+      "saveBytes": 1516363,
+      "stateDigest": "dd6a541e6bc32a45ba6384ff36231f86a0f506eb3b69e9e5c37b0ec386a347eb",
+      "targets": {
+        "first1953": 25,
+        "years1990": 45,
+        "saveBytes": 1500000
+      },
+      "largestFields": [
+        [
+          "countries",
+          196246
+        ],
+        [
+          "history",
+          183454
+        ],
+        [
+          "tmem",
+          169154
+        ],
+        [
+          "memory",
+          155780
+        ],
+        [
+          "stats",
+          155292
+        ],
+        [
+          "ties",
+          142874
+        ]
+      ],
+      "invalidNumbers": [],
+      "unappliedDecisions": [],
+      "shortage": 0.8409258907990163,
+      "debt": 803.3436524280976,
+      "finance": {
+        "due": 12.440113093535006,
+        "draw": 0,
+        "deposit": 0,
+        "emission": 6.527611976994137,
+        "policyEmission": 6.527611976994137,
+        "forcedEmission": 0,
+        "bonds": 18.96772507052914,
+        "capacity": 40.34806643409253,
+        "confidence": 1,
+        "cash": 0
+      }
+    },
+    {
+      "sha": "73e1627f064a837a77bbc2154d151a1aea85ea01",
+      "node": "v22.23.5",
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "logicalCpus": 4,
+      "seed": 7,
+      "worker": 1,
+      "months": 634,
+      "elapsedMs": 21917.534089999997,
+      "cpuUsage": {
+        "user": 27105485,
+        "system": 308669
+      },
+      "rssMiB": 208.3359375,
+      "first1953": {
+        "months": 10,
+        "meanMs": 31.501052000000005,
+        "p95Ms": 112.05398899999997
+      },
+      "years1990": {
+        "months": 120,
+        "meanMs": 38.973603541666805,
+        "p95Ms": 77.15381499999785
+      },
+      "all": {
+        "months": 634,
+        "meanMs": 34.45870857728707,
+        "p95Ms": 75.80543899999975
+      },
+      "saveBytes": 1618259,
+      "stateDigest": "2fcb5b4a0f2fb279a841fdcd083400963989a828069cacf5fb53d2b37946560e",
+      "targets": {
+        "first1953": 25,
+        "years1990": 45,
+        "saveBytes": 1500000
+      },
+      "largestFields": [
+        [
+          "countries",
+          229975
+        ],
+        [
+          "history",
+          191284
+        ],
+        [
+          "memory",
+          173286
+        ],
+        [
+          "tmem",
+          162927
+        ],
+        [
+          "stats",
+          154942
+        ],
+        [
+          "ties",
+          142021
+        ]
+      ],
+      "invalidNumbers": [],
+      "unappliedDecisions": [],
+      "shortage": 0.5493442584987932,
+      "debt": 367.1102725150647,
+      "finance": {
+        "due": 5.732573661657909,
+        "draw": 0,
+        "deposit": 0,
+        "emission": 2.558685988379949,
+        "policyEmission": 2.558685988379949,
+        "forcedEmission": 0,
+        "bonds": 8.291259650037858,
+        "capacity": 22.399350413014655,
+        "confidence": 1,
+        "cash": 0
+      }
+    }
+  ]
+}

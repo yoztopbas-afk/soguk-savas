@@ -1,0 +1,62 @@
+{
+  "which": "current",
+  "source": "d86ae2f712e7b346554007a524db989c5f5adfa4",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logicalCpus": 4,
+  "node": "v22.24.0",
+  "seed": 7,
+  "worker": 1,
+  "months": 634,
+  "outcome": "targetReached",
+  "elapsedMs": 20557.519952,
+  "rssMiB": 219.734375,
+  "first1953": {
+    "months": 10,
+    "meanMs": 28.583765,
+    "p95Ms": 98.586084
+  },
+  "years1990": {
+    "months": 120,
+    "meanMs": 35.52925128333325,
+    "p95Ms": 70.42205699999977
+  },
+  "all": {
+    "months": 634,
+    "meanMs": 32.35223055678235,
+    "p95Ms": 68.63898400000107
+  },
+  "saveBytes": 1649435,
+  "badNumbers": [],
+  "final": {
+    "t": 634,
+    "date": "Ocak 2006",
+    "treasury": 0,
+    "committed": 0,
+    "spent": 0,
+    "refunded": 0,
+    "escrow": 0,
+    "money": 693.4342385467373,
+    "budget": -45.84745082129018,
+    "domesticDebt": 358.29605581965546,
+    "externalDebt": 0,
+    "interest": 20.281542720248382,
+    "gdp": 571.7022683485495,
+    "capacity": {
+      "agri": 165.27838822929527,
+      "energy": 149.80443904630232,
+      "heavy": 301.54861713394394,
+      "consumer": 105.08918810905121,
+      "defense": 138.8565476264347,
+      "infra": 126.43075979411796,
+      "housing": 103.79602874815825,
+      "social": 69.65919512766246
+    },
+    "consumerOutput": 79.87156630650713,
+    "foodOutput": 109.10931049192199,
+    "housingOutput": 23.277698258655743,
+    "living": 2.009262477640808,
+    "shortage": 0.5798422801249913,
+    "satisfaction": 32.32992105529138,
+    "reserves": 12140.226349547305
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "baseline": "dbd1235d60d6327b4219ff1084f528cb93f10543",
+  "change": "Salt okunur karne: sadece kind=ext dis borc anaparasi; aylik simülasyon/RNG degismez",
+  "seed": 9405,
+  "worker": 1,
+  "months": 3,
+  "rows": [
+    {
+      "month": 0,
+      "stateHash": 3161395055,
+      "equal": true,
+      "observerPure": true
+    },
+    {
+      "month": 1,
+      "stateHash": 1161189979,
+      "equal": true,
+      "observerPure": true
+    },
+    {
+      "month": 2,
+      "stateHash": 1732295353,
+      "equal": true,
+      "observerPure": true
+    },
+    {
+      "month": 3,
+      "stateHash": 3437668327,
+      "equal": true,
+      "observerPure": true
+    }
+  ]
+}

@@ -129,7 +129,7 @@
   // Her biri bir bulgu listesi döndürür: { k, dom, kind ('risk'|'opp'), inst?, title, r (0–1), eta ({m,lo,hi}|null), conf, src, causes[], recs[], link, assume? }
   var D = W.DET = [];
   var det = function (fn) { D.push(fn); };
-  var mkConf = function (s, inst, base, eta, extra) { var sk = W.skill(s, inst), c = base * (eta && eta.m > 0 ? Math.exp(-eta.m / 36) * (eta.noise || 1) : 1) * CW.clamp(0.8 + 0.04 * (sk - 5), 0.6, 1) * (extra || 1); return CW.clamp(c, 0.1, 0.95); };
+  var mkConf = function (s, inst, base, eta, extra) { var sk = W.skill(s, inst), c = (CW.Ministers && CW.Ministers.ill(W.head(s, inst)) ? 0.75 : 1) * base * (eta && eta.m > 0 ? Math.exp(-eta.m / 36) * (eta.noise || 1) : 1) * CW.clamp(0.8 + 0.04 * (sk - 5), 0.6, 1) * (extra || 1); return CW.clamp(c, 0.1, 0.95); };
   var horizon = function (s, inst) { return Math.max(18, 30 + 3 * (W.skill(s, inst) - 5)); };
   var analyzeCause = function (s, id) { var p = CW.Economy.analyze(s).problems.filter(function (x) { return x.id === id; })[0]; return p ? [p.cause] : []; };
   // Ekonomi göstergesi: önce tahmin motoru, yoksa son 12 ayın eğilimi
@@ -148,7 +148,7 @@
     if (!eta && !fcOk) { var st = s.stats.slice(-12).map(function (x) { return x.bal / Math.max(1, x.gdp * e.P); }); eta = W.eta(cur, W.fit(st), -0.03, -1); if (eta) eta.src = 'trend'; }
     return mkEco(s, { k: 'fin:deficit', dom: 'fin', sev: 0.6, eta: eta, over: (-0.03 - cur) / 0.05, title: 'Bütçe açığı büyüyor (GSYH\'nin %' + f1(-cur * 100) + '\'i → %3)', causes: ['Harcamalar: yatırım ' + f1(e.budget.exp.invest) + ', savunma ' + f1(e.budget.exp.defense) + ', sosyal ' + f1(e.budget.exp.social || 0) + ' milyar ₽/yıl.', 'Açığın %' + f0(e.policy.emission * 100) + '\'i para basılarak finanse ediliyor.'], recs: ecoRecs(s, 'deficit') });
   });
-  det(function (s) { var e = s.econ, gp = e.gdp * e.P, cur = (e.domDebt || 0) / gp, eta = W.fcEta(s, 'dd', e.domDebt || 0, 0.5 * gp, 1); if (eta === null) { eta = W.eta(cur, W.fit(s.stats.slice(-12).map(function (x) { return x.dd / Math.max(1, x.gdp * e.P); })), 0.5, 1); if (eta) eta.src = 'trend'; } return mkEco(s, { k: 'fin:debt', dom: 'fin', sev: 0.5, eta: eta, title: 'İç borç yükü artıyor (GSYH\'nin %' + f0(cur * 100) + '\'i → %50)', causes: ['Faiz gideri ' + f1(e.budget.exp.interest || 0) + ' milyar ₽/yıl.', 'Açıklar tahvil ihracıyla kapanıyor.'], recs: ecoRecs(s, 'debt') }); });
+  det(function (s) { var e = s.econ, gp = e.gdp * e.P, cur = (e.domDebt || 0) / gp, eta = W.fcEta(s, 'dd', e.domDebt || 0, 0.5 * gp, 1); if (eta === null) { eta = W.eta(cur, W.fit(s.stats.slice(-12).map(function (x) { return x.dd / Math.max(1, x.gdp * e.P); })), 0.5, 1); if (eta) eta.src = 'trend'; } return mkEco(s, { k: 'fin:debt', dom: 'fin', sev: 0.5, eta: eta, title: 'İç borç yükü artıyor (GSYH\'nin %' + f0(cur * 100) + '\'i → %50)', causes: ['Faiz gideri ' + f1(e.budget.exp.interest || 0) + ' milyar ₽/yıl.', 'Açıklar tahvil ihracıyla kapanıyor.'].concat((function () { var dp = CW.Economy.debtPath ? CW.Economy.debtPath(s) : null; return dp ? ['Mevcut politikalarla 10 yıl sonra GSYH\'nin %' + f0(dp.y10 * 100) + '\'i' + (dp.snow ? '; faiz (%' + f1(dp.r * 100) + ') büyümeyi (%' + f1(dp.g * 100) + ') aşıyor: kartopu etkisi.' : '.')] : []; })()), recs: ecoRecs(s, 'debt') }); });
   det(function (s) { var e = s.econ, eta = ecoEta(s, 'res', 'res', e.reserves, 400, -1); return mkEco(s, { k: 'fin:fx', dom: 'fin', sev: 0.9, eta: eta, over: (400 - e.reserves) / 400, title: eta && eta.m === 0 ? 'Döviz rezervi kritik (' + f0(e.reserves) + ' milyon $)' : 'Döviz rezervi eriyor (' + f0(e.reserves) + ' milyon $ → 400)', causes: ['Yıllık ihracat ' + f0(e.trade ? e.trade.exp : 0) + ', ithalat ' + f0(e.trade ? e.trade.imp : 0) + ' milyon $.', 'Tahıl, makine ve dış borç servisi yalnızca dövizle ödenir.'], recs: ecoRecs(s, 'fx') }); });
   det(function (s) { // dış borç yükü
     var e = s.econ, ext = CW.sum(e.debt.filter(function (d) { return d.kind === 'ext'; }), function (d) { return d.principal; }), ex = e.trade ? e.trade.exp : 0; if (!ext || !ex) return null;
@@ -283,6 +283,19 @@
     var recs = [dipRec(s, 'visit', 'USA', 'Gerilim −2, ABD\'nin güveni artar')];
     return { k: 'dip:tension', dom: 'dip', kind: 'risk', title: 'Uluslararası gerilim tırmanıyor (' + f0(s.tension) + ' → 72)', r: 0.65 * (eta.m === 0 ? 0.9 : 0.35 + 0.6 * prox(eta.m, H)), eta: eta, src: 'trend', conf: mkConf(s, 'foreign', 0.5, eta), causes: ['Yüksek gerilim süper güç krizi ve silahlanma yarışı olasılığını artırır.'], recs: recs, link: 'military' };
   });
+  // V0.9: ortak ve büyük ülkelerde rejim değişikliği riski — yalnızca KGB'nin bildiği değerlerden (bilinen dünya)
+  det(function (s) {
+    if (!CW.Know) return null; var out = [];
+    W.KEYP(s).forEach(function (id) {
+      var c = s.countries[id]; if (!c || !c.alive || id === 'USA') return; var cr = CW.Know.coupRisk(s, id); if (cr.hidden || cr.v < 0.3) return;
+      var st = CW.Know.num(s, id, 'stab'), dk = CW.Know.focs(s, id), top = null;
+      if (!dk.hidden) dk.f.forEach(function (x) { if (dk.coal.indexOf(x.k) >= 0 || !x.sat) return; var v = x.sup.v * (1 - x.sat.v) * (x.org ? x.org.v : 0.5); if (!top || v > top.v) top = { k: x.k, v: v }; });
+      out.push({ k: 'dip:regime:' + id, dom: 'dip', kind: 'risk', title: CW.cname(s, id) + ': rejim değişikliği riski (tahmin %' + f0(cr.lo * 100) + '–%' + f0(cr.hi * 100) + ')', r: 0.45 + 0.4 * cr.v * (c.gdp > 30 ? 1.1 : 1), eta: null, src: 'now', conf: mkConf(s, 'foreign', cr.conf, null),
+        causes: ['KGB tahmini: istikrar %' + f0(st.lo * 100) + '–%' + f0(st.hi * 100) + ' (' + CW.Know.ageTxt(st.age) + ').' + (top ? ' En hoşnutsuz güçlü kesim: ' + CW.Polity.TYPES[top.k].n.toLowerCase() + '.' : '')],
+        recs: [dipRec(s, 'aid', id, 'Ekonomik destek yönetimin tabanını güçlendirir'), { a: 'nav', link: 'country:' + id, name: 'Ülke dosyasında güç odaklarını incele', cost: '—', gain: 'Kimin harekete geçebileceğini görürsünüz', risk: 'Tahmin aralığı istasyon düzeyine bağlı.', time: '—' }], link: 'country:' + id });
+    });
+    return out.sort(function (a, b) { return b.r - a.r; }).slice(0, 2);
+  });
   det(function (s) { // fırsat: güveni yüksek, ekonomik bağı zayıf ülke
     var best = null; Object.keys(s.rel).forEach(function (id) { var c = s.countries[id]; if (!c || !c.alive || id === 'USA' || id === 'SU') return; var R = s.rel[id].SU; if (R.trust > 35 && R.econ < 30 && c.gdp > 8) { var sc = R.trust + c.gdp / 5 - R.econ; if (!best || sc > best.sc) best = { id: id, sc: sc }; } });
     if (!best) return null; var c = s.countries[best.id];
@@ -372,9 +385,67 @@
   W.OPEN = 0.3; W.CLOSE = 0.2;
   var note = function (s, e, title, text, crit) {
     var w = s.warn; if (w.nm >= W.MAXNOTES && !crit) return;
+    if (!crit && CW.Ministers && e.inst && CW.Ministers.quiet(s, e.inst)) return; // V0.9 (§16.2): sağlığı kötü bakanın raporları seyrek
     w.nm++; e.nt = (e.nt || 0) + 1; s.notes.unshift({ id: 'w' + s.t + '_' + w.nm + '_' + CW.hashStr(e.k), t: s.t, kind: 'warn', title: title, text: text || '', link: 'warn:' + e.k, read: false, critical: !!crit });
     if (s.notes.length > 250) s.notes.length = 250;
   };
+  // ---------- V0.9 (§14.4): uzun vadeli erken uyarı (3–5 yıl) ----------
+  // Ortak tahmin çekirdeği (CW.Forecast.step, dünya akışları dahil) 60 ay yürütülür: yılda bir ya da politika değişince
+  // (en sık 6 ayda bir). Yalnızca kısa ufkun (W.HZ) ötesindeki eşik aşımları uzun vadeli dosya olur.
+  // Geçmiş uzun vadeli tahminlerin isabeti ölçülür (w.lt.acc); bildirilen güven bu isabet oranıyla kalibre edilir.
+  W.LTH = 60;
+  W.LTK = {
+    food: { dom: 'agri', name: 'Gıda dengesi açığa dönecek', thr: 1.0, dir: -1, now: function (s) { return s.econ.foodBal; }, cause: 'Nüfus ve tüketim artışı tarım üretiminin önüne geçiyor.', pid: 'food' },
+    energy: { dom: 'energy', name: 'Enerji üretimi talebin gerisine düşecek', thr: 1.0, dir: -1, now: function (s) { return s.econ.energyBal; }, cause: 'Sanayi büyümesi ve müttefik talebi enerji yatırımlarını aşıyor.', pid: 'energy' },
+    fx: { dom: 'fin', name: 'Döviz rezervi kritik düzeye inecek', thr: 400, dir: -1, now: function (s) { return s.econ.reserves; }, cause: 'İthalat ve borç servisi ihracat gelirini aşıyor.', pid: 'fx' },
+    debt: { dom: 'fin', name: 'İç borç GSYH\'nin yarısını aşacak', thr: 0.5, dir: 1, now: function (s) { return (s.econ.domDebt || 0) / Math.max(1, s.econ.gdp * s.econ.P); }, cause: 'Bütçe açıkları tahvil ihracıyla kapanıyor; faiz yükü büyüyor.', pid: 'debt' },
+    sat: { dom: 'pol', name: 'Halk memnuniyeti kriz eşiğine inecek', thr: 30, dir: -1, now: function (s) { return s.satisfaction; }, cause: 'Yaşam standardı beklentilerin gerisinde kalıyor.', pid: 'consumer' }
+  };
+  W.ltInit = function (s) { var w = W.init(s); if (!w.lt) w.lt = { t: -99, key: null, at: {}, pred: [], acc: {}, seen: {}, gone: {} }; return w.lt; };
+  W.longRun = function (s, force) {
+    var lt = W.ltInit(s), key = W.fcKey(s);
+    var due = force || s.t - lt.t >= 12 || (lt.key !== key && s.t - lt.t >= 6);
+    if (!due) return lt;
+    var prev = lt.at; lt.t = s.t; lt.key = key; lt.at = {};
+    var c = W.leanClone(s); c.rng = CW.hashStr('lt|' + s.seed + '|' + s.t) >>> 0;
+    var v0 = {}; Object.keys(W.LTK).forEach(function (k) { v0[k] = W.LTK[k].now(c); });
+    for (var m = 1; m <= W.LTH && c.phase === 'play'; m++) {
+      CW.Forecast.step(c);
+      Object.keys(W.LTK).forEach(function (k) { if (lt.at[k] !== undefined) return; var K = W.LTK[k], v = K.now(c); if (K.dir < 0 ? v <= K.thr : v >= K.thr) lt.at[k] = m; });
+    }
+    W.ltRuns = (W.ltRuns || 0) + 1;
+    // Önlem alındıysa: önceki hesapta görülen risk artık görülmüyorsa nedeni kaydedilir (dosyanın kapanış notunda gösterilir)
+    Object.keys(prev || {}).forEach(function (k) { if (lt.at[k] === undefined) lt.gone[k] = { t: s.t, why: lt.key !== key ? 'politika değişikliğinden sonra' : 'yeni yıllık hesapta' }; else if (lt.at[k] > (prev[k] - 12) + 12) lt.gone[k] = { t: s.t, later: true }; });
+    // Yeni tahminleri isabet ölçümüne kaydet (aynı risk için açık tahmin varsa yenisi eklenmez)
+    Object.keys(lt.at).forEach(function (k) { if (lt.at[k] <= W.HZ) return; if (lt.pred.some(function (p) { return p.k === k && p.res === undefined; })) return; lt.pred.push({ k: k, t: s.t, m: lt.at[k] }); });
+    return lt;
+  };
+  W.ltAcc = function (s, k) { var lt = W.ltInit(s), a = lt.acc[k] || [0, 0], all = Object.keys(lt.acc).reduce(function (x, kk) { return [x[0] + lt.acc[kk][0], x[1] + lt.acc[kk][1]]; }, [0, 0]); return { k: a, all: all, rate: (all[0] + 1) / (all[1] + 2) }; };
+  W.ltMonth = function (s) {
+    var lt = W.ltInit(s);
+    Object.keys(W.LTK).forEach(function (k) { var K = W.LTK[k], v = K.now(s); if (K.dir < 0 ? v <= K.thr : v >= K.thr) lt.seen[k] = s.t; });
+    lt.pred.forEach(function (p) {
+      if (p.res !== undefined) return;
+      var lo = p.t + Math.round(p.m * 0.6), hi = p.t + Math.round(p.m * 1.4) + 6;
+      if ((lt.seen[p.k] || -1) >= lo && (lt.seen[p.k] || -1) <= hi) p.res = 1; else if (s.t > hi) p.res = 0;
+      if (p.res !== undefined) { var a = lt.acc[p.k] || (lt.acc[p.k] = [0, 0]); a[0] += p.res; a[1] += 1; }
+    });
+    lt.pred = lt.pred.filter(function (p) { return p.res === undefined || s.t - p.t < 120; }).slice(-40);
+  };
+  det(function (s) {
+    var lt = W.ltInit(s); if (!lt.at) return null; var out = [], el = s.t - lt.t, cal = W.ltAcc(s).rate;
+    Object.keys(lt.at).forEach(function (k) {
+      var K = W.LTK[k], m = lt.at[k] - el; if (m <= W.HZ || m > W.LTH) return;
+      var eta = { m: m, lo: Math.max(W.HZ, Math.round(m * 0.6)), hi: Math.round(m * 1.4) + 6, src: 'lt' }, A = W.ltAcc(s, k);
+      var conf = CW.clamp(mkConf(s, DEPTI[K.dom] || 'economy', 0.7, eta) * (0.5 + cal), 0.1, 0.8);
+      var recs = K.pid === 'consumer' ? [] : ecoRecs(s, K.pid);
+      out.push({ k: 'lt:' + k, dom: K.dom, kind: 'risk', title: 'Uzun vadeli öngörü: ' + K.name + ' (~' + CW.fmt(m / 12, 1) + ' yıl)', r: 0.3 + 0.2 * prox(m, W.LTH), eta: eta, src: 'lt', conf: conf,
+        causes: [K.cause, 'Mevcut politikalar sürerse model eşiğe yaklaşık ' + Math.round(m) + ' ay içinde ulaşıyor (aralık ' + eta.lo + '–' + eta.hi + ' ay).', 'Geçmiş uzun vadeli tahminlerin isabeti: ' + (A.all[1] ? A.all[0] + '/' + A.all[1] + ' (güven buna göre ayarlandı)' : 'henüz ölçülmedi (güven temkinli)') + '.'],
+        recs: recs, link: K.dom === 'pol' ? 'overview' : 'economy', assume: 'Hasat, dünya ekonomisi ve petrol fiyatı bugünkü eğilimle; savaşlar ve büyük olaylar hesaba katılmadı.' });
+    });
+    return out;
+  });
+  var DEPTI = { agri: 'economy', energy: 'economy', fin: 'economy', pol: 'party' };
   W.scan = function (s) { // dedektörleri çalıştırır (yan etkisiz)
     var found = {};
     D.forEach(function (fn) {
@@ -399,6 +470,7 @@
     var w = W.init(s); w.nm = 0;
     W.record(s);
     W.forecast(s);
+    if (!s._fc) { W.ltMonth(s); if (CW.monthOf(s.t) === 0 || W.ltInit(s).key !== W.fcKey(s)) W.longRun(s); }
     var found = W.scan(s), L = w.list, ord = Object.keys(found).sort(function (a, b) { return found[b].r - found[a].r; });
     ord.forEach(function (k) {
       var x = found[k], e = L[k], b = W.band(x.r);
@@ -431,17 +503,44 @@
     });
     var res = Object.keys(L).filter(function (k) { return L[k].st === 'resolved'; }).sort(function (a, b) { return L[a].resolvedT - L[b].resolvedT; });
     while (res.length > 30) delete L[res.shift()];
+    W.revalidate(s);
     w.last = s.t;
+  };
+  // V0.9: önerinin hâlâ uygulanabilir olup olmadığı (bitmiş savaş, ölmüş aday, yok olmuş ülke, bitmiş proje). Neden döner; geçerliyse null.
+  W.recCheck = function (s, r) {
+    if (!r) return 'öneri yok';
+    switch (r.a) {
+      case 'war': return s.wars.some(function (w) { return w.id === r.x && w.active; }) ? null : 'savaş sona erdi';
+      case 'dip': return r.x && (!s.countries[r.x] || !s.countries[r.x].alive) ? 'ülke artık yok' : null;
+      case 'appoint': var c = s.chars[r.x]; return !c || !c.alive || c.arrested || c.retired ? 'aday artık görevlendirilemez' : null;
+      case 'proj': return s.sci.active.some(function (p) { return p.id === r.id; }) ? null : 'proje artık yürümüyor';
+      case 'rep': case 'repInv': case 'repTr': return r.x && !s.reps[r.x] ? 'cumhuriyet bulunamadı' : null;
+    }
+    return null;
+  };
+  W.revalidate = function (s) {
+    var L = W.init(s).list;
+    Object.keys(L).forEach(function (k) { var e = L[k]; if (e.st === 'resolved') return; (e.recs || []).forEach(function (r) { var why = W.recCheck(s, r); if (why) r.dis = 'Artık geçerli değil: ' + why; }); });
+  };
+  // V0.9 (§14.4): uzun vadeli risk neden azaldı / sürüyor — kapanışta açıklanır
+  var ltWhy = function (s, e) {
+    if (e.k.indexOf('lt:') !== 0) return ''; var k = e.k.slice(3), lt = W.ltInit(s), g = lt.gone[k]; if (!g) return '';
+    if (g.later) return ' Model eşiğin ufkun ötesine kaydığını gösteriyor; risk tamamen kalkmadı.';
+    var e2 = s.econ, bits = [];
+    if (k === 'food') bits.push('gıda dengesi %' + Math.round(e2.foodBal * 100)); if (k === 'energy') bits.push('enerji dengesi %' + Math.round(e2.energyBal * 100));
+    if (k === 'fx') bits.push('rezerv ' + f0(e2.reserves) + ' milyon $, yıllık ihracat ' + f0(e2.trade ? e2.trade.exp : 0)); if (k === 'debt') bits.push('bütçe dengesi ' + f1(e2.budget.bal) + ' milyar ₽');
+    return ' Uzun vadeli hesap ' + g.why + ' yenilendi: mevcut politikalarla eşiğe 5 yıl içinde ulaşılmıyor' + (bits.length ? ' (' + bits.join(', ') + ')' : '') + '.';
   };
   var resolve = function (s, e, quiet) {
     var was = e.st; e.lastPeak = e.peak; e.st = 'resolved'; e.resolvedT = s.t; e.calm = 0; e.r = 0; e.band = 0;
     // Yalnızca oyuncuya daha önce bildirilmiş (ya da takip edilen) dosyaların çözümü bildirilir; hiç zil çalmamış 'Dikkat' dosyaları sessizce kapanır
-    if (!quiet && ((e.nt || 0) > 0 || e.follow)) { var h = W.head(s, e.inst); note(s, e, (e.kind === 'opp' ? 'Fırsat sona erdi: ' : 'Çözüldü: ') + e.title, e.dept + (h ? ' (' + h.name + ')' : '') + (e.kind === 'opp' ? ' bildiriyor: koşullar değişti, fırsat artık geçerli değil.' : ' bildiriyor: koşullar düzeldi; gösterge üç aydır uyarı eşiğinin altında.') + (was === 'arch' ? ' (arşivdeydi)' : '')); }
+    if (!quiet && ((e.nt || 0) > 0 || e.follow)) { var h = W.head(s, e.inst); note(s, e, (e.kind === 'opp' ? 'Fırsat sona erdi: ' : 'Çözüldü: ') + e.title, e.dept + (h ? ' (' + h.name + ')' : '') + (e.kind === 'opp' ? ' bildiriyor: koşullar değişti, fırsat artık geçerli değil.' : ' bildiriyor: koşullar düzeldi; gösterge üç aydır uyarı eşiğinin altında.') + ltWhy(s, e) + (was === 'arch' ? ' (arşivdeydi)' : '')); }
   };
   // Oyuncu bir işlem yaptıktan sonra: bildirim üretmeden yeniden değerlendir (tahmin politika değiştiyse yenilenir)
   W.refresh = function (s) {
     if (W.off) return; var w = W.init(s); W.forecast(s); var found = W.scan(s);
     Object.keys(w.list).forEach(function (k) { var e = w.list[k]; if (e.st === 'resolved') return; if (found[k]) { var seen = e.seen, peak = e.peak; copyIn(e, found[k], s); e.hist.pop(); e.seen = seen; e.peak = Math.max(peak, e.band); } else { e.calming = true; e.eta = null; } });
+    W.revalidate(s);
   };
   W.ensure = function (s) { var w = W.init(s); if (w.last < 0 && !W.off) W.month(s, true); return w; };
 
@@ -453,6 +552,7 @@
   // Önerinin uygulanması: yalnızca bu beyaz listedeki gerçek motor işlemleri
   W.exec = function (s, k, i) {
     var e = W.init(s).list[k]; if (!e || e.st === 'resolved') return CW.fail('Uyarı bulunamadı'); var r = e.recs[+i]; if (!r) return CW.fail('Öneri bulunamadı');
+    var why = W.recCheck(s, r); if (why) { r.dis = 'Artık geçerli değil: ' + why; return CW.fail('Bu öneri artık uygulanamaz: ' + why + '.'); } // V0.9
     var out;
     switch (r.a) {
       case 'eco': out = CW.Economy.applyOption(s, r.id); break;
@@ -485,7 +585,7 @@
   // ---------- Sorgular ----------
   W.etaTxt = function (eta) { if (!eta) return 'süre belirsiz'; if (eta.m <= 0) return 'şu anda yaşanıyor'; return eta.lo === eta.hi ? '~' + eta.m + ' ay' : eta.lo + '–' + eta.hi + ' ay içinde'; };
   W.RISK = ['Düşük', 'Orta', 'Yüksek', 'Çok yüksek'];
-  W.SRC = { fc: 'Gosplan tahmin modeli (mevcut politikalar sürerse)', trend: 'son aylardaki eğilimin sürmesi varsayımı', cond: 'koşullu değerlendirme', rule: 'yerleşik kural (süre sayacı)', now: 'mevcut durum' };
+  W.SRC = { lt: 'ortak tahmin çekirdeğinin 5 yıllık hesabı (mevcut politikalar ve dünya eğilimleri sürerse)', fc: 'Gosplan tahmin modeli (mevcut politikalar sürerse)', trend: 'son aylardaki eğilimin sürmesi varsayımı', cond: 'koşullu değerlendirme', rule: 'yerleşik kural (süre sayacı)', now: 'mevcut durum' };
   W.active = function (s, st) { var w = W.ensure(s); return Object.values(w.list).filter(function (e) { return st ? e.st === st : e.st === 'active'; }).sort(function (a, b) { return (b.band - a.band) || (b.r - a.r); }); };
   W.count = function (s) { return W.active(s).filter(function (e) { return e.kind !== 'opp'; }).length; };
 })();

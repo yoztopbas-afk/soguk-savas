@@ -5,6 +5,14 @@
 (function () {
   'use strict';
   CW.TUNE = {
+    // KALİBRASYON: tarımda makineleşme ve girdilerin olgun dönemde yayılması; tarihsel kesinlik değildir.
+    agri: { earlyRate: 0.027, catchupYears: 25, lateRate: 0.01 },
+    // KALİBRASYON: iç piyasada tasarruf akışı ve borç çevirme güveni; bir borç tavanı değildir.
+    credit: { savingShare: 0.15, liquidShare: 0.5, debtKnee: 0.5, inflationKnee: 0.08, serviceKnee: 0.2, protest: 2 },
+    // KALİBRASYON: siyasi pazarlık modeli; tarihsel kişilik veya suçlama değildir.
+    geo: { memoryMonths: 60, personalWeight: 0.35, credWeight: 15, promiseGain: 0.02, promiseLoss: 0.08, talkMonths: 6, reviewMonths: 3, offerMonths: 3, maxOffers: 2, usCarryMonths: 6, aidFraction: 0.2, aidMax: 120, leaderWaste: 0.25, covertCost: 12, allyGrant: 140, allyStability: 0.02, covertMonthly: 2, rebelCost: 60, warFraction: 0.1, crisisCooldown: 60, supportStep: 0.02, supportCap: 0.1, reviewCooldown: 24,
+    persona: { low: 0.25, range: 501, sovShare: 0.7, cap: 20, diplomacy: 2, ideology: 4, reliability: 8, baseCost: 18, accessCost: 5, pragmaticGain: 3, guaranteeGain: 2, ambitionGain: 3, scoreLow: -30, scoreHigh: 15 },
+    network: { maturity: 60, clearing: 0.6, trade: 0.2, tech: 0.05, aid: 0.1, cap: 0.75, bw: 0.15, economic: 0.5, dollarCap: 0.8 } },
     // --- Kıtlık (economy.js, politics.js) ---
     short: {
       satSlope: 40,        // kıtlık 0–0.3 arası: memnuniyet −40 × kıtlık
@@ -17,9 +25,9 @@
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     fx: {
-      energyMkt0: 2500,    // dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (milyon $/ay; ~30 milyar $/yıl). Satış bu ölçeğe yaklaştıkça
-                           // ek satışın getirisi azalır: 1988'de ~7 milyar $/ay, 2006'da ~12 milyar $/ay (tarihsel Sovyet/Rusya satışları bunun altında)
-      energyMktGrow: 0.03, // yıllık pazar büyümesi
+      energyMkt0: 1800,    // dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (milyon $/ay; ~21,6 milyar $/yıl). Satış bu ölçeğe yaklaştıkça
+                           // ek satışın getirisi azalır: 1988'de ~4,3 milyar $/ay, 2006'da ~6,7 milyar $/ay (tarihsel Sovyet/Rusya satışları bunun altında)
+      energyMktGrow: 0.025, // yıllık pazar büyümesi
       absorbOn: 0.04,      // ithalat politikası açıkken rezerv hedefi üstündeki fazlanın aylık harcanma oranı
       absorbOnMax: 2.5,    // rezerv hedefin çok üstündeyse oran en fazla bu kat hızlanır
       absorbOff: 0.02,     // politika kapalıyken: hedefin 2 katı üstündeki fazlanın aylık harcanma oranı
@@ -76,11 +84,18 @@
       // fırtına seçeneği: 12 ay ek verimlilik, ardından 12 ay daha büyük kayıp (yıllık)
       stormUp: 0.005, stormDown: 0.0075, stormSat: -1.5
     },
+    // KALİBRASYON: gizlilik ve arabuluculuk siyasi sonuçları; tarihsel kesinlik değildir.
+    protocol: { leakTrust: 4, leakCred: 0.03, ciaLeakAt: 0.75, leakMonths: 12, mediationTrust: 3, mediationHost: 0.05, planFocus: 3, planTrust: 25, planMonths: 36, profileWeight: 2, maintenanceValue: 4, waiveMonths: 12, sanctionTrust: 6, protestTrust: 2 },
+    // KALİBRASYON: hazine projelerinin süreleri mevcut üretim programları ölçeğindedir.
+    // Hizmet eğimi mevcut sosyal bütçe kalemiyle aynı; genel memnuniyet/kıtlık dengesi değişmez.
+    treasury: {investMonths:{agri:36,energy:48,heavy:48,consumer:24,defense:48,infra:60,housing:60,social:36},supportMonths:12,projectLoad:2,serviceSatSlope:150,oldTransitionFloor:0.005},
     // --- Diplomasi (diplomacy.js) ---
     dip: {
       refSD: 0.06,             // referandum sonucunun belirsizliği (standart sapma)
       lenderCapGdp: 10,        // tek bir alacaklının toplam kredisi: GSYH (milyar $) × 10 milyon $
       techCooldown: 60,        // aynı alacaklıdan aynı alanda teknoloji transferi aralığı (ay)
+      foreignArmsMonthly: 0.15, // KALİBRASYON: üçüncü tarafın aylık azami teçhizat aktarımı
+      foreignArmsRetain: 0.98, // KALİBRASYON: yabancı teçhizatın aylık elde kalma payı
       armsGap: 48              // silah sınırlama aşamaları arası en kısa süre (ay)
     }
   };

@@ -1,8 +1,10 @@
-# Soğuk Savaş — Kremlin 1953 (V0.8.8)
+# Soğuk Savaş — Kremlin 1953 (V0.9.4)
 
 Tarayıcıda çevrimdışı çalışan bir Soğuk Savaş grand strategy oyunu. 5 Mart 1953'te, Stalin'in ölümüyle başlar; Sovyetler Birliği'ni yönetirsiniz. Zorunlu bir bitiş tarihi yoktur.
 
 Arka planda karmaşık bir simülasyon çalışır, ön planda devlet liderinin vereceği anlaşılır kararlar durur. Oyuncu muhasebeci, general ya da fabrika müdürü değildir.
+
+V0.9.4: ortak üyelik ve hak denetimi, teslimata bağlı taahhütler, ihlal yanıtları, tarihsel siyasi profiller, gizli anlaşmalar ve kısmi konferans uzlaşmaları. **Diplomasi → Lider görüşmeleri / Anlaşma masası**. [Sürüm, test ve açık kapsam raporu](docs/V0.9.4_CHANGELOG.md). Oynanabilir dosya: `soguk-savas-v0.9.4.html` (derleme: `dist/soguk-savas.html`).
 
 ## Nasıl başlatılır
 

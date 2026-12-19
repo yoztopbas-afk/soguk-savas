@@ -30,7 +30,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 
 ## Performans sınırları
 
-- Hedef: 8 GB RAM'li düşük donanım. Aylık hesap ortalaması 1953'te ~10 ms, 2006 kaydında ~27 ms (Node, test makinesi; V0.8.3'te ilişki güncellemesi hafıza dizinine geçti). 60 ms'yi aşma.
+- Hedef: 8 GB RAM'li düşük donanım. V0.9 hedefleri: 1953'te ≤25 ms/ay, 1990'larda ≤45 ms/ay, 2006 kaydı ≤1,5 MB (ölçüm `docs/PERFORMANS_0.9.md`: 19–23 / 35–39 ms, 1,4 MB). Hedef aşılırsa sessizce gevşetme; ölç ve raporla.
 - Harita geometrisini her ay yeniden üretme; yalnızca `fill` ve kaplamalar güncellenir (`Map.recolor`). Etiketler yakınlaştırmada `requestAnimationFrame` ile yeniden yerleşir.
 - Duraklatılmışken zamanlayıcı çalışmaz (yalnızca "Otomatik" açıkken `setInterval`). Gereksiz animasyon ekleme.
 - Tüm ülkeler arası yoğun ilişki matrisi tutma; seyrek `s.pairs` ve anlaşmaları kullan.
@@ -40,21 +40,40 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # QUICK=1: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 163 test (V0.8.8), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 225 test (V0.9), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (60 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (64 kontrol), JS hatası olmamalı
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
 
 ## Kayıt uyumluluğu kuralları
 
-- Kayıt şeması sürümü `CW.Save.VERSION` (şu an 2) ve `s.v`. Şema v1→v2 dönüşümü `CW.Save.migrate` içinde.
-- V0.8.3: sürümler arası onarımlar `CW.Save.MIGRATIONS` zincirinde (turn.js). Yeni bir onarım gerekiyorsa listenin SONUNA yeni `id` ile ekle; adımlar idempotent olmalı. Uygulanan son adım `s.mig`'de tutulur, yeni oyunlar en son `id` ile başlar. Yükleme sırası: `migrate` → `validate` (bozuk çekirdek yapıyı reddeder, geçici listeleri onarır) → zincir → deneme ayı.
-- V0.3 yeni alan: `s.warPrep` (isteğe bağlı; yoksa `WarPlan.prep` boş kabul eder). Şema sürümü değişmedi (2).
+- V0.9 şeması: `CW.Save.VERSION = 3`, `CW.Save.SCHEMA = '0.9'`; dosyada `{app, v, schema, ver, state}`. V0.8.x ve öncesi (v1/v2) kayıtlar TAŞINMAZ: `CW.Save.OLD_MSG` ile açık mesaj, `{ok:false, old:true}`; dosyaya dokunulmaz, çökme olmaz. Farklı şema da reddedilir. (Oyuncu kararı: eski kayıtların yeni sisteme taşınması gerekmiyor.)
+- V0.8 taşıma zinciri yalnızca başvuru için `CW.Save.MIGRATIONS_V08` olarak durur, çalışmaz. V0.9 zinciri `CW.Save.MIGRATIONS` (ilk id 1). Yeni bir onarım gerekirse listenin SONUNA yeni `id` ile ekle; adımlar idempotent. Yükleme sırası: `migrate` (yalnız küçük varsayılanlar) → `validate` → zincir → deneme ayı.
+- Tanımı bulunmayan karar dosyası sessizce silinmez: onarım listesine ve oyuncu bildirimine yazılır.
 - Yeni durum alanlarını okurken her zaman varsayılan kullan (`s.flags.x || 0`, `(s.events.timed || [])`).
-- `tests/run-tests.cjs` içindeki "Eski sürüm (v1) kayıtları dönüştürülerek yüklenir" testi korunmalı; yeni sürüm için benzer test ekle.
+- Testler: "Eski (v1/v2) kayıtlar açık mesajla reddedilir" ve "kayıt-yükleme döngüsü durumu değiştirmez" korunmalı.
+
+## Veri bütünlüğü (V0.9)
+
+- `sim/guard.js` (`CW.Guard`): aralık ve yapı bekçisi. Test modunda (`CW.Guard.test = true`) her aylık adımdan sonra ihlali adım adıyla kaydeder (`CW.Guard.errors`), oyunda ay sonunda sessizce onarır ve `s.diag`'a yazar. Bekçi ihlali bir hatadır: kaynağı düzeltilir, bekçiye yaslanılmaz.
+- Ortak sınırlayıcılar: küresel gerilim yalnız `CW.tens(s, d)` ile değişir (0–100); ortadan kalkan ülke `CW.countryGone(s, id)` ile kuruluşlardan düşer; sömürge desteği `CW.colSup(col)` ile doyar (0–1).
+- Anlaşma maddeleri taraflara göre uygulanır; "SSCB her anlaşmanın tarafıdır" varsayımı yapılmaz (`Dp.hasSU`). Faiz `Dp.rate(c)` (%0 geçerlidir).
+- Savunma paktı yalnızca kapsamdaki saldırıda kendiliğinden devreye girer (`Military.pactCovers`): devletlerarası savaş, saldıran devlet, savunanın ana toprağı.
+- Tarihsel olaylar koşullu kanca olarak eklenir (`sim/hooks.js`, `CW.Hooks.def`): pencere, `cond` (null ya da gerekçe metni), `fire`, isteğe bağlı `alt`. Yalnızca tarihe bağlı yeni olay eklenmez. Denetim listesi `docs/OLAY_DENETIMI_0.9.md`.
+- V0.9 eksenler: ülkede `ideo` yok, `eco` (−1…+1) ve `sov` (0–1) var. Üçüncü ülke ilişkileri `CW.Ties` (`s.ties`, güven için `Ties.trust(s,a,b)`); SSCB/ABD ile ilişkiler `s.rel`. Üçüncü ülke hafızası `s.tmem` (CW.remember yönlendirir). Bir ülkeye destek veren eylem rakiplerine `Ties.backing` ile yansır.
+- V0.9 iç siyaset: dünya ülkelerinde `c.pol = {f: odaklar, coal, leg}` (`CW.Polity`). Sol odağın desteği `c.left`'e, örgütü `c.cp.org`'a bağlı; istikrar tabanı `Polity.stabBase`. Yeni yönetim türleri `natleft`, `relnat`: `gov` üzerinde switch yazarken bunları da ele alın.
+- V0.9 rejim değişikliği yalnız `CW.Regime.change` ile (ya da `World.govChange` üzerinden); başka modül `c.gov`'u doğrudan değiştirirse Polity bunu algılar ve geçiş/yükümlülük sürecini başlatır. Güçlü sol yoksa sosyalist rejim çıkmaz.
+- V0.9 sis: yabancı ülkelerin gizli değerlerini (odaklar, gerçek istikrar, sol, parti örgütü, darbe riski, yabancı faaliyet) arayüzde, önizlemede ve uyarıda yalnız `CW.Know` üzerinden gösterin (`Know.num`, `Know.focs`, `Know.coupRisk`). Gerçek değer ekrana yazılmaz. Know RNG kullanmaz.
+- V0.9 KGB: gizli işler yalnız `CW.KGB` programlarıyla (`KGB.open/stop/setLvl`, istasyon `KGB.build`). Eski `fundLeft`/`coup`/`colony` eylemleri ve `Intel.network` kaldırıldı. Yüksek riskli programlar (`PROGS[k].ok`) otomasyonla açılmaz. CIA programları `s.cia.prog`; oyuncuya `KGB.ciaSeen` ile.
+- V0.9 savaş katılımı 0–6 (`Military.LEVELS`; 5 sınırlı müdahale, 6 doğrudan savaş). Diğer güçlerin katılımı `w.ext`, savaş deneyimi `s.wexp` (`Region.expMod`), işgaller `s.occ` (`Region.afterWar`). Bölgesel gündem ve rakiplikler `Region.AGENDA`.
+- V0.9 kuruluş gündemleri `CW.Orgs.ITEMS` (kuruluş başına madde listesi; `cond`, `run`); yeni kuruluş şablonları `CW.Orgs.TPL`. Oyuncuya giden kuruluş dosyası `org_item`.
+- V0.9 bakanlar (karar A): bakan yeteneği hiçbir kurum kapasitesini ya da dış ülke kararını sayısal değiştirmez; yalnızca `CW.Ministers` üzerinden tavsiye/rapor güveni, hatalı değerlendirme ve otomasyon seçim kalitesi. Yeni bir yetenek çarpanı eklemeyin.
+- V0.9 tahmin: ekonomik tahminler, planlar ve uyarılar tek çekirdeği (`CW.Forecast.step`, dünya akışları `Forecast.world`) kullanır; ayrı tahmin hesabı yazmayın.
+- Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
+- Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.
 
 ## Kod stili
 
@@ -69,3 +88,14 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.8.8 Prezidyum hırsları (`sim/ambition.js`), Çin kararları (`sim/chinaai.js`), 1991 sonrası olaylar (`sim/post91.js`) ve Batı'daki tarihsel liderler (`Leaders.DEMHIST`) rastgelelik kullanmaz: zamanlama tohuma bağlı sabit aydır. Kişisel hedefin sadakat etkisi `Politics.charLoyalty` içinde adlandırılmış bileşendir.
 - V0.8.8: `window.confirm` / `alert` KULLANMAYIN (yayınlanan sayfada çalışmaz). Onay için `if (!U.conf('…')) return;` (sayfa içi pencere, eylemi yeniden çalıştırır), dosya vermek için `U.saveFile`, panoya `U.copyText`.
 - Arayüz eklentileri çekirdek fonksiyonları sarmalamaz; `U.hook(ad, fn)` ile kaydolur (app.js başındaki listeye bak). Yeni bir kanca noktası gerekiyorsa app.js'ye `U.runHooks` çağrısı ekle.
+
+## GitHub çalışma kuralları
+
+- `main` oynanan, doğrulanmış sürümdür. Her sürüm testleri geçip kullanıcı onaylayınca pull request ile `main`'e birleşir; doğrudan `main`'e yazılmaz.
+- Sürüm başına tek dal (`v0.9.5` gibi). Ayrı doğrulama dalı açılmaz; CI aynı dalda çalışır. Birleşen dal silinir.
+- Her teslim bir git etiketi (`v0.9.5`) ve derlenmiş HTML'in eklendiği bir GitHub Release ile işaretlenir.
+- Commit mesajları Türkçe karakterlerle yazılır (ASCII'ye çevrilmez).
+- Ham ölçüm ve rapor dosyaları `docs/raporlar/` altına konur; `docs/` ana belgeler içindir (STATUS, TASARIM, ARCHITECTURE, oyun testleri).
+- Her sürümün değişiklik günlüğü 5–10 maddelik "oyuncu için ne değişti" özetiyle başlar; teknik ayrıntı altta.
+- `docs/STATUS.md` tek doğruluk kaynağıdır: sürüm, son test sonuçları, bilinen sorunlar, açık hedefler her teslimde güncellenir.
+- Arayüz testi yerelde çalıştırılamıyorsa GitHub Actions sonucu kabul edilir; çalıştırma bağlantısı ve sonuç satırları raporlanır.

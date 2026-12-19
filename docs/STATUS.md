@@ -1,9 +1,167 @@
-# Durum (STATUS) — V0.8.8
+# Durum (STATUS) — V0.9.4.1
 
-**Sürüm:** 0.8.8 · **Kayıt şeması:** 2 (v1 kayıtları otomatik dönüştürülür; V0.4 kayıtları değişmeden yüklenir) · **Tarih:** 13 Aralık 2026
-**Boyut:** 58 modül, tek HTML ~3,9 MB (portreler gömülü; çevrimdışı).
+## V0.9.4.1 — teslim,18 Aralık 2026
+
+Tek dal v0.9.4.1; taban c7548fd (güncel AGENTS dahil). Kaynak d86ae2f / [CI50343148003](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/50343148003) başarılı:277 unit,21 bant,7 senaryo,3 seed/420 ay üst sınırı fuzz;160 hedefli ve186 UI kontrolü.5×36 ay kontrollü +5×634 ay kampanya; Guard/NaN/uygulanamayan0,50 roundtrip.
+
+Beş anlaşma kusuru, başarısızlık/ihlal ayrımı ve gerçek 1978 undefined onarım bildirimi düzeltildi. Hazine dört gerçek kullanıma, ortak Forecast’a ve atomik nakit/borç denetimine bağlı. Kısmi ödeme küçük anaparayı korur. VERSION3/SCHEMA0.9;15idempotent migrasyon. Üç eski sürüm sentetik ve iki özgün 1978 kayıt uyumu geçti.
+
+Teslim `soguk-savas-v0.9.4.1.html` / dist eşit: 4481837 bayt, SHA256 `d4b993a50b15d793388d638252c8f0d83ce0588ef5d91faa16818e4244f0c836`. [Değişiklik günlüğü](V0.9.4.1_CHANGELOG.md), [tam sonuç raporu](raporlar/V0941_SONUC_RAPORU.md), [Release](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.9.4.1). Eski V094teslimi korundu; main birleştirilmedi.
+
+AynıINTEL(R) XEON(R) PLATINUM 8573C/v22.24.0:1953ort 28.58ms (>25),1990’lar 35.53ms,genel 32.35ms;Node RSS 219.73 MiB.2006 kayıt 1649435 bayt (>1,5 MB). Windows/mobil ölçülmedi; hizmet fonu kapasiteye bağlı bekleyebilir. Genel parasal/refah kalibrasyonu V0.9.5’e bırakıldı. Önceki100kampanya görevi kullanıcı isteğiyle iptal edildi; tamamlanmış sayılmaz. Sıradaki öneri kullanıcı incelemesi/main onayı; yeni sürüm başlatılmadı.
+
+## V0.9.4 — teslim, 15 Aralık 2026
+
+Kaynakdbd1235 / [Actions49528236755](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49528236755): altı komut çıkış0;277unit,21tarih bandı,7senaryo,3seed/420ay üst sınırı fuzz;105hedefli ve138tarayıcı kontrolü;12kampanyada9×2006/3×doğal çöküş,Guard/NaN/uygulanamayan0. Son salt okunur borç sütunu düzeltmesi b1527e4 sonrası107hedefli geçti;3ayda durum/RNG hash eşdeğerliği korundu. İlk12çıktının dış borç sütunu geçersiz işaretlendi, diğer sonuçlar korundu.
+
+Ortak üyelik/hak/teslimat/ihlal doğrulaması; null lider/görüşme ve aynı kişinin yeni dönem hafızası düzeltildi. Gizli anlaşma, kısmi konferans, arabuluculuk,27siyasi profil ve3yıllık ABD odağı mevcut motorlara bağlandı. VERSION3/SCHEMA0.9;13idempotent migrasyon,iki1978 ve V093sentetik kayıt uyumu geçti. Teslim `soguk-savas-v0.9.4.html` ve `dist/soguk-savas.html` (aynı içerik).
+
+Aynı9V74/Node22:1953ort23,64ms,1990lar30,46ms;2006kayıt1.629.416B ile1,5MBhedefi aşılmıştır. Node RSS221,99MiB; fiziksel Windows/mobil ölçülmedi. Kapsamlı yeni yardım dengesi, tüm sızıntı/hizip dalları ve yeni lider mektup zincirleri tamamlanmadı. Ayrıntı/gerçek sınırlar [V0.9.4_CHANGELOG.md](V0.9.4_CHANGELOG.md). Sıradaki öneri kayıpsız kayıt küçültme; başlatılmadı. V0.10 yok.
+
+**Sürüm:** 0.9.4 · **Kayıt şeması:** 3 (`SCHEMA '0.9'`; V0.8.x ve öncesi kayıtlar açık mesajla reddedilir, dosyaya dokunulmaz) · **Tarih:** 15 Aralık 2026
+**Boyut:** 75 modül, tek HTML ~4,25 MiB (portreler gömülü; çevrimdışı).
+**Tasarım:** `docs/TASARIM_0.9.md` (13 aşama; §30 uygulama günlüğü). Olay denetimi: `docs/OLAY_DENETIMI_0.9.md`. Performans: `docs/PERFORMANS_0.9.md`.
+
+
+## V0.9.3 — doğrulanmış teslim, 15 Aralık 2026
+
+Kaynak73e1627 / [Actions49432962830](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49432962830): altı zorunlu komut çıkış0;277 unit,21 tarih bandı,7 senaryo,3seed/420ay üst limitli fuzz,68 eski+34 yeni tarayıcı kontrolü,43 hedefli kontrol geçti. Son12 politika kampanyasının8’i Ocak2006’ya ulaştı,4’ü gerçek Sovyet çöküşüyle bitti; Guard/NaN/uygulanamayan karar0. Önceki12 koşu ayrı arşivlendi. İki1978 kaydı ve10 idempotent migrasyon uyumu korundu.
+
+Teslim: `dist/soguk-savas.html` ve `soguk-savas-v0.9.3.html`. Sürüm etiketi ve rapor cümleleri doğrulama sonrasında güncellendi; simülasyon mantığı değişmedi. Şema VERSION3/SCHEMA0.9. Sonuç: [V0.9.3_CHANGELOG.md](V0.9.3_CHANGELOG.md).
+
+Açık performans hedefleri: aynı EPYC7763/Node22 ölçümünde1953ort31,50ms (>25), kayıt1.618.259B (>1,5MB).1990lar38,97ms (<45), Node RSS208,34MiB; fiziksel Windows tarayıcı belleği ölçülmedi. Ayrı IMF/Dünya Bankası/GATT yönetim motoru ve çok taraflı konferans simülatörü eklenmedi. V0.10 başlatılmadı.
+
+## V0.9.2 — önceki doğrulanmış teslim
+
+Tüm 6.1–6.9 ve 7.1–7.9 düzeltmeleri tamamlandı; ayrıntı [V092_SONUC_RAPORU.md](V092_SONUC_RAPORU.md). Son altı test çıkış 0: Toplam: 277 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 68 geçti, 0 kaldı. 7 senaryo ve 3×420 fuzz geçti. İki 1978 kaydı 36’şar ay aktif kararlarla ilerledi; Guard/NaN/uygulanamayan karar 0. VERSION 3 / SCHEMA 0.9 ve 9 idempotent migration korunuyor. Son kaynak commit `7daa46bb71299a5c09dcd07cb1da687774aa5bb1`; Actions 49371116951.
+
+Teslim: `dist/soguk-savas.html` ve Git dışında `soguk-savas-v0.9.2.html`. Performans: 1953 ortalama 29,63 ms ve 2006 kayıt boyutu 1.516.363 bayt hedefleri aşıyor; 1990lar ortalama 37,87 ms. Ortalama/p95 ve yerel Windows sınırı sonuç raporunda ayrıldı. V0.9.3 listesi korundu, geliştirilmedi.
+
+## Önceki sürüm ve aşama notları (tarihsel)
+
+### V0.9.2 / 09 — Tarafsızlık ve kuruluşlar (doğrulandı)
+- Commit: 4802e3fe7638cd8a570d68689757bc91fa1a9445. CI kaynak adayı a4e2ee3 ile src ve tests/run-tests.cjs farkı yoktur.
+- [Actions 49291766437](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49291766437): build 0; unit 244/244 (234 sn); history 21 bant/0 sapma (39 sn); 7 senaryo (21 sn); fuzz 3x420 (46 sn), hatalı tohum/uygulanamayan karar 0; UI 64/64 (76 sn). Altı çıkış kodu 0, tek worker ve sıralı.
+- Kaynak: diplomacy.js, hooks.js, orgs.js; beş yeni regresyon ve iki eski testte deterministik, açık kurgusal fixture. Eşikler korunmuştur; gerekçe ve başarısız ara koşular V092_TAMAMLAMA.md içinde.
+- Kuruluş kurma/davet/imza veto kurallarını uygular; reddedilen kuruluş girişimi kısmi durum veya kimlik tüketmez. Tarafsızlık kaldırılmışsa ülke kimliği kalıcı yasak değildir. NATO'ya zaten üye Batı Almanya için tekrar katılım olayı doğmaz; başarısız katılım başarılı sayılmaz.
+- Ham CI günlüğü: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-09-success.log. V0.9.2'nin tamamı henüz bitmedi; sırada ortak anlaşma doğrulaması ve süreli haklar var.
+
+
+### V0.9.2 / 10 — fix: ortak anlaşma doğrulamasını ve gerçek askerî yardım aktarımını uygula (doğrulandı)
+- Kök neden/sonuç: İmza doğrulamayı atlıyordu ve bölgesel AI tanımsız arms maddesi üretiyordu. Oyuncu/AI ortak doğrulama kullanır; üçüncü taraf yardımı gerçek stoktan gelir, SSCB faydası ve aynı ay mükerrer aktarım üretmez. Migration 4 eski madde ve adını onarır.
+- Kaynaklar: `src/data/tuning.js`, `src/sim/diplomacy.js`, `src/sim/region.js`, `src/sim/ties.js`, `src/sim/turn.js`, `src/sim/world.js`, `tests/run-tests.cjs`.
+- [Actions 49292803457](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49292803457), kaynak SHA `865b0a8`: build çıkış 0 (0 sn); unit çıkış 0 (198 sn); history çıkış 0 (32 sn); scenarios çıkış 0 (18 sn); fuzz çıkış 0 (38 sn); ui çıkış 0 (74 sn). Toplam: 247 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-10-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 11 — fix: görevden ayrılan başkanların kurum bağlarını ve halefiyetini temizle (doğrulandı)
+- Kök neden/sonuç: Ortak görev boşaltma bütün kurum referanslarını temizler; emekli, tutuklu veya görevden alınmış kişi otomatik aynı makama dönmez. Yeni liderin eski halefiyet hedefi kapanır; migration 5 eski başkanları onarır. Geçici atama bildirimi korunur.
+- Kaynaklar: `src/sim/events.js`, `src/sim/politics.js`, `src/sim/turn.js`, `tests/run-tests.cjs`.
+- [Actions 49293718309](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49293718309), kaynak SHA `3e449e0`: build çıkış 0 (0 sn); unit çıkış 0 (231 sn); history çıkış 0 (39 sn); scenarios çıkış 0 (21 sn); fuzz çıkış 0 (44 sn); ui çıkış 0 (75 sn). Toplam: 250 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-11-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 12 — fix: süreli üs ve garanti haklarını tutarlı kapat ve tarih kalibrasyonunu koru (doğrulandı)
+- Kök neden/sonuç: Süre dolumu, fesih, ihlal ve devlet kaybı ortak kapanış kullanır; son geçerli dayanak bitince hak biter. Kalıcı kazanımlar ve ikinci geçerli anlaşma korunur. Aynı ay tekrar ve bitişte gelecek madde engellenir. Migration 6 eski hakları onarır. Tarih eşiği değişmeden olgun tarım verim katsayısı CW.TUNE.agri içinde 0.005 yerine 0.01 kalibre edildi; ilk 25 yıl korunur.
+- Kaynaklar: `src/data/tuning.js`, `src/sim/diplomacy.js`, `src/sim/economy.js`, `src/sim/forecast.js`, `src/sim/influence.js`, `src/sim/state.js`, `src/sim/turn.js`, `tests/run-tests.cjs`.
+- [Actions 49298205949](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49298205949), kaynak SHA `339b2c0`: build çıkış 0 (0 sn); unit çıkış 0 (244 sn); history çıkış 0 (39 sn); scenarios çıkış 0 (20 sn); fuzz çıkış 0 (43 sn); ui çıkış 0 (76 sn). Toplam: 253 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-12-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 13 — fix: üs krizinin somut tavizini ve karar önizlemesini uygula (doğrulandı)
+- Kök neden/sonuç: Üs krizinde geri adım gerçek üs maddelerini kapatır; ilgisiz hakları korur. UI testi iki çözünürlükte aynı tohum ve gerçek karar komutlarıyla hazırlanır.
+- Kaynaklar: `src/sim/events.js`, `src/sim/military.js`, `tests/run-tests.cjs`, `tests/ui-smoke.py`.
+- [Actions 49302538784](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49302538784), kaynak SHA `e253ca2b5e75d4fb6a4120ba301e213a145f3c35`: build çıkış 0 (0 sn); unit çıkış 0 (303 sn); history çıkış 0 (48 sn); scenarios çıkış 0 (25 sn); fuzz çıkış 0 (57 sn); ui çıkış 0 (77 sn). Toplam: 255 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-13-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 14 — fix: tarafsızlığı askerî yükümlülükler ve eski kayıtlarla tutarlı uygula (doğrulandı)
+- Kök neden/sonuç: Bağlayıcı tarafsızlık gerçek üsleri ve dış savunma sözlerini kapatır; ekonomik ve stratejik işbirliğini korur. Paktların siyasi lideri ve güncel askerî tarafı ortak doğrulanır.
+- Kaynaklar: `src/sim/diplomacy.js`, `src/sim/events.js`, `src/sim/turn.js`, `tests/run-tests.cjs`.
+- [Actions 49299848950](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49299848950), kaynak SHA `f863454ae1015aadf971ba2d23681c6025e6b5a1`: build çıkış 0 (0 sn); unit çıkış 0 (228 sn); history çıkış 0 (36 sn); scenarios çıkış 0 (19 sn); fuzz çıkış 0 (42 sn); ui çıkış 0 (75 sn). Toplam: 259 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-14-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 15 — fix: lider seçim koalisyon ve rejim profillerini ortak geçişle tutarlı yap (doğrulandı)
+- Kök neden/sonuç: Takvim tek başına hükümet değiştirmez; yeni devlet ve rejim önce geçerli siyasi profil taşır. Zayıf komünist parti doğrudan rejim çağrısıyla da tek parti düzenine geçemez.
+- Kaynaklar: `src/sim/actors.js`, `src/sim/kgb.js`, `src/sim/leaders.js`, `src/sim/polity.js`, `src/sim/regime.js`, `src/sim/state.js`, `src/sim/turn.js`, `src/sim/world.js`, `tests/run-tests.cjs`.
+- [Actions 49303340102](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49303340102), kaynak SHA `59bdf1105ddfb7a3c5655298b822d626795bd7df`: build çıkış 0 (0 sn); unit çıkış 0 (267 sn); history çıkış 0 (37 sn); scenarios çıkış 0 (19 sn); fuzz çıkış 0 (43 sn); ui çıkış 0 (75 sn). Toplam: 265 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-15-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 16a — fix: KGB toplam harcamasını ve gerçek üç aylık ortalamayı ayır (doğrulandı)
+- Kök neden/sonuç: Son ay harcaması gerçek üç aylık kayıtla ayrıldı. Eksik geçmişte ortalama üretilmez; yeni otomatik program tavanı mevcut ve elle onaylanmış programların toplam harcamasıyla karıştırılmaz.
+- Kaynaklar: `src/sim/kgb.js`, `src/ui/panels2.js`, `tests/run-tests.cjs`.
+- [Actions 49355563239](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49355563239), kaynak SHA `f1c21e5a7cc101603735703160ea4c9ab68cf8fd`: build çıkış 0 (0 sn); unit çıkış 0 (303 sn); history çıkış 0 (41 sn); scenarios çıkış 0 (23 sn); fuzz çıkış 0 (47 sn); ui çıkış 0 (78 sn). Toplam: 267 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16a-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 16b — fix: yeni cumhuriyetleri Birlik toplamlarında tek kez hesapla (doğrulandı)
+- Kök neden/sonuç: Birlik toplam nüfusu ve reel nominal kişi başı GSYH aynı üye kapsamını kullanır. Bölgesel üretimden merkez hesabına aktarılan pay iki kez sayılmaz; merkezî denge modelinin kapsamı açık etiketlendi.
+- Kaynaklar: `src/sim/economy.js`, `src/ui/dossier.js`, `src/ui/panels.js`, `tests/run-tests.cjs`.
+- [Actions 49355969059](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49355969059), kaynak SHA `0c73b19ced6b7fbd15a8d8e04d7a8083ead5c807`: build çıkış 0 (0 sn); unit çıkış 0 (210 sn); history çıkış 0 (29 sn); scenarios çıkış 0 (15 sn); fuzz çıkış 0 (33 sn); ui çıkış 0 (74 sn). Toplam: 269 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16b-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 16c2 — fix: siyasi statü kaybında geçerli ticaret sözleşmelerini koru (doğrulandı)
+- Kök neden/sonuç: Statü kaybı artık bütün karma ticaret anlaşmalarını askıya almaz. Siyasi kayıp ve rakip kazancı sürer; anlaşma gerçek vade veya ihlalde kapanır. Eski toplu askı testi yeni sözleşmeye göre siyasi bedel ve hak korumasını birlikte doğrular.
+- Kaynaklar: `src/sim/influence.js`, `tests/run-tests.cjs`.
+- [Actions 49360194497](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49360194497), kaynak SHA `54ad408a1c2dabef9b6188e1fa2c6cc3969d055f`: build çıkış 0 (0 sn); unit çıkış 0 (223 sn); history çıkış 0 (35 sn); scenarios çıkış 0 (18 sn); fuzz çıkış 0 (40 sn); ui çıkış 0 (76 sn). Toplam: 270 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16c2-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 16d3 — fix: başlangıç güvenlik statüsünü ve eski askerî yardım günlük adlarını düzelt (doğrulandı)
+- Kök neden/sonuç: PRK ekonomik bağımlılık uydurulmadan güvenlik müttefiki başlar. Migration9 kanıtlanmış eski undefined anlaşma adlarını geçmiş metinlerde onarır. Sekiz seedli tahmin ölçümünün risk önkoşulu açık kurgusal döviz borcu ile belirginleştirildi; örnek ve hata güven eşikleri korundu.
+- Kaynaklar: `src/data/countries.js`, `src/sim/turn.js`, `tests/run-tests.cjs`.
+- [Actions 49363588829](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49363588829), kaynak SHA `9bcad6f8d37930e6d9e8218200af6138e03e5d7d`: build çıkış 0 (0 sn); unit çıkış 0 (181 sn); history çıkış 0 (29 sn); scenarios çıkış 0 (16 sn); fuzz çıkış 0 (34 sn); ui çıkış 0 (75 sn). Toplam: 272 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 64 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16d3-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 16e4 — fix: ruble finansmanını gerçek hazine kredi kapasitesi ve açık kaynak şartlarına bağla (doğrulandı)
+- Kök neden/sonuç: Tahvil bedeli tam ruble olarak hazineye geçer ve erken anapara hazineden ödenir; kaynak yetersiz ret etkisizdir. İç piyasa tasarruf borç faiz ve enflasyon güvenine göre finansman sağlar; satılamayan kısım açık zorunlu emisyon ve siyasi maliyet doğurur. Forecast aynı yolu kullanır. UI ödeme nedenini kredi kapasitesini ve tüm Birlik kapsamını gösterir; dört yeni UI kontrolü dahil.
+- Kaynaklar: `src/data/tuning.js`, `src/sim/economy.js`, `src/ui/panels.js`, `tests/run-tests.cjs`, `tests/ui-smoke.py`.
+- [Actions 49363669257](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49363669257), kaynak SHA `7f1f59262f235def605435a2a002c061f97769d9`: build çıkış 0 (0 sn); unit çıkış 0 (235 sn); history çıkış 0 (41 sn); scenarios çıkış 0 (22 sn); fuzz çıkış 0 (45 sn); ui çıkış 0 (76 sn). Toplam: 275 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 68 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16e4-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 16f4 — perf: ilişki sayımlarını davranışı koruyan geçici indeksle hızlandır (doğrulandı)
+- Kök neden/sonuç: Profilde tekrar eden ilişki anlaşma taramaları tek geçişte sayılır; indeks yalnız eşzamanlı hesapta kullanılıp temizlenir. Açık kapalı 12 ay kayıt karması ve RNG aynı. Altı kontrol ve aynı makinede iki sıralı 634 ay ölçümü tamamlandı. 1953 ortalama29.63ms ve kayıt1516363bayt hedefleri aştı; 1990 ortalama37.87ms. Aşımlar sonuç raporunda korunacak.
+- Kaynaklar: `src/sim/world.js`, `tests/run-tests.cjs`, `tools/measure-v092.cjs`.
+- [Actions 49365130202](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49365130202), kaynak SHA `4880fb48789f3b728aa87f27ea4b51437d49577b`: build çıkış 0 (0 sn); unit çıkış 0 (246 sn); history çıkış 0 (39 sn); scenarios çıkış 0 (23 sn); fuzz çıkış 0 (47 sn); ui çıkış 0 (77 sn). Toplam: 277 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 68 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-16f4-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
+
+
+### V0.9.2 / 17 — chore: doğrulanmış V0.9.2 sürüm bilgisini ve kilit dosyasını eşitle (doğrulandı)
+- Kök neden/sonuç: Bütün bağımsız düzeltmeler ve karşılaştırmalı performans ölçümü tamamlandıktan sonra package.json ve CW.VERSION0.9.2 yapıldı; eski lock kök sürümü de0.9.2 ile eşitlendi. Bağımlılık kurulumu veya şema değişikliği yok; VERSION3 SCHEMA0.9 korunur. Son sürüm altı kontrolü de geçti.
+- Kaynaklar: `package-lock.json`, `package.json`, `src/core/util.js`.
+- [Actions 49371116951](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49371116951), kaynak SHA `823326fec29210ad2c3065c76cfde28d4114e30d`: build çıkış 0 (0 sn); unit çıkış 0 (188 sn); history çıkış 0 (31 sn); scenarios çıkış 0 (18 sn); fuzz çıkış 0 (35 sn); ui çıkış 0 (75 sn). Toplam: 277 geçti, 0 kaldı; Toplam: 21 bantta, 0 sapma; Toplam: 68 geçti, 0 kaldı.
+- Tek worker, sıralı. Onaylı src ve regresyon dosyası CI adayıyla birebir karşılaştırıldı. Ham çıktı: C:/Users/Sadi/Documents/V092_Codex_Devir_Inceleme/dogrulama/ci-17-success.log. V0.9.2 tamamlanmadı; kalan aşamalar sürüyor.
 
 ## Tamamlanan özellikler (çalışıyor ve testli)
+
+### V0.9.1 — Oyun testi düzeltmeleri (kullanıcının Mart 1953–Ekim 1955 kampanyası)
+- Türkiye Haziran 1953'te NATO'dan ayrılıyordu: kuruluş faydasındaki bölge cezası kural listesiyle çelişiyordu (V0.9'daki egemenlik terimiyle eşik aşıldı). Düzeltildi; savunma paktından çıkış eşiği −15 yerine −30.
+- İşgal altındaki Avusturya (1953) ve Franco İspanyası (1955) NATO'ya giriyordu. Katılım vetoları: işgal ya da tarafsızlık askerî bloğu, demokratik olmayan aday NATO'yu engeller. Kayıt onarımı (taşıma adımı 2) bu üyelikleri geri alır.
+- Ekonomik ortaklık bedavaydı: 1953'ün ilk haftasında NATO üyeleri dahil 34 ülke kabul ediyor, yılda ~800 milyon $ etki alanı dövizi getiriyordu; ABD kaptırınca hemen yeniden imzalanıyordu. Artık ticaret/takas/kredi anlaşması, asgari güven ister; NATO üyesi çekinir; ortaklığı bitiren ülke 2 yıl çekinceli; anlaşmasız ekonomik ortak az döviz getirir.
+- Bağımlı müttefiklik gerçek bağımlılık ister (40 altında ceza). "Diplomatik tanıma" yalnız Moskova'nın tanımadığı devletlere (Batı Almanya, Japonya, İspanya, Portekiz, Güney Kore, Tayvan, Güney Afrika, Suudi Arabistan, Güney Vietnam, Filipinler, yeni devletler).
+- Oynanış günlüğünde boş karar kayıtları (savaş sonrası yardım dosyası) düzeltildi.
+- Testler: 228/228, tarih 21 bant 0 sapma, senaryolar 0, fuzz 0, arayüz 64/64.
+
+### V0.9 — Yaşayan dünya (13 aşama, tek sürüm)
+- **Zemin:** dokuz eski hata (sıfır faiz, anlaşma maddelerinin taraflara göre uygulanması, devam kipi, tanımsız karar dosyaları, eski öneriler, pakt kapsamı…), aralık ve yapı bekçisi (`sim/guard.js`), yeni kayıt şeması.
+- **Koşullu tarih:** tarihe bağlı olaylar koşullu kancalara çevrildi (`sim/hooks.js`); sınır savaşı devleti silemez.
+- **Üç eksen ve ilişkiler:** ekonomik çizgi (`eco`), egemenlik (`sov`), ittifak ayrı; üçüncü ülkeler arası dostluk, rekabet, ticaret ve bağımlılık (`sim/ties.js`), "düşmanımın dostu".
+- **Dünyada iç siyaset:** 15 tür güç odağı, koalisyon, meşruiyet, seçimler (`sim/polity.js`); açık sonuçlu rejim değişikliği, geçiş, karşı darbe, iç savaş, yükümlülük gözden geçirme, savaş yorgunluğu, bağımsızlık karakteri (`sim/regime.js`).
+- **Bilinen dünya:** istasyon düzeyi, rapor yaşı ve karşı istihbarata göre aralıklı bilgi (`sim/know.js`); bütün ekranlar ve tahminler bu katmandan.
+- **KGB:** istasyonlar, 12 program, bölgesel öncelik ve yetki çerçevesiyle otomasyon, fırsat pencereleri, CIA ve bölgesel servisler, üç aylık rapor (`sim/kgb.js`).
+- **Bölgesel güçler ve kutuplar:** güç puanı, 46 ülke gündemi, bölgesel savaşlar, 0–6 katılım düzeyi, diğer güçlerin müdahalesi, savaş deneyimi, işgal ve barış konferansı (`sim/region.js`).
+- **Yaşayan kuruluşlar:** NATO, Varşova Paktı, COMECON, Bağlantısızlar, BM, OPEC, AET gündemleri; koşullu yeni kuruluşlar; Dışişleri yetki çerçevesi (`sim/orgs.js`).
+- **Ekonomi:** teknolojinin ekonomide yaygınlaşması, ABD'nin kendi büyüme dinamiği, dış ekonomik gelişme, müttefik bazında etki alanı bedeli, ticaret bağımlılığı tablosu, teçhizat yaşlanması, iç borç yolu, geç dönem programları.
+- **Planlar ve uyarı:** stratejik hedefler, ilk ve revize hedefler, plan sonu tahmini; dünya akışlı ortak tahmin çekirdeği; 3–5 yıllık uyarı ve isabet kalibrasyonu.
+- **Bakanlar (karar A):** yetenek kurum kapasitesini değiştirmez; tavsiye ve rapor güveni, hatalı değerlendirme, otomasyon seçimleri; bakan sağlığı; güçlü liderde de iç rekabet (`sim/ministers.js`).
+- **Arayüz ve kitap:** "Bölgesel ilişkiler" ve "Kutuplar" harita katmanları, yaygınlaşma çubukları, istasyon ağı tablosu; tarih kitabında "Dünyanın dönüşümü", lider bölümlerinde neden-sonuç, kampanya kapanınca "Arşivler açıldı"; el kitabında yeni bölüm.
+- **Testler:** 225 birim/entegrasyon testi, 21 tarih bandı (0 sapma), 7 senaryo, fuzz (3 tohum, 420 ay), 64 arayüz kontrolü; iki tam kampanya 1953–2006 bekçi açıkken 0 ihlal, 0 geçersiz sayı.
+- **Performans (1953–2006, iki kampanya):** 1950'ler 19–23 ms/ay (hedef ≤25), 1990'lar 35–39 ms/ay (hedef ≤45); 2006 kaydı 1,39–1,40 MB (hedef ≤1,5 MB). Ayrıntı `docs/PERFORMANS_0.9.md`.
 
 ### V0.8.8 — Oynanış günlüğü, Prezidyum hırsları, Batı liderleri, Çin, 1991 sonrası
 - **Oynanış günlüğü** (`sim/playlog.js`, `ui/playlogui.js`): oyuncunun eylemleri, karar dosyalarındaki seçimler ve her yılın özeti. Yalnızca kayıt tutar (açık/kapalı birebir aynı simülasyon, test). Yayınlanan sayfada her Ocak biten yıl sayfanın veri deposuna gider; Kayıt ve ayarlar'da aç/kapat, şimdi gönder, kopyala, indir.
@@ -253,13 +411,27 @@
 - V0.3 memnuniyet kalemleri: sosyal harcama 150 × (pay − 0,06); gıda desteği −4/0/+3; ücret −3/0/+2.
 - V0.3 Prezidyum savaş puanı: hizip eğilimi (ordu +15, sertlik +10, güvenlik +5, aygıt 0, cumhuriyet −5, teknokrat −10, reformcu −15), lidere bağlılık (değer − 50) × 0,4, başarı (olasılık − 0,5) × 24, savaş yorgunluğu −10, kışkırtma yoksa −8, NATO −25, ABD karşı tarafta −15; evet ≥ +5, hayır ≤ −5.
 
-- `sim/capacity.js`: kapasite = 8 + 0,9 × kurum başkanı yetenek ortalaması + (kontrol − 50)/12 + yetki devri + 0,6 × bilgisayar seviyesi − protesto/25; yükler: yasa 1,5 (dayatılan 2,5), program 2, proje 1, savaş taahhüdü (düzey − 2), yardım maddesi 0,3, yönetilen kuruluş 0,5.
+- `sim/capacity.js`: kapasite = 8 + 0,9 × 7 (V0.9 karar A: 1953 kadrosunun ortalaması sabit; bakan yeteneği girmez) + (kontrol − 50)/12 + yetki devri + 0,6 × bilgisayar seviyesi − protesto/25; yükler: yasa 1,5 (dayatılan 2,5), program 2, proje 1, savaş taahhüdü (düzey − 2), yardım maddesi 0,3, yönetilen kuruluş 0,5.
 - `sim/actors.js`: ülke çıkar ağırlıkları (OVR tablosu) tasarım değerleridir.
 - `Politics.controversy`: tartışma ağırlığı = yasa maliyeti / 10; 12 ayda 3'ten fazla reform → aygıt −2/ek reform.
 - Batı bloğu tepkisi: 6 + ABD duruşu (0/4/7) + max(0, −güven)/7 (+15 askerî yardım).
 - Ekonomi seçenek tahminleri: Cobb-Douglas α = 0,35 ile kaba sermaye etkisi.
 
-## Gerçek test sonuçları (V0.8.8, bu oturumda çalıştırıldı)
+## Gerçek test sonuçları (V0.9, 14 Aralık 2026)
+
+| Komut | Sonuç |
+|---|---|
+| `node tests/run-tests.cjs` | **225/225 geçti** (163 V0.8.8 + 62 V0.9 testi; bazı eski testler V0.9 modeline göre güncellendi: bakan çarpanı yok, döviz uyarısı dünya akışlarıyla). |
+| `node tests/history.cjs` | **21/21**, 0 sapma. |
+| `node tests/scenarios.cjs` | Uygulanamayan karar 0, geçersiz sayı yok. |
+| `node tests/fuzz.cjs 3 420` | Uygulanamayan karar 0, hatalı tohum 0. |
+| `python3 tests/ui-smoke.py` | **64/64 geçti**, sayfa JS hatası yok. |
+| `node tools/longrun.cjs . 3,7 2006` | İki kampanya 1953–2006; bekçi açıkken 0 ihlal, 0 geçersiz sayı; performans hedefleri karşılandı (`docs/PERFORMANS_0.9.md`). |
+
+Ölçülen tahmin isabeti (döviz tükenmesi, 8 kampanya): 7'sinde uyarı, ortalama süre hatası %39 (V0.8.8'de %57).
+Bilinen sınırlamalar (V0.9): kutuplar pasif oyunda nadir (yalnız Fransa 1990 civarı, sonra düşüyor); Asya'da üçüncü ülke ilişkileri seyrek olduğundan Çin ve Hindistan'ın etki alanı sıfır görünüyor. Uzun vadeli uyarının isabeti oyun içinde ölçülüyor ama oturumda kalibre edilecek kadar veri birikmedi. Yayınlanan sayfada veri deposu ve indirme yeteneği bu ortamda denenemedi.
+
+## Gerçek test sonuçları (V0.8.8, önceki sürüm)
 
 | Komut | Sonuç |
 |---|---|

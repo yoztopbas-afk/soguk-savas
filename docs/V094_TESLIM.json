@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-15",
+  "version": "0.9.4",
+  "schema": "0.9",
+  "saveVersion": 3,
+  "file": "soguk-savas-v0.9.4.html",
+  "bytes": 4455311,
+  "sha256": "7444ff18dc03ad7ee68e88620ad7f80af5d700a82a5b2f1c9b2311e2fb604b9e",
+  "copiesEqual": true,
+  "embeddedScripts": 2,
+  "bundleParses": true,
+  "newGameRoundtrip": true,
+  "mirror": "dist/soguk-savas.html",
+  "htmlSource": "b1527e4fee213816f9945b2c7d9c0f4ffa14ca90",
+  "fullValidationSource": "dbd1235d60d6327b4219ff1084f528cb93f10543",
+  "run": 49528236755,
+  "migrations": 13,
+  "postValidationChange": "Salt okunur borç sütunu: yalnız ext; oyun durumu/RNG değişmez. 107 hedefli kontrol ve seed9405/3ay eşdeğerlik geçti."
+}

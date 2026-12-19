@@ -18,6 +18,26 @@
   R.doc = function (s) { return R.DOCTRINES[s.us.doctrine || 'massive']; };
   R.mult = function (s, k) { var v = R.doc(s)[k]; if (k === 'intervene') v -= (s.uspol ? s.uspol.syndrome * 1.5 : 0) + (s.nuke && s.nuke.parity ? 0.3 : 0); return v; };
   R.suWeak = function (s) { return (s.flags.secessions || 0) >= 3 || CW.Influence.milRatio(s) < 0.5 || (s.flags.erosion || 0) > 15 || (s.flags.chronic || 0) > 48; };
+  // KALİBRASYON: 1953'teki blok Washington için yeni bir şok değildir. Yeni askerî/siyasi
+  // bağlar ve gözlemlenmiş müdahaleler tepki doğurur; salt ticaret ortaklığı tehdit sayılmaz.
+  R.pressureTarget = function (s) {
+    var weight = { ally: 0.4, dependent: 0.7, satellite: 1, soviet: 1.2 };
+    var initial = {}; CW.DATA.countries.forEach(function (c) { initial[c.id] = weight[c.suStatus] || 0; });
+    var expansion = 0, bases = 0, exposed = 0;
+    Object.values(s.countries).forEach(function (c) {
+      if (c.id === 'SU' || c.id === 'USA' || /^(INS|REB|MUJ)_/.test(c.id)) return;
+      if (c.alive || c.suStatus === 'soviet') expansion += Math.max(0, (weight[c.suStatus] || 0) - (initial[c.id] || 0));
+      if (c.alive && (c.bases || []).indexOf('SU') >= 0) bases++;
+    });
+    (s.memory || []).forEach(function (m) { if (m.a === 'USA' && m.b === 'SU' && m.type === 'intervention' && m.mag < 0 && s.t - m.t < 60) exposed += -m.mag * Math.max(0, 1 - (s.t - m.t) / 60); });
+    return CW.clamp(Math.max(0, expansion - 2) * 0.45 + bases * 0.2 + exposed * 0.035, 0, 5);
+  };
+  R.pressureMonth = function (s) {
+    var u = s.us, target = R.pressureTarget(s), old = u.rivalPressure || 0;
+    u.rivalPressure = old + (target - old) * 0.08;
+    if (u.rivalPressure > 0.8) u.hawk = CW.clamp(u.hawk + (Math.min(0.8, -0.2 + u.rivalPressure * 0.2) - u.hawk) * 0.04, -0.8, 1);
+    if (old <= 2 && u.rivalPressure > 2) CW.note(s, 'intel', 'Washington Sovyet genişlemesini tehdit olarak görüyor', 'Yeni askerî ve siyasi bağlar ile ifşa olmuş müdahaleler Amerikan çevreleme baskısını artırıyor. Ticari işbirliği tek başına bu tepkiyi doğurmaz.', 'intel');
+  };
   R.scores = function (s) {
     var u = s.us, yr = CW.year(s.t), mr = CW.Influence.milRatio(s);
     var near = function (c, w) { var d = (yr - c) / w; return Math.exp(-d * d); };
@@ -29,6 +49,8 @@
       reagan: near(1984, 5) + (mr > 0.9 ? 0.3 : 0) + u.hawk * 0.4 + ((s.counters.interventions || 0) > 3 ? 0.15 : 0) - u.weariness * 0.4 + (CW.Real ? CW.Real.burdenScore(s) : 0),
       hegemony: (R.suWeak(s) ? 1.2 : 0) + (yr >= 1990 ? near(1997, 8) * 0.5 : 0)
     };
+    var pressure = u.rivalPressure || 0;
+    sc.detente -= pressure * 0.27; sc.flexible += pressure * 0.12; sc.reagan += pressure * 0.35;
     if (u.doctrine) sc[u.doctrine] += 0.25;
     return sc;
   };
@@ -46,6 +68,7 @@
 
   R.month = function (s) {
     var u = s.us, yr = CW.year(s.t);
+    R.pressureMonth(s);
     if (!u.doctrine) R.pickDoctrine(s);
     else if (s.t % 12 === 6 && s.t - (u.docSince || 0) >= 36) R.pickDoctrine(s);
     var d = u.doctrine;
@@ -71,11 +94,11 @@
     // Tek kutupluluk: NATO genişlemesi, demokrasi teşviki
     if (d === 'hegemony' && s.orgs.NATO && s.orgs.NATO.active && CW.chance(s, 0.015)) {
       var cand = Object.values(s.countries).filter(function (c) { return c.alive && c.region === 'europe' && c.gov === 'democracy' && !CW.isMember(s, 'NATO', c.id) && ['satellite', 'dependent', 'soviet', 'ally'].indexOf(c.suStatus || 'none') < 0 && CW.orient(s, c.id) < 0.1; });
-      if (cand.length) { var X = CW.pick(s, cand); CW.Diplomacy.joinOrg(s, 'NATO', X.id); if (CW.isMember(s, 'NATO', X.id)) { s.tension += 3; CW.news(s, X.name + ' NATO\'ya katıldı', { su: 'NATO\'nun doğuya genişlemesi güvenliğimize meydan okumadır.', west: 'İttifak genişliyor.', nam: 'Avrupa\'da bloklar yeniden şekilleniyor.' }, 2, 'world'); } }
+      if (cand.length) { var X = CW.pick(s, cand); CW.Diplomacy.joinOrg(s, 'NATO', X.id); if (CW.isMember(s, 'NATO', X.id)) { CW.tens(s, 3); CW.news(s, X.name + ' NATO\'ya katıldı', { su: 'NATO\'nun doğuya genişlemesi güvenliğimize meydan okumadır.', west: 'İttifak genişliyor.', nam: 'Avrupa\'da bloklar yeniden şekilleniyor.' }, 2, 'world'); } }
     }
     if (d === 'hegemony' && CW.chance(s, 0.01)) {
       var sat = Object.values(s.countries).filter(function (c) { return c.alive && c.suStatus === 'satellite' && c.region === 'europe' && c.stab < 0.55; });
-      if (sat.length) { var Y = CW.pick(s, sat); Y.stab -= 0.06; Y.subv = (Y.subv || 0) + 0.15; CW.news(s, Y.name + '\'da Batı destekli muhalefet gösterileri', null, 1, 'world'); }
+      if (sat.length) { var Y = CW.pick(s, sat); Y.stab = Math.max(0, Y.stab - 0.06); Y.subv = (Y.subv || 0) + 0.15; CW.news(s, Y.name + '\'da Batı destekli muhalefet gösterileri', null, 1, 'world'); }
     }
     R.china(s);
   };
@@ -86,8 +109,9 @@
       return c.alive && ['SU', 'CHN', 'MNG', 'PRK'].indexOf(c.id) < 0 && c.region !== 'europe' && c.terr.length && (c.gov === 'communist' || ['satellite', 'dependent', 'ally'].indexOf(c.suStatus) >= 0) && c.suStatus !== 'soviet' && c.stab < 0.65 && !CW.World.atWar(s, c.id) && !(s.countries['MUJ_' + c.id] && s.countries['MUJ_' + c.id].alive) && !(c.flags && c.flags.garrison > s.t);
     });
     if (!tg.length) return null;
+    if (CW.Statesmanship) { var b = CW.Statesmanship.usBudget(s); if (b.cash < CW.TUNE.geo.rebelCost || s.us.mil < 1) return null; b.cash -= CW.TUNE.geo.rebelCost; b.spent += CW.TUNE.geo.rebelCost; s.us.mil -= 1; }
     var c = CW.pick(s, tg), id = 'MUJ_' + c.id;
-    s.countries[id] = { id: id, name: c.name + ' direniş cephesi', terr: [], region: c.region, gov: 'authoritarian', ideo: -0.6, gdp: 0.4, pop: 0.5, mil: Math.max(2, c.mil * 0.35), stab: 0.6, suStatus: 'none', leader: 'Direniş komutanlığı', g: 0, left: 0.05, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
+    s.countries[id] = { id: id, name: c.name + ' direniş cephesi', terr: [], region: c.region, gov: 'authoritarian', eco: -0.6, gdp: 0.4, pop: 0.5, mil: Math.max(2, c.mil * 0.35), stab: 0.6, suStatus: 'none', leader: 'Direniş komutanlığı', g: 0, left: 0.05, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
     s.rel[id] = { SU: { trust: -60, econ: 0, mil: 0, threat: 0 }, USA: { trust: 50, econ: 0, mil: 0, threat: 0 } };
     var w = CW.Military.startWar(s, id, c.id, { type: 'civil', terr: c.terr.slice(0, 1), ctrl0: 0.15, name: c.name + ' iç savaşı (ABD destekli direniş)', insurgent: id });
     if (!w) return null;
@@ -156,22 +180,22 @@
     opts: [
       { t: 'Eşdeğer program: kendi uzay savunmamız (savunma +1,5 puan)', eff: function (s) { s.flags.sdiAnswer = 'match'; s.econ.policy.defense = Math.min(0.2, s.econ.policy.defense + 0.015); CW.Politics.factionShock(s, { mil: 6, techno: -3, reform: -3 }); CW.Economy.computeBudget(s); } },
       { t: 'Asimetrik yanıt: ucuz karşı önlemler ve daha fazla savaş başlığı', eff: function (s) { s.flags.sdiAnswer = 'asym'; s.milExtra = (s.milExtra || 0) + 3; s.econ.reserves -= 300; CW.Politics.factionShock(s, { mil: 2 }); } },
-      { t: 'SDI\'yı silah kontrolü masasında pazarlık kozu yap', eff: function (s) { s.flags.sdiAnswer = 'talks'; s.tension -= 4; s.us.hawk = Math.max(0, s.us.hawk - (s.flags.hotline ? 0.06 : 0.03)); CW.Politics.factionShock(s, { reform: 3, mil: -3 }); } },
+      { t: 'SDI\'yı silah kontrolü masasında pazarlık kozu yap', eff: function (s) { s.flags.sdiAnswer = 'talks'; CW.tens(s, -(4)); s.us.hawk = Math.max(0, s.us.hawk - (s.flags.hotline ? 0.06 : 0.03)); CW.Politics.factionShock(s, { reform: 3, mil: -3 }); } },
       { t: 'Görmezden gel: blöf olduğunu düşünüyoruz', eff: function (s) { s.flags.sdiAnswer = 'none'; CW.Politics.factionShock(s, { mil: -4 }); } }
     ] });
   def({ id: 'us_china_opening', defIdx: 1, cat: 'diplomacy', critical: false, once: true, title: 'Washington–Pekin yakınlaşması', cond: no,
-    text: 'Amerikan başkanı Pekin\'de Mao ile el sıkıştı. İki ülke Sovyet "hegemonyacılığına" karşı ortak bildiri yayımladı. Üçgen diplomasi başladı: artık Moskova iki cephede rakiple karşı karşıya.',
+    text: function (s) { var c = s.countries.CHN; return 'Amerikan başkanı Pekin\'de ' + (c && c.alive ? c.leader : 'Çin temsilcileri') + ' ile görüştü. İki ülke Sovyet "hegemonyacılığına" karşı ortak bildiri yayımladı. Üçgen diplomasi başladı: artık Moskova iki cephede rakiple karşı karşıya.'; },
     opts: [
       { t: 'Pekin\'e yaklaş: sınır görüşmeleri ve ticaret teklifi', eff: function (s) { var C = s.countries.CHN; C.relBase.SU = (C.relBase.SU || 0) + 12; CW.remember(s, 'CHN', 'SU', 'treaty', 8, 'Sovyet sınır görüşmesi teklifi'); CW.Politics.factionShock(s, { hard: -3, reform: 2 }); } },
-      { t: 'Washington ile yumuşamayı derinleştir, ABD\'yi Pekin\'den uzak tut', eff: function (s) { s.tension -= 6; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Sovyet yumuşama girişimi'); s.us.hawk = Math.max(0, s.us.hawk - 0.03); } },
-      { t: 'Uzak Doğu\'da askerî yığınak', eff: function (s) { s.milExtra = (s.milExtra || 0) + 2; s.econ.reserves -= 200; var C = s.countries.CHN; C.relBase.SU = (C.relBase.SU || 0) - 8; s.tension += 3; CW.Politics.factionShock(s, { mil: 5, reform: -2 }); } }
+      { t: 'Washington ile yumuşamayı derinleştir, ABD\'yi Pekin\'den uzak tut', eff: function (s) { CW.tens(s, -(6)); CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Sovyet yumuşama girişimi'); s.us.hawk = Math.max(0, s.us.hawk - 0.03); } },
+      { t: 'Uzak Doğu\'da askerî yığınak', eff: function (s) { s.milExtra = (s.milExtra || 0) + 2; s.econ.reserves -= 200; var C = s.countries.CHN; C.relBase.SU = (C.relBase.SU || 0) - 8; CW.tens(s, 3); CW.Politics.factionShock(s, { mil: 5, reform: -2 }); } }
     ] });
   def({ id: 'helsinki', defIdx: 0, cat: 'diplomacy', critical: false, once: true, title: 'Helsinki Konferansı: Avrupa\'da güvenlik ve işbirliği', cond: no,
     text: 'Batı, 1945 sonrası Avrupa sınırlarının tanınmasını kabul ediyor; karşılığında insan hakları, serbest dolaşım ve bilgi akışı taahhüdü istiyor. Dışişleri bunu büyük bir zafer sayıyor; KGB, "üçüncü sepetin" muhaliflere kalkan olacağından endişeli.',
     opts: [
-      { t: 'İmzala ve insan hakları taahhütlerine uy', eff: function (s) { s.flags.helsinki = s.t; s.tension -= 8; s.culture.soft += 4; s.dissent = (s.dissent || 0) + 5; Object.values(s.countries).forEach(function (c) { if (c.alive && c.region === 'europe' && s.rel[c.id]) CW.remember(s, c.id, 'SU', 'treaty', 6, 'Helsinki Nihai Senedi'); }); CW.Politics.factionShock(s, { reform: 4, sec: -4 }); CW.hist(s, 'Helsinki Nihai Senedi imzalandı; Avrupa sınırları tanındı.', 3, 'diplomacy'); } },
-      { t: 'İmzala ama insan hakları maddelerini kâğıt üzerinde bırak', eff: function (s) { s.flags.helsinki = s.t; s.tension -= 5; s.dissent = (s.dissent || 0) + 3; s.culture.soft -= 2; CW.remember(s, 'USA', 'SU', 'treaty', 3, 'Helsinki Nihai Senedi'); CW.hist(s, 'Helsinki Nihai Senedi imzalandı.', 2, 'diplomacy'); } },
-      { t: 'Reddet: iç işlerimize karışılmasını kabul etmeyiz', eff: function (s) { s.flags.helsinkiNo = s.t; s.tension += 3; CW.Politics.factionShock(s, { hard: 3, reform: -3 }); } }
+      { t: 'İmzala ve insan hakları taahhütlerine uy', eff: function (s) { s.flags.helsinki = s.t; CW.tens(s, -(8)); s.culture.soft += 4; s.dissent = (s.dissent || 0) + 5; Object.values(s.countries).forEach(function (c) { if (c.alive && c.region === 'europe' && s.rel[c.id]) CW.remember(s, c.id, 'SU', 'treaty', 6, 'Helsinki Nihai Senedi'); }); CW.Politics.factionShock(s, { reform: 4, sec: -4 }); CW.hist(s, 'Helsinki Nihai Senedi imzalandı; Avrupa sınırları tanındı.', 3, 'diplomacy'); } },
+      { t: 'İmzala ama insan hakları maddelerini kâğıt üzerinde bırak', eff: function (s) { s.flags.helsinki = s.t; CW.tens(s, -(5)); s.dissent = (s.dissent || 0) + 3; s.culture.soft -= 2; CW.remember(s, 'USA', 'SU', 'treaty', 3, 'Helsinki Nihai Senedi'); CW.hist(s, 'Helsinki Nihai Senedi imzalandı.', 2, 'diplomacy'); } },
+      { t: 'Reddet: iç işlerimize karışılmasını kabul etmeyiz', eff: function (s) { s.flags.helsinkiNo = s.t; CW.tens(s, 3); CW.Politics.factionShock(s, { hard: 3, reform: -3 }); } }
     ] });
   def({ id: 'china_nuke_request', defIdx: 1, cat: 'diplomacy', critical: false, once: true, title: 'Pekin atom bombası için yardım istiyor', cond: no,
     text: 'Mao, Çin\'in kendi nükleer silahını geliştirmesi için Sovyet teknik yardımı, bir örnek bomba ve uzman istiyor. Yardım ittifakı güçlendirir; ama ileride bağımsız bir nükleer güçle karşı karşıya kalabiliriz.',
@@ -184,7 +208,7 @@
     text: 'Ussuri nehrindeki tartışmalı bir adada Çin birlikleri sınır muhafızlarımıza pusu kurdu; onlarca ölü var. Pekin yayınları "Sovyet sosyal-emperyalizmine" karşı halk savaşı çağrısı yapıyor. Genelkurmay seçenekleri sunuyor.',
     opts: [
       { t: 'Sınırlı karşılık ve ardından müzakere', eff: function (s) { s.counters.insCas = (s.counters.insCas || 0) + 0.1; var C = s.countries.CHN; C.relBase.SU = (C.relBase.SU || 0) - 5; s.milExtra = (s.milExtra || 0) + 1; shockAll(s, 2); CW.hist(s, 'Çin–Sovyet sınır çatışması sınırlı bir karşılıkla durduruldu.', 3, 'military'); } },
-      { t: 'Pekin\'e nükleer uyarı', eff: function (s) { var C = s.countries.CHN; C.relBase.SU = (C.relBase.SU || 0) - 15; s.tension += 8; s.us.hawk += 0.03; s.culture.soft -= 4; if (s.flags.sinoSplit && !s.flags.usChina) s.flags.usChinaPush = s.t; CW.Politics.factionShock(s, { mil: 4, reform: -4 }); CW.hist(s, 'Moskova Pekin\'i nükleer saldırıyla tehdit etti; Çin geri çekildi.', 3, 'military'); } },
+      { t: 'Pekin\'e nükleer uyarı', eff: function (s) { var C = s.countries.CHN; C.relBase.SU = (C.relBase.SU || 0) - 15; CW.tens(s, 8); s.us.hawk += 0.03; s.culture.soft -= 4; if (s.flags.sinoSplit && !s.flags.usChina) s.flags.usChinaPush = s.t; CW.Politics.factionShock(s, { mil: 4, reform: -4 }); CW.hist(s, 'Moskova Pekin\'i nükleer saldırıyla tehdit etti; Çin geri çekildi.', 3, 'military'); } },
       { t: 'Adayı Çin\'e bırak, sınır anlaşması öner', eff: function (s) { var C = s.countries.CHN; C.relBase.SU = (C.relBase.SU || 0) + 10; s.culture.prestige -= 3; CW.Politics.factionShock(s, { mil: -6, hard: -4, reform: 2 }); } }
     ] });
   def({ id: 'china_normalization', defIdx: 0, cat: 'diplomacy', critical: false, once: true, title: 'Pekin normalleşme şartlarını iletti', cond: no,

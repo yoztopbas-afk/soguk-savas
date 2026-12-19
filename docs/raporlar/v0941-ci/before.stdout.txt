@@ -1,0 +1,45 @@
+{
+  "fixture": "Sentetik kontrollü örnekler; tarihsel veri değil",
+  "source": "validation/v094-base",
+  "seed": 20261215,
+  "findings": [
+    {
+      "id": 1,
+      "delivered": 0,
+      "credibility": 0.62
+    },
+    {
+      "id": 2,
+      "visible": false,
+      "membership": {
+        "status": "waiting",
+        "canJoin": false,
+        "reason": "İmzalı üyelik taahhüdü: Kurgusal gizli üyelik · Eylül 1953",
+        "treaty": "t7"
+      }
+    },
+    {
+      "id": 3,
+      "accepted": true,
+      "status": "expired",
+      "member": false
+    },
+    {
+      "id": 4,
+      "acceptedTwice": true,
+      "additionalMemory": 1
+    },
+    {
+      "id": 5,
+      "publicMember": true,
+      "visibleBeforeMonthlyCheck": false,
+      "fullyRevealedAfterCheck": true
+    },
+    {
+      "id": "legacy-text",
+      "fixture": "Eski kayıt:failed nedeni ve olay ctx metadata’sı eksik;en az bir gerçek anlaşma var",
+      "text": "Uygulanamadı: undefined",
+      "missingEventContextThrows": true
+    }
+  ]
+}

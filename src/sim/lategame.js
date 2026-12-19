@@ -8,6 +8,12 @@
 (function () {
   'use strict';
   var LG = CW.Late = {};
+  // Salt okunur dönem karşılaştırması: hayatta kalma tek başarı ölçütü değildir.
+  LG.competition = function (s) {
+    var e=s.econ, totals=CW.Economy.unionTotals(s), orgs=Object.values(s.orgs).filter(function(o){return o.active&&o.members.indexOf('SU')>=0;}), obligations=0, kept=0, breaches=0;
+    s.treaties.forEach(function(t){if(t.parties.indexOf('SU')<0)return;t.clauses.forEach(function(c){if(c.from!=='SU')return;obligations++;if(c.broken)breaches++;else if(c.executed&&(c.live||t.status==='expired'))kept++;});});
+    return {perCap:totals.perCap,living:e.ls,technology:CW.sum(Object.keys(s.sci.lvl),function(k){return s.sci.lvl[k];})/Math.max(1,Object.keys(s.sci.lvl).length),domesticDebtRatio:(e.domDebt||0)/Math.max(1,e.gdp*e.P),externalDebtMN:CW.sum(e.debt.filter(function(d){return d.kind==='ext';}),function(d){return d.principal;}),reserves:e.reserves,foodBalance:e.foodBal,militaryRatio:s.countries.SU.mil/Math.max(1,s.us.mil),economicRatio:totals.real/Math.max(1,s.us.gdp),partners:Object.values(s.countries).filter(function(c){return c.alive&&c.id!=='SU'&&c.id!=='USA'&&c.suStatus&&c.suStatus!=='none';}).length,orgCohesion:orgs.length?CW.sum(orgs,function(o){return o.cohesion;})/orgs.length:0,credibility:CW.Statesmanship?CW.Statesmanship.reliability(s,'SU'):0.6,obligations:obligations,kept:kept,breaches:breaches,tension:s.tension,satisfaction:s.satisfaction,stability:s.control};
+  };
   LG.avgAge = function (s) { var ids = (s.presidium || []).filter(function (id) { return s.chars[id] && s.chars[id].alive !== false; }); if (!ids.length) return 55; return CW.sum(ids, function (id) { return CW.age(s, s.chars[id]); }) / ids.length; };
   // Bilgi devrimi açığı: tavandan düşülür (Economy.ceilParts içinde)
   LG.infoGap = function (s) {
@@ -95,8 +101,8 @@
   def({ id: 'terror_us', defIdx: 0, cat: 'diplomacy', critical: false, once: true, title: 'ABD\'ye büyük terör saldırısı', cond: no,
     text: 'Radikal bir İslamcı örgüt ABD\'de binlerce kişinin öldüğü saldırılar düzenledi. Washington "teröre karşı savaş" ilan ediyor ve dünyadan destek istiyor. Örgütün kökleri Afganistan ve Orta Asya\'ya uzanıyor.',
     opts: [
-      { t: 'Tam işbirliği: istihbarat paylaş, hava sahası aç', eff: function (s) { s.tension -= 10; CW.remember(s, 'USA', 'SU', 'treaty', 15, 'Teröre karşı işbirliği'); s.us.hawk = Math.max(0, s.us.hawk - 0.05); CW.Politics.factionShock(s, { sec: 2, hard: -2 }); } },
-      { t: 'Taziye ve sınırlı işbirliği', eff: function (s) { s.tension -= 3; CW.remember(s, 'USA', 'SU', 'treaty', 4, 'Sovyet taziyesi'); } },
-      { t: 'Mesafeli dur: ABD\'nin Orta Asya\'ya girmesine karşı çık', eff: function (s) { s.tension += 2; CW.Politics.factionShock(s, { mil: 2, reform: -2 }); } }
+      { t: 'Tam işbirliği: istihbarat paylaş, hava sahası aç', eff: function (s) { CW.tens(s, -(10)); CW.remember(s, 'USA', 'SU', 'treaty', 15, 'Teröre karşı işbirliği'); s.us.hawk = Math.max(0, s.us.hawk - 0.05); CW.Politics.factionShock(s, { sec: 2, hard: -2 }); } },
+      { t: 'Taziye ve sınırlı işbirliği', eff: function (s) { CW.tens(s, -(3)); CW.remember(s, 'USA', 'SU', 'treaty', 4, 'Sovyet taziyesi'); } },
+      { t: 'Mesafeli dur: ABD\'nin Orta Asya\'ya girmesine karşı çık', eff: function (s) { CW.tens(s, 2); CW.Politics.factionShock(s, { mil: 2, reform: -2 }); } }
     ] });
 })();

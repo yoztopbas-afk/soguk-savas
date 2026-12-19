@@ -55,6 +55,7 @@
     t += add('Sovyet modelinin çekiciliği', (s.culture.soft - 45) * 0.15);
     if (s.laws.press >= 3) t += add('Moskova\'da açıklık (glasnost)', S.lt === 'hard' ? -6 : 3);
     if (S.crushed && s.t - S.crushed < 120) t += add('Ezilmiş ayaklanmanın sessizliği', 8);
+    if (CW.Polity && c.pol) t += add('Toplumsal güç odaklarının hoşnutsuzluğu', -Math.min(12, CW.Polity.discontent(s, c).v * 60)); // V0.9 (§7.10)
     return { t: CW.clamp(t, 0, 100), parts: parts };
   };
   P.monthSats = function (s) {
@@ -74,7 +75,9 @@
       // Kriz
       var scr = SCRIPT[id], lastScr = scr ? s.events['last_' + scr] : undefined;
       if (S.mood < 36 && s.t - S.last > 60 && (lastScr === undefined || s.t - lastScr > 60) && !s.decisions.some(function (d) { return d.ev === 'sat_crisis'; }) && CW.chance(s, 0.08)) {
-        S.last = s.t; CW.Events.queue(s, 'sat_crisis', { cid: id, kind: S.lt === 'reform' ? 'reform' : (S.wdebt > 0.18 || y >= 1975) ? 'strikes' : 'national' });
+        var dk = CW.Polity && c.pol ? CW.Polity.discontent(s, c).k : null; // V0.9: krizin türünü en hoşnutsuz güçlü odak belirler
+        var kind = S.wdebt > 0.18 ? 'strikes' : dk === 'rel' || dk === 'nat' ? 'national' : dk === 'reform' || dk === 'stu' ? 'reform' : S.lt === 'reform' ? 'reform' : y >= 1975 ? 'strikes' : 'national'; // borç krizi önce gelir
+        S.last = s.t; CW.Events.queue(s, 'sat_crisis', { cid: id, kind: kind });
       }
     });
   };
@@ -102,7 +105,7 @@
           else { S.mood = Math.max(0, S.mood - 8); S.last = s2.t - 48; s2.culture.soft -= 2; CW.hist(s2, c.name + '\'da sıkıyönetim tutmadı; huzursuzluk sürüyor.', 2, 'diplomacy'); CW.note(s2, 'diplomacy', c.name + ': sıkıyönetim başarısız', 'Kriz bir yıl içinde yeniden alevlenebilir.', 'country:' + c.id, true); } } },
         { t: 'Askerî müdahale (Sovyet ve müttefik birlikleri)', danger: true, eff: function (s2) {
           var wp = s2.orgs.WARSAW && s2.orgs.WARSAW.active ? 'Varşova Paktı birlikleri' : 'Sovyet birlikleri';
-          S.mood = 45; S.lt = 'hard'; S.crushed = s2.t; s2.tension += 6; s2.culture.soft -= 10; s2.culture.cred = Math.max(0, s2.culture.cred - 0.05); s2.us.hawk = Math.min(0.9, s2.us.hawk + 0.05);
+          S.mood = 45; S.lt = 'hard'; S.crushed = s2.t; CW.tens(s2, 6); s2.culture.soft -= 10; s2.culture.cred = Math.max(0, s2.culture.cred - 0.05); s2.us.hawk = Math.min(0.9, s2.us.hawk + 0.05);
           s2.counters.interventions = (s2.counters.interventions || 0) + 1; cohEast(s2, -0.03);
           ['FRA', 'ITA', 'GBR', 'BRD', 'YUG', 'CHN', 'IND'].forEach(function (id) { rem(s2, id, 'intervention', -6, c.name + '\'a Sovyet müdahalesi'); });
           CW.Politics.factionShock(s2, { hard: 4, mil: 2, reform: -6 });
@@ -142,8 +145,8 @@
   def({ id: 'gbr_trade', cat: 'diplomacy', critical: false, once: true, defIdx: 0, title: 'Londra\'dan ziyaret: ticaret ve Berlin', cond: no,
     text: 'İngiliz başbakanı Moskova\'yı ziyaret etmek istiyor. Londra imparatorluğun tasfiyesiyle uğraşırken ticareti canlandırmak ve Berlin konusunda gerilimi azaltmak istiyor; Washington\'dan bağımsız görünmek de iç siyasette işine yarıyor.',
     opts: [
-      { t: 'Kabul et: ticaret anlaşması ve kültür değişimi', eff: function (s) { rem(s, 'GBR', 'visit', 8, 'Moskova ziyareti'); s.rel.GBR.SU.econ = Math.min(100, s.rel.GBR.SU.econ + 10); s.econ.reserves += 200; s.tension -= 2; coh(s, 'NATO', -0.02); CW.hist(s, 'İngiltere ile ticaret anlaşması imzalandı.', 1, 'diplomacy'); } },
-      { t: 'Ziyareti Berlin\'de taviz koparmak için kullan', eff: function (s) { if (CW.chance(s, 0.3)) { s.tension -= 3; rem(s, 'GBR', 'visit', 3, 'Berlin görüşmesi'); CW.hist(s, 'Londra Berlin konusunda esneklik gösterdi.', 1, 'diplomacy'); } else { rem(s, 'GBR', 'snub', -4, 'Moskova Berlin\'de dayattı'); s.tension += 2; } } },
+      { t: 'Kabul et: ticaret anlaşması ve kültür değişimi', eff: function (s) { rem(s, 'GBR', 'visit', 8, 'Moskova ziyareti'); s.rel.GBR.SU.econ = Math.min(100, s.rel.GBR.SU.econ + 10); s.econ.reserves += 200; CW.tens(s, -(2)); coh(s, 'NATO', -0.02); CW.hist(s, 'İngiltere ile ticaret anlaşması imzalandı.', 1, 'diplomacy'); } },
+      { t: 'Ziyareti Berlin\'de taviz koparmak için kullan', eff: function (s) { if (CW.chance(s, 0.3)) { CW.tens(s, -(3)); rem(s, 'GBR', 'visit', 3, 'Berlin görüşmesi'); CW.hist(s, 'Londra Berlin konusunda esneklik gösterdi.', 1, 'diplomacy'); } else { rem(s, 'GBR', 'snub', -4, 'Moskova Berlin\'de dayattı'); CW.tens(s, 2); } } },
       { t: 'Reddet', eff: function (s) { rem(s, 'GBR', 'snub', -3, 'Ziyaret reddedildi'); } }
     ] });
   def({ id: 'jpn_kuril', cat: 'diplomacy', critical: false, once: true, defIdx: 1, title: 'Japonya ile barış: Kuril Adaları', cond: no,
@@ -157,8 +160,8 @@
     eff0: function (s) { coh(s, 'NATO', -0.1); s.flags.fraOut = s.t; var F = s.countries.FRA; F.bases = F.bases.filter(function (b) { return b !== 'USA'; }); s.rel.FRA.USA.mil = Math.max(0, s.rel.FRA.USA.mil - 20); },
     text: 'NATO\'nun entegre askerî komutasından çekilen Fransa, topraklarındaki yabancı askerî varlığı sona erdiriyor; ittifak üyeliği sürüyor. Paris "Atlantik\'ten Urallara Avrupa" söylemiyle Moskova\'ya resmî ziyaret de öneriyor. Paris uzay, renkli televizyon ve sanayi işbirliği istiyor; ama Batı\'dan kopmayacak.',
     opts: [
-      { t: 'Ziyareti kabul et: bilim, uzay ve sanayi işbirliği', eff: function (s) { rem(s, 'FRA', 'visit', 12, 'Moskova ile özel ilişki'); s.rel.FRA.SU.econ = Math.min(100, s.rel.FRA.SU.econ + 12); s.econ.tfp *= 1.002; s.tension -= 3; CW.hist(s, 'Fransa ile bilim ve sanayi işbirliği anlaşması imzalandı.', 2, 'diplomacy'); } },
-      { t: 'Daha ileri git: Avrupa güvenlik konferansı öner', eff: function (s) { if (CW.chance(s, 0.45)) { coh(s, 'NATO', -0.05); rem(s, 'FRA', 'visit', 8, 'Avrupa güvenlik konferansı önerisi'); s.tension -= 4; CW.hist(s, 'Paris Avrupa güvenlik konferansı fikrini sıcak karşıladı.', 2, 'diplomacy'); } else { rem(s, 'FRA', 'snub', -3, 'Moskova Fransa\'yı Batı\'dan koparmaya çalıştı'); s.us.hawk = Math.min(0.9, s.us.hawk + 0.02); } } },
+      { t: 'Ziyareti kabul et: bilim, uzay ve sanayi işbirliği', eff: function (s) { rem(s, 'FRA', 'visit', 12, 'Moskova ile özel ilişki'); s.rel.FRA.SU.econ = Math.min(100, s.rel.FRA.SU.econ + 12); s.econ.tfp *= 1.002; CW.tens(s, -(3)); CW.hist(s, 'Fransa ile bilim ve sanayi işbirliği anlaşması imzalandı.', 2, 'diplomacy'); } },
+      { t: 'Daha ileri git: Avrupa güvenlik konferansı öner', eff: function (s) { if (CW.chance(s, 0.45)) { coh(s, 'NATO', -0.05); rem(s, 'FRA', 'visit', 8, 'Avrupa güvenlik konferansı önerisi'); CW.tens(s, -(4)); CW.hist(s, 'Paris Avrupa güvenlik konferansı fikrini sıcak karşıladı.', 2, 'diplomacy'); } else { rem(s, 'FRA', 'snub', -3, 'Moskova Fransa\'yı Batı\'dan koparmaya çalıştı'); s.us.hawk = Math.min(0.9, s.us.hawk + 0.02); } } },
       { t: 'Mesafeli kal', eff: function () { } }
     ] });
   def({ id: 'rou_line', cat: 'diplomacy', critical: false, once: true, defIdx: 0, title: 'Bükreş kendi yolunu çiziyor', cond: no,
@@ -170,7 +173,7 @@
   def({ id: 'cub_export', cat: 'diplomacy', critical: false, once: true, defIdx: 1, title: 'Havana devrimi ihraç etmek istiyor', cond: no,
     text: 'Küba yönetimi Latin Amerika\'da gerilla hareketlerini desteklemek için silah, para ve eğitim istiyor ("iki, üç, birçok Vietnam"). Latin Amerika komünist partileri buna karşı: silahlı mücadele yasal çalışmalarını yok edecek. Washington çok sert tepki verir.',
     opts: [
-      { t: 'Destekle: silah ve eğitim gönder', eff: function (s) { ['BOL', 'COL', 'VEN', 'GTM', 'NIC', 'PER'].forEach(function (id) { var c = s.countries[id]; if (c && c.alive) { c.subv = (c.subv || 0) + 0.1; c.stab = Math.max(0.1, c.stab - 0.04); } }); s.us.hawk = Math.min(0.9, s.us.hawk + 0.05); s.tension += 4; rem(s, 'CUB', 'aid', 8, 'Moskova devrimci mücadeleyi destekledi'); if (alive(s, 'MEX')) rem(s, 'MEX', 'threat', -4, 'Sovyet destekli gerilla'); CW.hist(s, 'Moskova, Küba\'nın Latin Amerika\'daki gerilla stratejisine destek verdi.', 2, 'diplomacy'); } },
+      { t: 'Destekle: silah ve eğitim gönder', eff: function (s) { ['BOL', 'COL', 'VEN', 'GTM', 'NIC', 'PER'].forEach(function (id) { var c = s.countries[id]; if (c && c.alive) { c.subv = (c.subv || 0) + 0.1; c.stab = Math.max(0.1, c.stab - 0.04); } }); s.us.hawk = Math.min(0.9, s.us.hawk + 0.05); CW.tens(s, 4); rem(s, 'CUB', 'aid', 8, 'Moskova devrimci mücadeleyi destekledi'); if (alive(s, 'MEX')) rem(s, 'MEX', 'threat', -4, 'Sovyet destekli gerilla'); CW.hist(s, 'Moskova, Küba\'nın Latin Amerika\'daki gerilla stratejisine destek verdi.', 2, 'diplomacy'); } },
       { t: 'Frenle: barış içinde bir arada yaşama ve yasal partiler', eff: function (s) { rem(s, 'CUB', 'snub', -6, 'Moskova devrimi frenledi'); CW.hist(s, 'Moskova, Havana\'yı silahlı mücadeleden caydırmaya çalıştı.', 1, 'diplomacy'); } },
       { t: 'Sessiz kal', eff: function (s) { rem(s, 'CUB', 'snub', -2, 'Moskova sessiz kaldı'); } }
     ] });
@@ -184,8 +187,8 @@
   def({ id: 'brd_ostpolitik', cat: 'diplomacy', critical: false, once: true, defIdx: 0, title: 'Bonn\'un Doğu politikası: Moskova Antlaşması', cond: no,
     text: 'Batı Alman hükümeti "yakınlaşma yoluyla değişim" politikasıyla Moskova\'ya bir antlaşma öneriyor: savaş sonrası sınırların fiilen tanınması ve güç kullanmama karşılığında Batı Berlin\'e geçiş güvencesi. Alman bankaları doğalgaz boru hattı için uzun vadeli kredi ve boru vermeye hazır. Doğu Berlin, Bonn ile Moskova\'nın kendi başına anlaşmasından rahatsız.',
     opts: [
-      { t: 'İmzala: sınırlar tanınır, gaz–boru hattı anlaşması (kredi 1.500 milyon $)', eff: function (s) { s.flags.ostpolitik = s.t; rem(s, 'BRD', 'treaty', 14, 'Moskova Antlaşması'); s.rel.BRD.SU.econ = Math.min(100, s.rel.BRD.SU.econ + 15); s.econ.reserves += 1500; s.econ.debt.push({ id: CW.uid(s, 'd'), kind: 'ext', lender: 'Batı Alman bankaları (boru karşılığı gaz)', principal: 1500, rate: 0.06, term: 144, left: 144 }); s.tension -= 6; coh(s, 'NATO', -0.03); if (s.sats.DDR) s.sats.DDR.mood -= 6; P.deal(s, 'BRD', 'POL', 12); CW.hist(s, 'SSCB ile Batı Almanya Moskova Antlaşması\'nı imzaladı; gaz–boru hattı anlaşması yapıldı.', 3, 'diplomacy'); } },
-      { t: 'Koşul koy: önce Batı Berlin\'de Federal kurumların çekilmesi', eff: function (s) { if (CW.chance(s, 0.35)) { s.flags.ostpolitik = s.t; rem(s, 'BRD', 'treaty', 10, 'Moskova Antlaşması (koşullu)'); s.tension -= 6; s.rel.BRD.SU.econ = Math.min(100, s.rel.BRD.SU.econ + 10); CW.hist(s, 'Bonn, Berlin\'de taviz vererek Moskova Antlaşması\'nı imzaladı.', 2, 'diplomacy'); } else { rem(s, 'BRD', 'snub', -5, 'Moskova Berlin\'de dayattı'); s.powers.done.brd_ostpolitik = s.t - 999; CW.hist(s, 'Bonn ile görüşmeler Berlin konusunda tıkandı.', 1, 'diplomacy'); } } },
+      { t: 'İmzala: sınırlar tanınır, gaz–boru hattı anlaşması (kredi 1.500 milyon $)', eff: function (s) { s.flags.ostpolitik = s.t; rem(s, 'BRD', 'treaty', 14, 'Moskova Antlaşması'); s.rel.BRD.SU.econ = Math.min(100, s.rel.BRD.SU.econ + 15); s.econ.reserves += 1500; s.econ.debt.push({ id: CW.uid(s, 'd'), kind: 'ext', lender: 'Batı Alman bankaları (boru karşılığı gaz)', principal: 1500, rate: 0.06, term: 144, left: 144 }); CW.tens(s, -(6)); coh(s, 'NATO', -0.03); if (s.sats.DDR) s.sats.DDR.mood -= 6; P.deal(s, 'BRD', 'POL', 12); CW.hist(s, 'SSCB ile Batı Almanya Moskova Antlaşması\'nı imzaladı; gaz–boru hattı anlaşması yapıldı.', 3, 'diplomacy'); } },
+      { t: 'Koşul koy: önce Batı Berlin\'de Federal kurumların çekilmesi', eff: function (s) { if (CW.chance(s, 0.35)) { s.flags.ostpolitik = s.t; rem(s, 'BRD', 'treaty', 10, 'Moskova Antlaşması (koşullu)'); CW.tens(s, -(6)); s.rel.BRD.SU.econ = Math.min(100, s.rel.BRD.SU.econ + 10); CW.hist(s, 'Bonn, Berlin\'de taviz vererek Moskova Antlaşması\'nı imzaladı.', 2, 'diplomacy'); } else { rem(s, 'BRD', 'snub', -5, 'Moskova Berlin\'de dayattı'); s.powers.done.brd_ostpolitik = s.t - 999; CW.hist(s, 'Bonn ile görüşmeler Berlin konusunda tıkandı.', 1, 'diplomacy'); } } },
       { t: 'Reddet: Bonn revizyonisttir', eff: function (s) { rem(s, 'BRD', 'snub', -6, 'Moskova Doğu politikasını reddetti'); coh(s, 'NATO', 0.04); } }
     ] });
   def({ id: 'jpn_siberia', cat: 'economy', critical: false, once: true, defIdx: 0, title: 'Japon şirketleri Sibirya\'ya ortak olmak istiyor', cond: no,
@@ -221,8 +224,8 @@
   P.monthDeals = function (s) {
     var y = yr(s), D = s.powers.done;
     var once = function (id, cond, fn) { if (D[id] === undefined && cond()) { D[id] = s.t; fn(); } };
-    once('elysee', function () { return y >= 1963 && alive(s, 'FRA') && alive(s, 'BRD') && s.countries.FRA.gov === 'democracy' && s.countries.BRD.gov === 'democracy' && CW.chance(s, 0.08); }, function () {
-      s.pairs[pk('FRA', 'BRD')] = Math.min(s.pairs[pk('FRA', 'BRD')] || 0, -40); coh(s, 'ECSC', 0.05);
+    once('elysee', function () { return y >= 1963 && alive(s, 'FRA') && alive(s, 'BRD') && s.countries.FRA.gov === 'democracy' && s.countries.BRD.gov === 'democracy' && (s.pairs[pk('FRA', 'BRD')] || 0) < 50 && CW.orient(s, 'FRA') < 0.2 && CW.chance(s, 0.08); }, function () {
+      s.pairs[pk('FRA', 'BRD')] = 0; CW.remember(s, 'FRA', 'BRD', 'treaty', 15, 'Fransız-Alman uzlaşması'); CW.remember(s, 'BRD', 'FRA', 'treaty', 15, 'Fransız-Alman uzlaşması'); coh(s, 'ECSC', 0.05);
       CW.hist(s, 'Fransa ile Batı Almanya Élysée Antlaşması\'nı imzaladı: Avrupa\'nın çekirdeği oluşuyor.', 2, 'world');
       CW.news(s, 'Paris ve Bonn dostluk antlaşması imzaladı', { su: 'Bonn revanşistleri Paris\'te destek arıyor.', west: 'Asırlık düşmanlık sona erdi; Avrupa birliği hızlanıyor.', nam: 'Avrupa kendi ayakları üzerinde durmaya hazırlanıyor.' }, 2, 'world');
     });
@@ -237,12 +240,12 @@
       CW.note(s, 'diplomacy', 'NATO\'da çatlak: Kıbrıs', 'Yunanistan ve Türkiye\'nin Washington\'a güveni azaldı. İki ülkeyle ilişki için uygun bir an.', 'country:TUR');
     });
     once('jpn_chn', function () { return y >= 1972 && s.flags.usChina !== undefined && alive(s, 'JPN') && alive(s, 'CHN') && s.countries.CHN.gov === 'communist' && CW.chance(s, 0.06); }, function () {
-      s.pairs[pk('JPN', 'CHN')] = Math.min(s.pairs[pk('JPN', 'CHN')] || 0, -20); s.countries.CHN.g += 0.003;
+      s.pairs[pk('JPN', 'CHN')] = 0; s.countries.CHN.g += 0.003;
       CW.hist(s, 'Japonya ile Çin diplomatik ilişki kurdu; Japon sermayesi Çin\'e akmaya başladı.', 2, 'world');
       CW.news(s, 'Tokyo ve Pekin ilişkileri normalleştirdi', { su: 'Pekin, Washington\'un Asya\'daki müttefikleriyle uzlaşıyor.', west: 'Asya\'da yeni bir dönem: Japon teknolojisi Çin\'e.', nam: 'Asya\'nın iki devi yakınlaşıyor.' }, 2, 'world');
     });
-    once('campdavid', function () { return y >= 1977 && alive(s, 'EGY') && alive(s, 'ISR') && CW.orient(s, 'EGY') < 0.05 && CW.chance(s, 0.03); }, function () {
-      s.pairs[pk('EGY', 'ISR')] = Math.min(s.pairs[pk('EGY', 'ISR')] || 0, 0); CW.remember(s, 'EGY', 'USA', 'aid', 10, 'Camp David ve Amerikan yardımı'); s.us.hegemony = Math.min(1, s.us.hegemony + 0.01);
+    once('campdavid', function () { return y >= 1977 && alive(s, 'EGY') && alive(s, 'ISR') && CW.orient(s, 'EGY') < 0.05 && s.countries.EGY.gov !== 'communist' && ((s.pairs[pk('EGY', 'ISR')] || 0) >= 20 || s.wars.some(function (w) { return !w.active && [w.a, w.b].some(function (x) { return x.indexOf('EGY') >= 0; }) && [w.a, w.b].some(function (x) { return x.indexOf('ISR') >= 0; }); })) && s.rel.EGY.USA.trust > 0 && CW.chance(s, 0.03); }, function () {
+      s.pairs[pk('EGY', 'ISR')] = 0; CW.remember(s, 'EGY', 'USA', 'aid', 10, 'Camp David ve Amerikan yardımı'); s.us.hegemony = Math.min(1, s.us.hegemony + 0.01);
       if (alive(s, 'SYR')) CW.remember(s, 'SYR', 'EGY', 'snub', -10, 'Mısır\'ın ayrı barışı');
       CW.hist(s, 'Mısır ile İsrail ABD arabuluculuğunda barış yaptı (Camp David).', 2, 'world');
       CW.news(s, 'Camp David: Mısır ve İsrail barış imzaladı', { su: 'Kahire Arap davasını Washington\'a sattı.', west: 'Orta Doğu\'da tarihî barış.', nam: 'Arap dünyası bölündü.' }, 2, 'world');
@@ -251,7 +254,7 @@
     s.powers.deals = s.powers.deals.filter(function (d) {
       if (s.t < d.at) return true;
       if (alive(s, d.a) && alive(s, d.b)) {
-        s.pairs[pk(d.a, d.b)] = Math.min(s.pairs[pk(d.a, d.b)] || 0, -10);
+        s.pairs[pk(d.a, d.b)] = 0;
         if (d.a === 'BRD' && d.b === 'POL') { if (s.sats.POL) s.sats.POL.mood += 5; CW.hist(s, 'Batı Almanya ile Polonya Varşova Antlaşması\'nı imzaladı: Oder–Neisse sınırı tanındı.', 2, 'world'); }
         else CW.hist(s, CW.cname(s, d.a) + ' ile ' + CW.cname(s, d.b) + ' arasında antlaşma imzalandı.', 1, 'world');
       }

@@ -2,7 +2,7 @@
 var CW = (typeof CW !== 'undefined') ? CW : {};
 (function () {
   'use strict';
-  CW.VERSION = '0.8.8';
+  CW.VERSION = '0.9.4.1';
   // mulberry32 — durum oyun kaydında tutulur, böylece kayıt/yükleme deterministiktir
   CW.rng = function (s) {
     var t = (s.rng = (s.rng + 0x6D2B79F5) >>> 0);
@@ -27,13 +27,15 @@ var CW = (typeof CW !== 'undefined') ? CW : {};
   CW.dayStr = function (t, d) { return (d ? d + ' ' : '') + CW.dateStr(t); };
   CW.year = function (t) { return 1953 + Math.floor((t + 2) / 12); };
   CW.monthOf = function (t) { return (t + 2) % 12; }; // 0=Ocak
-  CW.fmt = function (v, d) { if (v === undefined || v === null || isNaN(v)) return '—'; return Number(v).toLocaleString('tr-TR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); };
+  // V0.9: biçimlendirici önbellekte (toLocaleString her çağrıda yeni biçimlendirici kurar; aylık hesabın ~%20'si buydu). Çıktı aynı.
+  var NF = {};
+  CW.fmt = function (v, d) { if (v === undefined || v === null || isNaN(v)) return '—'; d = d || 0; var f = NF[d] || (NF[d] = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d })); return f.format(Number(v)); };
   CW.pct = function (v, d) { return (v >= 0 ? '' : '−') + CW.fmt(Math.abs(v * 100), d === undefined ? 1 : d) + '%'; };
   CW.sgn = function (v, d) { return (v >= 0 ? '+' : '−') + CW.fmt(Math.abs(v), d || 0); };
   CW.uid = function (s, p) { s.uid = (s.uid || 0) + 1; return (p || 'x') + s.uid; };
   CW.esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   CW.deep = function (o) { return JSON.parse(JSON.stringify(o)); };
   CW.ok = function (msg, extra) { var r = { ok: true, msg: msg || '' }; if (extra) for (var k in extra) r[k] = extra[k]; return r; };
-  CW.fail = function (msg) { return { ok: false, msg: msg }; };
+  CW.fail = function (msg, extra) { var r = { ok: false, msg: msg }; if (extra) for (var k in extra) r[k] = extra[k]; return r; };
 })();
 if (typeof module !== 'undefined') module.exports = CW;

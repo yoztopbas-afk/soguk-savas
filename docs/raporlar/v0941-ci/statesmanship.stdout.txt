@@ -1,0 +1,44 @@
+GEÇTİ Kişilik ve rapor erişimi RNG tüketmez; önizleme saf kalır
+GEÇTİ Geçersiz görüşme ve döngülü koşul kaynak veya kimlik tüketmez
+GEÇTİ Kabul edilen koşullu liman hakkı gerçek aşamada başlar ve vadesinde kalkar
+GEÇTİ Lider değişimi kişisel yakınlığı değiştirir; kurumsal anlaşma korunur
+GEÇTİ Görüşme gerçek anlaşma yoluna girer ve kayıt döngüsü sürer
+GEÇTİ Taahhüt ihlali güvenilirliği ve kişisel hafızayı etkiler
+GEÇTİ Aynı seed kişilik ve görüşme durumunu birebir üretir
+GEÇTİ 1: Aynı ülke ABD yardımı ve Sovyet teklifi alabilir
+GEÇTİ 2: Bağlantısız ülke iki süper gücün egemenlik talebini reddedebilir
+GEÇTİ 4: Lider maliyetli üs talebini kabul edilebilir karşı teklife dönüştürebilir
+GEÇTİ 6: Gerçek erken fesih güvenilirliği düşürür; tekrar ceza kesilmez
+GEÇTİ 7: Yardım bütçesi, teslimat ve çift harcama korunur
+GEÇTİ 8: Müttefik mevcut karar sistemiyle askerî destek ister
+GEÇTİ 9: Gerçek güç ve erişim güvenlik garantisinin kabul değerini değiştirir
+GEÇTİ 10: Mevcut kriz karşılıklı gerçek üs tavizi ve saldırmazlıkla kapanır
+GEÇTİ 11: Çatışma ve karşılıklı askerî yükümlülük yoksa bölgesel kriz üretilmez
+GEÇTİ 12: KGB kişilik ve yardım kaybını kesin gerçek olarak açıklamaz
+GEÇTİ 13: V092 biçimindeki kayıt yeni alanlar eklenerek korunur; migrasyon idempotent
+GEÇTİ 15: Büyük rezervler bağımsız liderin egemenlik itirazını ortadan kaldırmaz
+GEÇTİ 16: Geç oyunda ABD kaynakları ve teklif rekabeti sürer
+GEÇTİ Örgüt spamı GSYH taşımaz; olgun ticaret ve takas ağı taşır
+GEÇTİ Koşullu tek seferlik teknoloji tekrar aktive edilince çoğalmaz
+GEÇTİ 14: Aynı seed ve aynı gerçek kararlarla aylık sonuç deterministik
+GEÇTİ KGB istasyon kalitesi kişilik raporu aralığını daraltır
+GEÇTİ Tarihsel füze önerisi geçersiz dünyada doğmaz
+GEÇTİ Saldırmazlık süresince AI saldırısı frenlenir; gerçek ihlal hafızaya işler
+GEÇTİ Kriz desteği yalnız ilgili krizin pazarlığına yansır
+GEÇTİ Geçersiz siyasi madde ve fon isteği durumu kısmen değiştirmez
+GEÇTİ Taraf olunmayan anlaşmanın feshi atomik olarak reddedilir
+GEÇTİ Kriz lider kanalı geçersiz denemeyi değiştirmez; mevcut motoru kullanır
+GEÇTİ Dinamik bölgesel krizde karşılıklı destek azaltımı uygulanır ve AI vade boyunca uyar
+GEÇTİ Müttefik istikrar yardımı ortak bütçeden ödenir; kaynak yoksa etki yoktur
+GEÇTİ CIA mevcut programı tekrar açarken para harcamaz; aylık etki tekrar işlemez
+GEÇTİ ABD lideriyle kişisel ilişki yalnız güncel başkanda pazarlığa yansır
+GEÇTİ Ay sonu ittifak statüsü kaybı gerçek ideolojik Çin kopuşunu gizlemez
+GEÇTİ Alternatif rejimde veya önceki ittifak yokken geçmiş Çin krizi icat edilmez
+GEÇTİ Ödeme ağı kıyasında ABD ve SSCB kendi üretimleriyle aynı kapsamda sayılır
+GEÇTİ Washington–Pekin anlatısı emekli tarihsel lider yerine güncel muhatabı kullanır
+GEÇTİ ABD→SSCB yardımının ödenen parası vade sonunda verene geri dönmez
+GEÇTİ Lider kanalı dışındaki ABD yardımı da kaynak doğrulamasını atlayamaz
+GEÇTİ Eski ABD yardım sözleşmesi kaynak yokken para yaratmaz; ihlal rapora girer
+GEÇTİ ABD askerî yardımı gerçek ABD gücünden düşer; eski ülke kopyası kaynak yaratmaz
+GEÇTİ SSCB taraf olsa da yabancı silah teslimatı uygulanır ve tekrar edilemez
+Toplam: 43 geçti, 0 kaldı

@@ -1,0 +1,3 @@
+{"which":"baseline","months":634,"meanMs":31.75517881230288,"rssMiB":219.86328125,"saveBytes":1629416}
+{"which":"current","months":634,"meanMs":32.35223055678235,"rssMiB":219.734375,"saveBytes":1649435}
+GEÇTİ kullanılmayan hazine:12ay ekonomi/RNG eşdeğerliği

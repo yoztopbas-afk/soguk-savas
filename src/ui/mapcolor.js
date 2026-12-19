@@ -76,7 +76,8 @@
     var owner = s.terr[tid], col = s.colonies[tid];
     if (owner === 'SU') { var r = MC.repOf(s, tid); return r ? CW.clamp((r.protest || 0) * 1.2 + Math.max(0, r.nat - 50) / 100, 0, 1) : 0; }
     var c = s.countries[owner]; if (!c) return 0;
-    var v = (1 - c.stab) * 0.8 + (CW.World.atWar(s, owner) ? 0.35 : 0);
+    var ks = CW.Know ? CW.Know.num(s, owner, 'stab') : null, st = ks && !ks.hidden ? ks.v : CW.Intel.public(s, owner).stab; // V0.9: bilinen değer, yoksa resmî
+    var v = (1 - st) * 0.8 + (CW.World.atWar(s, owner) ? 0.35 : 0);
     if (col) v = Math.max(v, col.pr);
     if (s.crisis && s.crisis.where && s.crisis.where === owner) v = 1;
     return CW.clamp(v - 0.25, 0, 1);

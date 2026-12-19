@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-15",
+  "version": "0.9.3",
+  "schema": "0.9",
+  "saveVersion": 3,
+  "file": "soguk-savas-v0.9.3.html",
+  "bytes": 4407145,
+  "sha256": "31769afa2015f7809228d3053e2e3a1c84b13ac4ea2242b72d8ff3ed3c9f58cf",
+  "copiesEqual": true,
+  "embeddedScripts": 2,
+  "bundleParses": true,
+  "newGameRoundtrip": true,
+  "simulationSource": "73e1627f064a837a77bbc2154d151a1aea85ea01",
+  "validationRun": 49432962830,
+  "releaseSource": "b1958332f92dd8ef0cc9b615af5f7a997db91590"
+}

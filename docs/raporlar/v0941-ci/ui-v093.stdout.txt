@@ -1,0 +1,35 @@
+GEÇTİ 1366 Lider masası açılır
+GEÇTİ 1366 Zirve görüşmesi gerçek duruma yazılır
+GEÇTİ 1366 Teklifin yanıtı görünür
+GEÇTİ 1366 İmza gerçek ticaret anlaşması oluşturur
+GEÇTİ 1366 KGB aralığı ve güveni görünür
+GEÇTİ 1366 Arayüz gizli kişiliği doğrudan okumaz
+GEÇTİ 1366 Artık geçerli olmayan ülke seçimi etkin lidere döner
+GEÇTİ 1366 Liderin gerçek karşı teklifi masaya gelir
+GEÇTİ 1366 Karşı tekliften sınırlı liman erişimi doğar
+GEÇTİ 1366 Mevcut kriz için lider kanalı açılır
+GEÇTİ 1366 Kriz pazarlığı gerçek karar motoruna ulaşır
+GEÇTİ 1366 BM/kriz desteği düzenlenebilir
+GEÇTİ 1366 Askerî ortak sınırlaması düzenlenebilir
+GEÇTİ 1366 Koşullu taslakta madde kaldırmak bağımlıları temizler
+GEÇTİ 1366 Yeni görüşme ve kişilikler kayıt/yüklemede korunur
+GEÇTİ 1366 JavaScript hatası yok
+GEÇTİ 1366 Çevrimdışı ağ isteği yok
+GEÇTİ 1920 Lider masası açılır
+GEÇTİ 1920 Zirve görüşmesi gerçek duruma yazılır
+GEÇTİ 1920 Teklifin yanıtı görünür
+GEÇTİ 1920 İmza gerçek ticaret anlaşması oluşturur
+GEÇTİ 1920 KGB aralığı ve güveni görünür
+GEÇTİ 1920 Arayüz gizli kişiliği doğrudan okumaz
+GEÇTİ 1920 Artık geçerli olmayan ülke seçimi etkin lidere döner
+GEÇTİ 1920 Liderin gerçek karşı teklifi masaya gelir
+GEÇTİ 1920 Karşı tekliften sınırlı liman erişimi doğar
+GEÇTİ 1920 Mevcut kriz için lider kanalı açılır
+GEÇTİ 1920 Kriz pazarlığı gerçek karar motoruna ulaşır
+GEÇTİ 1920 BM/kriz desteği düzenlenebilir
+GEÇTİ 1920 Askerî ortak sınırlaması düzenlenebilir
+GEÇTİ 1920 Koşullu taslakta madde kaldırmak bağımlıları temizler
+GEÇTİ 1920 Yeni görüşme ve kişilikler kayıt/yüklemede korunur
+GEÇTİ 1920 JavaScript hatası yok
+GEÇTİ 1920 Çevrimdışı ağ isteği yok
+Toplam: 34 geçti, 0 kaldı

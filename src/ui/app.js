@@ -9,7 +9,7 @@
   var E = CW.esc;
   var KEY = 'sogukSavas.slot';
   // V0.8.3: arayüz kancaları. Yardımcı modüller (helper, manual, preview) çekirdek fonksiyonları sarmalamak yerine
-  // buraya kaydolur. Olay adları: init, start, setState, top, render, side, open, decision, review, preAdvance, postAdvance, legend.
+  // buraya kaydolur. Olay adları: init, start, setState, top, render, side, open, decision, review, preAdvance, postAdvance, legend, mapSelect (V0.9).
   // Süzgeçler (değer döndürür): mapInfo. Bir kancadaki hata diğerlerini durdurmaz; konsola yazılır.
   U.hooks = {};
   U.hook = function (name, fn) { (U.hooks[name] = U.hooks[name] || []).push(fn); };
@@ -21,7 +21,7 @@
     ['military', 'military', 'Savunma'], ['science', 'science', 'Bilim ve teknoloji'], ['intel', 'intel', 'İstihbarat'], ['culture', 'culture', 'Kültür ve propaganda'],
     ['files', 'files', 'Dosyalar ve haberler'], ['power', 'history', 'Güç dengesi ve tarihçe']
   ];
-  U.govName = function (g) { return { communist: 'Sosyalist (tek parti)', democracy: 'Parlamenter demokrasi', monarchy: 'Monarşi', military: 'Askerî yönetim', authoritarian: 'Otoriter rejim', colonial: 'Sömürge' }[g] || g; };
+  U.govName = function (g) { return { natleft: 'Milliyetçi-solcu yönetim', relnat: 'Dinî-milliyetçi yönetim', communist: 'Sosyalist (tek parti)', democracy: 'Parlamenter demokrasi', monarchy: 'Monarşi', military: 'Askerî yönetim', authoritarian: 'Otoriter rejim', colonial: 'Sömürge' }[g] || g; };
   U.shortName = function (s, id) { var n = CW.cname(s, id); return n.replace(/ \(.*\)/, '').replace('Amerika Birleşik Devletleri', 'ABD').replace('Birleşik Krallık', 'İngiltere').replace('Çin Halk Cumhuriyeti', 'Çin').replace('Demokratik Cumhuriyeti', 'DC'); };
   // V0.8.3: dar ekranlar için kısa ad (ilk harf + soyadı): 'Nikolay Bulganin' → 'N. Bulganin'
   U.shortPerson = function (name) { var w = String(name || '').split(/\s+/).filter(Boolean); return w.length < 2 ? w.join('') : w[0][0] + '. ' + w[w.length - 1]; };

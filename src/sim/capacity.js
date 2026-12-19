@@ -11,15 +11,15 @@
   'use strict';
   var C = CW.Cap = {};
 
-  // Kapasite: kurum başkanlarının yeteneği, devlet kontrolü, yetki devri ayarları, bilgisayar teknolojisi.
+  // Kapasite: devlet kontrolü, yetki devri ayarları, bilgisayar teknolojisi. V0.9 (§16.1, karar A): bakan yeteneği
+  // kapasiteyi sayısal olarak değiştirmez (CW.Ministers.CAP_HEADS: 1953 kadrosunun ortalaması, KALİBRASYON).
   C.capacity = function (s) {
     var D = CW.DATA, heads = 0, n = 0, deleg = 0;
     Object.keys(s.inst).forEach(function (k) {
       var I = s.inst[k], h = s.chars[I.head], sk = D.institutions[k] ? D.institutions[k].skill : 'adm';
-      if (h) { heads += (h.sk[sk] + h.sk.adm) / 2; n++; }
       deleg += I.autonomy === 2 ? 0.8 : I.autonomy === 0 ? -0.4 : 0;
     });
-    var avg = n ? heads / n : 5;
+    var avg = CW.Ministers ? CW.Ministers.CAP_HEADS : 7;
     var cap = 8 + avg * 0.9 + (s.control - 50) / 12 + deleg + (s.sci.lvl.computing || 0) * 0.6 - (s.unrest || 0) / 25 + (s.laws.planning >= 2 ? 1 : 0);
     return CW.round(CW.clamp(cap, 6, 30), 1);
   };
@@ -29,8 +29,9 @@
     var it = [], D = CW.DATA;
     s.pendingLaws.forEach(function (p) { it.push({ k: 'law', label: 'Yasa uygulaması: ' + D.laws[p.law].name, load: p.forced ? 2.5 : 1.5 }); });
     (s.econ.programs || []).forEach(function (p) { var d = CW.Economy.PROG[p.id]; it.push({ k: 'prog', label: 'Devlet programı: ' + (d ? d.name : p.id), load: 2 }); });
+    ((s.econ.treasuryUse||{}).projects||[]).forEach(function(p){it.push({k:'treasury',label:'Fonlanmış hazine programı: '+CW.Economy.TREASURY_NAMES[p.kind],load:CW.TUNE.treasury.projectLoad});});
     s.sci.active.forEach(function (p) { var d = CW.Science.def(p.id); it.push({ k: 'sci', label: 'Bilimsel proje: ' + (d ? d.name : p.id), load: 1 }); });
-    s.wars.forEach(function (w) { if (!w.active) return; var direct = w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0; var lv = direct ? 5 : (w.suLevel || 0); if (lv >= 3) it.push({ k: 'war', label: 'Askerî taahhüt: ' + w.name, load: lv - 2 }); });
+    s.wars.forEach(function (w) { if (!w.active) return; var direct = w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0; var lv = direct ? 6 : (w.suLevel || 0); if (lv >= 3) it.push({ k: 'war', label: 'Askerî taahhüt: ' + w.name, load: lv - 2 }); });
     var aidN = 0; s.treaties.forEach(function (t) { if (t.status !== 'active') return; t.clauses.forEach(function (c) { if (c.from === 'SU' && c.live !== false && ['aid', 'credit', 'mil_aid', 'tech'].indexOf(c.type) >= 0) aidN++; }); });
     if (aidN) it.push({ k: 'aid', label: aidN + ' dış yardım/kredi/teknoloji taahhüdü', load: CW.round(aidN * 0.3, 1) });
     Object.values(s.orgs).forEach(function (o) { if (o.active && o.leader === 'SU') it.push({ k: 'org', label: 'Kuruluş yönetimi: ' + o.name, load: 0.5 }); });

@@ -68,7 +68,7 @@
       independence: 0.8 + (nonal ? 0.4 : 0) + (c.flags.newState ? 0.4 : 0) - (c.suStatus === 'satellite' ? 0.3 : 0),
       trade: 0.8 + (c.region === 'europe' ? 0.25 : 0) + Math.min(0.4, c.gdp / 400),
       tech: 0.7 + (need > 0.4 && need < 0.9 ? 0.4 : 0.1),
-      ideology: 0.4 + Math.abs(c.ideo) * 0.8,
+      ideology: 0.4 + Math.abs(c.eco) * 0.8,
       prestige: 0.9,
       territory: 0.8
     };
@@ -130,7 +130,8 @@
         if (cl.type === 'neutrality' && !CW.inBloc(s, id)) return;
         if (cl.type === 'concession' && cl.kind === 'austriaNeutral' && (id !== 'AUT' || s.flags.austriaFree)) return;
         var v = Dp().value(s, cl, id).v + gm;
-        topics.push({ cl: cl, v: Math.round(v), st: v >= 0 ? 'open' : v > -20 ? 'cond' : 'closed', text: cl.special || Dp().clauseText(s, cl) });
+        var reason = Dp().validate(s, {parties:['SU',id],clauses:[cl],months:36});
+        topics.push({ cl: cl, reason: reason, v: Math.round(v), st: v >= 0 ? 'open' : v > -20 ? 'cond' : 'closed', text: cl.special || Dp().clauseText(s, cl) });
       });
     }
     var expects = (SPECIAL[id] || []).map(function (x) { return x[1]; });
@@ -170,24 +171,26 @@
       if (!c.alive || c.id === 'SU' || c.id === 'USA' || c.gov !== 'democracy') return;
       if ((CW.hashStr(c.id) + s.t) % 54 !== 0) return;
       var cp = CW.Influence ? CW.Influence.cp(s, c) : { str: 0, legal: false, org: 0 };
-      var swing = (c.g - 0.03) * 5 + (c.left - 0.25) + (cp.legal ? cp.str * 0.5 : 0), leftWin = CW.rng(s) < CW.clamp(0.45 + swing * 0.6, 0.15, 0.85);
+      // V0.9: kazanma olasılığı odakların etkili gücünden ve ekonominin iktidara etkisinden (Polity.vote); yasal parti sol bloğu güçlendirir
+      var pL = CW.Polity ? CW.Polity.vote(s, c) + (cp.legal ? cp.str * 0.25 : 0) + (c.elecSU || 0) : 0.45 + ((c.g - 0.03) * 5 + (c.left - 0.25) + (cp.legal ? cp.str * 0.5 : 0)) * 0.6, leftWin = CW.rng(s) < CW.clamp(pL, 0.12, 0.88);
       var old = c.leader, wasLeft = !!c.leftGov;
-      c.leader = leftWin ? (c.left > 0.35 ? DEM_GOV[0] : DEM_GOV[3]) : (c.ideo < -0.6 ? DEM_GOV[2] : DEM_GOV[1]);
+      c.leader = leftWin ? (c.left > 0.35 ? DEM_GOV[0] : DEM_GOV[3]) : (c.eco < -0.6 ? DEM_GOV[2] : DEM_GOV[1]);
       if (CW.rng(s) < 0.15) c.leader = DEM_GOV[4];
-      c.leftGov = false;
+      c.leftGov = false; c.elecSU = 0;
       // V0.8.8: tarihsel lider (kazanan kanadın o yıla en yakın hükümet başkanı)
       var hp = CW.Leaders && CW.Leaders.demPick ? CW.Leaders.demPick(c, CW.year(s.t), leftWin ? 'L' : 'R') : null; c.demSide = leftWin ? 'L' : 'R'; if (hp) c.leader = hp[0];
-      // V0.4: yasal ve güçlü komünist parti koalisyona, çok güçlüyse iktidara girer (Şili 1970 benzeri)
+      // Yasal ve güçlü komünist parti seçimle koalisyona girebilir. Seçim zaferi tek parti rejimi ilanı değildir.
       if (leftWin && cp.legal && cp.str >= 0.3) {
         c.leftGov = true; c.leader = hp ? hp[0] + ' (halk cephesi hükümeti)' : 'Halk cephesi hükümeti (komünistler dahil)'; s.rel[c.id].SU.trust += 8; s.rel[c.id].USA.trust -= 6;
         if (cp.str >= 0.42 && cp.org >= 0.5 && CW.rng(s) < 0.5) {
-          c.gov = 'communist'; c.leader = 'Seçimle gelen sosyalist hükümet'; c.ideo = CW.clamp(c.ideo + 0.5, -1, 1); c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) + 20; c.relBase.USA = (c.relBase.USA || 0) - 25;
-          c.subv = (c.subv || 0) + 0.15; s.tension += 4; // Washington istikrarsızlaştırmaya çalışır
-          CW.hist(s, c.name + '\'da seçimle sosyalist hükümet iktidara geldi.', 3, 'world');
-          CW.note(s, 'diplomacy', c.name + '\'da sosyalist zafer', 'Komünist parti seçimle iktidara geldi. Washington hükümeti istikrarsızlaştırmaya çalışacak; ekonomik destek ve danışmanlarla ayakta tutabiliriz.', 'country:' + c.id);
+          c.leader = hp ? hp[0] + ' (sosyalist koalisyon)' : 'Seçimle gelen sosyalist koalisyon';
+          // KALİBRASYON: seçimle alınan güçlü reform yetkisi, anayasal düzeni değiştirmeden ekonomik çizgiyi etkiler.
+          c.eco = CW.clamp(c.eco + 0.15, -1, 1); CW.tens(s, 2);
+          CW.hist(s, c.name + '\'da seçimle sosyalist koalisyon iktidara geldi.', 2, 'world');
+          CW.note(s, 'diplomacy', c.name + '\'da sosyalist koalisyon', 'Güçlü sol koalisyon seçimle iktidara geldi; çok partili düzen sürüyor. Yeni hükümetin reformları ve dış politikası kendi koşullarına bağlı.', 'country:' + c.id);
         } else CW.hist(s, c.name + '\'da komünistlerin katıldığı halk cephesi hükümeti kuruldu.', 2, 'world');
       }
-      c.ideo = CW.clamp(c.ideo + (leftWin ? 0.06 : -0.06), -1, 1); c.govSince = s.t;
+      c.eco = CW.clamp(c.eco + (leftWin ? 0.06 : -0.06), -1, 1); c.govSince = s.t; if (CW.Polity && c.pol) CW.Polity.coalition(s, c);
       if (old !== c.leader) { CW.Memory.leaderChanged(s, c.id); CW.news(s, c.name + '\'da seçim: ' + c.leader + ' iktidarda', null, 1, 'world'); if (c.gdp > 250 && !c.leftGov) CW.hist(s, c.name + '\'da seçimler: ' + c.leader + '.', 1, 'world'); }
     });
     // 3) Çin'in bağımsız kutup davranışı
@@ -222,10 +225,10 @@
   // ---------- ABD: oyuncudan bağımsız ek davranışlar ----------
   CW.US.extra = function (s) {
     var u = s.us, yr = CW.year(s.t); u.flags = u.flags || {};
-    // Müttefiklere ekonomik yardım ve ticaret anlaşmaları (Marshall tarzı; hegemonya ve bütçeye bağlı)
+    // V0.9.3: eski istikrar desteği aynı anlaşma doğrulama/ödeme yoluna bağlanır.
     if (s.t % 6 === 3 && u.aid > 0.004 && !u.crisis.debt) {
       var al = Object.values(s.countries).filter(function (c) { return c.alive && CW.inBloc(s, c.id) < 0 && c.stab < 0.65; });
-      if (al.length) { var c = CW.pick(s, al); c.aidUS += 2; c.stab = Math.min(0.95, c.stab + 0.02); CW.remember(s, c.id, 'USA', 'aid', 4, 'ABD ekonomik desteği'); if (CW.chance(s, 0.4)) CW.news(s, 'ABD ' + c.name + ' ile yeni ticaret ve yardım anlaşması imzaladı', null, 1, 'world'); }
+      if (al.length) { var ac = CW.pick(s, al), ar = CW.Statesmanship.allyAid(s, ac); if (ar.ok && CW.chance(s, 0.4)) CW.news(s, 'ABD ' + ac.name + ' için fonlanmış istikrar yardımı sağladı', null, 1, 'world'); }
     }
     // İttifak gerginliği: yüksek ABD hegemonyası + bağımsızlıkçı müttefik (ör. Fransa) → askerî kanattan uzaklaşma
     var fr = s.countries.FRA;

@@ -1,0 +1,32 @@
+{
+  "schema": "VERSION3 / SCHEMA0.9",
+  "rows": [
+    {
+      "label": "v092 sentetik25ruble + bekleyen gerçek katılım",
+      "month": 0,
+      "migration": 15,
+      "treasury": 25,
+      "roundtrip": true,
+      "idempotent": true,
+      "repairs": []
+    },
+    {
+      "label": "v093 sentetik25ruble + bekleyen gerçek katılım",
+      "month": 0,
+      "migration": 15,
+      "treasury": 25,
+      "roundtrip": true,
+      "idempotent": true,
+      "repairs": []
+    },
+    {
+      "label": "v094 sentetik25ruble + bekleyen gerçek katılım",
+      "month": 0,
+      "migration": 15,
+      "treasury": 25,
+      "roundtrip": true,
+      "idempotent": true,
+      "repairs": []
+    }
+  ]
+}

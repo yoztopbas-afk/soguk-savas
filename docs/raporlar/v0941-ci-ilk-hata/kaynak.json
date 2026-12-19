@@ -1,0 +1,9 @@
+{
+  "source": "8ab80717b85d5288e71066d5dce8ef66e3af3ea2",
+  "run": 49582049675,
+  "job": 152675843758,
+  "artifact": 16901711302,
+  "zipSha256": "4f01bd5f686c6291cb602d0944d2cf46c10dc7f630d0dac70ee5a0db93f8be14",
+  "result": "276/277 unit; eski phase12/months12 kabul beklentisi yeni açık kurala aykırıydı. Test 6d091ef ile imkânsız tarih reddi ve geçerli koşullu gelecekteki maddenin sona ermede uygulanmamasını birlikte denetleyecek şekilde güncellendi.",
+  "url": "https://github.com/yoztopbas-afk/soguk-savas/actions/runs/49582049675"
+}

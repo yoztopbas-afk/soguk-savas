@@ -20,7 +20,7 @@
       '<tr><td>Sovyet kayıpları</td><td class="r">ayda ~' + CW.fmt(st.casPerMonth, 1) + ' bin' + (st.months < 99 ? ', toplam ~' + CW.fmt(st.casTotal, 0) + ' bin' : '') + '</td></tr>' +
       '<tr><td>Maliyet</td><td class="r">yılda ~' + CW.fmt(st.cost, 1) + ' mlr ₽</td></tr>' +
       '<tr><td>Karşı tarafa katılacaklar</td><td class="r">' + (st.joiners.b.length ? E(st.joiners.b.map(function (x) { return U.shortName(s, x); }).join(', ')) : 'yok') + (st.joiners.sup.length ? ' · destek: ' + E(st.joiners.sup.map(function (x) { return U.shortName(s, x); }).join(', ')) : '') + '</td></tr>' +
-      '<tr><td>ABD tepkisi</td><td class="r">' + ['Sözlü kınama', 'Diplomatik baskı', 'Ekonomik ve diplomatik destek', 'Silah ve ikmal yardımı', 'Danışmanlar', 'Doğrudan savaş'][st.joiners.usLevel] + '</td></tr>' +
+      '<tr><td>ABD tepkisi</td><td class="r">' + ['Sözlü kınama', 'Diplomatik baskı', 'Ekonomik ve diplomatik destek', 'Silah ve ikmal yardımı', 'Danışmanlar', 'Sınırlı müdahale', 'Doğrudan savaş'][st.joiners.usLevel] + '</td></tr>' +
       '<tr><td>Uluslararası gerilim</td><td class="r neg">+' + st.tension + (st.nuclear ? ' · nükleer kriz riski' : '') + '</td></tr>' +
       '<tr><td>Halk memnuniyeti</td><td class="r neg">kayıplar arttıkça düşer</td></tr></table>';
     if (st.mobPending) h += '<div class="muted small">Seferberlik hazırlığı sürüyor; tamamlanınca güç dengesi iyileşir.</div>';

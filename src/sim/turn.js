@@ -39,11 +39,12 @@
     s.t++; s.day = 1; s._rep = s._rep || [];
     var steps = [
       ['Dünya ekonomisi', CW.World.world], ['Sovyet ekonomisi', CW.Economy.month], ['Beş yıllık plan', function (x) { if (CW.Plan) CW.Plan.month(x); }], ['İç siyaset', CW.Politics.month], ['Prezidyum hırsları', function (x) { if (CW.Ambition) CW.Ambition.month(x); }], ['Bilim', CW.Science.month],
-      ['ABD', CW.US.month], ['Ülkeler', CW.World.countries], ['Üçüncü ülkeler', CW.World.thirdParties], ['Liderler', CW.Leaders.month], ['Nüfuz', CW.Influence.month], ['Birlik', CW.Empire.month], ['Rakipler', CW.Rivals.month], ['Geç dönem', CW.Late.month], ['Büyük aktörler', CW.Powers.month], ['ABD iç siyaseti', CW.USPol.month], ['Nükleer denge', CW.Nuke.month], ['Ekonomik katmanlar', CW.Real.month], ['Sömürgeler', CW.World.colonies], ['Savaşlar', CW.Military.month],
-      ['Anlaşmalar', CW.Diplomacy.monthTreaties], ['Kuruluşlar', CW.Diplomacy.monthOrgs], ['Ülke kararları', CW.Diplomacy.countryAI], ['İlişkiler', function (x) { CW.World.updateAllRelations(x, false); }],
-      ['Talepler', CW.Diplomacy.requests], ['İstihbarat', CW.Intel.month], ['Kültür', CW.Culture.month], ['Kapasite', CW.Cap.month], ['Olaylar', CW.Events.month]
+      ['ABD', CW.US.month], ['Ülkeler', CW.World.countries], ['Üçüncü ülkeler', CW.World.thirdParties], ['Liderler', CW.Leaders.month], ['Lider diplomasisi', function (x) { if (CW.Statesmanship) CW.Statesmanship.month(x); }], ['Nüfuz', CW.Influence.month], ['Dünyada iç siyaset', function (x) { if (CW.Polity) CW.Polity.month(x); }], ['Rejimler ve geçişler', function (x) { if (CW.Regime) CW.Regime.month(x); }], ['Birlik', CW.Empire.month], ['Rakipler', CW.Rivals.month], ['Geç dönem', CW.Late.month], ['Büyük aktörler', CW.Powers.month], ['ABD iç siyaseti', CW.USPol.month], ['Nükleer denge', CW.Nuke.month], ['Ekonomik katmanlar', CW.Real.month], ['Sömürgeler', CW.World.colonies], ['Savaşlar', CW.Military.month],
+      ['Anlaşmalar', CW.Diplomacy.monthTreaties], ['Kuruluşlar', CW.Diplomacy.monthOrgs], ['İlişki ağı', function (x) { if (CW.Ties) CW.Ties.month(x); }], ['Tarih kancaları', function (x) { if (CW.Hooks) CW.Hooks.month(x); }], ['Ülke kararları', CW.Diplomacy.countryAI], ['İlişkiler', function (x) { CW.World.updateAllRelations(x, false); }],
+      ['Talepler', CW.Diplomacy.requests], ['Bilinen dünya', function (x) { if (CW.Know) CW.Know.month(x); }], ['KGB ve yabancı servisler', function (x) { if (CW.KGB) CW.KGB.month(x); }], ['Bölgesel güçler', function (x) { if (CW.Region) CW.Region.month(x); }], ['Kuruluş gündemleri', function (x) { if (CW.Orgs) CW.Orgs.month(x); }], ['Bakanlar ve iç rekabet', function (x) { if (CW.Ministers) CW.Ministers.month(x); }], ['İstihbarat', CW.Intel.month], ['Kültür', CW.Culture.month], ['Kapasite', CW.Cap.month], ['Olaylar', CW.Events.month]
     ];
-    for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); }
+    if (CW.Guard) CW.Guard.step(s, 'Oyuncu kararları ve ay içi olaylar'); // V0.9: test modunda adım adım sınır denetimi
+    for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); if (CW.Guard) CW.Guard.step(s, steps[i][0]); }
     if (s.phase === 'play') {
       CW.Economy.computeBudget(s);
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
@@ -51,6 +52,7 @@
       if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)
       if (CW.Legacy) CW.Legacy.month(s);
       if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)
+      if (CW.Guard) CW.Guard.month(s); // V0.9: ay sonu kenetleme ve tanılama kaydı
       // V0.8.6: on yıllık değerlendirme (yalnızca kayıt)
     }
     return { ok: true, closed: true, pause: !!s.pauseReq || s.phase !== 'play', msg: CW.dateStr(s.t) };
@@ -173,7 +175,14 @@
     var pw = T.power(s); k.lead = (pw.ratio > 1.15 && s.us.hegemony < 0.42) ? k.lead + 1 : Math.max(0, k.lead - 2);
     if (k.su === 6) CW.note(s, 'politics', 'Devlet çözülme belirtileri gösteriyor', 'Birden fazla alanda kriz eşiği aşıldı. Bu durum 18 ay sürerse merkezî yönetim geri dönülmez biçimde çökecek.', 'power', true);
     var suEnd = (k.su >= 18 && s.control < 35) || (s.flags.secessions || 0) >= 8 || ((s.flags.erosion || 0) >= 30 && s.control < 30);
-    if (s.cont) { if (suEnd) T.finish(s, 'su_collapse'); return; } // V0.8.1: serbest oyunda da Sovyet çöküşü kontrol edilir
+    // V0.9: devam modunda normal bitiş koşulları açık kalır; yalnızca zaten yaşanmış son (ör. ABD'nin çöküşünden sonra devam) yeniden tetiklenmez
+    if (s.cont) {
+      var done = s.contDone || [];
+      if (suEnd) return T.finish(s, 'su_collapse');
+      if (k.us >= 18 && done.indexOf('us_collapse') < 0) return T.finish(s, 'us_collapse');
+      if (k.lead >= 120 && done.indexOf('us_eclipse') < 0) return T.finish(s, 'us_eclipse');
+      return;
+    }
     if ((k.su >= 18 && s.control < 35) || (s.flags.secessions || 0) >= 8 || ((s.flags.erosion || 0) >= 30 && s.control < 30)) return T.finish(s, 'su_collapse'); // V0.5.3: on yıllarca süren sefalet devleti içten çözer
     if (k.us >= 18) return T.finish(s, 'us_collapse');
     if (k.lead >= 120) return T.finish(s, 'us_eclipse');
@@ -187,11 +196,24 @@
     }[type];
     s.phase = 'over'; s.over = { type: type, t: s.t, title: map[0], text: map[1] };
     CW.Politics.endTerm(s, 'oyun sonu');
-    CW.hist(s, map[0] + '.', 5, 'politics');
+    CW.hist(s, map[0] + '.', 5, 'politics'); s.over.hidx = s.history.length - 1; // V0.9: devam edilirse bu geçici kapanış kaydı kaldırılır
     if (CW.PlayLog) CW.PlayLog.end(s, type);
   };
   T.CONTINUABLE = { us_collapse: true, us_eclipse: true, retire: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
-  T.continueAfter = function (s) { if (!s.over || !T.CONTINUABLE[s.over.type]) return CW.fail('Bu sondan sonra devam edilemez: ' + (s.over ? s.over.title : '')); s.contFrom = s.over.type; s.phase = 'play'; s.cont = true; s.over = null; var L = s.leaders[s.leaders.length - 1]; L.to = null; L.summary = null; return CW.ok('Serbest oyuna devam.'); };
+  // V0.9: devam, geçici kapanışın bütün izlerini geri alır (tarihçe kaydı, dönem kapanış notu, dönem karnesi);
+  // liderin dönemi kesintisiz sürer. Yaşanmış ABD sonları tekrar tetiklenmesin diye kaydedilir.
+  T.continueAfter = function (s) {
+    if (!s.over || !T.CONTINUABLE[s.over.type]) return CW.fail('Bu sondan sonra devam edilemez: ' + (s.over ? s.over.title : ''));
+    var o = s.over, L = s.leaders[s.leaders.length - 1];
+    if (typeof o.hidx === 'number' && s.history[o.hidx] && s.history[o.hidx].t === o.t && s.history[o.hidx].text === o.title + '.') s.history.splice(o.hidx, 1);
+    if (L && L.how === 'oyun sonu' && L.to === o.t) {
+      s.notes = s.notes.filter(function (n) { return !(n.t === o.t && n.title === 'Bir dönem kapandı: ' + L.name); });
+      L.to = null; L.summary = null; delete L.how; delete L.end; delete L.score;
+    }
+    if (o.type !== 'retire') { s.contDone = s.contDone || []; if (s.contDone.indexOf(o.type) < 0) s.contDone.push(o.type); }
+    s.contFrom = o.type; s.phase = 'play'; s.cont = true; s.over = null;
+    return CW.ok('Serbest oyuna devam.');
+  };
 
   // ---------- Dönem özetleri (gerçek verilere dayalı) ----------
   T.termSummary = function (s, term) {
@@ -222,17 +244,12 @@
 
   // ---------- Kayıt / yükleme ----------
   var S = CW.Save = {};
-  S.VERSION = 2;
-  S.serialize = function (s) { var c = CW.deep(s); delete c._rep; return JSON.stringify({ app: 'soguk-savas', v: S.VERSION, state: c }); };
-  // Eski kayıtları yeni şemaya taşır. Bilinmeyen alanlara dokunmaz; eksik alanları güvenli varsayılanlarla doldurur.
+  // V0.9: yeni kayıt şeması (v3, şema '0.9'). V0.8.x ve öncesinin kayıtları (v1–v2) taşınmaz (kullanıcı kararı):
+  // tanınır, dosyaya dokunulmaz, anlaşılır bir mesajla reddedilir. Taşıma zinciri (MIGRATIONS) bu şemadan yeniden başlar.
+  S.VERSION = 3; S.SCHEMA = '0.9';
+  S.serialize = function (s) { var c = CW.deep(s); delete c._rep; return JSON.stringify({ app: 'soguk-savas', v: S.VERSION, schema: S.SCHEMA, ver: CW.VERSION, state: c }); };
+  S.OLD_MSG = 'Bu kayıt V0.8.x ya da daha eski bir sürüme ait; V0.9 ile uyumlu değil. Dosya değiştirilmedi. Eski kayıtlar için V0.8.8 sürümünü kullanın; V0.9 ile yeni bir oyun başlatabilirsiniz.';
   S.migrate = function (st) {
-    if (st.v === 1) {
-      delete st.pc;
-      st.day = st.day || 1; st.events = st.events || { fired: {}, sched: [] }; st.events.timed = st.events.timed || [];
-      Object.values(st.reps || {}).forEach(function (r) { if (!r.terrs) r.terrs = [r.terr]; });
-      st.flags = st.flags || {}; st.flags.migratedFrom = 1;
-      st.v = 2;
-    }
     if (!st.events.timed) st.events.timed = [];
     if (typeof st.day !== 'number') st.day = 1;
     return st;
@@ -265,7 +282,7 @@
   };
   // V0.8.2: kayıt yapısının doğrulanması. Geçici listeler eksikse güvenle onarılır; çekirdek yapılar eksik ya da bozuksa kayıt reddedilir.
   S.CORE = { econ: 'object', countries: 'object', rel: 'object', chars: 'object', reps: 'object', factions: 'object', laws: 'object', sci: 'object', us: 'object', culture: 'object', orgs: 'object', intel: 'object', terr: 'object' };
-  S.LISTS = ['decisions', 'news', 'notes', 'history', 'stats', 'wars', 'treaties', 'memory', 'reports', 'proposals', 'pendingLaws', 'presidium', 'leaders'];
+  S.LISTS = ['decisions', 'news', 'notes', 'history', 'stats', 'wars', 'treaties', 'memory', 'tmem', 'reports', 'proposals', 'pendingLaws', 'presidium', 'leaders'];
   S.LAZY = ['reviews', 'chron']; // sonradan oluşan listeler: yoksa sessizce oluşturulur
   S.validate = function (st) {
     var fixed = [], isObj = function (v) { return v && typeof v === 'object' && !Array.isArray(v); };
@@ -286,13 +303,19 @@
     if (!isObj(st.sci.lvl) || !isObj(st.sci.us) || !Array.isArray(st.sci.active) || !Array.isArray(st.sci.done)) throw new Error('bilim yapısı bozuk');
     if (st.warn !== undefined && (!isObj(st.warn) || !isObj(st.warn.list))) { st.warn = CW.Warn ? CW.Warn.fresh() : undefined; fixed.push('erken uyarı'); } // V0.8.4
     if (!isObj(st.guide)) st.guide = { on: false, done: {} }; // rehber yoksa kapalı başlar (eski kayıt ya da elle silinmiş)
-    st.decisions = st.decisions.filter(function (d) { return d && d.id && (d.kind !== 'event' || CW.Events.DEFS[d.ev]); });
+    // V0.9: tanımı bulunmayan karar dosyaları sessizce silinmez: neden ve başlıkla onarım listesine ve bildirimlere yazılır
+    var bad = st.decisions.filter(function (d) { return !(d && d.id && (d.kind !== 'event' || CW.Events.DEFS[d.ev])); });
+    if (bad.length) {
+      st.decisions = st.decisions.filter(function (d) { return bad.indexOf(d) < 0; });
+      bad.forEach(function (d) { var nm = (d && d.title) || (d && d.ev) || 'adsız dosya'; fixed.push('kaldırılan karar dosyası: ' + nm + (d && d.critical ? ' (kritik)' : ''));
+        if (Array.isArray(st.notes)) st.notes.unshift({ id: 'load' + st.notes.length, t: st.t, kind: 'politics', title: 'Karar dosyası kaldırıldı: ' + nm, text: 'Bu karar dosyasının tanımı bu sürümde bulunmadığı için uygulanamıyor; kayıt yüklenirken kaldırıldı' + (d && d.critical ? '. Dosya kritikti; sonucu oyuna uygulanmadı.' : '.'), link: null, read: false, critical: !!(d && d.critical) }); });
+    }
     return fixed;
   };
   // V0.8.3: sürüm sürüm taşıma zinciri. Önceden tek uzun satırdaydı. Her adım bir kez, sırayla çalışır; uygulanan son adım
   // kayıtta s.mig olarak saklanır. Adımlar idempotenttir (zinciri bilmeyen eski kayıtlarda hepsi yeniden çalışır ve zararsızdır).
   // Yeni bir sürüm şema değiştiriyorsa listenin SONUNA yeni bir adım eklenir; mevcut adımların sırası değiştirilmez.
-  S.MIGRATIONS = [
+  S.MIGRATIONS_V08 = [
     { id: 1, ver: '0.3.1', why: 'eski usul Birlik ilhakları bölgesel hesaba', fn: function (s) { S.fixUnion(s); } },
     { id: 2, ver: '0.4', why: 'kurala aykırı kuruluş üyelikleri', fn: function (s) { S.fixOrgs(s); } },
     { id: 3, ver: '0.4', why: 'ölmüş Prezidyum üyeleri ve çekicilik sınırı', fn: function (s) { s.presidium = s.presidium.filter(function (id) { return s.chars[id] && s.chars[id].alive !== false; }); s.culture.soft = CW.clamp(s.culture.soft, 0, 100); } },
@@ -315,6 +338,124 @@
     { id: 10, ver: '0.8.6', why: 'tarihin hükmü: geçmiş on yıllar istatistiklerden yaklaşık olarak doldurulur', fn: function (s) { if (CW.Legacy && (!s.legacy || typeof s.legacy !== 'object')) { CW.Legacy.init(s); CW.Legacy.backfill(s); } } },
     { id: 11, ver: '0.8.7', why: 'beş yıllık planlar: içinde bulunulan dönemin kalanı için gerçekçi bir plan başlar', fn: function (s) { if (CW.Plan && (!s.plan || typeof s.plan !== 'object')) { s.plan = undefined; CW.Plan.migrate(s); } } },
     { id: 12, ver: '0.8.8', why: 'oynanış günlüğü: bu kayıttan itibaren tutulur', fn: function (s) { if (CW.PlayLog && (!s.plog || typeof s.plog !== 'object')) { s.plog = undefined; CW.PlayLog.init(s); } } }
+  ]; // V0.8.x zinciri: yalnızca başvuru için tutulur, V0.9 kayıtlarında çalışmaz
+  // V0.9 şemasının taşıma zinciri. Yeni bir onarım gerekirse listenin SONUNA yeni id ile eklenir; adımlar idempotenttir.
+  S.MIGRATIONS = [
+    { id: 1, ver: '0.9', why: 'V0.9 şemasının başlangıcı', fn: function () {} },
+    // V0.9 düzeltmesi (oyun testi, Ekim 1955 kaydı): işgal altındaki Avusturya ve Franco İspanyası NATO'ya girebiliyordu
+    { id: 2, ver: '0.9.1', why: 'Geçersiz NATO üyelikleri (işgal altındaki ya da tarafsız devlet, demokratik olmayan aday)', fn: function (s, fixed) {
+      var o = s.orgs && s.orgs.NATO, F0 = ['USA', 'CAN', 'GBR', 'FRA', 'BEL', 'NLD', 'LUX', 'NOR', 'DNK', 'ISL', 'PRT', 'ITA', 'GRC', 'TUR', 'BRD'];
+      if (!o || !CW.Diplomacy || !CW.Diplomacy.joinVeto) return;
+      o.members.slice().forEach(function (m) { if (F0.indexOf(m) >= 0) return; var why = CW.Diplomacy.joinVeto(s, 'NATO', m); if (why) { o.members = o.members.filter(function (x) { return x !== m; }); fixed.push('NATO üyeliği geri alındı: ' + CW.cname(s, m) + ' (' + why + ')'); } });
+    } },
+    // Yalnız savaş kaydının açıkça kanıtladığı ana bölge devrini onar; geçerli ilhakları ve belirsiz vakaları bırak.
+    { id: 3, ver: '0.9.2', why: 'Sınır savaşında devredilmiş ana bölgeler', fn: function (s, fixed) {
+      var repairs = [], wars = s.wars || [];
+      Object.keys(s.countries).forEach(function (id) {
+        var c = s.countries[id], terr = CW.Military.homeTerr(id), owner = s.terr[terr], other = s.countries[owner];
+        if (!c.alive || !other || !other.alive || owner === id || owner === 'SU' || id === 'SU' || s.colonies[terr]) return;
+        if (!other.terr || other.terr.indexOf(terr) < 0 || c.terr.indexOf(terr) >= 0) return;
+        // Aktif cepheye veya daha sonraki bir savaşa müdahale etme. En son tamamlanmış savaş delil olmalı.
+        var involved = wars.filter(function (w) { return (w.terr || []).some(function (t) { return t.id === terr; }); });
+        if (involved.some(function (w) { return w.active; })) return;
+        involved.sort(function (a, b) { return (b.end || 0) - (a.end || 0); });
+        var w = involved[0]; if (!w || w.type !== 'interstate' || w.goal !== 'border' || w.insurgent) return;
+        var t = w.terr.filter(function (x) { return x.id === terr; })[0];
+        if (!t || t.own !== id) return;
+        var a = w.result === 'A' || (w.result === 'ceasefire' && t.ctrl > 0.5);
+        var to = a ? w.a[0] : (w.result === 'B' || w.result === 'ceasefire') ? w.b[0] : null;
+        if (to !== owner) return;
+        repairs.push({ terr: terr, from: owner, to: id, war: w.id });
+      });
+      // Bütün iadeleri tek işlem olarak değerlendir. Birbirinin toprağını tutan devletler geçici olarak yok olmasın.
+      var counts = {}; Object.keys(s.countries).forEach(function (id) { counts[id] = (s.countries[id].terr || []).length; });
+      repairs.forEach(function (r) { counts[r.from]--; counts[r.to]++; });
+      if (repairs.some(function (r) { return counts[r.from] <= 0; })) return;
+      repairs.forEach(function (r) {
+        s.terr[r.terr] = r.to;
+        s.countries[r.from].terr = s.countries[r.from].terr.filter(function (x) { return x !== r.terr; });
+        if (s.countries[r.to].terr.indexOf(r.terr) < 0) s.countries[r.to].terr.push(r.terr);
+        (s.occ || []).forEach(function (o) { if (!o.done && o.terr === r.terr && o.war === r.war && o.by === r.from && o.from === r.to) { o.done = s.t; o.how = 'kayıt onarımı'; } });
+        fixed.push('Ana bölge iade edildi: ' + r.terr + ' (' + CW.cname(s, r.from) + ' → ' + CW.cname(s, r.to) + ')');
+      });
+      if (repairs.length) s.mapDirty = true;
+    } },
+    { id: 4, ver: '0.9.2', why: 'Bölgesel askerî yardım maddesi', fn: function (s, fixed) {
+      (s.treaties || []).forEach(function (t) { (t.clauses || []).forEach(function (c) { if (c.type === 'arms') { c.type = 'mil_aid'; if (!t.name || /undefined/.test(t.name)) t.name = CW.Diplomacy.autoName(s, t); fixed.push('Askerî yardım maddesi düzeltildi: ' + t.name); } }); });
+    } },
+    { id: 5, ver: '0.9.2', why: 'Geçersiz kurum başkanları ve lider hedefi', fn: function (s, fixed) {
+      Object.keys(s.inst || {}).forEach(function (k) {
+        var id = s.inst[k].head, c = s.chars[id];
+        if (c && c.alive && !c.retired && !c.arrested && !c.dismissed) return;
+        if (c) CW.Politics.vacate(s, c);
+        if (s.inst[k].head === id) { s.inst[k].head = null; CW.Politics.vacateOffice(s, k); }
+        fixed.push('Geçersiz kurum başkanı değiştirildi: ' + (c ? c.name : k));
+      });
+      var L = CW.leader(s); if (L && L.goal && L.goal.k === 'throne') { L.goal = { k: 'steady', tgt: null, prog: 0, mood: 0, since: s.t }; fixed.push('Görevdeki liderin eski halefiyet hedefi kapatıldı'); }
+    } },
+    { id: 6, ver: '0.9.2', why: 'Sona eren anlaşmaların süreli hakları', fn: function (s, fixed) {
+      (s.treaties || []).forEach(function (t) {
+        if (t.status === 'active' && t.months && s.t - t.start >= t.months) { CW.Diplomacy.endTreaty(s, t, 'expired'); fixed.push('Süresi dolmuş anlaşma kapatıldı: ' + t.name); }
+        (t.clauses || []).forEach(function (c) {
+          if (t.status === 'active' && !c.broken) return;
+          if (c.type !== 'base' && c.type !== 'security_guarantee') return;
+          var F = s.countries[c.from], X = s.countries[c.to], before = c.type === 'base' ? F && (F.bases || []).indexOf(c.to) >= 0 : X && (c.from === 'SU' ? X.suGuarantee : (X.guar || []).indexOf(c.from) >= 0);
+          CW.Diplomacy.closeRight(s, c); c.live = false;
+          var after = c.type === 'base' ? F && (F.bases || []).indexOf(c.to) >= 0 : X && (c.from === 'SU' ? X.suGuarantee : (X.guar || []).indexOf(c.from) >= 0);
+          if (before && !after) fixed.push('Sona eren süreli hak kaldırıldı: ' + t.name);
+        });
+      });
+    } },
+    { id: 7, ver: '0.9.2', why: 'Tarafsızlıkla çelişen eski askerî bağlar', fn: function (s, fixed) {
+      Object.values(s.countries).forEach(function (c) { if (CW.Diplomacy.enforceNeutrality(s, c)) fixed.push('Tarafsızlıkla uyumsuz askerî bağlar düzeltildi: ' + c.name); });
+    } },
+    { id: 8, ver: '0.9.2', why: 'Seçim ve yeni devlet siyasi profilleri', fn: function (s, fixed) {
+      Object.values(s.countries).forEach(function (c) {
+        if (!CW.Polity.real(c)) return;
+        var changed = CW.Leaders.ensureProfile(s, c);
+        if (c.gov === 'democracy' && c.govSince !== undefined && c.demSide && CW.Leaders.demSideOf(c) !== c.demSide) { CW.Leaders.demProfile(s, c, c.demSide); changed = true; }
+        if (changed) fixed.push('Siyasi profil ve hükümet başkanı onarıldı: ' + c.name);
+      });
+    } },
+    { id: 9, ver: '0.9.2', why: 'Eski askerî yardım anlaşmasının günlük adı', fn: function (s, fixed) {
+      var lists = [s.history || [], s.news || [], s.notes || []];
+      (s.leaders || []).forEach(function (l) { lists.push(l.log || []); });
+      (s.treaties || []).forEach(function (t) {
+        if (!(t.clauses || []).some(function (c) { return c.type === 'mil_aid'; })) return;
+        var old = t.parties.map(function (id) { return CW.cname(s, id); }).join('–') + ' undefined';
+        var name = t.name && t.name.indexOf('undefined') < 0 ? t.name : CW.Diplomacy.autoName(s, t), count = 0;
+        lists.forEach(function (list) { list.forEach(function (row) { ['title', 'text'].forEach(function (key) {
+          if (typeof row[key] === 'string' && row[key].indexOf(old) >= 0) { row[key] = row[key].split(old).join(name); count++; }
+        }); }); });
+        if (count) fixed.push('Eski askerî yardım günlük adı onarıldı: ' + name);
+      });
+    } },
+    { id: 10, ver: '0.9.3', why: 'Lider kanalı ve siyasi hafıza için ek alanlar', fn: function (s) {
+      CW.Statesmanship.init(s); Object.values(s.countries).forEach(function (c) { CW.Statesmanship.persona(s, c); });
+    } },
+    { id: 11, ver: '0.9.4', why: 'Tarihsel siyasi profiller; nötr kişisel çıkar varsayımı', fn: function (s) { Object.values(s.countries).forEach(function (c) { if (!CW.Statesmanship.profile(s,c)) return; var p=CW.Statesmanship.persona(s,c); if(p) { p.interest=0.5; p.opportunism=0.5; } }); } },
+    { id: 12, ver: '0.9.4', why: 'Aynı liderin hükümet dönemi değişirken kişisel kimliğini koru', fn: function(s) { CW.Statesmanship.init(s); Object.values(s.countries).forEach(function(c){CW.Statesmanship.persona(s,c);}); } },
+    { id: 13, ver: '0.9.4', why: 'Önceden uygulanmış kredinin kanıtlı teslimat kaydı; ikinci kez para verilmez', fn: function(s) {
+      s.treaties.forEach(function(t){t.clauses.forEach(function(c){
+        if(c.type!=='credit'||!c.executed||c.delivered!==undefined||!(c.amt>0))return;
+        if(c.from!=='SU'&&c.to==='SU')c.delivered=c.amt;
+        else if(c.from==='SU'&&typeof c.disb==='number'&&c.disb>=0&&c.disb<=12)c.delivered=(12-c.disb)*c.amt/12;
+      });});
+    } },
+    { id: 14, ver: '0.9.4.1', why: 'Eski anlaşmalarda bitişten sonra başlayan uygulanmamış maddeleri açıkça işaretle', fn: function(s,fixed) {
+      s.treaties.forEach(function(t){t.clauses.forEach(function(c){
+        if(c.state==='failed'&&c.broken){c.broken=false;fixed.push('Başarısız uygulama ihlalden ayrıldı: '+t.name);}
+        if (!t.months || (c.phase||0)<t.months || c.executed || c.timingRepair) return;
+        c.timingRepair=true; c.state='failed'; c.live=false;
+        c.reason='Başlangıç ayı anlaşma bitişinden önce değil; eski kayıttaki madde uygulanamaz.';
+        fixed.push('Anlaşma tarih onarımı: '+t.name+' · '+CW.Diplomacy.TYPES[c.type]);
+      });});
+    } },
+    { id: 15, ver: '0.9.4.1', why: 'Fonlanmış hazine işlemlerinin ek muhasebe metadata’sı; geçmişe para/yatırım verilmez', fn:function(s){
+      var L=s.econ.treasuryUse;if(!L)return;
+      if(!Array.isArray(L.projects))L.projects=[];if(!Array.isArray(L.log))L.log=[];
+      ['committed','spent','refunded'].forEach(function(k){if(L[k]===undefined)L[k]=0;});
+    } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;
@@ -323,7 +464,9 @@
   };
   S.deserialize = function (txt) {
     var o; try { o = JSON.parse(txt); } catch (e) { return CW.fail('Kayıt dosyası okunamadı'); }
-    if (!o || o.app !== 'soguk-savas' || !o.state || !(o.state.v >= 1 && o.state.v <= S.VERSION)) return CW.fail('Bu dosya geçerli bir Soğuk Savaş kaydı değil (ya da daha yeni bir sürüme ait)');
+    if (!o || o.app !== 'soguk-savas' || !o.state) return CW.fail('Bu dosya geçerli bir Soğuk Savaş kaydı değil');
+    if (o.state.v === 1 || o.state.v === 2) return CW.fail(S.OLD_MSG, { old: true });
+    if (o.state.v !== S.VERSION || o.schema !== S.SCHEMA) return CW.fail('Bu kayıt farklı bir sürüme ait (şema ' + (o.schema || o.state.v) + '); bu sürümle yüklenemiyor. Dosya değiştirilmedi.');
     var s = o.state;
     if (typeof s.t !== 'number' || !s.econ || !s.countries || !s.rel) return CW.fail('Kayıt eksik veya bozuk');
     var fixed;
@@ -332,7 +475,7 @@
     } catch (e) { return CW.fail('Kayıt yüklenemedi (bozuk ya da eksik): ' + e.message); }
     // V0.8.2: deneme ayı — kaydın bir kopyası bir ay ilerletilir; ilerletilemeyen kayıt kabul edilmez
     if (s.phase === 'play') { try { var c = CW.deep(s); CW.Turn.advanceMonth(c, function (x) { x.decisions = []; }); } catch (e2) { return CW.fail('Kayıt yüklenemedi: oyun bu kayıtla ilerletilemiyor (' + e2.message + ')'); } }
-    return CW.ok((s.flags && s.flags.migratedFrom === 1 ? 'Eski sürüm kaydı dönüştürülerek yüklendi' : 'Yüklendi') + (fixed && fixed.length ? ' (onarılan: ' + fixed.join(', ') + ')' : ''), { state: s });
+    return CW.ok('Yüklendi' + (fixed && fixed.length ? ' (onarılan: ' + fixed.join(', ') + ')' : ''), { state: s, fixed: fixed || [] });
   };
   S.hash = function (s) { var c = CW.deep(s); delete c._rep; delete c.notes; return CW.hashStr(JSON.stringify(c)); };
 })();

@@ -101,6 +101,7 @@
     else group = Object.keys(s.terr).filter(function (t) { return s.terr[t] === owner && !s.colonies[t]; });
     group.forEach(function (t) { var md = CW.MAPIDX[t]; if (!md) return; mk('path', { d: md.d, class: 'selo' }, Mp.gS); });
     group.forEach(function (t) { if (Mp.el[t]) { Mp.el[t].classList.add('sel'); Mp.gT.appendChild(Mp.el[t]); } });
+    if (CW.UI && CW.UI.runHooks) CW.UI.runHooks('mapSelect', tid);
   };
   Mp.hover = function (e) {
     var tip = document.getElementById('tip'), id = e.target && e.target.dataset && e.target.dataset.id, s = CW.UI.s;

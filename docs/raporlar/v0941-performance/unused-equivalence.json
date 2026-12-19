@@ -1,0 +1,6 @@
+{
+  "months": 12,
+  "seed": 94001,
+  "mode": "yalnız ortak Economy.month; hazine kullanılmıyor, iki kaynak ekonomik alanları ve RNG birebir eşit",
+  "equal": true
+}

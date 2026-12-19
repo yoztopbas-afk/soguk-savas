@@ -1,0 +1,21 @@
+GEÇTİ 01 Yıllık tahmin nakit değildir; yükümlülükler kullanılabilir tutardan ayrılır
+GEÇTİ 02 Yatırım anlık üretim/para yaratmaz; fon bir kez ayrılır
+GEÇTİ 03 Gerçek ayda yatırım ortak sermaye hesabına geçer; tekrar hazine gideri yazılmaz
+GEÇTİ 04 Bütün gerçek sektörler pozitif fon alabilir
+GEÇTİ 05 Tüketim/konut/dağıtım desteği anlık mal yaratmaz
+GEÇTİ 06 Geçici hizmet desteği yalnız mevcut ek hizmet kapasitesi kadar uygulanır
+GEÇTİ 07 Hizmet kapasitesi yokken para/mal veya refah bonusu verilmez
+GEÇTİ 08 Fiyat reformu siyasi onay olmadan finansmanla açılmaz
+GEÇTİ 09 Reform fonu yasa yürürlüğünü bekler; şok ve siyasi süreç korunur
+GEÇTİ 10 Kısmi iç borç ödemesi rubleyi doğru aktarır; kalan anaparaya faiz işler
+GEÇTİ 11 Çoklu ödeme yüksek faizi önce azaltır; kapanan kalem sonraki aya kalmaz
+GEÇTİ 12 Dış borç ruble fonundan silinmez; mevcut döviz yolu korunur
+GEÇTİ 13 Her türde geçersiz ve yetersiz tutar tam durumu/RNG’yi korur
+GEÇTİ 14 İptal yalnız uygulanmamış fonu iade eder
+GEÇTİ 15 Aynı ay tekrar yürütme fonu yeniden ödemez
+GEÇTİ 16 Kayıt/yüklemede fon kuyruğu ve muhasebe korunur; migrasyon idempotenttir
+GEÇTİ 17 Forecast önizlemesi gerçek durumu ve RNG’yi değiştirmez
+GEÇTİ 18 Kampanya gözlemcisi güncel bütçeyi okurken gerçek durumu değiştirmez
+GEÇTİ 19 Küçük kalan anapara ödenmeden silinmez; faizi kalan tutardan işler
+GEÇTİ 20 Nakit ve kullanılabilir kaynak çok küçük farkla bile aşılamaz
+Toplam: 20 geçti, 0 kaldı

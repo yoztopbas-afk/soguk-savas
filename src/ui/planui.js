@@ -18,6 +18,9 @@
     h += '<table class="small"><tr><th>Gösterge</th><th class="r">Hedef (yıllık)</th><th class="r">Gosplan tahmini</th><th class="r">Hedeflenen (bugün)</th><th class="r">Gerçekleşen</th><th>Gerçekleşme</th></tr>' +
       PL.IND.map(function (x) { var k = x[0], g = G.ind[k]; return '<tr><td>' + E(x[1]) + '</td><td class="r">' + pc(g.tg) + '</td><td class="r muted">' + pc(g.fc) + '</td><td class="r">' + CW.fmt(g.exp / c.base[k] * 100, 1) + '</td><td class="r">' + CW.fmt(g.act / c.base[k] * 100, 1) + '</td><td>' + (G.tau < 1 ? '<span class="muted">ilk yıl</span>' : '<span class="' + tone(g.f) + '">' + fpc(g.f) + '</span> ' + fbar(g.f)) + '</td></tr>'; }).join('') + '</table>';
     h += '<div class="small muted">Endeks: planın başlangıcı = 100 (son 12 ayın ortalaması; hasat dalgalanması yumuşatılır). Genel gerçekleşmede ağırlıklar: millî gelir %30, yaşam standardı %20, tüketim malları ve tarım %15, enerji ve konut %10.</div>';
+    var OL = PL.outlook(s, c);
+    if (OL) h += '<div class="small">Plan süresi %' + Math.round(OL.done * 100) + ' tamamlandı' + (G.tau >= 1 ? '; bugüne kadarki performans <b class="' + tone(G.F) + '">' + fpc(G.F) + '</b>; plan sonu tahmini gerçekleşme <b class="' + tone(OL.Fend) + '">' + fpc(OL.Fend) + '</b> (Gosplan tahmin oranlarıyla).' : '; ilk yıl dolunca performans ve plan sonu tahmini gösterilir.') + (OL.F0 !== null ? ' İlk hedeflere göre: <b class="' + tone(OL.F0) + '">' + fpc(OL.F0) + '</b> (itibar hesabına girer).' : '') + '</div>';
+    if (c.revs && c.revs.length) h += '<div class="small muted">Revizyon: ' + c.revs.map(function (r) { return CW.dateStr(r.t) + ' — ' + E(r.why) + ' (o an gerçekleşme ' + fpc(r.F) + ')'; }).join('; ') + '. İlk hedefler: ' + PL.IND.map(function (x) { return E(x[1].toLowerCase()) + ' ' + pc(c.tg0[x[0]]); }).join(', ') + '.</div>';
     var fx = [];
     var yrs = (s.t - c.t0) / 12, T = CW.TUNE.plan;
     if (!ind && !c.rev && yrs < T.mobYears[c.amb]) fx.push('Seferberlik sürüyor: verimlilik yılda +%' + CW.fmt(T.mob[c.amb] * 100, 2) + ' (' + Math.ceil((T.mobYears[c.amb] - yrs) * 12) + ' ay daha).');
@@ -56,12 +59,27 @@
   var doneBlock = function (s) {
     var D = s.plan.done; if (!D.length) return '';
     return '<h3>Geçmiş planlar</h3><table class="small"><tr><th>Plan</th><th>Yönelim</th><th>Hedefler</th><th class="r">Gerçekleşme</th><th>Sonuç</th><th>Lider</th></tr>' +
-      D.slice().reverse().map(function (d) { return '<tr><td>' + d.n + '. (' + d.y0 + '–' + d.y1 + ')' + (d.partial ? ' <span class="muted">kısmi</span>' : '') + '</td><td>' + E(PL.ORIENT[d.orient].name) + '</td><td>' + E(PL.AMB[d.amb]) + (d.rev ? ', revize' : '') + '</td><td class="r ' + tone(d.F) + '">' + fpc(d.F) + '</td><td>' + E(PL.verdict(d.F)) + '</td><td>' + E(d.leader || '') + '</td></tr>'; }).join('') + '</table>';
+      D.slice().reverse().map(function (d) { return '<tr><td>' + d.n + '. (' + d.y0 + '–' + d.y1 + ')' + (d.partial ? ' <span class="muted">kısmi</span>' : '') + '</td><td>' + E(PL.ORIENT[d.orient].name) + '</td><td>' + E(PL.AMB[d.amb]) + (d.rev ? ', revize' + (d.F0 !== undefined ? ' (ilk hedeflere göre ' + fpc(d.F0) + ')' : '') : '') + '</td><td class="r ' + tone(d.F) + '">' + fpc(d.F) + '</td><td>' + E(PL.verdict(d.F)) + '</td><td>' + E(d.leader || '') + '</td></tr>'; }).join('') + '</table>';
+  };
+  // V0.9 (§14.1): stratejik hedefler
+  U.goalPick = { k: 'ls', x: 15 };
+  var goalBlock = function (s) {
+    var P = PL.init(s), h = '<h3>Stratejik hedefler</h3><div class="small muted">En çok üç hedef. Süre: yürürlükteki planın sonu. İtibar, hedefin Gosplan\'ın mevcut politikalarla beklediğinin ne kadar üstünde olduğuna göre ölçeklenir; vazgeçmek küçük bir itibar kaybıdır.</div>';
+    h += P.goals.map(function (g) { var G = PL.GOALS[g.k], r = PL.goalProg(s, g); return '<div class="card small"><div class="row"><b>' + E(G.name) + '</b> <span class="pill">' + (G.dir > 0 ? '+' : '−') + Math.round(g.x * 100) + '%</span> <span class="pill' + (g.amb > 0.05 ? ' red' : '') + '">' + (g.amb > 0.05 ? 'iddialı' : g.amb > -0.02 ? 'gerçekçi' : 'temkinli') + '</span><span class="sp"></span>' + U.btn('Vazgeç', 'goalDrop', { v: g.k }, null, 'sm sec') + '</div>Son tarih ' + CW.dateStr(g.tEnd) + ' · gerçekleşme <b class="' + tone(r) + '">' + fpc(r) + '</b> ' + fbar(r) + ' · Gosplan beklentisi (değişiklik olmazsa) ' + fpc(PL.GOALS[g.k].dir * (g.base - g.v0) / Math.max(1e-6, Math.abs(g.tgt - g.v0))) + '</div>'; }).join('');
+    if (P.goals.length < 3) {
+      var gp = U.goalPick, free = Object.keys(PL.GOALS).filter(function (k) { return !P.goals.some(function (g) { return g.k === k; }); }); if (free.indexOf(gp.k) < 0) gp.k = free[0];
+      h += '<div class="row small">' + free.map(function (k) { return '<button class="btn sm' + (gp.k === k ? '' : ' sec') + '" data-a="goalK" data-v="' + k + '">' + E(PL.GOALS[k].name) + '</button>'; }).join(' ') + '</div>';
+      h += '<div class="row small">Oran: ' + [5, 10, 15, 25, 40, 60].filter(function (x) { return PL.GOALS[gp.k].dir > 0 || x < 100; }).map(function (x) { return '<button class="btn sm' + (gp.x === x ? '' : ' sec') + '" data-a="goalX" data-v="' + x + '">' + (PL.GOALS[gp.k].dir > 0 ? '+' : '−') + x + '%</button>'; }).join(' ') + ' ' + U.btn('Hedefi koy', 'goalSet') + '</div>';
+    }
+    var sh = PL.goalShares(s);
+    if (sh) h += '<div class="card small">Gosplan önerisi (hedeflere göre yatırım payları): ' + CW.SECTORS.map(function (k) { var a = s.econ.inv[k], b = sh[k]; return E(CW.SECTOR_NAMES[k]) + ' %' + CW.fmt(a * 100, 0) + (Math.abs(a - b) >= 0.005 ? '→<b>%' + CW.fmt(b * 100, 0) + '</b>' : ''); }).join(' · ') + ' ' + U.btn('Öneriyi uygula', 'goalApply', null, null, 'sm sec') + (P.goals.some(function (g) { return g.k === 'debt'; }) ? '<div class="muted">Borç hedefi yatırım payıyla değil bütçe dengesiyle tutturulur: faiz dışı fazla gerekir.</div>' : '') + '</div>';
+    var D = P.gdone.slice(-4).reverse(); if (D.length) h += '<div class="small muted">Geçmiş hedefler: ' + D.map(function (g) { return E(PL.GOALS[g.k].name) + (g.dropped ? ' (vazgeçildi)' : ' ' + fpc(g.r)); }).join(' · ') + '</div>';
+    return h;
   };
   U.planTab = function (s) {
     PL.init(s);
     return '<p class="muted small">Beş yıllık planı siz belirlersiniz (yatırım yönelimi ve hedef düzeyi), Gosplan uygular, siz izlersiniz. Taslak, dönem başlamadan önceki Temmuz ayında gelir; plan Ocak\'ta yürürlüğe girer. Sonuç Parti içindeki itibarınızı ve tüketim hedefleri halkın güvenini etkiler.</p>' +
-      curBlock(s) + effBlock(s) + draftBlock(s) + doneBlock(s);
+      curBlock(s) + goalBlock(s) + effBlock(s) + draftBlock(s) + doneBlock(s);
   };
   // Genel bakış özeti
   U.planBlock = function (s) {
@@ -113,5 +131,10 @@
   H.planO = function (el) { if (U.planPick) U.planPick.o = el.dataset.v; U.render(); };
   H.planA = function (el) { if (U.planPick) U.planPick.a = +el.dataset.v; U.render(); };
   H.planAdopt = function () { var p = U.planPick; if (!p) return; U.res(PL.adopt(U.s, p.o, p.a)); };
+  H.goalK = function (el) { U.goalPick.k = el.dataset.v; U.render(); };
+  H.goalX = function (el) { U.goalPick.x = +el.dataset.v; U.render(); };
+  H.goalSet = function () { U.res(PL.setGoal(U.s, U.goalPick.k, U.goalPick.x / 100)); };
+  H.goalDrop = function (el) { U.res(PL.dropGoal(U.s, el.dataset.v)); };
+  H.goalApply = function () { U.res(PL.applyGoals(U.s)); };
   H.planRevise = function () { if (!U.conf('Plan revize edilsin mi? Hedefler gerçekleşen düzeye düşer; Parti içinde zayıflık sayılır ve bu plan bir daha revize edilemez.')) return; U.res(PL.revise(U.s)); };
 })();

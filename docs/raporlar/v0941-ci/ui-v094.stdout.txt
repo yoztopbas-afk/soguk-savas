@@ -1,0 +1,37 @@
+GEÇTİ 1366 Harita denetleyicisinden ülke müzakeresi açılır
+GEÇTİ 1366 COMECON gecikmeli taslağı editörden oluşturulur
+GEÇTİ 1366 İmza gerçek bekleyen taahhüt oluşturur
+GEÇTİ 1366 Anlaşma kartı vade beklediğini gösterir
+GEÇTİ 1366 İmzalı katılım için ikinci davet devre dışıdır
+GEÇTİ 1366 Kuruluş görünümü bekleyen katılımı gösterir
+GEÇTİ 1366 Vadesinde motor üyeliği uygular ve görünüm aynı üyeliği okur
+GEÇTİ 1366 Lider kanalı ortak özel taslak editörünü açar
+GEÇTİ 1366 Özel koşullu teklif lider kanalına iletilir
+GEÇTİ 1366 Gizli imza gerçek ödeme ve sınırlı liman hakkı doğurur
+GEÇTİ 1366 Oyuncu kendi gizli anlaşmasını açıkça etiketli görür
+GEÇTİ 1366 İhlale yanıt düğmesi gelecekteki yardımı askıya alır
+GEÇTİ 1366 Konferans ret ve gerçek kısmi anlaşma üretir
+GEÇTİ 1366 Konferans katılımcı sonucu ekranda görünür
+GEÇTİ 1366 Üyelik, konferans, gizlilik ve ihlal yanıtı kayıt döngüsünde korunur
+GEÇTİ 1366 JavaScript hatası yok
+GEÇTİ 1366 Çevrimdışı ağ isteği yok
+GEÇTİ 1366 Gövde yatay taşma üretmez
+GEÇTİ 1920 Harita denetleyicisinden ülke müzakeresi açılır
+GEÇTİ 1920 COMECON gecikmeli taslağı editörden oluşturulur
+GEÇTİ 1920 İmza gerçek bekleyen taahhüt oluşturur
+GEÇTİ 1920 Anlaşma kartı vade beklediğini gösterir
+GEÇTİ 1920 İmzalı katılım için ikinci davet devre dışıdır
+GEÇTİ 1920 Kuruluş görünümü bekleyen katılımı gösterir
+GEÇTİ 1920 Vadesinde motor üyeliği uygular ve görünüm aynı üyeliği okur
+GEÇTİ 1920 Lider kanalı ortak özel taslak editörünü açar
+GEÇTİ 1920 Özel koşullu teklif lider kanalına iletilir
+GEÇTİ 1920 Gizli imza gerçek ödeme ve sınırlı liman hakkı doğurur
+GEÇTİ 1920 Oyuncu kendi gizli anlaşmasını açıkça etiketli görür
+GEÇTİ 1920 İhlale yanıt düğmesi gelecekteki yardımı askıya alır
+GEÇTİ 1920 Konferans ret ve gerçek kısmi anlaşma üretir
+GEÇTİ 1920 Konferans katılımcı sonucu ekranda görünür
+GEÇTİ 1920 Üyelik, konferans, gizlilik ve ihlal yanıtı kayıt döngüsünde korunur
+GEÇTİ 1920 JavaScript hatası yok
+GEÇTİ 1920 Çevrimdışı ağ isteği yok
+GEÇTİ 1920 Gövde yatay taşma üretmez
+Toplam: 36 geçti, 0 kaldı

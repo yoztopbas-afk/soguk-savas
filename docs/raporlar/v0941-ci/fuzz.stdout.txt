@@ -1,0 +1,4 @@
+tohum 1000 malenkov → Mart 1988 play  GSYH 460 lider Andrey Gromıko rejim Kolektif parti yönetimi sayılar geçerli
+tohum 1077 khrushchev → Mart 1988 play  GSYH 491 lider Yuri Andropov rejim Kolektif liderlik (güçlü birinci sekreter) sayılar geçerli
+tohum 1154 beria → Mart 1988 play  GSYH 428 lider Yegor Ligaçov rejim Bürokratik yönetim sayılar geçerli
+Uygulanamayan karar: 0 · hatalı tohum: 0

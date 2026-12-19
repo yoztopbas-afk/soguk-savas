@@ -81,7 +81,7 @@
     ['CHN', 'Çin Halk Cumhuriyeti', 'CHN', 'asia', 'communist', 0.95, 300, 580, 45, 0.7, 'ally', 'Mao Zedong'],
     ['TWN', 'Çin Cumhuriyeti (Tayvan)', 'TWN', 'asia', 'authoritarian', -0.95, 8, 8.5, 6, 0.75, 'none', 'Çan Kay-şek'],
     ['MNG', 'Moğolistan', 'MNG', 'asia', 'communist', 0.95, 1.2, 0.8, 1, 0.8, 'satellite', 'Yumjaagiin Tsedenbal'],
-    ['PRK', 'Kuzey Kore', 'PRK', 'asia', 'communist', 0.95, 8, 8.5, 10, 0.5, 'dependent', 'Kim İl-sung'],
+    ['PRK', 'Kuzey Kore', 'PRK', 'asia', 'communist', 0.95, 8, 8.5, 10, 0.5, 'ally', 'Kim İl-sung'],
     ['KOR', 'Güney Kore', 'KOR', 'asia', 'authoritarian', -0.9, 20, 21, 12, 0.5, 'none', 'Syngman Rhee'],
     ['JPN', 'Japonya', 'JPN', 'asia', 'democracy', -0.6, 190, 87, 3, 0.8, 'none', 'Şigeru Yoşida'],
     ['AUS', 'Avustralya', 'AUS,PNG', 'oceania', 'democracy', -0.6, 65, 8.8, 4, 0.95, 'none', 'Robert Menzies'],
@@ -138,7 +138,7 @@
   ];
   CW.DATA = CW.DATA || {};
   CW.DATA.countries = C.map(function (r) {
-    return { id: r[0], name: r[1], terr: r[2] ? r[2].split(',') : [], region: r[3], gov: r[4], ideo: r[5], gdp: r[6], pop: r[7], mil: r[8], stab: r[9], suStatus: r[10], leader: r[11] };
+    return { id: r[0], name: r[1], terr: r[2] ? r[2].split(',') : [], region: r[3], gov: r[4], eco: r[5], gdp: r[6], pop: r[7], mil: r[8], stab: r[9], suStatus: r[10], leader: r[11] };
   });
   CW.DATA.colonies = COL;
   CW.DATA.republics = REP.map(function (r) {

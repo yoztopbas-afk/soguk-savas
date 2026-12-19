@@ -225,7 +225,7 @@ select,input[type=number],input[type=text]{border:1px solid var(--line);backgrou
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
 .pill{display:inline-block;border-radius:2px;padding:0 6px;font-size:11px;background:var(--paper2);border:1px solid var(--line2);color:var(--ink);margin:1px 2px 1px 0}
-.pill.red{background:var(--red);border-color:var(--bord);color:#fff}.pill.gold{background:#EADBB8}.pill.slate{background:var(--anth3);color:#fff;border-color:#111}
+.pill.red{background:var(--red);border-color:var(--bord);color:#fff}.pill.ben{background:#EADBB8}.pill.slate{background:var(--anth3);color:#fff;border-color:#111}
 .news{border-bottom:1px solid var(--line2);padding:6px 0}
 .news .h{font-family:var(--serif);font-weight:600}
 .news .d{font-size:11px;color:var(--ink3)}

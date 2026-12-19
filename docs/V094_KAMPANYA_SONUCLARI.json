@@ -1,0 +1,889 @@
+{
+  "source": "dbd1235d60d6327b4219ff1084f528cb93f10543",
+  "run": 49528236755,
+  "date": "2026-12-15",
+  "method": "Aynı V093 seedleri, altı kurgusal politika, tek worker, 12 sıralı süreç; 634 ay veya doğal oyun sonu.",
+  "campaigns": [
+    {
+      "seed": 9301,
+      "style": "aggressive",
+      "months": 453,
+      "date": "Aralık 1990",
+      "phase": "over",
+      "end": "su_collapse",
+      "actions": 58,
+      "rejected": 94,
+      "choices": 411,
+      "nondefault": 159,
+      "offers": 302,
+      "agreements": 0,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 1447.1544537638185,
+        "living": 1.7204468812007103,
+        "technology": 6.083769828103295,
+        "domesticDebtRatio": 0.948853647638152,
+        "externalDebtMN": 4202.771973921472,
+        "reserves": 9888.365095107667,
+        "foodBalance": 1.0058094617676347,
+        "militaryRatio": 1.3307135699728905,
+        "economicRatio": 0.08291031785185894,
+        "partners": 11,
+        "orgCohesion": 0.714061748814126,
+        "credibility": 0.6,
+        "obligations": 607,
+        "kept": 598,
+        "breaches": 0,
+        "tension": 50.42546031712048,
+        "satisfaction": 23.42337234014239,
+        "stability": 39.83341414669198
+      },
+      "diplomacyCoverage": {},
+      "gdp": 328.0615854213793,
+      "reserves": 9888.365095107667,
+      "usBudget": {
+        "cash": 3808.824601825161,
+        "allocated": 49009.824601825174,
+        "spent": 45201,
+        "refunded": 4.1744385725905886e-14,
+        "last": 453
+      },
+      "saveBytes": 1689377,
+      "elapsedMs": 39493.974478,
+      "cpu": {
+        "user": 44075675,
+        "system": 371533
+      },
+      "peakRssMiB": 233.953125,
+      "worker": 1
+    },
+    {
+      "seed": 9380,
+      "style": "diplomatic",
+      "months": 634,
+      "date": "Ocak 2006",
+      "phase": "play",
+      "end": null,
+      "actions": 303,
+      "rejected": 29,
+      "choices": 589,
+      "nondefault": 203,
+      "offers": 422,
+      "agreements": 64,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 1635.1973459398364,
+        "living": 1.939374048369756,
+        "technology": 7.9951338862279755,
+        "domesticDebtRatio": 0.637609355328084,
+        "externalDebtMN": 5163.3412115295505,
+        "reserves": 12915.375349827333,
+        "foodBalance": 1.04,
+        "militaryRatio": 0.6057490231749126,
+        "economicRatio": 0.08165009979123448,
+        "partners": 11,
+        "orgCohesion": 0.806138268385002,
+        "credibility": 1,
+        "obligations": 986,
+        "kept": 986,
+        "breaches": 0,
+        "tension": 37.71691192467172,
+        "satisfaction": 22.61627075601447,
+        "stability": 61.500482855265794
+      },
+      "diplomacyCoverage": {
+        "org": {
+          "attempts": 9,
+          "accepted": 9,
+          "rejected": 0,
+          "unavailable": 2,
+          "reasons": {}
+        },
+        "support": {
+          "attempts": 15,
+          "accepted": 12,
+          "rejected": 3,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 3
+          }
+        },
+        "port": {
+          "attempts": 15,
+          "accepted": 12,
+          "rejected": 3,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 3
+          }
+        },
+        "counterReceived": {
+          "attempts": 3,
+          "accepted": 3,
+          "rejected": 0,
+          "unavailable": 0,
+          "reasons": {}
+        },
+        "base": {
+          "attempts": 15,
+          "accepted": 11,
+          "rejected": 4,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 3,
+            "Tarafsızlık bu askerî yükümlülüğe izin vermiyor": 1
+          }
+        },
+        "guarantee": {
+          "attempts": 15,
+          "accepted": 13,
+          "rejected": 2,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 2
+          }
+        },
+        "conditional": {
+          "attempts": 12,
+          "accepted": 12,
+          "rejected": 0,
+          "unavailable": 0,
+          "reasons": {}
+        },
+        "secret": {
+          "attempts": 12,
+          "accepted": 11,
+          "rejected": 1,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 1
+          }
+        },
+        "conference": {
+          "attempts": 8,
+          "accepted": 8,
+          "rejected": 0,
+          "unavailable": 0,
+          "reasons": {}
+        },
+        "mediation": {
+          "attempts": 4,
+          "accepted": 0,
+          "rejected": 4,
+          "unavailable": 0,
+          "reasons": {
+            "Süren savaş veya arabulucuya güvensizlik; ateşkes/konferans anlaşması gerekli": 4
+          }
+        },
+        "breach": {
+          "attempts": 0,
+          "accepted": 0,
+          "rejected": 0,
+          "unavailable": 4,
+          "reasons": {}
+        },
+        "crisis": {
+          "attempts": 0,
+          "accepted": 0,
+          "rejected": 0,
+          "unavailable": 4,
+          "reasons": {}
+        },
+        "counter": {
+          "attempts": 12,
+          "accepted": 10,
+          "rejected": 2,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 2
+          }
+        }
+      },
+      "gdp": 540.2021666848128,
+      "reserves": 12915.375349827333,
+      "usBudget": {
+        "cash": 6374.062540842186,
+        "allocated": 69171.06254084219,
+        "spent": 62797,
+        "refunded": 7.72715225139109e-14,
+        "last": 634
+      },
+      "saveBytes": 1870462,
+      "elapsedMs": 62572.165734,
+      "cpu": {
+        "user": 67762702,
+        "system": 527939
+      },
+      "peakRssMiB": 280.359375,
+      "worker": 1
+    },
+    {
+      "seed": 9459,
+      "style": "economy",
+      "months": 634,
+      "date": "Ocak 2006",
+      "phase": "play",
+      "end": null,
+      "actions": 106,
+      "rejected": 0,
+      "choices": 481,
+      "nondefault": 49,
+      "offers": 422,
+      "agreements": 0,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 3344.42138035963,
+        "living": 3.73527220257836,
+        "technology": 9.139599894363872,
+        "domesticDebtRatio": 0.39317170717915756,
+        "externalDebtMN": 1841653.8908184874,
+        "reserves": 24796.477101042394,
+        "foodBalance": 1.04,
+        "militaryRatio": 0.6177037763761566,
+        "economicRatio": 0.1301316344040098,
+        "partners": 10,
+        "orgCohesion": 0.6945513839787928,
+        "credibility": 0.6,
+        "obligations": 253,
+        "kept": 253,
+        "breaches": 0,
+        "tension": 30.47523866866872,
+        "satisfaction": 50.97126730094921,
+        "stability": 92.06655882796352
+      },
+      "diplomacyCoverage": {},
+      "gdp": 941.0531855420269,
+      "reserves": 24796.477101042394,
+      "usBudget": {
+        "cash": 6987.54819235122,
+        "allocated": 71809.54819235121,
+        "spent": 64822,
+        "refunded": 6.039613253960852e-14,
+        "last": 634
+      },
+      "saveBytes": 1640797,
+      "elapsedMs": 59844.980800000005,
+      "cpu": {
+        "user": 65199086,
+        "system": 524215
+      },
+      "peakRssMiB": 245.4375,
+      "worker": 1
+    },
+    {
+      "seed": 9538,
+      "style": "historical",
+      "months": 634,
+      "date": "Ocak 2006",
+      "phase": "play",
+      "end": null,
+      "actions": 0,
+      "rejected": 0,
+      "choices": 554,
+      "nondefault": 3,
+      "offers": 422,
+      "agreements": 0,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 1964.6793481066866,
+        "living": 2.2973330881589287,
+        "technology": 8.276410747875316,
+        "domesticDebtRatio": 0.2810026327874484,
+        "externalDebtMN": 458.54966935205744,
+        "reserves": 15542.998975889253,
+        "foodBalance": 1.04,
+        "militaryRatio": 0.6561219654181925,
+        "economicRatio": 0.08711361988546454,
+        "partners": 11,
+        "orgCohesion": 0.8061300479492788,
+        "credibility": 0.6,
+        "obligations": 134,
+        "kept": 134,
+        "breaches": 0,
+        "tension": 35.70976983864202,
+        "satisfaction": 33.94816376319549,
+        "stability": 66.32862517101988
+      },
+      "diplomacyCoverage": {},
+      "gdp": 624.8910998438687,
+      "reserves": 15542.998975889253,
+      "usBudget": {
+        "cash": 6927.288180028159,
+        "allocated": 70983.28818002815,
+        "spent": 64056,
+        "refunded": 1.056932319443149e-13,
+        "last": 634
+      },
+      "saveBytes": 1646767,
+      "elapsedMs": 57217.445859,
+      "cpu": {
+        "user": 62695584,
+        "system": 505355
+      },
+      "peakRssMiB": 235.3203125,
+      "worker": 1
+    },
+    {
+      "seed": 9617,
+      "style": "passive",
+      "months": 634,
+      "date": "Ocak 2006",
+      "phase": "play",
+      "end": null,
+      "actions": 0,
+      "rejected": 0,
+      "choices": 601,
+      "nondefault": 0,
+      "offers": 422,
+      "agreements": 0,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 1838.0503162785817,
+        "living": 2.094839478246538,
+        "technology": 8.177225552974521,
+        "domesticDebtRatio": 0.21273314643953542,
+        "externalDebtMN": 244.54971610805305,
+        "reserves": 11948.093819161302,
+        "foodBalance": 1.04,
+        "militaryRatio": 0.6577138676567612,
+        "economicRatio": 0.07858912785560918,
+        "partners": 9,
+        "orgCohesion": 0.7603502828356143,
+        "credibility": 0.6,
+        "obligations": 131,
+        "kept": 131,
+        "breaches": 0,
+        "tension": 34.0888784829106,
+        "satisfaction": 35.05545831120953,
+        "stability": 86.20645464436262
+      },
+      "diplomacyCoverage": {},
+      "gdp": 591.0112656582962,
+      "reserves": 11948.093819161302,
+      "usBudget": {
+        "cash": 7280.267520262523,
+        "allocated": 71927.26752026254,
+        "spent": 64647,
+        "refunded": 1.0480505352461478e-13,
+        "last": 634
+      },
+      "saveBytes": 1639335,
+      "elapsedMs": 60043.773295,
+      "cpu": {
+        "user": 65193964,
+        "system": 516013
+      },
+      "peakRssMiB": 254.78125,
+      "worker": 1
+    },
+    {
+      "seed": 9696,
+      "style": "nuclear",
+      "months": 494,
+      "date": "Mayıs 1994",
+      "phase": "over",
+      "end": "su_collapse",
+      "actions": 81,
+      "rejected": 3,
+      "choices": 506,
+      "nondefault": 0,
+      "offers": 328,
+      "agreements": 0,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 1446.9117430107146,
+        "living": 1.6587879672036472,
+        "technology": 6.538709831183928,
+        "domesticDebtRatio": 0.8316130344894549,
+        "externalDebtMN": 5739.097613190663,
+        "reserves": 6926.454082038826,
+        "foodBalance": 1,
+        "militaryRatio": 0.9909490720459843,
+        "economicRatio": 0.07092939178308655,
+        "partners": 10,
+        "orgCohesion": 0.8262639585050611,
+        "credibility": 0.6,
+        "obligations": 285,
+        "kept": 282,
+        "breaches": 0,
+        "tension": 30.154219032646125,
+        "satisfaction": 22.1218434154822,
+        "stability": 38.939699992311894
+      },
+      "diplomacyCoverage": {},
+      "gdp": 385.3468834009914,
+      "reserves": 6926.454082038826,
+      "usBudget": {
+        "cash": 5426.823737999108,
+        "allocated": 54824.823737999126,
+        "spent": 49398,
+        "refunded": 8.171241461241152e-14,
+        "last": 494
+      },
+      "saveBytes": 1596236,
+      "elapsedMs": 44483.416145999996,
+      "cpu": {
+        "user": 48762372,
+        "system": 453556
+      },
+      "peakRssMiB": 248.3046875,
+      "worker": 1
+    },
+    {
+      "seed": 9775,
+      "style": "aggressive",
+      "months": 634,
+      "date": "Ocak 2006",
+      "phase": "play",
+      "end": null,
+      "actions": 82,
+      "rejected": 130,
+      "choices": 664,
+      "nondefault": 279,
+      "offers": 422,
+      "agreements": 0,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 1626.8293558354205,
+        "living": 1.9598116111072872,
+        "technology": 7.980695302071125,
+        "domesticDebtRatio": 0.804046512035901,
+        "externalDebtMN": 16470.39046575579,
+        "reserves": 12913.667138978535,
+        "foodBalance": 1.0498439334119216,
+        "militaryRatio": 0.8196951424590594,
+        "economicRatio": 0.08022338180870028,
+        "partners": 11,
+        "orgCohesion": 0.6696046720152379,
+        "credibility": 0.6,
+        "obligations": 552,
+        "kept": 548,
+        "breaches": 0,
+        "tension": 61.60729825386027,
+        "satisfaction": 18.7820206114702,
+        "stability": 38.113635006702516
+      },
+      "diplomacyCoverage": {},
+      "gdp": 500.5042238042797,
+      "reserves": 12913.667138978535,
+      "usBudget": {
+        "cash": 5992.882137850733,
+        "allocated": 72068.88213785067,
+        "spent": 66076,
+        "refunded": 8.171241461241152e-14,
+        "last": 634
+      },
+      "saveBytes": 1814921,
+      "elapsedMs": 56788.561117,
+      "cpu": {
+        "user": 62988251,
+        "system": 458965
+      },
+      "peakRssMiB": 270.4140625,
+      "worker": 1
+    },
+    {
+      "seed": 9854,
+      "style": "diplomatic",
+      "months": 634,
+      "date": "Ocak 2006",
+      "phase": "play",
+      "end": null,
+      "actions": 296,
+      "rejected": 36,
+      "choices": 560,
+      "nondefault": 172,
+      "offers": 422,
+      "agreements": 57,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 1659.7088580573377,
+        "living": 1.989221733028873,
+        "technology": 8.020711107899443,
+        "domesticDebtRatio": 0.6239792686156551,
+        "externalDebtMN": 5123.852572553448,
+        "reserves": 14232.574486230567,
+        "foodBalance": 1.04,
+        "militaryRatio": 0.5248703229528443,
+        "economicRatio": 0.07946381530027377,
+        "partners": 11,
+        "orgCohesion": 0.8061290440600689,
+        "credibility": 1,
+        "obligations": 881,
+        "kept": 881,
+        "breaches": 0,
+        "tension": 33.37164754294415,
+        "satisfaction": 23.006208502936275,
+        "stability": 42.89048978352749
+      },
+      "diplomacyCoverage": {
+        "org": {
+          "attempts": 9,
+          "accepted": 9,
+          "rejected": 0,
+          "unavailable": 2,
+          "reasons": {}
+        },
+        "support": {
+          "attempts": 15,
+          "accepted": 12,
+          "rejected": 3,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 3
+          }
+        },
+        "port": {
+          "attempts": 15,
+          "accepted": 12,
+          "rejected": 3,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 3
+          }
+        },
+        "counterReceived": {
+          "attempts": 4,
+          "accepted": 4,
+          "rejected": 0,
+          "unavailable": 0,
+          "reasons": {}
+        },
+        "base": {
+          "attempts": 15,
+          "accepted": 12,
+          "rejected": 3,
+          "unavailable": 0,
+          "reasons": {
+            "Tarafsızlık bu askerî yükümlülüğe izin vermiyor": 1,
+            "Muhatap siyasi teklifi reddetti": 2
+          }
+        },
+        "guarantee": {
+          "attempts": 14,
+          "accepted": 11,
+          "rejected": 3,
+          "unavailable": 0,
+          "reasons": {
+            "Hak veya taahhüt zaten mevcut: Saldırmazlık": 1,
+            "Muhatap siyasi teklifi reddetti": 2
+          }
+        },
+        "conditional": {
+          "attempts": 12,
+          "accepted": 10,
+          "rejected": 2,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 2
+          }
+        },
+        "secret": {
+          "attempts": 12,
+          "accepted": 11,
+          "rejected": 1,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 1
+          }
+        },
+        "conference": {
+          "attempts": 8,
+          "accepted": 8,
+          "rejected": 0,
+          "unavailable": 0,
+          "reasons": {}
+        },
+        "mediation": {
+          "attempts": 4,
+          "accepted": 0,
+          "rejected": 4,
+          "unavailable": 0,
+          "reasons": {
+            "Süren savaş veya arabulucuya güvensizlik; ateşkes/konferans anlaşması gerekli": 4
+          }
+        },
+        "breach": {
+          "attempts": 0,
+          "accepted": 0,
+          "rejected": 0,
+          "unavailable": 4,
+          "reasons": {}
+        },
+        "crisis": {
+          "attempts": 0,
+          "accepted": 0,
+          "rejected": 0,
+          "unavailable": 4,
+          "reasons": {}
+        },
+        "counter": {
+          "attempts": 12,
+          "accepted": 9,
+          "rejected": 3,
+          "unavailable": 0,
+          "reasons": {
+            "Muhatap siyasi teklifi reddetti": 3
+          }
+        }
+      },
+      "gdp": 546.6731445418848,
+      "reserves": 14232.574486230567,
+      "usBudget": {
+        "cash": 6633.522993907912,
+        "allocated": 70966.52299390786,
+        "spent": 64333,
+        "refunded": 9.814371537686384e-14,
+        "last": 634
+      },
+      "saveBytes": 1843813,
+      "elapsedMs": 58719.960202,
+      "cpu": {
+        "user": 63952664,
+        "system": 520089
+      },
+      "peakRssMiB": 251.80859375,
+      "worker": 1
+    },
+    {
+      "seed": 9933,
+      "style": "economy",
+      "months": 634,
+      "date": "Ocak 2006",
+      "phase": "play",
+      "end": null,
+      "actions": 106,
+      "rejected": 0,
+      "choices": 509,
+      "nondefault": 62,
+      "offers": 422,
+      "agreements": 0,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 3303.9073173364955,
+        "living": 3.686486242132707,
+        "technology": 9.166508108910241,
+        "domesticDebtRatio": 0.38206771090389957,
+        "externalDebtMN": 1266802.1455292383,
+        "reserves": 28661.012688738807,
+        "foodBalance": 1.04,
+        "militaryRatio": 0.5847822191799807,
+        "economicRatio": 0.12710193827662522,
+        "partners": 9,
+        "orgCohesion": 0.7292706133472394,
+        "credibility": 0.6,
+        "obligations": 200,
+        "kept": 200,
+        "breaches": 0,
+        "tension": 30.82149440640581,
+        "satisfaction": 52.211018271892485,
+        "stability": 92.78392058021464
+      },
+      "diplomacyCoverage": {},
+      "gdp": 949.9675254386779,
+      "reserves": 28661.012688738807,
+      "usBudget": {
+        "cash": 7226.06009947043,
+        "allocated": 71338.06009947044,
+        "spent": 64112,
+        "refunded": 8.881784197001252e-14,
+        "last": 634
+      },
+      "saveBytes": 1622328,
+      "elapsedMs": 55504.913630999996,
+      "cpu": {
+        "user": 60678805,
+        "system": 445259
+      },
+      "peakRssMiB": 250.59375,
+      "worker": 1
+    },
+    {
+      "seed": 10012,
+      "style": "historical",
+      "months": 634,
+      "date": "Ocak 2006",
+      "phase": "play",
+      "end": null,
+      "actions": 0,
+      "rejected": 0,
+      "choices": 497,
+      "nondefault": 3,
+      "offers": 422,
+      "agreements": 0,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 1750.6624531456534,
+        "living": 2.030929069705432,
+        "technology": 8.205378519955593,
+        "domesticDebtRatio": 0.29867895600511934,
+        "externalDebtMN": 460.7403434330365,
+        "reserves": 13069.224691106507,
+        "foodBalance": 1.04,
+        "militaryRatio": 0.5396491266753037,
+        "economicRatio": 0.07251079171648162,
+        "partners": 10,
+        "orgCohesion": 0.8061290440650097,
+        "credibility": 0.6,
+        "obligations": 172,
+        "kept": 172,
+        "breaches": 0,
+        "tension": 28.78911764758978,
+        "satisfaction": 30.951785583198465,
+        "stability": 63.599409573626545
+      },
+      "diplomacyCoverage": {},
+      "gdp": 565.7634079749511,
+      "reserves": 13069.224691106507,
+      "usBudget": {
+        "cash": 7556.471805674048,
+        "allocated": 70974.47180567398,
+        "spent": 63418,
+        "refunded": 6.17284001691587e-14,
+        "last": 634
+      },
+      "saveBytes": 1626828,
+      "elapsedMs": 54703.696772,
+      "cpu": {
+        "user": 59973756,
+        "system": 454073
+      },
+      "peakRssMiB": 250.625,
+      "worker": 1
+    },
+    {
+      "seed": 10091,
+      "style": "passive",
+      "months": 634,
+      "date": "Ocak 2006",
+      "phase": "play",
+      "end": null,
+      "actions": 0,
+      "rejected": 0,
+      "choices": 549,
+      "nondefault": 0,
+      "offers": 422,
+      "agreements": 0,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 1727.5906296449364,
+        "living": 1.962335558738315,
+        "technology": 8.173005584103421,
+        "domesticDebtRatio": 0.3007257169798093,
+        "externalDebtMN": 445.6566351854,
+        "reserves": 10890.068056030499,
+        "foodBalance": 1.04,
+        "militaryRatio": 0.5389398167842765,
+        "economicRatio": 0.06721407535885861,
+        "partners": 10,
+        "orgCohesion": 0.8061290440600689,
+        "credibility": 0.6,
+        "obligations": 141,
+        "kept": 141,
+        "breaches": 0,
+        "tension": 37.22782917807649,
+        "satisfaction": 30.242245556802324,
+        "stability": 62.77295503345425
+      },
+      "diplomacyCoverage": {},
+      "gdp": 559.4919106802482,
+      "reserves": 10890.068056030499,
+      "usBudget": {
+        "cash": 8078.028972995595,
+        "allocated": 71480.02897299555,
+        "spent": 63402,
+        "refunded": 6.88338275267597e-14,
+        "last": 634
+      },
+      "saveBytes": 1633820,
+      "elapsedMs": 56525.266675,
+      "cpu": {
+        "user": 62037435,
+        "system": 531883
+      },
+      "peakRssMiB": 269.91015625,
+      "worker": 1
+    },
+    {
+      "seed": 10170,
+      "style": "nuclear",
+      "months": 400,
+      "date": "Temmuz 1986",
+      "phase": "over",
+      "end": "su_collapse",
+      "actions": 68,
+      "rejected": 0,
+      "choices": 375,
+      "nondefault": 0,
+      "offers": 266,
+      "agreements": 0,
+      "guard": 0,
+      "invalid": 0,
+      "unapplied": 0,
+      "competition": {
+        "perCap": 1369.3141562858448,
+        "living": 1.62612731021515,
+        "technology": 5.541171271423036,
+        "domesticDebtRatio": 0.9604970186111403,
+        "externalDebtMN": 2873.3653508900325,
+        "reserves": 8417.595830284119,
+        "foodBalance": 1.0209735748938908,
+        "militaryRatio": 1.5812236771281671,
+        "economicRatio": 0.07843610497332171,
+        "partners": 10,
+        "orgCohesion": 0.79146088378958,
+        "credibility": 0.6,
+        "obligations": 292,
+        "kept": 292,
+        "breaches": 0,
+        "tension": 30.546281850722956,
+        "satisfaction": 23.848639179469632,
+        "stability": 40.154781449785155
+      },
+      "diplomacyCoverage": {},
+      "gdp": 293.18271307674325,
+      "reserves": 8417.595830284119,
+      "usBudget": {
+        "cash": 3497.854055558507,
+        "allocated": 42393.85405555857,
+        "spent": 38896,
+        "refunded": 6.261657858885883e-14,
+        "last": 400
+      },
+      "saveBytes": 1519930,
+      "elapsedMs": 32509.455392,
+      "cpu": {
+        "user": 35940938,
+        "system": 388248
+      },
+      "peakRssMiB": 234.375,
+      "worker": 1
+    }
+  ],
+  "metricWarnings": {
+    "competition.externalDebtMN": "Bu ilk 12 çıktıda iç/dış borç toplamı karışmıştır; dış borç olarak geçersizdir, yorumlanmamalı. Ham sayı kanıt için korunmuştur. Salt okunur karne b1527e4 ile düzeltildi; hedefli tür ayrımı ve saflık testi geçti.",
+    "actions": "Ham bot işlem/yanıt adımı sayacı; counterReceived gibi gözlemleri de içerir. Net kazanım veya benzersiz eylem sayısı değildir. agreements lider kanalı imzalarını sayar; konferans imzalarının yaşam boyu toplamı değildir."
+  }
+}

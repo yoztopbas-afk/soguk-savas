@@ -24,6 +24,8 @@
       rel('Toplum', s.satisfaction, 0, 100, '', 'Halk memnuniyeti') +
       rel('Siyasi istikrar', (s.partySupport + s.control) / 2, 0, 100, 'c', 'Parti desteği ve devlet kontrolü') +
       rel('Devlet aygıtı', CW.clamp(100 - cap.ratio * 60, 0, 100), 0, 100, 'c', 'Yük ' + CW.fmt(cap.load, 1) + ' / kapasite ' + CW.fmt(cap.cap, 1));
+    var UT = CW.Economy.unionTotals(s);
+    h += '<div class="small">Birlik reel GSYH: ' + CW.fmt(UT.real, 1) + ' mlr ₽ · nominal: ' + CW.fmt(UT.nominal, 1) + ' mlr ₽ · kişi başı reel: ' + CW.fmt(UT.perCap, 0) + ' ₽ (tüm üye nüfusu).</div>';
     var B = CW.Economy.brief(s);
     h += '<h3>Öncelikli konular</h3>';
     var items = [];
@@ -67,12 +69,12 @@
     }
     if (T.cur === 'neg') {
       h += '<p class="small">Her madde bu ülkenin gözünden değerlendirilir (çıkar profili, güven, geçmiş). Maddeleri seçip anlaşma masasında birleştirebilir, başka ülkeleri de ekleyebilirsiniz.</p>';
-      h += pf.topics.map(function (tp, i) { return '<div class="topic"><span class="st ' + tp.st + '">' + { open: 'açık', cond: 'koşullu', closed: 'kapalı' }[tp.st] + '</span><span class="tt">' + E(tp.text) + '</span><span class="muted small">' + CW.sgn(tp.v) + '</span>' + btn('Ekle', 'topic', { id: c.id, v: i }, null, 'sm sec') + '</div>'; }).join('');
+      h += pf.topics.map(function (tp, i) { return '<div class="topic"><span class="st ' + tp.st + '">' + { open: 'açık', cond: 'koşullu', closed: 'kapalı' }[tp.st] + '</span><span class="tt">' + E(tp.text) + '</span><span class="muted small">' + CW.sgn(tp.v) + '</span>' + btn('Ekle', 'topic', { id: c.id, v: i }, tp.reason || null, 'sm sec') + '</div>'; }).join('');
       h += '<div class="muted small" style="margin-top:4px">Açık: kendi başına kabul edilebilir. Koşullu: karşılığında bir şey ister. Kapalı: bu koşullarda reddeder.</div>';
       if (c.id !== 'USA') {
         h += U.statusBlock(s, c);
-        var my = Object.values(s.orgs).filter(function (o) { return o.active && o.leader === 'SU' && o.members.indexOf(c.id) < 0; });
-        if (my.length) h += '<h3>Kuruluşa davet</h3>' + my.map(function (o) { return btn(E(o.name) + ' (fayda ' + CW.fmt(Dp.orgUtility(s, c.id, o)) + ')', 'orgInv2', { k: o.id, v: c.id }, null, 'sm sec'); }).join('');
+        var my = Object.values(s.orgs).filter(function (o) { return o.active && o.leader === 'SU'; });
+        if (my.length) h += '<h3>Kuruluşa davet</h3>' + my.map(function (o) { var m = Dp.membership(s, o.id, c.id); return '<div class="small">' + btn(E(o.name) + ' (fayda ' + CW.fmt(Dp.orgUtility(s, c.id, o)) + ')', 'orgInv2', { k: o.id, v: c.id }, m.canJoin ? null : m.reason, 'sm sec') + ' ' + E(m.reason) + '</div>'; }).join('');
       }
     }
     if (T.cur === 'act') {
@@ -81,7 +83,7 @@
         var A = Dp.ACTIONS[k];
         if (k === 'release' && ['satellite', 'dependent'].indexOf(c.suStatus) < 0) return;
         if (c.id === 'USA' && ['aid', 'arms', 'fundLeft', 'coup', 'recognize'].indexOf(k) >= 0) return;
-        if (k === 'recognize' && c.flags.recognized) return;
+        if (k === 'recognize' && (c.flags.recognized || !CW.Diplomacy.unrecognized(U.s || s, c.id))) return;
         var cd = c.flags['cd_' + k] && s.t < c.flags['cd_' + k] ? 'Süreç sürüyor: ' + (c.flags['cd_' + k] - s.t) + ' ay' : (k === 'embargo' && c.flags.embargo_SU ? null : U.dryRun(s, function (x) { return Dp.act(x, k, c.id); }));
         var pv = Dp.preview ? Dp.preview(s, k, c.id) : [], adv = CW.Politics.dipAdvice ? CW.Politics.dipAdvice(s, k, c.id) : [];
         h += '<div class="topic"><span class="tt"><b>' + A.name + '</b><br><span class="muted">' + E(A.desc || '') + '</span>' + (pv.length ? '<br><span class="small">Beklenen: ' + pv.map(E).join(' · ') + '</span>' : '') + (adv.length ? '<br><span class="small">' + adv.map(function (a) { return '<span class="' + (a.v > 0 ? 'pos' : 'neg') + '">' + E(a.inst) + ': ' + E(a.txt) + '</span>'; }).join(' ') + '</span>' : '') + '</span>' + btn(k === 'embargo' && c.flags.embargo_SU ? 'Kaldır' : 'Uygula', 'dipAct', { k: k, v: c.id }, cd, 'sm ' + (k === 'coup' || k === 'threaten' ? 'danger' : '')) + '</div>';
@@ -93,7 +95,7 @@
       else {
         var pub = CW.Intel.public(s, c.id), est = s.intel.est[c.id];
         h += '<h3>Kamuya açık bilgiler</h3><div class="grid2">' + kpi('GSYH', CW.fmt(c.gdp, 0) + ' mlr $') + kpi('Nüfus', CW.fmt(c.pop, 1) + ' mn') + kpi('Resmî büyüme', CW.pct(pub.growth)) + kpi('İstikrar (resmî)', CW.fmt(pub.stab * 100)) + '</div>' + (pub.closed ? '<div class="muted small">Kapalı rejim: resmî veriler güvenilir olmayabilir.</div>' : '');
-        h += '<h3>İstihbarat tahmini</h3>' + (est ? '<div class="grid2">' + kpi('İstikrar', CW.fmt(est.vals.stab.v * 100) + ' ±' + CW.fmt(est.vals.stab.sd * 100)) + kpi('Sol hareket', '%' + CW.fmt(est.vals.left.v * 100) + ' ±' + CW.fmt(est.vals.left.sd * 100)) + kpi('Askerî güç', CW.fmt(est.vals.mil.v) + ' ±' + CW.fmt(est.vals.mil.sd)) + kpi('Darbe riski', '%' + CW.fmt(CW.clamp(est.vals.coup.v, 0, 1) * 100)) + kpi('Gerçek büyüme', CW.pct(est.vals.growth.v)) + kpi('ABD faaliyeti', est.vals.usOps.v ? 'Tespit edildi' : 'Tespit yok') + '</div><div class="muted small">Güvenilirlik: ' + CW.Intel.reliability(est.q) + ' · ' + (s.t - est.t) + ' ay önce</div>' : '<p class="muted small">Güncel tahmin yok. Öncelikli hedeflere ekleyin.</p>') + btn(s.intel.watch.indexOf(c.id) >= 0 ? 'Öncelikli hedeften çıkar' : 'Öncelikli istihbarat hedefi yap', 'watch', { v: c.id }, null, 'sm sec');
+        h += U.knowBlock(s, c) + U.kgbStationBlock(s, c.id) + U.kgbProgBlock(s, c.id) + btn(s.intel.watch.indexOf(c.id) >= 0 ? 'Öncelikli hedeften çıkar' : 'Öncelikli istihbarat hedefi yap', 'watch', { v: c.id }, null, 'sm sec');
         if (R) { var x = CW.World.explain(s, c.id, 'SU'); h += '<details><summary>Güven neden bu düzeyde?</summary>' + whyList(x.trust) + '</details><details><summary>Tehdit algısının nedenleri</summary>' + whyList(x.threat) + '</details>'; }
       }
     }
@@ -110,10 +112,9 @@
   S.colony = function (s, a) {
     var col = s.colonies[a.id]; if (!col) { var o = s.terr[a.id]; return S.country(s, { id: o }); }
     var h = '<div class="dhead">' + flag(s, col.owner) + '<div class="dmeta"><b>' + E(CW.cname(s, col.owner)) + ' yönetiminde</b><br>Sömürge / vesayet bölgesi</div></div>';
-    h += '<h3>Bağımsızlık baskısı</h3>' + rel('Baskı', col.pr * 100, 0, 100) + rel('Sovyet desteği', (col.suSupport || 0) * 100, 0, 100, 'c');
-    h += '<p class="small">Baskı 100\'e ulaştığında bölge barışçıl yoldan ya da savaşla bağımsız olur. Yeni devletler otomatik olarak sosyalist olmaz; kendi çıkarlarına göre karar verir.</p>';
-    var cd = col.flags && col.flags.cd_colony && s.t < col.flags.cd_colony;
-    h += btn('Bağımsızlık hareketini destekle (5 mn $)', 'colSup', { v: a.id }, cd ? 'Süreç sürüyor' : null) + '<p class="muted small">Destek, bağımsızlık sonrası yeni devletin Moskova\'ya güvenini artırır; ' + E(CW.cname(s, col.owner)) + ' ile ilişkiyi bozar.</p>';
+    h += '<h3>Bağımsızlık baskısı</h3>' + rel('Baskı', col.pr * 100, 0, 100) + rel('Sovyet desteği (doygun ölçek)', CW.colSup(col) * 100, 0, 100, 'c');
+    h += '<p class="small">Baskı 100\'e ulaştığında bölge barışçıl yoldan ya da savaşla bağımsız olur. Yeni devletin karakterini hareket belirler: Sovyet desteğiyle silahlı mücadele ve güçlü sol sosyalist, destek ya da silahlı mücadele milliyetçi-solcu, destek yoksa Batı yanlısı ya da tarafsız bir yönetim doğurur. Yeni devlet yüksek egemenlikle doğar ve Moskova\'ya otomatik bağlanmaz.</p>';
+    h += U.kgbProgBlock(s, a.id);
     h += btn(E(CW.cname(s, col.owner)) + ' dosyasını aç', 'side', { v: 'country', id: col.owner }, null, 'sm sec');
     return { title: col.name, html: h };
   };
@@ -163,23 +164,85 @@
 // V0.4: ülkenin iç siyaseti (komünist parti, bağımlılık, dış tehdit) ve kırmızı hat
 (function () {
   'use strict';
-  var U = CW.UI, E = CW.esc, IN = CW.Influence;
+  var U = CW.UI, E = CW.esc, IN = CW.Influence, H = U.H;
   var bar = function (lbl, v, max, cls, note) { var p = CW.clamp(v / max, 0, 1) * 100; return '<div class="relrow wide"><span>' + lbl + '</span><div class="dbar ' + (cls || '') + '"><i style="left:0;width:' + p.toFixed(0) + '%"></i></div><span class="v">' + note + '</span></div>'; };
   U.innerBlock = function (s, c) {
     if (!IN) return '';
     var cp = IN.cp(s, c), dep = c.dep || 0, th = IN.threat(s, c.id);
     var h = '<h3>İç siyaset ve Moskova\'ya bağlılık</h3>';
-    h += bar('Komünist parti (oy gücü)', cp.str, 0.6, 'r', '%' + CW.fmt(cp.str * 100) + (c.gov === 'communist' ? ' · iktidarda' : cp.legal ? ' · yasal' : ' · yasaklı'));
-    h += bar('Parti örgütlenmesi', cp.org, 1, 'r', '%' + CW.fmt(cp.org * 100));
+    var KN = CW.Know, ks = KN.num(s, c.id, 'cps', 0, 1), ko = KN.num(s, c.id, 'cpo', 0, 1), legal = c.gov === 'communist' ? ' · iktidarda' : cp.legal ? ' · yasal' : ' · yasaklı';
+    if (ks.hidden) h += '<div class="small"><span class="muted">Komünist parti:</span> ' + E(legal.replace(' · ', '')) + ' · gücü ve örgütü bilinmiyor (' + E(ks.why) + ')</div>';
+    else { h += bar('Komünist parti (oy gücü)', ks.v, 0.6, 'r', KN.rangeTxt(ks, true) + legal); h += bar('Parti örgütlenmesi', ko.v, 1, 'r', KN.rangeTxt(ko, true)); }
     h += bar('Sovyet yardımına bağımlılık', dep, 100, 'r', CW.fmt(dep));
     h += bar('Dış tehdit', th, 100, '', CW.fmt(th));
     var tips = [];
     if (c.gov === 'democracy') tips.push(cp.legal ? (cp.str >= 0.3 ? 'Parti seçimlerde halk cephesi hükümetine girebilir; %42 ve güçlü örgütle iktidara gelebilir.' : 'Parti %30 oy gücüne ulaşırsa seçimlerde koalisyona girebilir.') : 'Parti yasaklı: "sol partilere yasakların gevşetilmesi" maddesiyle yasallaştırılabilir.');
-    if (cp.org < 0.25 && c.gov !== 'communist') tips.push('Örgüt zayıf: gizli finansman örgütü büyütür; darbe/devrim desteği için en az %20 örgüt gerekir.');
+    if (!ko.hidden && ko.hi < 0.25 && c.gov !== 'communist') tips.push('Örgüt zayıf: gizli finansman örgütü büyütür; darbe/devrim desteği için en az %20 örgüt gerekir.');
     if (dep < 30) tips.push('Bağımlılık yardım, kredi, silah, danışman, üs ve ticaretle birikir; statü yolunu açar.');
     if (c.leftGov) tips.push('Komünistlerin katıldığı halk cephesi hükümeti iktidarda.');
     h += '<div class="muted small">' + tips.map(E).join(' ') + '</div>';
+    h += U.polityBlock(s, c) + U.tiesBlock(s, c);
     return h;
+  };
+  // V0.9: güç odakları, koalisyon, meşruiyet ve sıradaki seçim
+  U.polityBlock = function (s, c) {
+    var PS = CW.Polity && CW.Polity.summary(s, c); if (!PS) return '';
+    var KN = CW.Know, KF = KN.focs(s, c.id), TY = CW.Polity.TYPES, nm = function (k) { return TY[k] ? TY[k].n : k; };
+    var h = '<h3>Güç odakları</h3>';
+    if (KF.hidden) {
+      h += '<div class="small"><span class="muted">Yönetimin dayandığı kesimler (resmî görünüm):</span> ' + E(KF.coal.map(nm).join(', ') || 'belirsiz') + (PS.next !== null ? ' · <span class="muted">sıradaki seçim</span> ' + E(CW.dateStr(PS.next)) : '') + '</div><div class="muted small">' + E(KF.why) + '. Bir KGB istasyonu kurulursa odakların gücü ve tutumu tahmin edilebilir.</div>';
+      return h;
+    }
+    var rg = function (x) { return x ? KN.rangeTxt(x, true) : '—'; };
+    h += '<table class="small"><tr><th></th><th>Destek</th><th>Örgüt</th><th>Devlette</th><th>Memnuniyet</th></tr>';
+    KF.f.slice().sort(function (a, b) { return b.sup.v - a.sup.v; }).forEach(function (f) { var inC = KF.coal.indexOf(f.k) >= 0; h += '<tr><td>' + (inC ? '<b>' + E(nm(f.k)) + '</b>' : E(nm(f.k))) + '</td><td>' + rg(f.sup) + '</td><td>' + rg(f.org) + '</td><td>' + rg(f.inst) + '</td><td class="' + (f.sat && f.sat.hi < 0.3 ? 'neg' : f.sat && f.sat.lo > 0.6 ? 'pos' : '') + '">' + rg(f.sat) + '</td></tr>'; });
+    h += '</table><div class="small"><span class="muted">Yönetimin dayandığı odaklar:</span> ' + E(KF.coal.map(nm).join(', ') || 'belirsiz') + (KF.leg ? ' · <span class="muted">meşruiyet</span> ' + rg(KF.leg) : '') + (KF.tr !== null && KF.tr !== undefined ? ' · <span class="muted">geçiş dönemi sürüyor</span>' : '') + (PS.next !== null ? ' · <span class="muted">sıradaki seçim</span> ' + E(CW.dateStr(PS.next)) : '') + '</div>';
+    h += '<div class="muted small">KGB tahmini · istasyon ' + E(KN.LVL[KF.lvl]) + ' · güven ' + E(KN.CONFTXT(KF.conf)) + ' · ' + E(KN.ageTxt(KF.age)) + '. Kalın yazılı odaklar hükümeti taşır; dışarıdaki örgütlü ve memnuniyetsiz odaklar istikrarı aşındırır.</div>';
+    return h;
+  };
+  // V0.9: KGB istasyonu ve programlar (ülke ve sömürge dosyası)
+  U.kgbStationBlock = function (s, id) {
+    var G = CW.KGB, KN = CW.Know; if (!G) return ''; G.init(s); var st = s.kgb.st[id] || { lvl: 0 }, L = Math.min(3, KN.lvl(s, id)), why = G.buildCheck(s, id), to = Math.min(3, st.lvl + 1), B = G.STBUILD[to];
+    var h = '<h3>KGB istasyonu</h3><div class="small">Düzey: <b>' + E(KN.LVL[L]) + '</b>' + (st.build ? ' · ' + E(KN.LVL[st.build.to]) + ' düzeyine çıkarılıyor (' + st.build.left + ' ay)' : '') + ' · bakım ' + CW.fmt(G.STLVL[st.lvl] || 0, 1) + ' mn $/ay</div>';
+    if (st.lvl < 3 && !st.build) h += U.btn('İstasyonu ' + KN.LVL[to] + ' düzeyine çıkar (' + B[0] + ' mn $, ~' + B[1] + ' ay)', 'kgbBuild', { v: id }, why, 'sm');
+    var ci = G.ciaSeen(s, id); if (ci) h += '<div class="small neg" style="margin-top:4px">Tespit edilen CIA faaliyeti: ' + E(CW.Polity.TYPES[ci.fund] ? CW.Polity.TYPES[ci.fund].n.toLowerCase() : ci.fund) + ' finanse ediliyor (' + E(CW.dateStr(ci.since)) + '\'den beri)' + (ci.off !== null ? ', subay ağı %' + CW.fmt(ci.off * 100) : '') + '.</div>' + U.btn('CIA operasyonunu ifşa et', 'kgbExposeCIA', { v: id }, null, 'sm sec');
+    return h;
+  };
+  U.kgbProgBlock = function (s, id) {
+    var G = CW.KGB; if (!G) return ''; G.init(s); var cur = s.kgb.prog[id] || {}, c = s.countries[id], E2 = E;
+    var h = '<h3>KGB programları</h3>';
+    var win = G.window(s, id); if (win.length) h += '<div class="small pos">Fırsat penceresi: ' + E(win.join(', ')) + ' (etki ×' + CW.fmt(G.winMult(s, id), 1) + ')</div>';
+    var ks = Object.keys(cur);
+    if (ks.length) h += ks.map(function (k) { var p = cur[k], D = G.PROGS[k]; return '<div class="topic"><span class="tt"><b>' + E2(D.n) + '</b> · düzey ' + p.lvl + (p.foc && CW.Polity.TYPES[p.foc] ? ' · hedef: ' + E2(CW.Polity.TYPES[p.foc].n.toLowerCase()) : '') + (p.auto ? ' · KGB planı' : '') + '<br><span class="muted">' + E2(CW.dateStr(p.t0)) + '\'den beri · ' + CW.fmt(G.costOf(s, id, k, p.lvl), 1) + ' mn $/ay · ifşa riski ~%' + CW.fmt((p.heat || 0) * 100, 1) + '/ay' + (k === 'coup' ? ' · hazırlık %' + CW.fmt(p.p * 100) : '') + (p.paused ? ' · <b class="neg">döviz yetersiz, duraklatıldı</b>' : '') + '</span></span>' + (p.lvl > 1 ? U.btn('Azalt', 'kgbLvl', { v: id, k: k, n: p.lvl - 1 }, null, 'sm sec') : '') + (p.lvl < 3 && k !== 'coup' ? U.btn('Artır', 'kgbLvl', { v: id, k: k, n: p.lvl + 1 }, null, 'sm sec') : '') + U.btn('Durdur', 'kgbStop', { v: id, k: k }, null, 'sm sec') + '</div>'; }).join('');
+    else h += '<div class="small muted">Bu hedefte yürüyen program yok.</div>';
+    var avail = Object.keys(G.PROGS).filter(function (k) { return !cur[k] && k !== 'coup' || (k === 'coup' && !cur[k] && c && (c.offNet || 0) >= 0.6); });
+    h += '<details><summary>Yeni program aç</summary>' + avail.map(function (k) {
+      var D = G.PROGS[k], why = G.openCheck(s, id, k, {}), foc = '';
+      if (D.foc && c && c.pol && !why) { var opts = (Array.isArray(D.foc) ? D.foc : c.pol.f.map(function (x) { return x.k; })).filter(function (f) { return CW.Polity.get(c, f); }); foc = '<select data-kgbfoc="' + k + '">' + opts.map(function (f) { return '<option value="' + f + '">' + E2(CW.Polity.TYPES[f].n) + '</option>'; }).join('') + '</select> '; }
+      return '<div class="topic"><span class="tt"><b>' + E2(D.n) + '</b>' + (D.ok ? ' <span class="pill red">onay ve yüksek risk</span>' : '') + '<br><span class="muted">' + E2(D.d) + ' Gerekli istasyon: ' + E2(CW.Know.LVL[D.req] || 'yok') + '. Düzey 1: ' + CW.fmt(G.costOf(s, id, k, 1), 1) + ' mn $/ay.</span></span>' + foc + U.btn('Aç', 'kgbOpen', { v: id, k: k }, why, 'sm') + '</div>';
+    }).join('') + '</details>';
+    return h;
+  };
+  H.kgbBuild = function (el) { U.res(CW.KGB.build(U.s, el.dataset.v)); };
+  H.kgbOpen = function (el) { var k = el.dataset.k, sel = document.querySelector('[data-kgbfoc="' + k + '"]'); if (CW.KGB.PROGS[k].ok && !U.conf(CW.KGB.PROGS[k].n + ': yüksek riskli operasyon. İfşa olursa ağır siyasi bedeli olur. Onaylıyor musunuz?')) return; U.res(CW.KGB.open(U.s, el.dataset.v, k, { lvl: 1, foc: sel ? sel.value : null })); };
+  H.kgbLvl = function (el) { U.res(CW.KGB.setLvl(U.s, el.dataset.v, el.dataset.k, +el.dataset.n)); };
+  H.kgbStop = function (el) { U.res(CW.KGB.stop(U.s, el.dataset.v, el.dataset.k)); };
+  H.kgbExposeCIA = function (el) { U.res(CW.KGB.exposeCIA(U.s, el.dataset.v)); };
+  // V0.9: istihbarat sekmesi — bilinen dünya katmanından
+  U.knowBlock = function (s, c) {
+    var kpi = U.kpi, KN = CW.Know, L = Math.min(3, KN.lvl(s, c.id)), st = KN.num(s, c.id, 'stab'), lf = KN.num(s, c.id, 'left'), ml = KN.num(s, c.id, 'mil', 0, 1e6, 'rel'), gr = KN.num(s, c.id, 'g', -1, 1, 0.15), cr = KN.coupRisk(s, c.id), fo = KN.foreignOps(s, c.id);
+    var h = '<h3>İstihbarat tahmini</h3><div class="small"><span class="muted">KGB istasyonu:</span> <b>' + E(KN.LVL[L]) + '</b>' + (!KN.embassy(s, c.id) ? ' · büyükelçilik yok' : '') + '</div>';
+    if (st.hidden) return h + '<p class="muted small">' + E(st.why) + '. Gizli güç dengeleri, gerçek istikrar ve yabancı istihbarat faaliyeti görünmez.</p>';
+    h += '<div class="grid2">' + kpi('İstikrar', KN.rangeTxt(st, true)) + kpi('Sol hareket', KN.rangeTxt(lf, true)) + kpi('Askerî güç', ml.hidden ? '—' : CW.fmt(ml.lo) + '–' + CW.fmt(ml.hi)) + kpi('Darbe/rejim değişikliği riski', KN.rangeTxt(cr, true)) + kpi('Gerçek büyüme', gr.hidden ? '—' : CW.pct(gr.lo) + ' … ' + CW.pct(gr.hi)) + kpi('ABD gizli faaliyeti', fo ? (fo.seen ? 'Tespit edildi' : 'Tespit yok') : 'İzlenemiyor (orta istasyon gerekir)') + '</div>';
+    h += '<div class="muted small">Güven ' + E(KN.CONFTXT(st.conf)) + ' · ' + E(KN.ageTxt(st.age)) + '. Aralık; istasyon düzeyi, ülkenin kapalılığı, karşı istihbarat ve raporun yaşıyla genişler.</div>';
+    return h;
+  };
+  // V0.9: bölgesel ilişkiler (dostlar, rakipler, ticaret ortakları, tehditler)
+  U.tiesBlock = function (s, c) {
+    var T = CW.Ties && CW.Ties.summary(s, c.id); if (!T) return '';
+    var L = function (a) { return a.length ? a.map(function (x) { return E(CW.cname(s, x.id)); }).join(', ') : 'yok'; };
+    if (!T.friends.length && !T.rivals.length && !T.trade.length && !T.threats.length) return '';
+    return '<h3>Bölgesel ilişkiler</h3><div class="small"><span class="muted">Dostlar:</span> ' + L(T.friends) + '<br><span class="muted">Rakipler:</span> ' + L(T.rivals) + '<br><span class="muted">Ticaret ortakları:</span> ' + L(T.trade) + '<br><span class="muted">Tehdit algıladığı:</span> ' + L(T.threats) + '</div>';
   };
   U.hotBlock = function (s) {
     var h = '<h3>Kremlin–Beyaz Saray hattı</h3>';

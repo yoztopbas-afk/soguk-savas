@@ -14,7 +14,9 @@
     opts = opts || {};
     CW.buildMapIndex();
     var seed = (opts.seed >>> 0) || 1953;
-    var s = { v: 2, seed: seed, rng: seed, t: 0, day: 5, uid: 0, phase: 'play', over: null, cont: false };
+    var s = { v: 3, seed: seed, rng: seed, t: 0, day: 5, uid: 0, phase: 'play', over: null, cont: false };
+    s.hooks = {}; // V0.9: koşullu tarih kancaları (sim/hooks.js)
+    s.fa = { rival: { mode: 'ask', cap: 0, spent: 0, year: 1953 }, log: [] }; // V0.9: Dışişleri Bakanlığı rutin işler ve yetki çerçevesi
     s.leaderId = opts.leader || 'malenkov';
     // Karakterler
     s.chars = {};
@@ -43,11 +45,11 @@
     e.labor = L0; e.gdp = 150; e.gdp0 = 150; e.gdpPrev = 150; e.growth = 0.05; e.P = 1; e.infl = 0; e.M = 80; e.kM = 80 / (1.05 * (22 + 40 * 0.6 + 5)); e.overhang = 0.05; e.shortage = 0.05;
     e.policy = { invest: 0.12, defense: 0.09, social: 0.06, science: 0.012, culture: 0.003, intel: 0.005, foodSub: 1, emission: 0.5, rate: 0.03, wages: 0, grainAuto: true, consumerImports: 0, techImports: 1, gold: 0 };
     e.reserves = 1500; e.gold = 2000; e.foodBal = 1.0; e.energyBal = 1.1; e.ls = 1; e.expect = 0.97; e.shock = 0; e.drag = 0;
-    e.debt = []; e.budget = {}; e.trade = {}; e.programs = []; e.planEff = 1; e.oilIdx = 1; e.grainPrice = 1;
+    e.debt = []; e.treasury = 0; e.budget = {}; e.trade = {}; e.programs = []; e.planEff = 1; e.oilIdx = 1; e.grainPrice = 1;
     e.domDebt = 25; // önceki devlet tahvilleri (milyar ruble, kalibrasyon)
     e.debt.push({ id: 'd0', kind: 'dom', lender: 'Halk (1940\'lar zorunlu devlet tahvilleri)', principal: 25, rate: 0.02, term: 240, left: 240, pay: 0 });
     e.budget = { rev: {}, exp: {}, bal: 0 };
-    e.history = [];
+    e.history = []; s.reviews = [];
 
     // Cumhuriyetler
     s.reps = {};
@@ -59,7 +61,7 @@
     s.countries = {}; s.terr = {}; s.colonies = {};
     D.countries.forEach(function (c) {
       var o = CW.deep(c);
-      o.g = 0.035; o.left = Math.max(0.02, (o.ideo + 1) / 2 * 0.5); o.debt = 0; o.bases = []; o.flags = {}; o.aidSU = 0; o.aidUS = 0; o.warDamage = 0; o.alive = true; o.govSince = 0; o.cul = 0;
+      o.g = 0.035; o.left = Math.max(0.02, (o.eco + 1) / 2 * 0.5); o.sov = CW.sovOf(o); o.debt = 0; o.bases = []; o.flags = {}; o.aidSU = 0; o.aidUS = 0; o.warDamage = 0; o.alive = true; o.govSince = 0; o.cul = 0;
       if (o.id !== 'SU') o.terr.forEach(function (t) { s.terr[t] = o.id; });
       s.countries[o.id] = o;
     });
@@ -70,7 +72,7 @@
     s.rel = {};
     Object.keys(s.countries).forEach(function (id) {
       if (id === 'SU') return; var c = s.countries[id];
-      var seed = D.relSeed[id] || [CW.round((c.ideo - 0.2) * 30), CW.round((-c.ideo + 0.3) * 30)];
+      var seed = D.relSeed[id] || [CW.round((c.eco - 0.2) * 30), CW.round((-c.eco + 0.3) * 30)];
       s.rel[id] = { SU: { trust: seed[0], econ: c.suStatus === 'satellite' ? 60 : (c.suStatus !== 'none' ? 30 : 5), mil: c.suStatus === 'satellite' ? 70 : (c.suStatus === 'ally' || c.suStatus === 'dependent' ? 55 : 0), threat: 20 },
         USA: { trust: seed[1], econ: 25, mil: 0, threat: 10 } };
     });
@@ -107,6 +109,13 @@
     if (CW.Powers) { CW.Powers.init(s); CW.USPol.init(s); CW.Nuke.init(s); CW.Real.init(s); }
     s.guide = { on: true, done: {} }; s.warn = CW.Warn ? CW.Warn.fresh() : undefined; s.legacy = { decades: [] }; /* V0.8.6: ilk bölümün başlangıç verisi */ if (CW.Turn && !s.leaders[0].start) s.leaders[0].start = CW.Turn.statLine(s); s.mig = CW.Save && CW.Save.MIGRATIONS ? CW.Save.MIGRATIONS[CW.Save.MIGRATIONS.length - 1].id : 0; // V0.8.3: yeni oyunda taşıma zinciri çalışmaz
     CW.World.updateAllRelations(s, true);
+    if (CW.Ties) CW.Ties.seed(s); // V0.9: üçüncü ülke ilişki ağı
+    if (CW.Region) CW.Region.seedRivals(s); // V0.9: gündem ülkelerinin tarihsel rakiplikleri
+    if (CW.Polity) CW.Polity.init(s); // V0.9: dünya ülkelerinde güç odakları
+    if (CW.Leaders) Object.values(s.countries).forEach(function (c) { CW.Leaders.ensureProfile(s, c); });
+    if (CW.Statesmanship) { CW.Statesmanship.init(s); Object.values(s.countries).forEach(function (c) { CW.Statesmanship.persona(s, c); }); }
+    if (CW.Know) { CW.Know.seed(s); CW.Know.month(s); } // V0.9: KGB istasyonları ve ilk raporlar
+    if (CW.KGB) CW.KGB.init(s); // V0.9: KGB politikası, programlar, CIA
     CW.Economy.computeBudget(s);
     CW.Politics.recalc(s);
     CW.Events.seedInitial(s);
@@ -118,6 +127,12 @@
 
   // --- Ortak yardımcılar ---
   CW.hist = function (s, text, imp, cat) { s.history.push({ t: s.t, text: text, imp: imp || 1, cat: cat || 'world' }); if (s.leaders && s.leaders.length && imp >= 2) s.leaders[s.leaders.length - 1].log.push({ t: s.t, text: text }); };
+  // V0.9: ortadan kalkan bir ülke kuruluş üyeliklerinden hemen düşer (ölü üye kalmaz)
+  // V0.9: küresel gerilim 0–100 aralığında tutulur (eskiden olaylar 300'e kadar çıkarabiliyordu)
+  // V0.9: sömürge desteği azalan getiriyle doyar (0…1); tıklama sayısı sınırsız etki üretmez
+  CW.colSup = function (col) { return 1 - Math.exp(-((col && col.suSupport) || 0) / 3); };
+  CW.tens = function (s, d) { s.tension = CW.clamp((s.tension || 0) + (+d || 0), 0, 100); };
+  CW.countryGone = function (s, id) { Object.keys(s.orgs || {}).forEach(function (k) { var o = s.orgs[k]; if (o.members && o.members.indexOf(id) >= 0) o.members = o.members.filter(function (m) { return m !== id; }); }); if (CW.Diplomacy && CW.Diplomacy.endTreaty) (s.treaties || []).forEach(function (t) { if (t.status === 'active' && t.parties.indexOf(id) >= 0) CW.Diplomacy.endTreaty(s, t, 'broken'); }); };
   CW.note = function (s, kind, title, text, link, critical) {
     var n = { id: CW.uid(s, 'n'), t: s.t, kind: kind, title: title, text: text || '', link: link || null, read: false, critical: !!critical };
     s.notes.unshift(n); if (s.notes.length > 250) s.notes.length = 250; return n;
@@ -126,8 +141,19 @@
     var n = { id: CW.uid(s, 'w'), t: s.t, text: text, persp: persp || null, imp: imp || 1, cat: cat || 'world' };
     s.news.unshift(n); if (s.news.length > 400) s.news.length = 400; return n;
   };
-  CW.remember = function (s, a, b, type, mag, text) { s.memory.push({ t: s.t, a: a, b: b, type: type, mag: mag, text: text, lc: 0 }); if (s.memory.length > 1500) s.memory.splice(0, 200); };
-  CW.cname = function (s, id) { return id === 'SU' ? 'SSCB' : id === 'USA' ? 'ABD' : (s.countries[id] ? s.countries[id].name : id); };
+  // V0.9: egemenlik ekseni — yüksek egemenlik yabancı müdahaleye, üslere ve dayatmaya sert tepki verir
+  CW.SOV_TYPES = { intervention: 1, threat: 1, coup: 1, occupation: 1, base: 1, embargo: 1, violation: 1, snub: 1 };
+  // V0.9: SSCB ve ABD'yi içeren hafıza s.memory'de, üçüncü ülkelerin birbirine dair hafızası s.tmem'de (ayrı sınır)
+  CW.remember = function (s, a, b, type, mag, text) {
+    var A = s.countries[a]; if (mag < 0 && CW.SOV_TYPES[type] && A && A.sov !== undefined) mag *= 0.6 + 0.8 * A.sov;
+    var m = { t: s.t, a: a, b: b, type: type, mag: mag, text: text, lc: 0 };
+    if (a === 'SU' || b === 'SU' || a === 'USA' || b === 'USA') { s.memory.push(m); if (s.memory.length > 1500) s.memory.splice(0, 200); }
+    else { if (!Array.isArray(s.tmem)) s.tmem = []; s.tmem.push(m); if (s.tmem.length > 1400) s.tmem.splice(0, 200); }
+  };
+  // Başlangıç egemenlik değerleri (KALİBRASYON: bağımsız dış politika geleneği; tarihsel kesinlik iddiası yok)
+  var SOV0 = { FRA: 0.8, YUG: 0.9, CHN: 0.85, IND: 0.8, EGY: 0.75, IDN: 0.75, TUR: 0.65, GBR: 0.55, BRD: 0.35, JPN: 0.4, ESP: 0.6, SWE: 0.75, CHE: 0.85, AUT: 0.6, FIN: 0.7, ALB: 0.8, ROU: 0.6, POL: 0.5, HUN: 0.4, CSK: 0.35, DDR: 0.2, BGR: 0.25, MNG: 0.3, PRK: 0.6, ISR: 0.65, IRN: 0.6, CUB: 0.7, ARG: 0.7, BRA: 0.6, MEX: 0.7, PAK: 0.5, KOR: 0.35, TWN: 0.3, ITA: 0.4, CAN: 0.45, AUS: 0.45, IRL: 0.75, BUR: 0.75, MMR: 0.75, AFG: 0.8, ETH: 0.7, SAU: 0.6, IRQ: 0.55, SYR: 0.65 };
+  CW.sovOf = function (c) { if (SOV0[c.id] !== undefined) return SOV0[c.id]; var v = 0.5 + (c.gdp > 100 ? 0.1 : 0) - (c.suStatus === 'satellite' ? 0.25 : 0); return CW.clamp(v, 0.1, 0.95); };
+  CW.cname = function (s, id) { return typeof id!=='string'||!id?'Bilinmeyen ülke':id === 'SU' ? 'SSCB' : id === 'USA' ? 'ABD' : (s.countries[id] && s.countries[id].name ? s.countries[id].name : id); };
   CW.leader = function (s) { return s.chars[s.leaderId]; };
   CW.age = function (s, ch) { return CW.year(s.t) - ch.born; };
   CW.isMember = function (s, org, id) { return !!(s.orgs[org] && s.orgs[org].active && s.orgs[org].members.indexOf(id) >= 0); };

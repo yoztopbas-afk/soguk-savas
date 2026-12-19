@@ -1,0 +1,49 @@
+GEÇTİ 1366 Hazine ekranı gerçek kaynak ve tahmini akışı ayrı gösterir
+GEÇTİ 1366 Dört gerçek stratejik seçenek var
+GEÇTİ 1366 Önizleme durum/RNG değiştirmez
+GEÇTİ 1366 Önizleme süre, para arzı, risk ve kalan hazineyi açıklar
+GEÇTİ 1366 Gerçek yatırım düğmesi fonu bir kez ayırır
+GEÇTİ 1366 Yetersiz hazine düğmesi kapalı ve nedeni görünür
+GEÇTİ 1366 Yetersiz işlem durumu korur
+GEÇTİ 1366 Hizmet desteği fiziksel mal yaratmadığını ve kapasiteyi açıklar
+GEÇTİ 1366 Refah seçeneği gerçek ayrılmış fon yaratır
+GEÇTİ 1366 Siyasi onaysız reform finansmanı nedenli engellenir
+GEÇTİ 1366 Kabul edilmiş reform fonu gerçek yasayı bekler
+GEÇTİ 1366 Kısmi ödeme gerçek faiz tasarrufunu önizler
+GEÇTİ 1366 Kısmi borç ödemesi hazine/anapara/para arzını doğru değiştirir
+GEÇTİ 1366 Eskimiş önizleme harcama yapamaz
+GEÇTİ 1366 Kuruluş bekleyen listesi gizli adı/tarihi sızdırmaz
+GEÇTİ 1366 Ülke düğmesi gizli ayrıntı yerine genel neden gösterir
+GEÇTİ 1366 Gerçek teklif gizli taahhüdü bozamaz ve metin sızdırmaz
+GEÇTİ 1366 Bitişe eşit başlangıç editörde gerçek imzayı engeller
+GEÇTİ 1366 Mükerrer sürdürme imzası UI’dan da atomik reddedilir
+GEÇTİ 1366 Eksik eski bildirim nedeni açıkça gösterilir; undefined yok
+GEÇTİ 1366 Hazine kuyruğu gerçek kayıt/yüklemede korunur
+GEÇTİ 1366 JavaScript hatası yok
+GEÇTİ 1366 Çevrimdışı ağ isteği yok
+GEÇTİ 1366 Yatay taşma yok
+GEÇTİ 1920 Hazine ekranı gerçek kaynak ve tahmini akışı ayrı gösterir
+GEÇTİ 1920 Dört gerçek stratejik seçenek var
+GEÇTİ 1920 Önizleme durum/RNG değiştirmez
+GEÇTİ 1920 Önizleme süre, para arzı, risk ve kalan hazineyi açıklar
+GEÇTİ 1920 Gerçek yatırım düğmesi fonu bir kez ayırır
+GEÇTİ 1920 Yetersiz hazine düğmesi kapalı ve nedeni görünür
+GEÇTİ 1920 Yetersiz işlem durumu korur
+GEÇTİ 1920 Hizmet desteği fiziksel mal yaratmadığını ve kapasiteyi açıklar
+GEÇTİ 1920 Refah seçeneği gerçek ayrılmış fon yaratır
+GEÇTİ 1920 Siyasi onaysız reform finansmanı nedenli engellenir
+GEÇTİ 1920 Kabul edilmiş reform fonu gerçek yasayı bekler
+GEÇTİ 1920 Kısmi ödeme gerçek faiz tasarrufunu önizler
+GEÇTİ 1920 Kısmi borç ödemesi hazine/anapara/para arzını doğru değiştirir
+GEÇTİ 1920 Eskimiş önizleme harcama yapamaz
+GEÇTİ 1920 Kuruluş bekleyen listesi gizli adı/tarihi sızdırmaz
+GEÇTİ 1920 Ülke düğmesi gizli ayrıntı yerine genel neden gösterir
+GEÇTİ 1920 Gerçek teklif gizli taahhüdü bozamaz ve metin sızdırmaz
+GEÇTİ 1920 Bitişe eşit başlangıç editörde gerçek imzayı engeller
+GEÇTİ 1920 Mükerrer sürdürme imzası UI’dan da atomik reddedilir
+GEÇTİ 1920 Eksik eski bildirim nedeni açıkça gösterilir; undefined yok
+GEÇTİ 1920 Hazine kuyruğu gerçek kayıt/yüklemede korunur
+GEÇTİ 1920 JavaScript hatası yok
+GEÇTİ 1920 Çevrimdışı ağ isteği yok
+GEÇTİ 1920 Yatay taşma yok
+Toplam: 48 geçti, 0 kaldı

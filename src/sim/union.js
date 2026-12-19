@@ -22,7 +22,7 @@
     var NATB = { POL: 45, HUN: 40, CSK: 30, DDR: 35, ROU: 30, BGR: 15, ALB: 30, YUG: 40, FIN: 50, AUT: 45, MNG: 10, PRK: 25, DRV: 25, CUB: 25, AFG: 40, IRN: 45 };
     r.nat = Math.max(r.nat || 0, NATB[c.id] || 25) + (how === 'voluntary' ? 0 : 20); r.nat0 = r.nat;
     if (c.region === 'europe') {
-      s.tension += 6; s.us.hawk = Math.min(0.8, s.us.hawk + 0.05);
+      CW.tens(s, 6); s.us.hawk = Math.min(0.8, s.us.hawk + 0.05);
       ['USA', 'GBR', 'FRA', 'BRD', 'ITA'].forEach(function (x) { if (s.rel[x]) CW.remember(s, x, 'SU', 'occupation', -15, c.name + '\'nın Sovyetler Birliği\'ne katılması'); });
     }
   };

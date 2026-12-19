@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-15",
+  "readOnlyInputs": true,
+  "original1978": [
+    {
+      "fixture": "A",
+      "month": 304,
+      "migration": 13,
+      "roundtrip": true,
+      "idempotent": true,
+      "countries": 151,
+      "v092SelectedFieldsUnchanged": true
+    },
+    {
+      "fixture": "B",
+      "month": 304,
+      "migration": 13,
+      "roundtrip": true,
+      "idempotent": true,
+      "countries": 147,
+      "v092SelectedFieldsUnchanged": true
+    }
+  ],
+  "v093Synthetic": {
+    "baseline": "ccb806adc82710cbd2f5577deadb1d5e183f31b8",
+    "fixture": "V093 synthetic seed9403: pending COMECON + open talk + personal memory",
+    "unchanged": true,
+    "migration": 13,
+    "idempotent": true,
+    "roundtrip": true
+  }
+}

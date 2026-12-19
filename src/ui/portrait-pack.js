@@ -57,7 +57,7 @@
     gulag_amnesty: ['stalin'], mar53_secretariat: ['malenkov'], beria_question: ['beria'], beria_plot: ['malenkov', 'khrushchev'], destalin: ['stalin'],
     iran_coup: ['mossadegh'], cominform: ['tito'], cuba_revolution: ['batista'], cuba_unrest: ['batista'], gottwald_death: ['novotny'],
     us_china_opening: ['@USA', '@CHN'], china_nuke_request: ['@CHN'], china_normalization: ['@CHN'],
-    hotline_offer: ['@USA'], crisis_turn: ['@USA'], rival_offer: ['@USA'], us_sdi: ['@USA']
+    hotline_offer: ['@USA'], crisis_turn: ['@USA'], rival_offer: ['@USA'], rival_dossier: ['@USA'], us_sdi: ['@USA']
   };
   P.eventFigs = function (s, d) {
     var L = P.EVENT_FIGS[d && d.ev] || [], out = [];

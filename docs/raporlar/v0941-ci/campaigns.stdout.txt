@@ -1,0 +1,10 @@
+{"mode":"controlled","p":"save","month":36,"outcome":"targetReached","success":0,"spent":0,"fault":null}
+{"mode":"controlled","p":"invest","month":36,"outcome":"targetReached","success":3,"spent":33.72991745756478,"fault":null}
+{"mode":"controlled","p":"welfare","month":36,"outcome":"targetReached","success":3,"spent":59.804179277608405,"fault":null}
+{"mode":"controlled","p":"reform","month":36,"outcome":"targetReached","success":2,"spent":45.9558037590493,"fault":null}
+{"mode":"controlled","p":"repay","month":36,"outcome":"targetReached","success":2,"spent":24.998697916666668,"fault":null}
+{"mode":"full","p":"save","month":634,"outcome":"targetReached","success":0,"spent":0,"fault":null}
+{"mode":"full","p":"invest","month":634,"outcome":"targetReached","success":52,"spent":799.5435927618248,"fault":null}
+{"mode":"full","p":"welfare","month":634,"outcome":"targetReached","success":52,"spent":2746.814400834206,"fault":null}
+{"mode":"full","p":"reform","month":634,"outcome":"targetReached","success":1,"spent":2.3526980600827603,"fault":null}
+{"mode":"full","p":"repay","month":634,"outcome":"targetReached","success":6,"spent":22.60657352090745,"fault":null}
