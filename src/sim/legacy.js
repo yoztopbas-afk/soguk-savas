@@ -74,13 +74,20 @@
     if (s.notes.length > 250) s.notes.length = 250;
   };
   L.decadeName = function (k) { return (1953 + 10 * (k - 1)) + '–' + (1953 + 10 * k); };
+  // V0.9.6: on yıl raporunda gerçek tarihle karşılaştırma (yaklaşık; KALİBRASYON değil, bilgi amaçlı)
+  L.REAL_PC = { 1: 33, 2: 35, 3: 33, 4: 20, 5: 22 };
+  L.histCompare = function (s, k) {
+    var real = L.REAL_PC[k]; if (!real || !CW.Economy.catchNow) return '';
+    var mine = Math.round(CW.Economy.catchNow(s) * 100);
+    return 'Gerçek tarihte ' + (1953 + 10 * k) + '\'te SSCB\'nin kişi başı geliri ABD\'nin yaklaşık %' + real + '\'iydi; seninki %' + mine + ' (' + (mine >= real ? '+' : '') + (mine - real) + ' puan).';
+  };
   L.month = function (s) {
     if (L.off || s.phase !== 'play' || s.t <= 0 || s.t % 120 !== 0) return;
     var G = L.init(s), k = s.t / 120; if (G.decades.some(function (d) { return d.k === k; })) return;
     var sc = L.score(s), prev = G.decades[G.decades.length - 1];
     var d = { k: k, from: s.t - 120, to: s.t, sc: sc.sc, raw: sc.raw, total: sc.total, grade: sc.grade, leader: CW.leader(s).name, views: L.verdicts(s, sc) };
     G.decades.push(d);
-    note(s, 'On yılın değerlendirmesi: ' + L.decadeName(k) + ' — ' + sc.grade + ' (' + sc.total + '/100)', 'Tarihe yakın gidişat 50 puandır.' + (prev ? ' Önceki on yıl: ' + prev.total + '.' : '') + ' Ayrıntılar Tarih kitabında.');
+    note(s, 'On yılın değerlendirmesi: ' + L.decadeName(k) + ' — ' + sc.grade + ' (' + sc.total + '/100)', 'Tarihe yakın gidişat 50 puandır.' + (prev ? ' Önceki on yıl: ' + prev.total + '.' : '') + ' ' + L.histCompare(s, k) + ' Ayrıntılar Tarih kitabında.');
   };
   L.onTermEnd = function (s, term) { if (L.off) return; try { var sc = L.score(s); term.score = { total: sc.total, grade: sc.grade, sc: sc.sc }; } catch (e) { /* karne hesaplanamazsa bölüm puansız kalır */ } };
   // Eski kayıt: geçmiş on yılları istatistiklerden yaklaşık olarak doldurur (bildirim üretmez)

@@ -74,7 +74,7 @@
   };
   I.oilWeapon = function (s) {
     var why = I.oilWeaponCheck(s); if (why) return CW.fail(why);
-    s.flags.oilWeapon = s.t + 12; s.flags.oilWeaponCd = s.t + 120; s.tension = CW.clamp(s.tension + 8, 0, 100);
+    s.flags.oilWeapon = s.t + 12; s.flags.oilWeaponCd = s.t + 120; CW.tens(s, 8);
     s.us.hawk = CW.clamp(s.us.hawk + 0.15, -0.8, 1);
     Object.keys(I.OIL).forEach(function (id) { if (s.rel[id] && s.rel[id].USA) s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust - 10, -100, 100); });
     CW.hist(s, 'Moskova\'ya yakın petrol üreticileri Batı\'ya ambargo uyguluyor.', 2, 'diplomacy');

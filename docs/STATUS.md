@@ -1,4 +1,9 @@
-# Durum (STATUS) — V0.9.5
+# Durum (STATUS) — V0.9.6
+
+## V0.9.6 — 19 Aralık 2026 (dal `v0.9.6`, V0.9.5 üzerine; main onayı bekliyor)
+
+Zafer yolları, dönüm noktaları, on yıl raporunda tarih karşılaştırması (C) ve aşamalı ABD iç krizi (D). Ayrıntı: [V0.9.6_CHANGELOG.md](V0.9.6_CHANGELOG.md). Testler: 284 unit, 21 bant 0 sapma, senaryo 0, fuzz 0, UI 68, Codex ek testleri 225 kontrol — hepsi geçti (yerel). Açık: on yıl raporu için tam ekran sahne, Parti Kongresi sahnesi, ABD'nin görünür ülke hamleleri.
+
 
 ## V0.9.5 — 19 Aralık 2026 (dal `v0.9.5`, main onayı bekliyor)
 

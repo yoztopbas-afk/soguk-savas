@@ -57,6 +57,19 @@
     h += '<div>' + btn('Petrol silahı: Batı\'ya ambargo', 'oilWeapon', {}, why || '') + '</div>';
     return h;
   };
+  // V0.9.6: zafer yolları, dönüm noktaları ve ABD iç krizi
+  U.victoryBlock = function (s) {
+    var V = CW.Victory; if (!V) return ''; V.init(s);
+    var h = '<h3>Zafer yolları</h3><table>' + V.paths(s).map(function (p) {
+      return '<tr><td><b>' + E(p.name) + '</b><div class="small muted">' + E(p.goal) + '</div></td><td class="r">' + (p.won ? 'Kazanıldı' : '%' + CW.fmt(p.prog * 100) + (p.need > 1 && p.months ? '<div class="small">' + p.months + '/' + p.need + ' ay</div>' : '')) + '</td></tr>';
+    }).join('') + '</table><div class="small muted">Bir zafer gerçekleşince kampanya tarihin hükmüyle kapanır; dilersen devam edersin. Yenilgiler: Birliğin dağılması, nükleer savaş, iktidarın devrilmesi.</div>';
+    var C = s.usc || {}, why = V.kgbCheck(s);
+    h += '<h3>ABD iç durumu</h3><div>Aşama: <b>' + E(V.STAGES[C.stage || 0]) + '</b>' + (C.outcome ? ' · son kriz: ' + E(V.OUT[C.outcome][0]) : '') + '</div><div class="small muted">Zincir: ekonomik kriz (iki yıl daralma) → toplumsal huzursuzluk → siyasi kriz → bir yıl içinde sonuç (en olası reform; sağcı yönetim, ayrılık, dünyadan çekilme; iç savaş ancak güçlü örgütlü bir solla ve çok nadir).</div>';
+    h += '<div>' + btn('KGB: ABD krizini derinleştir', 'kgbUsCrisis', {}, why || '') + '</div><div class="small muted">%25 ifşa riski: ifşa olursa Amerikan halkı Moskova\'ya karşı birleşir.</div>';
+    var ms = V.milestones(s), got = ms.filter(function (m) { return m.t !== undefined; });
+    h += '<h3>Dönüm noktaları (' + got.length + '/' + ms.length + ')</h3>' + (got.length ? '<ul>' + got.map(function (m) { return '<li><b>' + E(m.name) + '</b> <span class="small muted">' + E(CW.dateStr(m.t)) + ' — ' + E(m.text) + '</span></li>'; }).join('') + '</ul>' : '<div class="small muted">Henüz yok.</div>');
+    return h;
+  };
   U.welfareBlock = function (s) {
     var e = s.econ, sp = e.shortParts || { money: 0, food: 0, goods: 0 }, prog = CW.Politics.progressTerm ? CW.Politics.progressTerm(s) : 0;
     var lsg = e.lsSlow ? (e.ls / e.lsSlow - 1) / 5 : 0.015, lsr = e.ls / e.expect, why;
@@ -151,6 +164,7 @@
     }
     return { title: 'Ekonomi ve Planlama', html: h };
   };
+  H.kgbUsCrisis = function () { U.res(CW.Victory.kgbDeepen(U.s)); };
   H.oilWeapon = function () { U.res(CW.Influence.oilWeapon(U.s)); };
   H.ecoPkg = function (el) { U.res(CW.Economy.applyPackage(U.s, el.dataset.v)); };
   H.ecoOpt = function (el) { var r = CW.Economy.applyOption(U.s, el.dataset.v); if (r.ok && !r.msg) r.msg = 'Karar uygulandı'; U.res(r); };
@@ -370,7 +384,7 @@
       h += '<div class="grid3">' + kpi('Yıllık büyüme', CW.pct(e.growth), e.growth < 0.02 ? 'neg' : 'pos') + kpi('Yaşam standardı', CW.fmt(e.ls, 2)) + kpi('Halk memnuniyeti', CW.fmt(s.satisfaction)) + kpi('Parti desteği', CW.fmt(s.partySupport)) + kpi('Devlet kontrolü', CW.fmt(s.control)) + kpi('Liderlik gücü', CW.fmt(s.power)) + kpi('Döviz rezervi', CW.fmt(e.reserves) + ' mn $') + kpi('Uluslararası gerilim', CW.fmt(s.tension)) + kpi('Çekicilik', CW.fmt(s.culture.soft)) + '</div>';
       var sec0 = h; h = '';
       if (s.bloc && s.bloc.su !== undefined) h += '<h3>Blok gücü</h3><div class="grid3">' + kpi('Moskova\'nın etki alanı', '%' + CW.fmt(s.bloc.su * 100), '', 'Statülere göre ağırlıklı, dünya GSYH\'si payı (başlangıç %' + CW.fmt(s.bloc.su0 * 100) + ')') + kpi('ABD\'nin etki alanı', '%' + CW.fmt(s.bloc.us * 100), '', 'Batı\'ya yönelmiş bağlantısız ülkeler (başlangıç %' + CW.fmt(s.bloc.us0 * 100) + ')') + kpi('Bloktan gelen döviz', CW.fmt(s.bloc.fx) + ' mn $/yıl', 'pos', 'Ticaret, hammadde ve ödemeler') + '</div><div class="muted small">Etki alanı büyüdükçe ABD\'nin pazarları ve büyümesi daralır (şu an ABD büyümesine etkisi ' + CW.sgn((s.us.blocAdj || 0) * 100, 1) + ' puan). Askerî denge: SSCB/ABD %' + CW.fmt(CW.Influence.milRatio(s) * 100) + '. İç muhalefet: ' + CW.fmt(s.dissent || 0) + '/100.</div>';
-      h += U.usPressBlock(s);
+      h += U.usPressBlock(s) + U.victoryBlock(s);
       var blocB = h; h = '';
       h += U.empireBlock(s);
       h += U.rivalBlock(s);

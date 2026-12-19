@@ -1838,6 +1838,20 @@ T('V0.9.5 B: petrol silahı ancak yeterli üretici payıyla açılır ve ABD bü
   var ok = CW.Influence.oilWeapon(s).ok, P = CW.Influence.usPressure(s);
   return { ok: noShare && ok && P.ch.oil < -0.005 && !!CW.Influence.oilWeaponCheck(s), info: 'payla açıldı; petrol etkisi ' + (P.ch.oil * 100).toFixed(2) + ' puan; tekrar kapalı' };
 });
+T('V0.9.6 C: ekonomik zafer 5 yıl ABD önünde kalınca gelir, kampanya devam edilebilir kapanır', function () {
+  var s = ng(7); run(s, 2); var orig = CW.Economy.catchNow; CW.Economy.catchNow = function () { return 1.05; };
+  try { run(s, 61); } finally { CW.Economy.catchNow = orig; }
+  return { ok: s.phase === 'over' && s.over.type === 'v_econ' && CW.Turn.CONTINUABLE.v_econ && s.vic.ms.ms_pc100 !== undefined, info: s.over ? s.over.title + ' · ' + CW.dateStr(s.over.t) : s.phase };
+});
+T('V0.9.6 C: pasif oyunda 2006\'ya kadar zafer yok; kayıt yükleyince geçmiş dönüm noktaları sessiz işaretlenir', function () {
+  var s = ng(7); run(s, 24); var won = s.vic.won.length; var b = CW.deep(s); delete b.vic; b.t = 300; CW.Victory.init(b); var n0 = b.notes.length; CW.Victory.month(b);
+  return { ok: won === 0 && s.phase === 'play' && b.notes.length === n0, info: 'zafer ' + won + ', sessiz işaretleme ' + Object.keys(b.vic.ms).length };
+});
+T('V0.9.6 D: ABD iç krizi aşamalı ilerler ve bir sonuca bağlanır; KGB yalnız krizde kullanılabilir', function () {
+  var s = ng(7); run(s, 2); var noKgb = !!CW.Victory.kgbCheck(s), seen = {};
+  for (var i = 0; i < 160 && s.phase === 'play'; i++) { s.us.growth = -0.03; s.us.approval = Math.min(s.us.approval, 0.25); CW.Victory.uscMonth(s); seen[s.usc.stage] = 1; if (s.usc.stage >= 1 && !s.usc.kgbCd) CW.Victory.kgbDeepen(s); }
+  return { ok: noKgb && seen[1] && seen[2] && seen[3] && !!s.usc.outcome && s.usc.stage === 0, info: 'aşamalar ' + Object.keys(seen).join(',') + ' → ' + s.usc.outcome };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
