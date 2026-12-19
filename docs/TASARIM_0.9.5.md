@@ -91,7 +91,41 @@ Bu, C1'deki "ABD'nin geri çekilmesi" zaferinin en uç biçimidir.
 
 ---
 
+## E. Refah, kıtlık ve memnuniyet: daha dengeli ve anlaşılır (V0.9.5)
+
+### Sorun
+- Memnuniyet yaşam standardının mutlak düzeyine değil beklentiye oranına bakıyor (`70 × (yaşam standardı / beklenti − 1)`); beklenti yaşam standardını %2 fazlasıyla kovalıyor. Uzun vadeli refah artışı memnuniyete neredeyse hiç yansımıyor.
+- Tüketim malı ithalatı yaşam standardına sayılıyor ama kıtlığı belirleyen mal arzına (`G`) sayılmıyor.
+- Kıtlık 1,00'da memnuniyet −27; ekonomi odaklı kampanyada kıtlık 30–40 yıl 100'de kaldı, çıkış yolu belirsiz.
+- Oyuncu kıtlığın nedenini göremiyor: para fazlası mı, üretim eksikliği mi, gıda mı?
+
+### Düzeltmeler (her biri ayrı commit ve ölçüm)
+1. **İthalat mal arzına sayılır:** tüketim malı ithalatı `G`'ye eklenir; ithalat kıtlığı gerçekten azaltır.
+2. **Gerçek ilerleme kalemi:** son 5 yılın yaşam standardı artışı memnuniyete ayrı, adlandırılmış bir artı kalem olarak girer ("Son yıllardaki gerçek ilerleme"). Beklenti büyümeyi kısmen siler, tamamen değil.
+3. **Beklenti payı:** beklentinin yaşam standardını aşan sabit payı küçülür; basın serbestliği ve Batı ile temas bu payı yine artırır (mevcut mantık korunur).
+4. **Kıtlık üç nedene ayrılır:** parasal fazla (para basımı, ücret artışı), fiziksel eksiklik (tüketim malı ve konut üretimi), gıda. Her neden ayrı gösterilir ve her birinin kendi çaresi vardır: para politikası/fiyat indirimi-artışı/tasarruf tahvili, tüketim yatırımı/ithalat, tarım/tahıl ithalatı.
+5. **Kronik kıtlıktan çıkış:** doğru politikayla kıtlık birkaç yılda düşebilmeli; parasal fazla (birikmiş tasarruf) zamanla eriyebilmeli ya da fiyat reformuyla emilebilmeli.
+
+### Anlaşılırlık
+- **Ekonomi ekranının başında üç sayı:** Üretim (ülkenin ürettiği), Erişilebilen refah (halkın gerçekten alabildiği; kıtlık ve dağıtım düşülmüş), Memnuniyet. Aralarındaki farkın nedeni tek cümleyle yazılır: "Üretim arttı ama raflar boş: para fazlası yüksek."
+- **Kıtlık dökümü:** üç neden çubuk olarak, yanında "ne yapabilirsin" bağlantıları (karar önizlemesine gider).
+- **Memnuniyet dökümü:** mevcut kalem listesi korunur; yeni "gerçek ilerleme" ve "beklenti" kalemleri adıyla görünür.
+- **Danışman:** "Kıtlık 3 yıldır yüksek, ana neden para fazlası" gibi kronik durumları öne çıkarır.
+
+### Hedef (kalibrasyon, kesin değil)
+- Dengeli ekonomi yöneten oyuncunun memnuniyeti uzun vadede 50–65.
+- Aşırı yatırım ya da para basımı kıtlık ve memnuniyet kaybı getirir, ama düzeltilince toparlanır.
+- Müdahalesiz oyun tarih bantları içinde kalır.
+
+## F. Kademeli siyasi yıpranma (V0.9.5)
+- Şu an kronik hoşnutsuzluk yalnız memnuniyet < 20'de birikiyor, ≥ 25'te azalıyor; memnuniyet 30 yıl 28–35'te kalsa sonuç yok.
+- Yeni: memnuniyet bandına göre yavaş, adlandırılmış etkiler: 45–59 yönetilebilir; 35–44 reform talepleri ve parti desteğinde hafif aşınma; 25–34 kronik yıpranma (cumhuriyet güveni, devlet kontrolü yavaş düşer); < 25 mevcut kriz mekanizmaları.
+- Devlet kontrolü (güvenlik aygıtı) ile halkın rejime desteği ayrı gösterilir; yüksek kontrol düşük desteği bir süre taşır ama kırılgan hale gelir. Yeni yönetim sistemi eklenmez; mevcut cumhuriyet güveni, parti desteği ve aşınma kullanılır.
+- Hedef: pasif/durgun yönetim uzun vadede aktif ve dengeli yönetimden daha istikrarlı çıkmamalı.
+
+---
+
 ## Uygulama sırası
-1. **V0.9.5:** A1 ölçüm → A2/A3 → B (önce petrol ve görünürlük, sonra madenler, pazar, silahlanma yükü). Her madde ayrı commit ve ayrı ölçüm (1978 kaydı + tohum 7, 1953–2006).
+1. **V0.9.5:** A1 ölçüm → E1–E3 (aynı ekonomi kodu) → A2/A3 → E4–E5 ve anlaşılırlık → F → B (önce petrol ve görünürlük, sonra madenler, pazar, silahlanma yükü). Her madde ayrı commit ve ayrı ölçüm (1978 kaydı + tohum 7, 1953–2006).
 2. **V0.10:** C (zafer yolları, on yıl raporu, tarihle karşılaştırma önce) → D.
 3. Her aşamada altı zorunlu test; tarih bantları bozulursa test gevşetilmez, neden raporlanır.
