@@ -142,6 +142,7 @@
     var std = [
       ['Temel düzey', 55, 'base'],
       ['Yaşam standardı ile beklenti farkı', 70 * (c.lsr - 1), 'ls'],
+      ['Son yıllardaki gerçek ilerleme', Po.progressTerm(s), 'progress'], // V0.9.5 (E2)
       ['Tüketim malı kıtlığı ve kuyruklar', e.shortage <= CW.TUNE.short.satKnee ? -CW.TUNE.short.satSlope * e.shortage : -CW.TUNE.short.satSlope * CW.TUNE.short.satKnee - CW.TUNE.short.satAfterKnee * (e.shortage - CW.TUNE.short.satKnee), 'short'], // V0.8.3: 0,3 üstünde azalan ek etki (KALİBRASYON; önceden kıtlık 1,0'da −40)
       ['Gıda açığı', -60 * Math.max(0, 0.98 - e.foodBal), 'food'],
       // V0.3: bütçe kararlarının halka doğrudan yansıyan kalemleri (başlangıç politikasında sıfır)
@@ -178,9 +179,10 @@
     s.pendingLaws.forEach(function (p) { p.left = CW.round(p.left - spd, 2); if (p.left <= 0) lawDone(s, p); });
     s.pendingLaws = s.pendingLaws.filter(function (p) { return p.left > 0; });
   };
+  Po.progressTerm = function (s) { var e = s.econ; if (!e.lsSlow) return 0; var gr = (e.ls / e.lsSlow - 1) / 5; return CW.clamp((gr - 0.015) * 300, -6, 6); };
   Po.expectStep = function (s) {
     var e = s.econ, L = s.laws;
-    e.expect += (e.ls * (1.02 + 0.03 * L.press + 0.02 * (s.culture.exchange ? 1 : 0) + (s.culture.filmEmbargoSU ? -0.01 : 0.01)) - e.expect) * 0.015;
+    e.expect += (e.ls * (1.012 + 0.03 * L.press + 0.02 * (s.culture.exchange ? 1 : 0) + (s.culture.filmEmbargoSU ? -0.01 : 0.01)) - e.expect) * 0.015;
   };
 
   Po.month = function (s) {
