@@ -691,6 +691,32 @@
     if (Object.values(s.orgs).some(function (o) { return o.active && Dp.pactSide(s, o) < 0 && o.members.indexOf(cid) >= 0; })) return 'Mevcut Batı savunma paktı ile çelişiyor';
     return null;
   };
+  // V0.9.7: Moskova ile ilişkinin derinliği — yürürlükteki anlaşmalar (düzeyleriyle), ekonomik bağımlılık, ortak tehdit, iş birliği hafızası
+  Dp.DEPTH_NEED = { strategic: 8, ally: 16 };
+  Dp.DEPTH_W = { trade: 3, clearing: 2, credit: 2, aid: 2, tech: 3, mil_aid: 3, arms: 2, nonaggression: 3, security_guarantee: 4, cultural: 1, port: 2, base: 3, support: 1 };
+  Dp.depth = function (s, xid) {
+    var X = s.countries[xid], r = s.rel[xid], parts = [];
+    var tr = 0; s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('SU') < 0 || t.parties.indexOf(xid) < 0) return; t.clauses.forEach(function (k) { if (!k.live && k.live !== undefined) return; tr += (Dp.DEPTH_W[k.type] || 1) * (k.type === 'trade' ? (k.lvl || 1) : 1); }); });
+    parts.push(['anlaşmalar', Math.min(14, tr)]);
+    parts.push(['ekonomik bağ', Math.min(8, (X.dep || 0) / 5)]);
+    var th = r && r.USA ? r.USA.threat : 0; parts.push(['ortak tehdit', Math.min(6, Math.max(0, th) / 6)]);
+    var mem = CW.sum(s.memory.filter(function (m) { return m.a === xid && m.b === 'SU' && m.mag > 0; }), function (m) { return m.mag * CW.Memory.weight(s, m); });
+    parts.push(['iş birliği hafızası', Math.min(6, mem / 4)]);
+    var v = CW.sum(parts, function (p) { return p[1]; }), weak = parts.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
+    return { v: v, parts: parts, top: 'en zayıf bağ: ' + weak[0] };
+  };
+  // V0.9.7: bağları derinleşen ülke üst basamağı kendisi önerir (her ülkeye en çok iki yılda bir bildirim)
+  Dp.NEXT = { econ: 'strategic', strategic: 'ally' };
+  Dp.initiativeMonth = function (s) {
+    if (s.t % 6 !== 0) return;
+    Object.values(s.countries).forEach(function (c) {
+      var nx = Dp.NEXT[c.suStatus]; if (!nx || !c.alive || !s.rel[c.id]) return;
+      c.flags = c.flags || {}; if (c.flags.initT !== undefined && s.t - c.flags.initT < 24) return;
+      if (Dp.statusVeto(s, c.id, nx) || Dp.statusTotal(s, c.id, nx) < 8) return;
+      c.flags.initT = s.t;
+      CW.note(s, 'diplomacy', c.name + ' daha yakın ilişki istiyor', c.name + ' Moskova ile bağlarının ' + (nx === 'strategic' ? 'stratejik ortaklığa' : 'ittifaka') + ' taşınmasını öneriyor. Ülke dosyasından statü teklif edebilirsiniz; kabul edeceklerini gösteriyor.', 'country:' + c.id);
+    });
+  };
   Dp.statusParts = function (s, xid, st, noGlobal) {
     var X = s.countries[xid], r = s.rel[xid].SU, nato = CW.isMember(s, 'NATO', xid), cur = X.suStatus || 'none', p = [];
     var add = function (t, v) { if (Math.abs(v) >= 0.5) p.push([t, v]); };
@@ -711,10 +737,11 @@
     else if (st === 'soviet') { add('Devletin sona ermesi', -70); add('Moskova\'ya güven', r.trust * 0.5); add(X.gov === 'communist' ? 'Sosyalist yönetim' : 'Sosyalist olmayan yönetim', X.gov === 'communist' ? 15 : -50); add('Solun toplumsal desteği', X.left * 30); if (s.laws.federal >= 2) add('Gerçek federalizm (geniş özerklik)', 10); add('İç istikrar (bağımsız yaşayabilir)', -X.stab * 10); }
     else add('Geçersiz', -50);
     var up = (Dp.RANK[st] || 0) > (Dp.RANK[cur] || 0);
-    // KALİBRASYON: yeni statünün taahhütleri yerleşmeden üst basamak daha pahalıdır;
-    // gerçek koşullar olağanüstü iyiyse teklif yine kabul edilebilir, genel eylem kotası yoktur.
+    // V0.9.7: alt basamaklarda (stratejik ortaklık, müttefiklik) engel takvim değil ilişkinin derinliğidir: somut bağlar kurulmadan
+    // ülke yakınlaşmaz, bağlar derinleşince beklemeden yükselir. Bekleme yalnız egemenlik devreden basamaklarda (garnizon, kurumlar).
+    if (up && (st === 'strategic' || st === 'ally')) { var dp = Dp.depth(s, xid), need = Dp.DEPTH_NEED[st]; add('İlişkinin derinliği (' + CW.fmt(dp.v, 1) + '/' + need + '): ' + dp.top, CW.clamp((dp.v - need) * 0.9, -14, 8)); }
     var since = X.flags && X.flags.stSince !== undefined ? s.t - X.flags.stSince : 999;
-    if (up && (Dp.RANK[cur] || 0) >= 1 && since < 24) add('Mevcut statü henüz yeni (' + since + ' ay)', -(24 - since) * (Dp.RANK[st] < 4 ? 1.5 : 1));
+    if (up && Dp.RANK[st] >= 4 && (Dp.RANK[cur] || 0) >= 1 && since < 24) add('Mevcut statü henüz yerleşmedi (' + since + ' ay): garnizon ve kurumlar', -(24 - since));
     if (up && Dp.RANK[st] >= 4) {
       add('Büyük nüfus: egemenlikten kolay vazgeçmez', -Math.min(st === 'soviet' ? 50 : 35, X.pop / (st === 'soviet' ? 6 : 10)));
       if (Dp.PRIDE[xid]) add('Ulusal gurur ve kendi büyük güç hedefleri', -Dp.PRIDE[xid] * (st === 'soviet' ? 1 : st === 'satellite' ? 0.7 : 0.4));
@@ -722,7 +749,7 @@
       var age = X.govSince > 0 ? s.t - X.govSince : 999;
       if (age < 48) add('Yeni rejim henüz yerleşmedi (' + age + ' ay)', -(48 - age) * 0.6);
     }
-    if (up && Dp.RANK[st] >= 3) { var skip = Dp.RANK[st] - Math.max(Dp.RANK[cur] || 0, 0) - 1; if (skip > 0) add('Ara basamaklar atlanıyor (' + skip + ')', -12 * skip); }
+    if (up && Dp.RANK[st] >= 2) { var skip = Dp.RANK[st] - Math.max(Dp.RANK[cur] || 0, 0) - 1; if (skip > 0) add('Ara basamaklar atlanıyor (' + skip + ')', -(Dp.RANK[st] === 2 ? 8 : 12) * skip); } // V0.9.7: ekonomik ortaklık atlanırsa da
     if (up && X.flags && X.flags.stLost !== undefined && s.t - X.flags.stLost < 24) add('Ortaklığı yakın zamanda bitirdi (' + (s.t - X.flags.stLost) + ' ay önce)', -(24 - (s.t - X.flags.stLost)) * 0.6);
     if (st === 'dependent' && up) add('Moskova\'ya bağımlılık düzeyi (' + Math.round(X.dep || 0) + '/40)', -Math.max(0, 40 - (X.dep || 0)) * 0.8); // V0.9 düzeltme: bağımlılığı düşük ülke bağımlı müttefik olmaz
     if (CW.Influence) CW.Influence.statusExtra(s, xid, st, add);

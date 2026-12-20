@@ -1541,11 +1541,13 @@ T('V0.9.2: özerklik talebinin çözümü aynı üyeden 60 ay tekrar gelmez', fu
   var first = O.autonomyCandidate(s, o); O.autonomyResolved(s, 'POL'); s.t += 59; var before = O.autonomyCandidate(s, o); s.t++; var after = O.autonomyCandidate(s, o);
   return { ok: first === 'POL' && !before && after === 'POL', info: first + '/' + before + '/' + after };
 });
-T('V0.9.2: ekonomik ve stratejik statüden hızlı yükseltme de yerleşme bedeli taşır', function () {
+T('V0.9.7: alt basamakta engel takvim değil ilişkinin derinliği; egemenlik basamaklarında yerleşme süresi kalır', function () {
   var s = ng(341), D = CW.Diplomacy, c = s.countries.IND; c.suStatus = 'econ'; c.flags.stSince = s.t;
-  var early = D.statusTotal(s, 'IND', 'strategic'), earlyAlly = D.statusTotal(s, 'IND', 'ally'); s.t += 24;
-  var late = D.statusTotal(s, 'IND', 'strategic'), lateAlly = D.statusTotal(s, 'IND', 'ally');
-  return { ok: late - early >= 35 && lateAlly - earlyAlly >= 35, info: early.toFixed(1) + ' → ' + late.toFixed(1) + ', askerî ' + earlyAlly.toFixed(1) + ' → ' + lateAlly.toFixed(1) };
+  var shallow = D.statusTotal(s, 'IND', 'strategic'), noTimer = (function () { var b = CW.deep(s); b.t += 24; return Math.abs(D.statusTotal(b, 'IND', 'strategic') - shallow) < 3; })();
+  s.treaties.push({ id: 'dx', status: 'active', parties: ['SU', 'IND'], clauses: [{ type: 'trade', from: 'SU', to: 'IND', lvl: 3, live: true }, { type: 'tech', from: 'SU', to: 'IND', live: true }, { type: 'aid', from: 'SU', to: 'IND', amt: 300, live: true }] });
+  var deep = D.statusTotal(s, 'IND', 'strategic');
+  var k = ng(341), y = k.countries.BGR; y.suStatus = 'ally'; y.flags.stSince = k.t; var dEarly = D.statusTotal(k, 'BGR', 'dependent'); k.t += 24; var dLate = D.statusTotal(k, 'BGR', 'dependent');
+  return { ok: deep - shallow >= 10 && noTimer && dLate - dEarly >= 20, info: 'stratejik: bağsız ' + shallow.toFixed(1) + ' → bağlı ' + deep.toFixed(1) + '; bağımlı müttefik yerleşme ' + dEarly.toFixed(1) + ' → ' + dLate.toFixed(1) };
 });
 T('V0.9.2: tarafsızlık ve rakip savunma paktı askerî statüyü engeller; ekonomik işbirliği serbesttir', function () {
   var s = ng(341), D = CW.Diplomacy;
@@ -1943,6 +1945,12 @@ T('V0.9.7: tarafsız ülke ABD\'nin daha büyük teklifini karşılaştırır ve
 T('V0.9.7: 10 yıldan eski istatistikler seyreltilir; son 10 yıl aylık kalır', function () {
   var s = ng(7); run(s, 180); var old = s.stats.filter(function (x) { return x.t < s.t - 120; }), recent = s.stats.filter(function (x) { return x.t >= s.t - 120; });
   return { ok: old.every(function (x) { return x.t % 3 === 0; }) && recent.length >= 120, info: 'eski ' + old.length + ', son ' + recent.length };
+});
+T('V0.9.7: bağları derinleşen ekonomik ortak stratejik ortaklığı kendisi önerir (iki yılda bir)', function () {
+  var s = ng(341), D = CW.Diplomacy, c = s.countries.IND; c.suStatus = 'econ'; s.rel.IND.SU.trust = 40;
+  s.treaties.push({ id: 'dx', status: 'active', parties: ['SU', 'IND'], clauses: [{ type: 'trade', from: 'SU', to: 'IND', lvl: 3, live: true }, { type: 'tech', from: 'SU', to: 'IND', live: true }, { type: 'aid', from: 'SU', to: 'IND', amt: 300, live: true }] });
+  s.t = 120; var n0 = s.notes.length; D.initiativeMonth(s); var first = s.notes.length - n0; s.t = 126; D.initiativeMonth(s); var again = s.notes.length - n0;
+  return { ok: first >= 1 && again === first && s.notes.some(function (x) { return /Hindistan daha yakın/.test(x.title); }), info: 'toplam ' + D.statusTotal(s, 'IND', 'strategic').toFixed(1) };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
