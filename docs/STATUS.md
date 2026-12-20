@@ -2,7 +2,7 @@
 
 ## V0.9.7 — 19 Aralık 2026 (dal `v0.9.7`, main onayı bekliyor)
 
-Döviz yönetiminin bakanlığa devri, dinamik rezerv hedefi, müttefik kalkınma fonu ve paketleri, Sosyalist Kalkınma Bankası, ABD'nin stratejik hedefleri, ülkelerin süper güçler arasında pazarlığı, statü merdiveninde süre yerine ilişkinin derinliği, kayıt boyutu azaltımı. Ayrıntı: [V0.9.7_CHANGELOG.md](V0.9.7_CHANGELOG.md). Testler: 299 unit ve bütün setler geçti. Açık: ekonomik zafer aktif oyunda 1987–1991'e kaydı (dinamik rezerv tavanı); kayıt 1,54–1,70 MB (hedef 1,5); aktif oyunda rezerv 45–59 milyar $; ABD geri çekilme zaferi doğal oyunda gelmedi.
+Döviz yönetiminin bakanlığa devri, dinamik rezerv hedefi, müttefik kalkınma fonu ve paketleri, Sosyalist Kalkınma Bankası, ABD'nin stratejik hedefleri, ülkelerin süper güçler arasında pazarlığı, statü merdiveninde süre yerine ilişkinin derinliği, kayıt boyutu azaltımı. Ayrıntı: [V0.9.7_CHANGELOG.md](V0.9.7_CHANGELOG.md). Testler: 299 unit ve bütün setler geçti. Rezerv tavanı karma (en az 12 milyar $); aktif botla ekonomik zafer 1997. Açık: kayıt 1,54–1,70 MB (hedef 1,5); aktif oyunda rezerv 45–59 milyar $; ABD geri çekilme zaferi doğal oyunda gelmedi.
 
 
 ## V0.9.6.1 — 19 Aralık 2026 (dal `v0.9.6.1`, main onayı bekliyor)

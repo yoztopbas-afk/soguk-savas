@@ -374,8 +374,7 @@
   };
 
   E.RES_CAP = 12000; // V0.9.7'den beri yalnız yedek; tavan dinamik (E.resCap)
-  E.resCap = function (s) { var f = s.fx; if (f && f.auto) return CW.FX ? CW.FX.floor(s) * 4 : 0; /* bakanlık yönetiyorsa yalnız son çare */ return CW.FX ? Math.max(FX_MIN, CW.FX.floor(s) * 2) : E.RES_CAP; };
-  var FX_MIN = 6000; // KALİBRASYON: bakanlık devralmadıysa hedefin iki katının (en az 6 milyar $) üstü ithalata döner
+  E.resCap = function (s) { var f = s.fx; if (f && f.auto) return CW.FX ? CW.FX.floor(s) * 4 : 0; /* bakanlık yönetiyorsa yalnız son çare */ return CW.FX ? Math.max(E.RES_CAP, CW.FX.floor(s) * 2) : E.RES_CAP; }; // kullanıcı kararı (karma tavan): en az 12 milyar $, ithalat büyüdükçe daha fazla
   // V0.9.5 (A2): Maliye kalıcı fazlayı (GSYH'nin %3'ünün üstü) kapasite sınırıyla konut, tüketim malı ve hizmet yatırımına aktarır.
   E.fiscalStabilizer = function (e, B) {
     var g = Math.max(1, e.gdp * e.P);
