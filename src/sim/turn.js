@@ -47,11 +47,14 @@
     for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); if (CW.Guard) CW.Guard.step(s, steps[i][0]); }
     if (s.phase === 'play') {
       CW.Economy.computeBudget(s);
+      if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); } // V0.9.7: rapor ve istatistik bakanlık harcamasından sonra
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
       if (s.phase === 'play') T.review(s, prevT);
       if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)
       if (CW.Legacy) CW.Legacy.month(s);
       if (CW.Victory) CW.Victory.month(s); // V0.9.6
+      if (CW.USGoals) CW.USGoals.month(s);
+      if (CW.Diplomacy.initiativeMonth) CW.Diplomacy.initiativeMonth(s);
       if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)
       if (CW.Guard) CW.Guard.month(s); // V0.9: ay sonu kenetleme ve tanılama kaydı
       // V0.8.6: on yıllık değerlendirme (yalnızca kayıt)
@@ -108,6 +111,7 @@
     s.stats.push({ t: s.t, gdp: CW.round(e.gdp, 2), gr: CW.round(e.growth, 4), ls: CW.round(e.ls, 3), sat: CW.round(s.satisfaction, 1), unr: CW.round(s.unrest, 1), ctl: CW.round(s.control, 1), ps: CW.round(s.partySupport, 1),
       inf: CW.round(e.inflY || 0, 4), sh: CW.round(e.shortage, 3), res: Math.round(e.reserves), dd: CW.round(e.domDebt, 1), ed: Math.round(e.extDebt || 0), bal: CW.round(e.budget.bal || 0, 2), soft: CW.round(s.culture.soft, 1), ten: CW.round(s.tension, 1),
       ug: CW.round(u.growth, 4), ugdp: Math.round(u.gdp), heg: CW.round(u.hegemony, 3), uap: CW.round(u.approval, 3), pw: CW.round(s.power, 1), food: CW.round(e.foodBal, 3) });
+    if (s.t % 12 === 0) s.stats = s.stats.filter(function (x) { return x.t >= s.t - 120 || x.t % 3 === 0; }); // V0.9.7: kayıt boyutu (grafikler son 10 yılı aylık gösterir)
   };
   T.statLine = function (s) {
     return { t: s.t, gdp: s.econ.gdp, sat: s.satisfaction, soft: s.culture.soft, res: s.econ.reserves, dd: s.econ.domDebt, ed: s.econ.extDebt || 0, laws: CW.deep(s.laws), treaties: s.treaties.length, done: s.sci.done.length,

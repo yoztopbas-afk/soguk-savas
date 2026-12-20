@@ -22,6 +22,7 @@
       var prior = p && p.goals.filter(function (x) { return x.country === c.id; })[0], score = G.priority(s, c);
       if (score <= 0) return {country:c.id,score:-1e9};
       score += prior && !prior.failed && prior.refused < 2 ? P.planFocus : 0;
+      if (CW.USGoals) score += CW.USGoals.focus(s, c); // V0.9.7: stratejik hedefler planı yönlendirir
       score += CW.World.atWar(s, c.id) ? pressure * P.planFocus : Math.max(0, c.gdp / Math.max(1, s.us.gdp)) * (1 + Math.max(0, s.us.deficit));
       return {country:c.id,score:score,kind:pressure > 0 && CW.World.atWar(s,c.id) ? 'security' : s.us.posture === 'detente' || pressure < 0 ? 'detente' : 'economic',baseline:s.rel[c.id].USA.trust,progress:0,signed:0,refused:0,failed:false};
     }).filter(function (x) { return x.score > 0; }).sort(function (a,b) { return b.score-a.score || a.country.localeCompare(b.country); });

@@ -244,7 +244,7 @@
     if (w.flip && res === 'A' && s.countries[w.b[0]]) {
       var F = s.countries[w.b[0]], ins = s.countries[w.insurgent]; newOwners = [];
       F.gov = 'authoritarian'; F.eco = -0.5; F.suStatus = 'none'; F.leader = ins ? ins.name.replace(/ direniş cephesi$/, '') + ' ulusal hükümeti' : 'Ulusal hükümet'; F.left = Math.min(F.left, 0.2); F.govSince = s.t; F.stab = 0.4;
-      F.relBase = F.relBase || {}; F.relBase.SU = (F.relBase.SU || 0) - 30; F.relBase.USA = (F.relBase.USA || 0) + 30; if (F.cp) { F.cp.legal = false; F.cp.str *= 0.4; }
+      F.relBase = F.relBase || {}; F.relBase.SU = (F.relBase.SU || 0) - 30; F.relBase.USA = (F.relBase.USA || 0) + 30; if (F.cp) { F.cp.legal = false; F.cp.front = false; F.cp.str *= 0.4; }
       CW.remember(s, F.id, 'SU', 'occupation', -20, 'Sovyet destekli rejim dönemi'); if (ins) { ins.alive = false; CW.countryGone(s, ins.id); }
       CW.hist(s, F.name + '\'da ABD destekli direniş Sovyet yanlısı hükümeti devirdi.', 3, 'world'); CW.news(s, F.name + '\'da hükümet düştü: direniş başkente girdi', { su: 'Emperyalizmin paralı askerleri meşru hükümeti devirdi.', west: 'Özgürlük savaşçıları zafer kazandı.', nam: 'Bir vekâlet savaşı daha sona erdi.' }, 3, 'world');
     }

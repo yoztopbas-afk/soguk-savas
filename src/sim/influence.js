@@ -108,10 +108,12 @@
       // KALİBRASYON: sendikal/sosyal demokrat destek, komünist partinin kendi tabanından bağımsız biçimde parti gücüne dönüşmez.
       var strT = CW.clamp(cp.base * 0.75 + Math.min(c.left, cp.base * 2) * 0.2 + cp.org * 0.1 + (s.culture.soft - 50) * 0.0004 + fund * 0.9 - (cp.legal ? 0 : 0.04), 0, 0.7);
       cp.str += (strT - cp.str) * 0.02;
-      if (c.flags.leftLegal && !cp.legal && c.gov === 'democracy') { cp.legal = true; CW.news(s, c.name + ': komünist parti yeniden yasal', null, 1, 'world'); }
+      // V0.9.7: taviz demokrasi dışında da uygulanır; orada parti rejimin denetimindeki cephe içinde yasaldır (seçimle iktidara gelemez)
+      if (c.flags.leftLegal && !cp.legal && c.gov !== 'communist') { cp.legal = true; cp.front = c.gov !== 'democracy'; CW.news(s, c.name + ': komünist parti ' + (cp.front ? 'rejim cephesi içinde yasal' : 'yeniden yasal'), null, 1, 'world'); }
+      if (cp.legal && cp.front && c.gov === 'democracy') cp.front = false;
       // Batı karşı önlemi: güçlenen partiyi yasaklatma (ABD'ye yakın demokrasilerde)
       if (cp.legal && c.gov !== 'communist' && !(c.region === 'europe' && c.gov === 'democracy') && cp.str > 0.2 && rel.USA.trust > 15 && CW.orient(s, c.id) < 0 && (!cp.ban || s.t - cp.ban > 60) && CW.chance(s, 0.002 + (cp.str - 0.2) * 0.02)) {
-        cp.legal = false; cp.ban = s.t; cp.org *= 0.7;
+        cp.legal = false; cp.front = false; cp.ban = s.t; cp.org *= 0.7;
         if (c.flags.leftLegal) { CW.remember(s, 'SU', c.id, 'violation', -10, c.name + ' komünist partiyi yeniden yasakladı'); c.flags.leftLegal = false; }
         CW.note(s, 'world', c.name + ' komünist partiyi yasakladı', 'Washington\'ın baskısıyla parti kapatıldı; örgüt yeraltına çekildi. Gizli finansman örgütü ayakta tutabilir.', 'country:' + c.id);
         CW.hist(s, c.name + ' komünist partiyi yasakladı.', 1, 'world');

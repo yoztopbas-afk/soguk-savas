@@ -1,4 +1,9 @@
-# Durum (STATUS) — V0.9.6.1
+# Durum (STATUS) — V0.9.7
+
+## V0.9.7 — 19 Aralık 2026 (dal `v0.9.7`, main onayı bekliyor)
+
+Döviz yönetiminin bakanlığa devri, dinamik rezerv hedefi, müttefik kalkınma fonu ve paketleri, Sosyalist Kalkınma Bankası, ABD'nin stratejik hedefleri, ülkelerin süper güçler arasında pazarlığı, statü merdiveninde süre yerine ilişkinin derinliği, kayıt boyutu azaltımı. Ayrıntı: [V0.9.7_CHANGELOG.md](V0.9.7_CHANGELOG.md). Testler: 304 unit ve bütün setler geçti. Rezerv tavanı karma (en az 12 milyar $). GPT incelemesindeki muhasebe hataları düzeltildi; 3 tohumla ekonomik zafer 1994–2005, jeopolitik 1999–2002 (bakanlık açık). Açık: rezerv 2006'da 52–79 milyar $ birikiyor; kayıt 1,54–1,70 MB (hedef 1,5); aktif oyunda rezerv 45–59 milyar $; ABD geri çekilme zaferi doğal oyunda gelmedi.
+
 
 ## V0.9.6.1 — 19 Aralık 2026 (dal `v0.9.6.1`, main onayı bekliyor)
 

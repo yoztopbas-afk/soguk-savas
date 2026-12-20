@@ -170,7 +170,7 @@
     if (!IN) return '';
     var cp = IN.cp(s, c), dep = c.dep || 0, th = IN.threat(s, c.id);
     var h = '<h3>İç siyaset ve Moskova\'ya bağlılık</h3>';
-    var KN = CW.Know, ks = KN.num(s, c.id, 'cps', 0, 1), ko = KN.num(s, c.id, 'cpo', 0, 1), legal = c.gov === 'communist' ? ' · iktidarda' : cp.legal ? ' · yasal' : ' · yasaklı';
+    var KN = CW.Know, ks = KN.num(s, c.id, 'cps', 0, 1), ko = KN.num(s, c.id, 'cpo', 0, 1), legal = c.gov === 'communist' ? ' · iktidarda' : cp.legal ? (cp.front ? ' · rejim cephesi içinde yasal' : ' · yasal') : ' · yasaklı';
     if (ks.hidden) h += '<div class="small"><span class="muted">Komünist parti:</span> ' + E(legal.replace(' · ', '')) + ' · gücü ve örgütü bilinmiyor (' + E(ks.why) + ')</div>';
     else { h += bar('Komünist parti (oy gücü)', ks.v, 0.6, 'r', KN.rangeTxt(ks, true) + legal); h += bar('Parti örgütlenmesi', ko.v, 1, 'r', KN.rangeTxt(ko, true)); }
     h += bar('Sovyet yardımına bağımlılık', dep, 100, 'r', CW.fmt(dep));
