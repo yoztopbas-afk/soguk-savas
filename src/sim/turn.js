@@ -47,12 +47,12 @@
     for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); if (CW.Guard) CW.Guard.step(s, steps[i][0]); }
     if (s.phase === 'play') {
       CW.Economy.computeBudget(s);
+      if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); } // V0.9.7: rapor ve istatistik bakanlık harcamasından sonra
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
       if (s.phase === 'play') T.review(s, prevT);
       if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)
       if (CW.Legacy) CW.Legacy.month(s);
       if (CW.Victory) CW.Victory.month(s); // V0.9.6
-      if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); } // V0.9.7
       if (CW.USGoals) CW.USGoals.month(s);
       if (CW.Diplomacy.initiativeMonth) CW.Diplomacy.initiativeMonth(s);
       if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)

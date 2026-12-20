@@ -17,7 +17,7 @@
       targets: function (s) { return UG.drifting(s); },
       month: function (s) { UG.drifting(s).forEach(function (id) { s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust + 0.2, -100, 100); }); var o = s.orgs.NATO; if (o && o.active && o.cohesion !== undefined) o.cohesion = Math.min(1, o.cohesion + 0.002); } },
     oil: { name: 'Petrol üreticilerini Batı\'da tutmak',
-      score: function (s) { return yr(s) < 1960 ? 0 : UG.oilDrift(s).length * 0.9 + (s.flags.oilWeapon ? 2 : 0); },
+      score: function (s) { return yr(s) < 1960 ? 0 : UG.oilDrift(s).length * 0.9 + (s.flags.oilWeapon && s.t < s.flags.oilWeapon ? 2 : 0); },
       targets: function (s) { return UG.oilDrift(s); },
       month: function (s) { UG.oilDrift(s).forEach(function (id) { s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust + 0.2, -100, 100); }); } },
     tech: { name: 'Bilgisayar ve uzay yarışında üstünlük',
@@ -32,7 +32,7 @@
   UG.drifting = function (s) { return ((s.orgs.NATO && s.orgs.NATO.members) || []).filter(function (id) { var c = alive(s, id), r = s.rel[id]; return c && id !== 'USA' && r && (r.SU.trust > 15 || (c.suStatus && c.suStatus !== 'none')); }).slice(0, 4); };
   UG.oilDrift = function (s) { return Object.keys(CW.Influence.OIL || {}).filter(function (id) { var c = alive(s, id); return c && s.rel[id] && c.suStatus && c.suStatus !== 'none' && c.suStatus !== 'satellite'; }).slice(0, 4); };
   UG.weakAllies = function (s) { return Object.values(s.countries).filter(function (c) { var r = s.rel[c.id]; return c.alive && c.id !== 'USA' && r && ['ally', 'strategic', 'econ', 'dependent'].indexOf(c.suStatus) >= 0 && (r.SU.trust < 15 || (c.g !== undefined && c.g < 0.01)); }).map(function (c) { return c.id; }).slice(0, 3); };
-  UG.techGap = function (s) { var su = s.sci && s.sci.lvl, us = s.sci && s.sci.us; if (!su || !us) return -1; var d = 0; ['computing', 'space'].forEach(function (f) { if (typeof su[f] === 'number' && typeof us[f] === 'number') d = Math.max(d, su[f] - us[f]); }); return d; };
+  UG.techGap = function (s) { var su = s.sci && s.sci.lvl, us = s.sci && s.sci.us; if (!su || !us) return -1; var d = -Infinity; ['computing', 'space'].forEach(function (f) { if (typeof su[f] === 'number' && typeof us[f] === 'number') d = Math.max(d, su[f] - us[f]); }); return d === -Infinity ? -1 : d; };
 
   UG.init = function (s) { if (!s.usg || typeof s.usg !== 'object') s.usg = { obj: [], t: -99 }; return s.usg; };
   UG.month = function (s) {

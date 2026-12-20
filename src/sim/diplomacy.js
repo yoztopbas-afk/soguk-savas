@@ -402,6 +402,14 @@
     });
 
   };
+  // V0.9.7: ülke bazında Sovyet yardım ve kredi yükü (bütçe ayrıntısı için; suAidCost ile aynı kurallar)
+  Dp.suAidBy = function (s) {
+    var by = {};
+    s.treaties.forEach(function (t) { if (t.status !== 'active') return; t.clauses.forEach(function (x) {
+      if (!x.live || x.from !== 'SU') return; var v = x.type === 'aid' ? x.amt * 0.002 : x.type === 'credit' && x.disb > 0 ? x.amt * 0.002 : x.type === 'mil_aid' ? 0.4 : x.type === 'tech' ? 0.05 : 0;
+      if (v) by[x.to] = (by[x.to] || 0) + v; }); });
+    return by;
+  };
   Dp.suAidCost = function (s) {
     var c = 0;
     s.treaties.forEach(function (t) {
@@ -696,7 +704,7 @@
   Dp.DEPTH_W = { trade: 3, clearing: 2, credit: 2, aid: 2, tech: 3, mil_aid: 3, arms: 2, nonaggression: 3, security_guarantee: 4, cultural: 1, port: 2, base: 3, support: 1 };
   Dp.depth = function (s, xid) {
     var X = s.countries[xid], r = s.rel[xid], parts = [];
-    var tr = 0; s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('SU') < 0 || t.parties.indexOf(xid) < 0) return; t.clauses.forEach(function (k) { if (!k.live && k.live !== undefined) return; tr += (Dp.DEPTH_W[k.type] || 1) * (k.type === 'trade' ? (k.lvl || 1) : 1); }); });
+    var tr = 0; s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('SU') < 0 || t.parties.indexOf(xid) < 0) return; t.clauses.forEach(function (k) { if (!k.live && k.live !== undefined) return; var inv = [k.from, k.to]; if (inv.indexOf(xid) < 0 || inv.indexOf('SU') < 0) return; /* yalnız SSCB ile bu ülke arasındaki maddeler */ tr += (Dp.DEPTH_W[k.type] || 1) * (k.type === 'trade' ? (k.lvl || 1) : 1); }); });
     parts.push(['anlaşmalar', Math.min(14, tr)]);
     parts.push(['ekonomik bağ', Math.min(8, (X.dep || 0) / 5)]);
     var th = r && r.USA ? r.USA.threat : 0; parts.push(['ortak tehdit', Math.min(6, Math.max(0, th) / 6)]);
@@ -739,7 +747,7 @@
     var up = (Dp.RANK[st] || 0) > (Dp.RANK[cur] || 0);
     // V0.9.7: alt basamaklarda (stratejik ortaklık, müttefiklik) engel takvim değil ilişkinin derinliğidir: somut bağlar kurulmadan
     // ülke yakınlaşmaz, bağlar derinleşince beklemeden yükselir. Bekleme yalnız egemenlik devreden basamaklarda (garnizon, kurumlar).
-    if (up && (st === 'strategic' || st === 'ally')) { var dp = Dp.depth(s, xid), need = Dp.DEPTH_NEED[st]; add('İlişkinin derinliği (' + CW.fmt(dp.v, 1) + '/' + need + '): ' + dp.top, CW.clamp((dp.v - need) * 0.9, -14, 8)); }
+    if (up && (st === 'strategic' || st === 'ally')) { var dp = Dp.depth(s, xid), need = Dp.DEPTH_NEED[st]; add('İlişkinin derinliği (' + CW.fmt(dp.v, 1) + '/' + need + '): ' + dp.top, CW.clamp((dp.v - need) * 0.9, -14, 8)); if (dp.v < need / 2) add('İlişki henüz yüzeysel: güven tek başına yetmez', -40); }
     var since = X.flags && X.flags.stSince !== undefined ? s.t - X.flags.stSince : 999;
     if (up && Dp.RANK[st] >= 4 && (Dp.RANK[cur] || 0) >= 1 && since < 24) add('Mevcut statü henüz yerleşmedi (' + since + ' ay): garnizon ve kurumlar', -(24 - since));
     if (up && Dp.RANK[st] >= 4) {

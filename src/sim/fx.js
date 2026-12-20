@@ -78,7 +78,7 @@
     var sur = FX.surplus(s); if (sur < 50) return;
     // Aylık harcama yetkisi: fazlanın %4'ü, GSYH ile sınırlı; fırsat yoksa para rezervde kalır
     var budget = sur * 0.12, W = FX.STRATS[f.strat].w, spent = 0;
-    var use = function (k, a) { if (a <= 0 || (k === 'debt' && FX.extDebt(s) <= 0)) return 0; var u = FX.apply[k](s, a); if (u <= 0) return 0; s.econ.reserves -= u; f.last[k] = (f.last[k] || 0) + u; f.tot[k] = (f.tot[k] || 0) + u; return u; };
+    var use = function (k, a) { if (a <= 0 || (k === 'debt' && FX.extDebt(s) <= 0)) return 0; var u = FX.apply[k](s, a); if (u <= 0) return 0; if (k !== 'cons') s.econ.reserves -= u; /* tüketim alımı ithalat olarak ekonomide ödenir */ f.last[k] = (f.last[k] || 0) + u; f.tot[k] = (f.tot[k] || 0) + u; return u; };
     Object.keys(W).forEach(function (k) { spent += use(k, budget * W[k]); });
     // Emilim sınırına takılan pay (borç bitti, müttefikler doydu) rezervde yığılmaz: biriktirme stratejisi dışında teknoloji ve tüketime gider
     var left = budget * (1 - (W.debt || 0) * (f.strat === 'save' ? 1 : 0)) - spent;

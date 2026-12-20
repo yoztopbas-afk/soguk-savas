@@ -198,9 +198,11 @@
     // Dış Ticaret Bakanlığı: rezerv hedefin üzerindeyse fazladan Batı malı ve makinesi ithal eder
     var target = 1500 + 6 * (machImp$ + consImp$ + 30);
     // V0.8.3: ithalat politikası kapalı olsa da bakanlık, rezerv hedefin 2 katını aşınca fazlayı yavaşça tüketim malı ve makineye harcar (atıl döviz birikmez)
-    var autoImp$ = P.techImports && e.reserves > target ? (e.reserves - target) * TF.absorbOn * CW.clamp(e.reserves / (3 * target), 1, TF.absorbOnMax) : (e.reserves > target * 2 ? (e.reserves - target * 2) * TF.absorbOff : 0); e.autoImp = autoImp$ * 12;
-    var rcap = E.resCap(s); if (rcap && e.reserves > rcap) { autoImp$ += (e.reserves - rcap) * 0.1; e.autoImp = autoImp$ * 12; } // V0.9.6.1: yıllık tutar (önceki satırla aynı birim) // V0.9.5 (A3): 12 milyar $ üstü rezerv atıl kalmaz, ithalata döner
-    consImp$ += autoImp$ * 0.6 + (e.fxCons || 0); e.fxCons = 0; // V0.9.7: bakanlığın tüketim malı alımı machImp$ += autoImp$ * 0.4; // KALİBRASYON: aynı dönemde sınırsız makine ithalatı sınırsız verimlilik artışı yaratmaz.
+    var fxAuto = !!(s.fx && s.fx.auto); // V0.9.7: bakanlık devredeyse fazlayı yalnız bakanlık harcar (tek mekanizma)
+    var autoImp$ = fxAuto ? 0 : P.techImports && e.reserves > target ? (e.reserves - target) * TF.absorbOn * CW.clamp(e.reserves / (3 * target), 1, TF.absorbOnMax) : (e.reserves > target * 2 ? (e.reserves - target * 2) * TF.absorbOff : 0); e.autoImp = autoImp$ * 12;
+    var rcap = E.resCap(s); if (rcap && e.reserves > rcap) { /* V0.9.5 (A3) atıl rezerv ithalata döner; V0.9.6.1 yıllık birim */ autoImp$ += (e.reserves - rcap) * 0.1; e.autoImp = autoImp$ * 12; }
+    consImp$ += autoImp$ * 0.6 + (e.fxCons || 0); e.fxCons = 0; /* V0.9.7: bakanlığın tüketim malı alımı burada, ithalat olarak bir kez ödenir */
+    machImp$ += autoImp$ * 0.4; // KALİBRASYON: aynı dönemde sınırsız makine ithalatı sınırsız verimlilik artışı yaratmaz.
     var importGain = autoImp$ * 0.4 / 1e6; e.tfp = (e.tfp || 1) * (1 + importGain / (1 + importGain / 0.001));
     // V0.4.1: döviz yoksa makine ve tüketim malı ithalatı yapılamaz (rezerv 300 milyon $'ın altında orantılı kısılır)
     if (s.flags.importFreeze !== undefined && s.t < s.flags.importFreeze) { machImp$ *= CW.TUNE.fx.freezeMult; consImp$ *= CW.TUNE.fx.freezeMult; }

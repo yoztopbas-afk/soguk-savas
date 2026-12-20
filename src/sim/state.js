@@ -139,7 +139,7 @@
   };
   CW.news = function (s, text, persp, imp, cat) {
     var n = { id: CW.uid(s, 'w'), t: s.t, text: text, persp: persp || null, imp: imp || 1, cat: cat || 'world' };
-    s.news.unshift(n); if (s.news.length > 250) s.news.length = 250; // V0.9.7: kayıt boyutu return n;
+    s.news.unshift(n); if (s.news.length > 250) s.news.length = 250; /* V0.9.7: kayıt boyutu */ return n;
   };
   // V0.9: egemenlik ekseni — yüksek egemenlik yabancı müdahaleye, üslere ve dayatmaya sert tepki verir
   CW.SOV_TYPES = { intervention: 1, threat: 1, coup: 1, occupation: 1, base: 1, embargo: 1, violation: 1, snub: 1 };

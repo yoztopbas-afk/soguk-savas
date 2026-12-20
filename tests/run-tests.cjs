@@ -1957,6 +1957,30 @@ T('V0.9.7: sol partilere yasak tavizi askerî yönetimde de uygulanır (rejim ce
   var d = ng(7), x = d.countries.SYR; x.flags.leftLegal = true; x.gov = 'democracy'; run(d, 1);
   return { ok: !was && (c.gov === 'democracy' || c.gov === 'communist' || (c.cp.legal && c.cp.front)) && x.cp.legal && !x.cp.front, info: c.gov + ': ' + (c.cp.legal ? (c.cp.front ? 'cephe içinde yasal' : 'yasal') : 'yasaklı') };
 });
+T('V0.9.7b: döviz muhasebesi — tüketim alımı bir kez ödenir, otomatik makine ithalatı bedelli, bakanlık asgari rezervi korur', function () {
+  var X = CW.FX, a = ng(7); run(a, 24); a.econ.policy.techImports = 1; a.econ.reserves = 30000; var r0 = a.econ.reserves;
+  X.setAuto(a, true, 20000, 'welfare'); var B = CW.Economy.computeBudget(a); X.month(a); var cons = a.fx.last.cons || 0, drop1 = r0 - a.econ.reserves, other = CW.sum(Object.keys(a.fx.last).filter(function (k) { return k !== 'cons'; }), function (k) { return a.fx.last[k]; });
+  var single = Math.abs(drop1 - other) < 1 && cons > 0;
+  var b = ng(7); run(b, 24); b.econ.policy.techImports = 1; b.econ.reserves = 60000; var mi = CW.deep(b); run(b, 1); run(mi, 1);
+  var lowest = 1e12; for (var i = 0; i < 24; i++) { run(a, 1); lowest = Math.min(lowest, a.econ.reserves); }
+  return { ok: single && b.econ.autoImp > 0 && lowest >= 20000 * 0.9, info: 'tüketim ' + CW.fmt(cons) + ' (rezervden ayrıca düşülmedi), otomatik ithalat ' + CW.fmt(b.econ.autoImp) + '/yıl, en düşük rezerv ' + CW.fmt(lowest) };
+});
+T('V0.9.7b: ilişki derinliği yalnız SSCB ile o ülke arasındaki maddeleri sayar; yüzeysel ilişki güvenle aşılmaz', function () {
+  var s = ng(341), D = CW.Diplomacy; s.countries.IND.suStatus = 'econ'; var d0 = D.depth(s, 'IND').v;
+  s.treaties.push({ id: 'm3', status: 'active', parties: ['SU', 'IND', 'EGY'], clauses: [{ type: 'trade', from: 'EGY', to: 'SU', lvl: 3, live: true }, { type: 'tech', from: 'SU', to: 'EGY', live: true }] });
+  var d1 = D.depth(s, 'IND').v; s.rel.IND.SU.trust = 100; var p = D.statusParts(s, 'IND', 'strategic', true), shallow = p.some(function (x) { return /yüzeysel/.test(x[0]); });
+  return { ok: d1 === d0 && shallow && D.statusValue(s, 'IND', 'strategic') < 0, info: 'derinlik ' + d0.toFixed(1) + ' → ' + d1.toFixed(1) + ', güven 100 ile toplam ' + D.statusValue(s, 'IND', 'strategic').toFixed(1) };
+});
+T('V0.9.7b: istatistik bakanlık harcamasından sonra; ABD hedeflerinde biten ambargo ve öndeki ABD teknolojisi puan vermez', function () {
+  var s = ng(7); run(s, 96); s.econ.reserves = 30000; CW.FX.setAuto(s, true, 0, 'tech'); run(s, 1); var st = s.stats[s.stats.length - 1];
+  var G = CW.USGoals; s.flags.oilWeapon = s.t - 1; var oilSc = G.OBJ.oil.score(s); s.flags.oilWeapon = s.t + 5; var oilSc2 = G.OBJ.oil.score(s);
+  Object.keys(s.sci.us).forEach(function (f) { s.sci.us[f] = (s.sci.lvl[f] || 0) + 2; });
+  return { ok: Math.abs(st.res - Math.round(s.econ.reserves)) <= 1 && oilSc2 - oilSc === 2 && G.OBJ.tech.score(s) === 0, info: 'kayıt ' + st.res + ' / gerçek ' + Math.round(s.econ.reserves) };
+});
+T('V0.9.7b: kaynak kodda açıklama satırına gömülmüş kod yok', function () {
+  var r = require('child_process').spawnSync(process.execPath, [require('path').join(__dirname, 'comment-lint.cjs')], { encoding: 'utf8' });
+  return { ok: r.status === 0, info: (r.stdout || '').trim().split('\n').slice(-1)[0] };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
