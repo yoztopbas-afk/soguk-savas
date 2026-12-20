@@ -747,7 +747,7 @@
     var up = (Dp.RANK[st] || 0) > (Dp.RANK[cur] || 0);
     // V0.9.7: alt basamaklarda (stratejik ortaklık, müttefiklik) engel takvim değil ilişkinin derinliğidir: somut bağlar kurulmadan
     // ülke yakınlaşmaz, bağlar derinleşince beklemeden yükselir. Bekleme yalnız egemenlik devreden basamaklarda (garnizon, kurumlar).
-    if (up && (st === 'strategic' || st === 'ally')) { var dp = Dp.depth(s, xid), need = Dp.DEPTH_NEED[st]; add('İlişkinin derinliği (' + CW.fmt(dp.v, 1) + '/' + need + '): ' + dp.top, CW.clamp((dp.v - need) * 0.9, -14, 8)); if (dp.v < need / 2) add('İlişki henüz yüzeysel: güven tek başına yetmez', -40); }
+    if (up && (st === 'strategic' || st === 'ally')) { var dp = Dp.depth(s, xid), need = Dp.DEPTH_NEED[st]; add('İlişkinin derinliği (' + CW.fmt(dp.v, 1) + '/' + need + '): ' + dp.top, CW.clamp((dp.v - need) * 0.9, -14, 8)); if (dp.v < need) return [['İlişkinin derinliği yetersiz (' + CW.fmt(dp.v, 1) + '/' + need + '; ' + dp.top + '): güven ve diğer koşullar bunu telafi etmez', -1000]]; } // V0.9.7.1: kesin koşul
     var since = X.flags && X.flags.stSince !== undefined ? s.t - X.flags.stSince : 999;
     if (up && Dp.RANK[st] >= 4 && (Dp.RANK[cur] || 0) >= 1 && since < 24) add('Mevcut statü henüz yerleşmedi (' + since + ' ay): garnizon ve kurumlar', -(24 - since));
     if (up && Dp.RANK[st] >= 4) {

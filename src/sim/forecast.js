@@ -35,6 +35,7 @@
     c.t++;
     F.world(c);
     CW.Economy.month(c);
+    if (CW.FX && c.fx && c.fx.auto && c.countries) CW.FX.month(c, true); // V0.9.7.1: tahmin bakanlığın döviz harcamalarını da içerir
     CW.Politics.tickLaws(c);
     CW.Politics.expectStep(c);
     var ctx = CW.Politics.satCtx(c), ps = 0, ss = 0;

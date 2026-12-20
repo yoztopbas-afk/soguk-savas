@@ -1,4 +1,9 @@
-# Durum (STATUS) — V0.9.7
+# Durum (STATUS) — V0.9.7.1
+
+## V0.9.7.1 — 20 Aralık 2026 (dal `v0.9.7.1`, main onayı bekliyor)
+
+Döviz rezervi birikimi (bakanlık net girişi harcar), tahminde bakanlık harcamaları, ilişki derinliği kesin koşul, kalkınma bankası muhasebesi. Ayrıntı: [V0.9.7.1_CHANGELOG.md](V0.9.7.1_CHANGELOG.md). Testler: 306 unit ve bütün setler geçti. Sırada: V0.10 tasarım belgesi (canlı dünya, karar zincirleri, karakterler).
+
 
 ## V0.9.7 — 19 Aralık 2026 (dal `v0.9.7`, main onayı bekliyor)
 
