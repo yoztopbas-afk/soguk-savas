@@ -1952,6 +1952,11 @@ T('V0.9.7: bağları derinleşen ekonomik ortak stratejik ortaklığı kendisi �
   s.t = 120; var n0 = s.notes.length; D.initiativeMonth(s); var first = s.notes.length - n0; s.t = 126; D.initiativeMonth(s); var again = s.notes.length - n0;
   return { ok: first >= 1 && again === first && s.notes.some(function (x) { return /Hindistan daha yakın/.test(x.title); }), info: 'toplam ' + D.statusTotal(s, 'IND', 'strategic').toFixed(1) };
 });
+T('V0.9.7: sol partilere yasak tavizi askerî yönetimde de uygulanır (rejim cephesi içinde, seçimle iktidar yok)', function () {
+  var s = ng(7), c = s.countries.SYR; c.flags.leftLegal = true; var was = c.cp.legal; run(s, 1);
+  var d = ng(7), x = d.countries.SYR; x.flags.leftLegal = true; x.gov = 'democracy'; run(d, 1);
+  return { ok: !was && (c.gov === 'democracy' || c.gov === 'communist' || (c.cp.legal && c.cp.front)) && x.cp.legal && !x.cp.front, info: c.gov + ': ' + (c.cp.legal ? (c.cp.front ? 'cephe içinde yasal' : 'yasal') : 'yasaklı') };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
