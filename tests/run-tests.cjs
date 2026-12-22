@@ -2107,6 +2107,25 @@ T('V0.10 veliaht: güçlü liderde de yarış başlar, nedeni yazılır; dört s
   }
   return { ok, info: info.join(' / ') };
 });
+// ================= V0.10 Aşama 4: çok aşamalı blok krizleri =================
+const blSetup = (seed, id, k) => { const s = satPlay(seed), S = s.sats[id]; s.decisions = []; s.crisis = null; S.lt = 'hard'; S.mood = 42; s.countries[id].dep = 0; CW.Bloc.start(s, k, id); return s; };
+T('V0.10 blok krizi: talep → cevap → tepki → sonuç; aynı anda tek kriz; bütün seçenekler uygulanır', () => {
+  const B = CW.Bloc, ends = {}; let n = 0, bad = '', multi = 0;
+  for (const [id, k] of [['ROU', 'trade'], ['POL', 'reform']]) for (let a = 0; a < 3; a++) for (let b = 0; b < 4; b++) for (let c = 0; c < 4; c++) {
+    if (a === 0 && (b || c)) continue; const s = blSetup(440, id, k); if (B.start(s, 'reform', 'HUN')) bad = 'ikinci kriz başladı';
+    const plan = [a, b, c], seen = []; let g = 0; s.countries[id].sov = 0.9; s.rel[id].SU.trust = -20;
+    CW.Events.month(s);
+    while (B.active(s) && g++ < 12) { const d = s.decisions.find(x => /^bl_/.test(x.ev)); if (d) { const o = CW.Events.options(s, d), i = plan[seen.length]; seen.push(d.ev); if (!o[i] || !o[i].now || !o[i].later || o[i].why) { bad = d.ev + ' ' + i + ' ' + (o[i] && o[i].why); break; } const r = CW.Events.choose(s, d.id, i); if (!r.ok) bad = d.ev + ' ' + r.msg; n++; } else { s.t++; B.month(s); CW.Events.month(s); s.decisions = s.decisions.filter(x => /^bl_/.test(x.ev)); } }
+    if (B.active(s)) bad = bad || 'kapanmadı ' + id + plan; multi = Math.max(multi, seen.length); const L = s.blocs.log[0]; if (L) ends[L.res] = (ends[L.res] || 0) + 1;
+  }
+  return { ok: !bad && multi === 3 && ['give', 'swap', 'force', 'free'].every(x => ends[x]), info: (bad || n + ' seçim; en uzun kriz ' + multi + ' aşama') + '; sonuçlar ' + JSON.stringify(ends) };
+});
+T('V0.10 blok krizi: taviz öteki başkentlerde talebi hızlandırır, güç önce korkutur sonra kırgınlık bırakır; Çin ret zinciri krize dönüşür', () => {
+  const B = CW.Bloc, s = blSetup(441, 'POL', 'reform'); CW.Events.month(s); CW.Events.choose(s, s.decisions.find(x => x.ev === 'bl_demand').id, 0); const w = B.pull(s, 'HUN'), v = B.view(s, 'HUN');
+  const s2 = satPlay(442); B.month(s2); B.spill(s2, 'reform', 'HUN', 'force'); const f0 = B.pull(s2, 'POL'); for (let i = 0; i < 180; i++) { s2.t++; if (!B.active(s2)) { s2.sats && Object.values(s2.sats).forEach(S => { S.lt = 'national'; }); B.month(s2); } } const f1 = B.pull(s2, 'POL');
+  const s3 = satPlay(443); s3.crisis = null; s3.decisions = []; CW.Events.fire(s3, 'cq_chn_equal', { cid: 'CHN', from: 0, lvl: 1 }); CW.Events.choose(s3, s3.decisions[0].id, 2); const cn = B.active(s3) && s3.blocs.cur.k === 'china'; s3.t += 2; B.month(s3); CW.Events.month(s3); const d3 = s3.decisions.find(x => x.ev === 'bl_react');
+  return { ok: w > 8 && v && /Polonya/.test(v[0]) && s.sats.POL.lt === 'reform' && f0 < -10 && f1 > 0 && cn && !!d3 && /Pekin/.test(d3.text), info: 'örnek ' + w + '; korku ' + f0 + ' → 15 yıl sonra ' + f1.toFixed(1) };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

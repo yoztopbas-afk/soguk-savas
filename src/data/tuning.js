@@ -101,6 +101,8 @@
       visitFade: 0.3,          // V0.10: aynı 6 ay içindeki her yeni ziyaretin etki çarpanı
       visitMin: 0.2            // V0.10: bunun altındaki etki sıfır sayılır
     },
+    // --- V0.10: çok aşamalı blok içi krizler (bloc.js) — KALİBRASYON ---
+    bloc: { thr: 38, up: 0.3, rest: 30, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22 }, // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği
     // --- V0.10: Prezidyum hafızası ve ittifakları (alliance.js) — KALİBRASYON ---
     alli: { half: 48, memMax: 14, join: 4, stick: 1.5, leadAmb: 0.45, turnAt: 72, ally: 3, voteMax: 8, succ: 4, heir: 14, heirBoost: 6, raceGap: 96, raceTenure: 96, raceAge: 68, raceClose: 14 }, // hafızanın yarı ömrü (ay); ittifak eşiği; müttefik başına liderlik desteği ve halef puanı; veliaht yarışı koşulları
     // --- V0.10: ülkelerin stratejik hedefleri (goals.js) — KALİBRASYON ---

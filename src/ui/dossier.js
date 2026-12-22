@@ -11,8 +11,8 @@
   var NEED_LBL = { dev: 'Kalkınma', security: 'Güvenlik', independence: 'Bağımsızlık', trade: 'Ticaret', tech: 'Teknoloji', ideology: 'İdeoloji', prestige: 'İtibar', territory: 'Toprak' };
 
   U.accounts = function (s, id, title, who) {
-    var cq = CW.Conseq ? CW.Conseq.open(s, id) : []; if (!cq.length) return '';
-    return '<h3>' + title + '</h3>' + cq.map(function (q) { return '<div class="card small"><b>' + E(q.title) + '</b> <span class="muted">(' + CW.dateStr(q.t) + ')</span><br>' + E(q.owe) + '<br><span class="muted">' + who + '</span> ' + E(q.remembers) + '<br><span class="muted">Ne olabilir:</span> ' + E(q.watch) + '</div>'; }).join('');
+    var cq = CW.Conseq ? CW.Conseq.open(s, id) : [], bl = CW.Bloc && id !== 'SU' ? CW.Bloc.view(s, id) : null, bh = bl ? '<h3>Blok içindeki tartışma</h3><div class="card small">' + bl.map(E).join('<br>') + '</div>' : ''; if (!cq.length) return bh;
+    return bh + '<h3>' + title + '</h3>' + cq.map(function (q) { return '<div class="card small"><b>' + E(q.title) + '</b> <span class="muted">(' + CW.dateStr(q.t) + ')</span><br>' + E(q.owe) + '<br><span class="muted">' + who + '</span> ' + E(q.remembers) + '<br><span class="muted">Ne olabilir:</span> ' + E(q.watch) + '</div>'; }).join('');
   };
   // ---------- SSCB ----------
   S.ussr = function (s) {

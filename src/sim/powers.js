@@ -74,7 +74,7 @@
       if (S.lt === 'national') { c.flags.indepLine = 1; if (s.t % 6 === 0) cohEast(s, -0.002); }
       // Kriz
       var scr = SCRIPT[id], lastScr = scr ? s.events['last_' + scr] : undefined;
-      if (S.mood < 36 && s.t - S.last > 60 && (lastScr === undefined || s.t - lastScr > 60) && !s.decisions.some(function (d) { return d.ev === 'sat_crisis'; }) && CW.chance(s, 0.08)) {
+      if (S.mood < 36 && s.t - S.last > 60 && !(CW.Bloc && CW.Bloc.active(s)) && (lastScr === undefined || s.t - lastScr > 60) && !s.decisions.some(function (d) { return d.ev === 'sat_crisis'; }) && CW.chance(s, 0.08)) {
         var dk = CW.Polity && c.pol ? CW.Polity.discontent(s, c).k : null; // V0.9: krizin türünü en hoşnutsuz güçlü odak belirler
         var kind = S.wdebt > 0.18 ? 'strikes' : dk === 'rel' || dk === 'nat' ? 'national' : dk === 'reform' || dk === 'stu' ? 'reform' : S.lt === 'reform' ? 'reform' : y >= 1975 ? 'strikes' : 'national'; // borç krizi önce gelir
         S.last = s.t; CW.Events.queue(s, 'sat_crisis', { cid: id, kind: kind });
@@ -98,6 +98,7 @@
           eff: function (s2) { s2.econ.reserves -= cost; S.mood = Math.min(100, S.mood + 20); c.dep = (c.dep || 0) + 6; rem(s2, c.id, 'aid', 6, 'Moskova krizde yardım etti'); CW.Conseq.add(s2, 'satAid', c.id); CW.hist(s2, c.name + '\'daki kriz Sovyet yardımıyla yatıştırıldı.', 2, 'diplomacy'); } },
         { t: x.kind === 'national' ? 'Ulusal çizgiyi kabul et (Varşova Paktı uyumu azalır)' : 'Yerel reformlara izin ver (sınırlı)', eff: function (s2) {
           S.lt = x.kind === 'national' ? 'national' : 'reform'; S.mood = Math.min(100, S.mood + 22); cohEast(s2, -0.05);
+          if (CW.Bloc) CW.Bloc.spill(s2, x.kind === 'national' ? 'trade' : 'reform', c.id, 'give'); // V0.10: örnek yayılır
           CW.Politics.factionShock(s2, { hard: -4, reform: 3 }); rem(s2, c.id, 'visit', 5, 'Moskova kendi yolumuza saygı gösterdi');
           CW.hist(s2, c.name + ' ' + (S.lt === 'national' ? 'ulusal komünist bir çizgiye geçti' : 'sınırlı reformlara başladı') + '; Moskova müdahale etmedi.', 2, 'diplomacy'); } },
         { t: 'Yerel güçlerle sıkıyönetim (Sovyet askeri girmez)', later: 'Talepler karşılanmadan susturulur: korku dağılınca hareket daha büyük dönebilir.', eff: function (s2) {
@@ -105,7 +106,7 @@
           else { S.mood = Math.max(0, S.mood - 8); S.last = s2.t - 48; s2.culture.soft -= 2; CW.hist(s2, c.name + '\'da sıkıyönetim tutmadı; huzursuzluk sürüyor.', 2, 'diplomacy'); CW.note(s2, 'diplomacy', c.name + ': sıkıyönetim başarısız', 'Kriz bir yıl içinde yeniden alevlenebilir.', 'country:' + c.id, true); } } },
         { t: 'Askerî müdahale (Sovyet ve müttefik birlikleri)', danger: true, later: 'Korku uzun sürer, ama halk unutmaz: ileride daha büyük bir kriz doğabilir.', eff: function (s2) {
           var wp = s2.orgs.WARSAW && s2.orgs.WARSAW.active ? 'Varşova Paktı birlikleri' : 'Sovyet birlikleri';
-          S.mood = 45; S.lt = 'hard'; S.crushed = s2.t; CW.Conseq.add(s2, 'satCrush', c.id, { hard: 1 }); CW.tens(s2, 6); s2.culture.soft -= 10; s2.culture.cred = Math.max(0, s2.culture.cred - 0.05); s2.us.hawk = Math.min(0.9, s2.us.hawk + 0.05);
+          S.mood = 45; S.lt = 'hard'; S.crushed = s2.t; CW.Conseq.add(s2, 'satCrush', c.id, { hard: 1 }); if (CW.Bloc) CW.Bloc.spill(s2, 'reform', c.id, 'force'); CW.tens(s2, 6); s2.culture.soft -= 10; s2.culture.cred = Math.max(0, s2.culture.cred - 0.05); s2.us.hawk = Math.min(0.9, s2.us.hawk + 0.05);
           s2.counters.interventions = (s2.counters.interventions || 0) + 1; cohEast(s2, -0.03);
           ['FRA', 'ITA', 'GBR', 'BRD', 'YUG', 'CHN', 'IND'].forEach(function (id) { rem(s2, id, 'intervention', -6, c.name + '\'a Sovyet müdahalesi'); });
           CW.Politics.factionShock(s2, { hard: 4, mil: 2, reform: -6 });
