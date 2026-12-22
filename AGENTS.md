@@ -39,7 +39,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 
 ```
 node tools/build.cjs
-npm run test:quick                # QUICK=1: yavaş testler atlanır (~1 dk); geliştirme sırasında
+npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
 node tests/run-tests.cjs          # 306 test (V0.9.7.1), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)

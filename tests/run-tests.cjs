@@ -2,8 +2,8 @@
 const load = require('./load.cjs'), AP = require('./autoplay.cjs');
 const CW = load();
 const results = []; let pass = 0, fail = 0;
-// V0.8.1: QUICK=1 ile son ölçümde 1,5 saniyeden uzun süren testler atlanır (hızlı denetim seti)
-const QUICK = !!process.env.QUICK; let skipped = 0; const SLOW = new Set();
+// V0.8.1: --quick (ya da QUICK=1) ile son ölçümde 1,5 saniyeden uzun süren testler atlanır (hızlı denetim seti)
+const QUICK = !!process.env.QUICK || process.argv.includes('--quick'); let skipped = 0; const SLOW = new Set();
 if (QUICK) { try { require('fs').readFileSync(__dirname + '/test-results.txt', 'utf8').split('\n').forEach(l => { const p = l.split(' | '); if (p.length >= 4 && +p[p.length - 1] > 1500) SLOW.add(p[1]); }); } catch (e) { } }
 function T(name, fn) { if (QUICK && SLOW.has(name)) { skipped++; return; } const t0 = Date.now(); try { const r = fn(); const ok = r === true || (r && r.ok); results.push([ok ? 'GEÇTİ' : 'KALDI', name, (r && r.info) || '', Date.now() - t0]); ok ? pass++ : fail++; } catch (e) { results.push(['HATA', name, e.message.split('\n')[0], Date.now() - t0]); fail++; } }
 const ng = (seed, leader) => CW.newGame({ seed: seed || 42, leader: leader || 'malenkov' });

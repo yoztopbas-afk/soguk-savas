@@ -6,7 +6,7 @@
   "scripts": {
     "build": "node tools/build.cjs",
     "test": "node tests/run-tests.cjs",
-    "test:quick": "QUICK=1 node tests/run-tests.cjs",
+    "test:quick": "node tests/run-tests.cjs --quick",
     "history": "node tests/history.cjs",
     "scenarios": "node tests/scenarios.cjs",
     "fuzz": "node tests/fuzz.cjs 4 600",
