@@ -20,6 +20,10 @@
   var coh = function (s, d) { var o = s.orgs.WARSAW && s.orgs.WARSAW.active ? s.orgs.WARSAW : s.orgs.COMECON; if (o && o.active) { o.cohOff = CW.clamp((o.cohOff || 0) + d, -0.4, 0.2); o.cohesion = CW.clamp(o.cohesion + d, 0, 1); } };
   var base = function (c, d) { c.relBase = c.relBase || {}; c.relBase.SU = CW.clamp((c.relBase.SU || 0) + d, -80, 60); };
 
+  Q.h = { def: def, rem: rem, base: base, alive: alive, mood: mood, coh: coh, sat: sat, others: others, allMood: allMood }; // consequence2.js ve bloc.js kullanır
+  // Aynı hesap aynı ülkede en çok TUNE.conseq.maxFire kez sonuç doğurur; sonra yeniden açılmaz
+  Q.spent = function (s, kind, cid) { var n = s.conseq && s.conseq.cnt ? s.conseq.cnt[kind + '|' + cid] || 0 : 0; return n >= TN().maxFire; };
+
   Q.get = function (s) { if (!s.conseq || !Array.isArray(s.conseq.list)) s.conseq = { list: [], log: [], fired: 0 }; return s.conseq; };
   Q.find = function (s, kind, cid) { return ((s.conseq && s.conseq.list) || []).filter(function (x) { return x.k === kind && x.c === cid; })[0] || null; };
 
@@ -70,9 +74,10 @@
   // ---------- Taahhüt açma / kapama ----------
   Q.add = function (s, kind, cid, o) {
     var K = Q.KINDS[kind]; if (!K || !alive(s, cid)) return null;
-    if (kind === 'chnRise' ? s.flags.chnEqualPact !== undefined : !(s.sats && s.sats[cid])) return null; // kabul edilmiş eşitlik yeniden talep edilmez
+    if (K.can ? !K.can(s, cid) : kind === 'chnRise' ? s.flags.chnEqualPact !== undefined : !(s.sats && s.sats[cid])) return null; // kabul edilmiş eşitlik yeniden talep edilmez
+    if (Q.spent(s, kind, cid)) return null;
     var S = Q.get(s), old = Q.find(s, kind, cid); if (old) { if (o && o.hard && !old.hard) { old.hard = 1; old.fear = 1; } return old; }
-    var x = { k: kind, c: cid, t: s.t, lvl: (o && o.lvl) || 1 }; if (o && o.hard) x.hard = 1;
+    var x = { k: kind, c: cid, t: s.t, lvl: (o && o.lvl) || 1 }; if (o && o.hard) x.hard = 1; if (o && o.amt) x.amt = o.amt; if (o && o.ref) x.ref = o.ref;
     K.init(s, x);
     if (kind === 'satCrush') Q.close(s, Q.find(s, 'satAid', cid), 'kriz bu kez güçle bastırıldı');
     S.list.push(x); return x;
@@ -92,9 +97,11 @@
       if (!K.due(s, x) || Q.pending(s)) return;
       // Aynı ülkede sistemik kriz dosyası açıkken ikinci dosya gelmez
       if (s.decisions.some(function (q) { return q.critical && ((q.ctx && q.ctx.cid === x.c) || q.ev === CW.Powers.SCRIPT[x.c]); })) return;
-      Q.close(s, x, 'sonuç doğurdu', true); s.conseq.fired++;
+      Q.close(s, x, 'sonuç doğurdu', true); s.conseq.fired++; var ck = x.k + '|' + x.c, cn = s.conseq.cnt = s.conseq.cnt || {}; cn[ck] = (cn[ck] || 0) + 1;
       if (s.sats && s.sats[x.c]) s.sats[x.c].last = s.t; // sistemik kriz aynı dönemde üst üste binmesin
-      CW.Events.queue(s, K.ev, { cid: x.c, from: x.t, lvl: x.lvl });
+      var cx = { cid: x.c, from: x.t, lvl: x.lvl }; if (x.amt) cx.amt = x.amt; if (x.ref && x.k === 'milCut') cx.ref = x.ref;
+      if (K.ctx) { var ex = K.ctx(s, x); Object.keys(ex).forEach(function (k) { cx[k] = ex[k]; }); }
+      CW.Events.queue(s, K.ev, cx);
     });
   };
   // Ülke dosyası: açık hesaplar (yalnız Moskova'nın kendi kararları ve bilinen koşullar)
@@ -111,7 +118,7 @@
     opts: function (s, x) {
       var c = s.countries[x.cid], S = s.sats[x.cid], cost = Q.aidCost(s, x), half = Math.round(cost / 2);
       return [
-        { t: 'Daha büyük paketi ver (' + cost + ' milyon $)', now: 'Hava belirgin düzelir; öteki müttefikler aynı muameleyi bekler.', later: 'Bağımlılık derinleşir: hava yine bozulursa talep daha da büyür.', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz (' + cost + ' milyon $ gerekli)'; },
+        { t: 'Daha büyük paketi ver (' + cost + ' milyon $)', now: 'Hava belirgin düzelir; öteki müttefikler aynı muameleyi bekler.', later: Q.spent(s, 'satAid', c.id) ? 'Bağımlılık kalıcılaşır; hava bozulursa açık bir kriz doğabilir.' : 'Bağımlılık derinleşir: hava yine bozulursa talep daha da büyür.', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz (' + cost + ' milyon $ gerekli)'; },
           eff: function (s2) { s2.econ.reserves -= cost; mood(S, 18); c.dep = (c.dep || 0) + 6; rem(s2, c.id, 'aid', 6, 'Moskova yeni yardım paketini verdi'); allMood(s2, c.id, -3); Q.add(s2, 'satAid', c.id, { lvl: x.lvl + 1 }); CW.hist(s2, c.name + ' ikinci kez Sovyet yardımıyla ayakta tutuldu; öteki müttefikler de pay istiyor.', 2, 'diplomacy'); } },
         { t: 'Yardımı ekonomik reforma bağla (' + half + ' milyon $)', now: 'Hava bir miktar düzelir; ülke reformcu çizgiye geçer. Sertlik yanlıları hoşnutsuz.', later: 'Bağımlılık hesabı kapanır, ama reformlar ileride siyasi taleplere dönüşebilir.', ok: function (s2) { return s2.econ.reserves >= half ? null : 'Yetersiz döviz (' + half + ' milyon $ gerekli)'; },
           eff: function (s2) { s2.econ.reserves -= half; S.lt = 'reform'; mood(S, 9); coh(s2, -0.02); CW.Politics.factionShock(s2, { hard: -4, reform: 3 }); rem(s2, c.id, 'aid', 3, 'Moskova reform şartıyla yardım etti'); CW.hist(s2, c.name + ' Sovyet desteğiyle ekonomik reformlara başladı.', 2, 'diplomacy'); } },
@@ -127,9 +134,9 @@
       return [
         { t: 'Geçmişin hatasını kabul et, itibarları iade et ve reforma izin ver', now: 'Hava ve güven belirgin düzelir, dünyada itibar artar. Sertlik yanlıları ve güvenlik kadroları öfkeli; Pakt uyumu azalır.', later: 'Eski hesap kapanır. Öteki başkentlerde de aynı istek yükselir.',
           eff: function (s2) { S.lt = 'reform'; delete S.crushed; mood(S, 24); rem(s2, c.id, 'renounce', 12, 'Moskova geçmişteki baskıyı kabul etti'); s2.culture.soft += 3; coh(s2, -0.04); allMood(s2, c.id, -3); CW.Politics.factionShock(s2, { hard: -7, sec: -4, reform: 6 }); CW.hist(s2, 'Moskova ' + c.name + '\'da geçmişte uygulanan baskıyı hata olarak tanımladı; reformların önü açıldı.', 3, 'diplomacy'); } },
-        { t: 'Yönetimi değiştir ve refah paketiyle zaman kazan (' + cost + ' milyon $)', now: 'Hava kısmen düzelir; sistem değişmez.', later: 'Bu kez para vaat etmiş oluruz: etkisi sönünce yeni bir yardım talebi doğar.', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz (' + cost + ' milyon $ gerekli)'; },
+        { t: 'Yönetimi değiştir ve refah paketiyle zaman kazan (' + cost + ' milyon $)', now: 'Hava kısmen düzelir; sistem değişmez.', later: Q.spent(s, 'satAid', c.id) ? 'Hareket yatışır, ama sorunlar çözülmez.' : 'Bu kez para vaat etmiş oluruz: etkisi sönünce yeni bir yardım talebi doğar.', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz (' + cost + ' milyon $ gerekli)'; },
           eff: function (s2) { s2.econ.reserves -= cost; mood(S, 14); delete S.crushed; rem(s2, c.id, 'aid', 4, 'Yönetim değişikliği ve refah paketi'); Q.add(s2, 'satAid', c.id); CW.hist(s2, c.name + '\'da yönetim değişti; Moskova refah paketiyle hareketi yatıştırdı.', 2, 'diplomacy'); } },
-        { t: 'Bir kez daha askerî müdahale', danger: true, now: 'Denetim hemen sağlanır. Güven çöker, gerilim artar, Batı\'da ve dünyada ağır itibar kaybı; reformcular kopar.', later: 'Korku yeniden başlar, ama aynı hesap daha ağır biçimde geri gelir.',
+        { t: 'Bir kez daha askerî müdahale', danger: true, now: 'Denetim hemen sağlanır. Güven çöker, gerilim artar, Batı\'da ve dünyada ağır itibar kaybı; reformcular kopar.', later: Q.spent(s, 'satCrush', c.id) ? 'Halk umudunu yitirir; ülke Moskova\'ya yalnız zorla bağlı kalır.' : 'Korku yeniden başlar, ama aynı hesap daha ağır biçimde geri gelir.',
           eff: function (s2) { CW.Military.intervene(s2, c.id, 'geri dönen hareket'); S.lt = 'hard'; S.mood = Math.max(S.mood, 42); S.crushed = s2.t; coh(s2, -0.03); s2.us.hawk = Math.min(0.9, s2.us.hawk + 0.05); } },
         { t: 'Kendi yoluna bırak: uydu statüsünü sona erdir', now: 'Ülke egemen bir stratejik ortak olur; dünya kamuoyunda itibar. Ordu ve sertlik yanlıları ağır tepki gösterir.', later: 'Öteki uydular aynı hakkı isteyebilir.',
           eff: function (s2) { CW.Diplomacy.applyStatus(s2, c.id, 'strategic', 'release'); coh(s2, -0.06); allMood(s2, c.id, -6); CW.Politics.factionShock(s2, { hard: -9, mil: -6, sec: -4, reform: 5 }); CW.hist(s2, c.name + ' Moskova\'nın onayıyla kendi yolunu seçti.', 3, 'diplomacy'); } }

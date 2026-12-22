@@ -2043,6 +2043,29 @@ T('V0.10 zincir: her seçenek uygulanır, uzun vadeyi söyler, geçersiz sayı �
   const s = satPlay(406); CW.Conseq.add(s, 'satAid', 'POL'); const c = cloneS(s), poor = satPlay(406); poor.econ.reserves = 0; CW.Events.queue(poor, 'cq_sat_aid', { cid: 'POL', from: 0, lvl: 1 }); const m0 = poor.sats.POL.mood, rp = pick(poor, 'cq_sat_aid', 0);
   return { ok: !bad.length && JSON.stringify(c.conseq) === JSON.stringify(s.conseq) && !rp.ok && poor.decisions.length === 1 && poor.sats.POL.mood === m0, info: n + ' seçenek' + (bad.length ? ' — ' + bad.join('; ') : '') + '; parasız seçenek: ' + rp.msg };
 });
+T('V0.10 zincir: kalkınma paketi yönetim değişince, savunma kesintisi gerilimde döner; onarılan hesap söner', () => {
+  const s = satPlay(407), C = s.countries.EGY; const r = CW.FX.pack(s, 'EGY', 1000), x = CW.Conseq.find(s, 'bigPack', 'EGY'); if (!r.ok || !x) return { ok: false, info: 'paket: ' + r.msg };
+  C.dep = 30; CW.Conseq.month(s); const early = s.decisions.length; C.leader = 'Yeni Lider'; CW.Conseq.month(s); const pack = s.decisions.filter(d => d.ev === 'cq_pack').length;
+  const m = satPlay(408), d0 = m.econ.policy.defense; CW.Economy.setPolicy(m, 'defense', d0 - 0.01); const small = CW.Conseq.find(m, 'milCut', 'SU'); CW.Economy.setPolicy(m, 'defense', d0 - 0.025); const y = CW.Conseq.find(m, 'milCut', 'SU');
+  m.factions.mil.app = 40; m.tension = 40; m.crisis = null; m.wars.forEach(w => { w.active = false; }); CW.Conseq.month(m); const calm = m.decisions.length; m.tension = 75; CW.Conseq.month(m); const mil = m.decisions.filter(d => d.ev === 'cq_mil_cut').length;
+  const b = satPlay(408); CW.Economy.setPolicy(b, 'defense', d0 - 0.03); CW.Economy.setPolicy(b, 'defense', d0); CW.Conseq.month(b);
+  return { ok: early === 0 && pack === 1 && !small && !!y && calm === 0 && mil === 1 && b.conseq.list.length === 0, info: 'paket dosyası ' + pack + ', ordu dosyası ' + mil + ', pay geri verilince: ' + (b.conseq.log[0] || {}).why };
+});
+T('V0.10 zincir: yalnız bırakma öteki müttefike yayılır; Batı açılımı ortodoks kanadı kaldırır; sol finansmanı iki yoldan döner', () => {
+  const a = satPlay(409); CW.remember(a, 'POL', 'SU', 'abandon', -12, 'test'); const x = CW.Conseq.find(a, 'abandon', 'POL'); a.rel.POL.SU.trust = 0; a.t++; Object.keys(a.rel).forEach(k => { a.rel[k].SU.trust = Math.max(a.rel[k].SU.trust, 40); }); a.rel.POL.SU.trust = 0; CW.Conseq.month(a); const none = a.decisions.length;
+  a.rel.CSK.SU.trust = 5; a.rel.CSK.USA.threat = 40; CW.Conseq.month(a); const d = a.decisions.find(q => q.ev === 'cq_abandon');
+  const w = satPlay(410); for (let i = 0; i < 3; i++) CW.Conseq.west(w); w.factions.hard.app = 60; CW.Conseq.month(w); const wn = w.decisions.length; w.factions.hard.app = 30; CW.Conseq.month(w); const wd = w.decisions.some(q => q.ev === 'cq_west');
+  const f = satPlay(411); f.kgb = f.kgb || {}; CW.KGB.init(f).st.ITA = { lvl: 2, since: 0 }; const op = CW.KGB.open(f, 'ITA', 'fund', { foc: 'left', lvl: 2 }), y = CW.Conseq.find(f, 'leftFund', 'ITA'); const g = cloneS(f); CW.KGB.expose(f, 'ITA', 'fund'); CW.Conseq.month(f); const ex = f.decisions.find(q => q.ev === 'cq_left');
+  g.countries.ITA.left += 0.06; g.countries.ITA.cp = Object.assign({ str: 0.2 }, g.countries.ITA.cp, { org: 0.6 }); CW.Conseq.month(g); const fr = g.decisions.find(q => q.ev === 'cq_left');
+  return { ok: !!x && none === 0 && d && d.ctx.by === 'CSK' && wn === 0 && wd && op.ok && !!y && ex && ex.ctx.exp === 1 && fr && fr.ctx.exp === 0, info: 'soran ülke ' + (d && d.ctx.by) + '; Batı ' + wd + '; ifşa ' + !!ex + ', halk cephesi ' + !!fr + ' ' + op.msg };
+});
+T('V0.10 zincir: yeni dosyaların her seçeneği uygulanır; aynı hesap en çok iki kez döner', () => {
+  let n = 0; const bad = [], L = [['cq_pack', { cid: 'EGY', amt: 1000 }], ['cq_mil_cut', { cid: 'SU', ref: 0.16 }], ['cq_abandon', { cid: 'POL', by: 'CSK' }], ['cq_west', { cid: 'SU' }], ['cq_left', { cid: 'ITA', exp: 1 }], ['cq_left', { cid: 'ITA', exp: 0 }]];
+  L.forEach(([ev, c]) => { const ctx = Object.assign({ from: 0, lvl: 1 }, c), k = CW.Events.options(satPlay(412), { kind: 'event', ev, ctx }).length;
+    for (let i = 0; i < k; i++) { const s = satPlay(412); s.power = 70; CW.Events.queue(s, ev, ctx); const o = CW.Events.options(s, s.decisions[0])[i], r = pick(s, ev, i); run(s, 6); n++; if (!r.ok || !o.now || !o.later || AP.badNumbers(s).length) bad.push(ev + '/' + i + ' ' + r.msg); } });
+  const s = satPlay(413), S = s.sats.POL; let f = 0; for (let i = 0; i < 6; i++) { S.lt = 'hard'; S.mood = 60; CW.Conseq.add(s, 'satAid', 'POL'); S.mood = 20; CW.Conseq.month(s); if (s.decisions.length) f++; s.decisions = []; }
+  return { ok: !bad.length && f === 2 && CW.Conseq.add(s, 'satAid', 'POL') === null, info: n + ' seçenek; aynı hesap ' + f + ' kez döndü' + (bad.length ? ' — ' + bad.join('; ') : '') };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

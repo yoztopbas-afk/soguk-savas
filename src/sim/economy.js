@@ -438,7 +438,7 @@
       if (key === 'defense' && +val > nc.defense + 0.005) return CW.fail('Prezidyum\'un yeni rota kararı ' + (nc.until - s.t) + ' ay daha savunma harcamasının artırılmasına izin vermiyor.');
       if ((key === 'foodSub' && +val < 2) || (key === 'consumerImports' && +val < 2)) return CW.fail('Prezidyum\'un yeni rota kararı ' + (nc.until - s.t) + ' ay daha tüketimden kısılmasına izin vermiyor.');
     }
-    if (LIM[key]) { val = +val; if (isNaN(val)) return CW.fail('Geçersiz değer'); P[key] = CW.clamp(val, LIM[key][0], LIM[key][1]); }
+    if (LIM[key]) { val = +val; if (isNaN(val)) return CW.fail('Geçersiz değer'); var old = P[key]; P[key] = CW.clamp(val, LIM[key][0], LIM[key][1]); if (key === 'defense' && CW.Conseq) CW.Conseq.defense(s, old, P.defense); }
     else if (key === 'foodSub') P.foodSub = CW.clamp(Math.round(+val), 0, 2);
     else if (key === 'wages') P.wages = CW.clamp(Math.round(+val), -1, 1);
     else if (key === 'consumerImports') P.consumerImports = CW.clamp(Math.round(+val), 0, 3);

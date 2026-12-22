@@ -107,7 +107,13 @@
       crushMood: 44,           // bastırılan hareketin geri döneceği hava eşiği
       fearLocal: 0.6,          // yerel sıkıyönetimin bıraktığı korku (askerî müdahale 1)
       fearBase: 0.004, fearLeader: 0.008, fearPress: 0.01, fearFlow: 0.25, fearFlowK: 0.04, // korkunun aylık dağılması
-      chnGrow: 1.5, chnMin: 1.3, chnGift: 0.05, chnLvl: 0.2 // Çin'in eşitlik isteyeceği büyüme katı
+      chnGrow: 1.5, chnMin: 1.3, chnGift: 0.05, chnLvl: 0.2, // Çin'in eşitlik isteyeceği büyüme katı
+      maxFire: 2,              // aynı hesap aynı ülkede en çok kaç kez sonuç doğurur
+      packDep: 15, packTrust: 10, // kalkınma paketi: bağımlılık eşiği; dostça pazarlık için güven
+      milCut: 0.02, milTension: 60, milMood: 48, // savunma payındaki kesinti; generallerin tepkisi için gerilim ve ordu desteği
+      shakyTrust: 25, shakyThreat: 15, // güvencesini sorgulayan müttefik: Moskova'ya güven üst sınırı, ABD'den tehdit alt sınırı
+      westWindow: 60, westSteps: 3, westHard: 40, westWin: 50, // Batı anlaşmaları (60 ayda), ortodoks hizip desteği, Merkez Komitesi eşiği
+      leftUp: 0.04, leftOrg: 0.35 // halk cephesi: solun artışı ve parti örgütü
     }
   };
 })();

@@ -292,6 +292,7 @@
       var heavy = { security_guarantee: 8, alliance: 8, base: 6, status: 6, mil_aid: 6, tech: c.field === 'defense' ? 5 : 0, aid: 2, credit: 1 }[c.type] || 0;
       if (heavy && c.from && c.to && c.from !== c.to) CW.Ties.backing(s, c.from, c.to, heavy, CW.cname(s, c.from) + ' rakibimiz ' + CW.cname(s, c.to) + ' ile ' + (Dp.TYPES[c.type] || 'anlaşma').toLowerCase() + ' yaptı');
     });
+    if (su && !extension && CW.Conseq) CW.Conseq.westTreaty(s, t); // V0.10
     if (su) CW.Economy.computeBudget(s);
     return CW.ok('Anlaşma imzalandı: ' + t.name, { treaty: t.id });
   };

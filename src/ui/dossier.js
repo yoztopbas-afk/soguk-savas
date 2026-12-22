@@ -10,6 +10,10 @@
   var flag = function (s, id) { return '<div class="dflag">' + CW.FLAG.svg(s, id, 46, 30) + '</div>'; };;
   var NEED_LBL = { dev: 'Kalkınma', security: 'Güvenlik', independence: 'Bağımsızlık', trade: 'Ticaret', tech: 'Teknoloji', ideology: 'İdeoloji', prestige: 'İtibar', territory: 'Toprak' };
 
+  U.accounts = function (s, id, title, who) {
+    var cq = CW.Conseq ? CW.Conseq.open(s, id) : []; if (!cq.length) return '';
+    return '<h3>' + title + '</h3>' + cq.map(function (q) { return '<div class="card small"><b>' + E(q.title) + '</b> <span class="muted">(' + CW.dateStr(q.t) + ')</span><br>' + E(q.owe) + '<br><span class="muted">' + who + '</span> ' + E(q.remembers) + '<br><span class="muted">Ne olabilir:</span> ' + E(q.watch) + '</div>'; }).join('');
+  };
   // ---------- SSCB ----------
   S.ussr = function (s) {
     var e = s.econ, L = CW.leader(s), pop = CW.Economy.popAll(s), cap = CW.Cap.state(s);
@@ -33,6 +37,7 @@
     if (B.main) items.push('<div class="bn" data-a="navTab" data-v="economy" data-k="eco" data-t="brief"><span class="bt"><b>' + E(B.main.text) + '</b><br><span class="muted">' + E(B.main.cause).slice(0, 120) + '</span></span></div>');
     s.decisions.filter(function (d) { return !d.critical; }).slice(0, 3).forEach(function (d) { items.push('<div class="bn" data-a="openDec" data-id="' + d.id + '"><span class="bt">' + E(d.title) + '</span></div>'); });
     h += items.join('') || '<p class="muted">Acil bir konu yok.</p>';
+    h += U.accounts(s, 'SU', 'İçeride açık hesaplar', 'Kim ne hatırlıyor:');
     h += '<p class="muted small" style="margin-top:8px">Haritada bir ülkeye tıklayarak diplomatik dosyasını açın.</p>';
     return { title: 'Sovyetler Birliği', html: h };
   };
@@ -58,8 +63,7 @@
       h += '<h3>Ne istiyor?</h3><table>' + pf.needs.map(function (n) { return '<tr><td style="width:90px"><b>' + NEED_LBL[n.k] + '</b></td><td class="small">' + E(n.text) + '</td></tr>'; }).join('') + '</table>';
       if (pf.expects.length) h += '<div class="small" style="margin-top:4px"><span class="muted">Moskova\'dan beklentisi:</span> ' + pf.expects.map(E).join('; ') + '</div>';
       h += '<h3>Tehdit algısı</h3><div class="small">' + (pf.threat ? 'Sovyetler Birliği\'nden: <b>' + pf.threat.su + '</b>/100' + (pf.threat.top && pf.threat.top[1] > 1 ? ' (başlıca neden: ' + E(pf.threat.top[0]) + ')' : '') + '. ABD\'den: ' + pf.threat.us + '/100.' : '') + (pf.foes.length ? '<br>Bölgesel düşmanlıklar: ' + pf.foes.map(function (f) { return E(CW.cname(s, f.id)) + ' (' + Math.round(f.v) + ')'; }).join(', ') : '') + '</div>';
-      var cq = CW.Conseq ? CW.Conseq.open(s, c.id) : [];
-      if (cq.length) h += '<h3>Bu ilişkide açık hesaplar</h3>' + cq.map(function (q) { return '<div class="card small"><b>' + E(q.title) + '</b> <span class="muted">(' + CW.dateStr(q.t) + ')</span><br>' + E(q.owe) + '<br><span class="muted">Karşı taraf ne hatırlıyor:</span> ' + E(q.remembers) + '<br><span class="muted">Ne olabilir:</span> ' + E(q.watch) + '</div>'; }).join('');
+      h += U.accounts(s, c.id, 'Bu ilişkide açık hesaplar', 'Karşı taraf ne hatırlıyor:');
       if (pf.disputes.length || pf.goodwill.length) {
         h += '<h3>Geçmiş</h3>';
         pf.disputes.forEach(function (m) { h += '<div class="small"><span class="muted">' + (m.t < 0 ? '1953 öncesi' : CW.dateStr(m.t)) + '</span> ' + E(m.text) + ' <b class="neg">' + CW.sgn(m.w, 1) + '</b></div>'; });
