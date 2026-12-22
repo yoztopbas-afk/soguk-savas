@@ -191,7 +191,7 @@
     var TF = CW.TUNE.fx, eCap = TF.energyMkt0 * Math.pow(1 + TF.energyMktGrow, Math.max(0, CW.year(s.t) - 1953)) * (CW.USStrat ? CW.USStrat.energy(s) : 1) * (s.flags.pipeline ? 1.3 : 1) /* V0.9: Avrupa'ya gaz boru hattı pazarı genişletir */, energyExp$ = eCap * (1 - Math.exp(-energyRaw$ / eCap)); e.energyMkt = energyRaw$ > 0 ? energyExp$ / energyRaw$ : 1;
     var rawExp$ = out.heavy * 0.02 * 1000 * E.RUB_USD / 12;
     var gold$ = P.gold > 0 ? Math.min(P.gold, e.gold) * 1.15 : 0; if (gold$) { e.gold -= Math.min(P.gold, e.gold); P.gold = 0; }
-    var tradeT = E.treatyTrade(s);
+    var tradeT = E.treatyTrade(s), usT = CW.USStrat ? CW.USStrat.tradeMult(s) : 1; if (usT !== 1) tradeT = Object.assign({}, tradeT, { exp: tradeT.exp * usT }); // V0.10: ekonomik kuşatma
     var exp$ = energyExp$ + rawExp$ + grainExp$ + tradeT.exp + gold$ + (e.armsExp || 0) / 12 + repFx;
     var machImp$ = (P.techImports ? 25 + 15 * L.foreigntrade : 0) * (s.us.cocom ? 0.6 : 1) * (1 + e.gdp / e.gdp0 * 0.3);
     var consImp$ = P.consumerImports * 20 * (1 + L.foreigntrade * 0.5);
@@ -438,7 +438,7 @@
       if (key === 'defense' && +val > nc.defense + 0.005) return CW.fail('Prezidyum\'un yeni rota kararı ' + (nc.until - s.t) + ' ay daha savunma harcamasının artırılmasına izin vermiyor.');
       if ((key === 'foodSub' && +val < 2) || (key === 'consumerImports' && +val < 2)) return CW.fail('Prezidyum\'un yeni rota kararı ' + (nc.until - s.t) + ' ay daha tüketimden kısılmasına izin vermiyor.');
     }
-    if (LIM[key]) { val = +val; if (isNaN(val)) return CW.fail('Geçersiz değer'); var old = P[key]; P[key] = CW.clamp(val, LIM[key][0], LIM[key][1]); if (key === 'defense' && CW.Conseq) CW.Conseq.defense(s, old, P.defense); }
+    if (LIM[key]) { val = +val; if (isNaN(val)) return CW.fail('Geçersiz değer'); var old = P[key]; P[key] = CW.clamp(val, LIM[key][0], LIM[key][1]); if (key === 'defense' && CW.Conseq) { CW.Conseq.arming(s, old, P.defense); CW.Conseq.defense(s, old, P.defense); } }
     else if (key === 'foodSub') P.foodSub = CW.clamp(Math.round(+val), 0, 2);
     else if (key === 'wages') P.wages = CW.clamp(Math.round(+val), -1, 1);
     else if (key === 'consumerImports') P.consumerImports = CW.clamp(Math.round(+val), 0, 3);

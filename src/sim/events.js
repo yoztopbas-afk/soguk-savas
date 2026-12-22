@@ -312,7 +312,7 @@
   def({ id: 'military_plot', defIdx: 1, cat: 'politics', critical: true, title: 'Ordu içinde hoşnutsuzluk',
     text: 'Askerî istihbarat, bazı mareşallerin savunma bütçesindeki kesintiler ve "ülkenin zayıflatılması" gerekçesiyle siyasi yönetime karşı temaslar kurduğunu bildiriyor.',
     opts: [
-      { t: 'Savunma bakanını değiştir', eff: function (s) { var best = CW.Politics.available(s).filter(function (c) { return !c.office && c.faction !== 'mil' && c.sk.mil >= 4; }).sort(function (a, b) { return b.loyal - a.loyal; })[0]; if (best) { CW.Politics.appoint(s, 'defense', best.id); } shock(s, { mil: -5 }); } },
+      { t: 'Savunma bakanını değiştir', ok: function (s) { return CW.Politics.appointWhy(s, 'defense'); }, eff: function (s) { var best = CW.Politics.available(s).filter(function (c) { return !c.office && c.faction !== 'mil' && c.sk.mil >= 4; }).sort(function (a, b) { return b.loyal - a.loyal; })[0]; if (best) { CW.Politics.appoint(s, 'defense', best.id); } shock(s, { mil: -5 }); } },
       { t: 'Savunma bütçesini artır', eff: function (s) { s.econ.policy.defense = Math.min(0.3, s.econ.policy.defense + 0.015); shock(s, { mil: 12 }); } },
       { t: 'Görmezden gel', eff: function (s) { if (CW.chance(s, 0.35)) { var c = CW.Politics.successionCandidates(s)[0]; if (c) Ev.oust(s, c.c.id, 'askerî destekli bir saray darbesiyle devrildi'); } } }
     ] });

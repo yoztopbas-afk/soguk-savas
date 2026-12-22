@@ -59,7 +59,7 @@
       tBase: 22, tPower: 0.9, tParty: 0.7, tPlan: 2, tFac: 0.6, tAdm: 3, rate: 0.03,
       throneLoyal: 0.12,          // liderliğe oynayanın sadakat kaybı = destek × k
       empOk: 8, empBad: -12, retireMood: 5,
-      challengeAt: 65, challengePower: 50, challengeCd: 30, concede: 35, winAt: 15,
+      challengeAt: 55, challengePower: 52, challengeCd: 30, concede: 35, winAt: 15,
       denounceEvery: 30, decadeBoost: 8, planBoost: 2
     },
     // --- V0.8.7: Beş yıllık planlar (plan.js). KALİBRASYON ---
@@ -104,13 +104,17 @@
     // --- V0.10: rutin dosyaların devri (routine.js) — KALİBRASYON ---
     rout: { same: 2, cap: 0.08 }, // kaç aynı cevaptan sonra devredilebilir; bakanlığın tek dosyada kullanabileceği döviz payı
     // --- V0.10: ABD'nin karşı stratejisi (usstrat.js) — KALİBRASYON ---
-    uss: { altMax: 0.18, cocom: 1.08, space: 3.5, med: 2, gap: 24 }, // alternatif enerjinin en yüksek pazar kaybı; CoCom araştırma maliyeti; iş birliği eşikleri; teklifler arası en az süre (ay)
+    uss: { altMax: 0.18, cocom: 1.08, space: 3.5, med: 2, gap: 24,
+      // Ekonomik blok ve Çin çizgileri: 10 yıllık artış ve düzey ölçekleri (dünya ekonomisi payı); basamak süreleri (ay); basamak başına ihracat kaybı; dosya aralığı; yaptırım süresi ve kaybı
+      ecGrow: 0.02, ecLevel: 0.05, chnGdp: 0.24, chnTrust: 45, lvl2: 36, lvl3: 84, tradeHit: 0.05, evGap: 30, sancLen: 36, sancHit: 0.12, cutRank: 0.5 }, // alternatif enerjinin en yüksek pazar kaybı; CoCom araştırma maliyeti; iş birliği eşikleri; teklifler arası en az süre (ay)
     // --- V0.10: toplumun gelişme aşamaları (society.js) — KALİBRASYON ---
     soc: { ls: 2, edu: 0.3, eduMax: 0.9, gain: 1.3 }, // yaşam standardının ve birikmiş eğitimin düzeye katkısı; aşama başına memnuniyet kazancı
     // --- V0.10: çok aşamalı blok içi krizler (bloc.js) — KALİBRASYON ---
     bloc: { thr: 38, up: 0.3, rest: 30, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22 }, // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği
     // --- V0.10: Prezidyum hafızası ve ittifakları (alliance.js) — KALİBRASYON ---
-    alli: { half: 48, memMax: 14, join: 4, stick: 1.5, leadAmb: 0.45, turnAt: 72, ally: 3, voteMax: 8, succ: 4, heir: 14, heirBoost: 6, raceGap: 96, raceTenure: 96, raceAge: 68, raceClose: 14 }, // hafızanın yarı ömrü (ay); ittifak eşiği; müttefik başına liderlik desteği ve halef puanı; veliaht yarışı koşulları
+    alli: { half: 48, memMax: 14, join: 4, stick: 1.5, leadAmb: 0.45, turnAt: 72, ally: 5, voteMax: 8, succ: 7, heir: 14, heirBoost: 6, raceGap: 96, raceTenure: 96, raceAge: 68, raceClose: 14,
+      // İttifakın siyasi gücü: yasa oylamasında kişi başına ağırlık ve tavan; kırgınlığın ölçüsü; atamaya itiraz eşikleri; siyasi fatura koşulları; ortak kırgınlığın meydan okumaya katkısı; yarışı kaybeden önderin yeni lidere karşı ilk desteği
+      lawK: 0.018, lawMax: 0.09, lawMin: 0.15, hostAt: 60, hostSpan: 30, vetoHost: 0.35, vetoPower: 50, demGap: 48, demAge: 12, demHost: 0.3, demPart: 0.55, resentK: 0.45, resentMax: 14, loserBoost: 12 }, // hafızanın yarı ömrü (ay); ittifak eşiği; müttefik başına liderlik desteği ve halef puanı; veliaht yarışı koşulları
     // --- V0.10: ülkelerin stratejik hedefleri (goals.js) — KALİBRASYON ---
     goals: { min: 0.35, balance: 35, leadDrift: 1.5 }, // hedef eşiği; bağlantısız ülkenin denge aradığı güven farkı; önderlik isteyen ortağın yıllık soğuması
     // --- V0.10: karar zincirleri (consequence.js) — KALİBRASYON ---
@@ -125,6 +129,8 @@
       milCut: 0.02, milTension: 60, milMood: 48, // savunma payındaki kesinti; generallerin tepkisi için gerilim ve ordu desteği
       shakyTrust: 25, shakyThreat: 15, // güvencesini sorgulayan müttefik: Moskova'ya güven üst sınırı, ABD'den tehdit alt sınırı
       westWindow: 60, westSteps: 3, westHard: 40, westWin: 50, // Batı anlaşmaları (60 ayda), ortodoks hizip desteği, Merkez Komitesi eşiği
+      waveFear: 0.4, purgePower: 38, armUp: 0.03, armSat: 46, armDrop: 3, armGrowth: 0.012, // tutuklama dosyasının açıldığı güç; silahlanma sayılan artış ve hesabın sorulduğu koşullar
+      blocMin: 4, blocGrow: 1.4, pressSat: 48, pressNat: 48, // ekonomik blok: en az ortak ve büyüme katı; açık basın: memnuniyet ve ulusal talep eşiği
       leftUp: 0.04, leftOrg: 0.35 // halk cephesi: solun artışı ve parti örgütü
     }
   };

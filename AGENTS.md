@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 329 test (V0.10), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 336 test (V0.10), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -78,6 +78,8 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10 blok krizi `CW.Bloc` (`s.blocs`): aynı anda tek büyük kriz; `sat_crisis` bu sırada açılmaz.
 - V0.10 toplum aşaması `CW.Society` takvime bağlanmaz; memnuniyet kalemlerinin ağırlığını değiştirir. Gelişmek tek başına memnuniyeti düşürmemeli (testi var).
 - V0.10 ABD karşılığı `CW.USStrat` (`s.uss`): yeni karşılık `LINES` içine ölçü + gerekçe metni + aylık etkiyle, yeni iş birliği teklifi `COOP` içine koşulla eklenir.
+- V0.10 ittifakların siyasi gücü (`Alliance.lawBloc`, `veto`, `demand`): yasa desteğini her zaman `Politics.lawSupport().total` ile, atama engelini `Politics.appointWhy` ile okuyun; arayüzde nedeni yazın.
+- V0.10 zincir sayısı yapay artırılmaz: yeni taahhüt yalnız oyuncunun gerçek eylemiyle açılır. Denge değişikliğinde `tools/measure-strategies.cjs` ile yedi oynayışı üç tohumda ölçün; zincirin kaynağı (eylem/seçim/varsayılan) raporda yazar.
 - V0.10 sunum `CW.Stage` yalnızca okur; sahne ekranları `ui/scene.js`. Yaşanmamış olay ya da uydurma basın metni eklenmez.
 - V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.

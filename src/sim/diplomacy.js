@@ -831,7 +831,7 @@
       if (vote <= 0.5) { X.flags.refFail = s.t; X.flags[rk] = s.t; s.rel[cid].SU.trust = CW.clamp(s.rel[cid].SU.trust - 6, -100, 100); X.stab = Math.max(0.05, X.stab - 0.05); CW.remember(s, cid, 'SU', 'snub', -6, 'Birliğe katılım halkoylamasında reddedildi'); CW.hist(s, X.name + '\'da SSCB\'ye katılım halkoylamasında reddedildi (%' + CW.fmt(vote * 100) + ' evet).', 2, 'diplomacy'); return CW.fail('Halkoylaması reddetti (%' + CW.fmt(vote * 100) + ' evet; tahmin %' + CW.fmt(yes * 100) + '). Yeni oylama en erken 3 yıl sonra.'); }
       CW.hist(s, X.name + ' halkoylamasında SSCB\'ye katılımı kabul etti (%' + CW.fmt(vote * 100) + ' evet).', 2, 'diplomacy');
     }
-    Dp.applyStatus(s, cid, st, 'voluntary');
+    Dp.applyStatus(s, cid, st, 'voluntary'); if (CW.Conseq) CW.Conseq.blocStep(s);
     return CW.ok(X.name + ' ile yeni statü: ' + CW.World.statusName(st));
   };
 
@@ -903,6 +903,7 @@
     if (s.orgs[id] && s.orgs[id].active) return CW.fail('Bu kuruluş zaten var');
     var o = Dp.foundOrg(s, id, 'SU', ['SU'].concat(inv), { name: spec.name, type: spec.type, ben: ben, note: 'Moskova tarafından kuruldu' });
     if (!o) { if (oldUid === undefined) delete s.uid; else s.uid = oldUid; return CW.fail('Davet edilen ülkelerin hiçbiri katılmayı kabul etmedi.'); }
+    if (spec.type === 'economic' && CW.Conseq) CW.Conseq.blocStep(s);
     var declined = inv.filter(function (x) { return o.members.indexOf(x) < 0; });
     return CW.ok(o.name + ' kuruldu. Üyeler: ' + o.members.map(function (m) { return CW.cname(s, m); }).join(', ') + (declined.length ? '. Reddedenler: ' + declined.map(function (m) { return CW.cname(s, m); }).join(', ') : ''));
   };

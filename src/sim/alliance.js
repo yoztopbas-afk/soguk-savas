@@ -4,6 +4,8 @@
 //  İttifak (s.palli.list): ortak hizip, ortak kırgınlık ya da yakın görüşle kurulur; önder etrafında 1–3 müttefik. Savaş oylamasında
 //   önderin yönüne çekilir, meydan okumada ve halefiyette önderi destekler; biri uzaklaştırılırsa ötekiler küser.
 //  İhanet: lidere bağlılığı yükselen müttefik saf değiştirir; iki kişi on yıl yeniden ittifak kurmaz.
+//  Siyasi güç: kırgın ittifak yasa oylamasında topluca hayır der (lawBloc), zayıf liderin üyesini görevden almasını
+//   engeller (veto), karşılık ister (al_demand); talepleri reddedildikçe önderin liderlik desteği büyür (resent).
 //  Veliaht yarışı: uzun süren ya da yaşlanan liderlikte, lider güçlüyken de başlar; nedeni dosyada yazılır.
 // Rastgelelik kullanmaz. Katsayılar CW.TUNE.alli.
 (function () {
@@ -24,6 +26,9 @@
     westOpen: { t: 'Batı\'ya açılım', f: { hard: -5, sec: -2, reform: 3, techno: 2 } },
     satCrush: { t: 'müttefik ülkede güç kullanılması', f: { reform: -4, hard: 3, mil: 2 } },
     abandon: { t: 'bir müttefikin yalnız bırakılması', f: { mil: -3, hard: -3 } },
+    purge: { t: 'bir Prezidyum üyesinin tutuklanması', f: { appar: -5, reform: -6, techno: -3, mil: -2, sec: 3 } },
+    armsUp: { t: 'silahlanma programı', f: { mil: 5, hard: 2, techno: -3, reform: -3 } },
+    openPress: { t: 'basının açılması', f: { hard: -5, sec: -4, appar: -2, reform: 5 } },
     destalin: { t: 'Stalin\'in mirasının eleştirilmesi', f: { hard: -6, sec: -2, reform: 4 } }
   };
   L.recall = function (s, c, k, v, txt) {
@@ -88,7 +93,8 @@
   L.onRemoved = function (s, c, how) { if (!c) return; L.allies(s, c.id).forEach(function (id) { L.recall(s, s.chars[id], 'al_' + c.id, how === 'arrest' ? -9 : how === 'office' ? -4 : -6, 'müttefiki ' + c.name + (how === 'arrest' ? ' tutuklandı' : how === 'office' ? ' makamından alındı' : ' uzaklaştırıldı')); }); L.recall(s, c, 'self', -4, 'görevden alınması'); };
   L.onRaised = function (s, c) { if (!c) return; L.recall(s, c, 'self', 4, 'göreve getirilmesi'); L.allies(s, c.id).forEach(function (id) { L.recall(s, s.chars[id], 'al_' + c.id, 2, 'müttefiki ' + c.name + ' yükseltildi'); }); };
   // Yeni lider önceki liderin hesabını yalnızca kısmen devralır; veliahtlık sona erer
-  L.newLeader = function (s, c) { Object.values(s.chars).forEach(function (x) { delete x.heir; if (x.mem) x.mem.forEach(function (m) { m.v = CW.round(m.v * 0.4, 2); }); }); delete c.mem; delete s.flags.heirAt; };
+  // İttifakı olan ve seçimi kaybeden aday yarışı bırakmaz: yeni lidere karşı destekçileriyle başlar
+  L.newLeader = function (s, c) { rd(s).list.forEach(function (p) { var a = s.chars[p.lead]; if (a && a.id !== c.id && a.goal && a.goal.k === 'throne' && p.m.length) lift(s, a, T().loserBoost); }); Object.values(s.chars).forEach(function (x) { delete x.heir; if (x.mem) x.mem.forEach(function (m) { m.v = CW.round(m.v * 0.4, 2); }); }); delete c.mem; delete s.flags.heirAt; };
   L.removeNote = function (s, id) { var a = L.allies(s, id); return a.length ? names(s, a) + ' bunu unutmaz (sadakat −6)' : ''; };
   // Savaş oylaması: müttefikler önderin yönüne çekilir
   L.votes = function (s, votes) {
@@ -97,12 +103,80 @@
     return votes;
   };
 
+  // ---------- Siyasi güç: yasalar, atamalar, siyasi fatura ----------
+  // Kırgınlık (0–1): ittifakın lidere ortalama uzaklığı; liderliğe oynayan önder en az 0,5 sayılır
+  L.host = function (s, p) {
+    var ids = [p.lead].concat(p.m), a = CW.sum(ids, function (i) { return CW.clamp((T().hostAt - s.chars[i].loyal) / T().hostSpan, 0, 1); }) / ids.length, g = s.chars[p.lead].goal;
+    return g && g.k === 'throne' ? Math.max(0.5, a) : a;
+  };
+  L.leaning = function (s, p, law, to) { var dir = Math.sign(to - s.laws[law]), ids = [p.lead].concat(p.m); return CW.sum(ids, function (i, n) { return (CW.DATA.factions[s.chars[i].faction].pref[law] || 0) * dir * (i === p.lead ? 2 : 1); }) / (ids.length + 1); };
+  // Yasa oylaması: kırgın ittifak karşı olduğu düzenlemeye topluca hayır der; istediği düzenlemeyi destekler
+  L.lawBloc = function (s, law, to) {
+    var out = { v: 0, by: [] }, t = T();
+    rd(s).list.forEach(function (p) {
+      if (!s.chars[p.lead] || p.m.some(function (i) { return !s.chars[i]; })) return;
+      var m = L.leaning(s, p, law, to), h = L.host(s, p), n = 1 + p.m.length, v = 0;
+      if (m <= -t.lawMin) v = -t.lawK * n * (0.35 + 0.65 * h) * Math.min(1, -m); else if (m >= t.lawMin) v = t.lawK * 0.7 * n * (1 - 0.6 * h) * Math.min(1, m);
+      if (Math.abs(v) >= 0.005) { out.v += v; out.by.push({ lead: p.lead, m: p.m.slice(), v: v }); }
+    });
+    out.v = CW.clamp(out.v, -t.lawMax, t.lawMax); out.by.sort(function (a, b) { return a.v - b.v; }); return out;
+  };
+  L.blocName = function (s, b) { return s.chars[b.lead].name + ' ittifakı (' + (1 + b.m.length) + ' üye)'; };
+  // Geçen yasa: karşı çıkan ittifak hatırlar, destekleyen memnun olur
+  L.onLaw = function (s, law, to) {
+    var n = CW.DATA.laws[law].name.toLocaleLowerCase('tr');
+    L.lawBloc(s, law, to).by.forEach(function (b) { [b.lead].concat(b.m).forEach(function (i) { L.recall(s, s.chars[i], 'law', b.v < 0 ? -4 : 3, n + (b.v < 0 ? ' düzenlemesinin itirazına rağmen çıkması' : ' düzenlemesinin çıkması')); }); });
+  };
+  // Atama ve uzaklaştırma: lider zayıfsa kırgın ittifak üyesinin görevden alınmasını Prezidyum'da engeller
+  L.veto = function (s, id) {
+    var p = s.presidium.indexOf(id) >= 0 ? L.of(s, id) : null; if (!p || p.m.length < 2 || s.power >= T().vetoPower) return null;
+    return L.host(s, p) >= T().vetoHost ? 'Prezidyum onaylamıyor: ' + s.chars[p.lead].name + ' ittifakı (' + (1 + p.m.length) + ' üye), ' + s.chars[id].name + ' için verilen görevden alma kararına karşı çıkıyor. Liderlik gücü ' + T().vetoPower + ' olmalı (şu an ' + CW.fmt(s.power) + ') ya da ittifak bölünmeli.' : null;
+  };
+  // Ortak kırgınlık önderin liderlik desteğini büyütür
+  L.resent = function (s, id) { var p = L.of(s, id); return p && p.lead === id && p.m.length ? Math.min(T().resentMax, CW.sum(p.m, function (i) { return Math.max(0, 50 - s.chars[i].loyal); }) / p.m.length * T().resentK * Math.min(1, p.m.length / 2)) : 0; };
+  L.demand = function (s) {
+    var P = rd(s), t = T(); if (s.t % 3 !== 2 || (P.dem !== undefined && s.t - P.dem < t.demGap) || s.decisions.some(function (d) { return /^(al_demand|amb_challenge|succession)$/.test(d.ev || ''); })) return null;
+    var out = null; P.list.some(function (p) {
+      if (p.m.length < 2 || s.t - p.since < t.demAge || L.host(s, p) < t.demHost) return false;
+      var ids = [p.lead].concat(p.m), pl = s.pendingLaws.filter(function (l) { return L.leaning(s, p, l.law, l.to) <= -t.lawMin; })[0];
+      if (pl) { out = { lead: p.lead, k: 'law', law: pl.law, to: pl.to }; return true; }
+      var best = null; ids.forEach(function (i) { var c = s.chars[i]; if (c.office) return; Object.keys(s.inst).forEach(function (k) { var h = s.inst[k].head; if (k === 'party' && c.id !== p.lead || ids.indexOf(h) >= 0 || h === s.leaderId) return; var v = c.sk[CW.DATA.institutions[k].skill] + (i === p.lead ? 2 : 0); if (!best || v > best.v) best = { v: v, who: i, inst: k }; }); });
+      if (best) { out = { lead: p.lead, k: 'office', who: best.who, inst: best.inst }; return true; }
+      return false;
+    });
+    return out;
+  };
+  var each = function (s, x, v, txt) { var p = L.of(s, x.lead); [x.lead].concat(p ? L.allies(s, x.lead) : []).forEach(function (i) { L.recall(s, s.chars[i], 'dem', v, txt); }); };
+  var weakest = function (s, x) { return L.allies(s, x.lead).map(function (i) { return s.chars[i]; }).sort(function (a, b) { return b.loyal - a.loyal || (a.id < b.id ? -1 : 1); })[0] || null; };
+  var here = function (s, x) { var p = L.of(s, x.lead); return p && p.lead === x.lead ? null : 'İttifak artık dağılmış'; };
+  CW.Events.DEFS.al_demand = {
+    id: 'al_demand', title: 'Prezidyum\'da bir ittifak karşılık istiyor', cat: 'politics', defIdx: 1,
+    text: function (s, x) {
+      var a = L.allies(s, x.lead);
+      return s.chars[x.lead].name + (a.length ? ', ' + names(s, a) + ' adına da' : '') + ' konuşuyor: ' + (x.k === 'law' ? 'hazırlanan "' + CW.DATA.laws[x.law].levels[x.to] + '" düzenlemesinin (' + CW.DATA.laws[x.law].name.toLocaleLowerCase('tr') + ') geri çekilmesini istiyor.' : s.inst[x.inst].name + ' başkanlığını ' + (x.who === x.lead ? 'kendisi' : s.chars[x.who].name) + ' için istiyor.') + ' Reddederseniz bunu bir sonraki oylamada ve liderlik tartışmasında hatırlayacaklar.';
+    },
+    opts: function (s, x) {
+      var w = weakest(s, x), ld = s.chars[x.lead], law = x.k === 'law', P = CW.DATA;
+      return [
+        law ? { t: 'Düzenlemeyi geri çek', now: 'İttifak yatışır; düzenleme düşer, reformcular ve teknokratlar kırılır.', later: 'Aynı düzenlemeyi ileride yeniden önerebilirsiniz; ittifak yine karşı oy verir.', ok: function (s2) { return s2.pendingLaws.some(function (l) { return l.law === x.law; }) ? null : 'Düzenleme artık beklemede değil'; },
+          eff: function (s2) { s2.pendingLaws = s2.pendingLaws.filter(function (l) { return l.law !== x.law; }); each(s2, x, 5, 'itiraz ettikleri düzenlemenin geri çekilmesi'); CW.Politics.factionShock(s2, { reform: -4, techno: -2 }); CW.hist(s2, ld.name + ' ittifakının baskısıyla ' + P.laws[x.law].name.toLocaleLowerCase('tr') + ' düzenlemesi geri çekildi.', 2, 'politics'); } }
+          : { t: 'Makamı ver: ' + s.chars[x.who].name, now: 'İttifak yatışır; görevden alınan başkan ve hizbi kırılır.', later: 'İttifak devlet aygıtında yer edinir: kilit makam hizbinin desteğini artırır.', ok: function (s2) { var c = s2.chars[x.who]; return !c.alive || c.retired || c.arrested || s2.inst[x.inst].head === x.who ? 'Atama artık geçerli değil' : L.veto(s2, s2.inst[x.inst].head); },
+          eff: function (s2) { CW.Politics.appoint(s2, x.inst, x.who); each(s2, x, 5, 'istedikleri makamın verilmesi'); } },
+        { t: 'Uzlaş: hizbine kadro ve söz hakkı ver', now: 'Liderlik gücü −3; ' + P.factions[ld.faction].name + ' hizbi güçlenir.', later: 'Talep kapanmaz, ertelenir: koşullar sürerse yıllar sonra yeni bir faturayla dönerler.', eff: function (s2) { s2.power = Math.max(0, s2.power - 3); var m = {}; m[ld.faction] = 5; CW.Politics.factionShock(s2, m); s2.factions[ld.faction].str += 0.01; CW.Politics.normFac(s2); each(s2, x, 1, 'talepleri için uzlaşılması'); } },
+        { t: 'Reddet', now: 'Liderlik gücü +1; ittifakın bütün üyeleri kırılır.', later: 'Önderin liderlik için topladığı destek büyür; zayıflarsanız açık meydan okuma gelebilir.', eff: function (s2) { s2.power = Math.min(100, s2.power + 1); each(s2, x, -7, 'taleplerinin reddedilmesi'); lift(s2, ld, 8); } },
+        { t: 'İttifakı böl' + (w ? ' (yanınıza çekilecek üye: ' + w.name + ')' : ''), now: w ? w.name + ' ittifaktan ayrılır; ' + ld.name + ' ihaneti size yazar.' : 'Koparılacak müttefik yok.', later: 'İkisi on yıl yeniden ittifak kurmaz; önder daha yalnız ama daha kararlı bir rakip olur.', ok: function (s2) { return here(s2, x) || (s2.power < 40 ? 'Liderlik gücü en az 40 olmalı' : null); },
+          eff: function (s2) { var p = L.of(s2, x.lead), c = weakest(s2, x); if (!p || !c) return; st(s2).bet[pk(x.lead, c.id)] = s2.t; p.m.splice(p.m.indexOf(c.id), 1); L.recall(s2, c, 'dem', 7, 'liderin güvenini kazanması'); L.recall(s2, ld, 'dem', -8, 'müttefiki ' + c.name + ' için yapılan pazarlık'); lift(s2, ld, 3); if (!p.m.length) st(s2).list.splice(st(s2).list.indexOf(p), 1); CW.hist(s2, c.name + ', ' + ld.name + ' ittifakından koparıldı.', 1, 'politics'); } }
+      ];
+    }
+  };
+
   // ---------- Aylık adım ----------
   L.month = function (s) {
     if (!CW.Ambition) return;
     if (s.flags.destalin && !s.flags.alDest) { s.flags.alDest = 1; if (s.t > 0) L.event(s, 'destalin'); }
     var P = st(s), gone = P.list.some(function (p) { return s.presidium.indexOf(p.lead) < 0 || p.lead === s.leaderId || p.m.some(function (i) { return s.presidium.indexOf(i) < 0 || i === s.leaderId; }); });
     if (gone || s.t % 3 === 0) L.rebuild(s);
+    var Dm = L.demand(s); if (Dm) { P.dem = s.t; CW.Events.fire(s, 'al_demand', Dm); }
     var R = L.race(s); if (R) { s.flags.heirAt = s.t; CW.Events.fire(s, 'heir_race', R); }
   };
   L.race = function (s) {

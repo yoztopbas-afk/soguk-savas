@@ -65,7 +65,7 @@
           eff: function (s2) { s2.econ.reserves -= cost; s2.flags.defRef = s2.econ.policy.defense; s2.sci.lvl.defense = CW.round(s2.sci.lvl.defense + 0.04, 4); shock(s2, { mil: 5, techno: 4 }); CW.hist(s2, 'Orduda nitelik öncelikli modernizasyon programı başladı.', 2, 'politics'); } },
         { t: 'Kararın arkasında dur', now: 'Sivil ekonomi korunur; ordu ağır biçimde kırılır, liderlik gücünüz azalır.', later: 'Ordu, Prezidyum\'daki rakiplerinize daha kolay destek verir.',
           eff: function (s2) { s2.flags.defRef = s2.econ.policy.defense; shock(s2, { mil: -9, reform: 3, techno: 2 }); s2.power = Math.max(0, s2.power - 3); Object.keys(s2.chars).forEach(function (k) { var c = s2.chars[k]; if (c.alive && c.faction === 'mil') c.grudge = (c.grudge || 0) - 6; }); } },
-        { t: 'Savunma bakanını değiştir' + (b ? ': ' + b.name : ''), danger: true, now: 'Muhalefetin sözcüsü gider; ordu öfkelenir.', later: 'Görevden alınan komutanın yakınları kırgınlığı unutmaz.', ok: function (s2) { return !hd || hd.id === s2.leaderId || !b ? 'Görevden alınacak bir bakan yok' : s2.power < 45 ? 'Liderlik gücü en az 45 olmalı' : null; },
+        { t: 'Savunma bakanını değiştir' + (b ? ': ' + b.name : ''), danger: true, now: 'Muhalefetin sözcüsü gider; ordu öfkelenir.', later: 'Görevden alınan komutanın yakınları kırgınlığı unutmaz.', ok: function (s2) { return !hd || hd.id === s2.leaderId || !b ? 'Görevden alınacak bir bakan yok' : s2.power < 45 ? 'Liderlik gücü en az 45 olmalı' : CW.Politics.appointWhy(s2, 'defense'); },
           eff: function (s2) { s2.flags.defRef = s2.econ.policy.defense; CW.Politics.appoint(s2, 'defense', b.id); shock(s2, { mil: -4 }); } }
       ];
     } });

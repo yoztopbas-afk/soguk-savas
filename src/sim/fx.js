@@ -141,6 +141,7 @@
     f.bank = { t: s.t, cap: FX.BANK_COST, lent: 0, members: FX.allies(s).map(function (c) { return c.id; }), loans: {} };
     CW.hist(s, 'Moskova\'da Uluslararası Sosyalist Kalkınma Bankası kuruldu.', 3, 'diplomacy');
     CW.note(s, 'diplomacy', 'Sosyalist Kalkınma Bankası kuruldu', 'Üyeler sermaye koyuyor; banka gelişmekte olan ülkelere kredi verip altyapı projelerini finanse edecek. Batı finans sistemine bir alternatif.', 'economy');
+    if (CW.Conseq) CW.Conseq.blocStep(s);
     return CW.ok('Banka kuruldu: ' + f.bank.members.length + ' kurucu üye.');
   };
   // V0.9.7.1: banka muhasebesi — üyelerin katkısı kendi ekonomilerinden çıkar; krediler 10 yıl vadeli, %3 faizli; güveni çöken borçlu temerrüde düşebilir

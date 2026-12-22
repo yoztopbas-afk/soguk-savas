@@ -1,6 +1,7 @@
 // V0.10 Aşama 7: ABD'nin karşı stratejisi ve ortak çıkar (CW.USStrat).
 // Washington her yıl Moskova'nın son on yılını ölçer (ortak sayısı, petrol ülkeleri, Avrupa ile güven, savunma ve bilim payı);
-// en belirgin yönelişe karşılık verir. Karşılık, yöneliş sürdükçe etkisini uygular; yöneliş sönünce kalkar.
+// en belirgin iki yönelişe karşılık verir. Karşılık, yöneliş sürdükçe basamak yükseltir; yöneliş sönünce kalkar.
+// Ekonomik blok büyürse rakip teklif (us_rival) ve ikincil yaptırım (us_sanction) dosyaları gelir.
 // Ortak çıkar doğduğunda (silah, uzay, salgın, tahıl) gerçek iş birliği teklifi getirir; koşullar gerilim ve ihtiyaçtır.
 // Rastgelelik kullanmaz. Durum: s.uss = { h: [yıllık ölçüm], cur, alt, done, last }. Katsayılar CW.TUNE.uss.
 (function () {
@@ -12,12 +13,27 @@
   var ok = function (s, id) { return s.countries[id] && s.countries[id].alive && s.rel[id]; };
   var st = function (s) { if (!s.uss || !Array.isArray(s.uss.h)) s.uss = { h: [], cur: null, alt: 0, done: {} }; return s.uss; };
   X.partners = function (s) { return Object.values(s.countries).filter(function (c) { return c.alive && NEAR[c.suStatus] && s.rel[c.id]; }); };
+  // Moskova'nın ekonomik çevresi: yakın ortaklar ile SSCB önderliğindeki ekonomik kuruluşların bağımsız üyeleri (dünya ekonomisindeki pay; Çin ayrı ölçülür)
+  X.circle = function (s) {
+    var ids = {}; X.partners(s).forEach(function (c) { ids[c.id] = 1; });
+    Object.values(s.orgs).forEach(function (o) { if (o.active && o.leader === 'SU' && o.type === 'economic') o.members.forEach(function (m) { var c = s.countries[m]; if (c && c.alive && m !== 'SU' && ['satellite', 'soviet', 'annexed'].indexOf(c.suStatus) < 0) ids[m] = 1; }); });
+    delete ids.CHN; delete ids.SU; delete ids.USA; return Object.keys(ids).filter(function (k) { return ok(s, k); });
+  };
+  X.ecShare = function (s) {
+    var tot = s.econ.gdp * 3.8 + s.us.gdp; Object.values(s.countries).forEach(function (c) { if (c.alive && c.id !== 'USA' && c.id !== 'SU') tot += c.gdp; });
+    return tot ? CW.sum(X.circle(s), function (k) { return s.countries[k].gdp; }) / tot + (s.fx && s.fx.bank ? 0.01 : 0) : 0;
+  };
+  X.chn = function (s) { return ok(s, 'CHN') && !s.flags.sinoSplit && s.countries.CHN.gov === 'communist' ? s.countries.CHN.gdp / Math.max(1, s.us.gdp) : 0; };
   X.measure = function (s) {
     var e = EUR.filter(function (id) { return ok(s, id); });
-    return { t: s.t, bloc: X.partners(s).length, oil: CW.USGoals.oilDrift(s).length, eur: CW.round(CW.sum(e, function (id) { return s.rel[id].SU.trust; }) / Math.max(1, e.length), 1), def: CW.round(s.econ.policy.defense, 4), sci: CW.round(s.econ.policy.science, 4) };
+    return { t: s.t, bloc: X.partners(s).length, oil: CW.USGoals.oilDrift(s).length, ec: CW.round(X.ecShare(s), 4), eur: CW.round(CW.sum(e, function (id) { return s.rel[id].SU.trust; }) / Math.max(1, e.length), 1), def: CW.round(s.econ.policy.defense, 4), sci: CW.round(s.econ.policy.science, 4), chn: ok(s, 'CHN') && s.rel.CHN.SU.trust >= T().chnTrust ? CW.round(X.chn(s), 3) : 0 };
   };
   // Yönelişler: score (1 = belirgin), neden metni, karşılığın adı ve aylık etkisi
   X.LINES = {
+    econ: { score: function (a, b) { return b.ec === undefined ? 0 : Math.max((b.ec - (a.ec === undefined ? b.ec : a.ec)) / T().ecGrow, b.ec / T().ecLevel); }, why: function (a, b) { return 'Moskova merkezli ekonomik çevrenin dünya ekonomisindeki payı %' + CW.fmt((b.ec || 0) * 100, 1) + (a.ec !== undefined ? ' (' + Math.round((b.t - a.t) / 12) + ' yıl önce %' + CW.fmt(a.ec * 100, 1) + ')' : ''); }, name: 'Ekonomik kuşatma', txt: 'Washington ekonomik blokunuzu hedef alıyor: ortaklarınıza rakip kredi ve pazar, Sovyet ihracatına engel.',
+      month: function (s, L) { X.targets(s).forEach(function (id) { var r = s.rel[id]; r.USA.trust = CW.clamp(r.USA.trust + 0.1 * L.lvl, -100, 100); r.SU.econ = Math.max(0, r.SU.econ - 0.03 * L.lvl); }); } },
+    sino: { score: function (a, b) { return (b.chn || 0) / T().chnGdp; }, why: function () { return 'Moskova–Pekin ortaklığı büyüyor ve ABD karşısında tek blok görüntüsü veriyor'; }, name: 'Pekin\'e açılım', txt: 'Washington, Pekin\'i Moskova\'dan ayırmaya çalışıyor: gizli temaslar, ticaret vaatleri ve teknoloji önerileri.',
+      month: function (s, L) { if (!ok(s, 'CHN')) return; var r = s.rel.CHN; r.USA.trust = CW.clamp(r.USA.trust + 0.12 * L.lvl, -100, 100); r.SU.trust = CW.clamp(r.SU.trust - 0.05 * L.lvl, -100, 100); } },
     bloc: { score: function (a, b) { return (b.bloc - a.bloc) / 3; }, why: function (a, b) { return 'ortak ülke sayınız arttı (' + a.bloc + ' → ' + b.bloc + ')'; }, name: 'Alternatif kredi ve ticaret', txt: 'Washington, Moskova\'ya yaklaşan ülkelere kendi kredi ve pazar teklifini götürüyor.',
       month: function (s) { X.targets(s).forEach(function (id) { var r = s.rel[id]; r.USA.trust = CW.clamp(r.USA.trust + 0.2, -100, 100); r.SU.econ = Math.max(0, r.SU.econ - 0.05); s.countries[id].g += 0.0001; }); } },
     oil: { score: function (a, b) { return (b.oil - a.oil) / 1.5; }, why: function (a, b) { return 'petrol üreten ortaklarınız arttı (' + a.oil + ' → ' + b.oil + ')'; }, name: 'Alternatif enerji yatırımı', txt: 'Batı; nükleer santrallere, Kuzey Denizi\'ne ve tasarrufa yatırım yapıyor. Sovyet enerjisinin pazarı yavaş yavaş daralıyor.',
@@ -31,13 +47,21 @@
     cut: { score: function (a, b) { return (a.def - b.def) / 0.02; }, why: function (a, b) { return 'savunma payınız azaldı (%' + CW.fmt(a.def * 100, 1) + ' → %' + CW.fmt(b.def * 100, 1) + ')'; }, name: 'Fırsatı tartıyor', txt: 'Washington bölünmüş durumda: güvercinler karşılıklı indirim, şahinler baskı istiyor. Gerilim düşükse indirim teklifi gelir.',
       month: function (s) { if (s.us.hawk > 0.55 && s.t % 12 === 0) CW.tens(s, 1); } }
   };
-  X.targets = function (s) { return X.partners(s).filter(function (c) { return c.gov !== 'communist'; }).sort(function (a, b) { return s.rel[a.id].SU.trust - s.rel[b.id].SU.trust || (a.id < b.id ? -1 : 1); }).slice(0, 3).map(function (c) { return c.id; }); };
+  X.targets = function (s) { return X.circle(s).map(function (k) { return s.countries[k]; }).filter(function (c) { return c.gov !== 'communist'; }).sort(function (a, b) { return s.rel[a.id].SU.trust - s.rel[b.id].SU.trust || (a.id < b.id ? -1 : 1); }).slice(0, 3).map(function (c) { return c.id; }); };
   X.read = function (s) {
-    var H = st(s).h; if (H.length < 4) return null; var a = H[0], b = H[H.length - 1], best = null;
-    Object.keys(X.LINES).forEach(function (k) { var v = X.LINES[k].score(a, b); if (!best || v > best.v) best = { k: k, v: v }; });
-    return { k: best.k, v: CW.round(best.v, 2), why: X.LINES[best.k].why(a, b), yrs: Math.round((b.t - a.t) / 12) };
+    return X.rank(s)[0] || null;
   };
-  X.active = function (s, k) { return !!(s.uss && s.uss.cur && s.uss.cur.k === k); };
+  // Yönelişler önem sırasıyla. Savunma kesintisi bir tehdit değil fırsattır: öteki yönelişlerin arkasında kalır.
+  X.rank = function (s) {
+    var H = (s.uss && s.uss.h) || []; if (H.length < 4) return []; var a = H[0], b = H[H.length - 1];
+    return Object.keys(X.LINES).map(function (k) { var v = X.LINES[k].score(a, b); return { k: k, v: CW.round(v, 2), r: v * (k === 'cut' ? T().cutRank : 1), why: X.LINES[k].why(a, b), yrs: Math.round((b.t - a.t) / 12) }; }).sort(function (p, q) { return q.r - p.r || (p.k < q.k ? -1 : 1); });
+  };
+  // Yürürlükteki karşılıklar (en çok iki): { k, since, why, yrs, lvl }
+  X.on = function (s) { return s.uss ? s.uss.on || (s.uss.cur ? [s.uss.cur] : []) : []; };
+  X.line = function (s, k) { return X.on(s).filter(function (l) { return l.k === k; })[0] || null; };
+  X.active = function (s, k) { return !!X.line(s, k); };
+  // Ekonomik kuşatma ve yaptırım: anlaşmalı ihracat gelirinin çarpanı
+  X.tradeMult = function (s) { var e = X.line(s, 'econ'), u = s.uss || {}, t = T(); return 1 - ((e ? t.tradeHit * (e.lvl || 1) : 0) + (u.sanc !== undefined && s.t < u.sanc ? t.sancHit : 0)) * (u.shield ? 0.5 : 1); };
   // Başka modüllerin kullandığı çarpanlar
   X.energy = function (s) { return s.uss && s.uss.alt ? 1 - T().altMax * s.uss.alt : 1; };
   X.sciCost = function (s, f) { return X.active(s, 'tech') && (f === 'computing' || f === 'industry') ? T().cocom : 1; };
@@ -45,13 +69,34 @@
     var U = st(s);
     if (U.t0 === undefined || s.t - U.t0 >= 12) {
       U.t0 = s.t; U.h.push(X.measure(s)); if (U.h.length > 11) U.h.shift();
-      var R = X.read(s), old = U.cur;
-      if (R && R.v >= 1) { if (!old || (old.k !== R.k && R.v > 1.25)) { U.cur = { k: R.k, since: s.t, why: R.why, yrs: R.yrs }; CW.hist(s, 'Washington karşı stratejisini değiştirdi: ' + X.LINES[R.k].name.toLocaleLowerCase('tr') + '.', 1, 'world'); if (CW.USGoals.seen(s) >= 1) CW.note(s, 'intel', 'KGB: Washington stratejimize karşılık veriyor', X.LINES[R.k].name + '. Dayanağı: son ' + R.yrs + ' yılda ' + R.why + '. ' + X.LINES[R.k].txt, 'power', true); } else if (old.k === R.k) { old.why = R.why; old.yrs = R.yrs; } }
-      else if (old && (!R || X.LINES[old.k].score(U.h[0], U.h[U.h.length - 1]) < 0.5)) { U.cur = null; }
+      X.review(s, U);
     }
-    if (U.cur) X.LINES[U.cur.k].month(s);
+    X.on(s).forEach(function (L) { X.LINES[L.k].month(s, L); });
+    X.press(s, U);
     if (!X.active(s, 'oil') && U.alt > 0) U.alt = Math.max(0, CW.round(U.alt - 0.004, 4));
     X.offers(s);
+  };
+  // Yıllık değerlendirme: sönen karşılık kalkar, yeni yöneliş boş yere ya da belirgin biçimde zayıf olanın yerine geçer; süren karşılık basamak yükseltir
+  X.review = function (s, U) {
+    var K = X.rank(s), by = {}, t = T(); K.forEach(function (r) { by[r.k] = r; });
+    var on = X.on(s).filter(function (l) { return by[l.k] && by[l.k].v >= 0.5; });
+    on.forEach(function (l) {
+      var n = s.t - l.since, to = n >= t.lvl3 ? 3 : n >= t.lvl2 ? 2 : 1; l.why = by[l.k].why; l.yrs = by[l.k].yrs;
+      if (by[l.k].v >= 1 && to > (l.lvl || 1)) { l.lvl = (l.lvl || 1) + 1; if (CW.USGoals.seen(s) >= 1) CW.note(s, 'intel', 'KGB: Washington baskıyı artırıyor', X.LINES[l.k].name + ', ' + l.lvl + '. basamak. Dayanağı: ' + l.why + '.', 'power', true); } else if (!l.lvl) l.lvl = 1;
+    });
+    K.filter(function (r) { return r.v >= 1 && !on.some(function (l) { return l.k === r.k; }); }).slice(0, 2).forEach(function (r) {
+      if (on.length >= 2) { var w = on.slice().sort(function (a, b) { return by[a.k].r - by[b.k].r; })[0]; if (r.r <= by[w.k].r * 1.25) return; on.splice(on.indexOf(w), 1); }
+      on.push({ k: r.k, since: s.t, why: r.why, yrs: r.yrs, lvl: 1 }); CW.hist(s, 'Washington karşı stratejisini değiştirdi: ' + X.LINES[r.k].name.toLocaleLowerCase('tr') + '.', 1, 'world');
+      if (CW.USGoals.seen(s) >= 1) CW.note(s, 'intel', 'KGB: Washington stratejimize karşılık veriyor', X.LINES[r.k].name + '. Dayanağı: ' + r.why + '. ' + X.LINES[r.k].txt, 'power', true);
+    });
+    on.sort(function (a, b) { return by[b.k].r - by[a.k].r; }); U.on = on; U.cur = on[0] || null;
+  };
+  // Baskı dosyaları: ortağa rakip teklif (ekonomik çizgiler) ve ikincil yaptırım (ekonomik kuşatma, 2. basamak)
+  X.press = function (s, U) {
+    var e = X.line(s, 'econ'), b = X.line(s, 'bloc'), t = T(); if (!e && !b || s.crisis || s.t % 3 !== 0 || (U.evT !== undefined && s.t - U.evT < t.evGap) || s.decisions.some(function (d) { return /^us_(rival|sanction)$/.test(d.ev || ''); })) return;
+    if (e && (e.lvl || 1) >= 2 && !U.shield && (U.sancN || 0) < 2 && (U.sancT === undefined || s.t - U.sancT >= t.evGap * 3)) { U.evT = U.sancT = s.t; U.sancN = (U.sancN || 0) + 1; CW.Events.queue(s, 'us_sanction', { why: e.why }); return; }
+    var c = X.targets(s).filter(function (k) { return !U.rv || U.rv[k] === undefined || s.t - U.rv[k] >= 96; })[0]; if (!c) return;
+    U.evT = s.t; U.rv = U.rv || {}; U.rv[c] = s.t; CW.Events.queue(s, 'us_rival', { cid: c, why: (e || b).why });
   };
   // ---------- Ortak çıkar: iş birliği teklifleri ----------
   X.COOP = {
@@ -82,6 +127,24 @@
       { t: 'Yalnızca ortak kurtarma protokolü', now: 'Küçük bir yumuşama; bilgi paylaşılmaz.', later: 'Teklif yinelenmez.', eff: function (s) { warm(s, 2, 0.01); s.culture.prestige += 1; rem(s, 2, 'Uzay kurtarma protokolü'); } },
       { t: 'Reddet: uzay yarışı sürüyor', now: 'Sertlik yanlıları memnun; bilim çevreleri hayal kırıklığı yaşar.', later: 'Yarış her iki tarafın bütçesinde sürer.', eff: function (s) { rem(s, -2, 'Ortak uçuş reddedildi'); CW.Politics.factionShock(s, { hard: 2, techno: -3 }); } }
     ] });
+  var tr = function (s, id, k, d) { if (ok(s, id)) s.rel[id][k].trust = CW.clamp(s.rel[id][k].trust + d, -100, 100); }, su = function (s, id, m, t) { if (ok(s, id)) CW.remember(s, id, 'SU', m > 0 ? 'aid' : 'snub', m, t); };
+  def({ id: 'us_rival', defIdx: 2, title: 'Washington ortağınıza rakip teklif götürdü',
+    text: function (s, x) { var c = s.countries[x.cid]; return 'Amerikan heyeti ' + (c ? c.name : 'ortağınıza') + ' için düşük faizli kredi ve Amerikan pazarına giriş önerdi. Teklifin nedeni: ' + x.why + '. Ülkenin yönetimi iki teklifi yan yana koydu ve Moskova\'nın cevabını bekliyor.'; },
+    opts: function (s, x) {
+      var c = s.countries[x.cid] || { gdp: 10, name: 'ülke' }, cost = Math.round(CW.clamp(c.gdp * 12, 80, 900) / 10) * 10;
+      return [
+        { t: 'Teklifi karşıla: Sovyet kredisi (' + cost + ' milyon $)', ok: cash(cost), now: 'Ülke yanınızda kalır; güven ve bağımlılık artar.', later: 'Washington çizgisini sürdürürse yıllar sonra daha pahalı bir teklifle dönebilir.', eff: function (s2) { s2.econ.reserves -= cost; su(s2, x.cid, 7, 'Moskova Amerikan teklifine karşılık verdi'); if (c.dep !== undefined || c.id) c.dep = (c.dep || 0) + 4; CW.hist(s2, 'Moskova, ' + c.name + ' için Washington\'ın kredi teklifini karşıladı.', 1, 'diplomacy'); } },
+        { t: 'Pazarı aç: ortağın mallarına ayrıcalıklı alım', now: 'Döviz çıkmaz; ülkeyle ticaret derinleşir, teknokratlar memnun olur, sertlik yanlıları yakınır.', later: 'Öteki ortaklar da aynı ayrıcalığı bekler: her birinin güveni biraz azalır.', eff: function (s2) { if (ok(s2, x.cid)) s2.rel[x.cid].SU.econ = Math.min(100, s2.rel[x.cid].SU.econ + 5); su(s2, x.cid, 4, 'Moskova pazarını açtı'); X.circle(s2).forEach(function (k) { if (k !== x.cid) tr(s2, k, 'SU', -1); }); CW.Politics.factionShock(s2, { techno: 2, hard: -2 }); } },
+        { t: 'Karşılık verme', now: 'Kaynak korunur; ülke Washington\'a yaklaşır, Moskova ile ticareti geriler.', later: 'Güven yeterince düşerse ortaklık statüsü gözden geçirilir.', eff: function (s2) { tr(s2, x.cid, 'USA', 10); if (ok(s2, x.cid)) s2.rel[x.cid].SU.econ = Math.max(0, s2.rel[x.cid].SU.econ - 6); su(s2, x.cid, -5, 'Moskova Amerikan teklifine karşılık vermedi'); } }
+      ];
+    } });
+  def({ id: 'us_sanction', defIdx: 2, title: 'Kongre ekonomik blokunuza ikincil yaptırım getirdi',
+    text: function (s, x) { return 'Yeni Amerikan yasası, Moskova\'nın ekonomik çevresiyle iş yapan şirketleri dolar piyasasından dışlıyor. Gerekçe: ' + x.why + '. Ortaklarınız ödemelerini nasıl yapacaklarını soruyor.'; },
+    opts: [
+      { t: 'Ruble temelli ortak ödeme sistemi kur (600 milyon $)', ok: cash(600), now: 'Yaptırım uygulanmaz; ekonomik kuşatmanın ihracat kaybı kalıcı olarak yarıya iner.', later: 'Washington\'da şahinler güçlenir; blok dolara daha az bağımlı olur.', eff: function (s) { s.econ.reserves -= 600; s.uss.shield = 1; s.us.hawk = Math.min(0.9, s.us.hawk + 0.05); X.circle(s).forEach(function (k) { tr(s, k, 'SU', 2); }); CW.hist(s, 'Moskova ortaklarıyla ruble temelli ödeme sistemini kurdu.', 3, 'economy'); } },
+      { t: 'Washington ile pazarlık et: blokun genişlemesini dondur', now: 'Yaptırım kalkar, gerilim azalır; ortaklarınız yalnız bırakıldığını düşünür.', later: 'Ekonomik kuşatma bir basamak geriler; çevreniz büyümeyi sürdürürse yeniden sertleşir.', eff: function (s) { var e = X.line(s, 'econ'); if (e) { e.lvl = Math.max(1, (e.lvl || 1) - 1); e.since = s.t; } warm(s, 4, 0.03); X.circle(s).forEach(function (k) { su(s, k, -4, 'Moskova bloku Washington ile pazarlık konusu yaptı'); }); rem(s, 4, 'Ekonomik blok görüşmeleri'); } },
+      { t: 'Yaptırımı göğüsle', now: 'Üç yıl boyunca anlaşmalı ihracat gelirinin %12\'si kaybedilir; siyasi taviz verilmez.', later: 'Süre dolunca kayıp biter; kuşatma sürüyorsa ikinci bir yaptırım dalgası gelebilir.', eff: function (s) { s.uss.sanc = s.t + T().sancLen; CW.Politics.factionShock(s, { hard: 2, techno: -2 }); CW.hist(s, 'ABD, Moskova\'nın ekonomik çevresine ikincil yaptırım uyguladı.', 2, 'economy'); } }
+    ] });
   var poor = function (s) { return Object.values(s.countries).filter(function (c) { return c.alive && s.rel[c.id] && ['africa', 'asia', 'mideast', 'americas'].indexOf(c.region) >= 0 && c.gdp / Math.max(0.1, c.pop) < 1; }); };
   def({ id: 'coop_epi', defIdx: 0, title: 'Salgına karşı ortak aşı kampanyası',
     text: function (s, x) { return 'Dünya Sağlık Örgütü, Sovyet aşısı ve Amerikan lojistiğiyle çiçek hastalığını yeryüzünden silmeyi öneriyor. Teklifin zemini: ' + x.why + '.'; },
@@ -98,7 +161,8 @@
     ] });
   // Oyuncunun gördüğü (KGB'nin Washington istasyonu ölçüsünde; kendi on yılımızın okuması her zaman açık)
   X.view = function (s) {
-    var L = CW.USGoals.seen(s), U = s.uss || { cur: null, h: [] }, R = s.uss && U.h.length >= 4 ? X.read(s) : null, c = U.cur;
-    return { known: L >= 1, cur: L >= 1 && c ? { name: X.LINES[c.k].name, txt: X.LINES[c.k].txt, why: c.why, yrs: c.yrs, since: c.since, targets: L >= 2 && c.k === 'bloc' ? X.targets(s).map(function (id) { return s.countries[id].name; }) : null } : null, read: R, alt: L >= 1 ? U.alt || 0 : 0 };
+    var L = CW.USGoals.seen(s), U = s.uss || { cur: null, h: [] }, R = s.uss && U.h.length >= 4 ? X.read(s) : null;
+    var on = L >= 1 ? X.on(s).map(function (c) { return { k: c.k, lvl: c.lvl || 1, name: X.LINES[c.k].name, txt: X.LINES[c.k].txt, why: c.why, yrs: c.yrs, since: c.since, targets: L >= 2 && (c.k === 'bloc' || c.k === 'econ') ? X.targets(s).map(function (id) { return s.countries[id].name; }) : null }; }) : [];
+    return { known: L >= 1, on: on, cur: on[0] || null, trade: L >= 1 ? X.tradeMult(s) : 1, shield: !!U.shield, read: R, alt: L >= 1 ? U.alt || 0 : 0 };
   };
 })();

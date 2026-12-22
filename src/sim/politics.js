@@ -29,7 +29,8 @@
       var sup = CW.sig(pref * 1.4 + (s.factions[f].app - 50) / 22);
       detail[f] = sup; tot += s.factions[f].str * sup;
     });
-    return { total: tot, detail: detail };
+    var bl = CW.Alliance ? CW.Alliance.lawBloc(s, law, to) : { v: 0, by: [] }; // V0.10: Prezidyum ittifakları blok hâlinde oy verir
+    return { total: CW.clamp(tot + bl.v, 0, 1), raw: tot, detail: detail, bloc: bl };
   };
   // V0.2: Yasalar soyut puanla değil, Merkez Komitesi desteği, hizip tepkisi ve uygulama kapasitesiyle sınırlanır.
   // lawCost artık yalnızca "tartışma yükü" göstergesidir (hiziplerin ne kadar sarsılacağı); harcanan bir kaynak değildir.
@@ -53,8 +54,9 @@
     if (Math.abs(to - s.laws[law]) > 1) return CW.fail('Yasalar tek adımda bir düzey değişir; büyük dönüşümler için reform paketlerini kullanın');
     if (s.pendingLaws.some(function (p) { return p.law === law; })) return CW.fail('Bu alanda bekleyen bir düzenleme var');
     var sup = Po.lawSupport(s, law, to);
-    if (sup.total < 0.45 && !force) return CW.fail('Merkez Komitesi desteği yetersiz (%' + CW.fmt(sup.total * 100) + '). Hizipleri ikna edin ya da liderlik gücünüzle dayatın.');
+    if (sup.total < 0.45 && !force) return CW.fail('Merkez Komitesi desteği yetersiz (%' + CW.fmt(sup.total * 100) + '). ' + (sup.raw >= 0.45 && sup.bloc.by.length ? CW.Alliance.blocName(s, sup.bloc.by[0]) + ' karşı oy verdiği için çoğunluk sağlanamadı. ' : '') + 'Hizipleri ikna edin ya da liderlik gücünüzle dayatın.');
     if (force && s.power < 55) return CW.fail('Dayatmak için liderlik gücü en az 55 olmalı (şu an ' + CW.fmt(s.power) + ')');
+    if (CW.Alliance) CW.Alliance.onLaw(s, law, to);
     s.pendingLaws.push({ law: law, to: to, left: d.months, total: d.months, forced: !!force });
     Po.controversy(s, sup.detail, Po.lawCost(s, law, to) / 10, !!force);
     if (force) { s.power = Math.max(0, s.power - 3); }
@@ -76,6 +78,7 @@
     if (!info.changes.length) return CW.fail('Paketteki yasalar zaten yürürlükte');
     if (info.changes.some(function (c) { return s.pendingLaws.some(function (p) { return p.law === c.law; }); })) return CW.fail('Paketteki bir alanda bekleyen düzenleme var');
     if (info.support < 0.42) return CW.fail('Paket için Merkez Komitesi desteği yetersiz (%' + CW.fmt(info.support * 100) + ')');
+    if (CW.Alliance) info.changes.forEach(function (c) { CW.Alliance.onLaw(s, c.law, c.to); });
     info.changes.forEach(function (c) { s.pendingLaws.push({ law: c.law, to: c.to, left: info.months, total: info.months, pkg: pid }); });
     var det = {}; info.changes.forEach(function (c) { var d2 = Po.lawSupport(s, c.law, c.to).detail; Object.keys(d2).forEach(function (f) { det[f] = (det[f] || 0) + d2[f] / info.changes.length; }); });
     Po.controversy(s, det, info.weight / 12, false);
@@ -86,6 +89,7 @@
   function lawDone(s, pl) {
     var old = s.laws[pl.law]; s.laws[pl.law] = pl.to; s.flags.lastReform = s.t;
     var d = D.laws[pl.law];
+    if (pl.law === 'press' && pl.to >= 2 && old < 2 && CW.Conseq) CW.Conseq.add(s, 'openPress', 'SU');
     if (['planning', 'prices', 'ownership'].indexOf(pl.law) >= 0 && pl.to > old) s.econ.shock += 0.025 * (pl.law === 'prices' && pl.to === 2 ? 2 : 1);
     if (pl.law === 'prices' && pl.to === 2) s.econ.costPush = 0.2;
     if (pl.law === 'prices' && pl.to > old) s.flags.priceReformT=s.t;
@@ -350,10 +354,13 @@
   };
 
   // --- Oyuncu eylemleri: atama, Prezidyum, tasfiye ---
+  // Atamayı engelleyen neden (V0.10: zayıf liderlikte ittifak kendi üyesini korur)
+  Po.appointWhy = function (s, inst) { var I = s.inst[inst]; return I && CW.Alliance ? CW.Alliance.veto(s, I.head) : null; };
   Po.appoint = function (s, inst, cid) {
     var I = s.inst[inst], c = s.chars[cid]; if (!I || !c || !c.alive || c.retired || c.arrested) return CW.fail('Geçersiz atama');
     if (I.head === cid) return CW.fail('Zaten bu görevde');
     if (c.id === s.leaderId && inst !== 'party') return CW.fail('Lider yalnızca parti yönetimini doğrudan üstlenebilir');
+    var vt = Po.appointWhy(s, inst); if (vt) return CW.fail(vt);
     var old = s.chars[I.head];
     // Gerçek siyasi bedel: görevden alınan güçlü kişinin hizbi öfkelenir; sık kabine değişikliği bürokrasiyi huzursuz eder.
     s.flags.reshuffles = (s.flags.reshuffles || []).filter(function (t) { return s.t - t < 12; }); s.flags.reshuffles.push(s.t);
@@ -379,18 +386,19 @@
     s.factions[c.faction].str += 0.01; Po.normFac(s); Po.recalc(s);
     return CW.ok(c.name + ' Prezidyum\'a alındı.');
   };
-  Po.demote = function (s, cid, arrest) {
+  Po.demote = function (s, cid, arrest, voted) { // voted: Merkez Komitesi oylamasıyla kesinleşmiş; ittifak engelleyemez
     var c = s.chars[cid]; if (!c || cid === s.leaderId) return CW.fail('Geçersiz');
     if (arrest && s.laws.security >= 2) return CW.fail('Yasal sınırlar siyasi tutuklamaya izin vermiyor');
     if (arrest && s.power < 45) return CW.fail('Tutuklama için liderlik gücü en az 45 olmalı');
-    if (!arrest && c.amb > 0.7 && s.power < 35 && s.presidium.indexOf(cid) >= 0) return CW.fail('Prezidyum çoğunluğu ' + c.name + '\'un uzaklaştırılmasını desteklemiyor (liderlik gücü 35 altında)');
+    var vt = !voted && CW.Alliance ? CW.Alliance.veto(s, cid) : null; if (vt) return CW.fail(vt);
+    if (!voted && !arrest && c.amb > 0.7 && s.power < 35 && s.presidium.indexOf(cid) >= 0) return CW.fail('Prezidyum çoğunluğu ' + c.name + '\'un uzaklaştırılmasını desteklemiyor (liderlik gücü 35 altında)');
     if (CW.Alliance) CW.Alliance.onRemoved(s, c, arrest ? 'arrest' : 'out'); // V0.10: müttefikleri unutmaz
     if (arrest) c.arrested = s.t + 1; else c.dismissed = s.t + 1;
     Po.vacate(s, c);
     var m = {}; m[c.faction] = arrest ? -15 : -8; Po.factionShock(s, m);
     s.factions[c.faction].str = Math.max(0.02, s.factions[c.faction].str - (arrest ? 0.03 : 0.015)); Po.normFac(s);
     if (!arrest) c.dismissed = s.t + 1;
-    if (arrest) { c.arrested = s.t + 1; s.counters.purges++; s.control += 3; Object.values(s.chars).forEach(function (x) { if (x.alive) x.grudge = (x.grudge || 0) - 3; }); }
+    if (arrest) { if (CW.Conseq) CW.Conseq.add(s, 'purge', 'SU'); c.arrested = s.t + 1; s.counters.purges++; s.control += 3; Object.values(s.chars).forEach(function (x) { if (x.alive) x.grudge = (x.grudge || 0) - 3; }); }
     c.grudge = (c.grudge || 0) - 30;
     CW.hist(s, c.name + (arrest ? ' tutuklandı.' : ' Prezidyum\'dan uzaklaştırıldı.'), 2, 'politics');
     Po.recalc(s);
