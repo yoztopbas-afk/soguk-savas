@@ -101,6 +101,8 @@
       visitFade: 0.3,          // V0.10: aynı 6 ay içindeki her yeni ziyaretin etki çarpanı
       visitMin: 0.2            // V0.10: bunun altındaki etki sıfır sayılır
     },
+    // --- V0.10: ülkelerin stratejik hedefleri (goals.js) — KALİBRASYON ---
+    goals: { min: 0.35, balance: 35, leadDrift: 1.5 }, // hedef eşiği; bağlantısız ülkenin denge aradığı güven farkı; önderlik isteyen ortağın yıllık soğuması
     // --- V0.10: karar zincirleri (consequence.js) — KALİBRASYON ---
     conseq: {
       aidFade: 4, aidDrop: 12, aidFloor: 42, // yardımın yatıştırdığı havanın yeniden bozulmuş sayılması (0–100 ölçeği)

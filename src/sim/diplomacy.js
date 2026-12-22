@@ -153,6 +153,8 @@
         if (Dp.involved(cl).indexOf(xid) < 0 && !(cl.type === 'reduce_presence' || cl.type === 'ceasefire')) return;
         if ((cl.type === 'reduce_presence' || cl.type === 'ceasefire') && Dp.involved(cl).indexOf(xid) < 0 && !Dp.atWarSides(s, cl.war, xid) && !(draft.parties.indexOf(xid) >= 0)) return;
         var r = Dp.value(s, cl, xid, draft.proposer, draft); items.push({ i: i, v: r.v, why: r.why }); total += r.v;
+        // V0.10: hedefle çatışan madde güven ne olursa olsun ağır eksi alır (CW.Goals)
+        var gf = CW.Goals && cl.type !== 'org_maintain' && r.why !== 'Mevcut hak; yeni taviz değildir' ? CW.Goals.fit(s, xid, cl) : null; if (gf) { items.push({ i: i, v: gf.v, why: gf.why, goal: gf.k }); total += gf.v; }
       });
       var gm = Dp.globalMod(s, xid, draft.proposer); total += gm.v;
       // V0.9.7: süper güçler arasında pazarlık — bekleyen bir ABD teklifi varsa ülke Moskova'nın teklifini onunla karşılaştırır
@@ -160,7 +162,8 @@
       if (CW.Statesmanship) total += CW.Statesmanship.score(s, draft, xid);
       if (draft.clauses.some(function (c) { return c.type === 'credit' && c.from === xid && c.to === 'SU'; })) { var rt = s.econ.rating === undefined ? 70 : s.econ.rating; if (rt < 70) { items.push({ i: -1, v: -(70 - rt) / 2.5, why: 'SSCB\'nin kredi notu ' + CW.fmt(rt) + '/100 (ödeme geçmişi)' }); total -= (70 - rt) / 2.5; } }
       var rc = Dp.recent(s, xid, 24); if (rc >= 2) { items.push({ i: -1, v: -4 * (rc - 1), why: 'Kısa sürede çok sayıda anlaşma (' + rc + '): yeni imzanın değeri düşük' }); total -= 4 * (rc - 1); }
-      var rejected = items.filter(function (it) { return it.v < -25; }).map(function (it) { return it.i; });
+      var per = {}; items.forEach(function (it) { if (it.i >= 0) per[it.i] = (per[it.i] || 0) + it.v; });
+      var rejected = Object.keys(per).filter(function (k) { return per[k] < -25; }).map(Number);
       var accept = total >= 0 && !rejected.length && items.length > 0;
       var counter = null;
       if (!accept && total > -35 && !rejected.length) {
@@ -771,6 +774,7 @@
     if (up && Dp.RANK[st] >= 2) { var skip = Dp.RANK[st] - Math.max(Dp.RANK[cur] || 0, 0) - 1; if (skip > 0) add('Ara basamaklar atlanıyor (' + skip + ')', -(Dp.RANK[st] === 2 ? 8 : 12) * skip); } // V0.9.7: ekonomik ortaklık atlanırsa da
     if (up && X.flags && X.flags.stLost !== undefined && s.t - X.flags.stLost < 24) add('Ortaklığı yakın zamanda bitirdi (' + (s.t - X.flags.stLost) + ' ay önce)', -(24 - (s.t - X.flags.stLost)) * 0.6);
     if (st === 'dependent' && up) add('Moskova\'ya bağımlılık düzeyi (' + Math.round(X.dep || 0) + '/40)', -Math.max(0, 40 - (X.dep || 0)) * 0.8); // V0.9 düzeltme: bağımlılığı düşük ülke bağımlı müttefik olmaz
+    var gs = up && CW.Goals ? CW.Goals.status(s, xid, st) : null; if (gs) add('Kendi hedefleri: ' + CW.Goals.NAMES[gs.k].toLocaleLowerCase('tr'), gs.v); // V0.10
     if (CW.Influence) CW.Influence.statusExtra(s, xid, st, add);
     if (CW.Empire && up) CW.Empire.statusExtra(s, xid, st, cur, add);
     if (!noGlobal) Dp.globalMod(s, xid).parts.forEach(function (x) { add(x[0], x[1]); });

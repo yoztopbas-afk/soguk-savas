@@ -712,7 +712,7 @@ T('V0.8.1 kötüye kullanım: aynı ay içinde aynı eylemi tekrar tekrar yapmak
   let fo = 0; for (let i = 0; i < 6; i++) if (CW.KGB.open(s, tg, 'fund', { foc: CW.Polity.get(s.countries[tg], 'left') ? 'left' : null }).ok) fo++; res.fundLeft = fo; // V0.9: aynı ülkede aynı program bir kez
   const m0 = s.memory.length; for (let i = 0; i < 10; i++) CW.Diplomacy.act(s, 'aid', tg); const mags = s.memory.slice(m0).filter(m => m.a === tg).map(m => m.mag);
   const aidTot = mags.reduce((x, y) => x + y, 0), first = mags[0] || 1;
-  return { ok: vis > 0 && vis < 7.5 && res.arms <= 1 && res.fundLeft <= 1 && aidTot < first * 3.5, info: CW.cname(s, tg) + ': 6 ziyaretin toplam güven etkisi ' + vis.toFixed(2) + ' (ilki 5), silah ' + res.arms + '/6, gizli finansman ' + res.fundLeft + '/6; 10 yardım paketinin güven etkisi ilkinin ' + (aidTot / first).toFixed(1) + ' katı' };
+  return { ok: vis > 0 && vis < 7.5 && res.arms <= 1 && res.fundLeft <= 1 && aidTot < first * 4.5 && mags[mags.length - 1] < first * 0.3, info: CW.cname(s, tg) + ': 6 ziyaretin toplam güven etkisi ' + vis.toFixed(2) + ' (ilki 5), silah ' + res.arms + '/6, gizli finansman ' + res.fundLeft + '/6; 10 yardım paketinin güven etkisi ilkinin ' + (aidTot / first).toFixed(1) + ' katı' };
 });
 T('V0.8.1 kötüye kullanım: sınırsız dış kredi alınamaz', () => {
   const s = ng(108); AP.autoDecide(CW, s); run(s, 12 * 18); s.tension = 40; const got = {};
@@ -2065,6 +2065,21 @@ T('V0.10 zincir: yeni dosyaların her seçeneği uygulanır; aynı hesap en çok
     for (let i = 0; i < k; i++) { const s = satPlay(412); s.power = 70; CW.Events.queue(s, ev, ctx); const o = CW.Events.options(s, s.decisions[0])[i], r = pick(s, ev, i); run(s, 6); n++; if (!r.ok || !o.now || !o.later || AP.badNumbers(s).length) bad.push(ev + '/' + i + ' ' + r.msg); } });
   const s = satPlay(413), S = s.sats.POL; let f = 0; for (let i = 0; i < 6; i++) { S.lt = 'hard'; S.mood = 60; CW.Conseq.add(s, 'satAid', 'POL'); S.mood = 20; CW.Conseq.month(s); if (s.decisions.length) f++; s.decisions = []; }
   return { ok: !bad.length && f === 2 && CW.Conseq.add(s, 'satAid', 'POL') === null, info: n + ' seçenek; aynı hesap ' + f + ' kez döndü' + (bad.length ? ' — ' + bad.join('; ') : '') };
+});
+// ================= V0.10 Aşama 2: stratejik hedefler =================
+T('V0.10 hedef: güven itaat değildir — hedefle çatışan madde yüksek güvende de reddedilir, örtüşen madde değer kazanır', () => {
+  const s = satPlay(420), D = CW.Diplomacy, G = CW.Goals; ['ROU', 'IND'].forEach(k => { s.rel[k].SU.trust = 95; });
+  const ev = (id, c) => D.evaluate(s, { parties: ['SU', id], clauses: [c], months: 60, proposer: 'SU' })[id];
+  const a = ev('ROU', { type: 'limit_cooperation', from: 'ROU', to: 'SU' }), b = ev('IND', { type: 'base', from: 'IND', to: 'SU' }), c = ev('IND', { type: 'credit', from: 'SU', to: 'IND', amt: 200, rate: 0.025, term: 120 });
+  const why = r => (r.items.find(x => x.goal) || {}).why, dep = D.statusParts(s, 'IND', 'dependent').some(p => /Kendi hedefleri/.test(p[0]) && p[1] < 0);
+  return { ok: !a.accept && a.rejected.length === 1 && !b.accept && c.accept && /özerklik/.test(why(a)) && /bağlantısızlık/.test(why(b)) && dep, info: 'Romanya denetim ' + a.total.toFixed(0) + ', Hindistan üs ' + b.total.toFixed(0) + ', kredi ' + c.total.toFixed(0) };
+});
+T('V0.10 hedef: 46 gündem ülkesinin hedefi var; savaş ve yönetim değişikliği günceller; ülkeler kendileri adım atar; KGB ölçüsünde görünür', () => {
+  const s = satPlay(421), G = CW.Goals, bad = Object.keys(CW.Region.AGENDA).filter(id => s.countries[id] && s.countries[id].alive && !G.of(s, id).length), miss = Object.keys(CW.Region.AGENDA).filter(id => !G.BASE[id]);
+  const n0 = G.w(s, 'POL', 'regime'); s.countries.POL.govSince = s.t; const p = G.build(s, 'POL'); const oy = p.some(x => x[0] === 'regime') && !n0;
+  const rng = JSON.stringify(s.rngState || s.rng || null), t0 = s.t; for (let i = 0; i < 12; i++) { s.t++; G.month(s); } const same = JSON.stringify(s.rngState || s.rng || null) === rng; const acts = Object.values(s.countries).filter(c => c.goals && c.goals.act).length;
+  const L = CW.Know.lvl, big = (CW.Know.lvl = () => 0, G.view(s, 'IND')), full = (CW.Know.lvl = () => 3, G.view(s, 'IND')); CW.Know.lvl = L;
+  return { ok: !bad.length && !miss.length && oy && same && acts > 60 && big.list.length === 1 && big.hidden > 0 && !big.act && full.list.length === 3 && full.hidden === 0, info: acts + ' ülke bir yılda adım attı; istasyonsuz ' + big.list.length + ', güçlü istasyonla ' + full.list.length + ' hedef görünür' + (miss.length ? '; eksik ' + miss : '') };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

@@ -60,6 +60,8 @@
       }
       if (c.id === 'USA') { h += U.usBlock(s) + U.hotBlock(s) + (U.usPolBlock ? U.usPolBlock(s) : ''); return { title: c.name, html: h }; }
       h += U.innerBlock(s, c); if (U.agendaBlock) h += U.agendaBlock(s, c);
+      var gv = CW.Goals ? CW.Goals.view(s, c.id) : null;
+      if (gv) h += '<h3>Stratejik hedefleri</h3>' + gv.list.map(function (g) { return '<div class="small"><b>' + g.name + '</b>' + (g.str ? ' <span class="muted">(' + g.str + ')</span>' : '') + ': ' + E(g.text) + '</div>'; }).join('') + (gv.hidden ? '<div class="muted small">Başka hedefleri de olabilir: KGB istasyonu güçlendikçe netleşir.</div>' : '') + (gv.act ? '<div class="small"><span class="muted">Son adımı (' + CW.dateStr(gv.act.t) + '):</span> ' + E(gv.act.txt) + '</div>' : '');
       h += '<h3>Ne istiyor?</h3><table>' + pf.needs.map(function (n) { return '<tr><td style="width:90px"><b>' + NEED_LBL[n.k] + '</b></td><td class="small">' + E(n.text) + '</td></tr>'; }).join('') + '</table>';
       if (pf.expects.length) h += '<div class="small" style="margin-top:4px"><span class="muted">Moskova\'dan beklentisi:</span> ' + pf.expects.map(E).join('; ') + '</div>';
       h += '<h3>Tehdit algısı</h3><div class="small">' + (pf.threat ? 'Sovyetler Birliği\'nden: <b>' + pf.threat.su + '</b>/100' + (pf.threat.top && pf.threat.top[1] > 1 ? ' (başlıca neden: ' + E(pf.threat.top[0]) + ')' : '') + '. ABD\'den: ' + pf.threat.us + '/100.' : '') + (pf.foes.length ? '<br>Bölgesel düşmanlıklar: ' + pf.foes.map(function (f) { return E(CW.cname(s, f.id)) + ' (' + Math.round(f.v) + ')'; }).join(', ') : '') + '</div>';
