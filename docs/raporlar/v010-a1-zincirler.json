@@ -1,0 +1,266 @@
+{
+ "surum": "0.10-a1",
+ "donem": "1953-2006",
+ "not": "active: kriz ve zincir dosyalarında tohuma bağlı değişen seçim, 5 yılda bir Çin'e teknoloji. passive: her dosyada varsayılan seçenek (uydu krizinde sıkıyönetim).",
+ "rows": [
+  {
+   "tohum": 7,
+   "oyun": "active",
+   "bitis": "Ocak 2006",
+   "faz": "play",
+   "taahhut": 19,
+   "sonuc": 14,
+   "tur": {
+    "cq_chn_equal": 3,
+    "cq_sat_aid": 9,
+    "cq_sat_crush": 2
+   },
+   "secim": {
+    "cq_chn_equal": {
+     "1": 1,
+     "2": 1,
+     "3": 1
+    },
+    "cq_sat_aid": {
+     "0": 4,
+     "1": 2,
+     "2": 3
+    },
+    "cq_sat_crush": {
+     "1": 1,
+     "3": 1
+    }
+   },
+   "yillar": [
+    1973,
+    1981,
+    1981,
+    1987,
+    1987,
+    1988,
+    1990,
+    1991,
+    1992,
+    1993,
+    1993,
+    1995,
+    1995,
+    1997
+   ],
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0
+  },
+  {
+   "tohum": 101,
+   "oyun": "active",
+   "bitis": "Ocak 2006",
+   "faz": "play",
+   "taahhut": 28,
+   "sonuc": 22,
+   "tur": {
+    "cq_sat_aid": 13,
+    "cq_chn_equal": 2,
+    "cq_sat_crush": 7
+   },
+   "secim": {
+    "cq_sat_aid": {
+     "0": 5,
+     "1": 4,
+     "2": 4
+    },
+    "cq_chn_equal": {
+     "0": 1,
+     "3": 1
+    },
+    "cq_sat_crush": {
+     "1": 4,
+     "2": 3
+    }
+   },
+   "yillar": [
+    1965,
+    1966,
+    1970,
+    1977,
+    1983,
+    1985,
+    1987,
+    1989,
+    1989,
+    1993,
+    1994,
+    1994,
+    1994,
+    1995,
+    1998,
+    1998,
+    1998,
+    2000,
+    2002,
+    2003,
+    2003,
+    2003
+   ],
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0
+  },
+  {
+   "tohum": 303,
+   "oyun": "active",
+   "bitis": "Ocak 2006",
+   "faz": "play",
+   "taahhut": 12,
+   "sonuc": 10,
+   "tur": {
+    "cq_chn_equal": 1,
+    "cq_sat_crush": 5,
+    "cq_sat_aid": 4
+   },
+   "secim": {
+    "cq_chn_equal": {
+     "0": 1
+    },
+    "cq_sat_crush": {
+     "0": 2,
+     "1": 1,
+     "3": 2
+    },
+    "cq_sat_aid": {
+     "0": 1,
+     "1": 2,
+     "2": 1
+    }
+   },
+   "yillar": [
+    1973,
+    1985,
+    1985,
+    1985,
+    1986,
+    1987,
+    1990,
+    1992,
+    2000,
+    2003
+   ],
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0
+  },
+  {
+   "tohum": 7,
+   "oyun": "passive",
+   "bitis": "Ocak 2006",
+   "faz": "play",
+   "taahhut": 21,
+   "sonuc": 19,
+   "tur": {
+    "cq_sat_crush": 10,
+    "cq_sat_aid": 9
+   },
+   "secim": {},
+   "yillar": [
+    1981,
+    1982,
+    1982,
+    1983,
+    1985,
+    1986,
+    1986,
+    1988,
+    1992,
+    1993,
+    1994,
+    1995,
+    1995,
+    1996,
+    1998,
+    2000,
+    2001,
+    2003,
+    2005
+   ],
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0
+  },
+  {
+   "tohum": 101,
+   "oyun": "passive",
+   "bitis": "Ocak 2006",
+   "faz": "play",
+   "taahhut": 21,
+   "sonuc": 19,
+   "tur": {
+    "cq_sat_crush": 10,
+    "cq_sat_aid": 9
+   },
+   "secim": {},
+   "yillar": [
+    1978,
+    1979,
+    1985,
+    1987,
+    1988,
+    1988,
+    1989,
+    1990,
+    1990,
+    1991,
+    1992,
+    1993,
+    1999,
+    2000,
+    2000,
+    2001,
+    2002,
+    2003,
+    2004
+   ],
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0
+  },
+  {
+   "tohum": 303,
+   "oyun": "passive",
+   "bitis": "Ocak 2006",
+   "faz": "play",
+   "taahhut": 25,
+   "sonuc": 21,
+   "tur": {
+    "cq_sat_crush": 11,
+    "cq_sat_aid": 10
+   },
+   "secim": {},
+   "yillar": [
+    1982,
+    1982,
+    1985,
+    1985,
+    1986,
+    1986,
+    1986,
+    1987,
+    1989,
+    1991,
+    1993,
+    1994,
+    1996,
+    1996,
+    1999,
+    2000,
+    2000,
+    2002,
+    2003,
+    2003,
+    2004
+   ],
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0
+  }
+ ]
+}

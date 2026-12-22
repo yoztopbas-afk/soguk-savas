@@ -117,7 +117,7 @@
     cond: function (s) { var c = C(s, 'CHN'); return c && c.alive && c.flags.reformed && s.t - c.flags.reformed > 6; }, p: function () { return 0.08; },
     text: function (s) { var tr = s.rel.CHN.SU.trust; return 'Çin, piyasa mekanizmalarına kapı açan reformlarla hızla büyüyor. Pekin, Sovyet makine ve enerji teknolojisi karşılığında pazarını açmayı ve ortak ekonomik komisyon kurmayı öneriyor. ' + (tr < 0 ? 'Aradaki güvensizlik sürüyor; bu, ilişkileri onarma fırsatı olabilir.' : 'İlişkiler görece iyi; ortaklık Çin\'in bağımsız kutup olmasını engellemez ama bağları güçlendirir.'); },
     opts: [
-      { t: 'Teknoloji ve ticaret anlaşması', eff: function (s) { sign(s, ['SU', 'CHN'], [{ type: 'tech', from: 'SU', to: 'CHN', field: 'energy' }, { type: 'trade', from: 'SU', to: 'CHN', lvl: 2 }], 120, 'Sovyet–Çin ekonomik ortaklık anlaşması'); s.flags.chinaEqual = s.t; C(s, 'CHN').g += 0.004; } },
+      { t: 'Teknoloji ve ticaret anlaşması', later: 'Çin bu destekle büyüdükçe eşit ortaklık isteyebilir.', eff: function (s) { sign(s, ['SU', 'CHN'], [{ type: 'tech', from: 'SU', to: 'CHN', field: 'energy' }, { type: 'trade', from: 'SU', to: 'CHN', lvl: 2 }], 120, 'Sovyet–Çin ekonomik ortaklık anlaşması'); s.flags.chinaEqual = s.t; C(s, 'CHN').g += 0.004; } },
       { t: 'Yalnızca ticaret', eff: function (s) { sign(s, ['SU', 'CHN'], [{ type: 'trade', from: 'SU', to: 'CHN', lvl: 1 }], 60, 'Sovyet–Çin ticaret anlaşması'); } },
       { t: 'Reformları "revizyonizm" diye eleştir', eff: function (s) { CW.remember(s, 'CHN', 'SU', 'snub', -10, 'Moskova reformlarımızı aşağıladı'); shock(s, { hard: 4, reform: -3 }); } }
     ] });

@@ -130,14 +130,14 @@
     text: 'Poznań\'daki işçi protestolarının ardından Polonya Birleşik İşçi Partisi, hapisten çıkmış ulusal komünist bir lideri yeniden göreve getirmek istiyor. Sovyet birlikleri Varşova\'ya doğru hareket ediyor; Polonya ordusu direnmeye hazır.',
     opts: [
       { t: 'Ulusal komünist liderliği kabul et; ittifak sadakati şartıyla', eff: function (s) { var c = C(s, 'POL'); c.stab += 0.25; c.flags.national = true; c.leader = 'Ulusal komünist parti yönetimi'; CW.remember(s, 'POL', 'SU', 'treaty', 15, 'Moskova Polonya yolunu kabul etti'); shock(s, { hard: -6, reform: 4 }); } },
-      { t: 'Askerî müdahale', eff: function (s) { CW.Military.intervene(s, 'POL', 'Ekim krizi'); s.counters.casHist.push(3); } },
-      { t: 'Ekonomik yardım ve tavizlerle krizi yatıştır', eff: function (s) { var c = C(s, 'POL'); c.aidSU += 5; c.stab += 0.12; s.econ.reserves -= 150; } }
+      { t: 'Askerî müdahale', later: 'Halk unutmaz: korku dağılınca hareket daha büyük dönebilir.', eff: function (s) { CW.Military.intervene(s, 'POL', 'Ekim krizi'); s.counters.casHist.push(3); } },
+      { t: 'Ekonomik yardım ve tavizlerle krizi yatıştır', later: 'Reform ertelenir: ileride daha büyük bir yardım talebi doğabilir.', eff: function (s) { var c = C(s, 'POL'); c.aidSU += 5; c.stab += 0.12; s.econ.reserves -= 150; CW.Conseq.add(s, 'satAid', 'POL'); } }
     ] });
   def({ id: 'hungary_crisis', cat: 'diplomacy', critical: true, once: true, title: 'Macaristan\'da devrim',
     cond: function (s) { return alive(s, 'HUN') && C(s, 'HUN').suStatus === 'satellite' && C(s, 'HUN').stab < (yr(s) <= 1958 ? 0.48 : 0.4) && yr(s) >= 1955; }, p: function () { return 0.12; },
     text: 'Budapeşte\'de öğrenci gösterileri silahlı ayaklanmaya dönüştü. Reformcu bir başbakan çok partili sisteme dönüşü ve Varşova Paktı\'ndan (ya da Sovyet ittifakından) ayrılarak tarafsızlığı tartışıyor.',
     opts: [
-      { t: 'Kapsamlı askerî müdahale', eff: function (s) { CW.Military.intervene(s, 'HUN', 'Macar devrimi'); s.counters.casHist.push(2); CW.remember(s, 'YUG', 'SU', 'intervention', -10, 'Macaristan müdahalesi'); } },
+      { t: 'Kapsamlı askerî müdahale', later: 'Halk unutmaz: korku dağılınca hareket daha büyük dönebilir.', eff: function (s) { CW.Military.intervene(s, 'HUN', 'Macar devrimi'); s.counters.casHist.push(2); CW.remember(s, 'YUG', 'SU', 'intervention', -10, 'Macaristan müdahalesi'); } },
       { t: 'Tarafsız ve çok partili Macaristan\'ı kabul et', eff: function (s) { var c = C(s, 'HUN'); CW.Regime.change(s, c, { gov: 'democracy', lead: 'reform', path: 'revolution' }); c.suStatus = 'none'; c.flags.neutral = s.t; CW.Diplomacy.enforceNeutrality(s, c); c.eco = -0.1; c.stab = 0.5; c.bases = (c.bases || []).filter(function (b) { return b !== 'SU'; }); s.mapDirty = true; ['WARSAW', 'COMECON'].forEach(function (o) { CW.Diplomacy.leaveOrg(s, o, 'HUN'); }); CW.remember(s, 'HUN', 'SU', 'treaty', 20, 'Moskova Macar tarafsızlığını tanıdı'); s.culture.soft += 6; shock(s, { hard: -15, mil: -10, sec: -8, reform: 8 }); ['POL', 'CSK', 'DDR', 'ROU', 'BGR'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.08); }); CW.hist(s, 'Macaristan tarafsız ve çok partili bir devlet oldu.', 3, 'diplomacy'); } },
       { t: 'Reformcu komünist hükümeti sınırlı tavizlerle destekle', eff: function (s) { var c = C(s, 'HUN'); if (CW.chance(s, 0.3 + c.stab)) { c.stab += 0.2; c.flags.national = true; CW.remember(s, 'HUN', 'SU', 'treaty', 10, 'Reformlara Moskova onayı'); } else CW.Military.intervene(s, 'HUN', 'kontrolden çıkan devrim'); } }
     ] });
@@ -166,7 +166,7 @@
     cond: function (s) { return (s.flags.destalin || s.flags.armsControl) && C(s, 'CHN').suStatus === 'ally' && yr(s) >= 1957; }, p: function () { return 0.05; },
     text: 'Çin yönetimi destalinizasyonu ve Batı ile yumuşamayı "revizyonizm" olarak eleştiriyor; dünya komünist hareketinin liderliği konusunda Moskova\'ya meydan okuyor.',
     opts: [
-      { t: 'Ekonomik ve teknik yardımı artır', eff: function (s) { CW.Diplomacy.sign(s, { parties: ['SU', 'CHN'], clauses: [{ type: 'aid', from: 'SU', to: 'CHN', amt: 300 }, { type: 'tech', from: 'SU', to: 'CHN', field: 'industry' }], months: 60, name: 'Çin–Sovyet Teknik Yardım Protokolü' }); } },
+      { t: 'Ekonomik ve teknik yardımı artır', later: 'Çin bu destekle büyüdükçe eşit ortaklık isteyebilir.', eff: function (s) { CW.Diplomacy.sign(s, { parties: ['SU', 'CHN'], clauses: [{ type: 'aid', from: 'SU', to: 'CHN', amt: 300 }, { type: 'tech', from: 'SU', to: 'CHN', field: 'industry' }], months: 60, name: 'Çin–Sovyet Teknik Yardım Protokolü' }); } },
       { t: 'İdeolojik tartışmayı açıkça yürüt', eff: function (s) { CW.remember(s, 'CHN', 'SU', 'split', -12, 'Açık ideolojik polemik'); shock(s, { reform: 2 }); } },
       { t: 'Hareketin liderliğinde ortaklık öner', ok: function (s) { return s.factions.hard.app > 70 && s.factions.hard.str > 0.25 ? 'Stalinist kanat Pekin\'e eşitlik tanınmasına karşı (onay 70 üstü)' : null; }, eff: function (s) { CW.remember(s, 'CHN', 'SU', 'treaty', 10, 'Eşit ortaklık önerisi'); shock(s, { hard: -3 }); } }
     ] });
@@ -210,9 +210,9 @@
     cond: function (s) { var c = C(s, 'CSK'); return c && c.alive && c.suStatus === 'satellite' && yr(s) >= 1963 && s.rel.CSK.SU.trust < 45 && c.stab < 0.55 && s.laws.press <= 2; }, p: function () { return 0.05; },
     text: 'Çekoslovak Komünist Partisi "insan yüzlü sosyalizm" programı ilan etti: sansür kaldırılıyor, ekonomik reformlar hızlanıyor. Varşova Paktı\'ndan ayrılık söz konusu değil, ama Doğu Berlin ve Varşova kaygılı.',
     opts: [
-      { t: 'Müdahale et', eff: function (s) { CW.Military.intervene(s, 'CSK', 'Prag Baharı'); CW.remember(s, 'ROU', 'SU', 'intervention', -10, 'Çekoslovakya müdahalesi'); } },
+      { t: 'Müdahale et', later: 'Halk unutmaz: korku dağılınca hareket daha büyük dönebilir.', eff: function (s) { CW.Military.intervene(s, 'CSK', 'Prag Baharı'); CW.remember(s, 'ROU', 'SU', 'intervention', -10, 'Çekoslovakya müdahalesi'); } },
       { t: 'Reformları kabul et ve izle', eff: function (s) { var c = C(s, 'CSK'); c.flags.reformed = s.t; c.stab += 0.15; CW.remember(s, 'CSK', 'SU', 'treaty', 20, 'Moskova reformlara saygı gösterdi'); shock(s, { hard: -10, reform: 6, sec: -5 }); s.culture.soft += 4; s.econ.expect += 0.02; } },
-      { t: 'Ekonomik yardım karşılığında reformların sınırlandırılması', eff: function (s) { var c = C(s, 'CSK'); c.aidSU += 4; s.econ.reserves -= 120; if (CW.chance(s, 0.6)) { c.stab += 0.15; } else CW.Military.intervene(s, 'CSK', 'reform süreci kontrolden çıktı'); } }
+      { t: 'Ekonomik yardım karşılığında reformların sınırlandırılması', later: 'Reform ertelenir: ileride daha büyük bir yardım talebi doğabilir.', eff: function (s) { var c = C(s, 'CSK'); c.aidSU += 4; s.econ.reserves -= 120; if (CW.chance(s, 0.6)) { c.stab += 0.15; CW.Conseq.add(s, 'satAid', 'CSK'); } else CW.Military.intervene(s, 'CSK', 'reform süreci kontrolden çıktı'); } }
     ] });
   def({ id: 'afghan_request', defIdx: 2, cat: 'military', critical: true, once: true, title: 'Kabil askerî müdahale istiyor',
     cond: function (s) { var c = C(s, 'AFG'); return c && c.alive && c.gov === 'communist' && c.stab < 0.4; }, p: function () { return 0.1; },
@@ -485,7 +485,7 @@
     return dec;
   };
   Ev.options = function (s, dec) {
-    if (dec.kind === 'event') { var d = Ev.DEFS[dec.ev]; var o = typeof d.opts === 'function' ? d.opts(s, dec.ctx) : d.opts; return o.map(function (x) { return { t: x.t, danger: x.danger, why: x.ok ? x.ok(s, dec.ctx) : null }; }); }
+    if (dec.kind === 'event') { var d = Ev.DEFS[dec.ev]; var o = typeof d.opts === 'function' ? d.opts(s, dec.ctx) : d.opts; return o.map(function (x) { return { t: x.t, danger: x.danger, now: x.now || null, later: x.later || null, why: x.ok ? x.ok(s, dec.ctx) : null }; }); }
     if (dec.kind === 'proposal') return [{ t: 'Kabul et ve imzala', why: CW.Diplomacy.validate(s, dec.prop) }, { t: 'Reddet' }, { t: 'Müzakere masasına taşı (düzenle)' }];
     if (dec.kind === 'war') return [{ t: 'Saldırıya uğrayan tarafa silah desteği' }, { t: 'Saldıran tarafa silah desteği' }, { t: 'Tarafsız kal, ateşkes çağrısı yap' }];
     if (dec.kind === 'postwar') return [{ t: 'Kapsamlı yeniden inşa yardımı (3 yıl)' }, { t: 'Sınırlı yardım' }, { t: 'Yardım yapma' }];

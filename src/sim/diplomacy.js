@@ -325,7 +325,7 @@
       case 'embargo_lift': if (c.to === 'SU') { F.flags.cocomExempt = true; if (c.from === 'USA') s.us.cocom = false; if (CW.isMember(s, 'NATO', c.from)) CW.remember(s, 'USA', c.from, 'violation', -3, CW.cname(s, c.from) + ' Sovyet ambargosunu deldi'); } else F.flags['embargo_' + c.to] = false; break;
       case 'embargo': F.flags['embargo_' + c.to] = true; break;
       case 'tech':
-        if (c.from === 'SU') { X.techGift = (X.techGift || 0) + 1; X.mil += c.field === 'defense' ? 3 : 0; if (c.to === 'CHN' && c.field === 'defense') s.flags.chinaNuke = s.t; }
+        if (c.from === 'SU') { X.techGift = (X.techGift || 0) + 1; X.mil += c.field === 'defense' ? 3 : 0; if (c.to === 'CHN' && c.field === 'defense') s.flags.chinaNuke = s.t; if (c.to === 'CHN' && s.t > 0 && CW.Conseq) CW.Conseq.add(s, 'chnRise', 'CHN'); }
         else if (c.to === 'SU') { s.sci.lvl[c.field] += 0.1; s.flags['tech_' + c.from + '_' + c.field] = s.t; }
         else if (X) { X.techRecv = (X.techRecv || 0) + 1; X.mil += c.field === 'defense' ? 1 : 0; } // iki yabancı ülke arasında: alıcı kazanır
         break;
@@ -550,7 +550,7 @@
   // Bekleme süresi yalnızca fiziksel bir süreç gerektiren eylemlerde vardır (silah teslimatı, gizli kanal, darbe hazırlığı).
   Dp.ACTIONS = {
     visit: { name: 'Üst düzey ziyaret / iyi niyet', desc: 'Güven +; sık tekrarlanırsa etkisi azalır.' },
-    aid: { name: 'Hızlı yardım paketi (3 yıl, 100 milyon $/yıl)', desc: 'Döviz rezervinden ödenir; alıcının kabulü gerekir. Aynı ülkeye en sık 12 ayda bir.', cd: 12 },
+    aid: { name: 'Hızlı yardım paketi (3 yıl, 100 milyon $/yıl)', desc: 'Döviz rezervinden ödenir; alıcının kabulü gerekir. Tekrarlandıkça siyasi değeri azalır.' },
     arms: { name: 'Silah satışı (döviz karşılığı)', desc: 'Döviz geliri; komşuların tepkisi. Teslimat 12 ay sürer.', cd: 12 },
     threaten: { name: 'Baskı ve tehdit', desc: 'Kısa vadeli baskı; kalıcı güven kaybı ve komşu tepkisi.' },
     embargo: { name: 'Ambargo uygula / kaldır', desc: 'Ticaret ilişkisini keser ya da yeniden açar.' },
@@ -566,12 +566,18 @@
     var f = function (sv, lv, ov) { return CW.clamp(0.1 + (0.45 - sv) + lv * 0.35 + ov * 0.4 + (s.intel.q || 0.3) * 0.2 - (c.bases.indexOf('USA') >= 0 ? 0.25 : 0), 0, 0.95); };
     return { lo: f(st.hi, lf.lo, co.lo), hi: f(st.lo, lf.hi, co.hi), v: f(st.v, lf.v, co.v), stLo: st.lo, conf: st.conf };
   };
+  // V0.10: ziyarette bekleme süresi yok; aynı 6 ay içindeki her ziyaretin etkisi hızla söner (5 → 1,5 → 0,45 → 0).
+  Dp.visitFx = function (s, c) {
+    var T = CW.TUNE.dip, f = c.flags || {}, v = f.visits || (f.lastVisit !== undefined ? [f.lastVisit] : []);
+    var n = v.filter(function (t) { return s.t - t < 6; }).length, k = Math.pow(T.visitFade, n), g = T.visitGain * k;
+    return g < T.visitMin ? { n: n, k: 0, gain: 0 } : { n: n, k: k, gain: CW.round(g, 2) };
+  };
   Dp.preview = function (s, kind, cid) {
     var c = s.countries[cid]; if (!c) return [];
     var out = [], f = c.flags || {}, nb = CW.neighbors(s, cid).filter(function (n) { return s.rel[n] && s.countries[n] && s.countries[n].alive; });
     var nato = CW.isMember(s, 'NATO', cid) || cid === 'USA', proUS = CW.orient(s, cid) < -0.2;
     switch (kind) {
-      case 'visit': out.push('Güven +' + (f.lastVisit !== undefined && s.t - f.lastVisit < 6 ? '1,5 (son 6 ayda ziyaret yapıldı)' : '5')); if (cid === 'USA') out.push('Gerilim −2'); out.push('Bekleme 3 ay'); break;
+      case 'visit': var vf = Dp.visitFx(s, c); out.push(vf.gain ? 'Güven +' + CW.fmt(vf.gain, 2) + (vf.n ? ' (son 6 ayda ' + vf.n + ' ziyaret yapıldı)' : '') : 'Etkisi yok: son 6 ayda ' + vf.n + ' ziyaret yapıldı'); if (cid === 'USA' && vf.gain) out.push('Gerilim −' + CW.fmt(2 * vf.k, 1)); break;
       case 'aid': var d = { parties: ['SU', cid], clauses: [{ type: 'aid', from: 'SU', to: cid, amt: 100 }], months: 36 }, ev = Dp.evaluate(s, d); out.push(ev[cid] && ev[cid].accept ? 'Kabul eder' : 'Şu an kabul etmez (siyasi maliyet)'); out.push('Maliyet: 3 yıl boyunca yılda 100 milyon $ (rezerv ' + CW.fmt(s.econ.reserves) + ')'); out.push('Güven ve Moskova\'ya bağımlılık artar'); if (proUS) out.push('Washington tepki gösterebilir'); break;
       case 'arms': var rev = Math.round(40 + c.gdp * 1.5), foes = nb.filter(function (n) { return s.pairs[Dp.pk(n, cid)] > 40; }); out.push('Döviz geliri +' + rev + ' milyon $'); out.push('Güven +4, askerî bağımlılık artar'); if (foes.length) out.push('Düşman komşular kızar (güven −6): ' + foes.map(function (n) { return CW.cname(s, n); }).join(', ')); if (proUS) out.push('Gerilim +1'); out.push('Bekleme 12 ay'); break;
       case 'threaten': out.push('Güven −15 (kalıcı hafıza)'); if (nb.length) out.push(nb.length + ' komşu ülkede güven −4'); out.push('Gerilim +' + (nato ? '4,5' : '0,5')); out.push('Kısa vadede taviz olasılığı artar'); break;
@@ -599,16 +605,20 @@
     var res;
     switch (kind) {
       case 'visit':
-        var recent = holder.flags.lastVisit !== undefined && s.t - holder.flags.lastVisit < 6;
-        CW.remember(s, cid, 'SU', 'visit', recent ? 1.5 : 5, 'Üst düzey Sovyet ziyareti'); holder.flags.lastVisit = s.t; holder.flags[cdKey] = s.t + 3; // V0.5.2: en sık 3 ayda bir
-        if (cid === 'USA') s.tension = Math.max(0, s.tension - (recent ? 0.5 : 2));
-        res = CW.ok(c.name + ' ile üst düzey temas: ' + (recent ? 'yakın zamanda ziyaret yapıldığı için etkisi sınırlı.' : 'güven arttı.')); break;
+        var vf = Dp.visitFx(s, c);
+        if (!vf.gain) { res = CW.ok(c.name + ' ile temas sürdü; son 6 ayda ' + vf.n + ' ziyaret yapıldığı için yeni bir etkisi olmadı.'); break; }
+        CW.remember(s, cid, 'SU', 'visit', vf.gain, 'Üst düzey Sovyet ziyareti');
+        holder.flags.visits = (holder.flags.visits || (holder.flags.lastVisit !== undefined ? [holder.flags.lastVisit] : [])).filter(function (t) { return s.t - t < 6; }).concat([s.t]); holder.flags.lastVisit = s.t;
+        if (cid === 'USA') CW.tens(s, -2 * vf.k);
+        res = CW.ok(c.name + ' ile üst düzey temas: ' + (vf.n ? 'yakın zamanda ziyaret yapıldığı için etkisi sınırlı.' : 'güven arttı.')); break;
       case 'aid':
         if (cid === 'USA') return CW.fail('Geçersiz');
         var d = { parties: ['SU', cid], clauses: [{ type: 'aid', from: 'SU', to: cid, amt: 100 }], months: 36 };
         var ev = Dp.evaluate(s, d); if (!ev[cid].accept) return CW.fail(c.name + ' Sovyet yardımını kabul etmiyor (siyasi maliyet).');
-        if (s.econ.reserves < 100) return CW.fail('Döviz rezervi yetersiz (ilk yıl için 100 milyon $ gerekli)');
-        Dp.sign(s, d, ev); holder.flags[cdKey] = s.t + A.cd; return CW.ok('Yardım paketi başladı.'); // V0.8.1: aynı ay içinde art arda paket yok
+        // V0.10: bekleme süresi yok; bu ay söz verilen paketlerin ilk yılı da rezervden karşılanabilmeli (aynı para iki kez vaat edilmez)
+        var need = 100 * (1 + s.treaties.filter(function (t) { return t.quickAid && t.start === s.t && t.status === 'active'; }).length);
+        if (s.econ.reserves < need) return CW.fail('Döviz rezervi yetersiz (bu ay söz verilen paketlerin ilk yılı için ' + need + ' milyon $ gerekli)');
+        var sg = Dp.sign(s, d, ev); if (!sg.ok) return sg; s.treaties[s.treaties.length - 1].quickAid = 1; return CW.ok('Yardım paketi başladı.');
       case 'arms':
         if (CW.isMember(s, 'NATO', cid) || cid === 'USA') return CW.fail('NATO üyesi Sovyet silahı almaz');
         if (s.rel[cid].SU.trust < 0) return CW.fail(c.name + ' Sovyet silahı almaya yanaşmıyor (güven < 0)');

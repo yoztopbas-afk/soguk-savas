@@ -1,6 +1,10 @@
-# Durum (STATUS) — V0.9.7.1
+# Durum (STATUS) — V0.10 (geliştiriliyor)
 
-## V0.9.7.1 — 20 Aralık 2026 (dal `v0.9.7.1`, main onayı bekliyor)
+## V0.10 Aşama 1 — 22 Aralık 2026 (dal `v0.10`, geliştiriliyor)
+
+Sonuç motoru ve ilk üç karar zinciri; diplomasi devlet aygıtı kapasitesinden çıkarıldı. Ayrıntı: [V0.10_CHANGELOG.md](V0.10_CHANGELOG.md). Testler (yerel, Windows 10 / Node 26): 312 unit, 21 bant 0 sapma, 7 senaryo, 3×420 fuzz, UI 70, ek arayüz 118, hedefli 160 — hepsi geçti. Aktif bot 1953–2006: 14 / 22 / 10 zincir sonucu (hedef 15–40, 8 zincirin 3'ü uygulandı). Açık: sıkıyönetimi hep seçen pasif botta 19–21 sonuç çıkıyor (tasarım hedefi az tetiklenme); kalan 5 zincir. Sırada: Aşama 1'in kalan zincirleri.
+
+## V0.9.7.1 — 20 Aralık 2026 (22 Aralık 2026'da main'e birleşti, PR #6; Release v0.9.7.1)
 
 Döviz rezervi birikimi (bakanlık net girişi harcar), tahminde bakanlık harcamaları, ilişki derinliği kesin koşul, kalkınma bankası muhasebesi. Ayrıntı: [V0.9.7.1_CHANGELOG.md](V0.9.7.1_CHANGELOG.md). Testler: 306 unit ve bütün setler geçti. Sırada: V0.10 tasarım belgesi (canlı dünya, karar zincirleri, karakterler).
 

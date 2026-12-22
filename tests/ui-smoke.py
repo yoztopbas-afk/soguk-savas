@@ -146,6 +146,14 @@ def run(W, H):
         left = pg.evaluate("CW.UI.s.decisions.filter(d=>d.ev==='fx_surplus').length")
         check(tag + ' ülke iç siyaseti, blok gücü ve satır içi dosya seçenekleri', inner >= 1 and blocs >= 1 and iop >= 2 and left == 0, 'seçenek %d' % iop)
         pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        # V0.10: açık hesaplar ülke dosyasında, kararın kısa ve uzun vadeli sonucu seçenekte görünür
+        pg.evaluate("(function(){var s=CW.UI.s;s.sats.POL.lt='hard';CW.Conseq.add(s,'satAid','POL');CW.Map.click('POL');})()"); pg.wait_for_timeout(200)
+        pg.locator('#sbody .tab', has_text='Özet').click(); pg.wait_for_timeout(150)
+        acc = pg.locator('#sbody h3', has_text='Bu ilişkide açık hesaplar').count()
+        pg.evaluate("(function(){var s=CW.UI.s;CW.Events.queue(s,'cq_sat_aid',{cid:'POL',from:0,lvl:1});CW.UI.decision(s.decisions.filter(d=>d.ev==='cq_sat_aid')[0].id);})()"); pg.wait_for_timeout(200)
+        now = pg.locator('#modal .opt small', has_text='Şimdi:').count(); later = pg.locator('#modal .opt small', has_text='Uzun vadede:').count()
+        pg.evaluate("(function(){var s=CW.UI.s;CW.UI.closeModal();s.decisions=s.decisions.filter(d=>d.ev!=='cq_sat_aid');s.conseq.list=[];CW.UI.sideClose();})()"); pg.wait_for_timeout(150)
+        check(tag + ' V0.10: açık hesaplar ve seçeneklerin uzun vadeli sonucu görünür', acc == 1 and now == 3 and later == 3, 'hesap %d, şimdi %d, uzun vade %d' % (acc, now, later))
         # Diplomasi: müzakere maddesi ekle, değerlendir, sun
         pg.evaluate("CW.Map.click('FIN')"); pg.wait_for_timeout(150)
         pg.locator('#sbody .tab', has_text='Müzakere').click(); pg.wait_for_timeout(100)

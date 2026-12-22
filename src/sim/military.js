@@ -222,6 +222,7 @@
     s.counters.interventions++; CW.tens(s, 8); s.culture.soft -= 8; s.culture.cred -= 0.05;
     CW.remember(s, cid, 'SU', 'intervention', -45, 'Sovyet askerî müdahalesi (' + CW.year(s.t) + ')');
     Object.keys(s.rel).forEach(function (o) { if (o !== cid && s.countries[o] && s.countries[o].alive) CW.remember(s, o, 'SU', 'intervention', o === 'USA' ? -15 : (s.countries[o].region === 'europe' ? -10 : -5), 'SSCB ' + c.name + '\'e müdahale etti'); });
+    if (CW.Conseq) CW.Conseq.add(s, 'satCrush', cid, { hard: 1 }); // V0.10: bastırılan hareketin hafızası (yalnız uydular)
     CW.Politics.factionShock(s, { mil: 5, sec: 5, hard: 6, reform: -12 });
     CW.hist(s, 'Sovyet birlikleri ' + c.name + '\'e müdahale etti' + (why ? ' (' + why + ')' : '') + '.', 3, 'military');
     CW.news(s, 'Sovyet tankları ' + c.name + '\'de', { su: c.name + '\'de karşıdevrimci girişim kardeş halkın çağrısıyla bastırıldı.', west: 'Moskova ' + c.name + '\'de halk hareketini zorla ezdi; dünya kamuoyu öfkeli.', nam: 'Egemenlik ilkesi bir kez daha çiğnendi.' }, 3, 'military');

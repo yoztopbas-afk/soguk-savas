@@ -58,6 +58,8 @@
       h += '<h3>Ne istiyor?</h3><table>' + pf.needs.map(function (n) { return '<tr><td style="width:90px"><b>' + NEED_LBL[n.k] + '</b></td><td class="small">' + E(n.text) + '</td></tr>'; }).join('') + '</table>';
       if (pf.expects.length) h += '<div class="small" style="margin-top:4px"><span class="muted">Moskova\'dan beklentisi:</span> ' + pf.expects.map(E).join('; ') + '</div>';
       h += '<h3>Tehdit algısı</h3><div class="small">' + (pf.threat ? 'Sovyetler Birliği\'nden: <b>' + pf.threat.su + '</b>/100' + (pf.threat.top && pf.threat.top[1] > 1 ? ' (başlıca neden: ' + E(pf.threat.top[0]) + ')' : '') + '. ABD\'den: ' + pf.threat.us + '/100.' : '') + (pf.foes.length ? '<br>Bölgesel düşmanlıklar: ' + pf.foes.map(function (f) { return E(CW.cname(s, f.id)) + ' (' + Math.round(f.v) + ')'; }).join(', ') : '') + '</div>';
+      var cq = CW.Conseq ? CW.Conseq.open(s, c.id) : [];
+      if (cq.length) h += '<h3>Bu ilişkide açık hesaplar</h3>' + cq.map(function (q) { return '<div class="card small"><b>' + E(q.title) + '</b> <span class="muted">(' + CW.dateStr(q.t) + ')</span><br>' + E(q.owe) + '<br><span class="muted">Karşı taraf ne hatırlıyor:</span> ' + E(q.remembers) + '<br><span class="muted">Ne olabilir:</span> ' + E(q.watch) + '</div>'; }).join('');
       if (pf.disputes.length || pf.goodwill.length) {
         h += '<h3>Geçmiş</h3>';
         pf.disputes.forEach(function (m) { h += '<div class="small"><span class="muted">' + (m.t < 0 ? '1953 öncesi' : CW.dateStr(m.t)) + '</span> ' + E(m.text) + ' <b class="neg">' + CW.sgn(m.w, 1) + '</b></div>'; });

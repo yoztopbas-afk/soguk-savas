@@ -96,7 +96,18 @@
       techCooldown: 60,        // aynı alacaklıdan aynı alanda teknoloji transferi aralığı (ay)
       foreignArmsMonthly: 0.15, // KALİBRASYON: üçüncü tarafın aylık azami teçhizat aktarımı
       foreignArmsRetain: 0.98, // KALİBRASYON: yabancı teçhizatın aylık elde kalma payı
-      armsGap: 48              // silah sınırlama aşamaları arası en kısa süre (ay)
+      armsGap: 48,             // silah sınırlama aşamaları arası en kısa süre (ay)
+      visitGain: 5,            // V0.10: üst düzey ziyaretin güven etkisi
+      visitFade: 0.3,          // V0.10: aynı 6 ay içindeki her yeni ziyaretin etki çarpanı
+      visitMin: 0.2            // V0.10: bunun altındaki etki sıfır sayılır
+    },
+    // --- V0.10: karar zincirleri (consequence.js) — KALİBRASYON ---
+    conseq: {
+      aidFade: 4, aidDrop: 12, aidFloor: 42, // yardımın yatıştırdığı havanın yeniden bozulmuş sayılması (0–100 ölçeği)
+      crushMood: 44,           // bastırılan hareketin geri döneceği hava eşiği
+      fearLocal: 0.6,          // yerel sıkıyönetimin bıraktığı korku (askerî müdahale 1)
+      fearBase: 0.004, fearLeader: 0.008, fearPress: 0.01, fearFlow: 0.25, fearFlowK: 0.04, // korkunun aylık dağılması
+      chnGrow: 1.5, chnMin: 1.3, chnGift: 0.05, chnLvl: 0.2 // Çin'in eşitlik isteyeceği büyüme katı
     }
   };
 })();

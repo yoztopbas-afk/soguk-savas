@@ -276,7 +276,7 @@
     var st = CW.Cap.state(s), it = CW.Cap.items(s), h = '';
     h += '<div class="grid3">' + kpi('Uygulama kapasitesi', CW.fmt(st.cap, 1)) + kpi('Mevcut yük', CW.fmt(st.load, 1), st.over ? 'neg' : '') + kpi('Uygulama hızı', '%' + CW.fmt(st.speed * 100), st.speed < 1 ? 'neg' : 'pos') + '</div>';
     h += bar(st.load, st.cap * 1.5, st.over ? '' : 'slate');
-    h += '<p class="small">Devlet aygıtı aynı anda yürüttüğü işlerle yüklenir. Yük kapasiteyi aşarsa hiçbir karar engellenmez; reformlar, programlar ve projeler orantılı olarak <b>yavaşlar</b>. Kapasite kurumsaldır: kurumlara verilen yetki, devlet kontrolü ve bilgisayar teknolojisiyle artar (bakanın yeteneği kapasiteyi değil, tavsiye ve seçimlerin kalitesini belirler).</p>';
+    h += '<p class="small">Devlet aygıtı aynı anda yürüttüğü işlerle yüklenir. Yük kapasiteyi aşarsa hiçbir karar engellenmez; reformlar, programlar ve projeler orantılı olarak <b>yavaşlar</b>. Diplomasi, dış yardım ve kuruluş yönetimi yük oluşturmaz. Kapasite kurumsaldır: kurumlara verilen yetki, devlet kontrolü ve bilgisayar teknolojisiyle artar (bakanın yeteneği kapasiteyi değil, tavsiye ve seçimlerin kalitesini belirler).</p>';
     h += '<h3>Devam eden işler</h3>' + (it.length ? '<table><tr><th>İş</th><th class="r">Yük</th></tr>' + it.map(function (x) { return '<tr><td>' + E(x.label) + '</td><td class="r">' + CW.fmt(x.load, 1) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted">Yok.</p>');
     return h;
   };
@@ -386,7 +386,7 @@
   U.inlineOpts = function (s, d) {
     if (d.prop || d.kind === 'war') return btn('Ayrıntıları aç', 'openDec', { id: d.id }, null, 'sm');
     var opts = CW.Events.options(s, d);
-    return '<div class="iopts">' + opts.map(function (o, i) { return '<button class="btn sm ' + (o.danger ? 'danger' : 'sec') + '" data-a="choose" data-id="' + d.id + '" data-v="' + i + '"' + (o.why ? ' disabled title="' + E(o.why) + '"' : '') + '>' + E(o.t) + '</button>' + (o.why ? '<span class="diswhy">' + E(o.why) + '</span>' : ''); }).join('') + '</div>';
+    return '<div class="iopts">' + opts.map(function (o, i) { return '<button class="btn sm ' + (o.danger ? 'danger' : 'sec') + '" data-a="choose" data-id="' + d.id + '" data-v="' + i + '"' + (o.why ? ' disabled title="' + E(o.why) + '"' : o.now || o.later ? ' title="' + E([o.now, o.later].filter(Boolean).join(' ')) + '"' : '') + '>' + E(o.t) + '</button>' + (o.why ? '<span class="diswhy">' + E(o.why) + '</span>' : ''); }).join('') + '</div>';
   };
   P.decisions = function (s) {
     if (!s.decisions.length) return { title: 'Karar Dosyaları', html: '<p class="muted">Bekleyen dosya yok.</p>' };

@@ -14,7 +14,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ## Değiştirilmemesi gereken tasarım ilkeleri (37 karar özet)
 
 1. Oyuncu Sovyet lideridir. Lider değişse de oyun, borçlar, anlaşmalar ve hafıza sürer.
-2. **Harcanabilir siyasi yetki puanı / aylık eylem sınırı YOK.** Kısıtlar gerçektir: bütçe, döviz, Merkez Komitesi desteği, hizip tepkisi, karşı tarafın kabulü, devlet aygıtının kapasitesi (`sim/capacity.js`: aşırı yük işlemi engellemez, yavaşlatır), süre. Fiziksel süreçler (silah teslimatı, darbe hazırlığı) dışında bekleme süresi ekleme.
+2. **Harcanabilir siyasi yetki puanı / aylık eylem sınırı YOK.** Kısıtlar gerçektir: bütçe, döviz, Merkez Komitesi desteği, hizip tepkisi, karşı tarafın kabulü, devlet aygıtının kapasitesi (`sim/capacity.js`: yalnız iç işler; aşırı yük işlemi engellemez, yavaşlatır; V0.10: diplomasi, yardım ve kuruluş yönetimi yük oluşturmaz), süre. Fiziksel süreçler (silah teslimatı, darbe hazırlığı) dışında bekleme süresi ekleme.
 3. Zaman: aylık kapanış + ay içi tarihli kritik olaylar (`s.day`, `s.events.timed`). Aylık kapanış her ay **tam bir kez** çalışır; kritik karar beklerken ilerlenmez.
 4. Arka planda karmaşık simülasyon, ön planda karar: her yeni sistem için oyuncuya "ne oluyor, neden, seçenekler, maliyet/risk" sun. Yalnızca simülasyonun gerçekten uyguladığı seçenekleri göster.
 5. Halk memnuniyeti, parti desteği, devlet kontrolü ve liderlik gücü ayrı sistemlerdir; birbirine eşitleme.
@@ -40,11 +40,11 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 306 test (V0.9.7.1), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 312 test (V0.10 Aşama 1), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (68 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (70 kontrol), JS hatası olmamalı
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
 
@@ -72,6 +72,7 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.9 kuruluş gündemleri `CW.Orgs.ITEMS` (kuruluş başına madde listesi; `cond`, `run`); yeni kuruluş şablonları `CW.Orgs.TPL`. Oyuncuya giden kuruluş dosyası `org_item`.
 - V0.9 bakanlar (karar A): bakan yeteneği hiçbir kurum kapasitesini ya da dış ülke kararını sayısal değiştirmez; yalnızca `CW.Ministers` üzerinden tavsiye/rapor güveni, hatalı değerlendirme ve otomasyon seçim kalitesi. Yeni bir yetenek çarpanı eklemeyin.
 - V0.9 tahmin: ekonomik tahminler, planlar ve uyarılar tek çekirdeği (`CW.Forecast.step`, dünya akışları `Forecast.world`) kullanır; ayrı tahmin hesabı yazmayın.
+- V0.10 sonuç motoru (`sim/consequence.js`, `CW.Conseq`): önemli oyuncu kararı `Conseq.add(s, tür, ülke)` ile taahhüt bırakır; tür `Conseq.KINDS` içinde koşul (`due`), sönme (`dead`) ve oyuncu metinleriyle tanımlanır. Koşul takvime bağlanmaz, denetim RNG kullanmaz, taahhüt en çok bir kez sonuç doğurur. Sonuç dosyalarının (`cq_*`) her seçeneğinde `now` ve `later` metni bulunur.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.
 
