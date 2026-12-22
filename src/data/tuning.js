@@ -101,6 +101,10 @@
       visitFade: 0.3,          // V0.10: aynı 6 ay içindeki her yeni ziyaretin etki çarpanı
       visitMin: 0.2            // V0.10: bunun altındaki etki sıfır sayılır
     },
+    // --- V0.10: ABD'nin karşı stratejisi (usstrat.js) — KALİBRASYON ---
+    uss: { altMax: 0.18, cocom: 1.08, space: 3.5, med: 2, gap: 24 }, // alternatif enerjinin en yüksek pazar kaybı; CoCom araştırma maliyeti; iş birliği eşikleri; teklifler arası en az süre (ay)
+    // --- V0.10: toplumun gelişme aşamaları (society.js) — KALİBRASYON ---
+    soc: { ls: 2, edu: 0.3, eduMax: 0.9, gain: 1.3 }, // yaşam standardının ve birikmiş eğitimin düzeye katkısı; aşama başına memnuniyet kazancı
     // --- V0.10: çok aşamalı blok içi krizler (bloc.js) — KALİBRASYON ---
     bloc: { thr: 38, up: 0.3, rest: 30, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22 }, // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği
     // --- V0.10: Prezidyum hafızası ve ittifakları (alliance.js) — KALİBRASYON ---

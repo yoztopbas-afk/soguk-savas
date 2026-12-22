@@ -135,7 +135,7 @@
   Po.satCtx = function (s) {
     var e = s.econ, reps = Object.values(s.reps).filter(function (r) { return r.status === 'member' && !r.econ; });
     var pw = CW.sum(reps, function (r) { return r.pop; }) || 1;
-    return { lsr: e.ls / e.expect, avgW: CW.sum(reps, function (r) { return r.wealth * r.pop; }) / pw, cas: s.counters.casualtiesRecent || 0, buzz: s.culture.buzz || 0 };
+    return { lsr: e.ls / e.expect, avgW: CW.sum(reps, function (r) { return r.wealth * r.pop; }) / pw, cas: s.counters.casualtiesRecent || 0, buzz: s.culture.buzz || 0, dev: CW.Society ? CW.Society.level(s) : 0 };
   };
   Po.repSatParts = function (s, r, c) {
     var e = s.econ, L = s.laws; c = c || Po.satCtx(s);
@@ -163,6 +163,7 @@
       ['Aydınların ve gençliğin hoşnutsuzluğu', -0.12 * (s.dissent || 0), 'dissent'],
       ['Beş yıllık plan: tutulan ve tutulmayan vaatler', s.plan ? s.plan.satFx || 0 : 0, 'plan'] // V0.8.7
     ];
+    if (CW.Society) CW.Society.apply(s, std, c.dev || 0); // V0.10: kalemlerin ağırlığı toplumun gelişme aşamasına bağlı
     if (CW.Empire) std = std.concat(CW.Empire.satParts(s, r));
     if(CW.Economy.treasurySocial&&CW.Economy.treasurySocial(s)>0)std.push(['Hazine: gerçekleşen geçici hizmet desteği',CW.Economy.treasurySocial(s),'treasurySocial']);
     return r.econ ? CW.Union.satParts(s, r, std) : std;
@@ -196,6 +197,7 @@
     Po.tickLaws(s);
     // Beklentiler (artan toplumsal beklentiler)
     Po.expectStep(s);
+    if (CW.Society) CW.Society.month(s);
     // Cumhuriyetler
     var reps = Object.values(s.reps).filter(function (r) { return r.status === 'member'; });
     var protestSum = 0, popSum = 0, satSum = 0;

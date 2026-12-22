@@ -14,6 +14,14 @@
     var cq = CW.Conseq ? CW.Conseq.open(s, id) : [], bl = CW.Bloc && id !== 'SU' ? CW.Bloc.view(s, id) : null, bh = bl ? '<h3>Blok içindeki tartışma</h3><div class="card small">' + bl.map(E).join('<br>') + '</div>' : ''; if (!cq.length) return bh;
     return bh + '<h3>' + title + '</h3>' + cq.map(function (q) { return '<div class="card small"><b>' + E(q.title) + '</b> <span class="muted">(' + CW.dateStr(q.t) + ')</span><br>' + E(q.owe) + '<br><span class="muted">' + who + '</span> ' + E(q.remembers) + '<br><span class="muted">Ne olabilir:</span> ' + E(q.watch) + '</div>'; }).join('');
   };
+  // V0.10: ilişki boyutları, çıkar örtüşmesi ve kurumların ayrı değerlendirmeleri (sim/reports.js)
+  U.dimBlock = function (s, id) {
+    var D = CW.Reports ? CW.Reports.dims(s, id) : null; if (!D) return '';
+    var V = CW.Reports.view(s, id), O = CW.Reports.overlap(s, id), tone = { '1': 'pos', '0': '', '-1': 'neg' }, word = { '1': 'yakınlaşmadan yana', '0': 'kararsız', '-1': 'temkinli' };
+    return '<h3>İlişkinin boyutları</h3><table class="small">' + D.map(function (d) { return '<tr><td style="width:130px">' + d.name + '</td><td style="width:60px"><b class="' + (d.k === 'rival' ? (d.lvl >= 2 ? 'neg' : '') : d.lvl >= 2 ? 'pos' : '') + '">' + d.txt + '</b></td><td class="muted">' + E(d.why) + '</td></tr>'; }).join('') + '</table>' +
+      (O.length ? '<div class="small" style="margin-top:4px"><span class="muted">Çıkarlarımız:</span> ' + O.map(function (o) { return E(o.goal) + ' — <span class="' + (o.met ? 'pos' : '') + '">' + E(o.txt) + '</span>'; }).join('; ') + '</div>' : '') +
+      '<h3>Kurumlar ne diyor?</h3>' + V.list.map(function (r) { return '<div class="small"><b>' + r.name + '</b>' + (r.lean === null ? '' : ' <span class="' + tone[r.lean] + '">' + word[r.lean] + '</span>') + ': ' + E(r.txt) + ' <span class="muted">(' + E(r.src) + '; güvenilirlik ' + r.conf + ')</span></div>'; }).join('') + (V.note ? '<div class="card small">' + E(V.note) + '</div>' : '');
+  };
   // ---------- SSCB ----------
   S.ussr = function (s) {
     var e = s.econ, L = CW.leader(s), pop = CW.Economy.popAll(s), cap = CW.Cap.state(s);
@@ -58,6 +66,7 @@
         h += '<h3>Moskova ile ilişkiler</h3>' + rel('Siyasi güven', R.SU.trust, -100, 100) + rel('Ekonomik ilişki', R.SU.econ, 0, 100) + rel('Askerî yakınlık', R.SU.mil, 0, 100, 'c') + rel('Tehdit algısı', R.SU.threat, 0, 100, 'c');
         if (c.id !== 'USA') h += '<div class="muted small">Washington ile güven: <b>' + CW.fmt(R.USA.trust) + '</b> · ABD\'den tehdit algısı ' + CW.fmt(R.USA.threat) + '</div>';
       }
+      if (c.id !== 'USA') h += U.dimBlock(s, c.id);
       if (c.id === 'USA') { h += U.usBlock(s) + U.hotBlock(s) + (U.usPolBlock ? U.usPolBlock(s) : ''); return { title: c.name, html: h }; }
       h += U.innerBlock(s, c); if (U.agendaBlock) h += U.agendaBlock(s, c);
       var gv = CW.Goals ? CW.Goals.view(s, c.id) : null;

@@ -95,9 +95,17 @@
     if (top.length) h += '<div class="small muted">En çok yardım ve kredi giden ülkeler: ' + top.map(function (x) { var c = s.countries[x[0]]; return E(c ? c.name : x[0]) + ' ' + CW.fmt(x[1], 1); }).join(' · ') + ' (milyar ₽/yıl). Süresi biten yardım anlaşmalarını yenilemeyip ticaret ya da takas maddeleri koymak bu yükü azaltır.</div>';
     return h;
   };
+  // V0.10: Washington'ın son on yılımızı okuması ve karşılığı (sim/usstrat.js)
+  U.usStratBlock = function (s) {
+    if (!CW.USStrat) return ''; var v = CW.USStrat.view(s), h = '<h3>Washington stratejinizi nasıl okuyor?</h3>';
+    h += v.read ? '<div class="small">Son ' + v.read.yrs + ' yılda en belirgin değişim: ' + E(v.read.why) + (v.read.v >= 1 ? '.' : '; şimdilik dikkat çekecek ölçüde değil.') + '</div>' : '<div class="small muted">Henüz bir yöneliş okunacak kadar geçmiş yok.</div>';
+    if (!v.known) return h + '<div class="small muted">Verilen karşılığı görmek için Washington\'da KGB istasyonu gerekir.</div>';
+    return h + (v.cur ? '<div class="card small"><b>Karşılık: ' + E(v.cur.name) + '</b> <span class="muted">(' + CW.dateStr(v.cur.since) + ' tarihinden beri)</span><br>' + E(v.cur.txt) + (v.cur.targets && v.cur.targets.length ? '<br><span class="muted">Teklif götürülenler:</span> ' + E(v.cur.targets.join(', ')) : '') + '<br><span class="muted">Yöneliş sönerse karşılık da kalkar.</span></div>' : '<div class="small">KGB raporu: özel bir karşı strateji yürütmüyor.</div>') + (v.alt > 0.05 ? '<div class="small neg">Batı\'nın alternatif enerji yatırımı Sovyet enerji pazarını %' + CW.fmt(CW.TUNE.uss.altMax * v.alt * 100) + ' daraltıyor.</div>' : '');
+  };
   U.usGoalsBlock = function (s) {
     var G = CW.USGoals; if (!G) return ''; var v = G.view(s);
     var h = '<h3>Washington\'ın stratejik hedefleri</h3>';
+    if (U.usStratBlock) h = U.usStratBlock(s) + h;
     if (!v.known) return h + '<div class="small muted">' + E(v.why) + '</div>';
     if (!v.list.length) return h + '<div class="small muted">KGB raporu: şu an öne çıkan uzun vadeli bir hedef yok.</div>';
     return h + '<ul>' + v.list.map(function (o) { return '<li><b>' + E(o.name) + '</b> <span class="small muted">' + E(CW.dateStr(o.since)) + '\'ten beri' + (o.targets ? (o.targets.length ? ' · hedef: ' + E(o.targets.join(', ')) : '') : ' · hedef ülkeler için daha güçlü istasyon gerekir') + '</span></li>'; }).join('') + '</ul>';

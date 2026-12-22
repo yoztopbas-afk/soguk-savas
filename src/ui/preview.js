@@ -135,6 +135,7 @@
   'use strict';
   var U = CW.UI, H = U.H, E = CW.esc, P = U.P;
   var HOW = {
+    devel: 'Şehirleşen ve eğitimli bir toplumda yaşamanın getirisi; gelişme aşamasıyla büyür.',
     ls: 'Yaşam standardı (tüketim, konut, gıda) halkın beklentisinin üzerine çıkarsa artar. Beklenti de zamanla yükselir.',
     short: 'Halkın elindeki para mal arzını aşınca kuyruk oluşur: para basımını kısmak, tahvil, tüketim malı yatırımı ve ithalat azaltır.',
     food: 'Tarım yatırımı, alım fiyatları reformu, tahıl ithalatı.',
@@ -165,6 +166,13 @@
     if (s.econ.shortage > 0.08) L.push({ id: 'tighten', n: 'Para basımını kıs, faizi artır', opt: 'tighten' });
     return L;
   };
+  // V0.10: toplumun gelişme aşaması (sim/society.js)
+  var KEYS = { food: 'gıda', foodsub: 'gıda fiyat desteği', 'short': 'tüketim malı', wages: 'ücret', social: 'eğitim ve sağlık', free: 'basın, haklar ve katılım', sec: 'güvenlik baskısı', progress: 'gözle görülür ilerleme' };
+  U.societyBlock = function (s) {
+    if (!CW.Society) return ''; var V = CW.Society.view(s), nm = function (a) { return a.map(function (k) { return KEYS[k]; }).join(', '); };
+    return '<h3>Toplumun aşaması: ' + E(V.st.name) + '</h3><div class="small">' + E(V.st.txt) + '</div>' + (V.next ? '<div class="small">Sonraki aşama: <b>' + E(V.next.name) + '</b> ' + U.bar(V.pct, 100) + ' <span class="muted">Yaşam standardı ve eğitim yükseldikçe ilerler; takvime bağlı değildir.</span></div>' : '') +
+      '<div class="small">' + V.wants.map(function (w) { return '<span class="' + (w.ok ? 'pos' : 'neg') + '">' + (w.ok ? '✓ ' : '– ') + E(w.t) + '</span>'; }).join(' · ') + '</div><div class="muted small">' + (V.up.length ? 'Ağırlığı artan konular: ' + nm(V.up) + '. ' : '') + (V.dn.length ? 'Ağırlığı azalan: ' + nm(V.dn) + '.' : '') + '</div>';
+  };
   P.people = function (s) {
     var B = CW.Politics.satBreakdown(s), base = CW.Forecast.baseline(s), y1 = base[12], h = '';
     var dir = B.target - B.now;
@@ -172,6 +180,7 @@
       '<li>Bugünkü koşullar memnuniyeti <b>' + CW.fmt(B.target) + '</b> düzeyine doğru ' + (Math.abs(dir) < 1 ? 'sabit tutuyor' : dir > 0 ? 'yükseltiyor' : 'düşürüyor') + ' (her ay farkın ~%12\'si kapanır).</li>' +
       '<li>Mevcut politikayla 1 yıl sonra tahmin: <b>' + CW.fmt(y1.sat) + '</b>.</li>' +
       '<li>Protesto düzeyi ' + CW.fmt(s.unrest) + ', devlet kontrolü ' + CW.fmt(s.control) + '. Baskı protestoyu azaltır ama memnuniyeti artırmaz.</li></ul></div></div>';
+    h += U.societyBlock(s);
     h += '<h3>Memnuniyeti ne belirliyor</h3><table class="fc">' + B.parts.filter(function (x) { return x[2] === 'base' || Math.abs(x[1]) >= 0.05; }).sort(function (a, b) { return a[2] === 'base' ? -1 : b[2] === 'base' ? 1 : Math.abs(b[1]) - Math.abs(a[1]); }).map(function (x) {
       return '<tr title="' + E(HOW[x[2]] || '') + '"><td>' + E(x[0]) + '<div class="hint" style="margin:0">' + E(HOW[x[2]] || '') + '</div></td><td class="r ' + (x[2] === 'base' ? '' : x[1] >= 0 ? 'pos' : 'neg') + '" style="white-space:nowrap">' + (x[2] === 'base' ? CW.fmt(x[1]) : CW.sgn(x[1], 1)) + '</td></tr>';
     }).join('') + '<tr><th>Hedef (nüfus ağırlıklı)</th><th class="r">' + CW.fmt(B.target) + '</th></tr></table>';

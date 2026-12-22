@@ -54,6 +54,7 @@
       if (CW.Legacy) CW.Legacy.month(s);
       if (CW.Victory) CW.Victory.month(s); // V0.9.6
       if (CW.USGoals) CW.USGoals.month(s);
+      if (CW.USStrat) CW.USStrat.month(s); // V0.10
       if (CW.Diplomacy.initiativeMonth) CW.Diplomacy.initiativeMonth(s);
       if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)
       if (CW.Guard) CW.Guard.month(s); // V0.9: ay sonu kenetleme ve tanılama kaydı

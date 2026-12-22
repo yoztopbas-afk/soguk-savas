@@ -2126,6 +2126,37 @@ T('V0.10 blok krizi: taviz öteki başkentlerde talebi hızlandırır, güç ön
   const s3 = satPlay(443); s3.crisis = null; s3.decisions = []; CW.Events.fire(s3, 'cq_chn_equal', { cid: 'CHN', from: 0, lvl: 1 }); CW.Events.choose(s3, s3.decisions[0].id, 2); const cn = B.active(s3) && s3.blocs.cur.k === 'china'; s3.t += 2; B.month(s3); CW.Events.month(s3); const d3 = s3.decisions.find(x => x.ev === 'bl_react');
   return { ok: w > 8 && v && /Polonya/.test(v[0]) && s.sats.POL.lt === 'reform' && f0 < -10 && f1 > 0 && cn && !!d3 && /Pekin/.test(d3.text), info: 'örnek ' + w + '; korku ' + f0 + ' → 15 yıl sonra ' + f1.toFixed(1) };
 });
+// ================= V0.10 Aşama 5: ilişki boyutları, kurum raporları =================
+T('V0.10 kurum raporları: üç kurum kendi kaynağına bakar, zayıf bakan daha çok yanılır; okuma durumu değiştirmez', () => {
+  const s = satPlay(450), R = CW.Reports, b = JSON.stringify(s), ids = Object.keys(s.countries).filter(id => s.countries[id].alive && s.rel[id] && id !== 'SU' && id !== 'USA');
+  const V = ids.map(id => R.view(s, id)), D = ids.map(id => R.dims(s, id)); ids.forEach(id => R.overlap(s, id)); const pure = JSON.stringify(s) === b, full = V.every(v => v && v.list.length === 3 && v.list.every(x => x.txt.length > 10 && !/undefined|NaN/.test(x.txt + x.src)) ) && D.every(d => d.length === 5 && d.every(x => x.v >= 0 && x.v <= 100));
+  const h = s.chars[s.inst.foreign.head], lean = q => { h.sk.dip = h.sk.adm = q; let n = 0; for (let t = 0; t < 36; t += 3) { s.t = t; ids.forEach(id => { const tr = s.rel[id].SU.trust, real = tr >= 25 ? 1 : tr <= -15 ? -1 : 0; if (R.view(s, id).list[1].lean !== real) n++; }); } return n; }; const weak = lean(2), good = lean(9);
+  const w = R.dims(s, 'POL').find(x => x.k === 'mil'), hid = s.countries.TWN && s.countries.TWN.alive ? R.view(s, 'TWN').list[0] : null; const lvl = CW.Know.lvl(s, 'TWN');
+  return { ok: pure && full && weak > good * 2 && good === 0 && w.lvl >= 1 && (lvl > 0 || !hid || hid.lean === null), info: ids.length + ' ülke; Dışişleri yanılması zayıf bakanla ' + weak + ', iyi bakanla ' + good + '; ayrı düşen ' + V.filter(v => v.split).length };
+});
+// ================= V0.10 Aşama 6: toplumun gelişme aşamaları =================
+T('V0.10 toplum: aşama takvime değil gelişmişliğe bağlı; yeni beklenti karşılanınca memnuniyet artar; başarı tek başına ceza değildir', () => {
+  const s = satPlay(460), S = CW.Society, P = CW.Politics, L0 = S.level(s); s.t += 360; const same = S.level(s) === L0; s.t -= 360;
+  const at = (ls, edu, f) => { const x = JSON.parse(JSON.stringify(s)); x.econ.ls = ls; x.econ.expect = ls; x.econ.lsSlow = ls; x.econ.shortage = 0.1; x.econ.foodBal = 1; x.soc = { edu, top: 0 }; if (f) f(x); return { g: S.stage(x), t: P.satBreakdown(x).target, x }; };
+  const a = at(1, 0), b = at(1.35, 1), c = at(1.65, 2.5), d = at(2.1, 3), rich = x => { x.econ.policy.social = 0.09; x.laws.security = 2; x.laws.rights = 2; x.laws.participation = 2; };
+  const gA = at(1, 0, rich).t - a.t, gD = at(2.1, 3, rich).t - d.t; S.month(c.x); const note = c.x.notes.some(n => /Eğitimli toplum/.test(n.title || n.t || JSON.stringify(n)));
+  return { ok: same && a.g === 0 && b.g === 1 && c.g === 2 && d.g === 3 && [b, c, d].every(y => y.t >= a.t - 0.5) && gD > gA + 5 && note, info: 'hedef ' + [a, b, c, d].map(y => y.t.toFixed(0)).join('/') + '; aynı reformların getirisi ilk aşamada ' + gA.toFixed(0) + ', son aşamada ' + gD.toFixed(0) };
+});
+// ================= V0.10 Aşama 7: ABD'nin karşı stratejisi =================
+T('V0.10 ABD karşılığı: on yıllık yönelişe göre seçilir, etkisi uygulanır, yöneliş sönünce kalkar; yöneliş yoksa karşılık yok', () => {
+  const X = CW.USStrat, out = []; let bad = '';
+  const go = (f, k) => { const s = satPlay(470); s.uss = undefined; delete s.uss; s.decisions = []; const m0 = X.measure(s); for (let y = 0; y < 5; y++) { s.t += 12; if (y === 3) f(s); X.month(s); } if ((s.uss.cur && s.uss.cur.k) !== k) bad += ' ' + k + '≠' + (s.uss.cur && s.uss.cur.k); return s; };
+  go(() => {}, null); const c = go(s => { s.econ.policy.defense -= 0.03; }, 'cut'), t = go(s => { s.econ.policy.science += 0.008; }, 'tech'), e = go(s => { ['GBR', 'FRA', 'BRD', 'ITA', 'NLD', 'BEL', 'DNK', 'NOR', 'GRC', 'TUR'].forEach(k => { s.rel[k].SU.trust += 40; }); }, 'eur');
+  const o = go(s => { Object.keys(CW.Influence.OIL).filter(k => s.countries[k] && s.countries[k].alive && s.countries[k].suStatus !== 'satellite').slice(0, 4).forEach(k => { s.countries[k].suStatus = 'econ'; }); }, 'oil'); for (let i = 0; i < 40; i++) X.month(o); const en = X.energy(o);
+  const cost = X.sciCost(t, 'computing'); t.econ.policy.science -= 0.008; for (let i = 0; i < 2; i++) { t.t += 12; X.month(t); } const off = !X.active(t, 'tech') && X.sciCost(t, 'computing') === 1;
+  return { ok: !bad && cost > 1 && off && en < 0.95 && en > 0.8, info: bad || 'enerji pazarı ×' + en.toFixed(2) + ', bilgisayar araştırması ×' + cost + ', yöneliş sönünce kalktı' };
+});
+T('V0.10 ABD iş birliği: teklifler koşula bağlı, her seçenek uygulanır ve sonucu yazılı; uyumsuz koşulda gelmez', () => {
+  const X = CW.USStrat, ids = Object.keys(X.COOP); let n = 0, bad = '';
+  ids.forEach(k => { for (let i = 0; i < CW.Events.DEFS[k].opts.length; i++) { const s = satPlay(471); s.econ.reserves = 5000; CW.Events.fire(s, k, { why: 'deneme' }); const d = s.decisions.find(x => x.ev === k), o = CW.Events.options(s, d)[i], r = CW.Events.choose(s, d.id, i); n++; if (!r.ok || !o.now || !o.later || AP.badNumbers(s).length) bad += ' ' + k + i; } });
+  const s = satPlay(472); s.t = 200; s.tension = 90; const no = ids.every(k => !X.COOP[k](s)); s.tension = 40; s.us.hawk = 0.2; s.econ.foodBal = 0.9; s.sci.lvl.space = s.sci.us.space = 4; s.sci.lvl.medicine = 3; s.econ.policy.defense = 0.07; const yes = ids.every(k => X.COOP[k](s)); s.uss = undefined; delete s.uss; s.wars = []; s.crisis = null; X.offers(s); X.offers(s); const one = Object.keys(s.uss.done).length === 1;
+  return { ok: !bad && no && yes && one, info: bad || n + ' seçenek; gergin dönemde teklif yok, bir seferde tek teklif' };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

@@ -188,7 +188,7 @@
     // Döviz (milyon $ / ay)
     var energyRaw$ = Math.max(0, surplus) * 1000 * E.RUB_USD * 0.8 * e.oilIdx / 12 * (s.sci.done.indexOf('gasexport') >= 0 ? 1.6 : 1);
     // V0.8.3: dünya enerji pazarı sınırsız değil — satış büyüdükçe fiyat düşer ve alıcı bulmak zorlaşır (KALİBRASYON: CW.TUNE.fx.energyMkt0 ve energyMktGrow)
-    var TF = CW.TUNE.fx, eCap = TF.energyMkt0 * Math.pow(1 + TF.energyMktGrow, Math.max(0, CW.year(s.t) - 1953)) * (s.flags.pipeline ? 1.3 : 1) /* V0.9: Avrupa'ya gaz boru hattı pazarı genişletir */, energyExp$ = eCap * (1 - Math.exp(-energyRaw$ / eCap)); e.energyMkt = energyRaw$ > 0 ? energyExp$ / energyRaw$ : 1;
+    var TF = CW.TUNE.fx, eCap = TF.energyMkt0 * Math.pow(1 + TF.energyMktGrow, Math.max(0, CW.year(s.t) - 1953)) * (CW.USStrat ? CW.USStrat.energy(s) : 1) * (s.flags.pipeline ? 1.3 : 1) /* V0.9: Avrupa'ya gaz boru hattı pazarı genişletir */, energyExp$ = eCap * (1 - Math.exp(-energyRaw$ / eCap)); e.energyMkt = energyRaw$ > 0 ? energyExp$ / energyRaw$ : 1;
     var rawExp$ = out.heavy * 0.02 * 1000 * E.RUB_USD / 12;
     var gold$ = P.gold > 0 ? Math.min(P.gold, e.gold) * 1.15 : 0; if (gold$) { e.gold -= Math.min(P.gold, e.gold); P.gold = 0; }
     var tradeT = E.treatyTrade(s);
