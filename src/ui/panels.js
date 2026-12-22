@@ -98,7 +98,7 @@
   // V0.10: Washington'ın son on yılımızı okuması ve karşılığı (sim/usstrat.js)
   U.usStratBlock = function (s) {
     if (!CW.USStrat) return ''; var v = CW.USStrat.view(s), h = '<h3>Washington stratejinizi nasıl okuyor?</h3>';
-    h += v.read ? '<div class="small">Son ' + v.read.yrs + ' yılda en belirgin değişim: ' + E(v.read.why) + (v.read.v >= 1 ? '.' : '; şimdilik dikkat çekecek ölçüde değil.') + '</div>' : '<div class="small muted">Henüz bir yöneliş okunacak kadar geçmiş yok.</div>';
+    h += v.read ? '<div class="small">' + (v.read.v < 0.4 ? 'Son ' + v.read.yrs + ' yılda çizginizde belirgin bir yöneliş yok.' : 'Son ' + v.read.yrs + ' yılda en belirgin değişim: ' + E(v.read.why) + (v.read.v >= 1 ? '.' : '; şimdilik dikkat çekecek ölçüde değil.')) + '</div>' : '<div class="small muted">Henüz bir yöneliş okunacak kadar geçmiş yok.</div>';
     if (!v.known) return h + '<div class="small muted">Verilen karşılığı görmek için Washington\'da KGB istasyonu gerekir.</div>';
     return h + (v.cur ? '<div class="card small"><b>Karşılık: ' + E(v.cur.name) + '</b> <span class="muted">(' + CW.dateStr(v.cur.since) + ' tarihinden beri)</span><br>' + E(v.cur.txt) + (v.cur.targets && v.cur.targets.length ? '<br><span class="muted">Teklif götürülenler:</span> ' + E(v.cur.targets.join(', ')) : '') + '<br><span class="muted">Yöneliş sönerse karşılık da kalkar.</span></div>' : '<div class="small">KGB raporu: özel bir karşı strateji yürütmüyor.</div>') + (v.alt > 0.05 ? '<div class="small neg">Batı\'nın alternatif enerji yatırımı Sovyet enerji pazarını %' + CW.fmt(CW.TUNE.uss.altMax * v.alt * 100) + ' daraltıyor.</div>' : '');
   };
@@ -249,7 +249,7 @@
           if (to < 0 || to >= d.levels.length) return;
           var sup = CW.Politics.lawSupport(s, k, to).total, cost = CW.Politics.lawCost(s, k, to);
           h += '<div class="row small" style="margin-top:4px">' + (to > cur ? '▲ ' : '▼ ') + d.levels[to] + ' — destek %' + CW.fmt(sup * 100) + ', tartışma ' + heat(cost) + ', ' + d.months + ' ay<span class="sp"></span>' + btn('Öner', 'law', { k: k, v: to }, sup < 0.45 ? 'Merkez Komitesi desteği yetersiz' : null, 'sm') + (sup < 0.45 ? btn('Dayat', 'lawForce', { k: k, v: to }, s.power < 55 ? 'Liderlik gücü 55 gerekli' : null, 'sm danger') : '') + btn(U.lawPrev === k + ':' + to ? 'Gizle' : 'Etkisini gör', 'lawPrev', { v: k + ':' + to }, null, 'sm sec') + '</div>';
-          if (U.lawPrev === k + ':' + to) h += U.lawPreview(s, k, to);
+          if (U.lawPrev === k + ':' + to) h += U.lawPreview(s, k, to) + (U.meetBtn ? U.meetBtn('law:' + k + ':' + to, 'Prezidyum bu konuda ne düşünüyor?') : '');
         });
         h += '</div>';
       });
@@ -271,6 +271,7 @@
     }
     if (T.cur === 'pres') {
       if (CW.Ministers) { var RV = CW.Ministers.rivalry(s); h += '<div class="card small"><b>İç rekabet</b> — düzey ' + (RV.r >= 0.4 ? 'yüksek' : RV.r >= 0.2 ? 'orta' : 'düşük') + ' (' + CW.fmt(RV.r * 100) + '/100). ' + (RV.why.length ? 'Kaynaklar: ' + RV.why.slice(0, 5).map(function (w) { return E(w[0]); }).join(', ') + '.' : 'Belirgin bir rekabet kaynağı yok.') + (s.power > 90 ? ' Liderlik gücü 90\'ın üstünde: güç yavaş aşınır.' : '') + (RV.disputes.length ? '<div>Kurumlar arası gerilimler: ' + RV.disputes.map(function (x) { return E(x.t); }).join('; ') + '.</div>' : '') + '<div class="muted">Bakanların yeteneği kurumun kapasitesini değil, tavsiyelerinin kalitesini, raporlarının güvenilirliğini ve yetki devredildiğinde yapılan seçimleri belirler. Sağlığı kötü bakan seyrek ve daha az güvenilir rapor verir.</div></div>'; }
+      if (U.meetBtn) h += '<div class="row">' + U.meetBtn('leader') + '</div>'; // V0.10
       if (U.pactBlock) h += U.pactBlock(s);
       h += '<p class="muted small">Prezidyum üyeleri halef adaylarıdır. Her üyenin kişisel bir hedefi var: liderliğe oynamak, kurumunu büyütmek, rakibini düşürmek, emekliliği beklemek ya da kariyerini korumak. Hedef, üye en az bir yıl Prezidyum\'da kaldıysa ya da güvenlik başkanı size sadıksa (60+) görünür. Liderliğe oynayanların desteği, liderlik gücünüz ve parti desteğiniz düştükçe, beş yıllık plan başarısız oldukça büyür.</p><table><tr><th>Üye</th><th>Hizip</th><th class="r">Yaş</th><th class="r">Sadakat</th><th>Kişisel hedef</th><th></th></tr>';
       s.presidium.forEach(function (id) { var c = s.chars[id]; if (!c) return; h += '<tr><td><span class="ptin">' + CW.Portrait.char(s, c, 26, 32) + '</span>' + E(c.name) + (c.id === s.leaderId ? ' <span class="pill red">lider</span>' : '') + (c.fict ? ' <span class="pill">kurgusal</span>' : '') + '<div class="muted small">' + (c.office ? E(s.inst[c.office].name) : E(c.note)) + '</div></td><td class="small">' + D.factions[c.faction].name + '</td><td class="r">' + CW.age(s, c) + '</td><td class="r">' + CW.fmt(c.loyal) + '</td><td class="small">' + (U.goalCell ? U.goalCell(s, c) : '') + '</td><td>' + (c.id !== s.leaderId ? btn('Uzaklaştır', 'demote', { v: id }, null, 'sm sec') + (CW.Alliance && CW.Alliance.removeNote(s, id) ? '<div class="muted small">' + E(CW.Alliance.removeNote(s, id)) + '</div>' : '') + btn('Tutuklat', 'arrest', { v: id }, s.laws.security >= 2 ? 'Yasal sınırlar' : null, 'sm danger') : '') + '</td></tr>'; });
@@ -404,12 +405,13 @@
   };
   // ================= DOSYALAR =================
   P.files = function (s) {
-    var T = U.tabs('files', [['dec', 'Karar dosyaları (' + s.decisions.length + ')'], ['warn', 'Erken uyarı (' + (CW.Warn ? CW.Warn.count(s) : 0) + ')'], ['notes', 'Bildirimler'], ['news', 'Dünya haberleri'], ['rep', 'Bakanlık raporları'], ['gloss', 'Kavramlar']]), h = T.html;
-    if (T.cur === 'dec') h += P.decisions(s).html;
+    var T = U.tabs('files', [['dec', 'Karar dosyaları (' + s.decisions.length + ')'], ['warn', 'Erken uyarı (' + (CW.Warn ? CW.Warn.count(s) : 0) + ')'], ['notes', 'Bildirimler'], ['news', 'Dünya haberleri'], ['press', 'Dünya basını'], ['rep', 'Bakanlık raporları'], ['gloss', 'Kavramlar']]), h = T.html;
+    if (T.cur === 'dec') h += P.decisions(s).html + (U.routBlock ? U.routBlock(s) : '');
     if (T.cur === 'warn' && U.warnPanel) h += U.warnPanel(s);
     if (T.cur === 'notes') h += P.notes(s).html;
     if (T.cur === 'news') { U.tab.news = 'world'; h += P.news(s).html.replace(/^<div class="tabs">.*?<\/div>/, ''); }
     if (T.cur === 'rep') { U.tab.news = 'rep'; h += P.news(s).html.replace(/^<div class="tabs">.*?<\/div>/, ''); }
+    if (T.cur === 'press' && U.pressBlock) h += U.pressBlock(s); // V0.10
     if (T.cur === 'gloss' && U.glossBlock) h += U.glossBlock();
     return { title: 'Dosyalar ve Haberler', html: h };
   };
@@ -422,7 +424,7 @@
   };
   document.addEventListener('toggle', function (e) { var d = e.target; if (d && d.classList && d.classList.contains('ovsec')) U.ovOpen[d.dataset.k] = d.open; }, true);
   P.overview = function (s) {
-    var T = U.tabs('ov', [['state', 'Devletin durumu'], ['review', 'Aylık değerlendirme']]), h = T.html, e = s.econ, L = CW.leader(s);
+    var T = U.tabs('ov', [['state', 'Devletin durumu'], ['room', 'Durum odası'], ['review', 'Aylık değerlendirme']]), h = T.html, e = s.econ, L = CW.leader(s);
     if (T.cur === 'state') {
       // V0.8.3: üstte rehber, öncelikler ve temel göstergeler; geri kalan bölümler açılır-kapanır (açık/kapalı durumu oturum boyunca hatırlanır)
       if (U.guideBlock) h += U.guideBlock(s);
@@ -449,6 +451,7 @@
       if (U.legacyBlock) h += U.ovSec('legacy', 'Tarihin hükmü (şimdiye kadar)', U.legacyBlock(s), false); // V0.8.6
       if (U.trendBlock) h += U.ovSec('trend', 'Eğilimler (son 10 yıl)', U.trendBlock(s).replace(/^<h3>[^<]*<\/h3>/, ''), false);
     }
+    if (T.cur === 'room' && U.roomBlock) h += U.roomBlock(s); // V0.10
     if (T.cur === 'review') {
       var list = s.reviews || []; if (!list.length) h += '<p class="muted">İlk ay kapanışından sonra burada aylık değerlendirmeler görünecek.</p>';
       list.slice(0, 12).forEach(function (R) {

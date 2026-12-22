@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 312 test (V0.10 Aşama 1), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 329 test (V0.10), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -73,6 +73,13 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.9 bakanlar (karar A): bakan yeteneği hiçbir kurum kapasitesini ya da dış ülke kararını sayısal değiştirmez; yalnızca `CW.Ministers` üzerinden tavsiye/rapor güveni, hatalı değerlendirme ve otomasyon seçim kalitesi. Yeni bir yetenek çarpanı eklemeyin.
 - V0.9 tahmin: ekonomik tahminler, planlar ve uyarılar tek çekirdeği (`CW.Forecast.step`, dünya akışları `Forecast.world`) kullanır; ayrı tahmin hesabı yazmayın.
 - V0.10 sonuç motoru (`sim/consequence.js`, `CW.Conseq`): önemli oyuncu kararı `Conseq.add(s, tür, ülke)` ile taahhüt bırakır; tür `Conseq.KINDS` içinde koşul (`due`), sönme (`dead`) ve oyuncu metinleriyle tanımlanır. Koşul takvime bağlanmaz, denetim RNG kullanmaz, taahhüt en çok bir kez sonuç doğurur. Sonuç dosyalarının (`cq_*`) her seçeneğinde `now` ve `later` metni bulunur.
+- V0.10 okuma saflığı: `view/of/read/outlook/stance` gibi okuma işlevleri ve önizlemeler durumu değiştirmez (alan da oluşturmaz); yazma yalnız aylık adımda ve seçenek etkisinde olur (`tests/statesmanship.cjs` denetler).
+- V0.10 ülke hedefleri `CW.Goals` (`c.goals`), Prezidyum hafızası ve ittifakları `CW.Alliance` (`c.mem`, `s.palli`): lider kararının hafızadaki izi `Alliance.EVENTS` ile, seçenekteki "Prezidyum'da" satırı `Alliance.OPT` ile eklenir.
+- V0.10 blok krizi `CW.Bloc` (`s.blocs`): aynı anda tek büyük kriz; `sat_crisis` bu sırada açılmaz.
+- V0.10 toplum aşaması `CW.Society` takvime bağlanmaz; memnuniyet kalemlerinin ağırlığını değiştirir. Gelişmek tek başına memnuniyeti düşürmemeli (testi var).
+- V0.10 ABD karşılığı `CW.USStrat` (`s.uss`): yeni karşılık `LINES` içine ölçü + gerekçe metni + aylık etkiyle, yeni iş birliği teklifi `COOP` içine koşulla eklenir.
+- V0.10 sunum `CW.Stage` yalnızca okur; sahne ekranları `ui/scene.js`. Yaşanmamış olay ya da uydurma basın metni eklenmez.
+- V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.
 

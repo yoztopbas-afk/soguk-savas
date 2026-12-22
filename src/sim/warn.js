@@ -58,10 +58,14 @@
   // Tahmin için hafif kopya: ekonomi adımının okumadığı büyük arşivler (tarihçe, haberler, bildirimler, raporlar) kopyalanmaz.
   // Testte tam kopyayla birebir aynı izi verdiği doğrulanır.
   W.LEAN_SKIP = ['history', 'news', 'notes', 'reports', 'reviews', 'chron', 'warn'];
+  // V0.10: tahmin adımının yalnızca okuduğu büyük alanlar kopyalanmaz, kopya aynı nesneyi gösterir (yazılmadığı testte doğrulanır)
+  W.LEAN_SHARE = ['tmem', 'ties', 'kgb', 'plog', 'leaders', 'legacy'];
   W.leanClone = function (s) {
+    var share = {}; W.LEAN_SHARE.forEach(function (k) { if (s[k] !== undefined) { share[k] = s[k]; s[k] = null; } });
     var keep = {}, i; for (i = 0; i < W.LEAN_SKIP.length; i++) { keep[W.LEAN_SKIP[i]] = s[W.LEAN_SKIP[i]]; s[W.LEAN_SKIP[i]] = []; }
     var st = s.stats; s.stats = st.slice(-36);
-    try { var c = JSON.parse(JSON.stringify(s)); } finally { for (i = 0; i < W.LEAN_SKIP.length; i++) s[W.LEAN_SKIP[i]] = keep[W.LEAN_SKIP[i]]; s.stats = st; }
+    try { var c = JSON.parse(JSON.stringify(s)); } finally { for (i = 0; i < W.LEAN_SKIP.length; i++) s[W.LEAN_SKIP[i]] = keep[W.LEAN_SKIP[i]]; s.stats = st; Object.keys(share).forEach(function (k) { s[k] = share[k]; }); }
+    Object.keys(share).forEach(function (k) { c[k] = share[k]; });
     c._fc = true; return c;
   };
   W.forecast = function (s, force) {

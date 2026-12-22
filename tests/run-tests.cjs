@@ -2157,6 +2157,30 @@ T('V0.10 ABD iş birliği: teklifler koşula bağlı, her seçenek uygulanır ve
   const s = satPlay(472); s.t = 200; s.tension = 90; const no = ids.every(k => !X.COOP[k](s)); s.tension = 40; s.us.hawk = 0.2; s.econ.foodBal = 0.9; s.sci.lvl.space = s.sci.us.space = 4; s.sci.lvl.medicine = 3; s.econ.policy.defense = 0.07; const yes = ids.every(k => X.COOP[k](s)); s.uss = undefined; delete s.uss; s.wars = []; s.crisis = null; X.offers(s); X.offers(s); const one = Object.keys(s.uss.done).length === 1;
   return { ok: !bad && no && yes && one, info: bad || n + ' seçenek; gergin dönemde teklif yok, bir seferde tek teklif' };
 });
+// ================= V0.10 Aşama 8: sunum =================
+T('V0.10 sunum: toplantı, durum odası, basın ve on yıl raporu yalnızca okur; satırlar gerçek kayıtlara dayanır', () => {
+  const s = satPlay(480), G = CW.Stage; for (let i = 0; i < 125 && s.phase === 'play'; i++) CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x));
+  if (!s.conseq || !Array.isArray(s.conseq.list)) s.conseq = Object.assign(s.conseq || {}, { list: [] }); CW.Conseq.add(s, 'satCrush', 'POL'); const before = JSON.stringify(s);
+  const k = Object.keys(CW.DATA.laws).find(x => s.laws[x] + 1 < CW.DATA.laws[x].levels.length), m = G.meeting(s, 'law:' + k + ':' + (s.laws[k] + 1)), l = G.meeting(s), r = G.room(s), p = G.press(s, 60), d = G.decade(s), pure = JSON.stringify(s) === before;
+  const all = CW.Ambition.members(s).length, sum = x => x.n.yes + x.n.no + x.n.undecided, bad = G.meeting(s, 'law:' + k + ':' + s.laws[k]) === null && G.meeting(s, 'dec:yok:1') === null;
+  const pr = p.length > 0 && p.every(x => x.rows.length >= 3 && x.rows.every(y => y[2])), a = G.china(s); s.flags.sinoSplit = true; const b = G.china(s);
+  return { ok: pure && sum(m) === all && sum(l) === all && bad && pr && b === 'split' && !!d && d.d.k === 1 && !!d.a && !!d.b && r.length >= s.conseq.list.length, info: 'saf ' + pure + ', üyeler ' + sum(m) + '/' + all + ', oda ' + r.length + ', basın ' + p.length + ' haber, Çin ' + a + '→' + b + ', on yıl ' + (d && d.d.grade) };
+});
+T('V0.10 rutin dosyalar: aynı cevaptan sonra devredilir, bütçe payını aşan dosya oyuncuya kalır, geri alınabilir; kritik dosya devredilmez', () => {
+  const s = satPlay(490), R = CW.Routine, rep = Object.values(s.reps).filter(r => r.status === 'member' && r.id !== 'RUS').slice(0, 4), ev = 'republic_demand'; s.decisions = []; const inv = () => rep.reduce((a, r) => a + r.invest, 0);
+  const ask = (e, x) => { CW.Events.fire(s, e, x); return s.decisions.find(d => d.ev === e); }, none = R.offer(s, ask(ev, { rep: rep[0].id })) === null && !R.delegate(s, ev).ok;
+  const idx = () => CW.Events.options(s, s.decisions.find(d => d.ev === ev)).findIndex(o => /yatırım programı/.test(o.t)); CW.Events.choose(s, s.decisions[0].id, idx()); let d = ask(ev, { rep: rep[1].id }); CW.Events.choose(s, d.id, idx());
+  d = ask(ev, { rep: rep[2].id }); const off = R.offer(s, d), on = R.delegate(s, ev), i0 = inv(); R.month(s); const auto = !s.decisions.length && inv() === i0 + 1;
+  const back = R.recall(s, ev).ok; ask(ev, { rep: rep[3].id }); R.month(s); const asks = s.decisions.length === 1; s.decisions = [];
+  s.econ.reserves = 5000; const c = Object.values(s.countries).find(x => x.alive && x.gdp > 5 && x.gdp < 20 && s.rel[x.id]), pick = () => CW.Events.choose(s, s.decisions.find(y => y.ev === 'rival_offer').id, 0);
+  ask('rival_offer', { cid: c.id }); pick(); ask('rival_offer', { cid: c.id }); pick(); R.delegate(s, 'rival_offer'); s.econ.reserves = CW.Influence.counterCost(c) * 2; const r0 = s.econ.reserves; ask('rival_offer', { cid: c.id }); R.month(s); const kept = s.decisions.length === 1 && s.econ.reserves === r0;
+  const crit = Object.keys(R.EV).every(k => !CW.Events.DEFS[k].critical);
+  return { ok: none && !!off && on.ok && auto && back && asks && kept && crit, info: [none, !!off, on.ok, auto, back, asks, kept, crit].join() + ' · ' + (off && off.a) };
+});
+T('V0.10 hız: tahmin kopyasının paylaştığı alanlara tahmin adımı yazmaz', () => {
+  const s = satPlay(495); let bad = ''; [0, 1, 2].forEach(() => { for (let i = 0; i < 20 && s.phase === 'play'; i++) CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x)); const b = JSON.stringify(s), c = CW.Warn.leanClone(s); if (JSON.stringify(s) !== b) bad += ' kopya'; for (let m = 0; m < 24; m++) CW.Forecast.step(c); if (JSON.stringify(s) !== b) bad += ' adım'; });
+  return { ok: !bad, info: bad || CW.Warn.LEAN_SHARE.join(', ') + ': 3 tarihte 24 ay tahmin, gerçek durum aynı' };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

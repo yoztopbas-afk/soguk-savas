@@ -28,9 +28,9 @@ GEÇTİ  1366x768 V0.8.7: beş yıllık plan ekranı (taslak, yönelim ve hedef 
 GEÇTİ  1366x768 V0.9.2: borç ödemesi kaynak nedeni ve piyasa kapasitesi görünür
 GEÇTİ  1366x768 V0.9.2: KGB gerçek ortalama ve Birlik toplam kapsamı görünür
 GEÇTİ  1366x768 V0.8.8: Prezidyum kişisel hedefleri, seçenekleri yan yana karşılaştırma, oynanış günlüğü (aç/kapat), sayfa içi onay (Vazgeç) — True True(1) True False True True True
-GEÇTİ  1366x768 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [36012, True, True] True True devam=True
+GEÇTİ  1366x768 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [36023, True, True] True True devam=True
 GEÇTİ  1366x768 tarayıcı yuvasına kayıt/yükleme aynı durumu verir
-GEÇTİ  1366x768 otomatik ilerleme çalışır ve durdurulur — ay 29
+GEÇTİ  1366x768 otomatik ilerleme çalışır ve durdurulur — ay 31
 GEÇTİ  1366x768 JavaScript hatası yok
 GEÇTİ  1366x768 V0.8.5: çevrimdışı — dosya dışı ağ isteği yok
 GEÇTİ  1920x1080 V0.8.5: lider seçim kartlarında paket portreleri — 4 kart
@@ -63,9 +63,9 @@ GEÇTİ  1920x1080 V0.8.7: beş yıllık plan ekranı (taslak, yönelim ve hedef
 GEÇTİ  1920x1080 V0.9.2: borç ödemesi kaynak nedeni ve piyasa kapasitesi görünür
 GEÇTİ  1920x1080 V0.9.2: KGB gerçek ortalama ve Birlik toplam kapsamı görünür
 GEÇTİ  1920x1080 V0.8.8: Prezidyum kişisel hedefleri, seçenekleri yan yana karşılaştırma, oynanış günlüğü (aç/kapat), sayfa içi onay (Vazgeç) — True True(1) True False True True True
-GEÇTİ  1920x1080 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [36012, True, True] True True devam=True
+GEÇTİ  1920x1080 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [36023, True, True] True True devam=True
 GEÇTİ  1920x1080 tarayıcı yuvasına kayıt/yükleme aynı durumu verir
-GEÇTİ  1920x1080 otomatik ilerleme çalışır ve durdurulur — ay 29
+GEÇTİ  1920x1080 otomatik ilerleme çalışır ve durdurulur — ay 31
 GEÇTİ  1920x1080 JavaScript hatası yok
 GEÇTİ  1920x1080 V0.8.5: çevrimdışı — dosya dışı ağ isteği yok
 

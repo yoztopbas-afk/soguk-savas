@@ -168,7 +168,10 @@
     $('modal').innerHTML = '<div class="dlg"><header><h2>' + E(d.title) + '</h2>' + (d.critical ? '' : '<button class="x" data-a="closeModal" title="Kapat">' + I('close', 16) + '</button>') + '</header><div class="body">' +
       (d.critical ? '<span class="stamp">KRİTİK DOSYA</span>' : '<span class="stamp" style="border-color:#857D70;color:#5A544B">KARAR DOSYASI</span>') + '<span class="ddate">' + CW.dayStr(d.t, d.day) + '</span>' +
       U.figStrip(s, d) + '<p class="lead">' + E(d.text) + '</p>' + extra + '<div class="muted small">' + (d.critical ? 'Zaman bu dosya karara bağlanana kadar durdu.' : 'Son tarih: ' + CW.dateStr(d.deadline) + ' — süre dolarsa bakanlığın varsayılan önerisi uygulanır.') + '</div>' +
+      (U.meetBtn && CW.Alliance && CW.Alliance.OPT[d.ev] ? '<div class="row">' + U.meetBtn('dec:' + d.id + ':' + Object.keys(CW.Alliance.OPT[d.ev])[0], 'Prezidyum\'u topla') + '</div>' : '') +
       opts.map(function (o, i) { return '<button class="opt' + (o.danger ? ' danger' : '') + '" data-a="choose" data-id="' + d.id + '" data-v="' + i + '"' + (o.why ? ' disabled' : '') + '>' + E(o.t) + (o.now ? '<small>Şimdi: ' + E(o.now) + '</small>' : '') + (o.later ? '<small>Uzun vadede: ' + E(o.later) + '</small>' : '') + (o.who ? '<small>Prezidyum\'da: ' + E(o.who) + '</small>' : '') + (o.why ? '<small>' + E(o.why) + '</small>' : '') + '</button>'; }).join('') + '</div></div>';
+    var rt = CW.Routine && CW.Routine.offer(s, d); // V0.10: rutin dosyayı devret
+    if (rt) $('modal').querySelector('.body').insertAdjacentHTML('beforeend', '<div class="card small">Bu dosyaya son ' + rt.n + ' kez aynı cevabı verdiniz: <b>' + E(rt.a) + '</b>. ' + U.btn('Bundan sonra ' + rt.who + ' böyle yanıtlasın', 'routOn', { v: d.ev, id: d.id }, null, 'sm sec') + '</div>');
     $('modal').classList.add('open');
     s.notes.forEach(function (n) { if (n.link === 'decision:' + id) n.read = true; });
     U.runHooks('decision', id);
@@ -333,6 +336,14 @@
     if (next) { setTimeout(function () { U.decision(next.id); }, 150); return; }
     // Ay içinde durulmuşsa: karar verildi, aynı tarihten ayın kalanı tamamlanır
     if (U.midMonth) { U.toast('Karar verildi; ay ' + CW.dayStr(U.s.t, U.s.day) + ' tarihinden devam ediyor', 'good'); setTimeout(function () { if (U.midMonth && !U.s.decisions.some(function (d) { return d.critical; })) U.advance(); }, 700); }
+  };
+  H.routOn = function (el) { var r = CW.Routine.delegate(U.s, el.dataset.v); if (r.ok) { U.closeModal(); CW.Routine.month(U.s); } U.res(r); };
+  H.routOff = function (el) { U.res(CW.Routine.recall(U.s, el.dataset.v)); };
+  U.routBlock = function (s) {
+    if (!CW.Routine) return ''; var v = CW.Routine.view(s), h = '<h3>Bakanlığa devredilen dosyalar</h3>';
+    h += v.list.length ? v.list.map(function (x) { return '<div class="card small"><b>' + E(x.title) + '</b> · ' + E(x.who) + '<br>Cevap: ' + E(x.a) + ' <span class="muted">(' + x.n + ' dosya kapatıldı)</span> ' + U.btn('Yeniden bana sor', 'routOff', { v: x.ev }, null, 'sm sec') + '</div>'; }).join('') : '<p class="muted small">Devredilen dosya yok. Aynı rutin dosyaya iki kez üst üste aynı cevabı verirseniz karar penceresinde devretme düğmesi çıkar.</p>';
+    if (v.log.length) h += '<details><summary class="small">Bakanlıkların kapattığı dosyalar</summary>' + v.log.map(function (l) { return '<div class="small"><span class="muted">' + CW.dateStr(l.t) + '</span> ' + E(l.txt) + '</div>'; }).join('') + '</details>';
+    return h;
   };
   H.openDec = function (el) { U.decision(el.dataset.id); };
   H.openWar = function (el) { U.open('war', { id: el.dataset.id }); };

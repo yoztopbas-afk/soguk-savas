@@ -521,3 +521,16 @@ img.pt{display:block;object-fit:cover;object-position:50% 20%;filter:sepia(.12) 
 #ask.open{display:flex}
 #ask .dlg{max-width:440px}
 #ask p{margin:0 0 10px}
+/* V0.10: sahne ekranları (Prezidyum toplantısı, on yıl raporu) */
+#scene{position:fixed;inset:0;z-index:86;background:rgba(20,14,10,.7);display:none;align-items:center;justify-content:center;padding:14px}
+#scene.open{display:flex}
+#scene .scdlg{max-width:1040px;width:100%;height:min(760px,95vh);display:flex;flex-direction:column}
+#scene article{flex:1;overflow:auto;padding:12px 20px 16px;line-height:1.5}
+#scene .scgrade{font-family:var(--serif);font-size:24px;color:var(--bord);margin:4px 0}
+#scene .scgrade span{font-size:16px;color:var(--ink)}
+.sccols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.sccol{border-top:3px solid var(--line);padding-top:6px}
+.sccol.yes{border-color:#4F6B3C}.sccol.no{border-color:var(--red)}
+.scm{display:flex;gap:8px;margin:8px 0;align-items:flex-start}
+.press td{vertical-align:top;border-top:1px solid var(--line);padding:4px 8px 4px 0}.press td:first-child{width:130px}
+@media (max-width:640px){.sccols{grid-template-columns:1fr}}

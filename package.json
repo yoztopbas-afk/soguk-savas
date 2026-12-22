@@ -1,6 +1,6 @@
 {
   "name": "soguk-savas",
-  "version": "0.10.0-a1",
+  "version": "0.10.0",
   "description": "Soğuk Savaş — Kremlin 1953: tarayıcıda çevrimdışı grand strategy oyunu",
   "private": true,
   "scripts": {

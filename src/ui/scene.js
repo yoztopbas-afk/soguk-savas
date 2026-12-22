@@ -1,0 +1,50 @@
+// V0.10 Aşama 8: sahne ekranları — Prezidyum toplantısı, on yıl raporu (tam ekran), durum odası, dünya basını. Veri: sim/stage.js.
+(function () {
+  'use strict';
+  var U = CW.UI, H = U.H, E = CW.esc, G = CW.Stage, $ = function (id) { return document.getElementById(id); };
+  var show = function (title, html) {
+    var el = $('scene'); if (!el) { el = document.createElement('div'); el.id = 'scene'; document.body.appendChild(el); }
+    el.innerHTML = '<div class="dlg scdlg"><header><h2>' + E(title) + '</h2><button class="x" data-a="sceneClose" title="Kapat (Esc)">' + CW.ICON('close', 16) + '</button></header><article>' + html + '</article></div>';
+    el.classList.add('open'); if (CW.ICON.hydrate) CW.ICON.hydrate(el);
+  };
+  U.sceneClose = H.sceneClose = function () { var el = $('scene'); if (el) el.classList.remove('open'); };
+  document.addEventListener('keydown', function (e) { var el = $('scene'); if (el && el.classList.contains('open') && (e.key === 'Escape' || e.key === ' ')) { e.preventDefault(); e.stopImmediatePropagation(); U.sceneClose(); } }, true);
+  U.hook('setState', function () { U.sceneClose(); });
+
+  // ---------- Prezidyum toplantısı ----------
+  U.meeting = function (topic) {
+    var s = U.s, m = G.meeting(s, topic); if (!m) return U.toast('Bu konu artık gündemde değil', 'bad');
+    var col = function (st, t) { var R = m.rows.filter(function (r) { return r.st === st; }); return '<div class="sccol ' + st + '"><h4>' + t + ' (' + R.length + ')</h4>' + (R.map(function (r) { return '<div class="scm"><span class="pframe">' + CW.Portrait.char(s, s.chars[r.id], 38, 46) + '</span><div><b>' + E(r.name) + '</b>' + (r.office ? '<div class="muted small">' + E(r.office) + '</div>' : '') + '<div class="small">' + E(r.why) + '</div></div></div>'; }).join('') || '<div class="muted small">Kimse yok.</div>') + '</div>'; };
+    show('Prezidyum toplantısı', '<h3>' + E(m.title) + '</h3><p class="small muted">' + E(m.rule) + '</p><div class="sccols">' + col('yes', 'Destekleyenler') + col('undecided', 'Kararsızlar') + col('no', 'Karşı çıkanlar') + '</div>' +
+      (m.pacts.length ? '<h4>İttifakların tutumu</h4>' + m.pacts.map(function (p) { return '<div class="small"><b>' + E(p.txt) + '</b>: ' + (p.st === 'split' ? 'bölünmüş' : 'birlikte ' + G.STAND[p.st]) + ' <span class="muted">(' + E(p.why) + ')</span></div>'; }).join('') : '<p class="small muted">Bilinen bir ittifak yok.</p>'));
+  };
+  H.meeting = function (el) { U.meeting(el.dataset.v || 'leader'); };
+  U.meetBtn = function (topic, label) { return U.btn(label || 'Prezidyum toplantısını aç', 'meeting', { v: topic }, null, 'sm sec'); };
+
+  // ---------- On yıl raporu ----------
+  U.decadeScene = function (k) {
+    var s = U.s, R = G.decade(s, k); if (!R) return U.toast('İlk on yıl henüz tamamlanmadı', 'bad');
+    var d = R.d, row = function (l, key, f, inv) { if (!R.a || !R.b || R.a[key] === undefined || R.b[key] === undefined) return ''; var x = R.b[key] - R.a[key]; return '<tr><td>' + l + '</td><td class="r">' + CW.fmt(R.a[key], f) + '</td><td class="r">' + CW.fmt(R.b[key], f) + '</td><td class="r ' + (Math.abs(x) < 0.005 ? '' : (inv ? x < 0 : x > 0) ? 'pos' : 'neg') + '">' + CW.sgn(x, f) + '</td></tr>'; };
+    show('On yılın raporu: ' + CW.Legacy.decadeName(d.k), '<p class="scgrade">' + E(d.grade) + ' <span>' + d.total + '/100</span></p><p class="small muted">Tarihe yakın gidişat 50 puandır.' + (R.prev ? ' Önceki on yıl: ' + R.prev.total + '.' : '') + (d.leader ? ' On yılın sonundaki lider: ' + E(d.leader) + '.' : '') + '</p>' + U.legacyBars(d) + (R.hist ? '<p class="small">' + E(R.hist) + '</p>' : '') +
+      '<div class="grid2"><div><h4>Sayılarla</h4><table class="lgtab"><tr><th></th><th class="r">Başında</th><th class="r">Sonunda</th><th class="r">Fark</th></tr>' + row('Millî gelir (1953 = 150)', 'gdp', 0) + row('Yaşam standardı', 'ls', 2) + row('Halk memnuniyeti', 'sat', 0) + row('Parti desteği', 'ps', 0) + row('Döviz (milyon $)', 'res', 0) + row('Gerilim', 'ten', 0, true) + '</table></div>' +
+      '<div><h4>Prezidyum\'un görüşü</h4>' + (d.views && d.views.length ? d.views.map(function (v) { return '<div class="small"><b>' + E(v.name) + '</b> ' + E(v.mood) + ': ' + E(v.why) + '.</div>'; }).join('') : '<div class="muted small">Kayıt yok.</div>') + '</div></div>' +
+      '<h4>On yıla damga vuranlar</h4>' + (R.ev.length ? '<ul>' + R.ev.map(function (h) { return '<li><b>' + CW.dateStr(h.t) + '</b> — ' + E(h.text) + '</li>'; }).join('') + '</ul>' : '<p class="muted small">Büyük bir olay kayda geçmedi.</p>') +
+      '<div class="row">' + R.all.filter(function (x) { return x !== d.k; }).map(function (x) { return U.btn(CW.Legacy.decadeName(x), 'decade', { v: x }, null, 'sm sec'); }).join('') + '<span class="sp"></span>' + U.btn('Oyuna dön', 'sceneClose', {}, null, 'sm') + '</div>');
+  };
+  H.decade = function (el) { U.decadeScene(el.dataset.v); };
+  U.hook('preAdvance', function (x) { if (U.s) x.dec = CW.Legacy.init(U.s).decades.length; });
+  U.hook('postAdvance', function (x) { var s = U.s; if (!s || s.phase !== 'play' || x.dec === undefined) return; var L = CW.Legacy.init(s).decades; if (L.length > x.dec) { U.stopAuto(); U.decadeScene(L[L.length - 1].k); } });
+
+  // ---------- Durum odası (Genel bakış sekmesi) ----------
+  var KN = { crisis: 'Kriz', war: 'Savaş', bloc: 'Blok krizi', chain: 'Bekleyen sonuç' };
+  U.roomBlock = function (s) {
+    var R = G.room(s), h = '<p class="muted small">Süren krizler ve kararlarınızın henüz sonuçlanmamış hesapları. Aynı işaretler haritada da görünür; satıra tıklayınca ülke dosyası açılır.</p>';
+    if (!R.length) return h + '<p class="muted">Şu an izlenen bir kriz ya da açık hesap yok.</p>';
+    return h + R.map(function (x) { return '<div class="topic' + (x.cid ? ' click' : '') + '"' + (x.cid ? ' data-a="side" data-v="country" data-id="' + x.cid + '"' : '') + '><span class="tt"><span class="pill ' + (x.kind === 'chain' ? '' : 'red') + '">' + KN[x.kind] + '</span> <b>' + E(x.title) + '</b><br><span class="small">' + E(x.txt) + '</span>' + (x.t !== undefined ? ' <span class="muted small">' + CW.dateStr(x.t) + ' tarihinden beri</span>' : '') + '</span></div>'; }).join('');
+  };
+  // ---------- Dünya basını (Dosyalar sekmesi) ----------
+  U.pressBlock = function (s) {
+    var P = G.press(s, 12); if (!P.length) return '<p class="muted">Son on iki ayda dünya basınının farklı yorumladığı bir gelişme yok.</p>';
+    return '<p class="muted small">Son on iki ayın öne çıkan gelişmeleri, dört başkentin gözünden. Pekin satırı Çin\'in bugünkü çizgisine göre yazılır.</p>' + P.map(function (n) { return '<div class="card"><div class="muted small">' + CW.dateStr(n.t) + '</div><b class="serif">' + E(n.text) + '</b><table class="press">' + n.rows.map(function (r) { return '<tr><td><b>' + r[0] + '</b><div class="muted small">' + r[1] + '</div></td><td class="small">' + E(r[2]) + '</td></tr>'; }).join('') + '</table></div>'; }).join('');
+  };
+})();

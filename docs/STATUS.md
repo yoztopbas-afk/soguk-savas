@@ -1,8 +1,8 @@
-# Durum (STATUS) — V0.10 (geliştiriliyor)
+# Durum (STATUS) — V0.10
 
-## V0.10 Aşama 1 — 22 Aralık 2026 (dal `v0.10`, geliştiriliyor)
+## V0.10 — 22 Aralık 2026 (dal `v0.10`, main onayı bekliyor)
 
-Sonuç motoru ve ilk üç karar zinciri; diplomasi devlet aygıtı kapasitesinden çıkarıldı. Ayrıntı: [V0.10_CHANGELOG.md](V0.10_CHANGELOG.md). Testler (yerel, Windows 10 / Node 26): 312 unit, 21 bant 0 sapma, 7 senaryo, 3×420 fuzz, UI 70, ek arayüz 118, hedefli 160 — hepsi geçti. Aktif bot 1953–2006: 14 / 22 / 10 zincir sonucu (hedef 15–40, 8 zincirin 3'ü uygulandı). Açık: sıkıyönetimi hep seçen pasif botta 19–21 sonuç çıkıyor (tasarım hedefi az tetiklenme); kalan 5 zincir. Sırada: Aşama 1'in kalan zincirleri.
+Sekiz aşamanın hepsi ve rutin dosyaların devri tamamlandı: karar zincirleri, ülke hedefleri, Prezidyum hafızası ve ittifakları, blok içi krizler, kurum raporları, toplum aşamaları, ABD'nin karşı stratejisi, sunum ekranları. Ayrıntı ve ölçümler: [V0.10_CHANGELOG.md](V0.10_CHANGELOG.md). Testler (yerel, Windows 10 / Node 26): 329 unit, 21 bant 0 sapma, 7 senaryo, 3×420 fuzz, UI 70, ek arayüz 118, hedefli 160 — hepsi geçti. Dokuz kampanyada (3 tohum) Guard/NaN/uygulanamayan 0. Hız 18–28 ms/ay. Kayıt şeması aynı (VERSION 3 / SCHEMA 0.9). Açık: aktif oyunda zincir sonucu 10–16 (hedef 15–40), pasifte 13–14; açık meydan okuma hiç çıkmadı; 2006 kaydı çoğu kampanyada 1,5 MB üstünde; farklı oyuncu stratejileri ölçülmedi.
 
 ## V0.9.7.1 — 20 Aralık 2026 (22 Aralık 2026'da main'e birleşti, PR #6; Release v0.9.7.1)
 

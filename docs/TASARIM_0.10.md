@@ -1,6 +1,6 @@
 # V0.10 Tasarım Belgesi — Canlı dünya ve yaşanan hikâye
 
-**Durum:** onaylandı (22 Aralık 2026); Aşama 1'in ilk üç zinciri uygulandı · **Tarih:** 20 Aralık 2026 · **Temel:** V0.9.7.1
+**Durum:** onaylandı (22 Aralık 2026); sekiz aşama ve rutin dosyaların devri uygulandı (sonuçlar: V0.10_CHANGELOG.md) · **Tarih:** 20 Aralık 2026 · **Temel:** V0.9.7.1
 
 ## 0. Neden bu sürüm
 

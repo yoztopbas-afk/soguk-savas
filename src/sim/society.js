@@ -19,7 +19,8 @@
   S.stage = function (s) { return Math.min(3, Math.floor(S.level(s) + 1e-9)); };
   S.weight = function (lv, k) { var w = S.W[k]; if (!w) return 1; var i = Math.min(2, Math.floor(lv)), f = lv - i; return w[i] + (w[i + 1] - w[i]) * f; };
   // Memnuniyet kalemlerine uygula (Politics.repSatParts içinden)
-  S.apply = function (s, parts, lv) { parts.forEach(function (p) { var w = S.weight(lv, p[2]); if (w !== 1 && p[1]) p[1] *= w; }); parts.push(['Gelişmişliğin kazanımları', T().gain * lv, 'devel']); return parts; };
+  var memo = { lv: -1, w: null }; // aynı ayda bütün cumhuriyetler aynı ağırlıkları kullanır (yalnızca hız)
+  S.apply = function (s, parts, lv) { if (memo.lv !== lv) { memo.w = {}; Object.keys(S.W).forEach(function (k) { memo.w[k] = S.weight(lv, k); }); memo.lv = lv; } var mw = memo.w; for (var i = 0; i < parts.length; i++) { var p = parts[i], w = mw[p[2]]; if (w !== undefined && w !== 1 && p[1]) p[1] *= w; } parts.push(['Gelişmişliğin kazanımları', T().gain * lv, 'devel']); return parts; };
   S.month = function (s) {
     if (!s.soc) s.soc = { edu: 0, top: S.stage(s) };
     s.soc.edu = CW.round(Math.min(3, s.soc.edu + s.econ.policy.social / 0.06 / 120), 5); // başlangıç politikasıyla on yılda 1

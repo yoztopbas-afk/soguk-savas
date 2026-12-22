@@ -7,9 +7,11 @@
   var NEG = { threat: 1, war: 1, intervention: 1, annex: 1, violation: 1, occupation: 1, coup: 1, split: 1, embargo: 1, boycott: 1 };
 
   // ---------- Devlet hafızası ----------
+  var EXPS = {}, LCS = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return Math.pow(0.85, n); }); // V0.10: aynı değerler önceden hesaplanır (yalnızca hız)
   M.weight = function (s, m) {
-    var age = s.t - m.t, tau = (m.type === 'war' || m.type === 'occupation' || m.type === 'annex') ? 300 : 180;
-    return Math.exp(-Math.max(0, age) / tau) * Math.pow(0.85, Math.min(6, m.lc || 0));
+    var age = s.t - m.t, tau = (m.type === 'war' || m.type === 'occupation' || m.type === 'annex') ? 300 : 180, T = EXPS[tau] || (EXPS[tau] = []); if (!(age > 0)) age = 0;
+    var x = T[age]; if (x === undefined) { x = Math.exp(-age / tau); if (age === Math.floor(age)) T[age] = x; }
+    return x * LCS[Math.min(6, m.lc || 0)];
   };
   var BIG2 = { SU: 1, USA: 1 }; M.list = function (s, a, b) { return BIG2[a] || BIG2[b] ? s.memory : (s.tmem || []); }; // V0.9: üçüncü ülke hafızası ayrı listede
   M.sum = function (s, a, b) { var L = M.list(s, a, b), t = 0; for (var i = 0; i < L.length; i++) { var m = L[i]; if (m.a === a && m.b === b) t += m.mag * M.weight(s, m); } return t; };

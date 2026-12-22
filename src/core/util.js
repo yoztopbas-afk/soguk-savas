@@ -2,7 +2,7 @@
 var CW = (typeof CW !== 'undefined') ? CW : {};
 (function () {
   'use strict';
-  CW.VERSION = '0.10-a1';
+  CW.VERSION = '0.10';
   // mulberry32 — durum oyun kaydında tutulur, böylece kayıt/yükleme deterministiktir
   CW.rng = function (s) {
     var t = (s.rng = (s.rng + 0x6D2B79F5) >>> 0);
@@ -19,7 +19,8 @@ var CW = (typeof CW !== 'undefined') ? CW : {};
   CW.clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   CW.lerp = function (a, b, t) { return a + (b - a) * t; };
   CW.sum = function (arr, f) { var t = 0; for (var i = 0; i < arr.length; i++) t += f ? f(arr[i]) : arr[i]; return t; };
-  CW.round = function (v, d) { var m = Math.pow(10, d || 0); return Math.round(v * m) / m; };
+  var P10 = [1, 10, 100, 1000, 10000, 100000, 1000000];
+  CW.round = function (v, d) { var m = P10[d || 0] || Math.pow(10, d || 0); return Math.round(v * m) / m; };
   CW.sig = function (x) { return 1 / (1 + Math.exp(-x)); };
 
   CW.MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];

@@ -101,6 +101,8 @@
       visitFade: 0.3,          // V0.10: aynı 6 ay içindeki her yeni ziyaretin etki çarpanı
       visitMin: 0.2            // V0.10: bunun altındaki etki sıfır sayılır
     },
+    // --- V0.10: rutin dosyaların devri (routine.js) — KALİBRASYON ---
+    rout: { same: 2, cap: 0.08 }, // kaç aynı cevaptan sonra devredilebilir; bakanlığın tek dosyada kullanabileceği döviz payı
     // --- V0.10: ABD'nin karşı stratejisi (usstrat.js) — KALİBRASYON ---
     uss: { altMax: 0.18, cocom: 1.08, space: 3.5, med: 2, gap: 24 }, // alternatif enerjinin en yüksek pazar kaybı; CoCom araştırma maliyeti; iş birliği eşikleri; teklifler arası en az süre (ay)
     // --- V0.10: toplumun gelişme aşamaları (society.js) — KALİBRASYON ---
