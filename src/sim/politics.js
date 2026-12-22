@@ -119,7 +119,7 @@
 
   Po.charLoyalty = function (s, c) {
     var L = CW.leader(s); if (c.id === L.id) return 100;
-    var v = 45 + (c.faction === L.faction ? 15 : 0) + (c.appointedBy === L.id ? 15 : 0) + (1 - Math.abs(c.reform - L.reform)) * 15 - c.amb * 20 * (s.power < 45 ? 1.5 : 1) + (s.power - 50) * 0.2 + (c.grudge || 0) + (CW.Ambition ? CW.Ambition.loyalPart(c) : 0); // V0.8.8: kişisel hedef
+    var v = 45 + (c.faction === L.faction ? 15 : 0) + (c.appointedBy === L.id ? 15 : 0) + (1 - Math.abs(c.reform - L.reform)) * 15 - c.amb * 20 * (s.power < 45 ? 1.5 : 1) + (s.power - 50) * 0.2 + (c.grudge || 0) + (CW.Ambition ? CW.Ambition.loyalPart(c) : 0) + (CW.Alliance ? CW.Alliance.mood(s, c) : 0); // V0.8.8: kişisel hedef; V0.10: karar hafızası
     return CW.clamp(v, 0, 100);
   };
 
@@ -329,6 +329,7 @@
   Po.setLeader = function (s, id, how) {
     var c = s.chars[id]; if (!c || !c.alive || c.retired || c.arrested) return CW.fail('Geçersiz aday');
     if (s.leaders[s.leaders.length - 1].to === null) Po.endTerm(s, how || 'görevden ayrıldı');
+    if (CW.Alliance) CW.Alliance.newLeader(s, c);
     delete c.dismissed; c.goal = { k: 'steady', tgt: null, prog: 0, mood: 0, since: s.t };
     s.leaderId = id; if (s.presidium.indexOf(id) < 0) s.presidium.unshift(id);
     s.leaders.push({ id: id, name: c.name, from: s.t, to: null, how: null, log: [], start: CW.Turn.statLine(s) });
@@ -342,7 +343,7 @@
   };
   Po.successionCandidates = function (s) {
     return s.presidium.map(function (id) { return s.chars[id]; }).filter(function (c) { return c && c.alive && !c.retired && !c.arrested && !c.dismissed && c.id !== s.leaderId && CW.age(s, c) < 82; })
-      .map(function (c) { var f = s.factions[c.faction]; return { c: c, score: f.str * 100 * (f.app / 50) + c.sk.adm * 2 + c.amb * 10 + (c.goal && c.goal.k === 'throne' ? c.goal.prog * 0.3 : 0) }; })
+      .map(function (c) { var f = s.factions[c.faction]; return { c: c, score: f.str * 100 * (f.app / 50) + c.sk.adm * 2 + c.amb * 10 + (c.goal && c.goal.k === 'throne' ? c.goal.prog * 0.3 : 0) + (CW.Alliance ? CW.Alliance.succession(s, c) : 0) }; })
       .sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
   };
 
@@ -358,6 +359,7 @@
     if (old && old.amb > 0.6 && s.presidium.indexOf(old.id) >= 0) { var mm = {}; mm[old.faction] = -6; Po.factionShock(s, mm); }
     if (c.office) s.inst[c.office].head = null, Po.vacateOffice(s, c.office);
     if (old) { old.office = null; old.grudge = (old.grudge || 0) - 25; Po.factionShock(s, (function () { var m = {}; m[old.faction] = -6; return m; })()); }
+    if (CW.Alliance) { CW.Alliance.onRemoved(s, old, 'office'); CW.Alliance.onRaised(s, c); }
     delete c.dismissed; I.head = cid; c.office = inst; c.appointedBy = s.leaderId; var m2 = {}; m2[c.faction] = 5; Po.factionShock(s, m2);
     Po.recalc(s);
     CW.hist(s, c.name + ' atandı: ' + I.name + (old ? ' (' + old.name + ' görevden alındı)' : ''), 2, 'politics');
@@ -370,6 +372,7 @@
     var c = s.chars[cid]; if (!c || !c.alive || c.retired || c.arrested) return CW.fail('Geçersiz');
     if (s.presidium.indexOf(cid) >= 0) return CW.fail('Zaten Prezidyum üyesi');
     if (s.presidium.length >= 14) return CW.fail('Prezidyum dolu (14)');
+    if (CW.Alliance) CW.Alliance.onRaised(s, c);
     s.presidium.push(cid); Object.keys(s.factions).forEach(function (f) { if (f !== c.faction) s.factions[f].shock = (s.factions[f].shock || 0) - 1; }); c.appointedBy = s.leaderId; var m = {}; m[c.faction] = 4; Po.factionShock(s, m);
     s.factions[c.faction].str += 0.01; Po.normFac(s); Po.recalc(s);
     return CW.ok(c.name + ' Prezidyum\'a alındı.');
@@ -379,6 +382,7 @@
     if (arrest && s.laws.security >= 2) return CW.fail('Yasal sınırlar siyasi tutuklamaya izin vermiyor');
     if (arrest && s.power < 45) return CW.fail('Tutuklama için liderlik gücü en az 45 olmalı');
     if (!arrest && c.amb > 0.7 && s.power < 35 && s.presidium.indexOf(cid) >= 0) return CW.fail('Prezidyum çoğunluğu ' + c.name + '\'un uzaklaştırılmasını desteklemiyor (liderlik gücü 35 altında)');
+    if (CW.Alliance) CW.Alliance.onRemoved(s, c, arrest ? 'arrest' : 'out'); // V0.10: müttefikleri unutmaz
     if (arrest) c.arrested = s.t + 1; else c.dismissed = s.t + 1;
     Po.vacate(s, c);
     var m = {}; m[c.faction] = arrest ? -15 : -8; Po.factionShock(s, m);

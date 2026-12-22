@@ -75,6 +75,7 @@
   Q.add = function (s, kind, cid, o) {
     var K = Q.KINDS[kind]; if (!K || !alive(s, cid)) return null;
     if (K.can ? !K.can(s, cid) : kind === 'chnRise' ? s.flags.chnEqualPact !== undefined : !(s.sats && s.sats[cid])) return null; // kabul edilmiş eşitlik yeniden talep edilmez
+    if (CW.Alliance) CW.Alliance.event(s, kind); // V0.10: Prezidyum üyeleri kararı hatırlar
     if (Q.spent(s, kind, cid)) return null;
     var S = Q.get(s), old = Q.find(s, kind, cid); if (old) { if (o && o.hard && !old.hard) { old.hard = 1; old.fear = 1; } return old; }
     var x = { k: kind, c: cid, t: s.t, lvl: (o && o.lvl) || 1 }; if (o && o.hard) x.hard = 1; if (o && o.amt) x.amt = o.amt; if (o && o.ref) x.ref = o.ref;

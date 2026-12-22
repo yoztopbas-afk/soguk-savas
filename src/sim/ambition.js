@@ -48,7 +48,7 @@
   // Liderlik desteğinin gideceği yer (0–100): zayıf liderlik ve kötü sonuçlar büyütür
   A.throneTarget = function (s, c) {
     var T = TA(), cred = s.plan ? s.plan.cred || 0 : 0, f = s.factions[c.faction];
-    return CW.clamp(T.tBase + (50 - s.power) * T.tPower + (50 - s.partySupport) * T.tParty + Math.max(0, -cred) * T.tPlan + (f.str * 100 - 14) * T.tFac + (c.sk.adm - 5) * T.tAdm + (c.goal.boost || 0), 0, 100);
+    return CW.clamp(T.tBase + (50 - s.power) * T.tPower + (50 - s.partySupport) * T.tParty + Math.max(0, -cred) * T.tPlan + (f.str * 100 - 14) * T.tFac + (c.sk.adm - 5) * T.tAdm + (c.goal.boost || 0) + (CW.Alliance ? CW.TUNE.alli.ally * CW.Alliance.following(s, c.id) : 0), 0, 100); // V0.10: müttefikler
   };
   A.month = function (s) {
     var T = TA(), M = members(s), jan = CW.monthOf(s.t) === 0;
@@ -105,6 +105,7 @@
       if (s.power < 45) why.push('liderlik gücünüz zayıf (' + Math.round(s.power) + ')');
       if (s.partySupport < 50) why.push('parti desteği düşük (' + Math.round(s.partySupport) + ')');
       if (s.plan && s.plan.cred < -1) why.push('beş yıllık planın başarısızlığı');
+      var al = CW.Alliance ? CW.Alliance.allies(s, c.id) : []; if (al.length) why.push('müttefikleri ' + CW.Alliance.names(s, al));
       if (c.goal.boost > 3) why.push('hizbinin sizin yönetiminizden hoşnutsuzluğu');
       return c.name + ' (' + fname(c) + ') Prezidyum\'da liderliğinize karşı açıkça destek topluyor. Tahmini destek: ' + Math.round(c.goal.prog) + '/100. ' + (why.length ? 'Dayanağı: ' + why.join(', ') + '. ' : '') +
         'Merkez Komitesi\'nde karşı koyarsanız ' + ch.txt + ' (liderlik gücü ve parti desteğiniz, onun desteğine karşı).';

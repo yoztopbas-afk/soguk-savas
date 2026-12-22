@@ -78,6 +78,11 @@
     if (d.inv) { var tot = CW.sum(CW.SECTORS, function (k) { return d.inv[k]; }) || 1; CW.SECTORS.forEach(function (k) { var nv = d.inv[k] / tot, ov = s.econ.inv[k]; if (Math.abs(nv - ov) > 0.002) out.push('Yatırım payı — ' + CW.SECTOR_NAMES[k] + ': %' + CW.fmt(ov * 100, 1) + ' → %' + CW.fmt(nv * 100, 1)); }); }
     return out;
   };
+  // V0.10: sert savunma kesintisini Prezidyum'da kim karşılar (Conseq.defense ile aynı eşik)
+  var defLine = function (s) {
+    var v = U.ecoDraft.policy.defense, ref = Math.max(s.flags.defRef === undefined ? s.econ.policy.defense : s.flags.defRef, 0); if (v === undefined || !CW.Alliance || ref - v < CW.TUNE.conseq.milCut - 1e-9) return '';
+    var S = CW.Alliance.stance(s, 'milCut'); return S && S.against ? '<div class="small neg">Prezidyum\'da: ' + E(S.against) + ' bu kesintiye karşı çıkacak ve hatırlayacak.</div>' : '';
+  };
   U.previewHTML = function (s) {
     var ch = U.draftChanges(s);
     if (!ch.length) {
@@ -85,7 +90,7 @@
       return '<div class="ph">Önizleme</div><div class="small">Mevcut politikayla 1 yıl sonra: büyüme <b>' + CW.pct(y1.growth) + '</b>, halk memnuniyeti <b>' + CW.fmt(y1.sat) + '</b> (şu an ' + CW.fmt(s.satisfaction) + '), kıtlık endeksi ' + CW.fmt(y1.shortage * 100) + '; 3 yıllık ortalama büyüme ' + CW.pct(y3.avg) + '.</div><div class="muted small">Bir kaydırıcıyı oynatın ya da bir seçimi değiştirin: etkisi burada görünür.</div>';
     }
     var fc = CW.Forecast.policy(s, { policy: U.ecoDraft.policy, inv: U.ecoDraft.inv });
-    return '<div class="ph">Taslak — henüz uygulanmadı</div><ul class="small chl">' + ch.map(function (c) { return '<li>' + E(c) + '</li>'; }).join('') + '</ul>' + U.fcBlock(fc) + U.fcNote +
+    return '<div class="ph">Taslak — henüz uygulanmadı</div><ul class="small chl">' + ch.map(function (c) { return '<li>' + E(c) + '</li>'; }).join('') + '</ul>' + defLine(s) + U.fcBlock(fc) + U.fcNote +
       '<div class="row" style="margin-top:6px"><button class="btn sm" data-a="draftApply">Uygula</button><button class="btn sm sec" data-a="draftCancel">Vazgeç</button></div>';
   };
   var timer = null;

@@ -86,6 +86,7 @@
     var st = W.staff(s, target, goal);
     var members = CW.Politics.presidiumMembers ? CW.Politics.presidiumMembers(s) : s.presidium.map(function (id) { return s.chars[id]; }).filter(function (c) { return c && c.alive && c.id !== s.leaderId; });
     var votes = members.map(function (c) { return W.member(s, c, target, goal, st); });
+    if (CW.Alliance) CW.Alliance.votes(s, votes); // V0.10: ittifaklar birlikte oy kullanır
     var yes = votes.filter(function (v) { return v.vote === 'yes'; }).length + 1; // lider
     var total = votes.length + 1, need = Math.floor(total / 2) + 1;
     var atWar = s.wars.some(function (w) { return w.active && (w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0) && (w.a.indexOf(target) >= 0 || w.b.indexOf(target) >= 0); });

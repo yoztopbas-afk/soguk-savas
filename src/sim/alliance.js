@@ -12,6 +12,7 @@
   var T = function () { return CW.TUNE.alli; };
   var pk = function (a, b) { return a < b ? a + '|' + b : b + '|' + a; };
   var st = function (s) { if (!s.palli || !Array.isArray(s.palli.list)) s.palli = { list: [], bet: {} }; if (!s.palli.bet) s.palli.bet = {}; return s.palli; };
+  var NONE = { list: [], bet: {} }, rd = function (s) { return s.palli && s.palli.list ? s.palli : NONE; }; // okuma: durumu değiştirmez
   var members = function (s) { return CW.Ambition.members(s); };
   var names = function (s, ids) { return ids.map(function (i) { return s.chars[i].name; }).join(ids.length > 2 ? ', ' : ' ve '); };
   L.names = names;
@@ -40,13 +41,13 @@
   };
   L.group = function (s, arr) {
     if (!arr.length) return '';
-    var ids = arr.map(function (c) { return c.id; }), P = st(s).list.filter(function (p) { return ids.indexOf(p.lead) >= 0; })[0];
+    var ids = arr.map(function (c) { return c.id; }), P = rd(s).list.filter(function (p) { return ids.indexOf(p.lead) >= 0; })[0];
     if (P) { var al = P.m.filter(function (i) { return ids.indexOf(i) >= 0; }), rest = ids.filter(function (i) { return i !== P.lead && P.m.indexOf(i) < 0; }); if (al.length) return s.chars[P.lead].name + ' ve ' + (al.length === 1 ? 'müttefiki ' + s.chars[al[0]].name : al.length + ' müttefiki') + (rest.length ? ', ayrıca ' + names(s, rest.slice(0, 2)) : ''); }
     return names(s, ids.slice(0, 3)) + (ids.length > 3 ? ' ve ' + (ids.length - 3) + ' üye daha' : '');
   };
 
   // ---------- İttifaklar ----------
-  L.of = function (s, id) { return st(s).list.filter(function (p) { return p.lead === id || p.m.indexOf(id) >= 0; })[0] || null; };
+  L.of = function (s, id) { return rd(s).list.filter(function (p) { return p.lead === id || p.m.indexOf(id) >= 0; })[0] || null; };
   L.allies = function (s, id) { var p = L.of(s, id); return p ? [p.lead].concat(p.m).filter(function (x) { return x !== id; }) : []; };
   L.following = function (s, id) { var p = L.of(s, id); return p && p.lead === id ? p.m.length : 0; };
   L.affinity = function (s, a, b) {
@@ -86,6 +87,8 @@
   // Bir üyeye yapılan, müttefiklerine de yapılmış sayılır
   L.onRemoved = function (s, c, how) { if (!c) return; L.allies(s, c.id).forEach(function (id) { L.recall(s, s.chars[id], 'al_' + c.id, how === 'arrest' ? -9 : how === 'office' ? -4 : -6, 'müttefiki ' + c.name + (how === 'arrest' ? ' tutuklandı' : how === 'office' ? ' makamından alındı' : ' uzaklaştırıldı')); }); L.recall(s, c, 'self', -4, 'görevden alınması'); };
   L.onRaised = function (s, c) { if (!c) return; L.recall(s, c, 'self', 4, 'göreve getirilmesi'); L.allies(s, c.id).forEach(function (id) { L.recall(s, s.chars[id], 'al_' + c.id, 2, 'müttefiki ' + c.name + ' yükseltildi'); }); };
+  // Yeni lider önceki liderin hesabını yalnızca kısmen devralır; veliahtlık sona erer
+  L.newLeader = function (s, c) { Object.values(s.chars).forEach(function (x) { delete x.heir; if (x.mem) x.mem.forEach(function (m) { m.v = CW.round(m.v * 0.4, 2); }); }); delete c.mem; delete s.flags.heirAt; };
   L.removeNote = function (s, id) { var a = L.allies(s, id); return a.length ? names(s, a) + ' bunu unutmaz (sadakat −6)' : ''; };
   // Savaş oylaması: müttefikler önderin yönüne çekilir
   L.votes = function (s, votes) {
@@ -136,11 +139,11 @@
   // ---------- Oyuncunun gördüğü ----------
   L.view = function (s) {
     var sec = s.chars[s.inst.security.head], eye = !!(sec && sec.loyal >= 55);
-    return { list: st(s).list.filter(function (p) { return eye || s.t - p.since >= 12; }).map(function (p) { return { lead: s.chars[p.lead], m: p.m.map(function (i) { return s.chars[i]; }), why: p.why, since: p.since }; }), hidden: !eye && st(s).list.some(function (p) { return s.t - p.since < 12; }) };
+    return { list: rd(s).list.filter(function (p) { return eye || s.t - p.since >= 12; }).map(function (p) { return { lead: s.chars[p.lead], m: p.m.map(function (i) { return s.chars[i]; }), why: p.why, since: p.since }; }), hidden: !eye && rd(s).list.some(function (p) { return s.t - p.since < 12; }) };
   };
   L.memView = function (s, c) { return (c.mem || []).filter(function (m) { return Math.abs(weight(s, m)) >= 1; }).map(function (m) { return { txt: m.txt, v: CW.round(weight(s, m), 0), t: m.t }; }).sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); }); };
   // Karar seçeneğinin Prezidyum'daki karşılığı (yalnızca gerçekten uygulanan etkiler)
-  L.OPT = { brd_ostpolitik: { 0: 'westOpen' } };
+  L.OPT = { sat_crisis: { 2: 'satCrush', 3: 'satCrush' } };
   L.optLine = function (s, d, i) {
     if (d.ev === 'amb_challenge' && i > 0 || d.ev === 'amb_denounce' && i === 1) { var id = d.ev === 'amb_challenge' ? d.ctx.c : d.ctx.tgt; return s.chars[id] ? L.removeNote(s, id) : ''; }
     var k = L.OPT[d.ev] && L.OPT[d.ev][i], S = k ? L.stance(s, k) : null; if (!S) return '';

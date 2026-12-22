@@ -485,7 +485,7 @@
     return dec;
   };
   Ev.options = function (s, dec) {
-    if (dec.kind === 'event') { var d = Ev.DEFS[dec.ev]; var o = typeof d.opts === 'function' ? d.opts(s, dec.ctx) : d.opts; return o.map(function (x) { return { t: x.t, danger: x.danger, now: x.now || null, later: x.later || null, why: x.ok ? x.ok(s, dec.ctx) : null }; }); }
+    if (dec.kind === 'event') { var d = Ev.DEFS[dec.ev]; var o = typeof d.opts === 'function' ? d.opts(s, dec.ctx) : d.opts; return o.map(function (x, i) { return { t: x.t, who: CW.Alliance ? CW.Alliance.optLine(s, dec, i) : '', danger: x.danger, now: x.now || null, later: x.later || null, why: x.ok ? x.ok(s, dec.ctx) : null }; }); }
     if (dec.kind === 'proposal') return [{ t: 'Kabul et ve imzala', why: CW.Diplomacy.validate(s, dec.prop) }, { t: 'Reddet' }, { t: 'Müzakere masasına taşı (düzenle)' }];
     if (dec.kind === 'war') return [{ t: 'Saldırıya uğrayan tarafa silah desteği' }, { t: 'Saldıran tarafa silah desteği' }, { t: 'Tarafsız kal, ateşkes çağrısı yap' }];
     if (dec.kind === 'postwar') return [{ t: 'Kapsamlı yeniden inşa yardımı (3 yıl)' }, { t: 'Sınırlı yardım' }, { t: 'Yardım yapma' }];

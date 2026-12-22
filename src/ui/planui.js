@@ -106,7 +106,14 @@
     if (g.k === 'empire' && c.office && CW.Ambition.INST_WANT[c.office]) { var W = CW.Ambition.INST_WANT[c.office]; h += '<div class="muted">' + E(W[0]) + ': ' + (W[1](s) ? '<span class="pos">karşılanıyor</span>' : '<span class="neg">karşılanmıyor</span>') + '</div>'; }
     if (g.k === 'rival' && s.chars[g.tgt]) h += '<div class="muted">hedefi: ' + E(s.chars[g.tgt].name) + '</div>';
     if (Math.abs(g.mood || 0) >= 1) h += '<div class="muted">sadakate etkisi ' + CW.sgn(g.mood, 0) + '</div>';
+    if (c.heir) h += '<div><span class="pill">veliaht</span></div>';
+    if (CW.Alliance) h += CW.Alliance.memView(s, c).slice(0, 3).map(function (m) { return '<div class="' + (m.v < 0 ? 'neg' : 'pos') + '">' + E(m.txt) + ' (' + CW.sgn(m.v, 0) + ')</div>'; }).join('');
     return h;
+  };
+  // V0.10: Prezidyum'daki ittifaklar (sim/alliance.js)
+  U.pactBlock = function (s) {
+    if (!CW.Alliance) return ''; var V = CW.Alliance.view(s);
+    return '<div class="card small"><b>İttifaklar</b> ' + (V.list.length ? V.list.map(function (p) { return '<div>' + E(p.lead.name) + ' ↔ ' + p.m.map(function (c) { return E(c.name); }).join(', ') + ' <span class="muted">(' + E(p.why) + '; ' + CW.dateStr(p.since) + ' tarihinden beri)</span></div>'; }).join('') : '<div class="muted">Bilinen bir ittifak yok.</div>') + (V.hidden ? '<div class="muted">Güvenlik başkanı size yeterince bağlı değil (55 altı): yeni kurulan ittifaklar rapor edilmeyebilir.</div>' : '') + '<div class="muted">Müttefikler savaş oylamasında önderlerinin yönüne çekilir, meydan okumada ve halef seçiminde onu destekler. Birini uzaklaştırırsanız ötekiler bunu hatırlar.</div></div>';
   };
   // V0.8.8: ekonomi seçeneklerini yan yana karşılaştırma (2 yıl sonra; CW.Forecast). İstenince hesaplanır.
   U.ecoCmp = null;

@@ -2081,6 +2081,32 @@ T('V0.10 hedef: 46 gündem ülkesinin hedefi var; savaş ve yönetim değişikli
   const L = CW.Know.lvl, big = (CW.Know.lvl = () => 0, G.view(s, 'IND')), full = (CW.Know.lvl = () => 3, G.view(s, 'IND')); CW.Know.lvl = L;
   return { ok: !bad.length && !miss.length && oy && same && acts > 60 && big.list.length === 1 && big.hidden > 0 && !big.act && full.list.length === 3 && full.hidden === 0, info: acts + ' ülke bir yılda adım attı; istasyonsuz ' + big.list.length + ', güçlü istasyonla ' + full.list.length + ' hedef görünür' + (miss.length ? '; eksik ' + miss : '') };
 });
+// ================= V0.10 Aşama 3: ittifaklar, hafıza, veliaht =================
+T('V0.10 ittifak: ortak hizip ya da kırgınlıkla kurulur, önderi destekler; üye uzaklaştırılırsa müttefikleri küser', () => {
+  const s = satPlay(430), A = CW.Alliance, P = CW.Politics; for (let i = 0; i < 6; i++) { s.t++; A.month(s); }
+  const L = s.palli.list, p = L[0]; if (!p) return { ok: false, info: 'ittifak yok' };
+  const ld = s.chars[p.lead], al = s.chars[p.m[0]]; ld.goal = { k: 'throne', prog: 30, mood: 0, since: s.t }; const w = CW.Ambition.throneTarget(s, ld), keep = p.m; p.m = []; const wo = CW.Ambition.throneTarget(s, ld); p.m = keep;
+  s.power = 60; const loy0 = P.charLoyalty(s, al), note = A.removeNote(s, p.lead); const r = P.demote(s, p.lead, false), loy1 = P.charLoyalty(s, al); A.month(s);
+  return { ok: L.length <= 3 && w > wo && r.ok && loy1 <= loy0 - 5 && note.indexOf(al.name) >= 0 && A.memView(s, al).some(m => m.txt.indexOf(ld.name) >= 0) && !s.palli.list.some(x => x.lead === ld.id || x.m.indexOf(ld.id) >= 0), info: L.length + ' ittifak; destek ' + wo.toFixed(0) + '→' + w.toFixed(0) + ', müttefikin sadakati ' + loy0.toFixed(0) + '→' + loy1.toFixed(0) };
+});
+T('V0.10 ittifak: lidere bağlanan müttefik saf değiştirir; savaş oylamasında müttefik önderin yönüne çekilir; büyük karar adıyla hatırlanır', () => {
+  const s = satPlay(431), A = CW.Alliance; for (let i = 0; i < 3; i++) { s.t++; A.month(s); } const p = s.palli.list[0], ld = s.chars[p.lead], al = s.chars[p.m[0]];
+  const v = A.votes(s, [{ id: ld.id, score: -30, why: [], vote: 'no' }, { id: al.id, score: 2, why: [], vote: 'undecided' }])[1];
+  A.event(s, 'milCut'); const M = CW.Ambition.members(s), mil = M.find(c => c.faction === 'hard'), st = A.stance(s, 'milCut');
+  p.since = s.t - 12; ld.goal = { k: 'throne', prog: 40, mood: 0, since: s.t }; al.loyal = 90; const n = p.m.length; A.rebuild(s); const now = s.palli.list.find(x => x.lead === ld.id);
+  return { ok: v.vote === 'no' && /İttifak/.test(v.why[0][0]) && !!mil && A.memView(s, mil).some(m => m.txt === 'savunma kesintisi' && m.v < 0) && st.n > 0 && st.against.length > 3 && Object.keys(s.palli.bet).length === 1 && (!now || now.m.indexOf(al.id) < 0), info: 'karşı çıkan: ' + st.against };
+});
+T('V0.10 veliaht: güçlü liderde de yarış başlar, nedeni yazılır; dört seçenek uygulanır; seçilen aday halef listesinde yükselir', () => {
+  const info = []; let ok = true;
+  for (let i = 0; i < 4; i++) {
+    const s = satPlay(432), A = CW.Alliance; s.power = 85; s.leaders[s.leaders.length - 1].from = s.t - 120; let R = null; for (let k = 0; k < 6 && !R; k++) { s.t++; R = A.race(s); }
+    if (!R) return { ok: false, info: 'yarış başlamadı' };
+    CW.Events.fire(s, 'heir_race', R); const d = s.decisions.find(x => x.ev === 'heir_race'), o = CW.Events.options(s, d), sc = id => CW.Politics.successionCandidates(s).find(x => x.c.id === id).score, b0 = sc(R.b), pw = s.power;
+    const r = CW.Events.choose(s, d.id, i); ok = ok && r.ok && o.length === 4 && o.every(x => x.now && x.later) && /Liderliğiniz güçlü/.test(d.text) && /Neden şimdi/.test(d.text);
+    if (i === 0) ok = ok && s.power < pw; if (i === 2) ok = ok && sc(R.b) > b0 + 10 && s.chars[R.b].heir && A.memView(s, s.chars[R.a]).some(m => m.v < 0); if (i === 3) ok = ok && s.power > pw; info.push(o[i].t);
+  }
+  return { ok, info: info.join(' / ') };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
