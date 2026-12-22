@@ -1,12 +1,12 @@
 {
   "name": "soguk-savas",
-  "version": "0.9.7",
+  "version": "0.9.7.1",
   "description": "Soğuk Savaş — Kremlin 1953: tarayıcıda çevrimdışı grand strategy oyunu",
   "private": true,
   "scripts": {
     "build": "node tools/build.cjs",
     "test": "node tests/run-tests.cjs",
-    "test:quick": "QUICK=1 node tests/run-tests.cjs",
+    "test:quick": "node tests/run-tests.cjs --quick",
     "history": "node tests/history.cjs",
     "scenarios": "node tests/scenarios.cjs",
     "fuzz": "node tests/fuzz.cjs 4 600",

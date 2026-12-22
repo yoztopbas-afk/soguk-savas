@@ -2,8 +2,8 @@
 const load = require('./load.cjs'), AP = require('./autoplay.cjs');
 const CW = load();
 const results = []; let pass = 0, fail = 0;
-// V0.8.1: QUICK=1 ile son ölçümde 1,5 saniyeden uzun süren testler atlanır (hızlı denetim seti)
-const QUICK = !!process.env.QUICK; let skipped = 0; const SLOW = new Set();
+// V0.8.1: --quick (ya da QUICK=1) ile son ölçümde 1,5 saniyeden uzun süren testler atlanır (hızlı denetim seti)
+const QUICK = !!process.env.QUICK || process.argv.includes('--quick'); let skipped = 0; const SLOW = new Set();
 if (QUICK) { try { require('fs').readFileSync(__dirname + '/test-results.txt', 'utf8').split('\n').forEach(l => { const p = l.split(' | '); if (p.length >= 4 && +p[p.length - 1] > 1500) SLOW.add(p[1]); }); } catch (e) { } }
 function T(name, fn) { if (QUICK && SLOW.has(name)) { skipped++; return; } const t0 = Date.now(); try { const r = fn(); const ok = r === true || (r && r.ok); results.push([ok ? 'GEÇTİ' : 'KALDI', name, (r && r.info) || '', Date.now() - t0]); ok ? pass++ : fail++; } catch (e) { results.push(['HATA', name, e.message.split('\n')[0], Date.now() - t0]); fail++; } }
 const ng = (seed, leader) => CW.newGame({ seed: seed || 42, leader: leader || 'malenkov' });
@@ -1968,7 +1968,7 @@ T('V0.9.7b: döviz muhasebesi — tüketim alımı bir kez ödenir, otomatik mak
 T('V0.9.7b: ilişki derinliği yalnız SSCB ile o ülke arasındaki maddeleri sayar; yüzeysel ilişki güvenle aşılmaz', function () {
   var s = ng(341), D = CW.Diplomacy; s.countries.IND.suStatus = 'econ'; var d0 = D.depth(s, 'IND').v;
   s.treaties.push({ id: 'm3', status: 'active', parties: ['SU', 'IND', 'EGY'], clauses: [{ type: 'trade', from: 'EGY', to: 'SU', lvl: 3, live: true }, { type: 'tech', from: 'SU', to: 'EGY', live: true }] });
-  var d1 = D.depth(s, 'IND').v; s.rel.IND.SU.trust = 100; var p = D.statusParts(s, 'IND', 'strategic', true), shallow = p.some(function (x) { return /yüzeysel/.test(x[0]); });
+  var d1 = D.depth(s, 'IND').v; s.rel.IND.SU.trust = 100; var p = D.statusParts(s, 'IND', 'strategic', true), shallow = p.some(function (x) { return /derinliği yetersiz/.test(x[0]); });
   return { ok: d1 === d0 && shallow && D.statusValue(s, 'IND', 'strategic') < 0, info: 'derinlik ' + d0.toFixed(1) + ' → ' + d1.toFixed(1) + ', güven 100 ile toplam ' + D.statusValue(s, 'IND', 'strategic').toFixed(1) };
 });
 T('V0.9.7b: istatistik bakanlık harcamasından sonra; ABD hedeflerinde biten ambargo ve öndeki ABD teknolojisi puan vermez', function () {
@@ -1980,6 +1980,21 @@ T('V0.9.7b: istatistik bakanlık harcamasından sonra; ABD hedeflerinde biten am
 T('V0.9.7b: kaynak kodda açıklama satırına gömülmüş kod yok', function () {
   var r = require('child_process').spawnSync(process.execPath, [require('path').join(__dirname, 'comment-lint.cjs')], { encoding: 'utf8' });
   return { ok: r.status === 0, info: (r.stdout || '').trim().split('\n').slice(-1)[0] };
+});
+T('V0.9.7.1: derinlik kesin koşul — gerekenin hemen altında da reddedilir; bakanlık net girişi harcar; tahmin bakanlığı içerir', function () {
+  var s = ng(341), D = CW.Diplomacy; s.countries.IND.suStatus = 'econ'; s.rel.IND.SU.trust = 100;
+  s.treaties.push({ id: 'w', status: 'active', parties: ['SU', 'IND'], clauses: [{ type: 'trade', from: 'SU', to: 'IND', lvl: 2, live: true }] });
+  var dv = D.depth(s, 'IND').v, below = dv < 8 && D.statusValue(s, 'IND', 'strategic') <= -900;
+  var X = CW.FX, a = ng(7); run(a, 24); X.setAuto(a, true, 0, 'balanced'); a.econ.reserves = 20000; run(a, 1); a.econ.reserves += 3000; run(a, 6); var inflowSeen = (a.fx.inflow || 0) > 0;
+  var c = CW.deep(a), f0 = c.econ.reserves; CW.Forecast.step(c); var fcSpent = Object.keys(c.fx.last || {}).length > 0;
+  return { ok: below && inflowSeen && fcSpent, info: 'derinlik ' + dv.toFixed(1) + '/8, giriş ' + CW.fmt(a.fx.inflow || 0) + ' mn $/ay, tahminde bakanlık: ' + fcSpent };
+});
+T('V0.9.7.1: banka kredileri vadeli ve geri ödenir; üye katkısı üye ekonomisinden çıkar; temerrüt kaydedilir', function () {
+  var X = CW.FX, s = ng(7); run(s, 130); s.econ.reserves = 60000; var n = 0, al = X.allies(s);
+  Object.values(s.countries).forEach(function (x) { if (n < 8 && x.alive && x.id !== 'USA' && !al.some(function (a) { return a.id === x.id; }) && x.gdp > 3) { x.suStatus = 'ally'; n++; } });
+  X.bankFound(s); var m0 = s.fx.bank.members[0], g0 = s.countries[m0].gdp; run(s, 36); var b = s.fx.bank;
+  var bk = b.book[0]; if (bk) s.rel[bk.id].SU.trust = -50; var cr = CW.chance; CW.chance = function () { return true; }; try { X.bankMonth(s); } finally { CW.chance = cr; }
+  return { ok: b.repaid > 0 && b.interest > 0 && b.contrib > 0 && (b.lost || 0) > 0 && b.book.every(function (L) { return L.m <= X.LOAN_TERM; }), info: 'verilen ' + CW.fmt(b.lent) + ', geri ödenen ' + CW.fmt(b.repaid) + ', faiz ' + CW.fmt(b.interest) + ', batan ' + CW.fmt(b.lost || 0) };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };

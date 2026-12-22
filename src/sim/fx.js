@@ -71,20 +71,25 @@
     c.flags = c.flags || {}; c.flags.suDev = (c.flags.suDev || 0) + x;
   };
 
-  FX.month = function (s) {
-    var f = FX.init(s); f.last = {};
-    if (f.bank) FX.bankMonth(s);
-    if (!f.auto) return;
-    var sur = FX.surplus(s); if (sur < 50) return;
+  FX.month = function (s, fc) { // fc: tahmin kopyası (banka, öneri ve bildirim yok; rastgelelik yok)
+    var f = FX.init(s);
+    // V0.9.7.1: net döviz girişi (bakanlık harcaması hariç), 6 aylık ortalama — fazlayı yalnız oranla harcamak gelir büyüdükçe rezervi 70–80 milyar $'a yığıyordu
+    var spentPrev = CW.sum(Object.keys(f.last || {}).filter(function (k) { return k !== 'cons' && k !== 'bank'; }), function (k) { return f.last[k]; });
+    if (f.prevRes !== undefined) { var inflow = s.econ.reserves - f.prevRes + spentPrev; f.inflow = f.inflow === undefined ? inflow : f.inflow + (inflow - f.inflow) / 6; }
+    f.last = {};
+    if (f.bank && !fc) FX.bankMonth(s);
+    if (!f.auto) { f.prevRes = s.econ.reserves; return; }
+    var sur = FX.surplus(s); if (sur < 50) { f.prevRes = s.econ.reserves; return; }
     // Aylık harcama yetkisi: fazlanın %4'ü, GSYH ile sınırlı; fırsat yoksa para rezervde kalır
-    var budget = sur * 0.12, W = FX.STRATS[f.strat].w, spent = 0;
+    var budget = Math.min(sur, sur * 0.12 + Math.max(0, f.inflow || 0)), W = FX.STRATS[f.strat].w, spent = 0; // girişin tamamı + birikmiş fazlanın %12'si
     var use = function (k, a) { if (a <= 0 || (k === 'debt' && FX.extDebt(s) <= 0)) return 0; var u = FX.apply[k](s, a); if (u <= 0) return 0; if (k !== 'cons') s.econ.reserves -= u; /* tüketim alımı ithalat olarak ekonomide ödenir */ f.last[k] = (f.last[k] || 0) + u; f.tot[k] = (f.tot[k] || 0) + u; return u; };
     Object.keys(W).forEach(function (k) { spent += use(k, budget * W[k]); });
     // Emilim sınırına takılan pay (borç bitti, müttefikler doydu) rezervde yığılmaz: biriktirme stratejisi dışında teknoloji ve tüketime gider
     var left = budget * (1 - (W.debt || 0) * (f.strat === 'save' ? 1 : 0)) - spent;
     if (left > 1 && f.strat !== 'save') { use('tech', left / 2); use('cons', left / 2); }
     // Büyük paketler oyuncuya sorulur: kalkınma fonu stratejisinde en fazla iki aday
-    if (s.t % 12 === 0 && (W.dev || 0) >= 0.25) FX.propose(s);
+    if (!fc && s.t % 12 === 0 && (W.dev || 0) >= 0.25) FX.propose(s);
+    f.prevRes = s.econ.reserves;
   };
   FX.propose = function (s) {
     var f = FX.init(s); f.props = f.props.filter(function (p) { return s.t - p.t < 12; });
@@ -138,15 +143,27 @@
     CW.note(s, 'diplomacy', 'Sosyalist Kalkınma Bankası kuruldu', 'Üyeler sermaye koyuyor; banka gelişmekte olan ülkelere kredi verip altyapı projelerini finanse edecek. Batı finans sistemine bir alternatif.', 'economy');
     return CW.ok('Banka kuruldu: ' + f.bank.members.length + ' kurucu üye.');
   };
+  // V0.9.7.1: banka muhasebesi — üyelerin katkısı kendi ekonomilerinden çıkar; krediler 10 yıl vadeli, %3 faizli; güveni çöken borçlu temerrüde düşebilir
+  FX.LOAN_TERM = 120; FX.LOAN_RATE = 0.03;
   FX.bankMonth = function (s) {
     var b = s.fx.bank; b.members = b.members.filter(function (id) { return s.countries[id] && s.countries[id].alive; });
-    // Üye katkısı ve geri ödemeler sermayeyi büyütür
-    b.cap += CW.sum(b.members, function (id) { return s.countries[id].gdp * 0.01; }) + b.lent * 0.004;
-    var lend = Math.min(b.cap * 0.02, 400); if (lend < 20) return;
+    if (!b.book) b.book = Object.keys(b.loans || {}).map(function (id) { return { id: id, left: b.loans[id], m: FX.LOAN_TERM }; }); // eski kayıtlar: verilen krediler deftere vadeli olarak girer
+    var contrib = 0;
+    b.members.forEach(function (id) { var c = s.countries[id], x = c.gdp * 0.01; c.gdp -= x / 1000 * 0.3; contrib += x; }); // katkı üyenin ekonomisinden çıkar (yatırım fırsat maliyeti)
+    var repaid = 0, interest = 0, lost = 0;
+    b.book.forEach(function (L) {
+      var c = s.countries[L.id], r = s.rel[L.id];
+      if (!c || !c.alive || (r && r.SU.trust < -20 && CW.chance(s, 0.01))) { lost += L.left; L.left = 0; return; }
+      var p = L.left / Math.max(1, L.m); interest += L.left * FX.LOAN_RATE / 12; repaid += p; L.left -= p; L.m--;
+    });
+    b.book = b.book.filter(function (L) { return L.left > 1 && L.m > 0; });
+    if (lost > 0) { b.lost = (b.lost || 0) + lost; CW.note(s, 'economy', 'Kalkınma bankası kredisi batakta', CW.fmt(lost) + ' milyon $\'lık kredi geri ödenmeyecek.', 'economy'); }
+    b.cap += contrib + repaid + interest; b.repaid = (b.repaid || 0) + repaid; b.interest = (b.interest || 0) + interest; b.contrib = (b.contrib || 0) + contrib;
+    var lend = Math.min(b.cap * 0.02, 400); if (lend < 20) { s.fx.last.bank = 0; return; }
     var cand = Object.values(s.countries).filter(function (c) { return c.alive && c.id !== 'USA' && s.rel[c.id] && s.rel[c.id].SU.trust > -10 && c.gdp < 300 && (b.members.indexOf(c.id) >= 0 || ['none', 'econ', 'strategic'].indexOf(c.suStatus || 'none') >= 0); })
       .sort(function (a, b2) { return ((b.loans[a.id] || 0) / Math.max(1, a.gdp)) - ((b.loans[b2.id] || 0) / Math.max(1, b2.gdp)) || a.id.localeCompare(b2.id); }).slice(0, 2);
     cand.forEach(function (c) {
-      var x = lend / cand.length; b.cap -= x; b.lent += x; b.loans[c.id] = (b.loans[c.id] || 0) + x;
+      var x = lend / cand.length; b.cap -= x; b.lent += x; b.loans[c.id] = (b.loans[c.id] || 0) + x; b.book.push({ id: c.id, left: x, m: FX.LOAN_TERM });
       FX.invest(s, c, x, 0.7);
       var r = s.rel[c.id]; if (r && r.USA) r.USA.trust = CW.clamp(r.USA.trust - 0.1, -100, 100);
       if (b.members.indexOf(c.id) < 0 && r && r.SU.trust > 30 && b.loans[c.id] > 300) { b.members.push(c.id); CW.news(s, c.name + ' Sosyalist Kalkınma Bankası\'na üye oldu', null, 1, 'world'); }
