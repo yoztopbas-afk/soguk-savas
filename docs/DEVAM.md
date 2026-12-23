@@ -60,7 +60,7 @@ Oyun kayıtları tarayıcıda durur ve depoyla taşınmaz. Kullanıcı eski bilg
 - Sonuç: `gh run list --branch v0.10.2`, sonra `gh run view <numara>`.
 - Kayıt uyumluluk testi (`tests/v0941-compat.cjs`) bu iş akışında yoktur; kayıt biçimine dokunulursa ayrıca çalıştırılır.
 
-Son tam koşu: kod commit'i `08c7860`, hepsi geçti (unit 336/336, 21 bant 0 sapma): https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51058335471
+Son tam koşu: kod commit'i `1a303e0`, 14 işin 14'ü geçti (unit 371/371, 21 bant 0 sapma, 21 kampanya): https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51441279427
 
 ## 5. Nerede kaldık
 
