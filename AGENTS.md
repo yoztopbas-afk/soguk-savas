@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 360 test (V0.10.1), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 371 test (V0.10.2), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -85,6 +85,12 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10.1 sayaçlar: durgunluğu yalnız ekonomi yasaları (`Economy.ECOLAWS`, `reformDone`) kırar ve etkisi `Economy.stagAt` ile kademeli iner; yönetim adı `flags.lastLaw`'a bakar. `Dp.depth` aynı tür maddeyi bir kez sayar.
 - V0.10.1 blok uzlaşmaları `s.blocs.deal`: kapanan talep yalnız `Bloc.changed` bir neden bulursa döner; dönüş metni (`KINDS[k].again`) uzlaşmayı ve nedeni anar.
 - V0.10.1 ABD programları `USPol.PROGS` (`s.uspol.prog`, katsayılar `TUNE.usrec`): toparlanma yalnız bu kararlardan gelir; doğrudan büyüme ya da onay bonusu eklenmez.
+- V0.10.2 petrol: enerji pazarının sınırı miktaradır (`TUNE.fx.energyMkt0`), fiyat gelire doğrudan yansır (`Economy.energyPrice`). Yeni ihracat kalemi `econ.trade` içine ayrı alanla yazılır ve `Economy.oilRisk` ile ticaret tablosunda görünür.
+- V0.10.2 büyük döviz projeleri `FX.BIG` (`sim/fx.js`): bedel GSYH'ye bağlıdır, rezerve bağlanmaz; süre, taksit, durma nedeni (`bigHalt`) ve risk birlikte gelir; aynı proje tekrarlanmaz. Tek seferlik döviz harcaması seçeneği eklenmez. Yüksek rezerv tek başına ceza değildir (testi var).
+- V0.10.2 Washington teklifleri: karşı teklifin etkisi `Influence.ctrMult` ile azalır ve yıllarla toparlanır; dosya yılda en çok bir kez gelir, yalnız `Influence.atRisk` ülkesi bekletilmez. Karşılık gören ABD `USStrat.MET` ile yöntem değiştirir.
+- V0.10.2 halkın beklentisi: `Society.quality` (memnuniyet kalemi `qual`); eksi tarafı `TUNE.soc.qualMin` ile sınırlıdır. "Halk şu an ne istiyor" satırı yalnız `Society.want` ile yazılır.
+- V0.10.2 seçim: yeni başkanın onayı `US.election` içinde oy payından gelir (`TUNE.uspres`); büyüme bonusu verilmez, etki `USPol.voteOdds` üzerindendir. ABD ölçümlerinde en az 12, tercihen 24 farklı şans kullanın; altı şans yanıltıcıdır.
+- V0.10.2 tempo: bir yılda `TUNE.pace.quiet` dosya geldiyse aciliyeti olmayan ülke talepleri bekler (`Events.busy`). Yeni tekrarlı ve acil olmayan dosya eklerken aynı denetimi kullanın.
 - V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.

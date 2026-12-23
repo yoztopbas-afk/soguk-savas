@@ -49,8 +49,8 @@
         note = 'Milyar ruble/yıl. Açık para basarak ya da borçla kapanır; ikisi de enflasyon veya faiz yükü getirir.' + ((e.blackMkt || 0) > 0.01 ? ' Karaborsa devir vergisinin %' + CW.ek(CW.fmt(e.blackMkt * 100), 'sini') + ' yutuyor.' : ''); break;
       case 'res':
         var T = e.trade || {};
-        [['Enerji ihracatı', T.energyExp, 1], ['Hammadde ihracatı', T.rawExp, 1], ['Anlaşmalardan ihracat', T.treatyExp, 1], ['Etki alanından döviz', (e.blocFx || 0), 1], ['Tahıl ithalatı', T.grainImp, -1], ['Makine ithalatı', T.machImp, -1], ['Tüketim malı ithalatı', T.consImp, -1], ['Dış borç servisi', T.debtServ, -1]].forEach(function (x) { if (x[1] && Math.abs(x[1]) >= 1) row(x[0], (x[2] > 0 ? '+' : '−') + f0(Math.abs(x[1])), x[2] > 0 ? 'pos' : 'neg'); });
-        if ((e.energyMkt || 1) < 0.95) row('Dünya enerji pazarının doygunluğu', 'satışın %' + CW.ek(CW.fmt((1 - e.energyMkt) * 100), 'si') + ' fiyat düşüşüne gidiyor', 'neg');
+        [['Enerji ihracatı', T.energyExp, 1], ['Hammadde ihracatı', T.rawExp, 1], ['Makine ve işlenmiş mal ihracatı', T.mfgExp, 1], ['Silah ihracatı', T.armsExp, 1], ['Büyük projelerin getirisi', T.projExp, 1], ['Anlaşmalardan ihracat', T.treatyExp, 1], ['Etki alanından döviz', (e.blocFx || 0), 1], ['Tahıl ithalatı', T.grainImp, -1], ['Makine ithalatı', T.machImp, -1], ['Tüketim malı ithalatı', T.consImp, -1], ['Dış borç servisi', T.debtServ, -1]].forEach(function (x) { if (x[1] && Math.abs(x[1]) >= 1) row(x[0], (x[2] > 0 ? '+' : '−') + f0(Math.abs(x[1])), x[2] > 0 ? 'pos' : 'neg'); });
+        if ((e.energyMkt || 1) < 0.95) row('Dünya enerji pazarının doygunluğu', 'satışın %' + CW.ek(CW.fmt((1 - e.energyMkt) * 100), 'si') + ' alıcı bulamıyor', 'neg');
         if (e.autoImp > 0) row('Bakanlığın fazladan ithalatı (rezerv hedefin üzerinde)', '−' + f0(e.autoImp / 12), 'neg');
         if (s.flags.importFreeze !== undefined && s.t < s.flags.importFreeze) row('İthalat kısıntısı', CW.ek(CW.dateStr(s.flags.importFreeze), 'e') + ' kadar', 'neg');
         note = 'Milyon $/yıl (yaklaşık). Döviz biterse ithalat kısılır ve dış borç gecikmeye düşer.'; break;

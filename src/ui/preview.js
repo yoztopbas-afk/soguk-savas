@@ -164,7 +164,8 @@
   var U = CW.UI, H = U.H, E = CW.esc, P = U.P;
   var HOW = {
     devel: 'Şehirleşen ve eğitimli bir toplumda yaşamanın getirisi; gelişme aşamasıyla büyür.',
-    ls: 'Yaşam standardı (tüketim, konut, gıda) halkın beklentisinin üzerine çıkarsa artar. Beklenti de zamanla yükselir.',
+    ls: 'Yaşam standardı (tüketim, konut, gıda) halkın beklentisinin üzerine çıkarsa artar; fark büyüdükçe etkisi yavaşlar. Beklenti de zamanla yükselir.',
+    qual: 'Refah arttıkça halk konutun, tüketim malının ve hizmetin kalitesine bakar. Konut ve tüketim yatırımı ile eğitim-sağlık payı yükseltir; karşılanan beklentinin ödülü kalıcıdır.',
     short: 'Halkın elindeki para mal arzını aşınca kuyruk oluşur: para basımını kısmak, tahvil, tüketim malı yatırımı ve ithalat azaltır.',
     food: 'Tarım yatırımı, alım fiyatları reformu, tahıl ithalatı.',
     infl: 'Son 12 ayın ortalama enflasyonu %5\'i aşınca başlar: para basımını kısmak, faizi artırmak, bütçe açığını kapatmak ve tüketim malı üretimi düşürür.',
@@ -197,9 +198,11 @@
   };
   // V0.10: toplumun gelişme aşaması (sim/society.js)
   var KEYS = { food: 'gıda', foodsub: 'gıda fiyat desteği', 'short': 'tüketim malı', wages: 'ücret', social: 'eğitim ve sağlık', free: 'basın, haklar ve katılım', sec: 'güvenlik baskısı', progress: 'gözle görülür ilerleme' };
+  // V0.10.2: "Halk şu an ne istiyor" — tek satır
+  U.wantLine = function (s) { if (!CW.Society) return ''; var w = CW.Society.want(s); return '<div class="small"><b>Halk şu an ne istiyor?</b> <span class="' + (w.ok ? 'pos' : 'neg') + '">' + E(w.t.charAt(0).toLocaleUpperCase('tr') + w.t.slice(1)) + '.</span> ' + E(w.why) + (w.more.length ? ' <span class="muted">Sonra: ' + E(w.more.join(', ')) + '.</span>' : '') + '</div>'; };
   U.societyBlock = function (s) {
     if (!CW.Society) return ''; var V = CW.Society.view(s), nm = function (a) { return a.map(function (k) { return KEYS[k]; }).join(', '); };
-    return '<h3>Toplumun aşaması: ' + E(V.st.name) + '</h3><div class="small">' + E(V.st.txt) + '</div>' + (V.next ? '<div class="small">Sonraki aşama: <b>' + E(V.next.name) + '</b> ' + U.bar(V.pct, 100) + ' <span class="muted">Yaşam standardı ve eğitim yükseldikçe ilerler; takvime bağlı değildir.</span></div>' : '') +
+    return U.wantLine(s) + '<h3>Toplumun aşaması: ' + E(V.st.name) + '</h3><div class="small">' + E(V.st.txt) + '</div>' + (V.next ? '<div class="small">Sonraki aşama: <b>' + E(V.next.name) + '</b> ' + U.bar(V.pct, 100) + ' <span class="muted">Yaşam standardı ve eğitim yükseldikçe ilerler; takvime bağlı değildir.</span></div>' : '') +
       '<div class="small">' + V.wants.map(function (w) { return '<span class="' + (w.ok ? 'pos' : 'neg') + '">' + (w.ok ? '✓ ' : '– ') + E(w.t) + '</span>'; }).join(' · ') + '</div><div class="muted small">' + (V.up.length ? 'Ağırlığı artan konular: ' + nm(V.up) + '. ' : '') + (V.dn.length ? 'Ağırlığı azalan: ' + nm(V.dn) + '.' : '') + '</div>';
   };
   P.people = function (s) {

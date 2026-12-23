@@ -1,4 +1,12 @@
-# Durum (STATUS) — V0.10.1
+# Durum (STATUS) — V0.10.2
+
+## V0.10.2 — 24 Aralık 2026 (dal `v0.10.2`, V0.10.1 üzerine; main onayı bekliyor)
+
+Oyunun ortası (1965–1990): petrol fiyatının gerçek etkisi ve risk satırı, kalıcı döviz projeleri, yılda tek Washington dosyası ve azalan karşı teklif etkisi, halkın kalite beklentisi ve "Halk şu an ne istiyor" satırı, yeni başkanın oy payına bağlı onayı. Yeni ekran ve pencere türü yok. Nedenler, önce/sonra tabloları ve ABD ölçümü (24 şans): [V0.10.2_CHANGELOG.md](V0.10.2_CHANGELOG.md).
+
+Yerelde (Windows 11 / Node 24, parçalı koşu): 371/371 birim testi, hedefli testler, on tohumda tarih bantları 0 sapma, V0.9.7.1 ve V0.10 kayıtları açılıyor, 21 kampanya hatasız. Senaryolar, fuzz ve arayüz testleri GitHub'da koşar; sonuç aşağıya işlenir.
+
+Açık: diplomat oyunda reform zaferi enflasyon koşulu yüzünden gelmiyor (0/3, V0.10.1'de de 0/3); bakanlık yetkisiyle rezerv hedefe çok yakın duruyor; 2006 kaydı 1,5 MB hedefinin üstünde.
 
 ## V0.10.1 — 23 Aralık 2026 (dal `v0.10.1`, V0.10 üzerine; main onayı bekliyor)
 

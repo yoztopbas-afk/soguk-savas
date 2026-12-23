@@ -480,10 +480,13 @@
   };
   Ev.addDecision = function (s, dec) {
     dec.id = CW.uid(s, 'd'); dec.t = s.t; dec.day = s.day || 1; s.decisions.push(dec);
+    var W = s.flags.winY, y = CW.year(s.t); if (!W || W.y !== y) W = s.flags.winY = { y: y, n: 0 }; W.n++; // V0.10.2: bu yıl oyuncunun önüne gelen dosya sayısı
     CW.note(s, dec.cat || 'world', (dec.critical ? 'KRİTİK KARAR: ' : 'Karar bekleyen dosya: ') + dec.title, dec.text, 'decision:' + dec.id, dec.critical);
     if (dec.critical) s.pauseReq = true;
     return dec;
   };
+  // V0.10.2: yıl zaten kalabalıksa aciliyeti olmayan ülke talepleri ertesi yıla kalır
+  Ev.busy = function (s) { var W = s.flags.winY; return !!W && W.y === CW.year(s.t) && W.n >= CW.TUNE.pace.quiet; };
   Ev.options = function (s, dec) {
     if (dec.kind === 'event') { var d = Ev.DEFS[dec.ev]; var o = typeof d.opts === 'function' ? d.opts(s, dec.ctx) : d.opts; return o.map(function (x, i) { return { t: x.t, who: CW.Alliance ? CW.Alliance.optLine(s, dec, i) : '', danger: x.danger, now: x.now || null, later: x.later || null, why: x.ok ? x.ok(s, dec.ctx) : null }; }); }
     if (dec.kind === 'proposal') { var bad = CW.Diplomacy.validate(s, dec.prop); return [{ t: 'Kabul et ve imzala', why: bad }, { t: 'Reddet', now: bad ? 'Teklif artık imzalanamadığı için güven kaybı olmaz.' : null }, { t: 'Müzakere masasına taşı (düzenle)' }]; }

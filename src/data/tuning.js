@@ -33,15 +33,53 @@
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     fx: {
-      energyMkt0: 1800,    // dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (milyon $/ay; ~21,6 milyar $/yıl). Satış bu ölçeğe yaklaştıkça
-                           // ek satışın getirisi azalır: 1988'de ~4,3 milyar $/ay, 2006'da ~6,7 milyar $/ay (tarihsel Sovyet/Rusya satışları bunun altında)
+      energyMkt0: 820,     // V0.10.2: dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (taban fiyatla milyon $/ay). Sınır satılan MİKTARDADIR:
+                           // satış ölçeğe yaklaştıkça ek satış alıcı bulmaz; fiyat ise geliri bire bir değiştirir. V0.10.1'de sınır gelirdeydi (1800) ve
+                           // çok satan bir ülke için fiyat düşüşünü neredeyse tümüyle yutuyordu. Fiyat ~2,2 iken iki ölçü aynı geliri verir.
+      contract: 0.25,      // V0.10.2: Avrupa boru hattı satışın bu payını uzun vadeli sözleşmeye bağlar (fiyatı yavaş değişir)
+      contractMonths: 36,  // sözleşme fiyatının petrol fiyatını izleme süresi (ay)
+      machShare: 0.03,     // V0.10.2: makine ve işlenmiş mal ihracatı: ağır sanayi üretiminin payı (kalite çarpanı 1 iken)
+      machQ0: 0.8,         // Sovyet sanayi teknolojisi ABD'nin %80'inin altındaysa mal satılamaz
+      machQw: 0.2,         // bu kadar üstünde çarpan 1 olur
+      machQmax: 1.5,       // kalite çarpanının tavanı
+      machLaw: 0.5,        // dış ticaret yasasının her basamağı makine ihracatını bu kadar artırır
+      shelfShift: 1,       // V0.10.2: raf boşaldıkça otomatik ithalatın tüketim malı payı %60'tan bu eğimle artar (kıtlık × eğim)
+      shelfMax: 0.9,       // tüketim malı payının tavanı
+      shelfMonths: 8,      // raf durumunun ortalama süresi (ay): ithalat her ay yön değiştirmez
+      shelfKnee: 0.04, shelfTake: 0.7, // bakanlık yönetimi: kıtlık bu eşiği aşınca öteki kanallardan en çok bu pay tüketim malına kayar
+      trade: 0.0005,       // dış satışın bütçeye katkısı (milyar ₽ / milyon $)
+      // V0.10.2: büyük ve kalıcı döviz projeleri (fx.js FX.BIG). KALİBRASYON
+      bigRef: 350,         // proje bedeli ekonominin boyuyla ölçeklenir: bedel = taban × GSYH / bu değer
+      bigMin: 0.6, bigMax: 1.8,
+      bigAdvance: 0.25,    // imzada ödenen pay; kalanı aylık taksit
+      bigExp: 0.18,        // biten fabrikanın yıllık döviz getirisi (bedelin payı)
+      bigGoods: 0.12,      // biten fabrikanın raflara yıllık katkısı (bedelin ruble karşılığının payı)
+      zoneExp: 0.14, zoneGoods: 0.08, zoneMax: 3,
+      bigOver: 0.015,      // aylık maliyet aşımı olasılığı (proje başına en çok bir kez, kalan taksit %20 artar, 4 ay gecikme)
+      bigWait: 24,         // proje bu kadar ay durursa iptal olur, ödenen para yanar
+      askGap: 48,          // "döviz birikti" dosyası en erken bu kadar ay sonra yinelenir
       energyMktGrow: 0.025, // yıllık pazar büyümesi
       absorbOn: 0.04,      // ithalat politikası açıkken rezerv hedefi üstündeki fazlanın aylık harcanma oranı
       absorbOnMax: 2.5,    // rezerv hedefin çok üstündeyse oran en fazla bu kat hızlanır
       absorbOff: 0.02,     // politika kapalıyken: hedefin 2 katı üstündeki fazlanın aylık harcanma oranı
       freezeMonths: 36,    // petrol çöküşünde "ithalatı kıs" seçeneğinin süresi
-      freezeMult: 0.4,     // kısıntı süresince makine ve tüketim malı ithalatı çarpanı
-      surplusShare: 0.25   // "döviz birikti" dosyasında seçeneklerin rezervden aldığı pay
+      freezeLift: 2,       // V0.10.2: rezerv güvenlik hedefinin bu katını aşınca ithalat kısıntısı erken kalkar (para dururken raf boş kalmaz)
+      freezeMult: 0.4      // kısıntı süresince makine ve tüketim malı ithalatı çarpanı
+    },
+    // --- V0.10.2: dosya temposu (events.js). KALİBRASYON ---
+    pace: { quiet: 14 }, // bir yılda bu kadar dosya geldiyse ülkelerin aciliyeti olmayan talepleri ertesi yılı bekler
+    // --- V0.10.2: başkanlık seçimi (world.js U.election). KALİBRASYON ---
+    uspres: { voteK: 0.2, voteMin: 0.505, voteMax: 0.6, again: 0.04 }, // oy payı = 0,5 + (iktidar partisinin kazanma şansı − 0,5) × voteK; yeniden seçilenin onay artışı
+    // --- V0.10.2: Washington'ın ortaklarımıza teklifleri (influence.js, usstrat.js). KALİBRASYON ---
+    rival: {
+      ctrK: 0.7,           // aynı ülkeye tekrarlanan karşı teklifin etkisi: 1 / (1 + ctrK × son teklifler)
+      ctrMonths: 48,       // önceki tekliflerin etkisi bu sürede unutulur (üstel)
+      askGap: 12,          // toplu dosya en çok bu kadar ayda bir gelir
+      riskMargin: 15,      // güven, ortaklığın koptuğu eşiğe bu kadar yaklaşmışsa ülke gerçekten kaybedilebilir
+      safeMargin: 60,      // eşikten bu kadar uzaktaki ortak için dosya açılmaz
+      capShare: 0.35,      // bakanlığa önerilen yıllık yetki: rutin ortaklara karşı tekliflerin toplam bedelinin payı (rezerve bağlı değil)
+      avoid: 0.5,          // karşılık gören ABD, son tekliflerin ağırlığı bunun altına inene dek aynı yardımı yinelemez
+      metLen: 36, metTrust: 0.12, metEcon: 0.05, metOpp: 0.08, quit: 96 // yöntem değişikliğinin süresi (ay) ve aylık etkileri; yöntemleri tükenen ABD bu süre vazgeçer
     },
     // --- V0.8.6: Tarihin hükmü (legacy.js). "Tarihe yakın gidişat = 50" ölçeğinin referansları. KALİBRASYON ---
     legacy: {
@@ -132,7 +170,11 @@
       // Ekonomik blok ve Çin çizgileri: 10 yıllık artış ve düzey ölçekleri (dünya ekonomisi payı); basamak süreleri (ay); basamak başına ihracat kaybı; dosya aralığı; yaptırım süresi ve kaybı
       ecGrow: 0.02, ecLevel: 0.05, chnGdp: 0.24, chnTrust: 45, lvl2: 36, lvl3: 84, tradeHit: 0.05, evGap: 30, sancLen: 36, sancHit: 0.12, cutRank: 0.5 }, // alternatif enerjinin en yüksek pazar kaybı; CoCom araştırma maliyeti; iş birliği eşikleri; teklifler arası en az süre (ay)
     // --- V0.10: toplumun gelişme aşamaları (society.js) — KALİBRASYON ---
-    soc: { ls: 2, edu: 0.3, eduMax: 0.9, gain: 1.3 }, // yaşam standardının ve birikmiş eğitimin düzeye katkısı; aşama başına memnuniyet kazancı
+    soc: { ls: 2, edu: 0.3, eduMax: 0.9, gain: 1.3, // yaşam standardının ve birikmiş eğitimin düzeye katkısı; aşama başına memnuniyet kazancı
+      // V0.10.2: beklenti farkı bu puanın üstünde yavaşlar (hızlı büyüme memnuniyeti 76–80'de kilitliyordu)
+      lsKnee: 6, lsSoft: 0.4,
+      // V0.10.2: konut, mal ve hizmet kalitesi. Beklenen düzey = 1 + eğim × aşama (1953 = 1); kalem en çok ± qualMax × aşama / 3
+      hous: 0.45, goods: 0.4, serv: 0.35, qualK: 2.5, qualMax: 8, qualMin: 0.3 }, // qualMin: karşılanmayan beklentinin aşama başına en büyük eksisi
     // --- V0.10: çok aşamalı blok içi krizler (bloc.js) — KALİBRASYON ---
     bloc: { thr: 38, up: 0.3, rest: 30, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22, breach: 5, trustDrop: 25 }, // breach: uzlaşmayı bozan Moskova adımının en az ağırlığı; trustDrop: uzlaşmayı yeniden açan güven kaybı
     // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği

@@ -3,7 +3,8 @@
 // en belirgin iki yönelişe karşılık verir. Karşılık, yöneliş sürdükçe basamak yükseltir; yöneliş sönünce kalkar.
 // Ekonomik blok büyürse rakip teklif (us_rival) ve ikincil yaptırım (us_sanction) dosyaları gelir.
 // Ortak çıkar doğduğunda (silah, uzay, salgın, tahıl) gerçek iş birliği teklifi getirir; koşullar gerilim ve ihtiyaçtır.
-// Rastgelelik kullanmaz. Durum: s.uss = { h: [yıllık ölçüm], cur, alt, done, last }. Katsayılar CW.TUNE.uss.
+// V0.10.2: karşı teklifimizle karşılaşan Washington aynı yardımı yinelemez; o ülkede yöntem değiştirir (X.MET, s.uss.met).
+// Rastgelelik kullanmaz. Durum: s.uss = { h: [yıllık ölçüm], cur, alt, done, last, met }. Katsayılar CW.TUNE.uss.
 (function () {
   'use strict';
   var X = CW.USStrat = {};
@@ -72,6 +73,7 @@
       X.review(s, U);
     }
     X.on(s).forEach(function (L) { X.LINES[L.k].month(s, L); });
+    X.metMonth(s, U);
     X.press(s, U);
     if (!X.active(s, 'oil') && U.alt > 0) U.alt = Math.max(0, CW.round(U.alt - 0.004, 4));
     X.offers(s);
@@ -91,6 +93,25 @@
     });
     on.sort(function (a, b) { return by[b.k].r - by[a.k].r; }); U.on = on; U.cur = on[0] || null;
   };
+  // ---------- V0.10.2: yöntem değişikliği ----------
+  X.MET = {
+    market: { name: 'Amerikan pazarına ayrıcalıklı giriş', month: function (s, c, r) { r.USA.trust = CW.clamp(r.USA.trust + CW.TUNE.rival.metTrust, -100, 100); r.SU.econ = Math.max(0, r.SU.econ - CW.TUNE.rival.metEcon); } },
+    security: { name: 'güvenlik güvencesi ve silah kredisi', month: function (s, c, r) { r.USA.trust = CW.clamp(r.USA.trust + CW.TUNE.rival.metTrust, -100, 100); if (r.USA.threat > 0) r.USA.threat = Math.max(0, r.USA.threat - 0.1); } },
+    opposition: { name: 'muhalefet ve basınla doğrudan ilişki', month: function (s, c, r) { r.SU.trust = CW.clamp(r.SU.trust - CW.TUNE.rival.metOpp, -100, 100); } }
+  };
+  X.metOrder = function (c) { return c.gov === 'democracy' ? ['market', 'opposition', 'security'] : ['security', 'market', 'opposition']; };
+  X.answered = function (s, id) {
+    var U = st(s), c = s.countries[id]; if (!c || !c.alive || !s.rel[id]) return; U.met = U.met || {};
+    var M = U.met[id] = U.met[id] || { m: null, t: s.t, used: [] }; if (M.m && s.t - M.t < CW.TUNE.rival.metLen) return;
+    var k = X.metOrder(c).filter(function (x) { return M.used.indexOf(x) < 0; })[0]; M.t = s.t;
+    if (!k) { M.m = null; M.used = []; M.quit = s.t + CW.TUNE.rival.quit; } else { M.m = k; M.used.push(k); }
+    if (CW.USGoals.seen(s) < 1) return;
+    var tl = k ? 'KGB: Washington yöntem değiştirdi' : 'KGB: Washington vazgeçti', tx = k ? c.name + ' için para teklifi sonuç vermedi. Yeni yöntem: ' + X.MET[k].name + '.' : c.name + ' için denenen yöntemler sonuç vermedi; Washington bu ülkeyi uzun süre zorlamayacak.';
+    var old = s.notes.slice(0, 20).filter(function (n) { return n.t === s.t && n.title === tl; })[0]; // aynı ayın ülkeleri tek bildirimde
+    if (old) old.text += ' ' + tx; else CW.note(s, 'intel', tl, tx, 'power');
+  };
+  X.avoid = function (s, id) { var M = s.uss && s.uss.met && s.uss.met[id], c = s.countries[id]; return !!(M && (M.quit && s.t < M.quit || M.m && s.t - M.t < CW.TUNE.rival.metLen)) || !!c && CW.Influence.ctrNow(s, c) > CW.TUNE.rival.avoid; };
+  X.metMonth = function (s, U) { Object.keys(U.met || {}).forEach(function (id) { var M = U.met[id], c = s.countries[id]; if (!c || !c.alive || !s.rel[id]) { delete U.met[id]; return; } if (!M.m) return; if (s.t - M.t >= CW.TUNE.rival.metLen) { M.m = null; return; } X.MET[M.m].month(s, c, s.rel[id]); }); };
   // Baskı dosyaları: ortağa rakip teklif (ekonomik çizgiler) ve ikincil yaptırım (ekonomik kuşatma, 2. basamak)
   X.press = function (s, U) {
     var e = X.line(s, 'econ'), b = X.line(s, 'bloc'), t = T(); if (!e && !b || s.crisis || s.t % 3 !== 0 || (U.evT !== undefined && s.t - U.evT < t.evGap) || s.decisions.some(function (d) { return /^us_(rival|sanction)$/.test(d.ev || ''); })) return;
@@ -133,7 +154,7 @@
     opts: function (s, x) {
       var c = s.countries[x.cid] || { gdp: 10, name: 'ülke' }, cost = Math.round(CW.clamp(c.gdp * 12, 80, 900) / 10) * 10;
       return [
-        { t: 'Teklifi karşıla: Sovyet kredisi (' + cost + ' milyon $)', ok: cash(cost), now: 'Ülke yanınızda kalır; güven ve bağımlılık artar.', later: 'Washington çizgisini sürdürürse yıllar sonra daha pahalı bir teklifle dönebilir.', eff: function (s2) { s2.econ.reserves -= cost; su(s2, x.cid, 7, 'Moskova Amerikan teklifine karşılık verdi'); if (c.dep !== undefined || c.id) c.dep = (c.dep || 0) + 4; CW.hist(s2, 'Moskova, ' + c.name + ' için Washington\'ın kredi teklifini karşıladı.', 1, 'diplomacy'); } },
+        { t: 'Teklifi karşıla: Sovyet kredisi (' + cost + ' milyon $)', ok: cash(cost), now: 'Ülke yanınızda kalır; güven ve bağımlılık artar.', later: 'Washington çizgisini sürdürürse yıllar sonra daha pahalı bir teklifle dönebilir.', eff: function (s2) { s2.econ.reserves -= cost; var k = c.id ? CW.Influence.ctrMult(s2, c) : 1; su(s2, x.cid, CW.round(7 * k, 1), 'Moskova Amerikan teklifine karşılık verdi'); if (c.dep !== undefined || c.id) c.dep = Math.min(100, (c.dep || 0) + 4 * k); if (c.id) CW.Influence.ctrHit(s2, c); CW.hist(s2, 'Moskova, ' + c.name + ' için Washington\'ın kredi teklifini karşıladı.', 1, 'diplomacy'); } },
         { t: 'Pazarı aç: ortağın mallarına ayrıcalıklı alım', now: 'Döviz çıkmaz; ülkeyle ticaret derinleşir, teknokratlar memnun olur, sertlik yanlıları yakınır.', later: 'Öteki ortaklar da aynı ayrıcalığı bekler: her birinin güveni biraz azalır.', eff: function (s2) { if (ok(s2, x.cid)) s2.rel[x.cid].SU.econ = Math.min(100, s2.rel[x.cid].SU.econ + 5); su(s2, x.cid, 4, 'Moskova pazarını açtı'); X.circle(s2).forEach(function (k) { if (k !== x.cid) tr(s2, k, 'SU', -1); }); CW.Politics.factionShock(s2, { techno: 2, hard: -2 }); } },
         { t: 'Karşılık verme', now: 'Kaynak korunur; ülke Washington\'a yaklaşır, Moskova ile ticareti geriler.', later: 'Güven yeterince düşerse ortaklık statüsü gözden geçirilir.', eff: function (s2) { tr(s2, x.cid, 'USA', 10); if (ok(s2, x.cid)) s2.rel[x.cid].SU.econ = Math.max(0, s2.rel[x.cid].SU.econ - 6); su(s2, x.cid, -5, 'Moskova Amerikan teklifine karşılık vermedi'); } }
       ];
@@ -163,6 +184,6 @@
   X.view = function (s) {
     var L = CW.USGoals.seen(s), U = s.uss || { cur: null, h: [] }, R = s.uss && U.h.length >= 4 ? X.read(s) : null;
     var on = L >= 1 ? X.on(s).map(function (c) { return { k: c.k, lvl: c.lvl || 1, name: X.LINES[c.k].name, txt: X.LINES[c.k].txt, why: c.why, yrs: c.yrs, since: c.since, targets: L >= 2 && (c.k === 'bloc' || c.k === 'econ') ? X.targets(s).map(function (id) { return s.countries[id].name; }) : null }; }) : [];
-    return { known: L >= 1, on: on, cur: on[0] || null, trade: L >= 1 ? X.tradeMult(s) : 1, shield: !!U.shield, read: R, alt: L >= 1 ? U.alt || 0 : 0 };
+    return { known: L >= 1, on: on, cur: on[0] || null, trade: L >= 1 ? X.tradeMult(s) : 1, shield: !!U.shield, met: L >= 2 ? Object.keys(U.met || {}).filter(function (id) { return U.met[id].m && s.countries[id]; }).map(function (id) { return { name: s.countries[id].name, how: X.MET[U.met[id].m].name, until: U.met[id].t + CW.TUNE.rival.metLen }; }) : [], read: R, alt: L >= 1 ? U.alt || 0 : 0 };
   };
 })();

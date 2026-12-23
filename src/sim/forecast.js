@@ -37,6 +37,7 @@
     F.world(c);
     CW.Economy.month(c);
     if (CW.FX && c.fx && c.fx.auto && c.countries) CW.FX.month(c, true); // V0.9.7.1: tahmin bakanlığın döviz harcamalarını da içerir
+    if (CW.FX && c.fx && (c.fx.projects || []).length && c.countries) CW.FX.projectsMonth(c, true); // V0.10.2: süren büyük projelerin taksiti ve bitişi
     CW.Politics.tickLaws(c);
     CW.Politics.expectStep(c);
     var ctx = CW.Politics.satCtx(c), ps = 0, ss = 0;

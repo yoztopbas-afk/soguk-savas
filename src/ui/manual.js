@@ -39,7 +39,7 @@
       '<b>Yatırım ve tüketim:</b> yatırım bugünü feda edip geleceği büyütür; tüketim bugün halkı memnun eder. İkisinin dengesi oyunun özüdür.',
       '<b>Kıtlık:</b> halkın elindeki para satın alınabilir mallardan fazlaysa kuyruklar oluşur. Ücretleri ve para basımını mal arzına göre ayarlayın.',
       '<b>Enflasyon:</b> fiyatlar serbestleşince para fazlası kuyruk yerine pahalılık yaratır. 12 aylık ortalama %5\'i aşınca memnuniyet düşer; %10\'un üstünde reform zaferi sayacı işlemez. Para basımını kısın, faizi artırın, açığı kapatın.',
-      '<b>Döviz:</b> tahıl ve makine ithalatı ile dış borç yalnızca dövizle ödenir. Enerji ve hammadde ihracatı, ticaret anlaşmaları ve etki alanı döviz getirir.',
+      '<b>Döviz:</b> tahıl ve makine ithalatı ile dış borç yalnızca dövizle ödenir. Enerji ve hammadde ihracatı, ticaret anlaşmaları ve etki alanı döviz getirir. Petrol fiyatı düşerse enerjiye bağımlılığınız kadar kaybedersiniz; Ekonomi → Borç ve döviz\'de yıllık kayıp yazar. Büyük projeler (Batı\'dan fabrika, müttefikte sanayi bölgesi, boru hattı) bu riski kalıcı olarak azaltır.',
       '<b>Dış borç:</b> Batı ve diğer ülkeler sınırlı kredi verir; borç ihracatınızın 1,5 katını aşınca kredi bulmak zorlaşır, faiz yükselir.',
       '<b>Sistemin tavanı:</b> merkezî planlı bir ekonomi ABD\'nin kişi başı gelirinin belli bir oranını aşamaz. Ekonomik reformlar ve bilgisayar birikimi tavanı yükseltir. Ekonomi → Göstergeler ekranında "ABD ile yarış" bölümüne bakın.',
       '<b>Bütçe ve yatırım:</b> oranları Ekonomi → Bütçe ve politika ekranından ayarlarsınız; kaydırıcı önce sonucu önizler, "Uygula" ile uygulanır. Ekonomi ekranındaki hazır seçenekler (ör. tüketime öncelik paketi) tek adımda uygulanır.',

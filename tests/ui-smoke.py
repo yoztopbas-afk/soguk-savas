@@ -146,10 +146,10 @@ def run(W, H):
         inner = pg.locator('#sbody h3', has_text='İç siyaset').count()
         pg.evaluate("CW.UI.sideClose(); CW.UI.tab.ov='state'; CW.UI.open('overview')"); pg.wait_for_timeout(200)
         blocs = pg.locator('#pbody h3', has_text='Blok gücü').count()
-        pg.evaluate("CW.Events.queue(CW.UI.s,'fx_surplus'); CW.UI.tab.files='dec'; CW.UI.open('files')"); pg.wait_for_timeout(250)
+        pg.evaluate("CW.Events.queue(CW.UI.s,'rival_dossier',{ids:['FIN']}); CW.UI.tab.files='dec'; CW.UI.open('files')"); pg.wait_for_timeout(250)
         iop = pg.locator('#pbody .iopts button[data-a=choose]').count()
         if iop: pg.locator('#pbody .iopts button[data-a=choose]').last.click(); pg.wait_for_timeout(200)
-        left = pg.evaluate("CW.UI.s.decisions.filter(d=>d.ev==='fx_surplus').length")
+        left = pg.evaluate("CW.UI.s.decisions.filter(d=>d.ev==='rival_dossier').length")
         check(tag + ' ülke iç siyaseti, blok gücü ve satır içi dosya seçenekleri', inner >= 1 and blocs >= 1 and iop >= 2 and left == 0, 'seçenek %d' % iop)
         pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
         # V0.10: açık hesaplar ülke dosyasında, kararın kısa ve uzun vadeli sonucu seçenekte görünür

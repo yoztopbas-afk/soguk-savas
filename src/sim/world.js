@@ -428,10 +428,14 @@
       u.pres = winner.id; u.presName = winner.name; u.party = winParty; u.hawk = winner.hawk; u.skill = winner.skill; u.since = s.t + 2; u.used[winner.id] = 2;
       M.leaderChanged(s, 'USA'); if (CW.USPol && CW.USPol.newAdmin) CW.USPol.newAdmin(s);
     } else u.used[winner.id] = (u.used[winner.id] || 1) + 1;
+    // V0.10.2: yeni başkan kazandığı oyla göreve başlar (önceden eskisinin %10'luk onayını devralıyordu); yeniden seçilen küçük bir artış alır.
+    // Yalnız onay değişir: sonuç alamazsa U.month birkaç ayda ekonomik gerçeğe indirir. Kongre'deki şansı USPol.voteOdds bu onaydan okur.
+    var TP = CW.TUNE.uspres, sh = 0.5 + (pInc - 0.5) * TP.voteK; u.vote = CW.round(CW.clamp(winParty === incP ? sh : 1 - sh, TP.voteMin, TP.voteMax), 3);
+    u.approval = changed ? u.vote : Math.min(0.9, Math.max(0.05, u.approval) + TP.again);
     var pn = winParty === 'R' ? 'Cumhuriyetçi' : 'Demokrat';
     CW.hist(s, 'ABD seçimleri: ' + winner.name + ' (' + pn + ') ' + (changed ? 'kazandı.' : 'yeniden seçildi.'), 2, 'world');
     CW.news(s, 'ABD\'de ' + winner.name + ' ' + (changed ? 'başkan seçildi' : 'ikinci döneme başladı'), { su: 'ABD seçimleri tekelci sermayenin iki partisi arasında bir tercihten ibaret.', west: 'Amerikan halkı ' + CW.ek(winner.name, 'i') + ' seçti; yeni yönetim Moskova\'ya karşı tutumunu belirleyecek.', nam: 'Washington\'daki yönetim değişikliği yardım politikalarını etkileyebilir.' }, 2);
-    CW.note(s, 'world', 'ABD seçimleri: ' + winner.name, 'Parti: ' + pn + ' — Şahinlik: ' + CW.fmt(winner.hawk * 100) + '/100 (tahmini)', 'country:USA');
+    CW.note(s, 'world', 'ABD seçimleri: ' + winner.name, 'Oy payı: %' + CW.fmt(u.vote * 100) + ' — Parti: ' + pn + ' — Şahinlik: ' + CW.fmt(winner.hawk * 100) + '/100 (tahmini)', 'country:USA');
   };
   U.threat = function (s) {
     var u = s.us, su = s.countries.SU;

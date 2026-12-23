@@ -484,7 +484,7 @@
 
   // ---------- Gelen talepler (ülkelerin Moskova'dan istekleri) ----------
   Dp.requests = function (s) {
-    if (s.decisions.filter(function (d) { return d.prop; }).length >= 6) return;
+    if (s.decisions.filter(function (d) { return d.prop; }).length >= 6 || CW.Events.busy(s)) return;
     var cands = [];
     Object.values(s.countries).forEach(function (c) {
       if (!c.alive || c.id === 'SU' || c.id === 'USA' || !s.rel[c.id]) return;
