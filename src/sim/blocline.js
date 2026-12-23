@@ -97,8 +97,8 @@
 
   // ---------- İki müttefikin anlaşmazlığı ----------
   B.PAIRS = [ // [a, b, konu, ağırlık] — konular bilinen gerçek anlaşmazlıklardır; ağırlık KALİBRASYON
-    ['HUN', 'ROU', 'Transilvanya\'daki Macar azınlığının hakları', 9], ['POL', 'DDR', 'Oder ağzındaki sınır suları ve kömür fiyatları', 10], ['CSK', 'HUN', 'Tuna üzerindeki ortak baraj ve Slovakya\'daki Macarlar', 9],
-    ['ROU', 'BGR', 'Tuna kıyısındaki sanayi kirliliği ve Dobruca', 7], ['CSK', 'POL', 'Teşen bölgesi ve transit yolları', 8], ['DDR', 'CSK', 'makine sanayisinde hangi ülkenin neyi üreteceği', 7]
+    ['HUN', 'ROU', 'Transilvanya\'daki Macar azınlığının hakları', 6], ['POL', 'DDR', 'Oder ağzındaki sınır suları ve kömür fiyatları', 10], ['CSK', 'HUN', 'Tuna üzerindeki ortak baraj ve Slovakya\'daki Macarlar', 9],
+    ['ROU', 'BGR', 'Tuna kıyısındaki sanayi kirliliği ve Dobruca', 4], ['CSK', 'POL', 'Teşen bölgesi ve transit yolları', 8], ['DDR', 'CSK', 'makine sanayisinde hangi ülkenin neyi üreteceği', 9]
   ];
   var pairOf = function (a, b) { return B.PAIRS.filter(function (p) { return p[0] === a && p[1] === b; })[0] || ['', '', 'ortak projeler', 6]; };
   var both = function (s, C, f) { [C.cid, C.b].forEach(function (i) { if (s.sats[i]) f(i, s.sats[i]); }); };

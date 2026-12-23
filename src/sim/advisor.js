@@ -153,10 +153,10 @@
     var tr = {}; s.memory.forEach(function (m) { if (m.b === 'SU' && m.a !== 'SU') tr[m.a] = (tr[m.a] || 0) + m.mag; });
     var sats = {}; Object.keys(s.sats || {}).forEach(function (k) { sats[k] = s.sats[k].mood; });
     var sh = {}; Object.keys(s.factions).forEach(function (f) { sh[f] = s.factions[f].shock || 0; });
-    return { res: e.reserves, ten: s.tension, soft: s.culture.soft, cred: s.culture.cred, sat: s.satisfaction, ps: s.partySupport, ctl: s.control, unrest: s.unrest, hawk: s.us.hawk, bal: e.budget.bal, debt: CW.sum(e.debt.filter(function (d) { return d.kind === 'ext'; }), function (d) { return d.principal; }), tr: tr, sh: sh, sats: sats, rng: s.rng };
+    return { res: e.reserves, ten: s.tension, soft: s.culture.soft, cred: s.culture.cred, sat: s.satisfaction, ps: s.partySupport, ctl: s.control, unrest: s.unrest, hawk: s.us.hawk, bal: e.budget.bal + 12 * (s.flags.festivalCost || 0), once: 2 * (s.flags.festivalCost || 0), debt: CW.sum(e.debt.filter(function (d) { return d.kind === 'ext'; }), function (d) { return d.principal; }), tr: tr, sh: sh, sats: sats, rng: s.rng };
   };
   var diff = function (a, b) {
-    var d = { res: b.res - a.res, ten: b.ten - a.ten, soft: b.soft - a.soft, cred: b.cred - a.cred, sat: b.sat - a.sat, ps: b.ps - a.ps, ctl: b.ctl - a.ctl, unrest: b.unrest - a.unrest, hawk: b.hawk - a.hawk, bal: b.bal - a.bal, debt: b.debt - a.debt, tr: {}, sh: {}, sats: {} };
+    var d = { res: b.res - a.res, ten: b.ten - a.ten, soft: b.soft - a.soft, cred: b.cred - a.cred, sat: b.sat - a.sat, ps: b.ps - a.ps, ctl: b.ctl - a.ctl, unrest: b.unrest - a.unrest, hawk: b.hawk - a.hawk, bal: b.bal - a.bal, once: b.once - a.once, debt: b.debt - a.debt, tr: {}, sh: {}, sats: {} };
     Object.keys(b.tr).forEach(function (k) { var x = b.tr[k] - (a.tr[k] || 0); if (Math.abs(x) >= 1) d.tr[k] = x; });
     Object.keys(b.sats).forEach(function (k) { var x = b.sats[k] - (a.sats[k] || 0); if (Math.abs(x) >= 1) d.sats[k] = x; });
     Object.keys(b.sh).forEach(function (k) { var x = b.sh[k] - (a.sh[k] || 0); if (Math.abs(x) >= 0.5) d.sh[k] = x; });
@@ -189,6 +189,7 @@
     show('res', 'Döviz', 5, function (v) { return CW.sgn(v, 0) + ' mn $'; }, true);
     show('debt', 'Dış borç', 5, function (v) { return CW.sgn(v, 0) + ' mn $'; }, false);
     show('bal', 'Bütçe', 0.05, function (v) { return CW.sgn(v, 2) + ' mlr ₽/yıl'; }, true);
+    show('once', 'Tek seferlik gider', 0.05, function (v) { return CW.fmt(v, 2) + ' mlr ₽'; }, false); // festivalCost her ay yarılanır: yıllık bütçe etkisi değildir
     show('ten', 'Gerilim', 0.5, sg(0), false);
     show('soft', 'Çekicilik', 0.5, sg(0), true);
     show('sat', 'Memnuniyet', 0.5, sg(0), true);
@@ -205,7 +206,7 @@
     ['economy', 'defense', 'foreign', 'security', 'party'].forEach(function (k) {
       var I = s.inst[k], h = I && s.chars[I.head]; if (!h) return;
       var v = (sh[h.faction] || 0) / 2, d = sm[0];
-      if (k === 'economy') v += (d.res < -300 ? -1 : d.res > 300 ? 0.6 : 0) + (d.bal < -0.3 ? -1 : 0);
+      if (k === 'economy') v += (d.res < -300 ? -1 : d.res > 300 ? 0.6 : 0) + (d.bal - 6 * d.once < -0.3 ? -1 : 0);
       if (k === 'defense') v += (d.ten > 3 ? 0.4 : 0) + ((sh.mil || 0) > 0 ? 0.6 : (sh.mil || 0) < 0 ? -0.6 : 0);
       if (k === 'foreign') v += (d.ten < -2 ? 0.8 : d.ten > 3 ? -0.8 : 0) + (CW.sum(Object.keys(d.tr).map(function (x) { return d.tr[x]; })) > 4 ? 0.6 : CW.sum(Object.keys(d.tr).map(function (x) { return d.tr[x]; })) < -4 ? -0.6 : 0);
       if (k === 'security') v += (d.ctl > 1 ? 0.8 : d.ctl < -1 ? -0.8 : 0) + ((sh.sec || 0) > 0 ? 0.5 : 0);

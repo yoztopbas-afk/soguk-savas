@@ -176,7 +176,7 @@
       // V0.10.2: konut, mal ve hizmet kalitesi. Beklenen düzey = 1 + eğim × aşama (1953 = 1); kalem en çok ± qualMax × aşama / 3
       hous: 0.45, goods: 0.4, serv: 0.35, qualK: 2.5, qualMax: 8, qualMin: 0.3 }, // qualMin: karşılanmayan beklentinin aşama başına en büyük eksisi
     // --- V0.10: çok aşamalı blok içi krizler (bloc.js) — KALİBRASYON ---
-    bloc: { thrGo: 100, sameGap: 72, pairGap: 144, fade: 240, again: 55, againKind: 40, againPair: 90, // V0.10.3: krizin açılma eşiği; aynı ülke ya da konu, aynı ikili için en az ara (ay); geçmiş krizlerin sönümü ve eşiğe katkısı
+    bloc: { thrGo: 100, sameGap: 72, pairGap: 144, fade: 240, again: 55, againKind: 40, againPair: 220, againOpen: 90, // V0.10.3: krizin açılma eşiği; aynı ülke ya da konu, aynı ikili için en az ara (ay); geçmiş krizlerin sönümü ve eşiğe katkısı
       ln: { destalin: 54, partial: 18, scriptGap: 36 }, // blocline.js: Stalin'in reddinin ve genel eleştirinin sert partilerde uyandırdığı tepki; senaryolu olaydan sonraki ara (ay)
       thr: 38, up: 0.3, rest: 30, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22, breach: 5, trustDrop: 25 }, // breach: uzlaşmayı bozan Moskova adımının en az ağırlığı; trustDrop: uzlaşmayı yeniden açan güven kaybı
     // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği

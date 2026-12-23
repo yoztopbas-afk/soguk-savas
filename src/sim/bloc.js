@@ -66,7 +66,7 @@
     },
     reform: {
       name: 'Siyasi reform talebi',
-      press: function (s, id) { var S = H.sat(s, id); return !S || S.lt !== 'hard' || S.mood < 36 ? -99 : (54 - S.mood) * 2.2 + (CW.Polity && s.countries[id].pol ? CW.Polity.discontent(s, s.countries[id]).v * 90 : 0) + 18; },
+      press: function (s, id) { var S = H.sat(s, id); return !S || S.lt !== 'hard' || S.mood < 36 ? -99 : (54 - S.mood) * 2.2 + (CW.Polity && s.countries[id].pol ? CW.Polity.discontent(s, s.countries[id]).v * 90 : 0) + 23; },
       want: function (s, id) { var S = H.sat(s, id); return S ? (56 - S.mood) * 1.3 + 8 : 0; },
       demand: function (c) { return c.name + ' yönetimi, partinin halkla bağının koptuğunu söylüyor ve işçi konseylerine, basına ve küçük özel işletmeye alan açan bir reform programı için onay istiyor.'; },
       react: function (c) { return c.name + ' içinde cevabımız tartışma başlattı: aydınlar ve fabrika konseyleri programı kendiliğinden uygulamaya koydu, yerel parti örgütleri ikiye bölündü.'; },
@@ -95,9 +95,9 @@
   var keyOf = function (C) { return C.k + '|' + C.cid + (C.b ? '|' + C.b : ''); };
   // Art arda gelmeme ve denge (V0.10.3): son krizin ülkesi ve konusu bekler; geçmiş krizler eşiği yükseltir, ağırlıkları yıllar içinde söner
   B.need = function (s, C) {
-    var log = (s.blocs || {}).log || [], L = log[log.length - 1], t = T(), n = t.thrGo, has = function (l, id) { return !!id && (l.cid === id || l.b === id); };
+    var log = (s.blocs || {}).log || [], L = log[log.length - 1], t = T(), n = t.thrGo, D0 = ((s.blocs || {}).deal || {})[keyOf(C)], op = D0 && D0.open, has = function (l, id) { return !!id && (l.cid === id || l.b === id); };
     if (L) { var gap = s.t - L.end, sc = has(L, C.cid) || has(L, C.b), sk = L.k === C.k; if (sc && sk && gap < t.pairGap || (sc || sk) && gap < t.sameGap) return Infinity; }
-    log.forEach(function (l) { var w = Math.pow(0.5, (s.t - l.end) / t.fade); if (has(l, C.cid) || has(l, C.b)) n += t.again * w; if (l.k === C.k) n += (t.againKind + (has(l, C.cid) ? t.againPair : 0)) * w; });
+    log.forEach(function (l) { var w = Math.pow(0.5, (s.t - l.end) / t.fade); if (has(l, C.cid) || has(l, C.b)) n += t.again * w; if (l.k === C.k) n += (t.againKind + (!has(l, C.cid) ? 0 : !op ? t.againPair : op.r === 'moscow' ? 0 : t.againOpen)) * w; }); // uzlaşmayı Moskova bozduysa talep geçmişe bakılmadan döner
     return n;
   };
   // ---------- Yayılma ----------
