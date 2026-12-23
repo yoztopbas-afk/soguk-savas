@@ -19,7 +19,7 @@ const pack = (list, amt) => { const c = list.filter(k => has(k) && !CW.FX.packCh
 // Seçenek tercihleri: karar dosyasında metni ilk tutan seçenek; yoksa varsayılan
 const S = {
   diplomat: { want: [/ortak mülkiyet|reforma bağla|Kabul et|kabul et|İmzala|eşit|paketi|kampanyaya katıl|Teklifi karşıla|ortak ödeme|Oy hakkını/i], act: i => {
-    if (i === 6) set({ social: 0.07, invest: 0.13 });
+    if (i === 6) set({ social: 0.07, invest: 0.13 }); if (i > 440 && i % 24 === 0 && (s.econ.inflAvg || 0) > 0.09) set({ invest: Math.max(0.105, s.econ.policy.invest - 0.015), defense: Math.max(0.07, s.econ.policy.defense - 0.01), emission: 0.25 }); // V0.10.3: reform zaferinin enflasyon koşulunu okuyan oyuncu 1990'dan sonra açığı kısar
     if (i % 12 === 5) SOUTH.concat(WEST).forEach((k, n) => { if (n % 4 === (i / 12 | 0) % 4) { trade(k, 1); D.act(s, 'visit', k); } });
     if (i % 36 === 20) pack(SOUTH, 1000);
     if (i % 12 === 8) SOUTH.concat(['YUG', 'AFG', 'FRA', 'ITA']).forEach(k => partner(k));
@@ -75,7 +75,7 @@ const decide = x => { let g = 0; while (x.decisions.length && g++ < 30 && x.phas
   if (S.want.length && d.kind === 'event' && MINE.test(nm)) { const o = CW.Events.options(x, d), i = o.findIndex(v => !v.why && S.want.some(w => w.test(v.t))); if (i >= 0) { ctx = 'secim'; const ok = CW.Events.choose(x, d.id, i).ok; ctx = 'kendiliginden'; if (ok) continue; } }
   ctx = 'varsayilan'; const rest = x.decisions.splice(1); AP.autoDecide(CW, x); x.decisions = x.decisions.concat(rest); ctx = 'kendiliginden'; } evNow = ''; };
 // ---------- Kampanya ----------
-const fx = { lt3: 0, cut: 0, arr: 0, food: 0, minCover: 99, n: 0, serv: 0 }, pw = { min: 100, lt50: 0, throne: 0, n: 0 }; const lineM = {}, winY = {}; let resMax = 0, tens = 0, tr = 0, usAll = 0;
+const fx = { lt3: 0, cut: 0, arr: 0, food: 0, minCover: 99, n: 0, serv: 0 }, pw = { min: 100, lt50: 0, throne: 0, n: 0 }; const lineM = {}, winY = {}, av = {}; let avN = 0; let resMax = 0, tens = 0, tr = 0, usAll = 0;
 const N = +lim || 634, t0 = Date.now();
 for (let i = 0; i < N; i++) {
   if (s.phase !== 'play') { const T = s.over && s.over.type; wins.push(T + '@' + yr()); if (!s.over || !CW.Turn.CONTINUABLE[T]) break; if (CW.Turn.cont) CW.Turn.cont(s); else s.phase = 'play'; if (s.phase !== 'play') break; }
@@ -83,6 +83,7 @@ for (let i = 0; i < N; i++) {
   const e = s.econ, t = e.trade || {}, cov = e.reserves / Math.max(1, (t.imp || 0) / 12); fx.n++;
   if (i > 36) { if (cov < 3) fx.lt3++; fx.minCover = Math.min(fx.minCover, cov); if (e.importCut > 0) fx.cut++; if (e.arrears > 0) fx.arr++; if (e.reserves < (t.debtServ || 0)) fx.serv++; if (e.foodBal < 0.985) fx.food++; }
   if (s.line) lineM[s.line.k] = (lineM[s.line.k] || 0) + 1; { const W = s.flags.winY; if (W) winY[W.y] = W.n; }
+  if (i >= 120 && i < 396) { avN++; const S0 = CW.Powers.SATS.filter(k => CW.Powers.isSat(s, k)); av.kontrol = (av.kontrol || 0) + s.control; av.itibar = (av.itibar || 0) + s.culture.prestige; av.cekicilik = (av.cekicilik || 0) + s.culture.soft; av.memnun = (av.memnun || 0) + s.satisfaction; av.guc = (av.guc || 0) + s.power; av.parti = (av.parti || 0) + s.partySupport; av.uyduGuven = (av.uyduGuven || 0) + (S0.length ? S0.reduce((a, k) => a + s.rel[k].SU.trust, 0) / S0.length : 0); av.gsyh = (av.gsyh || 0) + s.econ.gdp; av.ulusal = (av.ulusal || 0) + (Object.values(s.reps).filter(r => r.status === 'member').reduce((a, r) => a + r.nat, 0) / Math.max(1, Object.values(s.reps).filter(r => r.status === 'member').length)); } // 1963–1985 ortalaması: her oynayış bu dönemi tamamlar
   pw.n++; pw.min = Math.min(pw.min, s.power); if (s.power < 50) pw.lt50++; CW.Ambition.members(s).forEach(c => { if (c.goal && c.goal.k === 'throne') pw.throne = Math.max(pw.throne, c.goal.prog); });
   const U = s.uss, L = U ? (U.on ? U.on.map(z => z.k) : U.cur ? [U.cur.k] : []) : []; L.forEach(k => lines[k] = (lines[k] || 0) + 1); if (L.length) usAll++;
   resMax = Math.max(resMax, e.reserves); tens += s.tension; if (s.t % 120 === 0) sat[yr()] = Math.round(s.satisfaction);
@@ -90,7 +91,7 @@ for (let i = 0; i < N; i++) {
 const f = re => Object.entries(fired).filter(([k]) => re.test(k)).reduce((a, b) => a + b[1], 0), by = {}; chain.forEach(c => by[c.src] = (by[c.src] || 0) + 1);
 console.log(JSON.stringify({ strateji: strat, tohum: +seed, doviz: bak === 'elle' ? 'elle' : 'bakanlik', bitis: CW.dateStr(s.t), son: wins, zafer: (s.vic && s.vic.won || []), rejim: Po.regime(s), yasalar: s.laws,
   zincir: { n: chain.length, kaynak: by, liste: chain, acilan: born.length }, ittifak: s.palli ? s.palli.n || 0 : 0, siyasiFatura: f(/^al_/), engellenen: s.palli ? s.palli.blk || 0 : 0, meydanOkuma: f(/^amb_challenge/), ayaklanma: f(/revolt|plot/), veliaht: f(/^heir_race/), lider: s.leaders.length, yasa: { deneme: lawTry, ret: lawNo, ittifakEngeli: lawBlock },
-  guc: { enAz: Math.round(pw.min), alti50Ay: pw.lt50, enYuksekAday: Math.round(pw.throne) }, abd: { ay: lines, tepkiliAy: usAll, olay: Object.keys(fired).filter(k => /^us_|^coop_/.test(k)) }, blokKrizi: s.blocs ? s.blocs.log.map(l => CW.year(l.t) + ' ' + l.cid + (l.b ? '-' + l.b : '') + ' ' + l.k + ' ' + l.res) : [],
+  ort: Object.fromEntries(Object.entries(av).map(([k, v]) => [k, +(v / Math.max(1, avN)).toFixed(1)])), guc: { enAz: Math.round(pw.min), alti50Ay: pw.lt50, enYuksekAday: Math.round(pw.throne) }, abd: { ay: lines, tepkiliAy: usAll, olay: Object.keys(fired).filter(k => /^us_|^coop_/.test(k)) }, blokKrizi: s.blocs ? s.blocs.log.map(l => CW.year(l.t) + ' ' + l.cid + (l.b ? '-' + l.b : '') + ' ' + l.k + ' ' + l.res) : [],
   cizgi: s.line ? { son: s.line.k, ay: lineM, degisim: s.history.filter(h => /çizgisi değişti/.test(h.text)).map(h => CW.year(h.t) + ' ' + h.text.split(': ')[1]) } : null, pencere: { enCok: Math.max(...Object.values(winY)), top: Object.values(winY).reduce((a, b) => a + b, 0) },
   rezerv: { son: Math.round(s.econ.reserves), enYuksek: Math.round(resMax), enAzAyIthalat: +fx.minCover.toFixed(1), ucAyAltiAy: fx.lt3, yillikBorcAltiAy: fx.serv, ithalatKesintiAy: fx.cut, gecikmeAy: fx.arr, gidaAcigiAy: fx.food, ithalatYil: Math.round((s.econ.trade || {}).imp || 0), harcama: Object.fromEntries(Object.entries((s.fx || {}).tot || {}).map(([k, v]) => [k, Math.round(v)])) },
   dunya: { ortak: CW.USStrat.partners(s).length, pay: +(CW.Victory.worldShare ? (x => typeof x === 'number' ? x : x.su || 0)(CW.Victory.worldShare(s)) : 0).toFixed(3), gerilimOrt: Math.round(tens / Math.max(1, fx.n)), cinGuven: has('CHN') ? Math.round(s.rel.CHN.SU.trust) : null, kopus: !!s.flags.sinoSplit, abdGuven: Math.round(s.rel.USA ? s.rel.USA.SU.trust : 0) },

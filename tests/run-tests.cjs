@@ -2627,6 +2627,18 @@ T('V0.10.3 miras: XX. Kongre bu sisteme bağlıdır; Stalinist çizgiyi reddeden
   const n = CW.newGame({ seed: 5, leader: 'malenkov' }); const c = n.chars[n.presidium.find(i => i !== n.leaderId)]; const r0 = CW.Politics.setLeader(n, c.id); delete n.her; delete n.line; const old = Hr.push(n).length === 0 && !!Hr.outlook(n); run(n, 2);
   return { ok: !no && yes && fired && !shut && same && ok && r0.ok && old && !!n.line, info: out.join(', ') };
 });
+// ================= V0.10.3 ek: reform zaferi ve enflasyon =================
+T('V0.10.3 enflasyon: bütçe açığı varken nedeni ve kalıcı çözüm yazılır, faiz artırmanın ters tepeceği söylenir; eşik %10 kalır', () => {
+  const s = ng(7); run(s, 3); const E = CW.Economy, e = s.econ, set = b => { e.inflY = 0.15; e.inflAvg = 0.15; e.budget.bal = b * e.gdp * e.P; e.finance.emission = Math.max(0, -b) * e.gdp * e.P / 24; }, opts = () => (E.problemOptions || E.options)(s, 'infl');
+  set(-0.04); const j = JSON.stringify(s), why = E.inflWhy(s), a = opts(), m = CW.Victory.reformConds(s)[5]; const pure = JSON.stringify(s) === j; set(0.01); const b = opts(), m2 = CW.Victory.reformConds(s)[5];
+  const t = a.find(x => x.id === 'tighten'), t2 = b.find(x => x.id === 'tighten');
+  return { ok: pure && /açığı/.test(why) && !!a.find(x => x.id === 'austerity') && /daha yüksek döner/.test(t.risk) && !b.find(x => x.id === 'austerity') && t2.risk === 'Faiz yükü.' && !m[0] && /Kalıcı yol/.test(m[1]) && !/Kalıcı yol/.test(m2[1]) && CW.TUNE.infl.reformMax === 0.1, info: m[1] };
+});
+T('V0.10.3 önizleme: tek seferlik gider yıllık bütçe etkisi diye yazılmaz; tutarı seçeneğin metniyle aynıdır', () => {
+  const s = satPlay(451); s.decisions = []; s.crisis = null; s.sats.HUN.lt = 'hard'; s.sats.ROU.lt = 'national'; s.blocs = undefined; CW.Bloc.start(s, 'dispute', 'HUN', 0, { b: 'ROU' }); CW.Events.month(s);
+  const d = s.decisions.find(x => x.ev === 'bl_demand'), o = CW.Events.options(s, d), i = o.findIndex(x => /Arabulucu/.test(x.t)), p = CW.Advisor.preview(s, d.id)[i].lines.map(x => x.t), told = (String(o[i].now).match(/Gideri ([\d,]+) milyar/) || [])[1], once = p.find(x => /^Tek seferlik gider/.test(x)) || '';
+  return { ok: !!told && Math.abs(parseFloat(once.match(/([\d,]+) mlr/)[1].replace(',', '.')) - parseFloat(told.replace(',', '.'))) < 0.02 && !p.some(x => /₽\/yıl/.test(x)), info: p.join(' · ') };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
