@@ -37,6 +37,8 @@
     });
     if (!s.powers) s.powers = { done: {}, deals: [], cub: 0 };
   };
+  // V0.10.3: senaryolu olayların (Polonya, Macaristan, Prag) sonucu ülkenin çizgisine işlenir
+  P.setLine = function (s, id, lt) { if (P.isSat(s, id) && P.LINE[lt]) s.sats[id].lt = lt; };
   P.isSat = function (s, id) { var c = s.countries[id]; return !!(c && c.alive && c.suStatus === 'satellite' && s.sats && s.sats[id]); };
 
   // ---------- Uydu ülkeler ----------

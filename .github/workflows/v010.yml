@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        strateji: [diplomat, stalinist, asker, reformist, cin, uzlasma, pasif]
+        strateji: [diplomat, stalinist, asker, reformist, cin, uzlasma, teknokrat, pasif]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

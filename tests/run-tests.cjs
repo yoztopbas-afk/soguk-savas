@@ -2404,7 +2404,7 @@ T('V0.10.1 blok uzlaşması: zaman geçti diye dönmez; koşul değişince önce
   const r = mk(); close(r, 'back'); const again = spin(r, 400), rx = again ? txt(r) : '', no = again && /hayır demiştik/.test(rx) && rx.indexOf(first) < 0;
   // Eski kayıt: uzlaşma kriz günlüğünden kurulur, birikmiş baskı silinir
   const o = mk(); close(o, 'cond'); delete o.blocs.deal; delete o.blocs.wide; o.blocs.press['trade|ROU'] = 60; const m = CW.Save.MIGRATIONS.find(x => x.id === 17); m.fn(o, []); const once = JSON.stringify(o.blocs); m.fn(o, []); const mig = B.settled(o, 'trade', 'ROU') && o.blocs.press['trade|ROU'] === undefined && once === JSON.stringify(o.blocs);
-  const kinds = Object.keys(B.KINDS).join() === 'trade,reform,china'; const l = [quiet, seen, back, no, mig, kinds]; return { ok: l.every(Boolean), info: l.join() + ' · ' + texts[0].slice(0, 160) };
+  const kinds = Object.keys(B.KINDS).slice(0, 3).join() === 'trade,reform,china'; const l = [quiet, seen, back, no, mig, kinds]; return { ok: l.every(Boolean), info: l.join() + ' · ' + texts[0].slice(0, 160) };
 });
 T('V0.10.1 ABD toparlanması: Kongre, süre, bedel ve çökme ihtimali olan kendi programları; doğrudan büyüme ya da onay eklenmez; baskı çökme ihtimalini artırır', () => {
   const U = CW.USPol, T0 = CW.TUNE.usrec, mk = () => { const s = ng(303); U.init(s); s.t = 335; const u = s.us; u.infl = 0.1; u.deficit = 0.1; u.debt = 0.8; u.rate = 0.18; u.approval = 0.12; u.growth = 0; u.defense = 0.13; u.skill = 6; u.press = { tot: 0, markets: 0 }; if (CW.Victory.init) CW.Victory.init(s); s.usc.stage = 1; s.uspol.trouble = T0.wait; return s; };
@@ -2553,6 +2553,32 @@ T('V0.10.3 çizgi: her çizginin hem artısı hem eksisi gerçekten uygulanır; 
 T('V0.10.3 kayıt: çizgisi olmayan eski durumda alan ilk ayda oluşur; okuma işlevleri durumu değiştirmez', () => {
   const Ln = CW.Line, s = satPlay(705); delete s.line; const a = JSON.stringify(s); Ln.view(s); Ln.fit(s, 'POL'); Ln.countryLine(s, 'CHN'); Ln.congressInfo(s); Ln.trainInfo(s, 'POL'); Ln.wingInfo(s, 'POL'); Ln.targets(s); CW.World.explain(s, 'POL', 'SU'); const pure = JSON.stringify(s) === a;
   run(s, 1); const r = CW.Save.deserialize(CW.Save.serialize(s)); return { ok: pure && !!s.line && s.line.k === 'kolektif' && r.ok && CW.Save.VERSION === 3 && CW.Save.SCHEMA === '0.9', info: 'çizgi ' + s.line.k };
+});
+// ================= V0.10.3 Aşama 2: uyumsuzluktan doğan krizler =================
+const LK = [['revision', 'CHN', null], ['revision', 'ALB', null], ['movement', 'HUN', { dir: 'up' }], ['movement', 'POL', { dir: 'far' }], ['dispute', 'POL', { b: 'DDR' }]];
+const lkSetup = (seed, k, id, ex) => { const s = withLine(seed, ex && ex.dir === 'far' ? 'stalin' : 'reformist'); s.decisions = []; s.crisis = null; s.events.queue = []; if (s.sats[id]) s.sats[id].lt = ex && ex.dir === 'far' ? 'reform' : 'hard'; if (ex && ex.b) s.sats[ex.b].lt = 'national'; CW.Bloc.month(s); s.blocs.cur = null; return s; };
+T('V0.10.3 krizler: revizyonizm suçlaması, reform hareketi ve anlaşmazlık her cevapta sonuca bağlanır; her seçenek uygulanır ve sonucunu yazar', () => {
+  const B = CW.Bloc, ends = {}; let bad = '', n = 0;
+  LK.forEach(([k, id, ex], q) => { const base = lkSetup(710 + q, k, id, ex); base.rel[id].SU.trust = -20; base.countries[id].dep = 0; if (ex && ex.b) base.rel[ex.b].SU.trust = -20; const j0 = JSON.stringify(base); for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) for (let c = 0; c < 3; c++) {
+    const s = JSON.parse(j0); if (!B.start(s, k, id, 0, ex)) { bad = bad || 'başlamadı ' + k + id; continue; } if (B.start(s, 'reform', 'BGR')) bad = 'ikinci kriz başladı'; if (s.sats[id]) s.countries[id].sov = 0.9;
+    s.blocs.cur.lean = (c - 1) * 25; const plan = [a, b, c], seen = []; let g = 0; CW.Events.month(s);
+    while (B.active(s) && g++ < 14) { const d = s.decisions.find(x => /^bl_/.test(x.ev)); if (d) { const o = CW.Events.options(s, d), i = plan[seen.length]; seen.push(d.ev); if (/undefined|NaN/.test(d.text + JSON.stringify(o)) || !o[i] || !o[i].now || !o[i].later || o[i].why) { bad = k + ' ' + d.ev + ' ' + i + ' ' + (o[i] && o[i].why); break; } const r = CW.Events.choose(s, d.id, i); n++; if (!r.ok) bad = d.ev + ' ' + r.msg; } else { s.t++; B.month(s); CW.Events.month(s); s.crisis = null; } }
+    const L = s.blocs.log[0]; if (B.active(s) || !L) bad = bad || 'kapanmadı ' + k + plan; else (ends[k] = ends[k] || {})[L.res] = (ends[k][L.res] || 0) + 1; if (/null|NaN/.test(JSON.stringify([s.line.p, s.sats, s.culture]))) bad = bad || 'geçersiz değer ' + k;
+  } });
+  return { ok: !bad && ends.revision.give && ends.revision.cond && ends.revision.split && ends.movement.give && ends.movement.cond && ends.movement.back && ends.dispute.cond && ends.dispute.sideA && ends.dispute.sideB && ends.dispute.left ? true : false, info: (bad || n + ' seçim') + '; ' + JSON.stringify(ends) };
+});
+T('V0.10.3 krizler: mevcut Çin, Macaristan ve Prag olaylarına bağlanır; olay beklerken ya da yeni yaşanmışken aynı konu açılmaz', () => {
+  const B = CW.Bloc, K = B.KINDS, s = lkSetup(720, 'revision', 'CHN'); s.t = 60; s.flags.destalin = 50; delete s.flags.sinoPolemic; delete s.flags.sinoSplit; const open = K.revision.valid(s, { cid: 'CHN' }), p = K.revision.press(s, 'CHN'); s.flags.destalin = undefined; const p0 = K.revision.press(s, 'CHN');
+  B.start(s, 'revision', 'CHN'); s.blocs.cur.lean = -60; s.blocs.cur.ans = 'no'; CW.Conseq.h; K.revision.opts(s, { cid: 'CHN', k: 'revision' }, 'end')[2].eff(s); const linked = s.flags.sinoPolemic === s.t && !K.revision.valid(s, { cid: 'CHN' });
+  const h = lkSetup(721, 'movement', 'HUN'); const has = x => K.movement.cands(x).some(c => c.cid === 'HUN'); h.events.last_hungary_crisis = h.t - 10; const soon = has(h); h.events.last_hungary_crisis = h.t - 60; const late = has(h);
+  CW.Powers.setLine(h, 'CSK', 'reform'); const lt = h.sats.CSK.lt === 'reform'; CW.Powers.setLine(h, 'IND', 'reform');
+  return { ok: open && p > p0 + 20 && linked && !soon && late && lt && !h.sats.IND, info: 'Çin baskısı: Stalin\'in reddiyle ' + p.toFixed(0) + ', redsiz ' + p0.toFixed(0) };
+});
+T('V0.10.3 krizler: aynı ülke ve konu art arda gelmez; geçmiş krizler eşiği yükseltir; hesap okumaları durumu değiştirmez', () => {
+  const B = CW.Bloc, t = CW.TUNE.bloc, s = lkSetup(730, 'dispute', 'POL', { b: 'DDR' }), X = { k: 'dispute', cid: 'POL', b: 'DDR' }, n0 = B.need(s, X); s.blocs.log = [{ k: 'dispute', cid: 'POL', b: 'DDR', t: s.t - 90, end: s.t - 85, res: 'cond', hit: [] }];
+  const j = JSON.stringify(s), same = B.need(s, X), country = B.need(s, { k: 'reform', cid: 'DDR' }), other = B.need(s, { k: 'trade', cid: 'ROU' }); s.t += 80; const later = B.need(s, X); s.t -= 80; Object.values(B.KINDS).forEach(K => { if (K.cands) K.cands(s).forEach(c => K.press(s, c.cid, c)); }); const pure = JSON.stringify(s) === j;
+  s.blocs.log[0].end = s.t - 20; const near = B.need(s, { k: 'reform', cid: 'DDR' });
+  return { ok: n0 === t.thrGo && same === Infinity && country > n0 && isFinite(country) && near === Infinity && other === n0 && isFinite(later) && later > n0 && pure, info: 'eşik ' + n0 + '; aynı ikili 7 yılda kapalı, 14 yılda ' + later.toFixed(0) + '; aynı ülkede başka konu ' + country.toFixed(0) };
 });
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
