@@ -54,7 +54,7 @@ jobs:
             validation/
             tests/*results.txt
           retention-days: 14
-  # 21 kampanya yalnız commit mesajında [kampanya] varsa çalışır.
+  # 24 kampanya yalnız commit mesajında [kampanya] varsa çalışır.
   kampanya:
     if: contains(github.event.head_commit.message, '[kampanya]')
     runs-on: ubuntu-latest
