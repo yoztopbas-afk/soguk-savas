@@ -118,12 +118,12 @@
       { t: 'Kararı Hanoi ve Pekin\'e bırak', eff: function (s) { var w = s.wars.filter(function (x) { return x.id === 'w_indochina'; })[0]; if (CW.chance(s, 0.6)) { w.terr.forEach(function (t) { t.ctrl = t.id === 'VNN' ? 1 : 0; }); CW.Military.endWar(s, w, 'ceasefire'); } } }
     ] });
   def({ id: 'destalin', cat: 'politics', critical: true, once: true, title: 'XX. Parti Kongresi: Stalin\'in mirası',
-    cond: function (s) { return yr(s) >= 1955 && CW.leader(s).reform >= 0.15 && s.partySupport > 38; }, p: function () { return 0.06; },
+    cond: function (s) { var h = CW.Heritage ? CW.Heritage.x20(s) : 0; return yr(s) >= 1955 && (h > 0 || h === 0 && CW.leader(s).reform >= 0.15) && s.partySupport > 38; }, p: function () { return 0.06; },
     text: 'Kongre hazırlıkları sürerken, rehabilitasyon komisyonu Stalin döneminin kitlesel baskılarına ilişkin belgeleri sundu. Bunları partiye açıklamak sistemi meşrulaştırabilir — ya da temellerini sarsabilir.',
     opts: [
-      { t: 'Kapalı oturumda Stalin\'in suçlarını açıkla', eff: function (s) { s.flags.destalin = s.t; shock(s, { hard: -20, reform: 15, appar: -4 }); s.culture.soft += 5; ['POL', 'HUN', 'CSK', 'DDR', 'BGR', 'ROU'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.12); }); CW.remember(s, 'CHN', 'SU', 'split', -15, 'Moskova\'nın Stalin\'i reddetmesi'); CW.remember(s, 'ALB', 'SU', 'split', -20, 'Destalinizasyon'); CW.remember(s, 'YUG', 'SU', 'treaty', 10, 'Destalinizasyon'); CW.hist(s, 'Stalin\'in suçları parti kongresinde açıklandı: Çözülme dönemi başladı.', 4, 'politics'); } },
-      { t: 'Kişi kültünü genel ifadelerle eleştir', eff: function (s) { s.flags.destalinPartial = s.t; shock(s, { hard: -6, reform: 5 }); } },
-      { t: 'Stalin\'in mirasını savun', eff: function (s) { shock(s, { hard: 12, reform: -12 }); CW.remember(s, 'CHN', 'SU', 'treaty', 6, 'İdeolojik süreklilik'); } }
+      { t: 'Kapalı oturumda Stalin\'in suçlarını açıkla', eff: function (s) { s.flags.destalin = s.t; shock(s, { hard: -20, reform: 15, appar: -4 }); s.culture.soft += 5; ['POL', 'HUN', 'CSK', 'DDR', 'BGR', 'ROU'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.12); }); CW.remember(s, 'CHN', 'SU', 'split', -15, 'Moskova\'nın Stalin\'i reddetmesi'); CW.remember(s, 'ALB', 'SU', 'split', -20, 'Destalinizasyon'); CW.remember(s, 'YUG', 'SU', 'treaty', 10, 'Destalinizasyon'); CW.hist(s, 'Stalin\'in suçları parti kongresinde açıklandı: Çözülme dönemi başladı.', 4, 'politics'); if (CW.Heritage) CW.Heritage.onX20(s, 0); } },
+      { t: 'Kişi kültünü genel ifadelerle eleştir', eff: function (s) { s.flags.destalinPartial = s.t; shock(s, { hard: -6, reform: 5 }); if (CW.Heritage) CW.Heritage.onX20(s, 1); } },
+      { t: 'Stalin\'in mirasını savun', eff: function (s) { shock(s, { hard: 12, reform: -12 }); CW.remember(s, 'CHN', 'SU', 'treaty', 6, 'İdeolojik süreklilik'); if (CW.Heritage) CW.Heritage.onX20(s, 2); } }
     ] });
   def({ id: 'poland_october', defIdx: 0, cat: 'diplomacy', critical: true, once: true, title: 'Polonya\'da Ekim krizi',
     cond: function (s) { return alive(s, 'POL') && C(s, 'POL').suStatus === 'satellite' && C(s, 'POL').stab < (yr(s) <= 1958 ? 0.5 : 0.42) && yr(s) >= 1955; }, p: function () { return 0.12; },

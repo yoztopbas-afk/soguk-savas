@@ -339,6 +339,7 @@
   };
   Po.setLeader = function (s, id, how) {
     var c = s.chars[id]; if (!c || !c.alive || c.retired || c.arrested) return CW.fail('Geçersiz aday');
+    var her = CW.Heritage ? CW.Heritage.before(s, c) : null; // V0.10.3: önceki çizgi, kadro ve ülkenin durumu
     if (s.leaders[s.leaders.length - 1].to === null) Po.endTerm(s, how || 'görevden ayrıldı');
     if (CW.Alliance) CW.Alliance.newLeader(s, c);
     delete c.dismissed; c.goal = { k: 'steady', tgt: null, prog: 0, mood: 0, since: s.t };
@@ -347,6 +348,7 @@
     s.power = Math.max(25, s.power * 0.5);
     Object.keys(s.factions).forEach(function (f) { s.factions[f].shock = (s.factions[f].shock || 0) + (f === c.faction ? 10 : 0); });
     CW.Memory.leaderChanged(s, 'SU');
+    if (CW.Heritage) CW.Heritage.onLeader(s, c, her);
     Po.recalc(s);
     CW.hist(s, c.name + ' Sovyetler Birliği\'nin yeni lideri oldu.', 3, 'politics');
     CW.news(s, c.name + ' Sovyet yönetiminin başına geçti', { su: 'Merkez Komitesi oybirliğiyle ' + CW.ek(c.name, 'i') + ' seçti; parti ve halk birliği sağlam.', west: 'Kremlin\'de yeni dönem: ' + c.name + ' iktidarda. Batılı analistler politika değişikliği bekliyor.', nam: 'Moskova\'da yönetim değişikliği bağlantısız ülkelerde dikkatle izleniyor.' }, 3, 'politics');

@@ -56,5 +56,64 @@
     return { pct: CW.round(P / W, 2), heir: C[0].c, second: C[1] ? C[1].c : null, why: why, odds: o0 };
   };
 
-  Hr.push = function () { return []; };
+  // ---------- Lider değişimi ----------
+  var LINE = { stalin: 'Stalinist', kolektif: 'kolektif yönetim', teknokrat: 'teknokrat', reformist: 'reformist' };
+  var toward = function (c, from) { return Ln.KEYS.filter(function (k) { return k !== from; }).sort(function (a, b) { return Math.abs(c.reform - Ln.POS[a]) - Math.abs(c.reform - Ln.POS[b]); })[0]; };
+  Hr.draw = function (s, c) { return (CW.hashStr('miras|' + (s.seed || 0) + '|' + s.leaders.length + '|' + c.id) % 10000) / 10000; };
+  // setLeader çağırır; lider değişmeden önceki kadro ve durumla hesaplanır
+  Hr.before = function (s, c) { return s.line && s.t > 0 && c.id !== s.leaderId ? { o: Hr.odds(s, c), al: Hr.align(s, c), prev: s.chars[s.leaderId] ? s.chars[s.leaderId].name : '' } : null; };
+  Hr.onLeader = function (s, c, B) {
+    if (!B) return; var u = Hr.draw(s, c), from = Ln.cur(s), st = u < B.o.reject ? 'reject' : u < B.o.reject + B.o.fix ? 'fix' : 'keep';
+    s.her = { t: s.t, id: c.id, from: from, to: st === 'keep' ? from : toward(c, from), st: st, w: 1, prev: B.prev, why: st === 'keep' ? (B.al >= 0.5 ? 'görüşü çizgiye yakın' : 'kadro çizgiye bağlı') : B.al >= 0.6 ? 'eski bir sadık; iktidarda kendi yolunu seçti' : (B.o.why.filter(function (x) { return !/yakın|bağlı/.test(x); })[0] || 'kendi görüşü') };
+    if (st === 'reject' && s.line.cong) s.line.cong = null;
+    if (st === 'keep') { shock(s, (function () { var m = {}; Ln.FAC[from].forEach(function (f) { m[f] = 3; }); return m; })()); CW.hist(s, c.name + ' önceki çizgiyi (' + LINE[from] + ') sürdüreceğini açıkladı.', 2, 'politics'); } else s.her.wait = 1;
+  };
+  var hw = function (s) { var h = s.her; return h ? h.w * Math.pow(0.5, (s.t - h.t) / T().half) : 0; };
+  // Çizgi hesabına giren kalemler (Line.parts). XX. Kongre'nin kendi kalemi vardır; burada ikinci kez sayılmaz.
+  Hr.push = function (s) {
+    var h = s.her, w = hw(s), t = T(); if (!h || w < 0.05 || h.x20) return [];
+    if (h.st === 'keep') return [[h.from, 'yeni lider çizgiyi sürdürüyor', t.keep * w]];
+    return h.st === 'fix' ? [[h.to, 'yeni liderin düzeltme isteği', t.fix * w], [h.from, 'yeni liderin düzeltme isteği', -t.fix * 0.5 * w]] : [[h.to, 'yeni lider önceki çizgiyi reddetti', t.reject * w], [h.from, 'önceki çizginin reddi', -t.reject * w]];
+  };
+  // Müttefikler çizgi değişimini kendi çizgilerine göre karşılar
+  Hr.reactions = function (s, from, to) { var o = { up: [], down: [] }; Ln.allies(s).forEach(function (id) { var lt = Ln.of(s, id), d = Ln.FIT[to][lt] - Ln.FIT[from][lt]; if (Math.abs(d) >= 1) o[d > 0 ? 'up' : 'down'].push([id, d]); }); return o; };
+  Hr.react = function (s, from, to, m, skip) {
+    var R = Hr.reactions(s, from, to); R.up.concat(R.down).forEach(function (x) { if (skip && skip.indexOf(x[0]) >= 0) return;
+      CW.remember(s, x[0], 'SU', x[1] > 0 ? 'visit' : 'snub', CW.round(x[1] * 2 * m, 1), x[1] > 0 ? 'Moskova\'nın yeni liderinin çizgisi' : 'Moskova\'nın önceki çizgiyi reddetmesi'); if (s.sats && s.sats[x[0]] && CW.Powers.isSat(s, x[0])) s.sats[x[0]].mood = CW.clamp(s.sats[x[0]].mood + x[1] * 1.5 * m, 0, 100); });
+    return R;
+  };
+  // Tutuma uyan, sıradaki en çok desteklenen yasa adımı (yasa kendiliğinden değişmez; yalnız öneri)
+  var LAWS = { stalin: [['security', 0], ['press', 0], ['leadership', 2]], kolektif: [['leadership', 0], ['security', 1]], teknokrat: [['planning', 2], ['prices', 1], ['foreigntrade', 2], ['agri', 2]], reformist: [['press', 4], ['participation', 3], ['security', 3], ['rights', 2]] };
+  Hr.nextLaw = function (s, to) { return LAWS[to].filter(function (x) { return s.laws[x[0]] !== x[1] && !s.pendingLaws.some(function (p) { return p.law === x[0]; }); }).map(function (x) { var n = s.laws[x[0]] + Math.sign(x[1] - s.laws[x[0]]); return { law: x[0], to: n, sup: CW.Politics.lawSupport(s, x[0], n).total }; }).sort(function (a, b) { return b.sup - a.sup; })[0] || null; };
+  // XX. Kongre ile bağ: 1 kapıyı açar (Stalinist çizgiyi reddeden lider), -1 kapatır (sürdüren), 0 etkisiz
+  Hr.x20 = function (s) { var h = s.her; return h && h.from === 'stalin' && !h.x20 ? (h.st === 'keep' ? -1 : h.st === 'reject' ? 1 : 0) : 0; };
+  Hr.onX20 = function (s, i) { // 0 açıkladı, 1 genel eleştiri, 2 savundu
+    var c = CW.leader(s), st = ['reject', 'fix', 'keep'][i], to = i === 2 ? 'stalin' : i === 1 ? 'kolektif' : 'reformist'; s.her = { t: s.t, id: c.id, from: 'stalin', to: to, st: st, w: 1, prev: 'Stalin', why: 'XX. Kongre kararı', x20: 1 };
+    if (i < 2) Hr.react(s, 'stalin', to, i ? 0.3 : 0.6, ['CHN', 'ALB']); // Çin ve Arnavutluk'un tepkisi kongre kararının kendi etkisindedir
+  };
+  var names = function (s, L) { return L.slice(0, 3).map(function (x) { return s.countries[x[0]].name; }).join(', ') + (L.length > 3 ? ' ve ' + (L.length - 3) + ' ülke daha' : ''); };
+  CW.Events.DEFS.legacy = {
+    id: 'legacy', title: 'Önceki dönemin mirası', cat: 'politics', critical: false, defIdx: 1,
+    text: function (s) {
+      var h = s.her || {}, c = s.chars[h.id] || CW.leader(s), R = Hr.reactions(s, h.from, h.to);
+      return c.name + ' ilk Merkez Komitesi toplantısında ' + (h.st === 'reject' ? h.prev + ' döneminin ' + LINE[h.from] + ' çizgisini açıkça reddetti' : h.prev + ' döneminin ' + LINE[h.from] + ' çizgisinde düzeltme istedi') + ' ve ' + LINE[h.to] + ' bir yön gösterdi. Neden: ' + h.why + '. Yasalar olduğu gibi duruyor; bu tutumun neye dönüşeceği kararınıza bağlı.' + (R.down.length ? ' Kaygılı müttefikler: ' + names(s, R.down) + '.' : '') + (R.up.length ? ' Olumlu bakanlar: ' + names(s, R.up) + '.' : '');
+    },
+    opts: function (s) {
+      var h = s.her || { from: 'kolektif', to: 'teknokrat', st: 'fix' }, L = Hr.nextLaw(s, h.to), P = CW.DATA.laws, big = h.st === 'reject', m = big ? 1 : 0.5;
+      var side = function (s2, a, b) { var x = {}; Ln.FAC[h.from].forEach(function (f) { x[f] = a; }); Ln.FAC[h.to].forEach(function (f) { x[f] = (x[f] || 0) + b; }); shock(s2, x); };
+      var facs = function (k) { return Ln.FAC[k].map(function (f) { return CW.DATA.factions[f].name; }).join(' ve '); };
+      return [
+        { t: 'Tutumu yasaya dök' + (L ? ': ' + P[L.law].levels[L.to] : ''), ok: function (s2) { var q = Hr.nextLaw(s2, h.to); return !q ? 'Bu yönde atılacak yasal adım kalmadı' : q.sup < 0.45 ? 'Merkez Komitesi desteği yetersiz (%' + CW.fmt(q.sup * 100) + ')' : null; }, now: (L ? P[L.law].name + ' için öneri Merkez Komitesi\'ne gider. ' : '') + facs(h.to) + ' destekler; ' + facs(h.from) + ' karşı çıkar.', later: 'Çizgi ' + LINE[h.to] + ' yöne daha hızlı kayar; müttefikler kendi çizgilerine göre tepki verir.',
+          eff: function (s2) { var q = Hr.nextLaw(s2, h.to), r = q && CW.Politics.proposeLaw(s2, q.law, q.to, false); if (s2.her) s2.her.w = r && r.ok ? 1.3 : 1; side(s2, -8 * m, 6 * m); Hr.react(s2, h.from, h.to, m); CW.hist(s2, CW.leader(s2).name + ' yeni yönü yasaya taşıdı.', 2, 'politics'); } },
+        { t: 'Konuşmalarda kalsın: yön değişti, yasalar beklesin', now: 'Yasalar değişmez; ' + facs(h.from) + ' rahatsız olur.', later: 'Çizgi yavaşça ' + LINE[h.to] + ' yöne kayar; müttefikler tutumu ciddiye alır.', eff: function (s2) { side(s2, -5 * m, 3 * m); Hr.react(s2, h.from, h.to, m * 0.7); CW.hist(s2, CW.leader(s2).name + (big ? ' önceki çizgiyi reddetti; yasalar şimdilik aynı.' : ' önceki çizgide düzeltme istedi; yasalar şimdilik aynı.'), 2, 'politics'); } },
+        { t: 'Geri adım at: süreklilik vurgula', now: 'Liderlik gücü −' + (big ? 5 : 2) + '; ' + facs(h.from) + ' yatışır, ' + facs(h.to) + ' hayal kırıklığı yaşar.', later: 'Çizgi büyük ölçüde yerinde kalır; müttefikler tepki vermez.', eff: function (s2) { if (s2.her) s2.her.w = 0.25; s2.power = Math.max(0, s2.power - (big ? 5 : 2)); side(s2, 4 * m, -5 * m); CW.hist(s2, CW.leader(s2).name + ' önceki çizginin sürdüğünü açıkladı.', 2, 'politics'); } }
+      ];
+    }
+  };
+  Hr.month = function (s) {
+    var h = s.her; if (!h || !h.wait || s.t <= h.t) return; if (h.id !== s.leaderId) { delete h.wait; return; }
+    if (s.decisions.some(function (d) { return d.critical; }) || CW.Events.busy(s) && s.t - h.t < 9) return; delete h.wait; // yoğun yılda bekler, dokuz ayı geçmez
+    if (h.from === 'stalin' && h.st === 'reject' && CW.year(s.t) >= 1955 && s.events.last_destalin === undefined) { CW.Events.fire(s, 'destalin', {}); return; }
+    CW.Events.fire(s, 'legacy', {});
+  };
 })();

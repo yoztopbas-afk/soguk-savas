@@ -221,7 +221,7 @@
   };
   L.memView = function (s, c) { return (c.mem || []).filter(function (m) { return Math.abs(weight(s, m)) >= 1; }).map(function (m) { return { txt: m.txt, v: CW.round(weight(s, m), 0), t: m.t }; }).sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); }); };
   // Karar seçeneğinin Prezidyum'daki karşılığı (yalnızca gerçekten uygulanan etkiler)
-  L.OPT = { sat_crisis: { 2: 'satCrush', 3: 'satCrush' } };
+  L.OPT = { destalin: { 0: 'destalin' }, sat_crisis: { 2: 'satCrush', 3: 'satCrush' } };
   L.optLine = function (s, d, i) {
     if (d.ev === 'amb_challenge' && i > 0 || d.ev === 'amb_denounce' && i === 1) { var id = d.ev === 'amb_challenge' ? d.ctx.c : d.ctx.tgt; return s.chars[id] ? L.removeNote(s, id) : ''; }
     var k = L.OPT[d.ev] && L.OPT[d.ev][i], S = k ? L.stance(s, k) : null; if (!S) return '';
