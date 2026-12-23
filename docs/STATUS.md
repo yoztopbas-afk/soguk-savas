@@ -1,6 +1,6 @@
 # Durum (STATUS) — V0.10.2
 
-## V0.10.2 — 24 Aralık 2026 (dal `v0.10.2`, V0.10.1 üzerine; main onayı bekliyor)
+## V0.10.2 — 24 Aralık 2026 (24 Aralık 2026'da main'e birleşti, PR #8; Release v0.10.2)
 
 Oyunun ortası (1965–1990): petrol fiyatının gerçek etkisi ve risk satırı, kalıcı döviz projeleri, yılda tek Washington dosyası ve azalan karşı teklif etkisi, halkın kalite beklentisi ve "Halk şu an ne istiyor" satırı, yeni başkanın oy payına bağlı onayı. Yeni ekran ve pencere türü yok. Nedenler, önce/sonra tabloları ve ABD ölçümü (24 şans): [V0.10.2_CHANGELOG.md](V0.10.2_CHANGELOG.md).
 
