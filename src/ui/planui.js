@@ -117,6 +117,13 @@
     return '<div class="card small" id="lineCard"><div class="row"><span><b>Moskova\'nın çizgisi: ' + E(V.name) + '</b> <span class="muted">— neden: ' + E(V.why.join(', ') || 'belirgin bir kalem yok') + (V.to ? '; ' + E(CW.Line.NAME[V.to.k].toLocaleLowerCase('tr')) + ' çizgiye kayıyor (' + E(V.to.why.join(', ')) + ')' : '') + '</span></span><span class="sp"></span>' + U.btn('Parti kongresini topla', 'lineCong', {}, s.decisions.some(function (d) { return d.critical; }) ? 'Önce kritik kararı verin' : null, 'sm') + '</div>' +
       '<details><summary>Artısı, eksisi ve kongrenin bedeli</summary><div><span class="pos">' + E(V.pro) + '</span> <span class="neg">' + E(V.con) + '</span></div><div class="muted">Kongre çizgiyi ve kadroyu bağlar, uyumlu müttefikleri yaklaştırır, uyumsuzları uzaklaştırır. Gideri ' + CW.fmt(I.cost, 1) + ' milyar ₽; açık tartışma çıkma ihtimali ' + pct(I.risk) + (I.echo >= 1 ? '. Son kongrenin etkisi sürüyor: yenisinin katkısı ' + pct(I.gain / (CW.TUNE.line.congMax * 0.7)) : '') + '. Çizgi menüden seçilmez; yasalarınız ve kararlarınız değiştirir.</div></details></div>';
   };
+  // Kadro politikası ve tek gösterge (sim/heritage.js)
+  U.cadreBlock = function (s) {
+    var Hr = CW.Heritage; if (!Hr) return ''; var k = Hr.cadre(s), O = Hr.outlook(s);
+    return '<div class="card small" id="cadreCard"><div class="row"><b>Kadro politikası</b> ' + ['loyal', 'skill', 'even'].map(function (x) { return U.btn(Hr.CADRE[x].n, 'cadre', { v: x }, k === x ? 'Geçerli ayar' : null, 'sm' + (k === x ? '' : ' sec')); }).join(' ') + '</div><div class="muted">' + E(Hr.CADRE[k].d) + ' Elle yaptığınız atamalara karışmaz.</div>' +
+      (O ? '<div style="margin-top:4px"><b class="' + (O.pct >= 0.6 ? 'pos' : O.pct < 0.4 ? 'neg' : '') + '">Çizginin devamı: ' + pct(O.pct) + '.</b> En güçlü halef: ' + E(O.heir.name) + (O.why.length ? ' <span class="muted">(' + E(O.why.join('; ')) + ')</span>' : '') + '</div>' : '') + '</div>';
+  };
+  U.H.cadre = function (el) { U.res(CW.Heritage.setCadre(U.s, el.dataset.v)); };
   U.H.lineCong = function () { U.res(CW.Line.holdCongress(U.s)); };
   U.fitLine = function (s, id) {
     var L = CW.Line && CW.Line.countryLine(s, id); if (!L) return '';

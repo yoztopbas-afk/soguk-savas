@@ -188,6 +188,11 @@
     line: { speed: 0.035, lead: 5, trust: 3, mood: 2, // aylık yaklaşma; çizgi değişimi için fark; bir uyum puanının güvene ve uydudaki halk havasına etkisi
       congMax: 14, congHalf: 36, congHold: 0.5, congCost: 0.6, // kongrenin en yüksek ağırlığı, yarı ömrü (ay), çizgiyi tutma payı, gideri (milyar ₽)
       schHalf: 48, schCost: 0.15, wingCost: 0.4 }, // kadro eğitiminin yarı ömrü; eğitim (ülke büyüklüğüyle artar) ve yakın kanat gideri (milyar ₽)
+    // --- V0.10.3: kadro politikası ve liderin mirası (heritage.js) — KALİBRASYON ---
+    heritage: { wLine: 10, fillShock: 1.5, skillGap: 0.5, temp: 8, half: 60, opAt: 0.32, // sadık kadroda çizgi yakınlığının ağırlığı; her atamada öteki hiziplerin kırgınlığı; yetenekli kadroda adaylar arası farkın daralması; halef şansının keskinliği; tutumun yarı ömrü (ay); veliaht dosyasını açan ret ihtimali
+      r0: 0.02, rView: 0.5, rBad: 0.22, rAmb: 0.18, rCadre: 0.55, rCong: 0.12, rMin: 0.03, rMinAmb: 0.12, rMax: 0.85, // çizgiyi reddetme ihtimali: görüş farkı, kötü durum, hırs; kadro ve kongre düşürür; taban ve tavan
+      k0: 0.7, kView: 0.55, kCadre: 0.5, kBad: 0.2, // reddetmeyen liderin çizgiyi aynen sürdürme payı
+      keep: 5, fix: 6, reject: 12 }, // tutumun çizgi hesabına kattığı puan
     // --- V0.10: ülkelerin stratejik hedefleri (goals.js) — KALİBRASYON ---
     goals: { min: 0.35, balance: 35, leadDrift: 1.5 }, // hedef eşiği; bağlantısız ülkenin denge aradığı güven farkı; önderlik isteyen ortağın yıllık soğuması
     // --- V0.10: karar zincirleri (consequence.js) — KALİBRASYON ---

@@ -2580,6 +2580,29 @@ T('V0.10.3 krizler: aynı ülke ve konu art arda gelmez; geçmiş krizler eşiğ
   s.blocs.log[0].end = s.t - 20; const near = B.need(s, { k: 'reform', cid: 'DDR' });
   return { ok: n0 === t.thrGo && same === Infinity && country > n0 && isFinite(country) && near === Infinity && other === n0 && isFinite(later) && later > n0 && pure, info: 'eşik ' + n0 + '; aynı ikili 7 yılda kapalı, 14 yılda ' + later.toFixed(0) + '; aynı ülkede başka konu ' + country.toFixed(0) };
 });
+// ================= V0.10.3 Aşama 3: kadro politikası =================
+T('V0.10.3 kadro: dengeli ayar eski hesabın aynısıdır; sadık ayar çizgiye, yetenekli ayar beceriye göre doldurur; elle atamaya karışmaz', () => {
+  const Hr = CW.Heritage, Po = CW.Politics, base = withLine(740, 'reformist'); base.presidium = base.presidium.slice(0, 3); const j = JSON.stringify(base), res = {}, info = [];
+  const old = (s, inst) => { const sk = CW.DATA.institutions[inst].skill; return Po.available(s).filter(x => !x.office && !x.dismissed && x.id !== s.leaderId).sort((a, b) => (b.sk[sk] + b.loyal / 25) - (a.sk[sk] + a.loyal / 25))[0].id; };
+  ['even', 'loyal', 'skill'].forEach(k => { const s = JSON.parse(j); if (k !== 'even') Hr.setCadre(s, k); const b = Po.bestFor(s, 'foreign'), o = old(s, 'foreign'), sh0 = s.factions.hard.shock || 0; Po.renewPresidium(s); const M = s.presidium.slice(-6).map(i => s.chars[i]); res[k] = { same: b.id === o, al: M.reduce((a, c) => a + Hr.align(s, c), 0) / M.length, adm: M.reduce((a, c) => a + c.sk.adm, 0) / M.length, sh: (s.factions.hard.shock || 0) - sh0, n: s.presidium.length }; info.push(k + ': çizgi ' + res[k].al.toFixed(2) + ', yetenek ' + res[k].adm.toFixed(1) + ', sertlerin tepkisi ' + res[k].sh.toFixed(1)); });
+  const s = JSON.parse(j); Hr.setCadre(s, 'loyal'); const who = Po.available(s).find(c => !c.office && c.id !== s.leaderId && c.faction === 'hard'); const r = Po.appoint(s, 'foreign', who.id), hand = r.ok && s.inst.foreign.head === who.id;
+  const b0 = JSON.stringify(s), bad = [Hr.setCadre(s, 'x'), Hr.setCadre(s, 'loyal')]; const clean = bad.every(x => !x.ok) && JSON.stringify(s) === b0; Hr.setCadre(s, 'even');
+  return { ok: res.even.same && res.even.sh === 0 && res.loyal.al > res.even.al + 0.1 && res.loyal.adm < res.even.adm && res.skill.adm >= res.even.adm && res.loyal.sh < 0 && res.skill.sh > 0 && res.even.n === 9 && hand && clean && !('cadre' in s), info: info.join(' · ') };
+});
+T('V0.10.3 kadro: "Çizginin devamı" göstergesi okumadır, kadroyla yükselir; yetenekli ayarda halef belirsizleşir; ayara dokunmayan cezalanmaz', () => {
+  const Hr = CW.Heritage, Po = CW.Politics, s = withLine(741, 'reformist'), j = JSON.stringify(s), a = Hr.outlook(s); const pure = JSON.stringify(s) === j;
+  s.presidium.forEach(i => { if (i !== s.leaderId) { s.chars[i].reform = 0.6; } }); const b = Hr.outlook(s); s.presidium.forEach(i => { if (i !== s.leaderId) { s.chars[i].reform = -0.7; } }); const c = Hr.outlook(s);
+  const g = x => { const C = Po.successionCandidates(x); return C[0].score - C[C.length - 1].score; }, g0 = g(s); s.cadre = 'skill'; const g1 = g(s); delete s.cadre;
+  const p = JSON.parse(j); let sh = 0; const f0 = Po.factionShock; Po.factionShock = (x, m) => { sh++; return f0(x, m); }; Hr.onFill(p, p.chars[p.presidium[1]]); Po.factionShock = f0;
+  return { ok: pure && b.pct > a.pct && a.pct > c.pct && b.pct - c.pct > 0.3 && b.pct < 1 && c.pct > 0 && g1 < g0 * 0.6 && sh === 0 && !!a.heir && Array.isArray(a.why), info: 'devam %' + [c, a, b].map(x => Math.round(x.pct * 100)).join(' → %') + '; ' + a.heir.name + ' (' + a.why.join('; ') + '); aday farkı ' + g0.toFixed(0) + ' → ' + g1.toFixed(0) };
+});
+T('V0.10.3 veliaht: çizgiye karşı güçlü aday mevcut dosyayı açar; destekle, dengele, önünü kes; önü kesilen aday Prezidyum\'dan çıkar', () => {
+  const A = CW.Alliance, Po = CW.Politics, s = withLine(742, 'reformist'); s.leaders[s.leaders.length - 1].from = s.t - 40; CW.leader(s).born = CW.year(s.t) - 50; delete s.flags.heirAt; s.power = 80; s.presidium.forEach(i => { if (i !== s.leaderId) { s.chars[i].reform = -0.8; s.chars[i].amb = 0.8; } }); s.flags.winY = null;
+  let R = null; for (let k = 0; k < 6 && !R; k++) { s.t++; R = A.race(s); } if (!R || !R.op) return { ok: false, info: 'dosya açılmadı ' + JSON.stringify(R) };
+  s.decisions = []; CW.Events.fire(s, 'heir_race', R); const d = s.decisions[0], o = CW.Events.options(s, d), txt = /çizgisinden/.test(d.text), pct0 = CW.Heritage.odds(s, s.chars[R.a]).reject; const r = CW.Events.choose(s, d.id, 4);
+  const q = withLine(743, 'kolektif'); q.leaders[q.leaders.length - 1].from = q.t - 40; q.presidium.forEach(i => { if (i !== q.leaderId) q.chars[i].reform = -0.15; }); let none = null; for (let k = 0; k < 6; k++) { q.t++; none = none || A.race(q); }
+  return { ok: o.length === 5 && /^Dengele/.test(o[0].t) && /^Destekle/.test(o[1].t) && /^Önünü kes/.test(o[4].t) && o.every(x => x.now && x.later) && r.ok && s.presidium.indexOf(R.a) < 0 && txt && !none, info: s.chars[R.a].name + ', reddetme ihtimali %' + Math.round(pct0 * 100) };
+});
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });

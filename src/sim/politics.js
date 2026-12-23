@@ -308,8 +308,8 @@
   };
   Po.available = function (s) { var y = CW.year(s.t); return Object.values(s.chars).filter(function (c) { return c.alive && !c.retired && !c.arrested && c.from <= y && CW.age(s, c) >= 30; }); };
   Po.bestFor = function (s, inst) {
-    var sk = D.institutions[inst].skill;
-    var c = Po.available(s).filter(function (x) { return !x.office && !x.dismissed && x.id !== s.leaderId; }).sort(function (a, b) { return (b.sk[sk] + b.loyal / 25) - (a.sk[sk] + a.loyal / 25); });
+    var sk = D.institutions[inst].skill, R = function (x) { var b = x.sk[sk] + x.loyal / 25; return CW.Heritage ? CW.Heritage.rank(s, x, x.sk[sk], b) : b; }; // V0.10.3: kadro politikası
+    var c = Po.available(s).filter(function (x) { return !x.office && !x.dismissed && x.id !== s.leaderId; }).sort(function (a, b) { return R(b) - R(a); });
     if (!c.length) { Po.genChar(s); return Po.bestFor(s, inst); }
     return c[0];
   };
@@ -322,13 +322,13 @@
     s.chars[id] = c; return c;
   };
   Po.renewPresidium = function (s) {
-    var y = CW.year(s.t);
+    var y = CW.year(s.t), R = function (x) { var b = x.sk.adm + x.amb * 4 + (x.office ? 2 : 0); return CW.Heritage ? CW.Heritage.rank(s, x, x.sk.adm, b) : b; };
     while (s.presidium.length < 9) {
       var SCI = ['keldysh', 'kurchatov', 'korolev', 'nesmeyanov', 'sakharov', 'glushkov'];
       var cand = Po.available(s).filter(function (c) { return s.presidium.indexOf(c.id) < 0 && c.id !== s.leaderId && CW.age(s, c) >= 40 && c.from <= y && SCI.indexOf(c.id) < 0 && CW.age(s, c) < 75; })
-        .sort(function (a, b) { return (b.sk.adm + b.amb * 4 + (b.office ? 2 : 0)) - (a.sk.adm + a.amb * 4 + (a.office ? 2 : 0)); });
+        .sort(function (a, b) { return R(b) - R(a); });
       var c = cand[0] || Po.genChar(s);
-      s.presidium.push(c.id); CW.note(s, 'politics', c.name + ' Prezidyum\'a girdi', D.factions[c.faction].name, 'institutions');
+      s.presidium.push(c.id); if (CW.Heritage) CW.Heritage.onFill(s, c); CW.note(s, 'politics', c.name + ' Prezidyum\'a girdi', D.factions[c.faction].name, 'institutions');
     }
     if (s.presidium.indexOf(s.leaderId) < 0 && CW.leader(s).alive !== false && !CW.leader(s).retired && !CW.leader(s).arrested) s.presidium.unshift(s.leaderId); // V0.9: ölü lider halef seçilene kadar geri eklenmez
   };
@@ -355,7 +355,8 @@
   Po.successionCandidates = function (s) {
     return s.presidium.map(function (id) { return s.chars[id]; }).filter(function (c) { return c && c.alive && !c.retired && !c.arrested && !c.dismissed && c.id !== s.leaderId && CW.age(s, c) < 82; })
       .map(function (c) { var f = s.factions[c.faction]; return { c: c, score: f.str * 100 * (f.app / 50) + c.sk.adm * 2 + c.amb * 10 + (c.goal && c.goal.k === 'throne' ? c.goal.prog * 0.3 : 0) + (CW.Alliance ? CW.Alliance.succession(s, c) : 0) }; })
-      .sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
+      .sort(function (a, b) { return b.score - a.score; }).slice(0, 4)
+      .map(function (x, i, A) { if (i && CW.Heritage) x.score = A[0].score - (A[0].score - x.score) * CW.Heritage.spread(s); return x; }); // V0.10.3: yetenekli kadroda kimse veliaht olarak hazırlanmaz, adaylar yakınlaşır
   };
 
   // --- Oyuncu eylemleri: atama, Prezidyum, tasfiye ---
@@ -379,7 +380,7 @@
     CW.hist(s, c.name + ' atandı: ' + I.name + (old ? ' (' + old.name + ' görevden alındı)' : ''), 2, 'politics');
     return CW.ok(c.name + ' göreve başladı.');
   };
-  Po.vacateOffice = function (s, k) { var b = Po.bestFor(s, k); s.inst[k].head = b.id; b.office = k; };
+  Po.vacateOffice = function (s, k) { var b = Po.bestFor(s, k); s.inst[k].head = b.id; b.office = k; if (CW.Heritage) CW.Heritage.onFill(s, b); };
   Po.setAutonomy = function (s, inst, lvl) { lvl = +lvl; if (!s.inst[inst] || [0, 1, 2].indexOf(lvl) < 0) return CW.fail('Geçersiz'); s.inst[inst].autonomy = lvl; return CW.ok(); };
   Po.setAuto = function (s, inst, on) { if (!s.inst[inst]) return CW.fail('Geçersiz'); s.inst[inst].auto = !!on; return CW.ok(); };
   Po.promote = function (s, cid) {
