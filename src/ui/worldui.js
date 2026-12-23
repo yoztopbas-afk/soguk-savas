@@ -111,7 +111,7 @@
     H.forEach(function (h) { var k = null; for (var i = 0; i < PAT.length; i++) if (PAT[i][1].test(h.text)) { k = PAT[i][0]; break; } if (!k) return; var d = dec(h.t); (by[d] = by[d] || {}); (by[d][k] = by[d][k] || []).push(h); });
     var out = '<p>Bu bölüm dünyanın kendi gidişatını anlatır: rejimler, yeni güç merkezleri, savaşlar ve barışlar, kuruluşlar ve bağımsızlıklar. Yalnızca kamuya açık ve kayda geçmiş gelişmeler yazılır.</p>';
     Object.keys(by).sort().forEach(function (d) {
-      out += '<h4>' + d + '\'ler</h4>';
+      out += '<h4>' + CW.ek(d, 'ler') + '</h4>';
       PAT.forEach(function (P) { var L = by[d][P[0]]; if (!L) return; out += '<div class="small"><b>' + P[2] + '</b> (' + L.length + '): ' + L.slice(0, 6).map(function (h) { return CW.year(h.t) + ' — ' + E(h.text); }).join(' · ') + (L.length > 6 ? ' …' : '') + '</div>'; });
     });
     var R = s.rpow; if (R) {
@@ -119,7 +119,7 @@
       out += '<h4>Bugünkü güç dengesi</h4><p class="small">İki süper gücün ardından en güçlü devletler (güç puanı: ekonomi, nüfus, ordu, istikrar, diplomatik ağ): ' + top.map(function (id) { return E(CW.cname(s, id)) + ' ' + CW.fmt(R.sc[id]) + (R.poles.indexOf(id) >= 0 ? ' (bağımsız kutup)' : CW.Region.isRegional(s, id) ? ' (bölgesel güç)' : ''); }).join(', ') + '.</p>';
     }
     var st = s.stats, a = st[0], b = st[st.length - 1];
-    if (a && b && a.gdp && s.us) out += '<p class="small">Ekonomik denge: Sovyet ekonomisinin büyüklüğü ' + CW.dateStr(a.t) + '\'den bu yana ' + f1(b.gdp / a.gdp) + ' katına çıktı.</p>';
+    if (a && b && a.gdp && s.us) out += '<p class="small">Ekonomik denge: Sovyet ekonomisinin büyüklüğü ' + CW.ek(CW.dateStr(a.t), 'den') + ' bu yana ' + f1(b.gdp / a.gdp) + ' katına çıktı.</p>';
     var pl = s.plan && s.plan.done ? s.plan.done.length : 0, sci = (s.sci.done || []).length;
     out += '<p class="small">Sovyet dış politikasının uzun vadeli izi: ' + (s.treaties || []).filter(function (t) { return t.status === 'active' && t.parties.indexOf('SU') >= 0; }).length + ' yürürlükte anlaşma, ' + Object.values(s.countries).filter(function (c) { return c.alive && ['satellite', 'ally', 'dependent'].indexOf(c.suStatus) >= 0; }).length + ' müttefik ve uydu; ' + pl + ' beş yıllık plan, ' + sci + ' tamamlanan bilim projesi.</p>';
     return out;

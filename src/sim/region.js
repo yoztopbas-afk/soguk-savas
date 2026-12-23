@@ -56,7 +56,7 @@
     var su = 0; Object.keys(G.sc).forEach(function (id) { su = Math.max(su, G.sc[id]); });
     var poles = [];
     Object.keys(G.sc).forEach(function (id) {
-      var c = s.countries[id]; if ((c.sov || 0.5) < 0.7 || G.sc[id] < Math.max(32, su * 0.55)) return; // V0.9 aşama 13: kutup, en güçlü devletin gücünün yarısından fazlasını ister (küçük tarafsız devletler kutup olmaz)
+      var c = s.countries[id]; if ((c.sov || 0.5) < 0.7 || G.sc[id] < Math.max(32, su * 0.6)) return; // V0.9 aşama 13: kutup, en güçlü devletin gücünün yarısından fazlasını ister (küçük tarafsız devletler kutup olmaz)
       var sphere = AG[id] ? AG[id].sphere : 0;
       if (sphere >= 3) poles.push(id);
     });
@@ -107,7 +107,7 @@
       if (!tgt && !cur.lvl) return;
       if (!side && cur.lvl) { cur.lvl = Math.max(0, cur.lvl - 1); if (!cur.lvl) delete w.ext[id]; else w.ext[id] = cur; return; }
       if (cur.side && cur.side !== side && cur.lvl) { cur.lvl = Math.max(0, cur.lvl - 1); if (!cur.lvl) delete w.ext[id]; else w.ext[id] = cur; return; }
-      if (s.t % 3 === 0 && tgt !== cur.lvl) { cur.lvl += Math.sign(tgt - cur.lvl); cur.side = side; w.ext[id] = cur; if (cur.lvl === 5) CW.hist(s, CW.cname(s, id) + ' ' + w.name + '\'na sınırlı askerî müdahalede bulundu.', 2, 'military'); }
+      if (s.t % 3 === 0 && tgt !== cur.lvl) { cur.lvl += Math.sign(tgt - cur.lvl); cur.side = side; w.ext[id] = cur; if (cur.lvl === 5) CW.hist(s, CW.cname(s, id) + ' ' + CW.ek(w.name, 'e') + ' sınırlı askerî müdahalede bulundu.', 2, 'military'); }
       if (cur.lvl === 0) delete w.ext[id];
     });
   };
@@ -139,7 +139,7 @@
     if (!(moved || []).length && zone && !s.occ.some(function (o) { return o.by === win && o.from === lose && o.name === zone && !o.done; })) {
       s.occ.push({ id: CW.uid(s, 'oc'), by: win, from: lose, terr: null, name: zone, t: s.t, rec: 0, war: w.id });
       var L = s.countries[lose]; L.gdp *= 0.97; L.stab = Math.max(0.05, L.stab - 0.05);
-      CW.hist(s, CW.cname(s, win) + ' ' + zone + '\'yu işgal etti (' + CW.cname(s, lose) + ').', 2, 'world');
+      CW.hist(s, CW.cname(s, win) + ' ' + CW.ek(zone, 'i') + ' işgal etti (' + CW.cname(s, lose) + ').', 2, 'world');
     }
     // Bir önceki işgali geri alma: kaybeden, işgalciyi yenerse bölgesini geri kazanır (ör. Mısır Sina'yı)
     s.occ.forEach(function (o) { if (!o.done && o.by === lose && o.from === win) { R.endOcc(s, o, 'savaşla geri alındı'); } });
@@ -148,7 +148,7 @@
     o.done = s.t; o.how = how;
     if (o.terr && s.terr[o.terr] === o.by && real(s, o.from)) CW.Military.transfer(s, o.terr, o.from, how);
     var k = pk(o.by, o.from); if (how !== 'tanındı') s.pairs[k] = Math.max(0, (s.pairs[k] || 0) - 25); else s.pairs[k] = Math.max(0, (s.pairs[k] || 0) - 15);
-    CW.hist(s, o.name + ': ' + (how === 'tanındı' ? CW.cname(s, o.by) + ' yönetimi tanındı' : CW.cname(s, o.from) + '\'e iade edildi (' + how + ')') + '.', 2, 'world');
+    CW.hist(s, o.name + ': ' + (how === 'tanındı' ? CW.cname(s, o.by) + ' yönetimi tanındı' : CW.ek(CW.cname(s, o.from), 'e') + ' iade edildi (' + how + ')') + '.', 2, 'world');
   };
   R.monthOcc = function (s) {
     (s.occ || []).forEach(function (o) {
@@ -178,8 +178,8 @@
       var o = (s.occ || []).filter(function (y) { return y.id === x.occ; })[0]; if (!o) return [{ t: 'Kapat', eff: function () { } }];
       return [
         { t: 'Arabuluculuk: kademeli geri çekilme ve uluslararası gözlem', eff: function (s2) { if (CW.chance(s2, 0.55)) { R.endOcc(s2, o, 'Moskova arabuluculuğuyla'); s2.culture.prestige += 2; CW.remember(s2, o.by, 'SU', 'treaty', 6, 'Moskova arabuluculuğu'); CW.remember(s2, o.from, 'SU', 'treaty', 8, 'Moskova arabuluculuğu'); CW.Diplomacy.sign(s2, { parties: [o.by, o.from], clauses: [{ type: 'nonaggression', from: o.by, to: o.from }], months: 120, proposer: 'SU' }); } else { CW.remember(s2, o.by, 'SU', 'snub', -3, 'Moskova\'nın başarısız arabuluculuğu'); CW.remember(s2, o.from, 'SU', 'snub', -3, 'Moskova\'nın başarısız arabuluculuğu'); CW.hist(s2, o.name + ' görüşmeleri sonuçsuz kaldı.', 1, 'diplomacy'); } } },
-        { t: CW.cname(s, o.from) + '\'in iade talebini destekle', eff: function (s2) { CW.remember(s2, o.from, 'SU', 'aid', 8, 'Moskova davamızı destekledi'); CW.remember(s2, o.by, 'SU', 'snub', -10, 'Moskova karşı tarafı tuttu'); } },
-        { t: CW.cname(s, o.by) + '\'in kazanımlarının tanınmasını destekle', eff: function (s2) { o.rec = Math.min(1, o.rec + 0.3); CW.remember(s2, o.by, 'SU', 'aid', 8, 'Moskova kazanımlarımızı tanıdı'); CW.remember(s2, o.from, 'SU', 'snub', -12, 'Moskova işgali meşrulaştırdı'); } },
+        { t: CW.ek(CW.cname(s, o.from), 'in') + ' iade talebini destekle', eff: function (s2) { CW.remember(s2, o.from, 'SU', 'aid', 8, 'Moskova davamızı destekledi'); CW.remember(s2, o.by, 'SU', 'snub', -10, 'Moskova karşı tarafı tuttu'); } },
+        { t: CW.ek(CW.cname(s, o.by), 'in') + ' kazanımlarının tanınmasını destekle', eff: function (s2) { o.rec = Math.min(1, o.rec + 0.3); CW.remember(s2, o.by, 'SU', 'aid', 8, 'Moskova kazanımlarımızı tanıdı'); CW.remember(s2, o.from, 'SU', 'snub', -12, 'Moskova işgali meşrulaştırdı'); } },
         { t: 'Uzak dur', eff: function () { } }
       ];
     } };

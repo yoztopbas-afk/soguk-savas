@@ -1,0 +1,81 @@
+name: V0.10 dogrulama
+on:
+  push:
+    branches: [v0.10, 'v0.10.1']
+permissions:
+  contents: read
+concurrency:
+  group: v010-dogrulama
+  cancel-in-progress: true
+jobs:
+  test:
+    name: ${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: unit, komut: "node tests/run-tests.cjs" }
+          - { ad: history, komut: "node tests/history.cjs" }
+          - { ad: scenarios, komut: "node tests/scenarios.cjs" }
+          - { ad: fuzz, komut: "node tests/fuzz.cjs 3 420" }
+          - { ad: hedefli, komut: "for t in comment-lint statesmanship treaty-integrity diplomatic-protocols v0941-treaties v0941-treasury; do echo \"== $t\"; node tests/$t.cjs || exit 1; done" }
+          - { ad: ui-smoke, ui: true, komut: "python3 tests/ui-smoke.py" }
+          - { ad: ui-ek, ui: true, komut: "for t in ui-v093 ui-v094 ui-v0941; do echo \"== $t\"; python3 tests/$t.py || exit 1; done" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        if: matrix.ui
+        with:
+          python-version: '3.12'
+      - name: Arayuz test ortami
+        if: matrix.ui
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+      - name: Derle
+        run: node tools/build.cjs
+      - name: Test
+        shell: bash
+        run: |
+          mkdir -p validation
+          set -o pipefail
+          ( ${{ matrix.komut }} ) 2>&1 | tee validation/${{ matrix.ad }}.log
+      - name: Test kanitlarini sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: v010-${{ matrix.ad }}-${{ github.sha }}
+          path: |
+            validation/
+            tests/*results.txt
+          retention-days: 14
+  # 21 kampanya yalnız commit mesajında [kampanya] varsa çalışır.
+  kampanya:
+    if: contains(github.event.head_commit.message, '[kampanya]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        strateji: [diplomat, stalinist, asker, reformist, cin, uzlasma, pasif]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Uc tohum
+        shell: bash
+        run: |
+          mkdir -p validation
+          for t in 7 101 303; do node tools/measure-strategies.cjs $t ${{ matrix.strateji }} > validation/${{ matrix.strateji }}_$t.json || exit 1; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v010-kampanya-${{ matrix.strateji }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14

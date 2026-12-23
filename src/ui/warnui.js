@@ -28,7 +28,7 @@
     var h = '<div class="card wcard ' + (res ? 'wres' : e.kind === 'opp' ? 'wopp' : BC[e.band]) + '" id="wc_' + E(e.k.replace(/:/g, '_')) + '">';
     h += '<div class="row wh" data-a="warnTog" data-k="' + E(e.k) + '"><span class="pill wtag">' + tag + '</span><b>' + E(e.title) + '</b><span class="sp"></span><span class="small muted">' + (e.dept.toLocaleLowerCase('tr').indexOf((W.DOMS[e.dom] || '').toLocaleLowerCase('tr')) >= 0 ? '' : E(W.DOMS[e.dom] || '') + ' · ') + E(e.dept) + (open ? ' ▴' : ' ▾') + '</span></div>';
     if (!res && e.calming) h += '<div class="small pos">Durum düzeliyor: kurum eşiğin ufukta aşılmayacağını değerlendiriyor; üç ay böyle kalırsa dosya kapanır.</div>';
-    else if (!res) h += '<div class="small">Tahmini süre: <b>' + E(W.etaTxt(e.eta)) + '</b> · Risk: <b>' + W.RISK[Math.min(3, Math.floor(e.r * 4))] + '</b> · Tahmin güveni: <b>' + pct(e.conf) + '</b>' + (e.follow ? ' · <b>takipte</b>' : '') + (e.st === 'snooze' ? ' · ' + CW.dateStr(e.until) + '\'e kadar ertelendi' : '') + '</div>';
+    else if (!res) h += '<div class="small">Tahmini süre: <b>' + E(W.etaTxt(e.eta)) + '</b> · Risk: <b>' + W.RISK[Math.min(3, Math.floor(e.r * 4))] + '</b> · Tahmin güveni: <b>' + pct(e.conf) + '</b>' + (e.follow ? ' · <b>takipte</b>' : '') + (e.st === 'snooze' ? ' · ' + CW.ek(CW.dateStr(e.until), 'e') + ' kadar ertelendi' : '') + '</div>';
     else h += '<div class="small muted">' + CW.dateStr(e.resolvedT) + ' tarihinde çözüldü; ilk tespit ' + CW.dateStr(e.first) + '.</div>';
     if (!open) return h + '</div>';
     h += minLine(s, e);

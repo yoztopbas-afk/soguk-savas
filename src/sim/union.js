@@ -23,7 +23,7 @@
     r.nat = Math.max(r.nat || 0, NATB[c.id] || 25) + (how === 'voluntary' ? 0 : 20); r.nat0 = r.nat;
     if (c.region === 'europe') {
       CW.tens(s, 6); s.us.hawk = Math.min(0.8, s.us.hawk + 0.05);
-      ['USA', 'GBR', 'FRA', 'BRD', 'ITA'].forEach(function (x) { if (s.rel[x]) CW.remember(s, x, 'SU', 'occupation', -15, c.name + '\'nın Sovyetler Birliği\'ne katılması'); });
+      ['USA', 'GBR', 'FRA', 'BRD', 'ITA'].forEach(function (x) { if (s.rel[x]) CW.remember(s, x, 'SU', 'occupation', -15, CW.ek(c.name, 'in') + ' Sovyetler Birliği\'ne katılması'); });
     }
   };
   UN.share = function (r) { return 0.07 + 0.13 * r.econ.integ; };        // Birlik ekonomisine akan mal ve hammadde payı
@@ -71,7 +71,7 @@
       e.how === 'voluntary' ? ['Katılımın ilk yılları', 6 * Math.max(0, 1 - yrs / 5), 'join'] : ['İlhakın bıraktığı öfke', -12 * Math.max(0, 1 - yrs / 10), 'join']
     ];
     // Birlik genelindeki koşullar entegrasyon oranında yansır
-    union.forEach(function (x) { if (['base', 'ls', 'wealth'].indexOf(x[2]) < 0) p.push([x[0], x[2] === 'short' || x[2] === 'food' || x[2] === 'social' || x[2] === 'foodsub' || x[2] === 'wages' ? x[1] * i : x[1], x[2]]); });
+    union.forEach(function (x) { if (['base', 'ls', 'wealth'].indexOf(x[2]) < 0) p.push([x[0], x[2] === 'short' || x[2] === 'food' || x[2] === 'infl' || x[2] === 'social' || x[2] === 'foodsub' || x[2] === 'wages' ? x[1] * i : x[1], x[2]]); });
     return p;
   };
 

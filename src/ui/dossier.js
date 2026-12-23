@@ -10,6 +10,18 @@
   var flag = function (s, id) { return '<div class="dflag">' + CW.FLAG.svg(s, id, 46, 30) + '</div>'; };;
   var NEED_LBL = { dev: 'Kalkınma', security: 'Güvenlik', independence: 'Bağımsızlık', trade: 'Ticaret', tech: 'Teknoloji', ideology: 'İdeoloji', prestige: 'İtibar', territory: 'Toprak' };
 
+  U.accounts = function (s, id, title, who) {
+    var cq = CW.Conseq ? CW.Conseq.open(s, id) : [], bl = CW.Bloc && id !== 'SU' ? CW.Bloc.view(s, id) : null, bh = bl ? '<h3>Blok içindeki tartışma</h3><div class="card small">' + bl.map(E).join('<br>') + '</div>' : ''; if (!cq.length) return bh;
+    return bh + '<h3>' + title + '</h3>' + cq.map(function (q) { return '<div class="card small"><b>' + E(q.title) + '</b> <span class="muted">(' + CW.dateStr(q.t) + ')</span><br>' + E(q.owe) + '<br><span class="muted">' + who + '</span> ' + E(q.remembers) + '<br><span class="muted">Ne olabilir:</span> ' + E(q.watch) + '</div>'; }).join('');
+  };
+  // V0.10: ilişki boyutları, çıkar örtüşmesi ve kurumların ayrı değerlendirmeleri (sim/reports.js)
+  U.dimBlock = function (s, id) {
+    var D = CW.Reports ? CW.Reports.dims(s, id) : null; if (!D) return '';
+    var V = CW.Reports.view(s, id), O = CW.Reports.overlap(s, id), tone = { '1': 'pos', '0': '', '-1': 'neg' }, word = { '1': 'yakınlaşmadan yana', '0': 'kararsız', '-1': 'temkinli' };
+    return '<h3>İlişkinin boyutları</h3><table class="small">' + D.map(function (d) { return '<tr><td style="width:130px">' + d.name + '</td><td style="width:60px"><b class="' + (d.k === 'rival' ? (d.lvl >= 2 ? 'neg' : '') : d.lvl >= 2 ? 'pos' : '') + '">' + d.txt + '</b></td><td class="muted">' + E(d.why) + '</td></tr>'; }).join('') + '</table>' +
+      (O.length ? '<div class="small" style="margin-top:4px"><span class="muted">Çıkarlarımız:</span> ' + O.map(function (o) { return E(o.goal) + ' — <span class="' + (o.met ? 'pos' : '') + '">' + E(o.txt) + '</span>'; }).join('; ') + '</div>' : '') +
+      '<h3>Kurumlar ne diyor?</h3>' + V.list.map(function (r) { return '<div class="small"><b>' + r.name + '</b>' + (r.lean === null ? '' : ' <span class="' + tone[r.lean] + '">' + word[r.lean] + '</span>') + ': ' + E(r.txt) + ' <span class="muted">(' + E(r.src) + '; güvenilirlik ' + r.conf + ')</span></div>'; }).join('') + (V.note ? '<div class="card small">' + E(V.note) + '</div>' : '');
+  };
   // ---------- SSCB ----------
   S.ussr = function (s) {
     var e = s.econ, L = CW.leader(s), pop = CW.Economy.popAll(s), cap = CW.Cap.state(s);
@@ -33,6 +45,7 @@
     if (B.main) items.push('<div class="bn" data-a="navTab" data-v="economy" data-k="eco" data-t="brief"><span class="bt"><b>' + E(B.main.text) + '</b><br><span class="muted">' + E(B.main.cause).slice(0, 120) + '</span></span></div>');
     s.decisions.filter(function (d) { return !d.critical; }).slice(0, 3).forEach(function (d) { items.push('<div class="bn" data-a="openDec" data-id="' + d.id + '"><span class="bt">' + E(d.title) + '</span></div>'); });
     h += items.join('') || '<p class="muted">Acil bir konu yok.</p>';
+    h += U.accounts(s, 'SU', 'İçeride açık hesaplar', 'Kim ne hatırlıyor:');
     h += '<p class="muted small" style="margin-top:8px">Haritada bir ülkeye tıklayarak diplomatik dosyasını açın.</p>';
     return { title: 'Sovyetler Birliği', html: h };
   };
@@ -53,11 +66,15 @@
         h += '<h3>Moskova ile ilişkiler</h3>' + rel('Siyasi güven', R.SU.trust, -100, 100) + rel('Ekonomik ilişki', R.SU.econ, 0, 100) + rel('Askerî yakınlık', R.SU.mil, 0, 100, 'c') + rel('Tehdit algısı', R.SU.threat, 0, 100, 'c');
         if (c.id !== 'USA') h += '<div class="muted small">Washington ile güven: <b>' + CW.fmt(R.USA.trust) + '</b> · ABD\'den tehdit algısı ' + CW.fmt(R.USA.threat) + '</div>';
       }
+      if (c.id !== 'USA') h += U.dimBlock(s, c.id);
       if (c.id === 'USA') { h += U.usBlock(s) + U.hotBlock(s) + (U.usPolBlock ? U.usPolBlock(s) : ''); return { title: c.name, html: h }; }
       h += U.innerBlock(s, c); if (U.agendaBlock) h += U.agendaBlock(s, c);
+      var gv = CW.Goals ? CW.Goals.view(s, c.id) : null;
+      if (gv) h += '<h3>Stratejik hedefleri</h3>' + gv.list.map(function (g) { return '<div class="small"><b>' + g.name + '</b>' + (g.str ? ' <span class="muted">(' + g.str + ')</span>' : '') + ': ' + E(g.text) + '</div>'; }).join('') + (gv.hidden ? '<div class="muted small">Başka hedefleri de olabilir: KGB istasyonu güçlendikçe netleşir.</div>' : '') + (gv.act ? '<div class="small"><span class="muted">Son adımı (' + CW.dateStr(gv.act.t) + '):</span> ' + E(gv.act.txt) + '</div>' : '');
       h += '<h3>Ne istiyor?</h3><table>' + pf.needs.map(function (n) { return '<tr><td style="width:90px"><b>' + NEED_LBL[n.k] + '</b></td><td class="small">' + E(n.text) + '</td></tr>'; }).join('') + '</table>';
       if (pf.expects.length) h += '<div class="small" style="margin-top:4px"><span class="muted">Moskova\'dan beklentisi:</span> ' + pf.expects.map(E).join('; ') + '</div>';
       h += '<h3>Tehdit algısı</h3><div class="small">' + (pf.threat ? 'Sovyetler Birliği\'nden: <b>' + pf.threat.su + '</b>/100' + (pf.threat.top && pf.threat.top[1] > 1 ? ' (başlıca neden: ' + E(pf.threat.top[0]) + ')' : '') + '. ABD\'den: ' + pf.threat.us + '/100.' : '') + (pf.foes.length ? '<br>Bölgesel düşmanlıklar: ' + pf.foes.map(function (f) { return E(CW.cname(s, f.id)) + ' (' + Math.round(f.v) + ')'; }).join(', ') : '') + '</div>';
+      h += U.accounts(s, c.id, 'Bu ilişkide açık hesaplar', 'Karşı taraf ne hatırlıyor:');
       if (pf.disputes.length || pf.goodwill.length) {
         h += '<h3>Geçmiş</h3>';
         pf.disputes.forEach(function (m) { h += '<div class="small"><span class="muted">' + (m.t < 0 ? '1953 öncesi' : CW.dateStr(m.t)) + '</span> ' + E(m.text) + ' <b class="neg">' + CW.sgn(m.w, 1) + '</b></div>'; });
@@ -69,8 +86,8 @@
     }
     if (T.cur === 'neg') {
       h += '<p class="small">Her madde bu ülkenin gözünden değerlendirilir (çıkar profili, güven, geçmiş). Maddeleri seçip anlaşma masasında birleştirebilir, başka ülkeleri de ekleyebilirsiniz.</p>';
-      h += pf.topics.map(function (tp, i) { return '<div class="topic"><span class="st ' + tp.st + '">' + { open: 'açık', cond: 'koşullu', closed: 'kapalı' }[tp.st] + '</span><span class="tt">' + E(tp.text) + '</span><span class="muted small">' + CW.sgn(tp.v) + '</span>' + btn('Ekle', 'topic', { id: c.id, v: i }, tp.reason || null, 'sm sec') + '</div>'; }).join('');
-      h += '<div class="muted small" style="margin-top:4px">Açık: kendi başına kabul edilebilir. Koşullu: karşılığında bir şey ister. Kapalı: bu koşullarda reddeder.</div>';
+      h += pf.topics.map(function (tp, i) { return '<div class="topic"><span class="st ' + tp.st + '">' + { open: 'açık', cond: 'koşullu', closed: 'kapalı' }[tp.st] + '</span><span class="tt">' + E(tp.text) + (tp.st === 'closed' && !tp.reason && tp.why ? '<small class="muted"><br>' + E(tp.why) + '</small>' : '') + '</span><span class="muted small">' + CW.sgn(tp.v) + '</span>' + btn('Ekle', 'topic', { id: c.id, v: i }, tp.reason || null, 'sm sec') + '</div>'; }).join('');
+      h += '<div class="muted small" style="margin-top:4px">Açık: kendi başına kabul edilebilir. Koşullu: karşılığında bir şey ister. Kapalı: karşılığında ne verirseniz verin şu an reddeder; önce koşul değişmeli.</div>';
       if (c.id !== 'USA') {
         h += U.statusBlock(s, c);
         var my = Object.values(s.orgs).filter(function (o) { return o.active && o.leader === 'SU'; });
@@ -205,7 +222,7 @@
     var G = CW.KGB, KN = CW.Know; if (!G) return ''; G.init(s); var st = s.kgb.st[id] || { lvl: 0 }, L = Math.min(3, KN.lvl(s, id)), why = G.buildCheck(s, id), to = Math.min(3, st.lvl + 1), B = G.STBUILD[to];
     var h = '<h3>KGB istasyonu</h3><div class="small">Düzey: <b>' + E(KN.LVL[L]) + '</b>' + (st.build ? ' · ' + E(KN.LVL[st.build.to]) + ' düzeyine çıkarılıyor (' + st.build.left + ' ay)' : '') + ' · bakım ' + CW.fmt(G.STLVL[st.lvl] || 0, 1) + ' mn $/ay</div>';
     if (st.lvl < 3 && !st.build) h += U.btn('İstasyonu ' + KN.LVL[to] + ' düzeyine çıkar (' + B[0] + ' mn $, ~' + B[1] + ' ay)', 'kgbBuild', { v: id }, why, 'sm');
-    var ci = G.ciaSeen(s, id); if (ci) h += '<div class="small neg" style="margin-top:4px">Tespit edilen CIA faaliyeti: ' + E(CW.Polity.TYPES[ci.fund] ? CW.Polity.TYPES[ci.fund].n.toLowerCase() : ci.fund) + ' finanse ediliyor (' + E(CW.dateStr(ci.since)) + '\'den beri)' + (ci.off !== null ? ', subay ağı %' + CW.fmt(ci.off * 100) : '') + '.</div>' + U.btn('CIA operasyonunu ifşa et', 'kgbExposeCIA', { v: id }, null, 'sm sec');
+    var ci = G.ciaSeen(s, id); if (ci) h += '<div class="small neg" style="margin-top:4px">Tespit edilen CIA faaliyeti: ' + E(CW.Polity.TYPES[ci.fund] ? CW.Polity.TYPES[ci.fund].n.toLowerCase() : ci.fund) + ' finanse ediliyor (' + CW.ek(E(CW.dateStr(ci.since)), 'den') + ' beri)' + (ci.off !== null ? ', subay ağı %' + CW.fmt(ci.off * 100) : '') + '.</div>' + U.btn('CIA operasyonunu ifşa et', 'kgbExposeCIA', { v: id }, null, 'sm sec');
     return h;
   };
   U.kgbProgBlock = function (s, id) {
@@ -213,7 +230,7 @@
     var h = '<h3>KGB programları</h3>';
     var win = G.window(s, id); if (win.length) h += '<div class="small pos">Fırsat penceresi: ' + E(win.join(', ')) + ' (etki ×' + CW.fmt(G.winMult(s, id), 1) + ')</div>';
     var ks = Object.keys(cur);
-    if (ks.length) h += ks.map(function (k) { var p = cur[k], D = G.PROGS[k]; return '<div class="topic"><span class="tt"><b>' + E2(D.n) + '</b> · düzey ' + p.lvl + (p.foc && CW.Polity.TYPES[p.foc] ? ' · hedef: ' + E2(CW.Polity.TYPES[p.foc].n.toLowerCase()) : '') + (p.auto ? ' · KGB planı' : '') + '<br><span class="muted">' + E2(CW.dateStr(p.t0)) + '\'den beri · ' + CW.fmt(G.costOf(s, id, k, p.lvl), 1) + ' mn $/ay · ifşa riski ~%' + CW.fmt((p.heat || 0) * 100, 1) + '/ay' + (k === 'coup' ? ' · hazırlık %' + CW.fmt(p.p * 100) : '') + (p.paused ? ' · <b class="neg">döviz yetersiz, duraklatıldı</b>' : '') + '</span></span>' + (p.lvl > 1 ? U.btn('Azalt', 'kgbLvl', { v: id, k: k, n: p.lvl - 1 }, null, 'sm sec') : '') + (p.lvl < 3 && k !== 'coup' ? U.btn('Artır', 'kgbLvl', { v: id, k: k, n: p.lvl + 1 }, null, 'sm sec') : '') + U.btn('Durdur', 'kgbStop', { v: id, k: k }, null, 'sm sec') + '</div>'; }).join('');
+    if (ks.length) h += ks.map(function (k) { var p = cur[k], D = G.PROGS[k]; return '<div class="topic"><span class="tt"><b>' + E2(D.n) + '</b> · düzey ' + p.lvl + (p.foc && CW.Polity.TYPES[p.foc] ? ' · hedef: ' + E2(CW.Polity.TYPES[p.foc].n.toLowerCase()) : '') + (p.auto ? ' · KGB planı' : '') + '<br><span class="muted">' + CW.ek(E2(CW.dateStr(p.t0)), 'den') + ' beri · ' + CW.fmt(G.costOf(s, id, k, p.lvl), 1) + ' mn $/ay · ifşa riski ~%' + CW.fmt((p.heat || 0) * 100, 1) + '/ay' + (k === 'coup' ? ' · hazırlık %' + CW.fmt(p.p * 100) : '') + (p.paused ? ' · <b class="neg">döviz yetersiz, duraklatıldı</b>' : '') + '</span></span>' + (p.lvl > 1 ? U.btn('Azalt', 'kgbLvl', { v: id, k: k, n: p.lvl - 1 }, null, 'sm sec') : '') + (p.lvl < 3 && k !== 'coup' ? U.btn('Artır', 'kgbLvl', { v: id, k: k, n: p.lvl + 1 }, null, 'sm sec') : '') + U.btn('Durdur', 'kgbStop', { v: id, k: k }, null, 'sm sec') + '</div>'; }).join('');
     else h += '<div class="small muted">Bu hedefte yürüyen program yok.</div>';
     var avail = Object.keys(G.PROGS).filter(function (k) { return !cur[k] && k !== 'coup' || (k === 'coup' && !cur[k] && c && (c.offNet || 0) >= 0.6); });
     h += '<details><summary>Yeni program aç</summary>' + avail.map(function (k) {

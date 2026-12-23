@@ -162,7 +162,7 @@
       if (w) { var clauses = [{ type: 'reduce_presence', from: 'SU', to: 'USA', war: w.id }]; if (pk === 'mutual') clauses.push({ type: 'reduce_presence', from: 'USA', to: 'SU', war: w.id }); D.sign(s, { geo: true, parties: ['SU', 'USA'], clauses: clauses, months: 24, name: c.name + ' bölgesel gerilimi azaltma protokolü' }); }
     }
     if (pk === 'guarantee' && c && c.alive) D.sign(s, { geo: true, proposer: 'USA', parties: ['USA', c.id], clauses: [{ type: 'nonaggression', from: 'USA', to: c.id }], months: 60 });
-    if ((pk === 'mutual' || pk === 'guarantee' && fromUS) && k.cause.indexOf('base') === 0) {
+    if ((pk === 'mutual' || pk === 'guarantee' && fromUS) && k.cause.indexOf('base') === 0) { // Türkiye'de ABD üssü varsa boşaltılır; füze sözü ayrıca Mi.usMissilesTUR'a bağlıdır
       var t = s.countries.TUR;
       if (t) { t.bases = (t.bases || []).filter(function (id) { return id !== 'USA'; }); s.treaties.forEach(function (tr) { tr.clauses.forEach(function (cl) { if (tr.status === 'active' && cl.type === 'base' && cl.from === 'TUR' && cl.to === 'USA') { cl.broken = true; cl.live = false; } }); }); }
     }

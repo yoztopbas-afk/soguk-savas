@@ -90,13 +90,13 @@
     c.pol.gov = gov; P().regime(s, c);
     if (gov === 'democracy' && CW.Leaders) CW.Leaders.demProfile(s, c, c.demSide, true);
     R.begin(s, c, old, lead, path);
-    if (inner) { CW.hist(s, c.name + '\'da parti içi değişim: ' + c.leader.toLowerCase() + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLowerCase() : lead) + ').', 2, 'world'); CW.news(s, c.name + '\'da parti yönetimi değişti', null, 1, 'world'); return gov; }
+    if (inner) { CW.hist(s, CW.ek(c.name, 'de') + ' parti içi değişim: ' + c.leader.toLowerCase() + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLowerCase() : lead) + ').', 2, 'world'); CW.news(s, CW.ek(c.name, 'de') + ' parti yönetimi değişti', null, 1, 'world'); return gov; }
     var how = { coup: 'askerî darbe', revolution: lead === 'left' || lead === 'cadre' ? 'devrim' : 'ayaklanma', foreign: 'dış müdahale', counter: 'karşı darbe', election: 'seçim', succession: 'halefiyet' }[path] || 'yönetim değişikliği';
-    CW.hist(s, c.name + '\'da ' + how + ': ' + (GOVTXT[old] || old) + ' yerine ' + (GOVTXT[gov] || gov) + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLowerCase() : lead) + ').', 2, 'world');
-    CW.news(s, c.name + '\'da ' + how, {
-      su: T.pole > 0.1 ? c.name + ' halkı emperyalist kuklaları devirdi.' : c.name + '\'da gerici güçler halkın iradesini çiğnedi.',
-      west: T.pole > 0.1 ? c.name + '\'da kaos: Moskova\'ya yakın gruplar iktidarı ele geçirdi.' : c.name + '\'da yeni yönetim düzeni sağlamaya çalışıyor.',
-      nam: c.name + '\'daki iktidar değişikliği bölgesel dengeleri sarsıyor.' }, 2, 'world');
+    CW.hist(s, CW.ek(c.name, 'de') + ' ' + how + ': ' + (GOVTXT[old] || old) + ' yerine ' + (GOVTXT[gov] || gov) + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLowerCase() : lead) + ').', 2, 'world');
+    CW.news(s, CW.ek(c.name, 'de') + ' ' + how, {
+      su: T.pole > 0.1 ? c.name + ' halkı emperyalist kuklaları devirdi.' : CW.ek(c.name, 'de') + ' gerici güçler halkın iradesini çiğnedi.',
+      west: T.pole > 0.1 ? CW.ek(c.name, 'de') + ' kaos: Moskova\'ya yakın gruplar iktidarı ele geçirdi.' : CW.ek(c.name, 'de') + ' yeni yönetim düzeni sağlamaya çalışıyor.',
+      nam: CW.ek(c.name, 'deki') + ' iktidar değişikliği bölgesel dengeleri sarsıyor.' }, 2, 'world');
     CW.note(s, 'world', c.name + ': ' + how, 'Yeni yönetim: ' + (GOVTXT[gov] || gov) + '. Geçiş dönemi başladı; ittifak, üs ve savaş yükümlülükleri yeni hükümetin önceliklerine göre gözden geçirilecek.', 'country:' + c.id);
     return gov;
   };
@@ -135,15 +135,15 @@
       var sc = R.review(s, c, o), D = CW.Diplomacy;
       if (o.k === 'org' && CW.isMember(s, o.id, c.id)) {
         var org = s.orgs[o.id], nm = org ? org.name.replace(/ \(.*\)/, '') : o.id;
-        if (sc > 0.6) { D.leaveOrg(s, o.id, c.id); CW.hist(s, c.name + ' yeni yönetimiyle ' + nm + '\'dan ayrıldı.', 2, 'diplomacy'); }
-        else if (sc > 0.25) { c.flags['partial_' + o.id] = s.t; if (o.id === 'NATO') c.flags.nato_partial = s.t; CW.hist(s, c.name + ' ' + nm + '\'nun askerî kanadından çekildi; siyasi üyeliği sürüyor.', 2, 'diplomacy'); }
+        if (sc > 0.6) { D.leaveOrg(s, o.id, c.id); CW.hist(s, c.name + ' yeni yönetimiyle ' + CW.ek(nm, 'den') + ' ayrıldı.', 2, 'diplomacy'); }
+        else if (sc > 0.25) { c.flags['partial_' + o.id] = s.t; if (o.id === 'NATO') c.flags.nato_partial = s.t; CW.hist(s, c.name + ' ' + CW.ek(nm, 'in') + ' askerî kanadından çekildi; siyasi üyeliği sürüyor.', 2, 'diplomacy'); }
         else CW.news(s, c.name + ' ' + nm + ' üyeliğini sürdürme kararı aldı', null, 1, 'diplomacy');
       }
       if (o.k === 'base' && c.bases.indexOf(o.id) >= 0 && sc > 0.2) {
-        c.bases = c.bases.filter(function (b) { return b !== o.id; }); CW.remember(s, o.id === 'SU' ? c.id : c.id, o.id, 'snub', -6, CW.cname(s, o.id) + '\'nin üsleri kapatıldı');
-        CW.hist(s, c.name + ' ' + CW.cname(s, o.id) + '\'nin askerî üslerini kapattı.', 2, 'diplomacy');
+        c.bases = c.bases.filter(function (b) { return b !== o.id; }); CW.remember(s, o.id === 'SU' ? c.id : c.id, o.id, 'snub', -6, CW.ek(CW.cname(s, o.id), 'in') + ' üsleri kapatıldı');
+        CW.hist(s, c.name + ' ' + CW.ek(CW.cname(s, o.id), 'in') + ' askerî üslerini kapattı.', 2, 'diplomacy');
       }
-      if (o.k === 'war') { var w = s.wars.filter(function (x) { return x.id === o.id && x.active; })[0]; if (w && sc > 0) { w[o.side] = w[o.side].filter(function (m) { return m !== c.id; }); CW.news(s, c.name + ' ' + w.name + '\'ndan çekildi', null, 1, 'military'); } }
+      if (o.k === 'war') { var w = s.wars.filter(function (x) { return x.id === o.id && x.active; })[0]; if (w && sc > 0) { w[o.side] = w[o.side].filter(function (m) { return m !== c.id; }); CW.news(s, c.name + ' ' + CW.ek(w.name, 'den') + ' çekildi', null, 1, 'military'); } }
       return false;
     });
   };
@@ -159,11 +159,11 @@
     var d = (coalSat - 0.5) * 0.04 + (pol.leg - 0.35) * 0.03 + armyT + CW.clamp((c.g - 0.02) * 0.4, -0.01, 0.01) + recog + aid
       - (CW.World.atWar(s, c.id) ? 0.008 : 0) - (all ? oldPow / all : 0) * 0.04 - ecoSpread * 0.006 + CW.gauss(s) * 0.006 + 0.006;
     tr.v = CW.round(tr.v + d, 3);
-    if (tr.v >= 1) { delete pol.tr; pol.leg = Math.min(0.95, pol.leg + 0.08); CW.hist(s, c.name + '\'da yeni yönetim kurumsallaştı.', 1, 'world'); return; }
+    if (tr.v >= 1) { delete pol.tr; pol.leg = Math.min(0.95, pol.leg + 0.08); CW.hist(s, CW.ek(c.name, 'de') + ' yeni yönetim kurumsallaştı.', 1, 'world'); return; }
     // Ilımlı koalisyon: uzun ve kararsız geçişte yönetim en yakın dış odağı koalisyona alır
     if (s.t - tr.t0 >= 24 && tr.v < 0.6 && !pol.extra) {
       var cand = pol.f.filter(function (x) { return pol.coal.indexOf(x.k) < 0 && x.k !== 'left'; }).sort(function (a, b) { return Math.abs((P().TYPES[a.k] || {}).eco - c.eco) - Math.abs((P().TYPES[b.k] || {}).eco - c.eco); })[0];
-      if (cand) { pol.extra = [cand.k]; P().coalition(s, c); cand.inst = Math.max(cand.inst, 0.4); cand.sat = Math.max(cand.sat, 0.55); CW.news(s, c.name + '\'da yönetim tabanını genişletti: ' + P().TYPES[cand.k].n.toLowerCase() + ' hükümete katıldı', null, 1, 'world'); }
+      if (cand) { pol.extra = [cand.k]; P().coalition(s, c); cand.inst = Math.max(cand.inst, 0.4); cand.sat = Math.max(cand.sat, 0.55); CW.news(s, CW.ek(c.name, 'de') + ' yönetim tabanını genişletti: ' + P().TYPES[cand.k].n.toLowerCase() + ' hükümete katıldı', null, 1, 'world'); }
     }
     if (tr.v > 0) return;
     // Başarısız geçiş: eski rejimin dönüşü, yeni askerî yönetim, iç savaş, ideolojik kayma ya da uzun istikrarsızlık
@@ -174,7 +174,7 @@
     if (c.gov === 'communist' && tr.fails >= 2 && !R.leftStrong(c) && c.suStatus !== 'satellite') { R.change(s, c, { lead: 'nat', gov: 'natleft', path: 'revolution' }); return; }
     var L = P().get(c, 'left');
     if (c.gov !== 'communist' && L && L.org > 0.45 && c.left > 0.3 && CW.chance(s, 0.4)) { c.stab = Math.min(c.stab, 0.2); tr.v = 0.2; CW.Military.aiWar && R.civilWar(s, c); return; }
-    c.stab = Math.max(0.05, c.stab - 0.1); tr.v = 0.25; CW.news(s, c.name + '\'da yeni yönetim tutunamıyor: istikrarsızlık sürüyor', null, 1, 'world');
+    c.stab = Math.max(0.05, c.stab - 0.1); tr.v = 0.25; CW.news(s, CW.ek(c.name, 'de') + ' yeni yönetim tutunamıyor: istikrarsızlık sürüyor', null, 1, 'world');
   };
   R.civilWar = function (s, c) {
     var id = 'REB_' + c.id; if (s.countries[id] && s.countries[id].alive) return;

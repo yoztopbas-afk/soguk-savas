@@ -5,7 +5,7 @@
   // Gerçek teslimat/uygulama kanıtı; koşulun hiç açılmaması başarı veya ihlal değildir.
   D.fulfillment = function (s, t, c) {
     if (c.broken || c.state === 'failed' || c.waivedUntil !== undefined) return 0;
-    var duration = Math.max(0, (t.months || Math.max(0, s.t - t.start)) - (c.phase || 0));
+    var duration = Math.max(0, (c.until || t.months || Math.max(0, s.t - t.start)) - (c.phase || 0));
     if (c.type === 'aid') return c.amt > 0 && duration > 0 ? CW.clamp((c.delivered || 0) / (c.amt * duration / 12), 0, 1) : 0;
     if (c.type === 'credit') return c.amt > 0 ? CW.clamp((c.delivered || 0) / c.amt, 0, 1) : 0;
     if (c.type === 'mil_aid') {
@@ -95,8 +95,9 @@
       if (c.type === 'org_maintain' && D.maintenanceDelta(s,c,d).ratio<=1e-9) return 'Aynı kapsamdaki üyeliği sürdürme taahhüdü bu süreyi zaten karşılıyor; yalnız yeni süre veya daha güçlü yükümlülük görüşülebilir.';
       if (c.type === 'status' && x && x.suStatus === c.status) return 'Bu siyasi statü zaten mevcut';
       if (c.type === 'concession' && (!D.CONCESSIONS[c.kind] || !f)) return 'Geçerli taviz ve yükümlü devlet gerekli';
+      if (c.type === 'concession' && c.kind === 'leftLegal' && !D.concDone(s, c) && D.leftFree(s, f)) return f.name + ': komünist parti zaten yasal, kaldırılacak yasak yok';
       if (c.type === 'concession' && D.concDone(s, c)) return 'Bu siyasi taviz zaten verilmiş';
-      if (c.type === 'neutrality' && (!f || D.neutral(f))) return 'Geçerli ve henüz tarafsız olmayan devlet gerekli';
+      if (c.type === 'neutrality' && (!f || D.neutral(f) && !(f.flags.neutralEnd !== undefined && f.flags.neutralEnd - s.t <= CW.TUNE.dip.neut.renew && (!d.months || s.t + d.months > f.flags.neutralEnd)))) return !f ? 'Geçerli devlet gerekli' : f.name + ' zaten tarafsız' + (f.flags.neutralEnd !== undefined ? '; uzatma son ' + CW.TUNE.dip.neut.renew + ' ayda ve daha uzun bir süreyle yapılabilir (bitiş: ' + CW.dateStr(f.flags.neutralEnd) + ')' : '');
       if (c.type === 'ceasefire' || c.type === 'reduce_presence') { if (!s.wars.some(function (w) { return w.id === c.war && w.active && (w.a.indexOf(c.from) >= 0 || w.b.indexOf(c.from) >= 0 || c.from === 'SU' && w.suLevel > 0 || c.from === 'USA' && w.usLevel > 0 || c.type === 'ceasefire'); })) return 'Geçerli ve ilgili bir savaş gerekli'; }
       if (c.condition) {
         var q = c.condition;
@@ -148,7 +149,7 @@
     if (c.requires === undefined) return true;
     var r = t.clauses[c.requires];
     if (r && r.type === 'org_maintain' && r.broken && r.waivedUntil > s.t) return true;
-    if (!r || r.broken || r.suspended || !r.live) return false;
+    if (!r || r.broken || r.suspended || (!r.live && !r.until)) return false; // V0.10: süresinde biten madde koşulu bozmaz
     if (['aid', 'credit', 'mil_aid'].indexOf(r.type) >= 0) return (r.delivered || 0) > 0;
     if (r.type === 'org_join' || r.type === 'org_maintain') return CW.isMember(s, r.org, r.from);
     return !!r.executed;
@@ -164,6 +165,7 @@
       var fraction=D.fulfillment(s,t,c);
       return fraction>=1-1e-8?'Tamamlandı':fraction>0?'Kısmen tamamlandı · sona erdi':'Başlamış taahhüt tamamlanmadan sona erdi';
     }
+    if (c.until) return c.live ? 'Uygulanıyor · ' + CW.dateStr(t.start + c.until) + ' tarihinde biter' : 'Süresi doldu, uzatmaya alınmadı';
     if (s.t - t.start < (c.phase || 0)) return 'Tarih bekleniyor: ' + CW.dateStr(t.start + c.phase);
     if (!D.requirementMet(s, t, c)) return 'Gerçek teslimat / siyasi önkoşul bekleniyor';
     if (['aid', 'credit', 'mil_aid'].indexOf(c.type) >= 0) return 'Uygulanıyor · teslim edilen ' + CW.fmt(c.delivered || 0, 1);

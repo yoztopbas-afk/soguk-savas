@@ -14,7 +14,7 @@
       var tags = []; if (L.planning >= 2) tags.push('piyasa'); if (L.press >= 3) tags.push('açıklık'); if (L.federal >= 2) tags.push('federatif');
       return 'Reformist sosyalizm' + (tags.length ? ' (' + tags.join(', ') + ')' : '');
     }
-    if (L.leadership === 0 && p < 50) return (s.t - (s.flags.lastReform || 0)) > 120 ? 'Bürokratik yönetim' : 'Kolektif parti yönetimi';
+    if (L.leadership === 0 && p < 50) return (s.t - (s.flags.lastLaw !== undefined ? s.flags.lastLaw : s.flags.lastReform || 0)) > 120 ? 'Bürokratik yönetim' : 'Kolektif parti yönetimi';
     if (L.leadership === 1) return 'Genel sekreter merkezli parti yönetimi';
     if (L.leadership === 0) return 'Kolektif liderlik (güçlü birinci sekreter)';
     return 'Karma sistem';
@@ -29,7 +29,8 @@
       var sup = CW.sig(pref * 1.4 + (s.factions[f].app - 50) / 22);
       detail[f] = sup; tot += s.factions[f].str * sup;
     });
-    return { total: tot, detail: detail };
+    var bl = CW.Alliance ? CW.Alliance.lawBloc(s, law, to) : { v: 0, by: [] }; // V0.10: Prezidyum ittifakları blok hâlinde oy verir
+    return { total: CW.clamp(tot + bl.v, 0, 1), raw: tot, detail: detail, bloc: bl };
   };
   // V0.2: Yasalar soyut puanla değil, Merkez Komitesi desteği, hizip tepkisi ve uygulama kapasitesiyle sınırlanır.
   // lawCost artık yalnızca "tartışma yükü" göstergesidir (hiziplerin ne kadar sarsılacağı); harcanan bir kaynak değildir.
@@ -53,8 +54,9 @@
     if (Math.abs(to - s.laws[law]) > 1) return CW.fail('Yasalar tek adımda bir düzey değişir; büyük dönüşümler için reform paketlerini kullanın');
     if (s.pendingLaws.some(function (p) { return p.law === law; })) return CW.fail('Bu alanda bekleyen bir düzenleme var');
     var sup = Po.lawSupport(s, law, to);
-    if (sup.total < 0.45 && !force) return CW.fail('Merkez Komitesi desteği yetersiz (%' + CW.fmt(sup.total * 100) + '). Hizipleri ikna edin ya da liderlik gücünüzle dayatın.');
+    if (sup.total < 0.45 && !force) return CW.fail('Merkez Komitesi desteği yetersiz (%' + CW.fmt(sup.total * 100) + '). ' + (sup.raw >= 0.45 && sup.bloc.by.length ? CW.Alliance.blocName(s, sup.bloc.by[0]) + ' karşı oy verdiği için çoğunluk sağlanamadı. ' : '') + 'Hizipleri ikna edin ya da liderlik gücünüzle dayatın.');
     if (force && s.power < 55) return CW.fail('Dayatmak için liderlik gücü en az 55 olmalı (şu an ' + CW.fmt(s.power) + ')');
+    if (CW.Alliance) CW.Alliance.onLaw(s, law, to);
     s.pendingLaws.push({ law: law, to: to, left: d.months, total: d.months, forced: !!force });
     Po.controversy(s, sup.detail, Po.lawCost(s, law, to) / 10, !!force);
     if (force) { s.power = Math.max(0, s.power - 3); }
@@ -76,6 +78,7 @@
     if (!info.changes.length) return CW.fail('Paketteki yasalar zaten yürürlükte');
     if (info.changes.some(function (c) { return s.pendingLaws.some(function (p) { return p.law === c.law; }); })) return CW.fail('Paketteki bir alanda bekleyen düzenleme var');
     if (info.support < 0.42) return CW.fail('Paket için Merkez Komitesi desteği yetersiz (%' + CW.fmt(info.support * 100) + ')');
+    if (CW.Alliance) info.changes.forEach(function (c) { CW.Alliance.onLaw(s, c.law, c.to); });
     info.changes.forEach(function (c) { s.pendingLaws.push({ law: c.law, to: c.to, left: info.months, total: info.months, pkg: pid }); });
     var det = {}; info.changes.forEach(function (c) { var d2 = Po.lawSupport(s, c.law, c.to).detail; Object.keys(d2).forEach(function (f) { det[f] = (det[f] || 0) + d2[f] / info.changes.length; }); });
     Po.controversy(s, det, info.weight / 12, false);
@@ -84,8 +87,9 @@
     return CW.ok(info.p.name + ' kabul edildi; ' + info.months + ' ayda tamamlanacak.');
   };
   function lawDone(s, pl) {
-    var old = s.laws[pl.law]; s.laws[pl.law] = pl.to; s.flags.lastReform = s.t;
+    var old = s.laws[pl.law]; s.laws[pl.law] = pl.to; s.flags.lastLaw = s.t; CW.Economy.reformDone(s, pl.law, old, pl.to); // lastLaw: yönetim adı herhangi bir yasaya bakar; durgunluk yalnız ekonomi reformuna
     var d = D.laws[pl.law];
+    if (pl.law === 'press' && pl.to >= 2 && old < 2 && CW.Conseq) CW.Conseq.add(s, 'openPress', 'SU');
     if (['planning', 'prices', 'ownership'].indexOf(pl.law) >= 0 && pl.to > old) s.econ.shock += 0.025 * (pl.law === 'prices' && pl.to === 2 ? 2 : 1);
     if (pl.law === 'prices' && pl.to === 2) s.econ.costPush = 0.2;
     if (pl.law === 'prices' && pl.to > old) s.flags.priceReformT=s.t;
@@ -119,7 +123,7 @@
 
   Po.charLoyalty = function (s, c) {
     var L = CW.leader(s); if (c.id === L.id) return 100;
-    var v = 45 + (c.faction === L.faction ? 15 : 0) + (c.appointedBy === L.id ? 15 : 0) + (1 - Math.abs(c.reform - L.reform)) * 15 - c.amb * 20 * (s.power < 45 ? 1.5 : 1) + (s.power - 50) * 0.2 + (c.grudge || 0) + (CW.Ambition ? CW.Ambition.loyalPart(c) : 0); // V0.8.8: kişisel hedef
+    var v = 45 + (c.faction === L.faction ? 15 : 0) + (c.appointedBy === L.id ? 15 : 0) + (1 - Math.abs(c.reform - L.reform)) * 15 - c.amb * 20 * (s.power < 45 ? 1.5 : 1) + (s.power - 50) * 0.2 + (c.grudge || 0) + (CW.Ambition ? CW.Ambition.loyalPart(c) : 0) + (CW.Alliance ? CW.Alliance.mood(s, c) : 0); // V0.8.8: kişisel hedef; V0.10: karar hafızası
     return CW.clamp(v, 0, 100);
   };
 
@@ -135,7 +139,7 @@
   Po.satCtx = function (s) {
     var e = s.econ, reps = Object.values(s.reps).filter(function (r) { return r.status === 'member' && !r.econ; });
     var pw = CW.sum(reps, function (r) { return r.pop; }) || 1;
-    return { lsr: e.ls / e.expect, avgW: CW.sum(reps, function (r) { return r.wealth * r.pop; }) / pw, cas: s.counters.casualtiesRecent || 0, buzz: s.culture.buzz || 0 };
+    return { lsr: e.ls / e.expect, avgW: CW.sum(reps, function (r) { return r.wealth * r.pop; }) / pw, cas: s.counters.casualtiesRecent || 0, buzz: s.culture.buzz || 0, dev: CW.Society ? CW.Society.level(s) : 0 };
   };
   Po.repSatParts = function (s, r, c) {
     var e = s.econ, L = s.laws; c = c || Po.satCtx(s);
@@ -147,6 +151,7 @@
       ['Son yıllardaki gerçek ilerleme', Po.progressTerm(s), 'progress'], // V0.9.5 (E2)
       ['Tüketim malı kıtlığı ve kuyruklar', e.shortage <= CW.TUNE.short.satKnee ? -CW.TUNE.short.satSlope * e.shortage : -CW.TUNE.short.satSlope * CW.TUNE.short.satKnee - CW.TUNE.short.satAfterKnee * (e.shortage - CW.TUNE.short.satKnee), 'short'], // V0.8.3: 0,3 üstünde azalan ek etki (KALİBRASYON; önceden kıtlık 1,0'da −40)
       ['Gıda açığı', -60 * Math.max(0, 0.98 - e.foodBal), 'food'],
+      ['Hayat pahalılığı', Po.inflTerm(s), 'infl'], // V0.10: fiyatlar serbestleşince kıtlık enflasyona döner, bedeli kaybolmaz
       // V0.3: bütçe kararlarının halka doğrudan yansıyan kalemleri (başlangıç politikasında sıfır)
       ['Eğitim, sağlık ve sosyal hizmetler', Po.socialTerm(e.policy.social), 'social'],
       ['Gıda fiyat desteği', [-4, 0, 3][e.policy.foodSub], 'foodsub'],
@@ -163,6 +168,7 @@
       ['Aydınların ve gençliğin hoşnutsuzluğu', -0.12 * (s.dissent || 0), 'dissent'],
       ['Beş yıllık plan: tutulan ve tutulmayan vaatler', s.plan ? s.plan.satFx || 0 : 0, 'plan'] // V0.8.7
     ];
+    if (CW.Society) CW.Society.apply(s, std, c.dev || 0); // V0.10: kalemlerin ağırlığı toplumun gelişme aşamasına bağlı
     if (CW.Empire) std = std.concat(CW.Empire.satParts(s, r));
     if(CW.Economy.treasurySocial&&CW.Economy.treasurySocial(s)>0)std.push(['Hazine: gerçekleşen geçici hizmet desteği',CW.Economy.treasurySocial(s),'treasurySocial']);
     return r.econ ? CW.Union.satParts(s, r, std) : std;
@@ -183,6 +189,7 @@
   };
   // V0.9.5 (E): ilk birkaç puanlık sosyal harcama artışı daha görünür; sonrası azalan getiriyle (en yüksek düzey eskisinden düşük)
   Po.socialTerm = function (x) { var d = x - 0.06; return d > 0 ? 250 * Math.min(d, 0.03) + 100 * Math.max(0, d - 0.03) : 150 * d; };
+  Po.inflTerm = function (s) { var T = CW.TUNE.infl, x = (s.econ.inflAvg || 0) - T.satKnee; return x > 0 ? -Math.min(T.satMax, T.satSlope * x) : 0; };
   Po.progressTerm = function (s) { var e = s.econ; if (!e.lsSlow) return 0; var gr = (e.ls / e.lsSlow - 1) / 5; return CW.clamp((gr - 0.015) * 200, -5, 5); };
   Po.expectStep = function (s) {
     var e = s.econ, L = s.laws;
@@ -196,6 +203,7 @@
     Po.tickLaws(s);
     // Beklentiler (artan toplumsal beklentiler)
     Po.expectStep(s);
+    if (CW.Society) CW.Society.month(s);
     // Cumhuriyetler
     var reps = Object.values(s.reps).filter(function (r) { return r.status === 'member'; });
     var protestSum = 0, popSum = 0, satSum = 0;
@@ -329,6 +337,7 @@
   Po.setLeader = function (s, id, how) {
     var c = s.chars[id]; if (!c || !c.alive || c.retired || c.arrested) return CW.fail('Geçersiz aday');
     if (s.leaders[s.leaders.length - 1].to === null) Po.endTerm(s, how || 'görevden ayrıldı');
+    if (CW.Alliance) CW.Alliance.newLeader(s, c);
     delete c.dismissed; c.goal = { k: 'steady', tgt: null, prog: 0, mood: 0, since: s.t };
     s.leaderId = id; if (s.presidium.indexOf(id) < 0) s.presidium.unshift(id);
     s.leaders.push({ id: id, name: c.name, from: s.t, to: null, how: null, log: [], start: CW.Turn.statLine(s) });
@@ -337,20 +346,23 @@
     CW.Memory.leaderChanged(s, 'SU');
     Po.recalc(s);
     CW.hist(s, c.name + ' Sovyetler Birliği\'nin yeni lideri oldu.', 3, 'politics');
-    CW.news(s, c.name + ' Sovyet yönetiminin başına geçti', { su: 'Merkez Komitesi oybirliğiyle ' + c.name + '\'u seçti; parti ve halk birliği sağlam.', west: 'Kremlin\'de yeni dönem: ' + c.name + ' iktidarda. Batılı analistler politika değişikliği bekliyor.', nam: 'Moskova\'da yönetim değişikliği bağlantısız ülkelerde dikkatle izleniyor.' }, 3, 'politics');
+    CW.news(s, c.name + ' Sovyet yönetiminin başına geçti', { su: 'Merkez Komitesi oybirliğiyle ' + CW.ek(c.name, 'i') + ' seçti; parti ve halk birliği sağlam.', west: 'Kremlin\'de yeni dönem: ' + c.name + ' iktidarda. Batılı analistler politika değişikliği bekliyor.', nam: 'Moskova\'da yönetim değişikliği bağlantısız ülkelerde dikkatle izleniyor.' }, 3, 'politics');
     return CW.ok();
   };
   Po.successionCandidates = function (s) {
     return s.presidium.map(function (id) { return s.chars[id]; }).filter(function (c) { return c && c.alive && !c.retired && !c.arrested && !c.dismissed && c.id !== s.leaderId && CW.age(s, c) < 82; })
-      .map(function (c) { var f = s.factions[c.faction]; return { c: c, score: f.str * 100 * (f.app / 50) + c.sk.adm * 2 + c.amb * 10 + (c.goal && c.goal.k === 'throne' ? c.goal.prog * 0.3 : 0) }; })
+      .map(function (c) { var f = s.factions[c.faction]; return { c: c, score: f.str * 100 * (f.app / 50) + c.sk.adm * 2 + c.amb * 10 + (c.goal && c.goal.k === 'throne' ? c.goal.prog * 0.3 : 0) + (CW.Alliance ? CW.Alliance.succession(s, c) : 0) }; })
       .sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
   };
 
   // --- Oyuncu eylemleri: atama, Prezidyum, tasfiye ---
+  // Atamayı engelleyen neden (V0.10: zayıf liderlikte ittifak kendi üyesini korur)
+  Po.appointWhy = function (s, inst) { var I = s.inst[inst]; return I && CW.Alliance ? CW.Alliance.veto(s, I.head) : null; };
   Po.appoint = function (s, inst, cid) {
     var I = s.inst[inst], c = s.chars[cid]; if (!I || !c || !c.alive || c.retired || c.arrested) return CW.fail('Geçersiz atama');
     if (I.head === cid) return CW.fail('Zaten bu görevde');
     if (c.id === s.leaderId && inst !== 'party') return CW.fail('Lider yalnızca parti yönetimini doğrudan üstlenebilir');
+    var vt = Po.appointWhy(s, inst); if (vt) return CW.fail(vt);
     var old = s.chars[I.head];
     // Gerçek siyasi bedel: görevden alınan güçlü kişinin hizbi öfkelenir; sık kabine değişikliği bürokrasiyi huzursuz eder.
     s.flags.reshuffles = (s.flags.reshuffles || []).filter(function (t) { return s.t - t < 12; }); s.flags.reshuffles.push(s.t);
@@ -358,6 +370,7 @@
     if (old && old.amb > 0.6 && s.presidium.indexOf(old.id) >= 0) { var mm = {}; mm[old.faction] = -6; Po.factionShock(s, mm); }
     if (c.office) s.inst[c.office].head = null, Po.vacateOffice(s, c.office);
     if (old) { old.office = null; old.grudge = (old.grudge || 0) - 25; Po.factionShock(s, (function () { var m = {}; m[old.faction] = -6; return m; })()); }
+    if (CW.Alliance) { CW.Alliance.onRemoved(s, old, 'office'); CW.Alliance.onRaised(s, c); }
     delete c.dismissed; I.head = cid; c.office = inst; c.appointedBy = s.leaderId; var m2 = {}; m2[c.faction] = 5; Po.factionShock(s, m2);
     Po.recalc(s);
     CW.hist(s, c.name + ' atandı: ' + I.name + (old ? ' (' + old.name + ' görevden alındı)' : ''), 2, 'politics');
@@ -370,21 +383,24 @@
     var c = s.chars[cid]; if (!c || !c.alive || c.retired || c.arrested) return CW.fail('Geçersiz');
     if (s.presidium.indexOf(cid) >= 0) return CW.fail('Zaten Prezidyum üyesi');
     if (s.presidium.length >= 14) return CW.fail('Prezidyum dolu (14)');
+    if (CW.Alliance) CW.Alliance.onRaised(s, c);
     s.presidium.push(cid); Object.keys(s.factions).forEach(function (f) { if (f !== c.faction) s.factions[f].shock = (s.factions[f].shock || 0) - 1; }); c.appointedBy = s.leaderId; var m = {}; m[c.faction] = 4; Po.factionShock(s, m);
     s.factions[c.faction].str += 0.01; Po.normFac(s); Po.recalc(s);
     return CW.ok(c.name + ' Prezidyum\'a alındı.');
   };
-  Po.demote = function (s, cid, arrest) {
+  Po.demote = function (s, cid, arrest, voted) { // voted: Merkez Komitesi oylamasıyla kesinleşmiş; ittifak engelleyemez
     var c = s.chars[cid]; if (!c || cid === s.leaderId) return CW.fail('Geçersiz');
     if (arrest && s.laws.security >= 2) return CW.fail('Yasal sınırlar siyasi tutuklamaya izin vermiyor');
     if (arrest && s.power < 45) return CW.fail('Tutuklama için liderlik gücü en az 45 olmalı');
-    if (!arrest && c.amb > 0.7 && s.power < 35 && s.presidium.indexOf(cid) >= 0) return CW.fail('Prezidyum çoğunluğu ' + c.name + '\'un uzaklaştırılmasını desteklemiyor (liderlik gücü 35 altında)');
+    var vt = !voted && CW.Alliance ? CW.Alliance.veto(s, cid) : null; if (vt) return CW.fail(vt);
+    if (!voted && !arrest && c.amb > 0.7 && s.power < 35 && s.presidium.indexOf(cid) >= 0) return CW.fail('Prezidyum çoğunluğu ' + CW.ek(c.name, 'in') + ' uzaklaştırılmasını desteklemiyor (liderlik gücü 35 altında)');
+    if (CW.Alliance) CW.Alliance.onRemoved(s, c, arrest ? 'arrest' : 'out'); // V0.10: müttefikleri unutmaz
     if (arrest) c.arrested = s.t + 1; else c.dismissed = s.t + 1;
     Po.vacate(s, c);
     var m = {}; m[c.faction] = arrest ? -15 : -8; Po.factionShock(s, m);
     s.factions[c.faction].str = Math.max(0.02, s.factions[c.faction].str - (arrest ? 0.03 : 0.015)); Po.normFac(s);
     if (!arrest) c.dismissed = s.t + 1;
-    if (arrest) { c.arrested = s.t + 1; s.counters.purges++; s.control += 3; Object.values(s.chars).forEach(function (x) { if (x.alive) x.grudge = (x.grudge || 0) - 3; }); }
+    if (arrest) { if (CW.Conseq) CW.Conseq.add(s, 'purge', 'SU'); c.arrested = s.t + 1; s.counters.purges++; s.control += 3; Object.values(s.chars).forEach(function (x) { if (x.alive) x.grudge = (x.grudge || 0) - 3; }); }
     c.grudge = (c.grudge || 0) - 30;
     CW.hist(s, c.name + (arrest ? ' tutuklandı.' : ' Prezidyum\'dan uzaklaştırıldı.'), 2, 'politics');
     Po.recalc(s);
@@ -408,7 +424,7 @@
     var r = s.reps[rid]; if (!r || r.status !== 'member') return CW.fail('Geçersiz'); if (s.laws.security >= 3) return CW.fail('Meclis denetimi baskı operasyonlarını engelliyor');
     r.protest *= 0.3; r.repressed = (r.repressed || 0) + 25; r.shock = (r.shock || 0) - 10; r.nat += 4; s.counters.repression++;
     Po.factionShock(s, { sec: 4, reform: -6 }); s.culture.soft -= 2;
-    CW.hist(s, r.name + '\'da güvenlik operasyonu: protestolar bastırıldı.', 2, 'politics');
+    CW.hist(s, CW.ek(r.name, 'de') + ' güvenlik operasyonu: protestolar bastırıldı.', 2, 'politics');
     return CW.ok('Protestolar bastırıldı; güven azaldı, milliyetçilik derinleşti.');
   };
   // ---------- V0.2: Bakanların görüşleri (kurumsal çıkar + hizip) ----------

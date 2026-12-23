@@ -5,7 +5,7 @@
 //   - Merkez Komitesi desteği ve hiziplerin tepkileri (politics.js),
 //   - karşı tarafın kabulü ve diplomatik güven (diplomacy.js),
 //   - devlet aygıtının uygulama kapasitesi (bu modül): aynı anda yürütülen reform, program,
-//     proje, müdahale ve yardım taahhütleri bürokrasiyi yükler. Yük kapasiteyi aşarsa işlemler
+//     proje, müdahale ve entegrasyon bürokrasiyi yükler. Yük kapasiteyi aşarsa işlemler
 //     ENGELLENMEZ; uygulama süreleri uzar ve nedeni raporlarda açıklanır.
 (function () {
   'use strict';
@@ -24,7 +24,8 @@
     return CW.round(CW.clamp(cap, 6, 30), 1);
   };
 
-  // Devam eden işlerin listesi (gerekçeli).
+  // Devam eden işlerin listesi (gerekçeli). V0.10: diplomasi (yardım, kredi, teknoloji, kuruluş yönetimi) aygıtı yüklemez;
+  // onu döviz, karşı tarafın çıkarı, rakiplerin tepkisi ve kararların sonuçları (consequence.js) sınırlar.
   C.items = function (s) {
     var it = [], D = CW.DATA;
     s.pendingLaws.forEach(function (p) { it.push({ k: 'law', label: 'Yasa uygulaması: ' + D.laws[p.law].name, load: p.forced ? 2.5 : 1.5 }); });
@@ -32,9 +33,6 @@
     ((s.econ.treasuryUse||{}).projects||[]).forEach(function(p){it.push({k:'treasury',label:'Fonlanmış hazine programı: '+CW.Economy.TREASURY_NAMES[p.kind],load:CW.TUNE.treasury.projectLoad});});
     s.sci.active.forEach(function (p) { var d = CW.Science.def(p.id); it.push({ k: 'sci', label: 'Bilimsel proje: ' + (d ? d.name : p.id), load: 1 }); });
     s.wars.forEach(function (w) { if (!w.active) return; var direct = w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0; var lv = direct ? 6 : (w.suLevel || 0); if (lv >= 3) it.push({ k: 'war', label: 'Askerî taahhüt: ' + w.name, load: lv - 2 }); });
-    var aidN = 0; s.treaties.forEach(function (t) { if (t.status !== 'active') return; t.clauses.forEach(function (c) { if (c.from === 'SU' && c.live !== false && ['aid', 'credit', 'mil_aid', 'tech'].indexOf(c.type) >= 0) aidN++; }); });
-    if (aidN) it.push({ k: 'aid', label: aidN + ' dış yardım/kredi/teknoloji taahhüdü', load: CW.round(aidN * 0.3, 1) });
-    Object.values(s.orgs).forEach(function (o) { if (o.active && o.leader === 'SU') it.push({ k: 'org', label: 'Kuruluş yönetimi: ' + o.name, load: 0.5 }); });
     var repInv = CW.sum(Object.values(s.reps), function (r) { return r.status === 'member' ? r.invest : 0; });
     if (repInv) it.push({ k: 'rep', label: 'Bölgesel yatırım programları', load: CW.round(repInv * 0.2, 1) });
     Object.values(s.reps).forEach(function (r) { if (r.status === 'member' && r.joined !== undefined && s.t - r.joined < 24) it.push({ k: 'int', label: 'Yeni cumhuriyetin entegrasyonu: ' + r.name, load: r.how === 'voluntary' ? 1.5 : 3 }); });

@@ -1,6 +1,17 @@
-# Durum (STATUS) — V0.9.7.1
+# Durum (STATUS) — V0.10.1
 
-## V0.9.7.1 — 20 Aralık 2026 (dal `v0.9.7.1`, main onayı bekliyor)
+## V0.10.1 — 23 Aralık 2026 (dal `v0.10.1`, V0.10 üzerine; main onayı bekliyor)
+
+Oyun testinde bulunan on eksik. Ayrıntı: [V0.10.1_CHANGELOG.md](V0.10.1_CHANGELOG.md). Hayat pahalılığı: 12 aylık enflasyon ortalaması %5'i aşınca memnuniyeti düşürür (en çok −10); reform zaferi %10 altını ister ve eksik koşullar ekranda yazar. Yerelde 3 yeni test ve ilgili eski testler geçti. Aynı pakette: giderden ayara tıklayarak geçiş ve Washington'ın kabul edilemeyen silah teklifinin düzeltilmesi (2 yeni test), bağımlı müttefikte sol yasaklarının gevşemesi, güvene bağlı ve süreli tarafsızlık (5 yeni test), müzakere menüsünün masayla eşitlenmesi (2 yeni test), ülke adı ve sayılarda doğru Türkçe ekler ve 1953 öncesi tarih yazımı (2 yeni test), savaş ekranında taraflar yerine ülke adları (1 yeni test), uzay ilklerinin ABD'yi hızlandırması ekranda (1 yeni test), süresi dolan anlaşmalar için uzatma dosyası (1 yeni test). **GitHub koşusu (`2feb081`): 14 işten 13'ü geçti, tarih bantları 2 sapmayla kaldı ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51371502997)). Nedeni cevapsız uzatma dosyasının varsayılanıydı; düzeltildi.**
+
+Birleştirme öncesi sekiz düzeltme eklendi (7 yeni test, toplam 360): üç aylık anlaşma raporu, sorulmadan uzamayan yardım, yerinde rutin yenileme, ilişki derinliği, kademeli durgunluk, blok uzlaşmalarının hafızası, ABD'nin kendi toparlanma programları, küçük düzeltmeler. Yerelde (Windows 11 / Node 24) birim testleri parça parça koşturuldu, hepsi geçti; tarih bantları on tohumda 21/21. **GitHub koşusu (`d84a175`): 14 işin 14'ü geçti ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51430526588)).** Açık: V0.10 günlüğündeki strateji tablosu bu sürümün kampanya sonuçlarıyla güncellenmedi; ABD, Sovyet baskısı sürerken çoğu denemede krizde kalıyor (istenen davranış); yenilgi 12 yıllık altı denemenin birinde görüldü.
+
+## V0.10 — 22 Aralık 2026 (dal `v0.10`, main onayı bekliyor)
+
+Sekiz aşamanın hepsi ve rutin dosyaların devri tamamlandı: karar zincirleri, ülke hedefleri, Prezidyum hafızası ve ittifakları, blok içi krizler, kurum raporları, toplum aşamaları, ABD'nin karşı stratejisi, sunum ekranları. Ayrıntı ve ölçümler: [V0.10_CHANGELOG.md](V0.10_CHANGELOG.md). Kullanıcı incelemesinden sonra ittifaklara gerçek siyasi güç, ABD'ye ekonomik ve diplomatik karşı strateji, oyuncunun eylemine bağlı dört yeni zincir eklendi. Testler (yerel, Windows 10 / Node 26): 336 unit, 21 bant 0 sapma, 7 senaryo, 3×420 fuzz, UI 70, ek arayüz 118, hedefli 160. Birim testlerinde tek hata (savunma payını geri vermek silahlanma sayılıyordu) düzeltildi ve 30 V0.10 testi yeniden geçti; düzeltmeden sonra `08c7860` GitHub Actions'ta (`v010.yml`, Ubuntu / Node 22) tam koştu: 336/336 unit, 21 bant 0 sapma, senaryo ve fuzz 0 hata, UI 70, ek arayüz 118, hedefli 160 ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51058335471)). Kayıt uyumluluk testi bu iş akışında yok; düzeltmeden önceki kodda yerelde geçti. 21 kampanyada (7 oynayış × 3 tohum) Guard/NaN/uygulanamayan 0. Kayıt şeması aynı (VERSION 3 / SCHEMA 0.9). Açık: Stalinist ve askerî botlar her tohumda çöküyor; 2006 kaydı çoğu kampanyada 1,5 MB üstünde.
+
+
+## V0.9.7.1 — 20 Aralık 2026 (22 Aralık 2026'da main'e birleşti, PR #6; Release v0.9.7.1)
 
 Döviz rezervi birikimi (bakanlık net girişi harcar), tahminde bakanlık harcamaları, ilişki derinliği kesin koşul, kalkınma bankası muhasebesi. Ayrıntı: [V0.9.7.1_CHANGELOG.md](V0.9.7.1_CHANGELOG.md). Testler: 306 unit ve bütün setler geçti. Sırada: V0.10 tasarım belgesi (canlı dünya, karar zincirleri, karakterler).
 

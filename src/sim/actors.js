@@ -114,6 +114,7 @@
     var orgs = Object.values(s.orgs).filter(function (o) { return o.active && o.members.indexOf(id) >= 0; }).map(function (o) { return o.name; });
     var security = [];
     ['NATO', 'ANZUS', 'SEATO', 'CENTO', 'WARSAW', 'BALKAN'].forEach(function (k) { if (CW.isMember(s, k, id)) security.push(s.orgs[k].name); });
+    if (CW.Diplomacy.neutral(c)) security.push('Tarafsız' + (c.flags.neutralEnd !== undefined ? ' (' + CW.dateStr(c.flags.neutralEnd) + ' tarihine kadar)' : '')); // V0.10
     if (c.bases.indexOf('USA') >= 0) security.push('ABD üssü'); if (c.bases.indexOf('SU') >= 0) security.push('Sovyet üssü');
     // Müzakereye açık konular: tek maddelik teklifler bu ülkenin gözünden değerlendirilir
     var topics = [];
@@ -129,9 +130,11 @@
       cand.forEach(function (cl) {
         if (cl.type === 'neutrality' && !CW.inBloc(s, id)) return;
         if (cl.type === 'concession' && cl.kind === 'austriaNeutral' && (id !== 'AUT' || s.flags.austriaFree)) return;
-        var v = Dp().value(s, cl, id).v + gm;
+        if (cl.kind === 'leftLegal' && Dp().leftFree(s, c)) return; // V0.10: yasak yoksa konu da yok
+        // V0.10: anlaşma masasıyla aynı ölçü: madde değeri + ülkenin hedefleri; −25 altı orada kesin rettir
+        var gf = CW.Goals ? CW.Goals.fit(s, id, cl) : null, val = Dp().value(s, cl, id), own = val.v + (gf ? gf.v : 0), v = own + gm;
         var reason = Dp().validate(s, {parties:['SU',id],clauses:[cl],months:36});
-        topics.push({ cl: cl, reason: reason, v: Math.round(v), st: v >= 0 ? 'open' : v > -20 ? 'cond' : 'closed', text: cl.special || Dp().clauseText(s, cl) });
+        topics.push({ cl: cl, reason: reason, why: gf && gf.v < val.v ? gf.why : val.why, v: Math.round(v), st: own < Dp().HARD_NO ? 'closed' : v >= 0 ? 'open' : 'cond', text: cl.special || Dp().clauseText(s, cl) });
       });
     }
     var expects = (SPECIAL[id] || []).map(function (x) { return x[1]; });
@@ -181,17 +184,17 @@
       var hp = CW.Leaders && CW.Leaders.demPick ? CW.Leaders.demPick(c, CW.year(s.t), leftWin ? 'L' : 'R') : null; c.demSide = leftWin ? 'L' : 'R'; if (hp) c.leader = hp[0];
       // Yasal ve güçlü komünist parti seçimle koalisyona girebilir. Seçim zaferi tek parti rejimi ilanı değildir.
       if (leftWin && cp.legal && !cp.front && cp.str >= 0.3) {
-        c.leftGov = true; c.leader = hp ? hp[0] + ' (halk cephesi hükümeti)' : 'Halk cephesi hükümeti (komünistler dahil)'; s.rel[c.id].SU.trust += 8; s.rel[c.id].USA.trust -= 6;
+        c.leftGov = true; c.leader = hp ? hp[0] + ' (halk cephesi hükümeti)' : 'Halk cephesi hükümeti (komünistler dahil)'; s.rel[c.id].SU.trust = CW.clamp(s.rel[c.id].SU.trust + 8, -100, 100); s.rel[c.id].USA.trust = CW.clamp(s.rel[c.id].USA.trust - 6, -100, 100);
         if (cp.str >= 0.42 && cp.org >= 0.5 && CW.rng(s) < 0.5) {
           c.leader = hp ? hp[0] + ' (sosyalist koalisyon)' : 'Seçimle gelen sosyalist koalisyon';
           // KALİBRASYON: seçimle alınan güçlü reform yetkisi, anayasal düzeni değiştirmeden ekonomik çizgiyi etkiler.
           c.eco = CW.clamp(c.eco + 0.15, -1, 1); CW.tens(s, 2);
-          CW.hist(s, c.name + '\'da seçimle sosyalist koalisyon iktidara geldi.', 2, 'world');
-          CW.note(s, 'diplomacy', c.name + '\'da sosyalist koalisyon', 'Güçlü sol koalisyon seçimle iktidara geldi; çok partili düzen sürüyor. Yeni hükümetin reformları ve dış politikası kendi koşullarına bağlı.', 'country:' + c.id);
-        } else CW.hist(s, c.name + '\'da komünistlerin katıldığı halk cephesi hükümeti kuruldu.', 2, 'world');
+          CW.hist(s, CW.ek(c.name, 'de') + ' seçimle sosyalist koalisyon iktidara geldi.', 2, 'world');
+          CW.note(s, 'diplomacy', CW.ek(c.name, 'de') + ' sosyalist koalisyon', 'Güçlü sol koalisyon seçimle iktidara geldi; çok partili düzen sürüyor. Yeni hükümetin reformları ve dış politikası kendi koşullarına bağlı.', 'country:' + c.id);
+        } else CW.hist(s, CW.ek(c.name, 'de') + ' komünistlerin katıldığı halk cephesi hükümeti kuruldu.', 2, 'world');
       }
       c.eco = CW.clamp(c.eco + (leftWin ? 0.06 : -0.06), -1, 1); c.govSince = s.t; if (CW.Polity && c.pol) CW.Polity.coalition(s, c);
-      if (old !== c.leader) { CW.Memory.leaderChanged(s, c.id); CW.news(s, c.name + '\'da seçim: ' + c.leader + ' iktidarda', null, 1, 'world'); if (c.gdp > 250 && !c.leftGov) CW.hist(s, c.name + '\'da seçimler: ' + c.leader + '.', 1, 'world'); }
+      if (old !== c.leader) { CW.Memory.leaderChanged(s, c.id); CW.news(s, CW.ek(c.name, 'de') + ' seçim: ' + c.leader + ' iktidarda', null, 1, 'world'); if (c.gdp > 250 && !c.leftGov) CW.hist(s, CW.ek(c.name, 'de') + ' seçimler: ' + c.leader + '.', 1, 'world'); }
     });
     // 3) Çin'in bağımsız kutup davranışı
     W.chinaPole(s);
@@ -214,7 +217,7 @@
       if (cand.length && CW.chance(s, 0.35)) {
         var x = CW.pick(s, cand); x.flags.chinaAligned = s.t; x.aidCN = (x.aidCN || 0) + 1;
         if (s.rel[x.id]) s.rel[x.id].SU.trust = CW.clamp(s.rel[x.id].SU.trust - 4, -100, 100);
-        CW.news(s, 'Çin ' + x.name + '\'a kalkınma yardımı ve uzman gönderiyor', null, 1, 'world');
+        CW.news(s, 'Çin ' + CW.ek(x.name, 'e') + ' kalkınma yardımı ve uzman gönderiyor', null, 1, 'world');
         CW.hist(s, x.name + ' Pekin\'e yakınlaştı.', 1, 'world');
       }
       // Pekin'in desteği zamanla azalırsa bağ çözülür
@@ -244,15 +247,16 @@
         var x = CW.pick(s, tg);
         CW.remember(s, x.id, 'USA', 'intervention', -18, 'Başarısız ABD gizli operasyonu ifşa oldu');
         u.approval = Math.max(0.1, u.approval - 0.03); s.culture.usPrestige = (s.culture.usPrestige || 0) - 3;
-        CW.hist(s, x.name + '\'da başarısız bir ABD gizli operasyonu ifşa oldu.', 2, 'world');
-        CW.news(s, x.name + '\'da CIA operasyonu ifşa oldu', { su: 'Washington\'ın gizli savaşı bir kez daha açığa çıktı.', west: 'Kongre, başarısız operasyon için soruşturma açtı.', nam: x.name + ' egemenliğine saldırıyı kınadı.' }, 2, 'world');
+        CW.hist(s, CW.ek(x.name, 'de') + ' başarısız bir ABD gizli operasyonu ifşa oldu.', 2, 'world');
+        CW.news(s, CW.ek(x.name, 'de') + ' CIA operasyonu ifşa oldu', { su: 'Washington\'ın gizli savaşı bir kez daha açığa çıktı.', west: 'Kongre, başarısız operasyon için soruşturma açtı.', nam: x.name + ' egemenliğine saldırıyı kınadı.' }, 2, 'world');
       }
     }
     // SSCB ile uzlaşma arayışı: yorgunluk ve düşük onay
     if (u.posture === 'detente' && s.rel.USA.SU.trust > -10 && CW.chance(s, 0.01) && !s.decisions.some(function (d) { return d.prop && d.prop.from === 'USA'; })) {
       var draft = { parties: ['SU', 'USA'], clauses: [{ type: 'cultural', from: 'SU', to: 'USA' }, { type: 'trade', from: 'SU', to: 'USA', lvl: 1 }], months: 60, proposer: 'USA', from: 'USA', name: 'Sovyet–Amerikan ticaret ve değişim anlaşması' };
       if (s.us.cocom) draft.clauses.push({ type: 'embargo_lift', from: 'USA', to: 'SU' });
-      CW.Events.addDecision(s, { kind: 'proposal', title: 'Washington ticaret ve değişim öneriyor', text: 'ABD yönetimi, yumuşama politikasının parçası olarak sınırlı ticaret ve kültürel değişim teklif ediyor. Kongre\'deki şahinler tepkili; teklifin ömrü kısa olabilir.', prop: draft, deadline: s.t + 3, critical: false, cat: 'diplomacy', advice: CW.Diplomacy.suValue(s, draft) });
+      draft = CW.Diplomacy.fitOffer(s, draft, 'trade'); // V0.10: geçersiz madde önerilmez
+      if (draft) CW.Events.addDecision(s, { kind: 'proposal', title: 'Washington ticaret ve değişim öneriyor', text: 'ABD yönetimi, yumuşama politikasının parçası olarak sınırlı ticaret' + (draft.clauses.some(function (c) { return c.type === 'cultural'; }) ? ' ve kültürel değişim' : '') + ' teklif ediyor. Kongre\'deki şahinler tepkili; teklifin ömrü kısa olabilir.', prop: draft, deadline: s.t + 3, critical: false, cat: 'diplomacy', advice: CW.Diplomacy.suValue(s, draft) });
     }
   };
 })();

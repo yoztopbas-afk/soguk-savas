@@ -107,6 +107,12 @@ def run(W, H):
         check(tag + ' ekonomi seçeneği arayüzden uygulanır', inv1 != inv0)
         # V0.3: bütçe taslağı ve canlı önizleme
         pg.locator('#pbody .tab', has_text='Bütçe ve politika').click(); pg.wait_for_timeout(150)
+        # V0.10: gider satırı onu belirleyen ayara götürür; ayarı olmayan satır tıklanmaz
+        pg.locator('#pbody tr[data-a=budGo][data-v=invest]').click(); pg.wait_for_timeout(120)
+        go1 = pg.evaluate("""(()=>{const a=document.activeElement,r=a.getBoundingClientRect(),p=document.getElementById('ecoPrev').getBoundingClientRect();return a.dataset.k==='invest'&&r.top>p.bottom&&r.bottom<innerHeight})()""")
+        pg.locator('#pbody tr[data-a=budGo][data-v=interest]').click(); pg.wait_for_timeout(120)
+        go2 = pg.locator('#pbody .tab.on').inner_text(); pg.locator('#pbody .tab', has_text='Bütçe ve politika').click(); pg.wait_for_timeout(120)
+        check(tag + ' V0.10: bütçede gider satırına tıklayınca ilgili ayar açılır', go1 and go2 == 'Borç ve döviz' and pg.locator('#pbody tr[data-a=budGo][data-v=autoProg]').count() == 0, 'yatırım kaydırıcısı görünür: %s, faiz → %s' % (go1, go2))
         d0 = pg.evaluate("CW.UI.s.econ.policy.defense")
         pg.evaluate("""(()=>{var el=document.querySelector('[data-c=polD][data-k=defense]'); el.value=(+el.value-0.02).toFixed(3); el.dispatchEvent(new Event('input',{bubbles:true}));})()""")
         pg.wait_for_timeout(400)
@@ -146,6 +152,14 @@ def run(W, H):
         left = pg.evaluate("CW.UI.s.decisions.filter(d=>d.ev==='fx_surplus').length")
         check(tag + ' ülke iç siyaseti, blok gücü ve satır içi dosya seçenekleri', inner >= 1 and blocs >= 1 and iop >= 2 and left == 0, 'seçenek %d' % iop)
         pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        # V0.10: açık hesaplar ülke dosyasında, kararın kısa ve uzun vadeli sonucu seçenekte görünür
+        pg.evaluate("(function(){var s=CW.UI.s;s.sats.POL.lt='hard';CW.Conseq.add(s,'satAid','POL');CW.Map.click('POL');})()"); pg.wait_for_timeout(200)
+        pg.locator('#sbody .tab', has_text='Özet').click(); pg.wait_for_timeout(150)
+        acc = pg.locator('#sbody h3', has_text='Bu ilişkide açık hesaplar').count()
+        pg.evaluate("(function(){var s=CW.UI.s;CW.Events.queue(s,'cq_sat_aid',{cid:'POL',from:0,lvl:1});CW.UI.decision(s.decisions.filter(d=>d.ev==='cq_sat_aid')[0].id);})()"); pg.wait_for_timeout(200)
+        now = pg.locator('#modal .opt small', has_text='Şimdi:').count(); later = pg.locator('#modal .opt small', has_text='Uzun vadede:').count()
+        pg.evaluate("(function(){var s=CW.UI.s;CW.UI.closeModal();s.decisions=s.decisions.filter(d=>d.ev!=='cq_sat_aid');s.conseq.list=[];CW.UI.sideClose();})()"); pg.wait_for_timeout(150)
+        check(tag + ' V0.10: açık hesaplar ve seçeneklerin uzun vadeli sonucu görünür', acc == 1 and now == 3 and later == 3, 'hesap %d, şimdi %d, uzun vade %d' % (acc, now, later))
         # Diplomasi: müzakere maddesi ekle, değerlendir, sun
         pg.evaluate("CW.Map.click('FIN')"); pg.wait_for_timeout(150)
         pg.locator('#sbody .tab', has_text='Müzakere').click(); pg.wait_for_timeout(100)

@@ -29,8 +29,14 @@
   // ---------- Bağlam (ay başına bir kez) ----------
   var SMALL_ORG = 25;
   var ctx = function (s) {
-    var C = { mem: {}, tr: {}, def: {}, org: {}, econ: {} };
-    for (var i = 0; i < s.tmem.length; i++) { var m = s.tmem[i], k = m.a + '|' + m.b; C.mem[k] = (C.mem[k] || 0) + m.mag * CW.Memory.weight(s, m); }
+    var C = { mem: null, tr: {}, def: {}, org: {}, econ: {} }, snap = s.tmem.slice(), calls = 0;
+    // V0.10: tek bir anlaşma birkaç çifti günceller; hafıza tablosu ancak çok çift sorulunca tümüyle kurulur
+    C.memOf = function (x, y) {
+      var i, m, k, t = 0;
+      if (!C.mem && ++calls > 8) { C.mem = {}; for (i = 0; i < snap.length; i++) { m = snap[i]; k = m.a + '|' + m.b; C.mem[k] = (C.mem[k] || 0) + m.mag * CW.Memory.weight(s, m); } }
+      if (C.mem) return C.mem[x + '|' + y] || 0;
+      for (i = 0; i < snap.length; i++) { m = snap[i]; if (m.a === x && m.b === y) t += m.mag * CW.Memory.weight(s, m); } return t;
+    };
     s.treaties.forEach(function (t) {
       if (t.status !== 'active' || t.parties.length < 2) return;
       for (var x = 0; x < t.parties.length; x++) for (var y = x + 1; y < t.parties.length; y++) {
@@ -73,7 +79,7 @@
       var threat = T.threatOf(s, X, Y, r.nb, host, def); r.th[i] = CW.round(threat);
       var sov = X.sov === undefined ? 0.5 : X.sov;
       var presence = Y.bases && Y.bases.indexOf(x) >= 0 ? 0 : (X.bases && X.bases.indexOf(y) >= 0 ? 1 : 0); // y'nin x'te üssü varsa
-      var tT = (C.mem[x + '|' + y] || 0) * 0.5 + (1 - Math.abs((X.eco || 0) - (Y.eco || 0))) * 20 - 8 + Math.min(1, def) * 15 + Math.min(9, org * 3) + (tr.sec ? 8 : 0)
+      var tT = C.memOf(x, y) * 0.5 + (1 - Math.abs((X.eco || 0) - (Y.eco || 0))) * 20 - 8 + Math.min(1, def) * 15 + Math.min(9, org * 3) + (tr.sec ? 8 : 0)
         + r.trade * 0.12 + r.dep[i] * 0.08 + r.arm[i] * 0.1 - host * 0.7 - threat * 0.25 - presence * Math.max(0, sov - 0.5) * 30;
       r.tr[i] = CW.round(CW.clamp(r.tr[i] + (CW.clamp(tT, -100, 100) - r.tr[i]) * (full ? 1 : 0.35), -100, 100), 1);
     }
@@ -155,7 +161,7 @@
       if (x.id === actor || BIG[x.id]) return; // SSCB/ABD'nin tepkisi kendi modüllerinde
       if (s.tmemLast && s.tmemLast[x.id + '>' + actor + '>' + target] === s.t) return; // aynı ay aynı destek için bir kez
       (s.tmemLast = s.tmemLast || {})[x.id + '>' + actor + '>' + target] = s.t;
-      var m = -mag * x.h / 100; CW.remember(s, x.id, actor, 'backing', m, why || (CW.cname(s, actor) + ' düşmanımız ' + CW.cname(s, target) + '\'e destek verdi'));
+      var m = -mag * x.h / 100; CW.remember(s, x.id, actor, 'backing', m, why || (CW.cname(s, actor) + ' düşmanımız ' + CW.ek(CW.cname(s, target), 'e') + ' destek verdi'));
       hit.push({ id: x.id, mag: m });
     });
     return hit;

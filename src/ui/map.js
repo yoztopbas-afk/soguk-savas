@@ -194,6 +194,8 @@
     });
     // Kriz yeri
     var cw = Mp.crisisWhere(s); if (cw) Mp.marker(cw, 'crisis', s.crisis.name);
+    // V0.10: blok içi kriz ve sonuçlanmamış kararlar (durum odası)
+    if (CW.Stage) CW.Stage.room(s).filter(function (x) { return x.cid && (x.kind === 'bloc' || x.kind === 'chain'); }).slice(0, 8).forEach(function (x) { var cc = s.countries[x.cid], md = cc.terr.length && CW.MAPIDX[cc.terr[0]]; if (md) Mp.marker([md.c[0], md.c[1] - 8], x.kind, x.title); });
     if (Mp.mode === 'military') Object.values(s.countries).forEach(function (c) { if (!c.alive || !c.terr.length) return; var md = CW.MAPIDX[c.terr[0]]; if (!md) return; if (c.bases.indexOf('SU') >= 0) Mp.marker([md.c[0] + 7, md.c[1] - 6], 'baseSU'); if (c.bases.indexOf('USA') >= 0) Mp.marker([md.c[0] - 7, md.c[1] - 6], 'baseUS'); });
     if (Mp.mode === 'crisis') {
       Object.keys(s.terr).forEach(function (t) { var md = CW.MAPIDX[t]; if (!md || md.a < 300) return; if (MC.crisisRisk(s, t) > 0.55) Mp.marker([md.c[0], md.c[1] + 9], 'risk'); });
@@ -217,6 +219,8 @@
     var k = Mp.v.k, z = 1 / (k * Mp.rootScale()) * Math.pow(k, 0.15), dy = kind === 'war' ? -10 * z : 0, g = mk('g', { class: 'mk', transform: 'translate(' + pt[0] + ',' + (pt[1] + dy) + ') scale(' + z + ')' }, Mp.gM);
     if (kind === 'war') { mk('circle', { r: 8, fill: '#7A1218', stroke: '#F4ECD8', 'stroke-width': 1.4 }, g); mk('path', { d: 'M-4,-4L4,4M4,-4L-4,4', stroke: '#fff', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g); }
     if (kind === 'crisis') { mk('path', { d: 'M0,-11L10,7L-10,7Z', fill: '#E5B23A', stroke: '#3A1A08', 'stroke-width': 1.3 }, g); mk('path', { d: 'M0,-4V2M0,4.2V4.8', stroke: '#3A1A08', 'stroke-width': 2, 'stroke-linecap': 'round' }, g); }
+    if (kind === 'bloc') { mk('circle', { r: 7, fill: '#A32930', stroke: '#F4ECD8', 'stroke-width': 1.3 }, g); mk('path', { d: 'M0,-3.6V1M0,3.2V3.6', stroke: '#fff', 'stroke-width': 1.9, 'stroke-linecap': 'round' }, g); }
+    if (kind === 'chain') mk('circle', { r: 3.6, fill: '#F4ECD8', stroke: '#7A1218', 'stroke-width': 1.6 }, g);
     if (kind === 'risk') { mk('path', { d: 'M0,-6L6,4L-6,4Z', fill: '#8E1F1F', stroke: '#F4ECD8', 'stroke-width': 1 }, g); }
     if (kind === 'baseSU' || kind === 'baseUS') mk('path', { d: 'M0,-7L2,-2.2L7,-2.2L3,1L4.5,6L0,3L-4.5,6L-3,1L-7,-2.2L-2,-2.2Z', fill: kind === 'baseSU' ? '#A32930' : '#405D85', stroke: '#F4ECD8', 'stroke-width': 1 }, g);
     if (title) { var tt = mk('title', {}, g); tt.textContent = title; }

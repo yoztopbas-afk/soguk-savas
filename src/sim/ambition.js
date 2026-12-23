@@ -48,7 +48,7 @@
   // Liderlik desteğinin gideceği yer (0–100): zayıf liderlik ve kötü sonuçlar büyütür
   A.throneTarget = function (s, c) {
     var T = TA(), cred = s.plan ? s.plan.cred || 0 : 0, f = s.factions[c.faction];
-    return CW.clamp(T.tBase + (50 - s.power) * T.tPower + (50 - s.partySupport) * T.tParty + Math.max(0, -cred) * T.tPlan + (f.str * 100 - 14) * T.tFac + (c.sk.adm - 5) * T.tAdm + (c.goal.boost || 0), 0, 100);
+    return CW.clamp(T.tBase + (50 - s.power) * T.tPower + (50 - s.partySupport) * T.tParty + Math.max(0, -cred) * T.tPlan + (f.str * 100 - 14) * T.tFac + (c.sk.adm - 5) * T.tAdm + (c.goal.boost || 0) + (CW.Alliance ? CW.TUNE.alli.ally * CW.Alliance.following(s, c.id) + CW.Alliance.resent(s, c.id) : 0), 0, 100); // V0.10: müttefikler
   };
   A.month = function (s) {
     var T = TA(), M = members(s), jan = CW.monthOf(s.t) === 0;
@@ -105,6 +105,7 @@
       if (s.power < 45) why.push('liderlik gücünüz zayıf (' + Math.round(s.power) + ')');
       if (s.partySupport < 50) why.push('parti desteği düşük (' + Math.round(s.partySupport) + ')');
       if (s.plan && s.plan.cred < -1) why.push('beş yıllık planın başarısızlığı');
+      var al = CW.Alliance ? CW.Alliance.allies(s, c.id) : []; if (al.length) why.push('müttefikleri ' + CW.Alliance.names(s, al));
       if (c.goal.boost > 3) why.push('hizbinin sizin yönetiminizden hoşnutsuzluğu');
       return c.name + ' (' + fname(c) + ') Prezidyum\'da liderliğinize karşı açıkça destek topluyor. Tahmini destek: ' + Math.round(c.goal.prog) + '/100. ' + (why.length ? 'Dayanağı: ' + why.join(', ') + '. ' : '') +
         'Merkez Komitesi\'nde karşı koyarsanız ' + ch.txt + ' (liderlik gücü ve parti desteğiniz, onun desteğine karşı).';
@@ -112,11 +113,11 @@
     opts: [
       { t: 'Uzlaş: ikinci adamlık ve hizbine söz hakkı ver', eff: function (s, x) { var c = s.chars[x.c]; if (!c || !c.goal) return; c.goal.prog = Math.max(0, c.goal.prog - TA().concede); c.goal.cool = s.t + 24; s.power = Math.max(0, s.power - 4); var m = {}; m[c.faction] = 6; shock(s, m); s.factions[c.faction].str += 0.01; CW.Politics.normFac(s); CW.hist(s, c.name + ' ile uzlaşıldı: ikinci adam oldu.', 2, 'politics'); } },
       { t: 'Merkez Komitesi\'nde karşı koy', eff: function (s, x) {
-        var c = s.chars[x.c]; if (!c || !c.goal) return; var ch = A.chance(s, c), r = ch.win ? CW.Politics.demote(s, c.id, false) : null;
+        var c = s.chars[x.c]; if (!c || !c.goal) return; var ch = A.chance(s, c), r = ch.win ? CW.Politics.demote(s, c.id, false, true) : null;
         if (ch.win && r && r.ok) { s.power = Math.min(100, s.power + 6); c.goal.prog = 0; CW.hist(s, c.name + ' Merkez Komitesi\'nde yenildi ve Prezidyum\'dan uzaklaştırıldı.', 3, 'politics'); }
-        else { s.power = Math.max(0, s.power - 10); c.goal.prog = Math.min(100, c.goal.prog + 10); var m = { appar: -3 }; m[c.faction] = 3; shock(s, m); CW.hist(s, 'Merkez Komitesi\'nde ' + c.name + '\'a karşı girişim başarısız oldu.', 3, 'politics'); if (s.partySupport < 40 && !s.flags.revoltCooldown) CW.Events.queue(s, 'presidium_revolt'); }
+        else { s.power = Math.max(0, s.power - 10); c.goal.prog = Math.min(100, c.goal.prog + 10); var m = { appar: -3 }; m[c.faction] = 3; shock(s, m); CW.hist(s, 'Merkez Komitesi\'nde ' + CW.ek(c.name, 'e') + ' karşı girişim başarısız oldu.', 3, 'politics'); if (s.partySupport < 40 && !s.flags.revoltCooldown) CW.Events.queue(s, 'presidium_revolt'); }
       } },
-      { t: 'Tasfiye et (tutuklat)', ok: function (s) { return s.laws.security >= 2 ? 'Yasal sınırlar siyasi tutuklamaya izin vermiyor' : s.power < 45 ? 'Tutuklama için liderlik gücü en az 45 olmalı' : null; }, eff: function (s, x) { CW.Politics.demote(s, x.c, true); } }
+      { t: 'Tasfiye et (tutuklat)', ok: function (s, x) { return s.laws.security >= 2 ? 'Yasal sınırlar siyasi tutuklamaya izin vermiyor' : s.power < 45 ? 'Tutuklama için liderlik gücü en az 45 olmalı' : CW.Alliance ? CW.Alliance.veto(s, x.c) : null; }, eff: function (s, x) { CW.Politics.demote(s, x.c, true); } }
     ]
   });
   def({
@@ -127,7 +128,7 @@
     },
     opts: [
       { t: 'Dosyayı rafa kaldır, işlem yapma', eff: function (s, x) { var c = s.chars[x.c]; if (c && c.goal) c.goal.mood -= 3; } },
-      { t: 'Suçlananı Prezidyum\'dan uzaklaştır', ok: function (s, x) { var t = s.chars[x.tgt]; return t && t.amb > 0.7 && s.power < 35 ? 'Liderlik gücü 35 altında; Prezidyum çoğunluğu buna izin vermez' : null; }, eff: function (s, x) { var c = s.chars[x.c], r = CW.Politics.demote(s, x.tgt, false); if (r.ok && c && c.goal) { c.goal.mood += 8; c.goal.k = 'steady'; } } },
+      { t: 'Suçlananı Prezidyum\'dan uzaklaştır', ok: function (s, x) { var t = s.chars[x.tgt]; return t && t.amb > 0.7 && s.power < 35 ? 'Liderlik gücü 35 altında; Prezidyum çoğunluğu buna izin vermez' : CW.Alliance ? CW.Alliance.veto(s, x.tgt) : null; }, eff: function (s, x) { var c = s.chars[x.c], r = CW.Politics.demote(s, x.tgt, false); if (r.ok && c && c.goal) { c.goal.mood += 8; c.goal.k = 'steady'; } } },
       { t: 'İhbarcıyı uyar', eff: function (s, x) { var c = s.chars[x.c], t = s.chars[x.tgt]; if (c && c.goal) { c.goal.mood -= 10; c.goal.k = 'steady'; c.goal.since = s.t; } if (t) t.grudge = (t.grudge || 0) + 5; } }
     ]
   });

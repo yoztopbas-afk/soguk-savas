@@ -14,7 +14,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ## Değiştirilmemesi gereken tasarım ilkeleri (37 karar özet)
 
 1. Oyuncu Sovyet lideridir. Lider değişse de oyun, borçlar, anlaşmalar ve hafıza sürer.
-2. **Harcanabilir siyasi yetki puanı / aylık eylem sınırı YOK.** Kısıtlar gerçektir: bütçe, döviz, Merkez Komitesi desteği, hizip tepkisi, karşı tarafın kabulü, devlet aygıtının kapasitesi (`sim/capacity.js`: aşırı yük işlemi engellemez, yavaşlatır), süre. Fiziksel süreçler (silah teslimatı, darbe hazırlığı) dışında bekleme süresi ekleme.
+2. **Harcanabilir siyasi yetki puanı / aylık eylem sınırı YOK.** Kısıtlar gerçektir: bütçe, döviz, Merkez Komitesi desteği, hizip tepkisi, karşı tarafın kabulü, devlet aygıtının kapasitesi (`sim/capacity.js`: yalnız iç işler; aşırı yük işlemi engellemez, yavaşlatır; V0.10: diplomasi, yardım ve kuruluş yönetimi yük oluşturmaz), süre. Fiziksel süreçler (silah teslimatı, darbe hazırlığı) dışında bekleme süresi ekleme.
 3. Zaman: aylık kapanış + ay içi tarihli kritik olaylar (`s.day`, `s.events.timed`). Aylık kapanış her ay **tam bir kez** çalışır; kritik karar beklerken ilerlenmez.
 4. Arka planda karmaşık simülasyon, ön planda karar: her yeni sistem için oyuncuya "ne oluyor, neden, seçenekler, maliyet/risk" sun. Yalnızca simülasyonun gerçekten uyguladığı seçenekleri göster.
 5. Halk memnuniyeti, parti desteği, devlet kontrolü ve liderlik gücü ayrı sistemlerdir; birbirine eşitleme.
@@ -40,11 +40,11 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 306 test (V0.9.7.1), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 360 test (V0.10.1), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (68 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (72 kontrol), JS hatası olmamalı
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
 
@@ -72,11 +72,26 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.9 kuruluş gündemleri `CW.Orgs.ITEMS` (kuruluş başına madde listesi; `cond`, `run`); yeni kuruluş şablonları `CW.Orgs.TPL`. Oyuncuya giden kuruluş dosyası `org_item`.
 - V0.9 bakanlar (karar A): bakan yeteneği hiçbir kurum kapasitesini ya da dış ülke kararını sayısal değiştirmez; yalnızca `CW.Ministers` üzerinden tavsiye/rapor güveni, hatalı değerlendirme ve otomasyon seçim kalitesi. Yeni bir yetenek çarpanı eklemeyin.
 - V0.9 tahmin: ekonomik tahminler, planlar ve uyarılar tek çekirdeği (`CW.Forecast.step`, dünya akışları `Forecast.world`) kullanır; ayrı tahmin hesabı yazmayın.
+- V0.10 sonuç motoru (`sim/consequence.js`, `CW.Conseq`): önemli oyuncu kararı `Conseq.add(s, tür, ülke)` ile taahhüt bırakır; tür `Conseq.KINDS` içinde koşul (`due`), sönme (`dead`) ve oyuncu metinleriyle tanımlanır. Koşul takvime bağlanmaz, denetim RNG kullanmaz, taahhüt en çok bir kez sonuç doğurur. Sonuç dosyalarının (`cq_*`) her seçeneğinde `now` ve `later` metni bulunur.
+- V0.10 okuma saflığı: `view/of/read/outlook/stance` gibi okuma işlevleri ve önizlemeler durumu değiştirmez (alan da oluşturmaz); yazma yalnız aylık adımda ve seçenek etkisinde olur (`tests/statesmanship.cjs` denetler).
+- V0.10 ülke hedefleri `CW.Goals` (`c.goals`), Prezidyum hafızası ve ittifakları `CW.Alliance` (`c.mem`, `s.palli`): lider kararının hafızadaki izi `Alliance.EVENTS` ile, seçenekteki "Prezidyum'da" satırı `Alliance.OPT` ile eklenir.
+- V0.10 blok krizi `CW.Bloc` (`s.blocs`): aynı anda tek büyük kriz; `sat_crisis` bu sırada açılmaz.
+- V0.10 toplum aşaması `CW.Society` takvime bağlanmaz; memnuniyet kalemlerinin ağırlığını değiştirir. Gelişmek tek başına memnuniyeti düşürmemeli (testi var).
+- V0.10 ABD karşılığı `CW.USStrat` (`s.uss`): yeni karşılık `LINES` içine ölçü + gerekçe metni + aylık etkiyle, yeni iş birliği teklifi `COOP` içine koşulla eklenir.
+- V0.10 ittifakların siyasi gücü (`Alliance.lawBloc`, `veto`, `demand`): yasa desteğini her zaman `Politics.lawSupport().total` ile, atama engelini `Politics.appointWhy` ile okuyun; arayüzde nedeni yazın.
+- V0.10 zincir sayısı yapay artırılmaz: yeni taahhüt yalnız oyuncunun gerçek eylemiyle açılır. Denge değişikliğinde `tools/measure-strategies.cjs` ile yedi oynayışı üç tohumda ölçün; zincirin kaynağı (eylem/seçim/varsayılan) raporda yazar.
+- V0.10 sunum `CW.Stage` yalnızca okur; sahne ekranları `ui/scene.js`. Yaşanmamış olay ya da uydurma basın metni eklenmez.
+- V0.10 anlaşma uzatma `CW.Renew` (`sim/renew.js`): süreli yeni madde türü `Renew.LASTING` içine yazılır; anlaşma yeniden imzalanmaz, `Renew.extend` ile yerinde uzar. `c.until` maddenin anlaşmadan önce biten kendi süresidir. Yeni para harcaması cevapsız dosyayla sürmez; cevapsız dosya yalnız ülkenin kendisi istediyse uzatır (tarih bantları buna dayanır). V0.10.1: `treaty_renew` üç ayda bir (`TUNE.renew.every`) tek rapordur; stratejik anlaşmalar (`Renew.strategic`) ayrı dosyada, rutinler `Renew.routineMonth` ile yerinde uzar. Anlaşmanın kendi yardımı (`Renew.own`) başka anlaşmayla kapsansa bile sorulmadan sürmez.
+- V0.10.1 sayaçlar: durgunluğu yalnız ekonomi yasaları (`Economy.ECOLAWS`, `reformDone`) kırar ve etkisi `Economy.stagAt` ile kademeli iner; yönetim adı `flags.lastLaw`'a bakar. `Dp.depth` aynı tür maddeyi bir kez sayar.
+- V0.10.1 blok uzlaşmaları `s.blocs.deal`: kapanan talep yalnız `Bloc.changed` bir neden bulursa döner; dönüş metni (`KINDS[k].again`) uzlaşmayı ve nedeni anar.
+- V0.10.1 ABD programları `USPol.PROGS` (`s.uspol.prog`, katsayılar `TUNE.usrec`): toparlanma yalnız bu kararlardan gelir; doğrudan büyüme ya da onay bonusu eklenmez.
+- V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.
 
 ## Kod stili
 
+- Değişken ada ya da sayıya gelen ek elle yazılmaz: `CW.ek(ad, 'in' | 'e' | 'de' | 'deki' | 'den' | 'i')`, sayıda `'si' | 'sini' | 'ler'` (testi var).
 - Türkçe kullanıcı metinleri, Türkçe yorumlar. Kısa, açıklayıcı fonksiyon adları (`Economy.brief`, `World.profile`).
 - Yeni ülke davranışı, olay ya da mekanik eklerken: veri + simülasyon etkisi + arayüzde gerekçe + hedefli test birlikte gelmeli.
 - Kalibrasyon sayıları "KALİBRASYON" yorumuyla işaretlenir; tarihsel kesinlik iddia etme.

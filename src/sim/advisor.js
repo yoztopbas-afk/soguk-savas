@@ -28,7 +28,7 @@
     // Dış dünya
     if (s.crisis) add(3, 'Süper güç krizi: ' + s.crisis.name + ' (seviye ' + s.crisis.level + '/5)', 'Alarm yüksekken kaza riski artar.', ['Kriz dosyasında KGB tahminine ve olasılıklara bakın', 'Gizli kanal ya da uzlaşma paketi'], 'military');
     else if (s.tension > 72 && !(CW.Warn && CW.Warn.active(s).some(function (w) { return w.k === 'dip:tension'; }))) add(2, 'Uluslararası gerilim yüksek (' + f0(s.tension) + ')', 'Yüksek gerilim kriz ve silahlanma yarışı ihtimalini artırır.', ['Zirve ya da silah sınırlama', 'Tehditkâr eylemlerden kaçının'], 'military');
-    if (CW.Real && s.westEst && s.westEst.burden > 0.045) add(1, 'Batı dış yükümüzü ağır görüyor (GSYH\'nin %' + CW.fmt(s.westEst.burden * 100, 1) + '\'i)', 'Washington bizi silahlanma yarışıyla yormaya yönelebilir.', ['Müttefik yükünü gözden geçirin', 'Silah sınırlama'], 'intel');
+    if (CW.Real && s.westEst && s.westEst.burden > 0.045) add(1, 'Batı dış yükümüzü ağır görüyor (GSYH\'nin %' + CW.ek(CW.fmt(s.westEst.burden * 100, 1), 'si') + ')', 'Washington bizi silahlanma yarışıyla yormaya yönelebilir.', ['Müttefik yükünü gözden geçirin', 'Silah sınırlama'], 'intel');
     if (e.ceil && e.catchRatio > e.ceil) add(1, 'Kişi başı gelir sistemin tavanını aştı', 'Verimlilik geriliyor; tavan reformla ya da bilgisayarlaşmayla yükselir.', ['Ekonomik reform', 'Bilgisayar ve otomasyon projeleri'], 'economy');
     if (!out.length) add(0, 'Acil bir sorun yok', 'Durum dengeli; uzun vadeli hedeflere zaman ayırabilirsiniz.', ['Bilim projeleri', 'Diplomatik açılım'], null);
     out.sort(function (a, b) { return b.sev - a.sev; });
@@ -46,13 +46,13 @@
       case 'bal':
         Object.keys(B.rev).sort(function (a, b) { return B.rev[b] - B.rev[a]; }).slice(0, 4).forEach(function (k) { row('Gelir: ' + ({ turnover: 'Dolaylı vergiler (devir vergisi)', profit: 'İşletme kârları', income: 'Gelir vergisi', socialIns: 'Sosyal sigorta', private: 'Özel sektör', trade: 'Dış ticaret', republics: 'Yeni cumhuriyetler' }[k] || k), '+' + CW.fmt(B.rev[k], 1), 'pos'); });
         Object.keys(B.exp).sort(function (a, b) { return B.exp[b] - B.exp[a]; }).slice(0, 5).forEach(function (k) { row('Gider: ' + ({ invest: 'Devlet yatırımı', defense: 'Savunma', social: 'Eğitim, sağlık, emeklilik', science: 'Bilim', subsidy: 'Gıda/tarım sübvansiyonu', admin: 'Yönetim', allies: 'Müttefikler ve dış yardım', culture: 'Kültür', intel: 'İstihbarat', interest: 'İç borç faizi', programs: 'Devlet programları', jamming: 'Radyo karıştırma', unionAdmin: 'Birlik yönetimi', insurgency: 'İsyanla mücadele' }[k] || k), '−' + CW.fmt(B.exp[k], 1), 'neg'); });
-        note = 'Milyar ruble/yıl. Açık para basarak ya da borçla kapanır; ikisi de enflasyon veya faiz yükü getirir.' + ((e.blackMkt || 0) > 0.01 ? ' Karaborsa devir vergisinin %' + CW.fmt(e.blackMkt * 100) + '\'ini yutuyor.' : ''); break;
+        note = 'Milyar ruble/yıl. Açık para basarak ya da borçla kapanır; ikisi de enflasyon veya faiz yükü getirir.' + ((e.blackMkt || 0) > 0.01 ? ' Karaborsa devir vergisinin %' + CW.ek(CW.fmt(e.blackMkt * 100), 'sini') + ' yutuyor.' : ''); break;
       case 'res':
         var T = e.trade || {};
         [['Enerji ihracatı', T.energyExp, 1], ['Hammadde ihracatı', T.rawExp, 1], ['Anlaşmalardan ihracat', T.treatyExp, 1], ['Etki alanından döviz', (e.blocFx || 0), 1], ['Tahıl ithalatı', T.grainImp, -1], ['Makine ithalatı', T.machImp, -1], ['Tüketim malı ithalatı', T.consImp, -1], ['Dış borç servisi', T.debtServ, -1]].forEach(function (x) { if (x[1] && Math.abs(x[1]) >= 1) row(x[0], (x[2] > 0 ? '+' : '−') + f0(Math.abs(x[1])), x[2] > 0 ? 'pos' : 'neg'); });
-        if ((e.energyMkt || 1) < 0.95) row('Dünya enerji pazarının doygunluğu', 'satışın %' + CW.fmt((1 - e.energyMkt) * 100) + '\'i fiyat düşüşüne gidiyor', 'neg');
+        if ((e.energyMkt || 1) < 0.95) row('Dünya enerji pazarının doygunluğu', 'satışın %' + CW.ek(CW.fmt((1 - e.energyMkt) * 100), 'si') + ' fiyat düşüşüne gidiyor', 'neg');
         if (e.autoImp > 0) row('Bakanlığın fazladan ithalatı (rezerv hedefin üzerinde)', '−' + f0(e.autoImp / 12), 'neg');
-        if (s.flags.importFreeze !== undefined && s.t < s.flags.importFreeze) row('İthalat kısıntısı', CW.dateStr(s.flags.importFreeze) + '\'e kadar', 'neg');
+        if (s.flags.importFreeze !== undefined && s.t < s.flags.importFreeze) row('İthalat kısıntısı', CW.ek(CW.dateStr(s.flags.importFreeze), 'e') + ' kadar', 'neg');
         note = 'Milyon $/yıl (yaklaşık). Döviz biterse ithalat kısılır ve dış borç gecikmeye düşer.'; break;
       case 'gr':
         row('Planlama karmaşıklığı', CW.pct(-(e.drag || 0)), 'neg'); row('Bürokratik durgunluk', CW.pct(-(e.stag || 0)), 'neg');

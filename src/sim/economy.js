@@ -59,6 +59,20 @@
     var d = s.sci.done, c = CW.clamp((s.sci.lvl.computing - 1.5) / 6, 0, 1);
     return CW.clamp(c * (0.45 + (d.indexOf('automation') >= 0 ? 0.25 : 0) + (d.indexOf('ogas') >= 0 ? 0.3 : 0) + (s.flags.microelec ? 0.15 : 0)), 0, 1);
   };
+  // Bürokratik durgunluk: son ekonomi reformundan sonra birikir. V0.10.1: reform onu bir ayda silmez; reform anındaki
+  // düzeyden (flags.stagFrom) kademeli iner. Aya bağlı saf hesap olduğu için önizleme ve tahmin de aynı sonucu görür.
+  E.stagAt = function (s) {
+    var S = CW.TUNE.stag, m = s.t - (s.flags.lastReform || 0);
+    return Math.max(CW.clamp(S.rate * (m / 12 - S.grace), 0, S.max), (s.flags.stagFrom || 0) - S.heal * m, 0);
+  };
+  // Yalnız ekonomi yasaları reform sayılır; bir yasanın daha önce yürürlükte olmuş düzeyine dönmek sayılmaz (ileri geri değiştirmek kazanç vermez).
+  E.ECOLAWS = ['planning', 'ownership', 'prices', 'foreigntrade', 'agri'];
+  E.reformDone = function (s, law, old, to) {
+    if (E.ECOLAWS.indexOf(law) < 0) return false;
+    var A = s.flags.ecoSeen || (s.flags.ecoSeen = {}), L = A[law] || (A[law] = [CW.DATA.lawStart[law]]);
+    if (L.indexOf(old) < 0) L.push(old); if (L.indexOf(to) >= 0) return false;
+    L.push(to); s.flags.stagFrom = E.stagAt(s); s.flags.lastReform = s.t; return true;
+  };
   E.sysEff = function (s) {
     var e = s.econ, L = s.laws, sl = s.sci.lvl;
     var base = [1.0, 1.06, 1.12, 1.15][L.planning] + [0, 0.02, 0.035, 0.05][L.ownership] + L.foreigntrade * 0.01;
@@ -66,8 +80,7 @@
     var compL = Math.min(sl.computing, s.sci.us.computing + 1);
     var comp = Math.max(s.sci.done.indexOf('ogas') >= 0 ? 0.35 : 0.55, 1 - 0.05 * (compL - 0.5) - (s.sci.done.indexOf('ogas') >= 0 ? 0.25 : 0));
     e.drag = 0.17 * planW * Math.log(Math.max(1, e.gdp / e.gdp0)) * comp;
-    var lastReform = s.flags.lastReform || 0;
-    e.stag = CW.clamp(0.004 * ((s.t - lastReform) / 12 - 10), 0, 0.06);
+    e.stag = E.stagAt(s);
     var gulag = L.security === 0 ? 0.02 : 0;
     var hs = 0.01; // V0.9 karar A: ekonomi başkanının yeteneği verimliliği değiştirmez; 1953 değeri sabit (KALİBRASYON)
     var aut = (s.inst.economy.autonomy - 1) * 0.01;
@@ -188,10 +201,10 @@
     // Döviz (milyon $ / ay)
     var energyRaw$ = Math.max(0, surplus) * 1000 * E.RUB_USD * 0.8 * e.oilIdx / 12 * (s.sci.done.indexOf('gasexport') >= 0 ? 1.6 : 1);
     // V0.8.3: dünya enerji pazarı sınırsız değil — satış büyüdükçe fiyat düşer ve alıcı bulmak zorlaşır (KALİBRASYON: CW.TUNE.fx.energyMkt0 ve energyMktGrow)
-    var TF = CW.TUNE.fx, eCap = TF.energyMkt0 * Math.pow(1 + TF.energyMktGrow, Math.max(0, CW.year(s.t) - 1953)) * (s.flags.pipeline ? 1.3 : 1) /* V0.9: Avrupa'ya gaz boru hattı pazarı genişletir */, energyExp$ = eCap * (1 - Math.exp(-energyRaw$ / eCap)); e.energyMkt = energyRaw$ > 0 ? energyExp$ / energyRaw$ : 1;
+    var TF = CW.TUNE.fx, eCap = TF.energyMkt0 * Math.pow(1 + TF.energyMktGrow, Math.max(0, CW.year(s.t) - 1953)) * (CW.USStrat ? CW.USStrat.energy(s) : 1) * (s.flags.pipeline ? 1.3 : 1) /* V0.9: Avrupa'ya gaz boru hattı pazarı genişletir */, energyExp$ = eCap * (1 - Math.exp(-energyRaw$ / eCap)); e.energyMkt = energyRaw$ > 0 ? energyExp$ / energyRaw$ : 1;
     var rawExp$ = out.heavy * 0.02 * 1000 * E.RUB_USD / 12;
     var gold$ = P.gold > 0 ? Math.min(P.gold, e.gold) * 1.15 : 0; if (gold$) { e.gold -= Math.min(P.gold, e.gold); P.gold = 0; }
-    var tradeT = E.treatyTrade(s);
+    var tradeT = E.treatyTrade(s), usT = CW.USStrat ? CW.USStrat.tradeMult(s) : 1; if (usT !== 1) tradeT = Object.assign({}, tradeT, { exp: tradeT.exp * usT }); // V0.10: ekonomik kuşatma
     var exp$ = energyExp$ + rawExp$ + grainExp$ + tradeT.exp + gold$ + (e.armsExp || 0) / 12 + repFx;
     var machImp$ = (P.techImports ? 25 + 15 * L.foreigntrade : 0) * (s.us.cocom ? 0.6 : 1) * (1 + e.gdp / e.gdp0 * 0.3);
     var consImp$ = P.consumerImports * 20 * (1 + L.foreigntrade * 0.5);
@@ -288,6 +301,8 @@
     e.growth = h.length >= 13 ? h[12] / h[0] - 1 : (h.length >= 4 ? Math.pow(h[h.length - 1] / h[0], 12 / (h.length - 1)) - 1 : 0.05) * (h.length >= 4 ? 1 : 1);
     if (h.length < 13) e.growth = CW.clamp(e.growth, -0.05, 0.12);
     e.inflY = Math.pow(1 + e.inflM, 12) - 1;
+    var inflNow = Math.max(0, e.inflY); // V0.10: hayat pahalılığı 12 aylık ortalamaya bakar
+    e.inflAvg = e.inflAvg === undefined ? inflNow : e.inflAvg + (inflNow - e.inflAvg) / CW.TUNE.infl.months;
     // Nüfus
     var gpop = 0.0145 - 0.006 * CW.clamp(e.ls - 1, 0, 1.5) + 0.002 * CW.clamp(s.sci.lvl.medicine - 1, 0, 1.5) - Math.min(0.011, 0.00035 * Math.max(0, CW.year(s.t) - 1955)) - // V0.5.2: tıbbın etkisi sınırlı, doğurganlık zamanla düşer (önceden aktif oyunda nüfus yılda %3 artıyordu)
        (e.foodBal < 0.9 ? (0.9 - e.foodBal) * 0.2 : 0);
@@ -438,7 +453,7 @@
       if (key === 'defense' && +val > nc.defense + 0.005) return CW.fail('Prezidyum\'un yeni rota kararı ' + (nc.until - s.t) + ' ay daha savunma harcamasının artırılmasına izin vermiyor.');
       if ((key === 'foodSub' && +val < 2) || (key === 'consumerImports' && +val < 2)) return CW.fail('Prezidyum\'un yeni rota kararı ' + (nc.until - s.t) + ' ay daha tüketimden kısılmasına izin vermiyor.');
     }
-    if (LIM[key]) { val = +val; if (isNaN(val)) return CW.fail('Geçersiz değer'); P[key] = CW.clamp(val, LIM[key][0], LIM[key][1]); }
+    if (LIM[key]) { val = +val; if (isNaN(val)) return CW.fail('Geçersiz değer'); var old = P[key]; P[key] = CW.clamp(val, LIM[key][0], LIM[key][1]); if (key === 'defense' && CW.Conseq) { CW.Conseq.arming(s, old, P.defense); CW.Conseq.defense(s, old, P.defense); } }
     else if (key === 'foodSub') P.foodSub = CW.clamp(Math.round(+val), 0, 2);
     else if (key === 'wages') P.wages = CW.clamp(Math.round(+val), -1, 1);
     else if (key === 'consumerImports') P.consumerImports = CW.clamp(Math.round(+val), 0, 3);
@@ -537,7 +552,7 @@
     if (e.growth < 0.02) add('growth', 2, 'Büyüme yavaşladı (' + CW.pct(e.growth) + ')', 'Planlama karmaşıklığı (' + CW.pct(-e.drag) + '), bürokratik durgunluk (' + CW.pct(-e.stag) + ') ve azalan sermaye getirisi.' + (e.shock > 0.01 ? ' Reform geçiş şoku sürüyor.' : ''));
     if (e.energyBal < 1) add('energy', 2, 'Enerji açığı', 'Sanayi talebi enerji üretimini aşıyor; sanayi çıktısı kısılıyor.');
     if (e.inflY > 0.06) add('infl', 2, 'Enflasyon ' + CW.pct(e.inflY), 'Esnek fiyatlı sektörlerde para arzı mal arzından hızlı büyüyor.');
-    var debtGdp = (e.domDebt) / (e.gdp * e.P); if (debtGdp > 0.5) add('debt', 2, 'İç borç GSYH\'nin ' + CW.pct(debtGdp, 0) + '\'i', 'Faiz yükü ' + CW.fmt(B.exp.interest, 1) + ' milyar ruble.');
+    var debtGdp = (e.domDebt) / (e.gdp * e.P); if (debtGdp > 0.5) add('debt', 2, 'İç borç GSYH\'nin ' + CW.ek(CW.pct(debtGdp, 0), 'si'), 'Faiz yükü ' + CW.fmt(B.exp.interest, 1) + ' milyar ruble.');
     var has = function (id) { return out.some(function (p) { return p.id === id; }); };
     if (has('short') || has('food')) pk.push({ id: 'consumer_push', name: 'Tüketime öncelik paketi', desc: 'Yatırımların %8\'i ağır sanayi ve savunmadan tüketim malları, konut ve tarıma kaydırılır. Etkisi 1–2 yılda görülür.' });
     if (has('short') || has('infl')) pk.push({ id: 'tighten', name: 'Para sıkılaştırma', desc: 'Faiz +2 puan, açığın para basılarak finansmanı %20\'ye iner. Kıtlık/enflasyon azalır, borç faizi artar.' });
@@ -604,7 +619,7 @@
       keep('Enerji açığı sanayi çıktısını kısmaya devam eder.');
     } else if (pid === 'infl') {
       o.push({ id: 'tighten', name: 'Para basımını kıs, faizi artır', cost: 'Borçlanma maliyeti', time: '3–6 ay', expect: 'Enflasyon geriler', risk: 'Faiz yükü.' });
-      keep('Fiyatlar artmaya devam eder; reel ücretler düşer.');
+      keep('Fiyatlar artmaya devam eder; 12 aylık ortalama %5\'i aştıkça hayat pahalılığı memnuniyeti düşürür.');
     } else {
       o.push({ id: 'invest_up', name: 'Büyümeyi hızlandır: devlet yatırımını artır', cost: 'Yılda ~' + CW.fmt(0.02 * e.gdp * e.P, 1) + ' milyar ₽', time: '12–36 ay', expect: 'Sermaye birikimi', risk: 'Bütçe dengesi bozulabilir.' });
       o.push({ id: 'consumer_push', name: 'Refahı artır: tüketim mallarına yatırım', cost: 'Ağır sanayiden kaydırma', time: '12–24 ay', expect: 'Yaşam standardı ve memnuniyet artar', risk: 'Ordu ve sanayi lobisi tepkili.' });

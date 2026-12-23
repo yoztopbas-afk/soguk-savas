@@ -110,8 +110,8 @@
     var c = s.countries[id], f = FX.init(s); s.econ.reserves -= amt; c.flags = c.flags || {}; c.flags.suPackT = s.t;
     f.projects = (f.projects || []).concat([{ id: id, left: 36, per: amt / 36 }]);
     f.props = f.props.filter(function (p) { return p.id !== id; }); f.tot.pack = (f.tot.pack || 0) + amt;
-    CW.remember(s, id, 'SU', 'aid', 6, 'Sovyet kalkınma paketi');
-    CW.hist(s, c.name + '\'a ' + CW.fmt(amt) + ' milyon $\'lık Sovyet kalkınma paketi.', 1, 'diplomacy');
+    CW.remember(s, id, 'SU', 'aid', 6, 'Sovyet kalkınma paketi'); if (CW.Conseq) CW.Conseq.add(s, 'bigPack', id, { amt: amt });
+    CW.hist(s, CW.ek(c.name, 'e') + ' ' + CW.fmt(amt) + ' milyon $\'lık Sovyet kalkınma paketi.', 1, 'diplomacy');
     return CW.ok(c.name + ': kalkınma paketi onaylandı; üç yıl boyunca fabrika, liman ve santral yatırımı.');
   };
   FX.projectsMonth = function (s) {
@@ -141,6 +141,7 @@
     f.bank = { t: s.t, cap: FX.BANK_COST, lent: 0, members: FX.allies(s).map(function (c) { return c.id; }), loans: {} };
     CW.hist(s, 'Moskova\'da Uluslararası Sosyalist Kalkınma Bankası kuruldu.', 3, 'diplomacy');
     CW.note(s, 'diplomacy', 'Sosyalist Kalkınma Bankası kuruldu', 'Üyeler sermaye koyuyor; banka gelişmekte olan ülkelere kredi verip altyapı projelerini finanse edecek. Batı finans sistemine bir alternatif.', 'economy');
+    if (CW.Conseq) CW.Conseq.blocStep(s);
     return CW.ok('Banka kuruldu: ' + f.bank.members.length + ' kurucu üye.');
   };
   // V0.9.7.1: banka muhasebesi — üyelerin katkısı kendi ekonomilerinden çıkar; krediler 10 yıl vadeli, %3 faizli; güveni çöken borçlu temerrüde düşebilir

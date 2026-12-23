@@ -11,7 +11,7 @@
   U.legacyBlock = function (s) {
     var sc = Lg.score(s), G = Lg.init(s), last = G.decades[G.decades.length - 1];
     return '<div class="small muted">Ölçek: tarihe yakın gidişat = 50 (orta çizgi). Bugüne kadarki toplam: <b>' + sc.total + '/100 — ' + E(sc.grade) + '</b>' + (last ? ' · son on yıl (' + Lg.decadeName(last.k) + '): ' + last.total : '') + '</div>' + U.legacyBars(sc) +
-      '<div class="row" style="margin-top:6px">' + U.btn('Tarih kitabını aç', 'book', {}, null, 'sm') + '</div>';
+      '<div class="row" style="margin-top:6px">' + U.btn('Tarih kitabını aç', 'book', {}, null, 'sm') + (last && U.decadeScene ? U.btn('On yıl raporu', 'decade', { v: last.k }, null, 'sm sec') : '') + '</div>';
   };
 
   // ---------- Kitabın bölümleri ----------

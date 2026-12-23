@@ -42,7 +42,7 @@
     var pk = U.planPick && U.planPick.y0 === d.y0 ? U.planPick : (U.planPick = { y0: d.y0, o: P.next ? P.next.orient : d.rec, a: P.next ? P.next.amb : 1 });
     var fc = PL.ratesCached(s, pk.o), tg = PL.targets(fc, pk.a), T = CW.TUNE.plan;
     var h = '<h3>Taslak: ' + E(PL.name(d.y0)) + '</h3>';
-    h += P.next ? '<div class="card good small">Onaylandı: <b>' + E(PL.ORIENT[P.next.orient].name) + '</b>, <b>' + E(PL.AMB[P.next.amb].toLowerCase()) + '</b> hedefler. Ocak ' + d.y0 + '\'e kadar değiştirebilirsiniz.</div>'
+    h += P.next ? '<div class="card good small">Onaylandı: <b>' + E(PL.ORIENT[P.next.orient].name) + '</b>, <b>' + E(PL.AMB[P.next.amb].toLowerCase()) + '</b> hedefler. Ocak ' + CW.ek(d.y0, 'e') + ' kadar değiştirebilirsiniz.</div>'
       : '<div class="card warn small">Taslak onay bekliyor. Karar verilmezse Gosplan mevcut yapıyla gerçekçi hedefleri uygular. Gosplan önerisi: <b>' + E(PL.ORIENT[d.rec].name) + '</b> (' + E(PL.recWhy(s, d.rec)) + ').</div>';
     h += '<h4>Yatırım yönelimi</h4><div class="row">' + PL.ORDER.map(function (o) { return '<button class="btn sm' + (pk.o === o ? '' : ' sec') + '" data-a="planO" data-v="' + o + '">' + E(PL.ORIENT[o].name) + (o === d.rec ? ' (öneri)' : '') + '</button>'; }).join(' ') + '</div>';
     h += '<div class="small muted">' + E(PL.ORIENT[pk.o].desc) + '</div>';
@@ -106,7 +106,14 @@
     if (g.k === 'empire' && c.office && CW.Ambition.INST_WANT[c.office]) { var W = CW.Ambition.INST_WANT[c.office]; h += '<div class="muted">' + E(W[0]) + ': ' + (W[1](s) ? '<span class="pos">karşılanıyor</span>' : '<span class="neg">karşılanmıyor</span>') + '</div>'; }
     if (g.k === 'rival' && s.chars[g.tgt]) h += '<div class="muted">hedefi: ' + E(s.chars[g.tgt].name) + '</div>';
     if (Math.abs(g.mood || 0) >= 1) h += '<div class="muted">sadakate etkisi ' + CW.sgn(g.mood, 0) + '</div>';
+    if (c.heir) h += '<div><span class="pill">veliaht</span></div>';
+    if (CW.Alliance) h += CW.Alliance.memView(s, c).slice(0, 3).map(function (m) { return '<div class="' + (m.v < 0 ? 'neg' : 'pos') + '">' + E(m.txt) + ' (' + CW.sgn(m.v, 0) + ')</div>'; }).join('');
     return h;
+  };
+  // V0.10: Prezidyum'daki ittifaklar (sim/alliance.js)
+  U.pactBlock = function (s) {
+    if (!CW.Alliance) return ''; var V = CW.Alliance.view(s);
+    return '<div class="card small"><b>İttifaklar</b> ' + (V.list.length ? V.list.map(function (p) { return '<div>' + E(p.lead.name) + ' ↔ ' + p.m.map(function (c) { return E(c.name); }).join(', ') + ' <span class="muted">(' + E(p.why) + '; ' + CW.dateStr(p.since) + ' tarihinden beri)</span></div>'; }).join('') : '<div class="muted">Bilinen bir ittifak yok.</div>') + (V.hidden ? '<div class="muted">Güvenlik başkanı size yeterince bağlı değil (55 altı): yeni kurulan ittifaklar rapor edilmeyebilir.</div>' : '') + '<div class="muted">Müttefikler savaş oylamasında önderlerinin yönüne çekilir, yasa oylamasında blok hâlinde davranır, meydan okumada ve halef seçiminde önderi destekler. Kırgın bir ittifak zayıf liderin üyesini görevden almasını engelleyebilir ve karşılık isteyebilir. Birini uzaklaştırırsanız ötekiler bunu hatırlar.</div></div>';
   };
   // V0.8.8: ekonomi seçeneklerini yan yana karşılaştırma (2 yıl sonra; CW.Forecast). İstenince hesaplanır.
   U.ecoCmp = null;

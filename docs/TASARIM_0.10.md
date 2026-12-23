@@ -1,6 +1,6 @@
 # V0.10 Tasarım Belgesi — Canlı dünya ve yaşanan hikâye
 
-**Durum:** taslak, onay bekliyor · **Tarih:** 20 Aralık 2026 · **Temel:** V0.9.7.1
+**Durum:** onaylandı (22 Aralık 2026); sekiz aşama ve rutin dosyaların devri uygulandı (sonuçlar: V0.10_CHANGELOG.md) · **Tarih:** 20 Aralık 2026 · **Temel:** V0.9.7.1
 
 ## 0. Neden bu sürüm
 
@@ -107,7 +107,7 @@ En sona kalır; arkasında tartışılacak gerçek bir şey olmadan sahne boş k
 
 ## 3. Aynı sürümde yapılacak denge işleri
 
-- **Eylemlerin ucuzluğu:** Dışişleri aygıtının kapasitesi (mevcut `capacity.js` yükü) diplomatik temasları gerçekten sınırlasın: aynı ay çok sayıda üst düzey temas etkisini yitirir, aygıt yorulur. Bekleme süresi değil, kapasite (ilke 2 ile uyumlu).
+- **Eylemlerin ucuzluğu:** diplomatik kapasite sınırı **konmayacak** (kullanıcı kararı). Mevcut sınır da diplomasiden kaldırıldı: yardım, kredi, teknoloji ve kuruluş yönetimi devlet aygıtını yüklemez; ziyaret ve hızlı yardımda bekleme süresi yok. Ziyaretin etkisi 6 ay içinde hızla söner, silah satışında 12 aylık teslimat süresi kalır. Diplomasiyi döviz, karşı tarafın çıkarı, rakiplerin tepkisi ve Aşama 1–2'deki sonuçlar sınırlar. İç işlerde (yasa, program, proje, savaş, entegrasyon) kapasite sürer.
 - **Rutin dosyalar:** her zaman aynı cevabı alan dosyalar (Washington teklif raporu, bölgesel yatırım talebi) bakanlığa devredilebilsin; sana yalnız gerçek ikilem gelsin.
 - **Bakanlık açık/kapalı arasındaki ekonomik fark** (V0.9.7.1 ölçümü: kapalıyken zafer 1988'e kadar erken gelebiliyor) Aşama 6 ile birlikte yeniden ölçülür.
 
@@ -125,8 +125,8 @@ Her aşamada:
 - Gerçek zamanlı ya da çok oyunculu yapı.
 - Kayıt şeması değişikliği (VERSION 3 / SCHEMA 0.9 kalır).
 
-## 6. Açık sorular (onaydan önce)
+## 6. Kararlar (22 Aralık 2026)
 
-1. Aşama 1'deki ilk zincir seti uygun mu; eklenmesini ya da çıkarılmasını istediğin bir zincir var mı?
-2. Aşama 3'te halefiyet yarışı başarılı lider için de başlasın mı (bu, iyi oynayan oyuncuyu da zorlar)?
-3. Diplomatik kapasite sınırı (Bölüm 3) ilk aylardaki toplu işlemleri ciddi biçimde yavaşlatır; bu istenen bir değişiklik mi?
+1. **Zincir seti:** 8 zincirin hepsi kalır. Önce üçü uygulanır: Çin'e teknoloji ve sanayi desteği, uydu krizini yardımla yatıştırmak, uydu krizini güçle bastırmak.
+2. **Halefiyet yarışı:** başarılı lider için de başlar; nedeni oyuncuya açıkça gösterilir.
+3. **Diplomatik kapasite sınırı:** yok; mevcut sınır da diplomasiden kaldırıldı (Bölüm 3).

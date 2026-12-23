@@ -88,6 +88,7 @@
     var g = G.init(s), D = G.PROGS[k], c = s.countries[id];
     var foc = o.foc || (Array.isArray(D.foc) ? D.foc[0] : D.foc ? (c && P().get(c, 'left') ? 'left' : (c && c.pol ? c.pol.f[0].k : null)) : null);
     (g.prog[id] = g.prog[id] || {})[k] = { lvl: CW.clamp(o.lvl || 1, 1, 3), t0: s.t, p: 0, foc: foc, heat: 0, auto: !!o.auto, last: s.t, eff: 0 };
+    if (k === 'fund' && foc === 'left' && !o.auto && c && CW.Conseq) CW.Conseq.add(s, 'leftFund', id); // V0.10: yalnız oyuncunun açtığı program
     G.log(s, CW.cname(s, id) + ': ' + D.n.toLowerCase() + ' başladı' + (o.auto ? ' (KGB planı)' : '') + '.', id);
     return CW.ok(D.n + ' başladı: ' + CW.cname(s, id) + ' (aylık ' + G.costOf(s, id, k, o.lvl || 1) + ' milyon $).');
   };
@@ -137,7 +138,7 @@
       case 'kompromat':
         if (CW.chance(s, 0.04 * eff)) {
           c.scandal = s.t; if (c.pol) { c.pol.leg = Math.max(0.05, c.pol.leg - 0.12); c.pol.f.forEach(function (x) { if (c.pol.coal.indexOf(x.k) >= 0) x.sat = Math.max(0.02, x.sat - 0.1); }); }
-          if (c.gov === 'democracy') { CW.Leaders.changeDemSide(s, c, c.demSide === 'L' ? 'R' : 'L'); CW.hist(s, c.name + '\'da skandal: hükümet düştü.', 1, 'world'); } else { c.stab = Math.max(0.02, c.stab - 0.08); CW.hist(s, c.name + '\'da yönetimi sarsan skandal.', 1, 'world'); }
+          if (c.gov === 'democracy') { CW.Leaders.changeDemSide(s, c, c.demSide === 'L' ? 'R' : 'L'); CW.hist(s, CW.ek(c.name, 'de') + ' skandal: hükümet düştü.', 1, 'world'); } else { c.stab = Math.max(0.02, c.stab - 0.08); CW.hist(s, CW.ek(c.name, 'de') + ' yönetimi sarsan skandal.', 1, 'world'); }
           G.log(s, CW.cname(s, id) + ': kompromat yayımlandı; hükümet sarsıldı.', id); G.stop(s, id, k, 'hedefe ulaştı');
         }
         break;
@@ -161,7 +162,7 @@
       var gov = CW.Regime.leftStrong(c) ? 'communist' : 'natleft';
       c.suBacked = 0.8; CW.Regime.change(s, c, { lead: 'army', gov: gov, path: 'coup' }); c.offNet = (c.offNet || 0) * 0.5; s.counters.interventions++;
       CW.Politics.factionShock(s, { hard: 4, mil: 2, reform: -4 });
-      if (nato(s, c.id)) { CW.tens(s, 15); CW.Military.crisisCheck(s, 'coup_' + c.id); CW.remember(s, 'USA', 'SU', 'coup', -20, CW.cname(s, c.id) + '\'da Sovyet destekli darbe'); }
+      if (nato(s, c.id)) { CW.tens(s, 15); CW.Military.crisisCheck(s, 'coup_' + c.id); CW.remember(s, 'USA', 'SU', 'coup', -20, CW.ek(CW.cname(s, c.id), 'de') + ' Sovyet destekli darbe'); }
       G.log(s, CW.cname(s, c.id) + ': darbe başarılı; yeni yönetim ' + (CW.Regime.GOVTXT[gov] || gov) + '.', c.id);
     } else { c.offNet = (c.offNet || 0) * 0.3; G.expose(s, c.id, 'coup', true); G.log(s, CW.cname(s, c.id) + ': darbe girişimi başarısız; subay ağı çöktü.', c.id); }
   };
@@ -171,11 +172,12 @@
     var g = G.init(s), c = s.countries[id], col = s.colonies[id], tgt = c ? id : col ? col.owner : null; if (!tgt) return;
     g.memT = g.memT || {}; if (g.memT[tgt] === s.t && !big) return; g.memT[tgt] = s.t; // hedefe ayda en çok bir kayıt
     var mag = big ? -25 : -10; CW.remember(s, tgt, 'SU', 'intervention', mag, 'Sovyet gizli operasyonu ifşa edildi: ' + G.PROGS[k].n.toLowerCase());
-    CW.remember(s, 'USA', 'SU', 'intervention', big ? -8 : -3, CW.cname(s, tgt) + '\'da Sovyet operasyonu');
+    CW.remember(s, 'USA', 'SU', 'intervention', big ? -8 : -3, CW.ek(CW.cname(s, tgt), 'de') + ' Sovyet operasyonu');
     CW.tens(s, nato(s, tgt) ? (big ? 8 : 3) : (big ? 3 : 1));
     CW.Politics.factionShock(s, { reform: big ? -4 : -2, hard: 1 });
     CW.note(s, 'intel', 'Operasyon ifşa oldu: ' + CW.cname(s, id), G.PROGS[k].n + ' basına sızdı. ' + CW.cname(s, tgt) + ' ve Batı kamuoyu tepki gösteriyor.', 'country:' + tgt, big);
     G.log(s, CW.cname(s, id) + ': ' + G.PROGS[k].n.toLowerCase() + ' ifşa oldu.', id);
+    if (CW.Conseq) CW.Conseq.exposed(s, id, k);
     if (G.has(s, id, k) && k !== 'collect' && k !== 'watch') G.stop(s, id, k, 'ifşa');
     var st = g.st[tgt]; if (st && st.lvl > 0 && c && c.pol) { var S = P().get(c, 'sec'); if (S && S.org * S.inst > 0.25 && CW.chance(s, 0.5)) { st.lvl--; G.log(s, CW.cname(s, tgt) + ': diplomatlarımız sınır dışı edildi; istasyon ' + K().LVL[st.lvl] + ' düzeyine indi.', tgt); } }
   };
@@ -285,7 +287,7 @@
     var seen = G.ciaSeen(s, id); if (!seen) return CW.fail('Bu ülkede tespit edilmiş CIA faaliyeti yok');
     delete s.cia.prog[id]; var c = s.countries[id]; c.usBacked = 0; c.subv = 0;
     CW.remember(s, id, 'USA', 'intervention', -15, 'CIA operasyonu ifşa edildi'); CW.remember(s, id, 'SU', 'aid', 4, 'Moskova CIA operasyonunu ortaya çıkardı'); CW.tens(s, 2);
-    CW.hist(s, CW.cname(s, id) + '\'da CIA operasyonu Sovyet basınında ifşa edildi.', 1, 'world'); G.log(s, CW.cname(s, id) + ': CIA programı ifşa edildi.', id);
+    CW.hist(s, CW.ek(CW.cname(s, id), 'de') + ' CIA operasyonu Sovyet basınında ifşa edildi.', 1, 'world'); G.log(s, CW.cname(s, id) + ': CIA programı ifşa edildi.', id);
     return CW.ok('CIA operasyonu ifşa edildi.');
   };
   // Bölgesel servisler: kendi bölgelerinde rakiplerindeki yakın odakları sınırlı biçimde destekler
@@ -331,7 +333,7 @@
 
   // Onay dosyası: KGB'nin önerdiği yüksek riskli operasyon
   CW.Events.DEFS.kgb_proposal = { id: 'kgb_proposal', cat: 'intel', critical: false, repeat: true, title: 'KGB onay istiyor: darbe operasyonu', cond: function () { return false; },
-    text: function (s, x) { var c = s.countries[x.id]; if (!c) return 'Hedef artık yok.'; var cr = K().coupRisk(s, x.id); return CW.cname(s, x.id) + '\'da kurduğumuz subay ağı hazır (%' + CW.fmt((c.offNet || 0) * 100) + '). KGB tahminine göre rejim değişikliği koşulları ' + (cr.hidden ? 'belirsiz' : '%' + CW.fmt(cr.lo * 100) + '–%' + CW.fmt(cr.hi * 100)) + '. Operasyon 6 ay hazırlık ister; başarısızlık ağır itibar kaybı demektir' + (nato(s, x.id) ? '; bir NATO ülkesinde darbe büyük bir Batı krizi başlatır' : '') + '. Yeni yönetimin bize bağlı kalacağının garantisi yoktur.'; },
+    text: function (s, x) { var c = s.countries[x.id]; if (!c) return 'Hedef artık yok.'; var cr = K().coupRisk(s, x.id); return CW.ek(CW.cname(s, x.id), 'de') + ' kurduğumuz subay ağı hazır (%' + CW.fmt((c.offNet || 0) * 100) + '). KGB tahminine göre rejim değişikliği koşulları ' + (cr.hidden ? 'belirsiz' : '%' + CW.fmt(cr.lo * 100) + '–%' + CW.fmt(cr.hi * 100)) + '. Operasyon 6 ay hazırlık ister; başarısızlık ağır itibar kaybı demektir' + (nato(s, x.id) ? '; bir NATO ülkesinde darbe büyük bir Batı krizi başlatır' : '') + '. Yeni yönetimin bize bağlı kalacağının garantisi yoktur.'; },
     opts: function (s, x) { return [
       { t: 'Onayla: darbe hazırlığı başlasın', ok: function (s2) { return G.openCheck(s2, x.id, 'coup', {}); }, eff: function (s2) { G.open(s2, x.id, 'coup', {}); } },
       { t: 'Ağı koru, şimdilik bekle', eff: function () { } },

@@ -78,9 +78,14 @@
     s.tension = CW.clamp(s.tension + (35 + (s.us.posture === 'rollback' ? 15 : s.us.posture === 'detente' ? -10 : 0) - s.tension) * 0.02 + (s.crisis ? s.crisis.level * 1.5 : 0), 0, 100);
     if (s.crisis) Mi.crisisMonth(s);
   };
+  // V0.10: savaşın tarafı ekranda harfle değil adla yazılır. side: 1 (a) ya da -1 (b); all: bütün taraf ülkeler
+  Mi.sideName = function (s, w, side, all) {
+    var ids = side > 0 ? w.a : w.b, nm = function (x) { return x === 'USA' ? 'ABD' : x === 'SU' ? 'SSCB' : CW.cname(s, x).replace(/ \([^()]*\)$/, ''); };
+    return all ? ids.map(nm).join(', ') : nm(ids[0]);
+  };
   Mi.summary = function (s, w) {
-    var pos = Mi.position(w);
-    return (pos > 0.55 ? 'Desteklenen taraf ilerliyor' : pos < 0.45 ? 'Desteklenen taraf geriliyor' : 'Cephe dengede') + ' — moral ' + CW.fmt(w.moraleA * 100) + '/' + CW.fmt(w.moraleB * 100) + ', toprak kontrolü %' + CW.fmt(pos * 100);
+    var pos = Mi.position(w), A = Mi.sideName(s, w, 1), B = Mi.sideName(s, w, -1);
+    return (pos > 0.55 ? A + ' üstün' : pos < 0.45 ? B + ' üstün' : 'Cephe dengede') + ' — moral: ' + A + ' ' + CW.fmt(w.moraleA * 100) + ', ' + B + ' ' + CW.fmt(w.moraleB * 100) + '; çatışma bölgesinde ' + A + ' kontrolü %' + CW.fmt(pos * 100) + (w.suSide ? '. Desteklediğimiz taraf: ' + Mi.sideName(s, w, w.suSide) : '');
   };
   Mi.usAI = function (s, w, ratio) {
     var u = s.us;
@@ -99,8 +104,8 @@
     if (CW.Statesmanship) tgt = CW.Statesmanship.interventionCap(s, w, tgt);
     if (s.t % 4 === 0 && tgt !== w.usLevel) {
       w.usLevel += Math.sign(tgt - w.usLevel);
-      if (w.usLevel === 6) { CW.hist(s, 'ABD ' + w.name + '\'na doğrudan askerî müdahalede bulundu.', 3, 'military'); CW.news(s, 'ABD birlikleri ' + w.name + '\'na girdi', null, 3); CW.tens(s, 6); if (w.suLevel >= 5) Mi.crisisCheck(s, 'direct_' + w.id); }
-      else if (w.usLevel === 5 && tgt > 4) { CW.hist(s, 'ABD ' + w.name + '\'nda hava gücüyle sınırlı müdahaleye geçti.', 2, 'military'); CW.tens(s, 3); }
+      if (w.usLevel === 6) { CW.hist(s, 'ABD ' + CW.ek(w.name, 'e') + ' doğrudan askerî müdahalede bulundu.', 3, 'military'); CW.news(s, 'ABD birlikleri ' + CW.ek(w.name, 'e') + ' girdi', null, 3); CW.tens(s, 6); if (w.suLevel >= 5) Mi.crisisCheck(s, 'direct_' + w.id); }
+      else if (w.usLevel === 5 && tgt > 4) { CW.hist(s, 'ABD ' + CW.ek(w.name, 'de') + ' hava gücüyle sınırlı müdahaleye geçti.', 2, 'military'); CW.tens(s, 3); }
     }
   };
   Mi.setSupport = function (s, wid, side, lvl) {
@@ -115,12 +120,12 @@
     var enemies = side > 0 ? w.b : w.a, friends = side > 0 ? w.a : w.b;
     if (lvl > old) {
       CW.tens(s, [0, 0, 1, 2, 4, 8, 12][lvl] - [0, 0, 1, 2, 4, 8, 12][old]);
-      enemies.forEach(function (e) { if (s.countries[e] && e !== 'SU') CW.remember(s, e, 'SU', lvl >= 5 ? 'intervention' : 'war', -6 * lvl, 'Moskova ' + w.name + '\'nda düşmanımızı destekledi'); });
-      friends.forEach(function (f) { if (s.countries[f]) CW.remember(s, f, 'SU', 'aid', 4 * lvl, w.name + '\'nda Sovyet desteği'); });
-      if (lvl >= 5 && old < 5) { s.counters.interventions++; CW.Politics.factionShock(s, { mil: 6, reform: -6 }); CW.hist(s, 'SSCB ' + w.name + '\'na doğrudan askerî müdahale başlattı.', 3, 'military'); if (enemies.some(function (e) { return CW.isMember(s, 'NATO', e) || e === 'USA'; }) || w.usLevel >= 5) Mi.crisisCheck(s, 'direct_' + w.id); }
+      enemies.forEach(function (e) { if (s.countries[e] && e !== 'SU') CW.remember(s, e, 'SU', lvl >= 5 ? 'intervention' : 'war', -6 * lvl, 'Moskova ' + CW.ek(w.name, 'de') + ' düşmanımızı destekledi'); });
+      friends.forEach(function (f) { if (s.countries[f]) CW.remember(s, f, 'SU', 'aid', 4 * lvl, CW.ek(w.name, 'de') + ' Sovyet desteği'); });
+      if (lvl >= 5 && old < 5) { s.counters.interventions++; CW.Politics.factionShock(s, { mil: 6, reform: -6 }); CW.hist(s, 'SSCB ' + CW.ek(w.name, 'e') + ' doğrudan askerî müdahale başlattı.', 3, 'military'); if (enemies.some(function (e) { return CW.isMember(s, 'NATO', e) || e === 'USA'; }) || w.usLevel >= 5) Mi.crisisCheck(s, 'direct_' + w.id); }
     } else if (lvl < old) {
-      friends.forEach(function (f) { if (s.countries[f]) CW.remember(s, f, 'SU', 'abandon', -4 * (old - lvl), 'Moskova ' + w.name + '\'nda desteğini azalttı'); });
-      if (old === 5 && lvl < 5) { s.counters.retreats = (s.counters.retreats || 0) + 1; CW.Politics.factionShock(s, { mil: -6, reform: 3 }); CW.hist(s, 'SSCB ' + w.name + '\'ndan birliklerini çekti.', 2, 'military'); }
+      friends.forEach(function (f) { if (s.countries[f]) CW.remember(s, f, 'SU', 'abandon', -4 * (old - lvl), 'Moskova ' + CW.ek(w.name, 'de') + ' desteğini azalttı'); });
+      if (old === 5 && lvl < 5) { s.counters.retreats = (s.counters.retreats || 0) + 1; CW.Politics.factionShock(s, { mil: -6, reform: 3 }); CW.hist(s, 'SSCB ' + CW.ek(w.name, 'den') + ' birliklerini çekti.', 2, 'military'); }
     }
     CW.Economy.computeBudget(s);
     return CW.ok('Destek düzeyi: ' + LEVELS[lvl]);
@@ -134,11 +139,13 @@
       o.push({ id: 'withdraw', name: 'Geri çekil ve barış iste', desc: 'Savaş kaybedilmiş sayılır; prestij ve ordu desteği düşer.' });
       return o;
     }
-    if (!w.suSide || lv === 0) { o.push({ id: 'supA', name: 'A tarafını destekle (' + w.a.map(function (x) { return CW.cname(s, x); }).join(', ') + ')', desc: '' }); o.push({ id: 'supB', name: 'B tarafını destekle (' + w.b.map(function (x) { return CW.cname(s, x); }).join(', ') + ')', desc: '' }); }
+    if (!w.suSide || lv === 0) [1, -1].forEach(function (sd) { o.push({ id: sd > 0 ? 'supA' : 'supB', name: 'Destekle: ' + Mi.sideName(s, w, sd, true), desc: LEVELS[2] + ' — yıllık maliyet ' + CW.fmt(COST[2], 1) + ' milyar ruble. Karşı taraf: ' + Mi.sideName(s, w, -sd, true) + '.' }); });
     else {
-      o.push({ id: 'keep', name: 'Mevcut desteği sürdür', desc: LEVELS[lv] + ' — yıllık maliyet ' + CW.fmt(COST[lv], 1) + ' milyar ruble' });
-      if (lv < (w.suCap === undefined ? 6 : w.suCap)) o.push({ id: 'up', name: lv >= 4 ? LEVELS[lv + 1] : 'Desteği artır (' + LEVELS[lv + 1] + ')', desc: lv >= 4 ? (lv === 4 ? 'Stratejik karar: Sovyet hava gücü ve sınırlı birlikler; ABD ile kriz riski.' : 'Stratejik karar: Sovyet ordusu savaşa girer; ABD ile ağır kriz riski.') : 'Maliyet ve gerilim artar.' });
-      if (lv > 0) o.push({ id: 'down', name: lv >= 5 ? 'Birlikleri geri çek' : 'Desteği azalt', desc: 'Müttefikin güveni azalır.' });
+      var fr = Mi.sideName(s, w, w.suSide), foe = Mi.sideName(s, w, -w.suSide);
+      o.push({ id: 'keep', name: 'Mevcut desteği sürdür: ' + fr, desc: LEVELS[lv] + ' — yıllık maliyet ' + CW.fmt(COST[lv], 1) + ' milyar ruble' });
+      if (lv < (w.suCap === undefined ? 6 : w.suCap)) o.push({ id: 'up', name: lv >= 4 ? LEVELS[lv + 1] + ': ' + fr + ' yanında' : 'Desteği artır: ' + fr + ' (' + LEVELS[lv + 1] + ')', desc: lv >= 4 ? (lv === 4 ? 'Stratejik karar: Sovyet hava gücü ve sınırlı birlikler; ABD ile kriz riski.' : 'Stratejik karar: Sovyet ordusu savaşa girer; ABD ile ağır kriz riski.') : 'Maliyet ve gerilim artar.' });
+      if (lv > 0) o.push({ id: 'down', name: lv >= 5 ? 'Birlikleri geri çek' : 'Desteği azalt: ' + fr, desc: CW.ek(fr, 'in') + ' güveni azalır.' });
+      if (lv > 1 && lv < 5) o.push({ id: 'stop', name: 'Desteği tamamen kes: ' + fr, desc: CW.ek(fr, 'in') + ' güveni daha çok azalır. Sonra isterseniz ' + foe + ' tarafını destekleyebilirsiniz.' });
       if (suPos < 0.4) o.push({ id: 'ceasefire', name: 'Ateşkes arayışı', desc: 'Desteklenen taraf zor durumda; cepheyi dondurmak için diplomatik girişim.' });
       if (suPos > 0.6) o.push({ id: 'peace', name: 'Güçlü konumdan barış teklif et', desc: 'Kazanımları kalıcılaştıran anlaşma.' });
       o.push({ id: 'negotiate', name: 'Diplomatik uzlaşma (bölünme/tarafsızlık)', desc: 'Toprak kontrolüne göre bölünme, ABD ile karşılıklı geri çekilme.' });
@@ -154,6 +161,7 @@
       case 'keep': return CW.ok('Destek sürüyor.');
       case 'up': return Mi.setSupport(s, wid, w.suSide, lv + 1);
       case 'down': return Mi.setSupport(s, wid, w.suSide, lv >= 5 ? 3 : lv - 1);
+      case 'stop': return w.suSide && lv > 1 && lv < 5 ? Mi.setSupport(s, wid, w.suSide, 0) : CW.fail('Kesilecek destek yok');
       case 'push': if (w.push) return CW.fail('Taarruz zaten sürüyor'); w.push = Mi.side(w, 'SU'); s.econ.budget.exp.defense += 1; w.pushCost = (w.pushCost || 0) + 1; CW.Politics.factionShock(s, { mil: 2 }); return CW.ok('Taarruz emri verildi: bu ay ek kayıp ve maliyet.');
       case 'withdraw': Mi.endWar(s, w, Mi.side(w, 'SU') > 0 ? 'B' : 'A'); s.counters.retreats = (s.counters.retreats || 0) + 1; CW.Politics.factionShock(s, { mil: -12, hard: -6, reform: 4 }); return CW.ok('Birlikler geri çekildi; savaş sona erdi.');
       case 'ceasefire': case 'peace': case 'negotiate':
@@ -192,10 +200,10 @@
     s.pairs[CW.Diplomacy.pk(att, def)] = Math.min(100, (s.pairs[CW.Diplomacy.pk(att, def)] || 0) + 30);
     CW.remember(s, def, att, 'war', -40, att === 'SU' ? 'Sovyet saldırısı' : CW.cname(s, att) + ' saldırısı');
     CW.hist(s, w.name + ' başladı.', 3, 'military');
-    CW.news(s, w.name + ' başladı', { su: att === 'SU' ? 'Sovyet birlikleri kardeş halkı korumak için harekete geçti.' : 'Emperyalist kışkırtmalar yeni bir savaşa yol açtı: ' + w.name + '.', west: att === 'SU' ? 'Sovyet saldırısı: Batı başkentleri acil toplantıda.' : w.name + ' bölgesel istikrarı tehdit ediyor.', nam: 'Bağlantısız ülkeler ' + w.name + '\'nda derhâl ateşkes çağrısı yaptı.' }, 3, 'military');
+    CW.news(s, w.name + ' başladı', { su: att === 'SU' ? 'Sovyet birlikleri kardeş halkı korumak için harekete geçti.' : 'Emperyalist kışkırtmalar yeni bir savaşa yol açtı: ' + w.name + '.', west: att === 'SU' ? 'Sovyet saldırısı: Batı başkentleri acil toplantıda.' : w.name + ' bölgesel istikrarı tehdit ediyor.', nam: 'Bağlantısız ülkeler ' + CW.ek(w.name, 'de') + ' derhâl ateşkes çağrısı yaptı.' }, 3, 'military');
     if (att !== 'SU' && def !== 'SU') {
       var friend = [att, def].filter(function (x) { return CW.orient(s, x) > 0.2 || (s.countries[x] && ['ally', 'dependent', 'satellite', 'strategic'].indexOf(s.countries[x].suStatus) >= 0); });
-      CW.Events.addDecision(s, { kind: 'war', title: 'Yeni savaş: ' + w.name, text: CW.cname(s, att) + ', ' + CW.cname(s, def) + '\'e saldırdı.' + (friend.length ? ' Dostumuz ' + friend.map(function (x) { return CW.cname(s, x); }).join(', ') + ' destek bekliyor.' : ' Tutumumuzu belirlemeliyiz.'), war: w.id, deadline: s.t + 2, critical: friend.length > 0, cat: 'military' });
+      CW.Events.addDecision(s, { kind: 'war', title: 'Yeni savaş: ' + w.name, text: CW.cname(s, att) + ', ' + CW.ek(CW.cname(s, def), 'e') + ' saldırdı.' + (friend.length ? ' Dostumuz ' + friend.map(function (x) { return CW.cname(s, x); }).join(', ') + ' destek bekliyor.' : ' Tutumumuzu belirlemeliyiz.'), war: w.id, deadline: s.t + 2, critical: friend.length > 0, cat: 'military' });
     }
     return w;
   };
@@ -209,7 +217,7 @@
     var w = Mi.startWar(s, 'SU', target, { goal: goal, name: 'Sovyet–' + c.name + ' Savaşı', ctrl0: 0.15 });
     s.counters.interventions++;
     CW.tens(s, CW.isMember(s, 'NATO', target) ? 30 : 10);
-    Object.keys(s.rel).forEach(function (o) { if (o !== target && s.countries[o] && s.countries[o].alive) CW.remember(s, o, 'SU', 'threat', -8, 'SSCB ' + c.name + '\'e savaş açtı'); });
+    Object.keys(s.rel).forEach(function (o) { if (o !== target && s.countries[o] && s.countries[o].alive) CW.remember(s, o, 'SU', 'threat', -8, 'SSCB ' + CW.ek(c.name, 'e') + ' savaş açtı'); });
     CW.Politics.factionShock(s, { mil: 8, reform: -10, techno: -4 });
     if (CW.isMember(s, 'NATO', target)) Mi.crisisCheck(s, 'nato_' + target); else if (w.b.indexOf('USA') >= 0) { CW.tens(s, 20); Mi.crisisCheck(s, 'direct_' + target); }
     else if (Mi.guaranteed(s, target)) { CW.tens(s, 12); Mi.crisisCheck(s, 'guarantee_' + target); }
@@ -221,10 +229,11 @@
     var cas = 0.7 + c.mil * 0.05; s.counters.casHist = s.counters.casHist || []; s.counters.casHist.push(cas); s.counters.casualties += cas;
     s.counters.interventions++; CW.tens(s, 8); s.culture.soft -= 8; s.culture.cred -= 0.05;
     CW.remember(s, cid, 'SU', 'intervention', -45, 'Sovyet askerî müdahalesi (' + CW.year(s.t) + ')');
-    Object.keys(s.rel).forEach(function (o) { if (o !== cid && s.countries[o] && s.countries[o].alive) CW.remember(s, o, 'SU', 'intervention', o === 'USA' ? -15 : (s.countries[o].region === 'europe' ? -10 : -5), 'SSCB ' + c.name + '\'e müdahale etti'); });
+    Object.keys(s.rel).forEach(function (o) { if (o !== cid && s.countries[o] && s.countries[o].alive) CW.remember(s, o, 'SU', 'intervention', o === 'USA' ? -15 : (s.countries[o].region === 'europe' ? -10 : -5), 'SSCB ' + CW.ek(c.name, 'e') + ' müdahale etti'); });
+    if (CW.Conseq) CW.Conseq.add(s, 'satCrush', cid, { hard: 1 }); // V0.10: bastırılan hareketin hafızası (yalnız uydular)
     CW.Politics.factionShock(s, { mil: 5, sec: 5, hard: 6, reform: -12 });
-    CW.hist(s, 'Sovyet birlikleri ' + c.name + '\'e müdahale etti' + (why ? ' (' + why + ')' : '') + '.', 3, 'military');
-    CW.news(s, 'Sovyet tankları ' + c.name + '\'de', { su: c.name + '\'de karşıdevrimci girişim kardeş halkın çağrısıyla bastırıldı.', west: 'Moskova ' + c.name + '\'de halk hareketini zorla ezdi; dünya kamuoyu öfkeli.', nam: 'Egemenlik ilkesi bir kez daha çiğnendi.' }, 3, 'military');
+    CW.hist(s, 'Sovyet birlikleri ' + CW.ek(c.name, 'e') + ' müdahale etti' + (why ? ' (' + why + ')' : '') + '.', 3, 'military');
+    CW.news(s, 'Sovyet tankları ' + CW.ek(c.name, 'de'), { su: CW.ek(c.name, 'de') + ' karşıdevrimci girişim kardeş halkın çağrısıyla bastırıldı.', west: 'Moskova ' + CW.ek(c.name, 'de') + ' halk hareketini zorla ezdi; dünya kamuoyu öfkeli.', nam: 'Egemenlik ilkesi bir kez daha çiğnendi.' }, 3, 'military');
     return CW.ok('Müdahale tamamlandı; kontrol yeniden sağlandı.');
   };
   // Ülke kimliğiyle eşleşen ana bölge; farklı bölge kodu taşıyan merkezler açıkça tanımlanır.
@@ -246,7 +255,7 @@
       F.gov = 'authoritarian'; F.eco = -0.5; F.suStatus = 'none'; F.leader = ins ? ins.name.replace(/ direniş cephesi$/, '') + ' ulusal hükümeti' : 'Ulusal hükümet'; F.left = Math.min(F.left, 0.2); F.govSince = s.t; F.stab = 0.4;
       F.relBase = F.relBase || {}; F.relBase.SU = (F.relBase.SU || 0) - 30; F.relBase.USA = (F.relBase.USA || 0) + 30; if (F.cp) { F.cp.legal = false; F.cp.front = false; F.cp.str *= 0.4; }
       CW.remember(s, F.id, 'SU', 'occupation', -20, 'Sovyet destekli rejim dönemi'); if (ins) { ins.alive = false; CW.countryGone(s, ins.id); }
-      CW.hist(s, F.name + '\'da ABD destekli direniş Sovyet yanlısı hükümeti devirdi.', 3, 'world'); CW.news(s, F.name + '\'da hükümet düştü: direniş başkente girdi', { su: 'Emperyalizmin paralı askerleri meşru hükümeti devirdi.', west: 'Özgürlük savaşçıları zafer kazandı.', nam: 'Bir vekâlet savaşı daha sona erdi.' }, 3, 'world');
+      CW.hist(s, CW.ek(F.name, 'de') + ' ABD destekli direniş Sovyet yanlısı hükümeti devirdi.', 3, 'world'); CW.news(s, CW.ek(F.name, 'de') + ' hükümet düştü: direniş başkente girdi', { su: 'Emperyalizmin paralı askerleri meşru hükümeti devirdi.', west: 'Özgürlük savaşçıları zafer kazandı.', nam: 'Bir vekâlet savaşı daha sona erdi.' }, 3, 'world');
     }
     // Sovyet hedefleri
     if (w.a[0] === 'SU' && res === 'A') {
@@ -292,9 +301,9 @@
       if (suWon) { s.culture.prestige += 3; CW.Politics.factionShock(s, { mil: 5 }); } else if (res !== 'ceasefire') { s.culture.prestige -= 3; CW.Politics.factionShock(s, { mil: -5, hard: -3 }); }
       CW.Events.addDecision(s, { kind: 'postwar', title: w.name + ' sona erdi: yeniden inşa', text: 'Savaş ' + (res === 'ceasefire' ? 'ateşkesle' : suWon ? 'desteklediğimiz tarafın zaferiyle' : 'desteklediğimiz tarafın yenilgisiyle') + ' sona erdi. Dostlarımız yeniden inşa için yardım bekliyor.', war: w.id, friends: friends.filter(function (f) { return f !== 'SU' && s.countries[f] && s.countries[f].alive; }), deadline: s.t + 3, critical: false, cat: 'military' });
     }
-    var rt = { A: 'A tarafının zaferiyle', B: 'B tarafının zaferiyle', ceasefire: 'ateşkesle' }[res];
+    var rt = { A: Mi.sideName(s, w, 1) + ' tarafının zaferiyle', B: Mi.sideName(s, w, -1) + ' tarafının zaferiyle', ceasefire: 'ateşkesle' }[res];
     CW.hist(s, w.name + ' ' + rt + ' sona erdi.', 3, 'military');
-    CW.news(s, w.name + ' sona erdi', { su: w.suSide ? 'Barışsever güçlerin kararlılığı ' + w.name + '\'nın sona ermesini sağladı.' : w.name + ' sona erdi.', west: w.name + ' ' + rt + ' bitti; bölgede yeni dengeler.', nam: 'Savaşın bitişi yeniden inşa yardımları tartışmasını başlattı.' }, 3, 'military');
+    CW.news(s, w.name + ' sona erdi', { su: w.suSide ? 'Barışsever güçlerin kararlılığı ' + CW.ek(w.name, 'in') + ' sona ermesini sağladı.' : w.name + ' sona erdi.', west: w.name + ' ' + rt + ' bitti; bölgede yeni dengeler.', nam: 'Savaşın bitişi yeniden inşa yardımları tartışmasını başlattı.' }, 3, 'military');
     if (w.id === 'w_korea') s.flags.koreaDone = s.t;
     if (CW.Ties) CW.Ties.onEvent(s, 'peace', w.a.concat(w.b));
   };
@@ -382,9 +391,15 @@
     face: { name: 'BM gözetiminde statüko (yüz kurtarma)', desc: 'Kimse açıkça geri adım atmış görünmez; kriz donar.', base: 0.4, w: 0.2 }
   };
   Mi.accidentRisk = function (k) { return k.level >= 5 ? 0.02 : k.level >= 4 ? 0.04 : 0; };
+  // V0.10.1: Türkiye'de pazarlık konusu olacak ABD füzesi gerçekten var mı? Türkiye ABD ile aynı paktta ya da topraklarında ABD üssü olmalı,
+  // füzeler konuşlandırılmış ve henüz çekilmemiş olmalı.
+  Mi.usMissilesTUR = function (s) {
+    var t = s.countries.TUR, y = CW.year(s.t), J = CW.TUNE.jupiter; if (!t || !t.alive || s.flags.usMissilesTurkeyOut !== undefined || CW.Diplomacy.neutral(t) || y < J.from) return false;
+    return (t.bases || []).indexOf('USA') >= 0 || y <= J.to && CW.isMember(s, 'NATO', 'TUR') && CW.isMember(s, 'NATO', 'USA');
+  };
   Mi.usOfferFor = function (s, k) {
     var key = k.cause.split('_')[0];
-    if (key === 'base') return { deal: 'guarantee', text: 'Füzeler çekilirse ABD ' + CW.cname(s, k.stake) + '\'ya saldırmayacağını taahhüt edecek; Türkiye\'deki füzeler de birkaç ay içinde sessizce sökülecek.' };
+    if (key === 'base') return { deal: 'guarantee', text: 'Füzeler çekilirse ABD ' + CW.ek(CW.cname(s, k.stake), 'e') + ' saldırmayacağını taahhüt edecek' + (Mi.usMissilesTUR(s) ? '; Türkiye\'deki füzeler de birkaç ay içinde sessizce sökülecek.' : s.countries.TUR && (s.countries.TUR.bases || []).indexOf('USA') >= 0 ? '; Türkiye\'deki ABD üssü de boşaltılacak.' : '.') };
     if (key === 'nato' || key === 'direct') return { deal: 'mutual', text: 'Birlikler savaş öncesi hatlara çekilsin; ABD de alarm düzeyini düşürsün.' };
     return { deal: 'face', text: 'Taraflar mevcut hatlarda kalsın, BM gözlemcileri yerleşsin.' };
   };
@@ -405,10 +420,10 @@
     return { p: CW.clamp(p, 0.02, 0.95) };
   };
   Mi.applyDeal = function (s, k, pk, fromUS) {
-    var how = 'deal';
+    var how = 'deal', tur = k.cause.indexOf('base') === 0 && Mi.usMissilesTUR(s);
     if (CW.Statesmanship && CW.Statesmanship.crisisTerms) CW.Statesmanship.crisisTerms(s, k, pk, fromUS);
-    if (pk === 'mutual') { if (k.cause.indexOf('base') === 0) s.flags.usMissilesTurkeyOut = s.t; s.culture.prestige += 1; }
-    if (pk === 'guarantee') { if (k.stake && s.countries[k.stake]) { var C = s.countries[k.stake]; C.flags = C.flags || {}; C.flags.usGuarantee = s.t; C.usBacked = 0; } s.culture.prestige -= fromUS ? 0 : 1; if (k.cause.indexOf('base') === 0 && fromUS) s.flags.usMissilesTurkeyOut = s.t; }
+    if (pk === 'mutual') { if (tur) s.flags.usMissilesTurkeyOut = s.t; s.culture.prestige += 1; }
+    if (pk === 'guarantee') { if (k.stake && s.countries[k.stake]) { var C = s.countries[k.stake]; C.flags = C.flags || {}; C.flags.usGuarantee = s.t; C.usBacked = 0; } s.culture.prestige -= fromUS ? 0 : 1; if (tur && fromUS) s.flags.usMissilesTurkeyOut = s.t; }
     if (pk === 'trade') { s.culture.prestige -= 2; s.us.cocomPlus = false; s.flags.crisisTrade = s.t; s.us.approval -= 0.02; }
     if (pk === 'face') { s.culture.soft += 2; }
     Mi.endCrisis(s, how, pk === 'face'); s.flags.crisisDeal = s.t; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Krizin müzakereyle çözümü');
@@ -431,7 +446,7 @@
       case 'deescalate':
         Mi.endCrisis(s, 'su_backdown'); s.culture.prestige -= 4; CW.Politics.factionShock(s, { mil: -8, hard: -5, reform: 3 }); return CW.ok('Geri adım atıldı; kriz sona erdi. Ordu ve sertlik yanlıları hoşnutsuz.');
       case 'negotiate':
-        if (CW.chance(s, Mi.crisisOdds(s, 'negotiate', true).p)) { Mi.endCrisis(s, 'deal'); s.flags.crisisDeal = s.t; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Krizin müzakereyle çözümü'); if (k.cause.indexOf('base') === 0) { s.flags.usMissilesTurkeyOut = s.t; } return CW.ok('Gizli müzakereler sonuç verdi: karşılıklı tavizlerle kriz çözüldü.'); }
+        if (CW.chance(s, Mi.crisisOdds(s, 'negotiate', true).p)) { Mi.endCrisis(s, 'deal'); s.flags.crisisDeal = s.t; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Krizin müzakereyle çözümü'); if (k.cause.indexOf('base') === 0 && Mi.usMissilesTUR(s)) { s.flags.usMissilesTurkeyOut = s.t; } return CW.ok('Gizli müzakereler sonuç verdi: karşılıklı tavizlerle kriz çözüldü.'); }
         k.level = Math.max(1, k.level - (CW.rng(s) < 0.5 ? 1 : 0)); return CW.ok('Müzakereler sürüyor; henüz sonuç yok.');
       case 'hold': return CW.ok('Tutum korunuyor.');
       case 'escalate':

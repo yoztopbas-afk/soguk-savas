@@ -147,6 +147,7 @@
   CW.remember = function (s, a, b, type, mag, text) {
     var A = s.countries[a]; if (mag < 0 && CW.SOV_TYPES[type] && A && A.sov !== undefined) mag *= 0.6 + 0.8 * A.sov;
     var m = { t: s.t, a: a, b: b, type: type, mag: mag, text: text, lc: 0 };
+    if (type === 'abandon' && b === 'SU' && mag <= -5 && CW.Conseq) CW.Conseq.add(s, 'abandon', a); // V0.10: yalnız bırakılan ortak
     if (a === 'SU' || b === 'SU' || a === 'USA' || b === 'USA') { s.memory.push(m); if (s.memory.length > 1500) s.memory.splice(0, 200); }
     else { if (!Array.isArray(s.tmem)) s.tmem = []; s.tmem.push(m); if (s.tmem.length > 1400) s.tmem.splice(0, 200); }
   };

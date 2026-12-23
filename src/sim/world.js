@@ -7,9 +7,11 @@
   var NEG = { threat: 1, war: 1, intervention: 1, annex: 1, violation: 1, occupation: 1, coup: 1, split: 1, embargo: 1, boycott: 1 };
 
   // ---------- Devlet hafızası ----------
+  var EXPS = {}, LCS = [0, 1, 2, 3, 4, 5, 6].map(function (n) { return Math.pow(0.85, n); }); // V0.10: aynı değerler önceden hesaplanır (yalnızca hız)
   M.weight = function (s, m) {
-    var age = s.t - m.t, tau = (m.type === 'war' || m.type === 'occupation' || m.type === 'annex') ? 300 : 180;
-    return Math.exp(-Math.max(0, age) / tau) * Math.pow(0.85, Math.min(6, m.lc || 0));
+    var age = s.t - m.t, tau = (m.type === 'war' || m.type === 'occupation' || m.type === 'annex') ? 300 : 180, T = EXPS[tau] || (EXPS[tau] = []); if (!(age > 0)) age = 0;
+    var x = T[age]; if (x === undefined) { x = Math.exp(-age / tau); if (age === Math.floor(age)) T[age] = x; }
+    return x * LCS[Math.min(6, m.lc || 0)];
   };
   var BIG2 = { SU: 1, USA: 1 }; M.list = function (s, a, b) { return BIG2[a] || BIG2[b] ? s.memory : (s.tmem || []); }; // V0.9: üçüncü ülke hafızası ayrı listede
   M.sum = function (s, a, b) { var L = M.list(s, a, b), t = 0; for (var i = 0; i < L.length; i++) { var m = L[i]; if (m.a === a && m.b === b) t += m.mag * M.weight(s, m); } return t; };
@@ -243,11 +245,11 @@
     c.stab = 0.45; c.govSince = s.t; c.suBacked = 0; c.usBacked = 0;
     M.leaderChanged(s, c.id);
     var how = left ? (c.gov === 'communist' ? 'devrim' : 'yönetim değişikliği') : 'askerî darbe';
-    CW.hist(s, c.name + '\'da ' + how + ' (' + oldGov + ' → ' + c.gov + ').', 2, 'world');
-    CW.news(s, c.name + '\'da ' + how, {
-      su: left ? c.name + ' halkı emperyalist kuklaları devirdi.' : c.name + '\'da CIA destekli cunta halkın iradesini çiğnedi.',
-      west: left ? c.name + '\'da kaos: komünist etkisindeki gruplar iktidarı ele geçirdi.' : c.name + '\'da ordu düzeni yeniden sağladı.',
-      nam: c.name + '\'daki iktidar değişikliği bölgesel dengeleri sarsıyor.' }, 2, 'world');
+    CW.hist(s, CW.ek(c.name, 'de') + ' ' + how + ' (' + oldGov + ' → ' + c.gov + ').', 2, 'world');
+    CW.news(s, CW.ek(c.name, 'de') + ' ' + how, {
+      su: left ? c.name + ' halkı emperyalist kuklaları devirdi.' : CW.ek(c.name, 'de') + ' CIA destekli cunta halkın iradesini çiğnedi.',
+      west: left ? CW.ek(c.name, 'de') + ' kaos: komünist etkisindeki gruplar iktidarı ele geçirdi.' : CW.ek(c.name, 'de') + ' ordu düzeni yeniden sağladı.',
+      nam: CW.ek(c.name, 'deki') + ' iktidar değişikliği bölgesel dengeleri sarsıyor.' }, 2, 'world');
     CW.note(s, 'world', c.name + ': ' + how, 'Yeni yönetim: ' + c.leader, 'country:' + c.id);
   };
   W.china = function (s) {
@@ -337,7 +339,8 @@
   U.month = function (s) {
     var u = s.us, w = s.world, yr = CW.year(s.t);
     var social = 0.06 + Math.min(0.05, Math.max(0, yr - 1960) * 0.0018);
-    var gT = 0.033 + w.cycle - 0.05 * Math.max(0, u.defense - 0.10) - 0.3 * Math.max(0, u.infl - 0.05) - 0.005 * u.weariness + 0.012 * (u.hegemony - 0.7) - 0.006 * Math.max(0, s.econ.oilIdx - 1) - (u.crisis.recession ? 0.04 : 0) + (u.crisis.stimulus ? 0.01 : 0) - u.unrest * 0.01;
+    var own = CW.USPol ? CW.USPol.econ(s) : { rev: 0, mon: 0, drag: 0, appr: 0, unrest: 0, cut: 0 }; // V0.10.1: ABD'nin kendi programlarının bedeli ve kazanımı
+    var gT = 0.033 - own.drag + w.cycle - 0.05 * Math.max(0, u.defense - 0.10) - 0.3 * Math.max(0, u.infl - 0.05) - 0.005 * u.weariness + 0.012 * (u.hegemony - 0.7) - 0.006 * Math.max(0, s.econ.oilIdx - 1) - (u.crisis.recession ? 0.04 : 0) + (u.crisis.stimulus ? 0.01 : 0) - u.unrest * 0.01;
     if (yr > 1970) gT -= 0.002;
     gT += 0.003 * CW.clamp(s.sci.us.computing - 4, 0, 2) + 0.002 * CW.clamp(u.hegemony - 0.5, 0, 0.5) * 2; // V0.9 (§13.3): ABD'nin kendi verimlilik dinamiği (bilgi teknolojisi, dünya pazarı)
     if (yr < 1961 && u.growth > 0.015) gT -= 0.014;
@@ -345,12 +348,12 @@
     if (yr >= 1983 && yr <= 1989) gT += 0.005; // V0.7: 1980'lerin toparlanması // V0.7: 1954, 1958 ve 1960 durgunlukları (tarih çizgisi testi)
     u.growth += (gT - u.growth) * 0.12;
     u.gdp *= 1 + u.growth / 12;
-    var iT = 0.02 + 0.5 * Math.max(0, u.deficit - 0.025) + 0.015 * Math.max(0, s.econ.oilIdx - 1) + (u.flags && u.flags.goldShock ? 0.02 : 0) - (u.crisis.recession ? 0.02 : 0);
+    var iT = 0.02 + (0.5 * Math.max(0, u.deficit - 0.025) + (u.flags && u.flags.goldShock ? 0.02 : 0)) * (1 - own.mon) + 0.015 * Math.max(0, s.econ.oilIdx - 1) - (u.crisis.recession ? 0.02 : 0);
     u.infl += (iT - u.infl) * 0.06;
     var rT = CW.clamp(0.01 + 1.5 * u.infl + 0.5 * (u.growth - 0.03) - 0.01 * (u.hegemony - 0.5) + (u.crisis.volcker ? 0.06 : 0), 0.005, 0.2);
     u.rate += (rT - u.rate) * 0.1;
     u.unemp += (CW.clamp(0.045 - (u.growth - 0.03) * 0.8, 0.02, 0.15) - u.unemp) * 0.08;
-    var rev = 0.185 + Math.min(0.05, Math.max(0, yr - 1960) * 0.0016) + (u.deficit > 0.04 ? 0.01 : 0);
+    var rev = 0.185 + Math.min(0.05, Math.max(0, yr - 1960) * 0.0016) + (u.deficit > 0.04 ? 0.01 : 0) + own.rev;
     u.deficit = u.defense + u.aid + social + u.debt * u.rate * 0.7 - rev;
     u.debt = Math.max(0.1, u.debt + u.deficit / 12 - u.debt * (u.growth + u.infl) / 12 + (u.hegemony < 0.4 ? u.debt * 0.001 : 0));
     // Hegemonya: dolar ağı vs alternatif ağlar
@@ -367,16 +370,16 @@
     u.hegemony += (hT - u.hegemony) * 0.01;
     // Onay ve toplum
     var rally = u.rally || 0; u.rally = rally * 0.9;
-    var aT = 0.52 + (u.growth - 0.03) * 4 - (u.infl - 0.02) * 3 - (u.unemp - 0.045) * 3 - u.weariness * 0.3 + rally - (s.culture.buzz || 0) * 0.004 + (s.t - u.since < 8 ? 0.08 : 0) - u.unrest * 0.2;
+    var aT = 0.52 + (u.growth - 0.03) * 4 - (u.infl - 0.02) * 3 - (u.unemp - 0.045) * 3 - u.weariness * 0.3 + rally - (s.culture.buzz || 0) * 0.004 + (s.t - u.since < 8 ? 0.08 : 0) - u.unrest * 0.2 - own.appr;
     u.approval += (CW.clamp(aT, 0.1, 0.9) - u.approval) * 0.1;
     u.weariness = CW.clamp(u.weariness * 0.985 + (u.casualties || 0) * 0.002, 0, 1); u.casualties = (u.casualties || 0) * 0.5;
-    var unT = 0.05 + (yr >= 1962 && yr <= 1972 ? 0.1 : 0) + u.weariness * 0.2 + Math.max(0, u.infl - 0.05) * 2 + Math.max(0, u.unemp - 0.06) * 2 - (u.reformCivil ? 0.08 : 0);
+    var unT = 0.05 + (yr >= 1962 && yr <= 1972 ? 0.1 : 0) + u.weariness * 0.2 + Math.max(0, u.infl - 0.05) * 2 + Math.max(0, u.unemp - 0.06) * 2 - (u.reformCivil ? 0.08 : 0) + own.unrest;
     u.unrest += (CW.clamp(unT, 0, 1) - u.unrest) * 0.05;
     u.mil += (u.gdp * u.defense / (1600 * 0.13) * 100 * (0.7 + 0.15 * s.sci.us.defense) - u.mil) * 0.02;
     // Bilim
     var boost = u.spaceBoost || 0;
     var USB = { computing: 0.095, industry: 0.085, agri: 0.08, medicine: 0.085, transport: 0.08, energy: 0.078, space: 0.07, defense: 0.08 }; // V0.9: ABD biliminin kendi ivmesi (KALİBRASYON)
-    Object.keys(s.sci.us).forEach(function (f) { s.sci.us[f] += ((USB[f] || 0.075) + 0.06 * CW.clamp(s.sci.lvl[f] - s.sci.us[f], 0, 2) + (f === 'space' ? 0.03 + boost * 0.08 : 0) + (f === 'computing' ? 0.025 : 0)) / 12 * (u.gdp / 1600) ** 0.3; });
+    Object.keys(s.sci.us).forEach(function (f) { s.sci.us[f] += ((USB[f] || 0.075) + 0.06 * CW.clamp(s.sci.lvl[f] - s.sci.us[f], 0, 2) + (f === 'space' ? 0.03 + boost * CW.TUNE.sci.usFirst : 0) + (f === 'computing' ? 0.025 : 0)) / 12 * (u.gdp / 1600) ** 0.3; });
     Object.keys(D.usRace).forEach(function (k) {
       var R = s.sci.race[k]; if (R.us !== null) return; var d = D.usRace[k];
       var lvl = k === 'network' ? s.sci.us.computing : s.sci.us.space;
@@ -388,7 +391,7 @@
     if (CW.monthOf(s.t) === 10 && yr % 4 === 0) U.election(s);
     // Stratejik duruş (6 ayda bir)
     if (s.t % 6 === 3) U.posture(s);
-    var defT = { containment: 0.095, rollback: 0.115, detente: 0.075 }[u.posture] + (CW.Rivals ? CW.Rivals.mult(s, 'arms') : 0) + (s.wars.some(function (w) { return w.active && w.usLevel >= 5; }) ? 0.03 : 0) + (u.sputnikShock || 0) + (CW.Real ? CW.Real.usArms(s) : 0);
+    var defT = { containment: 0.095, rollback: 0.115, detente: 0.075 }[u.posture] + (CW.Rivals ? CW.Rivals.mult(s, 'arms') : 0) + (s.wars.some(function (w) { return w.active && w.usLevel >= 5; }) ? 0.03 : 0) + (u.sputnikShock || 0) + (CW.Real ? CW.Real.usArms(s) : 0) - own.cut;
     if (s.flags.usIsolation) defT = 0.045; // V0.9.6.1: dünyadan çekilen ABD savunmayı keser
     u.defense += (defT - u.defense) * 0.02; u.defense = CW.clamp(u.defense, 0.03, 0.25); u.sputnikShock = (u.sputnikShock || 0) * 0.99; // V0.8.2: tarihsel taban/tavan
     // Kriz tepkileri ve reformlar
@@ -423,11 +426,11 @@
     if (changed) {
       u.terms[u.terms.length - 1].to = s.t; u.terms.push({ name: winner.name, party: winParty, from: s.t + 2, to: null });
       u.pres = winner.id; u.presName = winner.name; u.party = winParty; u.hawk = winner.hawk; u.skill = winner.skill; u.since = s.t + 2; u.used[winner.id] = 2;
-      M.leaderChanged(s, 'USA');
+      M.leaderChanged(s, 'USA'); if (CW.USPol && CW.USPol.newAdmin) CW.USPol.newAdmin(s);
     } else u.used[winner.id] = (u.used[winner.id] || 1) + 1;
     var pn = winParty === 'R' ? 'Cumhuriyetçi' : 'Demokrat';
     CW.hist(s, 'ABD seçimleri: ' + winner.name + ' (' + pn + ') ' + (changed ? 'kazandı.' : 'yeniden seçildi.'), 2, 'world');
-    CW.news(s, 'ABD\'de ' + winner.name + ' ' + (changed ? 'başkan seçildi' : 'ikinci döneme başladı'), { su: 'ABD seçimleri tekelci sermayenin iki partisi arasında bir tercihten ibaret.', west: 'Amerikan halkı ' + winner.name + '\'ı seçti; yeni yönetim Moskova\'ya karşı tutumunu belirleyecek.', nam: 'Washington\'daki yönetim değişikliği yardım politikalarını etkileyebilir.' }, 2);
+    CW.news(s, 'ABD\'de ' + winner.name + ' ' + (changed ? 'başkan seçildi' : 'ikinci döneme başladı'), { su: 'ABD seçimleri tekelci sermayenin iki partisi arasında bir tercihten ibaret.', west: 'Amerikan halkı ' + CW.ek(winner.name, 'i') + ' seçti; yeni yönetim Moskova\'ya karşı tutumunu belirleyecek.', nam: 'Washington\'daki yönetim değişikliği yardım politikalarını etkileyebilir.' }, 2);
     CW.note(s, 'world', 'ABD seçimleri: ' + winner.name, 'Parti: ' + pn + ' — Şahinlik: ' + CW.fmt(winner.hawk * 100) + '/100 (tahmini)', 'country:USA');
   };
   U.threat = function (s) {
@@ -441,7 +444,7 @@
     var roll = u.hawk * 0.6 + (th > 55 ? 0.2 : 0) - (s.tension > 75 ? 0.4 : 0) - u.weariness * 0.5;
     // KALİBRASYON: yeni Sovyet askerî nüfuzu kalıcı bir tehditse yumuşama daha zor, fakat imkânsız değildir.
     det -= (u.rivalPressure || 0) * 0.14; roll += (u.rivalPressure || 0) * 0.12;
-    u.posture = det > 0.45 ? 'detente' : roll > 0.55 ? 'rollback' : 'containment';
+    u.posture = det > 0.45 ? 'detente' : roll > 0.55 && !(CW.USPol && CW.USPol.inward(s)) ? 'rollback' : 'containment';
     if (old !== u.posture) {
       var nm = { detente: 'yumuşama (détente)', rollback: 'geri itme (rollback)', containment: 'çevreleme' }[u.posture];
       CW.hist(s, 'ABD stratejik duruşunu değiştirdi: ' + nm + '.', 2, 'world');
@@ -450,11 +453,13 @@
     }
   };
   U.crisisResponse = function (s) {
-    var u = s.us, cr = u.crisis;
+    var u = s.us, cr = u.crisis, own = CW.USPol ? CW.USPol.econ(s) : { mon: 0, drag: 0 };
     if (u.infl > 0.08 && !cr.volcker) { cr.volcker = s.t; CW.hist(s, 'ABD Merkez Bankası enflasyona karşı faizleri sert biçimde artırdı.', 2, 'world'); CW.news(s, 'ABD\'de sert parasal sıkılaştırma', null, 2); }
     if (cr.volcker && s.t - cr.volcker > 24) { cr.volcker = 0; }
-    if (u.growth < -0.01 && !cr.recession) { cr.recession = s.t; CW.news(s, 'ABD ekonomisi resesyonda', { su: 'Kapitalizmin döngüsel krizi milyonları işsiz bıraktı.', west: 'Amerikan ekonomisi daralıyor; hükümet teşvik paketi hazırlıyor.', nam: 'ABD\'deki durgunluk hammadde fiyatlarını düşürüyor.' }, 2); }
+    if (u.growth + own.drag < -0.01 && !cr.recession) { cr.recession = s.t; CW.news(s, 'ABD ekonomisi resesyonda', { su: 'Kapitalizmin döngüsel krizi milyonları işsiz bıraktı.', west: 'Amerikan ekonomisi daralıyor; hükümet teşvik paketi hazırlıyor.', nam: 'ABD\'deki durgunluk hammadde fiyatlarını düşürüyor.' }, 2); }
     if (cr.recession && u.growth > 0.02) cr.recession = 0;
+    // V0.10.1: enflasyon yüksekken faiz indirilemez ve durgunluk kendini besler; istikrar programı enflasyonu düşürdüyse Merkez Bankası gevşeyebilir
+    if (cr.recession && own.mon > 0.2 && u.infl < CW.TUNE.usrec.easeInfl && s.t - cr.recession >= 12) { cr.recession = 0; CW.hist(s, 'ABD Merkez Bankası enflasyon düştüğü için faizleri indirdi; durgunluk sona eriyor.', 2, 'world'); CW.news(s, 'ABD\'de faiz indirimi: durgunluk sona eriyor', null, 2); }
     if (cr.recession && !cr.stimulus && s.t - cr.recession > 4) { cr.stimulus = s.t; }
     if (cr.stimulus && s.t - cr.stimulus > 24) cr.stimulus = 0;
     u.flags = u.flags || {};

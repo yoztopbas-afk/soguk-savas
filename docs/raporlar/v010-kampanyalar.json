@@ -1,0 +1,336 @@
+{
+ "surum": "0.10",
+ "arac": "tools/measure-v010.cjs",
+ "tarih": "2026-12-22",
+ "kampanyalar": [
+  {
+   "tohum": 101,
+   "oyun": "aktif",
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": "v_reform@1999",
+   "zafer": "v_reform",
+   "zincirSonucu": 10,
+   "ittifak": 12,
+   "meydanOkuma": 0,
+   "veliaht": 5,
+   "blok": [
+    "1957 ROU trade cond",
+    "1969 ROU trade back",
+    "1976 ROU trade give",
+    "2002 ALB reform give"
+   ],
+   "isBirligi": "coop_arms,coop_epi,coop_space",
+   "abdKarsiligiAy": {
+    "cut": 240
+   },
+   "toplumAsamasi": 3,
+   "memnuniyet": {
+    "1963": 68,
+    "1973": 67,
+    "1983": 60,
+    "1993": 57,
+    "2003": 55
+   },
+   "sonMemnuniyet": 54,
+   "rezerv": 5968,
+   "enYuksekRezerv": 6724,
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1639
+  },
+  {
+   "tohum": 303,
+   "oyun": "aktif",
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": "v_reform@1999",
+   "zafer": "v_reform",
+   "zincirSonucu": 11,
+   "ittifak": 14,
+   "meydanOkuma": 0,
+   "veliaht": 5,
+   "blok": [
+    "1957 ROU trade give",
+    "1965 POL reform give"
+   ],
+   "isBirligi": "coop_arms,coop_epi,coop_space",
+   "abdKarsiligiAy": {
+    "cut": 240
+   },
+   "toplumAsamasi": 3,
+   "memnuniyet": {
+    "1963": 68,
+    "1973": 66,
+    "1983": 57,
+    "1993": 57,
+    "2003": 55
+   },
+   "sonMemnuniyet": 56,
+   "rezerv": 5587,
+   "enYuksekRezerv": 6390,
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1672
+  },
+  {
+   "tohum": 7,
+   "oyun": "aktif",
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": "v_reform@1999",
+   "zafer": "v_reform",
+   "zincirSonucu": 14,
+   "ittifak": 10,
+   "meydanOkuma": 0,
+   "veliaht": 5,
+   "blok": [
+    "1956 ROU trade give",
+    "1965 POL reform give",
+    "1989 HUN reform swap"
+   ],
+   "isBirligi": "coop_arms,coop_epi,coop_space",
+   "abdKarsiligiAy": {
+    "cut": 240,
+    "eur": 10
+   },
+   "toplumAsamasi": 3,
+   "memnuniyet": {
+    "1963": 69,
+    "1973": 65,
+    "1983": 61,
+    "1993": 57,
+    "2003": 56
+   },
+   "sonMemnuniyet": 55,
+   "rezerv": 3834,
+   "enYuksekRezerv": 4535,
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1586
+  },
+  {
+   "tohum": 101,
+   "oyun": "aktif",
+   "doviz": "elle",
+   "bitis": "Ocak 2006",
+   "son": "v_reform@1999",
+   "zafer": "v_reform",
+   "zincirSonucu": 14,
+   "ittifak": 11,
+   "meydanOkuma": 0,
+   "veliaht": 5,
+   "blok": [
+    "1957 ROU trade cond",
+    "1969 ROU trade give",
+    "1978 POL reform swap",
+    "1998 BGR reform give",
+    "2004 POL trade cond"
+   ],
+   "isBirligi": "coop_arms,coop_epi,coop_space",
+   "abdKarsiligiAy": {
+    "cut": 240
+   },
+   "toplumAsamasi": 3,
+   "memnuniyet": {
+    "1963": 70,
+    "1973": 69,
+    "1983": 62,
+    "1993": 59,
+    "2003": 57
+   },
+   "sonMemnuniyet": 57,
+   "rezerv": 23194,
+   "enYuksekRezerv": 23194,
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1606
+  },
+  {
+   "tohum": 303,
+   "oyun": "aktif",
+   "doviz": "elle",
+   "bitis": "Ocak 2006",
+   "son": "v_reform@1999",
+   "zafer": "v_reform",
+   "zincirSonucu": 12,
+   "ittifak": 14,
+   "meydanOkuma": 0,
+   "veliaht": 5,
+   "blok": [
+    "1957 ROU trade give",
+    "1965 POL reform give"
+   ],
+   "isBirligi": "coop_arms,coop_epi,coop_space",
+   "abdKarsiligiAy": {
+    "cut": 240
+   },
+   "toplumAsamasi": 3,
+   "memnuniyet": {
+    "1963": 70,
+    "1973": 67,
+    "1983": 62,
+    "1993": 58,
+    "2003": 57
+   },
+   "sonMemnuniyet": 58,
+   "rezerv": 18744,
+   "enYuksekRezerv": 18744,
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1648
+  },
+  {
+   "tohum": 7,
+   "oyun": "aktif",
+   "doviz": "elle",
+   "bitis": "Ocak 2006",
+   "son": "v_reform@1999",
+   "zafer": "v_reform",
+   "zincirSonucu": 16,
+   "ittifak": 10,
+   "meydanOkuma": 0,
+   "veliaht": 4,
+   "blok": [
+    "1956 ROU trade give",
+    "1964 POL reform give",
+    "1985 HUN reform cond",
+    "1988 CSK reform cond",
+    "2000 ALB reform give",
+    "2003 BGR reform cond"
+   ],
+   "isBirligi": "coop_arms,coop_epi,coop_space",
+   "abdKarsiligiAy": {
+    "cut": 240
+   },
+   "toplumAsamasi": 3,
+   "memnuniyet": {
+    "1963": 71,
+    "1973": 66,
+    "1983": 62,
+    "1993": 58,
+    "2003": 58
+   },
+   "sonMemnuniyet": 58,
+   "rezerv": 18336,
+   "enYuksekRezerv": 18336,
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1587
+  },
+  {
+   "tohum": 101,
+   "oyun": "pasif",
+   "doviz": "elle",
+   "bitis": "Ocak 2006",
+   "son": "yok",
+   "zafer": "yok",
+   "zincirSonucu": 14,
+   "ittifak": 6,
+   "meydanOkuma": 0,
+   "veliaht": 5,
+   "blok": [
+    "1957 ROU trade cond",
+    "1969 ROU trade cond",
+    "1972 POL reform cond",
+    "1978 ROU trade cond",
+    "1985 ROU trade give",
+    "1996 CSK reform cond"
+   ],
+   "isBirligi": "coop_epi,coop_space",
+   "abdKarsiligiAy": {},
+   "toplumAsamasi": 2,
+   "memnuniyet": {
+    "1963": 47,
+    "1973": 48,
+    "1983": 45,
+    "1993": 40,
+    "2003": 26
+   },
+   "sonMemnuniyet": 28,
+   "rezerv": 11930,
+   "enYuksekRezerv": 13423,
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1504
+  },
+  {
+   "tohum": 303,
+   "oyun": "pasif",
+   "doviz": "elle",
+   "bitis": "Ocak 2006",
+   "son": "yok",
+   "zafer": "yok",
+   "zincirSonucu": 14,
+   "ittifak": 7,
+   "meydanOkuma": 0,
+   "veliaht": 6,
+   "blok": [
+    "1957 ROU trade cond",
+    "1967 POL reform cond",
+    "1969 ROU trade cond",
+    "1979 ROU trade give"
+   ],
+   "isBirligi": "coop_epi,coop_space",
+   "abdKarsiligiAy": {},
+   "toplumAsamasi": 2,
+   "memnuniyet": {
+    "1963": 48,
+    "1973": 46,
+    "1983": 41,
+    "1993": 36,
+    "2003": 26
+   },
+   "sonMemnuniyet": 28,
+   "rezerv": 11539,
+   "enYuksekRezerv": 11769,
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1509
+  },
+  {
+   "tohum": 7,
+   "oyun": "pasif",
+   "doviz": "elle",
+   "bitis": "Ocak 2006",
+   "son": "yok",
+   "zafer": "yok",
+   "zincirSonucu": 13,
+   "ittifak": 6,
+   "meydanOkuma": 0,
+   "veliaht": 5,
+   "blok": [
+    "1956 ROU trade cond",
+    "1966 ROU trade cond",
+    "1972 POL reform cond",
+    "1976 ROU trade cond",
+    "1986 ROU trade give"
+   ],
+   "isBirligi": "coop_epi,coop_space",
+   "abdKarsiligiAy": {},
+   "toplumAsamasi": 2,
+   "memnuniyet": {
+    "1963": 48,
+    "1973": 47,
+    "1983": 38,
+    "1993": 37,
+    "2003": 27
+   },
+   "sonMemnuniyet": 28,
+   "rezerv": 12981,
+   "enYuksekRezerv": 12981,
+   "guard": 0,
+   "gecersizSayi": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1494
+  }
+ ]
+}

@@ -12,7 +12,7 @@
   // V0.9 (§14.4): ortak tahmin çekirdeğinde dünya akışları. Rastgelelik yok: dünya döngüsü (şok söner), petrol fiyatı
   // gerçek oyunla aynı hedefe (CW.World.oilTarget) yaklaşır, tahıl fiyatı ortalamaya döner; etki alanından döviz bugünkü
   // düzeyde sürer; anlaşmalardan gelen yardım ve kredi geri ödemeleri işler; süresi dolan anlaşmalar (Dışişleri yenileme
-  // yetkisi yoksa) sona erer. Ülkelerin kendisi, savaşlar ve olaylar sabit varsayılır.
+  // yetkisi yoksa ve uzatma dosyası cevapsız kalınca uzamıyorsa) sona erer. Ülkelerin kendisi, savaşlar ve olaylar sabit varsayılır.
   F.world = function (c) {
     var w = c.world, e = c.econ;
     if (w) { w.cycle = 0.012 * Math.sin(2 * Math.PI * c.t / 96 + (w.phase || 0)) + (w.shock || 0); w.shock = (w.shock || 0) * 0.95; }
@@ -22,9 +22,10 @@
     var renew = c.fa && c.fa.pol && c.fa.pol.renew;
     (c.treaties || []).forEach(function (t) {
       if (t.status !== 'active') return;
-      if (t.months && c.t - t.start >= t.months && !(renew && t.clauses.every(function (x) { return ['trade', 'clearing', 'cultural', 'science'].indexOf(x.type) >= 0; }))) { CW.Diplomacy.endTreaty(c, t, 'expired'); return; }
+      if (t.months && c.t - t.start >= t.months && !(renew && t.clauses.every(function (x) { return ['trade', 'clearing', 'cultural', 'science'].indexOf(x.type) >= 0; }))) { if (CW.Renew && CW.Renew.can(c, t) && !(t.rn && t.rn.no) && CW.Renew.byDefault(c, [t])) { CW.Renew.extend(c, t, true, CW.Renew.byDefault(c, [t]) === 'lean'); return; } CW.Diplomacy.endTreaty(c, t, 'expired'); return; }
       var el = c.t - t.start;
       t.clauses.forEach(function (x) {
+        if (x.until && el >= x.until) { x.live = false; return; }
         if (!x.live || x.broken) return; var X = c.countries[x.to];
         if (x.type === 'aid' && x.to === 'SU') e.reserves += x.amt / 12;
         if (x.type === 'credit' && x.from === 'SU' && !x.disb && X && el > 24 && el < 24 + (x.term || 120)) e.reserves += x.amt / (x.term || 120) * (X.stab > 0.3 ? 1 : 0.2);
@@ -48,7 +49,7 @@
   };
   var snap = function (c, g0) {
     var e = c.econ;
-    return { gdp: e.gdp, growth: e.growth, sat: c.satisfaction, bal: e.budget.bal, shortage: e.shortage, food: e.foodBal, res: e.reserves, ls: e.ls, infl: e.inflY || 0, avg: g0 ? Math.pow(e.gdp / g0, 12 / Math.max(1, c._m)) - 1 : 0 };
+    return { gdp: e.gdp, growth: e.growth, sat: c.satisfaction, bal: e.budget.bal, shortage: e.shortage, food: e.foodBal, res: e.reserves, ls: e.ls, infl: e.inflY || 0, inflAvg: e.inflAvg || 0, avg: g0 ? Math.pow(e.gdp / g0, 12 / Math.max(1, c._m)) - 1 : 0 };
   };
   F.facTargets = function (c) { var o = {}; Object.keys(c.factions).forEach(function (f) { var r = CW.Politics.factionTarget(c, f); o[f] = { t: r.t + (c.factions[f].shock || 0), why: r.why }; }); return o; };
   // Hizip tepkileri: 1 yıl sonraki hedef onay farkı (karar sonrası şok dahil) ve en büyük nedeni
@@ -118,6 +119,7 @@
       { k: 'sat3', label: 'Halk memnuniyeti (3 yıl sonra)', d: a3.sat - b3.sat, txt: CW.fmt(b3.sat) + ' → ' + CW.fmt(a3.sat) + ' (' + CW.sgn(a3.sat - b3.sat, 1) + ')' },
       { k: 'bal', label: 'Bütçe dengesi (yıllık)', d: fc.alt[1].bal - fc.base[1].bal, txt: CW.sgn(fc.alt[1].bal - fc.base[1].bal, 1) + ' mlr ₽/yıl' },
       { k: 'short', label: 'Kıtlık endeksi (1 yıl sonra)', d: -(a1.shortage - b1.shortage), txt: CW.fmt(b1.shortage * 100) + ' → ' + CW.fmt(a1.shortage * 100) },
+      { k: 'infl', label: 'Enflasyon (1 yıl sonra, 12 aylık ortalama)', d: -(a1.inflAvg - b1.inflAvg), txt: CW.pct(b1.inflAvg) + ' → ' + CW.pct(a1.inflAvg) },
       { k: 'food', label: 'Gıda dengesi (1 yıl sonra)', d: a1.food - b1.food, txt: CW.pct(b1.food - 1) + ' → ' + CW.pct(a1.food - 1) },
       { k: 'res', label: 'Döviz rezervi (1 yıl sonra)', d: (a1.res - b1.res) / 100, txt: CW.fmt(b1.res) + ' → ' + CW.fmt(a1.res) + ' mn $' },
       { k: 'ls', label: 'Yaşam standardı (3 yıl sonra)', d: (a3.ls - b3.ls) * 10, txt: CW.fmt(b3.ls, 2) + ' → ' + CW.fmt(a3.ls, 2) }

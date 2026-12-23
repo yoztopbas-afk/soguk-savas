@@ -82,7 +82,7 @@
   // ---------- İstihbarat: Batı'nın tahmini ----------
   U.westLine = function (s) {
     if (!CW.Real) return ''; var m = CW.Real.summary(s);
-    return '<div class="card small"><b>Batı\'nın tahmini:</b> CIA ekonomimizi ' + CW.fmt(m.westGdp) + ' mlr ₽ (ABD\'nin %' + CW.fmt(m.westRatio * 100) + '\'i) ve müttefiklere aktardığımız yükü GSYH\'nin %' + CW.fmt(m.burden * 100, 1) + '\'i olarak hesaplıyor' + (m.burden > 0.025 ? '; Washington bizi silahlanma yarışıyla yormayı düşünebilir' : '') + '.</div>';
+    return '<div class="card small"><b>Batı\'nın tahmini:</b> CIA ekonomimizi ' + CW.fmt(m.westGdp) + ' mlr ₽ (ABD\'nin %' + CW.ek(CW.fmt(m.westRatio * 100), 'si') + ') ve müttefiklere aktardığımız yükü GSYH\'nin %' + CW.ek(CW.fmt(m.burden * 100, 1), 'si') + ' olarak hesaplıyor' + (m.burden > 0.025 ? '; Washington bizi silahlanma yarışıyla yormayı düşünebilir' : '') + '.</div>';
   };
 
   // ---------- Cumhuriyetler: demografi ----------

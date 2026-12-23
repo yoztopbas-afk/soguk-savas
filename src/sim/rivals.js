@@ -98,7 +98,7 @@
     }
     if (d === 'hegemony' && CW.chance(s, 0.01)) {
       var sat = Object.values(s.countries).filter(function (c) { return c.alive && c.suStatus === 'satellite' && c.region === 'europe' && c.stab < 0.55; });
-      if (sat.length) { var Y = CW.pick(s, sat); Y.stab = Math.max(0, Y.stab - 0.06); Y.subv = (Y.subv || 0) + 0.15; CW.news(s, Y.name + '\'da Batı destekli muhalefet gösterileri', null, 1, 'world'); }
+      if (sat.length) { var Y = CW.pick(s, sat); Y.stab = Math.max(0, Y.stab - 0.06); Y.subv = (Y.subv || 0) + 0.15; CW.news(s, CW.ek(Y.name, 'de') + ' Batı destekli muhalefet gösterileri', null, 1, 'world'); }
     }
     R.china(s);
   };
@@ -116,7 +116,7 @@
     var w = CW.Military.startWar(s, id, c.id, { type: 'civil', terr: c.terr.slice(0, 1), ctrl0: 0.15, name: c.name + ' iç savaşı (ABD destekli direniş)', insurgent: id });
     if (!w) return null;
     w.goal = 'flip'; w.flip = true; w.usSide = 1; w.usLevel = 3;
-    CW.note(s, 'intel', 'ABD, ' + c.name + '\'daki muhalif gerillaları silahlandırıyor', 'Washington\'ın yeni doktrini Sovyet müttefiklerine karşı isyancılara silah, para ve eğitim veriyor. Hükümete destek vermezsek rejim düşebilir.', 'country:' + c.id, true);
+    CW.note(s, 'intel', 'ABD, ' + CW.ek(c.name, 'deki') + ' muhalif gerillaları silahlandırıyor', 'Washington\'ın yeni doktrini Sovyet müttefiklerine karşı isyancılara silah, para ve eğitim veriyor. Hükümete destek vermezsek rejim düşebilir.', 'country:' + c.id, true);
     return w;
   };
   // SDI'nın Sovyet caydırıcılığına etkisi: yanıt verilmezse ABD'nin etkin gücü %15 artar
@@ -171,7 +171,7 @@
   def({ id: 'oil_price_collapse', defIdx: 0, cat: 'economy', critical: false, once: true, title: 'Petrol fiyatları çöktü', cond: no,
     text: function (s) { return 'Suudi Arabistan üretimi artırdı; petrol fiyatı endeksi ' + CW.fmt(s.econ.oilIdx, 2) + ' ve düşüyor. Enerji ihracatından gelen döviz (yılda ~' + CW.fmt(s.econ.trade.energyExp || 0) + ' milyon $) birkaç yıl içinde yarıya inebilir. Dış Ticaret Bakanlığı acil plan istiyor.'; },
     opts: [
-      { t: 'İthalatı 3 yıl kıs, döviz harcamalarını ertele', eff: function (s) { s.flags.importFreeze = s.t + CW.TUNE.fx.freezeMonths; shockAll(s, -4); CW.Economy.computeBudget(s); CW.note(s, 'economy', 'İthalat 3 yıl kısıldı', 'Makine ve tüketim malı ithalatı ' + CW.dateStr(s.flags.importFreeze) + '\'e kadar %' + Math.round((1 - CW.TUNE.fx.freezeMult) * 100) + ' azaltıldı; sonra politika eski hâline döner.', 'economy'); } }, // V0.8.3: önceden ithalat politikası kalıcı olarak kapanıyordu
+      { t: 'İthalatı 3 yıl kıs, döviz harcamalarını ertele', eff: function (s) { s.flags.importFreeze = s.t + CW.TUNE.fx.freezeMonths; shockAll(s, -4); CW.Economy.computeBudget(s); CW.note(s, 'economy', 'İthalat 3 yıl kısıldı', 'Makine ve tüketim malı ithalatı ' + CW.ek(CW.dateStr(s.flags.importFreeze), 'e') + ' kadar %' + Math.round((1 - CW.TUNE.fx.freezeMult) * 100) + ' azaltıldı; sonra politika eski hâline döner.', 'economy'); } }, // V0.8.3: önceden ithalat politikası kalıcı olarak kapanıyordu
       { t: 'Batı bankalarından borçlan (3.000 milyon $, %8,5)', eff: function (s) { s.econ.reserves += 3000; s.econ.debt.push({ id: CW.uid(s, 'd'), kind: 'ext', lender: 'Batı bankaları konsorsiyumu', principal: 3000, rate: 0.085, term: 96, left: 96 }); } },
       { t: 'OPEC\'teki dostlarla üretim kısıntısı pazarlığı (%35 şans)', eff: function (s) { if (CW.chance(s, 0.35)) { s.flags.oilWar = s.t - 200; CW.hist(s, 'Sovyet diplomasisi OPEC\'te üretim kısıntısı sağladı.', 2, 'economy'); } else { s.culture.prestige -= 2; CW.news(s, 'OPEC\'te Sovyet girişimi sonuçsuz kaldı', null, 1, 'economy'); } } }
     ] });

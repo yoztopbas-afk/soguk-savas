@@ -13,7 +13,9 @@
     ['satisfaction', 'control', 'partySupport', 'power'].forEach(function (k) { if (s[k] !== undefined) add(k, s[k], 0, 100); });
     if (s.tension !== undefined) add('tension', s.tension, 0, 100);
     var e = s.econ; if (e) { add('econ.gdp', e.gdp, 0, 1e7); add('econ.P', e.P, 0, 1e6); add('econ.shortage', e.shortage, 0, 1); add('econ.reserves', e.reserves, -1e7, 1e9); }
-    Object.keys(s.ties || {}).forEach(function (k) { var r = s.ties[k]; [0, 1].forEach(function (i) { add('ties.' + k + '.tr.' + i, r.tr[i], -100, 100); add('ties.' + k + '.dep.' + i, r.dep[i], 0, 100); }); add('ties.' + k + '.trade', r.trade, 0, 100); }); // V0.9
+    // V0.10: yol metni yalnızca ihlalde kurulur (binlerce çiftte her ay metin birleştirmek pahalı)
+    var good = function (v, lo, hi) { return v >= lo - 1e-9 && v <= hi + 1e-9; };
+    Object.keys(s.ties || {}).forEach(function (k) { var r = s.ties[k]; if (good(r.tr[0], -100, 100) && good(r.tr[1], -100, 100) && good(r.dep[0], 0, 100) && good(r.dep[1], 0, 100) && good(r.trade, 0, 100) && typeof r.trade === 'number' && typeof r.tr[0] === 'number' && typeof r.tr[1] === 'number' && typeof r.dep[0] === 'number' && typeof r.dep[1] === 'number') return; [0, 1].forEach(function (i) { add('ties.' + k + '.tr.' + i, r.tr[i], -100, 100); add('ties.' + k + '.dep.' + i, r.dep[i], 0, 100); }); add('ties.' + k + '.trade', r.trade, 0, 100); }); // V0.9
     Object.keys(s.countries).forEach(function (id) {
       var c = s.countries[id]; if (!c || !c.alive || id === 'SU') return;
       add('countries.' + id + '.left', c.left, 0, 1);

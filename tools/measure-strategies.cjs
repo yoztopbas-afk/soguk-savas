@@ -1,0 +1,89 @@
+// V0.10 strateji ölçümü (1953–2006): altı oynayış tarzı, aynı tohumlarda. Yalnızca ölçer; oyunun katsayılarını değiştirmez.
+// Kullanım: node tools/measure-strategies.cjs <tohum> <diplomat|stalinist|asker|reformist|cin|uzlasma|pasif> [bakanlik|elle] [ay]
+// Her zincir için kaynağı da yazar: eylem (oyuncunun doğrudan işlemi), secim (stratejinin karar dosyasındaki tercihi),
+//  varsayilan (bakanlığın varsayılan cevabı), kendiliginden (oyuncu kararı olmadan açılan taahhüt).
+const [seed, strat, bak, lim] = process.argv.slice(2);
+const CW = require('../tests/load.cjs')(), AP = require('../tests/autoplay.cjs'); CW.buildMapIndex(); CW.Guard.test = true;
+const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), E = CW.Economy, D = CW.Diplomacy, Po = CW.Politics;
+{ const r = CW.FX.setAuto(s, bak !== 'elle', 1000, 'balanced'); if (r && r.ok === false) throw new Error(r.msg); }
+const has = k => s.countries[k] && s.countries[k].alive && s.rel[k];
+const WEST = ['FRA', 'BRD', 'GBR', 'ITA'], SOUTH = ['EGY', 'IND', 'IDN', 'IRQ', 'DZA', 'SYR', 'GHA', 'IRN', 'SAU', 'VEN'];
+const pact = (k, cl) => has(k) && D.propose(s, { parties: ['SU', k], clauses: cl, months: 60 });
+const trade = (k, lvl) => pact(k, [{ type: 'trade', from: 'SU', to: k, lvl: lvl || 1 }, { type: 'cultural', from: 'SU', to: k }]);
+const partner = k => { if (!has(k)) return; const st = s.countries[k].suStatus || 'none', n = { none: 'econ', econ: 'strategic', strategic: 'ally' }[st]; if (n) D.proposeStatus(s, k, n); };
+const set = o => Object.keys(o).forEach(k => E.setPolicy(s, k, o[k]));
+let lawTry = 0, lawNo = 0, lawBlock = 0;
+const law = list => { for (const [l, to] of list) { const d = to - s.laws[l]; if (!d || s.pendingLaws.some(p => p.law === l)) continue; if (list.dir && Math.sign(d) !== list.dir) continue; const r = Po.proposeLaw(s, l, s.laws[l] + Math.sign(d), false); lawTry++; if (r.ok) return; lawNo++; if (/ittifak|engelle/i.test(r.msg)) lawBlock++; } };
+const pack = (list, amt) => { const c = list.filter(k => has(k) && !CW.FX.packCheck(s, k, amt))[0]; if (c) CW.FX.pack(s, c, amt); };
+// Seçenek tercihleri: karar dosyasında metni ilk tutan seçenek; yoksa varsayılan
+const S = {
+  diplomat: { want: [/ortak mülkiyet|reforma bağla|Kabul et|kabul et|İmzala|eşit|paketi|kampanyaya katıl|Teklifi karşıla|ortak ödeme|Oy hakkını/i], act: i => {
+    if (i === 6) set({ social: 0.07, invest: 0.13 });
+    if (i % 12 === 5) SOUTH.concat(WEST).forEach((k, n) => { if (n % 4 === (i / 12 | 0) % 4) { trade(k, 1); D.act(s, 'visit', k); } });
+    if (i % 36 === 20) pack(SOUTH, 1000);
+    if (i % 12 === 8) SOUTH.concat(['YUG', 'AFG', 'FRA', 'ITA']).forEach(k => partner(k));
+    if (i === 60) D.createOrg(s, { name: 'Güney Ekonomik Birliği', type: 'economic', ben: Object.keys(CW.DATA.orgBenefits).filter(b => b !== 'defense').slice(0, 3), invite: SOUTH.filter(has), id: 'SEB' });
+    if (i > 60 && i % 24 === 11) SOUTH.concat(['YUG', 'FIN', 'AFG']).forEach(k => { if (has(k)) { D.inviteOrg(s, 'SEB', k); D.inviteOrg(s, 'COMECON', k); } });
+    if (i % 24 === 7) CW.FX.bankFound(s);
+    if (i % 24 === 23) law([['prices', 1], ['planning', 2], ['press', 2], ['foreigntrade', 1], ['participation', 2]]);
+  } },
+  stalinist: { want: [/Sıkıyönetim|Askerî|bastır|Tasfiye|karşı koy|Yönetimi değiştir|Reddet|ısrar|kampanya/i], act: i => {
+    if (i === 6) set({ defense: 0.12, intel: 0.01, social: 0.05, invest: 0.15 });
+    if (i % 24 === 23) law([['leadership', 2], ['press', 0], ['security', 0], ['religion', 0], ['federal', 0]]);
+    if (i % 48 === 30) { const c = CW.Ambition.members(s).sort((a, b) => a.loyal - b.loyal)[0]; if (c && c.loyal < 40) Po.demote(s, c.id, s.laws.security < 2 && s.power >= 45); }
+    if (i % 60 === 40) SOUTH.forEach(k => trade(k, 1));
+  } },
+  asker: { want: [/güvenlik sözü|Askerî|modernizasyon|geri ver|Reddet|destek/i], act: i => {
+    if (i === 6) set({ defense: 0.14, science: 0.016 }); if (i === 120) set({ defense: 0.17 });
+    if (i % 24 === 11) SOUTH.forEach(k => { if (has(k)) { trade(k, 1); D.act(s, 'arms', k); partner(k); } });
+    if (i % 12 === 3) s.wars.filter(w => w.active && w.a.concat(w.b).indexOf('SU') < 0).slice(0, 2).forEach(w => { const o = CW.Military.options(s, w).filter(x => !x.dis && !x.why)[1]; if (o) CW.Military.act(s, w.id, o.id || o.k); });
+  } },
+  reformist: { want: [/reform|devret|savun|Kabul et|İmzala|özerk/i], act: i => {
+    if (i === 6) set({ social: 0.08, invest: 0.12 }); if (i === 30) set({ defense: 0.06 });
+    if (i % 12 === 11) law([['press', 2], ['planning', 1], ['prices', 1], ['security', 2], ['participation', 1], ['rights', 1], ['agri', 2], ['ownership', 1], ['planning', 2], ['participation', 2], ['press', 3], ['federal', 2], ['participation', 3], ['press', 4]]);
+    if (i % 40 === 39) WEST.concat(['IND', 'YUG']).forEach(k => trade(k, 1));
+  } },
+  cin: { want: [/eşit|Teklifi karşıla|Kabul et|ortak|paketi/i], act: i => {
+    if (i % 24 === 5) { trade('CHN', 2); D.act(s, 'visit', 'CHN'); pact('CHN', [{ type: 'tech', from: 'SU', to: 'CHN', field: 'industry' }]); }
+    if (i % 48 === 17) { D.act(s, 'aid', 'CHN'); pact('CHN', [{ type: 'credit', from: 'SU', to: 'CHN', amt: 300, rate: 0.02, years: 10 }]); }
+    if (i % 24 === 11) ['PRK', 'VDN', 'MNG', 'IND', 'IDN'].forEach(k => { trade(k, 1); partner(k); });
+    if (i % 24 === 15 && has('CHN')) D.inviteOrg(s, 'COMECON', 'CHN');
+  } },
+  uzlasma: { want: [/Kabul et|İmzala|ortak|katıl|Açılımı Merkez|reform/i], act: i => {
+    if (i === 12) set({ defense: 0.075 }); if (i === 60) set({ defense: 0.055, social: 0.075 });
+    if (i % 6 === 2) D.act(s, 'visit', 'USA');
+    if (i % 24 === 9) { WEST.forEach(k => { trade(k, 1); D.act(s, 'visit', k); }); pact('USA', [{ type: 'trade', from: 'SU', to: 'USA', lvl: 1 }, { type: 'cultural', from: 'SU', to: 'USA' }]); }
+    if (i % 60 === 33) pact('USA', [{ type: 'nonaggression', from: 'SU', to: 'USA' }]);
+    if (i % 36 === 23) law([['press', 1], ['prices', 1], ['planning', 1], ['foreigntrade', 1], ['security', 1], ['press', 2]]);
+  } },
+  pasif: { want: [], act: () => {} }
+}[strat];
+if (!S) throw new Error('Bilinmeyen strateji: ' + strat);
+// ---------- Kaynak izleme (yalnız ölçüm) ----------
+let ctx = 'kendiliginden'; const born = [], fired = {}, chain = [], lines = {}, wins = [], sat = {}, yr = () => CW.year(s.t);
+const add0 = CW.Conseq.add; CW.Conseq.add = function (x, kind, cid, o) { const old = CW.Conseq.find(x, kind, cid), r = add0(x, kind, cid, o); if (r && r !== old) born.push({ k: kind, c: cid, t: x.t, src: ctx, ev: evNow }); return r; };
+let evNow = '';
+const queue0 = CW.Events.queue; CW.Events.queue = function (x, ev, cx) { if (/^cq_/.test(ev)) { const b = born.filter(y => y.c === cx.cid && y.t === cx.from).pop() || {}; chain.push({ y: CW.year(x.t), ev: ev.slice(3), c: cx.cid, src: b.src || '?', kaynak: b.ev || '' }); } return queue0.apply(this, arguments); };
+const MINE = /^(cq_|bl_|coop_|heir_race|amb_|al_|sat_crisis|poland_october|hungary_crisis|prague|sino_|china_|us_)/;
+const decide = x => { let g = 0; while (x.decisions.length && g++ < 30 && x.phase === 'play') { const d = x.decisions[0], nm = d.ev || d.kind; fired[nm] = (fired[nm] || 0) + 1; evNow = nm;
+  if (S.want.length && d.kind === 'event' && MINE.test(nm)) { const o = CW.Events.options(x, d), i = o.findIndex(v => !v.why && S.want.some(w => w.test(v.t))); if (i >= 0) { ctx = 'secim'; const ok = CW.Events.choose(x, d.id, i).ok; ctx = 'kendiliginden'; if (ok) continue; } }
+  ctx = 'varsayilan'; const rest = x.decisions.splice(1); AP.autoDecide(CW, x); x.decisions = x.decisions.concat(rest); ctx = 'kendiliginden'; } evNow = ''; };
+// ---------- Kampanya ----------
+const fx = { lt3: 0, cut: 0, arr: 0, food: 0, minCover: 99, n: 0, serv: 0 }, pw = { min: 100, lt50: 0, throne: 0, n: 0 }; let resMax = 0, tens = 0, tr = 0, usAll = 0;
+const N = +lim || 634, t0 = Date.now();
+for (let i = 0; i < N; i++) {
+  if (s.phase !== 'play') { const T = s.over && s.over.type; wins.push(T + '@' + yr()); if (!s.over || !CW.Turn.CONTINUABLE[T]) break; if (CW.Turn.cont) CW.Turn.cont(s); else s.phase = 'play'; if (s.phase !== 'play') break; }
+  CW.Turn.advanceMonth(s, decide); if (s.phase !== 'play') continue; ctx = 'eylem'; S.act(i); ctx = 'kendiliginden';
+  const e = s.econ, t = e.trade || {}, cov = e.reserves / Math.max(1, (t.imp || 0) / 12); fx.n++;
+  if (i > 36) { if (cov < 3) fx.lt3++; fx.minCover = Math.min(fx.minCover, cov); if (e.importCut > 0) fx.cut++; if (e.arrears > 0) fx.arr++; if (e.reserves < (t.debtServ || 0)) fx.serv++; if (e.foodBal < 0.985) fx.food++; }
+  pw.n++; pw.min = Math.min(pw.min, s.power); if (s.power < 50) pw.lt50++; CW.Ambition.members(s).forEach(c => { if (c.goal && c.goal.k === 'throne') pw.throne = Math.max(pw.throne, c.goal.prog); });
+  const U = s.uss, L = U ? (U.on ? U.on.map(z => z.k) : U.cur ? [U.cur.k] : []) : []; L.forEach(k => lines[k] = (lines[k] || 0) + 1); if (L.length) usAll++;
+  resMax = Math.max(resMax, e.reserves); tens += s.tension; if (s.t % 120 === 0) sat[yr()] = Math.round(s.satisfaction);
+}
+const f = re => Object.entries(fired).filter(([k]) => re.test(k)).reduce((a, b) => a + b[1], 0), by = {}; chain.forEach(c => by[c.src] = (by[c.src] || 0) + 1);
+console.log(JSON.stringify({ strateji: strat, tohum: +seed, doviz: bak === 'elle' ? 'elle' : 'bakanlik', bitis: CW.dateStr(s.t), son: wins, zafer: (s.vic && s.vic.won || []), rejim: Po.regime(s), yasalar: s.laws,
+  zincir: { n: chain.length, kaynak: by, liste: chain, acilan: born.length }, ittifak: s.palli ? s.palli.n || 0 : 0, siyasiFatura: f(/^al_/), engellenen: s.palli ? s.palli.blk || 0 : 0, meydanOkuma: f(/^amb_challenge/), ayaklanma: f(/revolt|plot/), veliaht: f(/^heir_race/), lider: s.leaders.length, yasa: { deneme: lawTry, ret: lawNo, ittifakEngeli: lawBlock },
+  guc: { enAz: Math.round(pw.min), alti50Ay: pw.lt50, enYuksekAday: Math.round(pw.throne) }, abd: { ay: lines, tepkiliAy: usAll, olay: Object.keys(fired).filter(k => /^us_|^coop_/.test(k)) }, blokKrizi: s.blocs ? s.blocs.log.map(l => CW.year(l.t) + ' ' + l.cid + ' ' + l.k + ' ' + l.res) : [],
+  rezerv: { son: Math.round(s.econ.reserves), enYuksek: Math.round(resMax), enAzAyIthalat: +fx.minCover.toFixed(1), ucAyAltiAy: fx.lt3, yillikBorcAltiAy: fx.serv, ithalatKesintiAy: fx.cut, gecikmeAy: fx.arr, gidaAcigiAy: fx.food, ithalatYil: Math.round((s.econ.trade || {}).imp || 0), harcama: Object.fromEntries(Object.entries((s.fx || {}).tot || {}).map(([k, v]) => [k, Math.round(v)])) },
+  dunya: { ortak: CW.USStrat.partners(s).length, pay: +(CW.Victory.worldShare ? (x => typeof x === 'number' ? x : x.su || 0)(CW.Victory.worldShare(s)) : 0).toFixed(3), gerilimOrt: Math.round(tens / Math.max(1, fx.n)), cinGuven: has('CHN') ? Math.round(s.rel.CHN.SU.trust) : null, kopus: !!s.flags.sinoSplit, abdGuven: Math.round(s.rel.USA ? s.rel.USA.SU.trust : 0) },
+  toplum: { asama: CW.Society.stage(s), memnuniyet: sat, son: Math.round(s.satisfaction), parti: Math.round(s.partySupport) }, gsyh: Math.round(s.econ.gdp), guard: (CW.Guard.errors || []).length, gecersiz: AP.badNumbers(s).length, uygulanamayan: AP.failures.length, kayitKB: Math.round(JSON.stringify(s).length / 1024), sn: Math.round((Date.now() - t0) / 1000) }));
