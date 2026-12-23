@@ -115,6 +115,7 @@
     if (f === 'reform' || f === 'techno') { var sat = (s.satisfaction - 50) * 0.3; t += sat; why.push(['Halk memnuniyeti', sat]); }
     if (s.satisfaction < 30 && f !== 'reform' && f !== 'techno') { var ds = -(30 - s.satisfaction) * 0.4; t += ds; why.push(['Halk huzursuzluğu ve düzen kaygısı', ds]); }
     if (f === 'hard' && s.flags.destalin) { t -= 12; why.push(['Destalinizasyon', -12]); }
+    var lna = CW.Line ? CW.Line.app(s, f) : 0; if (lna) { t += lna; why.push(['Moskova\'nın çizgisi', lna]); } // V0.10.3
     var pres = (s.culture.prestige || 0) * 0.3; t += pres; why.push(['Uluslararası prestij', pres]);
     var pcr = s.plan && s.plan.cred ? s.plan.cred * ({ appar: 1, techno: 0.8, hard: 0.6 }[f] || 0.3) : 0; t += pcr; why.push(['Beş yıllık planın itibarı', pcr]); // V0.8.7
     var sh = s.factions[f].shock || 0; why.push(['Son kararlar', sh]);
@@ -194,7 +195,7 @@
   Po.progressTerm = function (s) { var e = s.econ; if (!e.lsSlow) return 0; var gr = (e.ls / e.lsSlow - 1) / 5; return CW.clamp((gr - 0.015) * 200, -5, 5); };
   Po.expectStep = function (s) {
     var e = s.econ, L = s.laws;
-    e.expect += (e.ls * (1.012 + 0.03 * L.press + 0.02 * (s.culture.exchange ? 1 : 0) + (s.culture.filmEmbargoSU ? -0.01 : 0.01)) - e.expect) * 0.015;
+    e.expect += (e.ls * (1.012 + (CW.Line ? CW.Line.eff(s, 'exp') : 0) + 0.03 * L.press + 0.02 * (s.culture.exchange ? 1 : 0) + (s.culture.filmEmbargoSU ? -0.01 : 0.01)) - e.expect) * 0.015;
   };
 
   Po.month = function (s) {
@@ -215,7 +216,7 @@
       r.sat += (CW.clamp(tgt, 0, 100) - r.sat) * 0.12; r.shock = (r.shock || 0) * 0.9;
       var tTrust = 55 + (r.sat - 50) * 0.6 - r.nat * 0.35 + L.federal * 6 + r.autonomy * 6 - (r.repressed || 0) + (CW.Empire ? CW.Empire.trustOff(r) * 0.5 + (r.voice ? 5 : 0) : 0);
       r.trust += (CW.clamp(tTrust, 0, 100) - r.trust) * 0.05;
-      var natT = r.nat + (L.press >= 3 ? 0.25 : L.press >= 2 ? 0.08 : -0.03) + (r.trust < 40 ? 0.1 : -0.05) - (r.autonomy * 0.03) + (r.repressed ? 0.05 : 0) + (CW.USPol ? CW.USPol.infoNat(s, r) : 0) + (CW.Real ? CW.Real.demoNat(s, r) : 0);
+      var natT = r.nat + (L.press >= 3 ? 0.25 : L.press >= 2 ? 0.08 : -0.03) + (r.trust < 40 ? 0.1 : -0.05) - (r.autonomy * 0.03) + (r.repressed ? 0.05 : 0) + (CW.USPol ? CW.USPol.infoNat(s, r) : 0) + (!russian && CW.Line ? CW.Line.eff(s, 'nat') : 0) + (CW.Real ? CW.Real.demoNat(s, r) : 0);
       if (!russian) { if (r.nat0 === undefined) r.nat0 = Math.max(10, r.nat); var floor = r.nat0 * (r.econ ? 0.7 : 0.45) + (s.dissent || 0) * 0.12; if (natT < floor) natT += (floor - natT) * 0.03; r.nat = CW.clamp(natT, 0, 100); } else r.nat = CW.clamp(r.nat + (L.press >= 3 && s.flags.russianSov ? 0.1 : -0.02), 0, 100);
       r.wealth += 0.0004 * r.invest + 0.0001 * (e.growth - 0.02) * 10;
       r.repressed = Math.max(0, (r.repressed || 0) - 0.3);
@@ -232,6 +233,7 @@
     var secHead = s.chars[s.inst.security.head];
     var ctl = [86, 72, 56, 42][L.security] + s.econ.policy.intel * 600 - 3 * L.press - s.unrest * 0.5 + (s.partySupport - 50) * 0.15 + (secHead && secHead.loyal > 50 ? 4 : -8);
     ctl -= 10 * Math.max(0, (s.econ.shortage || 0) - 0.3); // V0.8.1: karaborsa ve yolsuzluk
+    ctl += CW.Line ? CW.Line.eff(s, 'ctl') : 0; // V0.10.3: çizginin artısı ya da eksisi
     ctl -= (s.flags.erosion || 0); // V0.5.3: kronik hoşnutsuzlukla aşınan dayanak
     s.control += (CW.clamp(ctl, 5, 100) - s.control) * 0.1;
     // Hizipler
@@ -249,7 +251,7 @@
     // Liderlik gücü
     var loyalHeads = Object.keys(s.inst).filter(function (k) { var h = s.chars[s.inst[k].head]; return h && h.loyal > 55; }).length;
     var tenure = (s.t - s.leaders[s.leaders.length - 1].from) / 12;
-    var pt = 20 + 0.35 * s.partySupport + 3 * loyalHeads + Math.min(15, tenure * 2) + [0, 10, 20][L.leadership] + (secHead && secHead.loyal > 55 ? 6 : -6) - (L.participation >= 2 ? 8 : 0);
+    var pt = 20 + 0.35 * s.partySupport + 3 * loyalHeads + Math.min(15, tenure * 2) + [0, 10, 20][L.leadership] + (secHead && secHead.loyal > 55 ? 6 : -6) - (L.participation >= 2 ? 8 : 0) + (CW.Line ? CW.Line.eff(s, 'pow') : 0);
     s.power += (CW.clamp(pt, 0, 100) - s.power) * 0.05;
     // Kurumların adları
     Po.instNames(s);

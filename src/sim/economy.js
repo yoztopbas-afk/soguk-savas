@@ -86,7 +86,7 @@
     var aut = (s.inst.economy.autonomy - 1) * 0.01;
     // V0.8.1: kıtlığın gerçek sonuçları — alınacak mal yoksa çalışma isteği düşer; kronik kıtlık bunu kalıcılaştırır
     var TS = CW.TUNE.short; e.shortDrag = Math.min(TS.dragMax, TS.dragSlope * Math.max(0, (e.shortage || 0) - TS.dragKnee) + TS.dragChronic * (e.shortAcc || 0)); // en fazla %6 (kalibrasyon: kıtlık sarmalı yaratmamalı)
-    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag;
+    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag + (CW.Line ? CW.Line.eff(s, 'eff') : 0); // V0.10.3: teknokrat çizginin küçük artısı
   };
 
   // V0.9 (§13.4): keşif ile ekonomide kullanım ayrı süreçler. Üretim verimliliği araştırma düzeyinden değil yaygınlaşma

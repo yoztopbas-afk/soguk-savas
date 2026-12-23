@@ -2516,7 +2516,45 @@ T('V0.10.2 tempo: yıl kalabalıksa ülkelerin aciliyeti olmayan talepleri ertes
 T('V0.10.2 kayıt: yeni alanları olmayan V0.10.1 durumu sorunsuz ilerler ve kaydedilip açılır', () => {
   const s = satPlay(628); delete s.econ.shortSm; delete s.econ.impSm; delete s.econ.oilSm; delete s.us.vote; if (s.uss) delete s.uss.met; if (s.fx) { delete s.fx.built; delete s.fx.projects; } delete s.fa; run(s, 6);
   const r = CW.Save.deserialize(CW.Save.serialize(s)); return { ok: s.phase === 'play' && r.ok && isFinite(s.satisfaction) && isFinite(s.econ.reserves), info: 'memnuniyet ' + CW.fmt(s.satisfaction) };
-});T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
+});
+// ================= V0.10.3 Aşama 1: Moskova'nın çizgisi ve uyum =================
+const LAWSET = { stalin: { leadership: 2, security: 0, press: 0, religion: 0, federal: 0 }, kolektif: {}, teknokrat: { planning: 1, prices: 1, foreigntrade: 1, agri: 1, security: 1 }, reformist: { press: 3, participation: 2, security: 2, rights: 2, religion: 2 } };
+const withLine = (seed, k) => { const s = satPlay(seed); Object.assign(s.laws, LAWSET[k]); s.line.p = CW.Line.targets(s); s.line.k = k; return s; };
+T('V0.10.3 çizgi: dört çizgi yasalardan ve kararlardan hesaplanır, yavaş değişir, nedenini yazar; menüden seçilmez', () => {
+  const Ln = CW.Line, got = {}, mon = {}; let ok = true;
+  Object.keys(LAWSET).forEach(k => { const s = satPlay(700); Object.assign(s.laws, LAWSET[k]); const k0 = s.line.k; let n = 0; while (s.line.k !== k && n < 90) { s.t++; Ln.month(s); n++; } const V = Ln.view(s); got[k] = V.why.slice(0, 2).join(', '); mon[k] = n; ok = ok && s.line.k === k && V.why.length > 0 && (k === 'kolektif' ? n === 0 && k0 === k : n >= 6 && n <= 60) && V.pro && V.con; });
+  const s = satPlay(700), a = Ln.targets(s).reformist; s.flags.destalin = s.t; const T1 = Ln.targets(s); ok = ok && T1.reformist > a && Ln.parts(s).stalin.some(x => x[1] < 0 && /reddedilmesi/.test(x[0])) && !Object.keys(Ln).some(x => /^set/.test(x));
+  return { ok, info: JSON.stringify(mon) + ' ay; ' + Object.keys(got).map(k => k + ': ' + got[k]).join(' | ') };
+});
+T('V0.10.3 uyum: uydularda s.sats[].lt temel alınır, güvene ve havaya adlandırılmış kalem girer; Hindistan ve Meksika\'dan uyum beklenmez', () => {
+  const Ln = CW.Line, W = CW.World, s = withLine(701, 'reformist'), item = id => JSON.stringify(W.explain(s, id, 'SU')).indexOf('çizgi uyumu') >= 0;
+  s.sats.POL.lt = 'reform'; s.sats.HUN.lt = 'hard'; const p = Ln.fit(s, 'POL'), h = Ln.fit(s, 'HUN'), m = CW.Powers.satTarget(s, 'HUN').parts.find(x => /çizgi uyumu/.test(x[0]));
+  s.countries.IND.suStatus = 'ally'; s.countries.MEX.suStatus = 'strategic'; const free = !Ln.fit(s, 'IND') && !Ln.fit(s, 'MEX') && !Ln.countryLine(s, 'IND') && !item('IND');
+  const t0 = W.explain(s, 'HUN', 'SU').T.trust; s.line.k = 'stalin'; const t1 = W.explain(s, 'HUN', 'SU').T.trust, noStore = Object.keys(s.line).sort().join();
+  return { ok: p.v === 2 && h.v === -2 && m && m[1] < 0 && free && item('HUN') && t1 > t0 + 8 && Ln.of(s, 'CHN') === 'hard' && Ln.of(s, 'YUG') === 'national' && noStore === 'cong,k,p,sch,since,w', info: 'Macaristan güveni ' + t0.toFixed(0) + ' → ' + t1.toFixed(0) + '; ' + Ln.countryLine(s, 'HUN').t };
+});
+T('V0.10.3 araçlar: kongre, kadro eğitimi ve yakın kanat bütçeden ödenir, tekrarlandıkça zayıflar, ters tepebilir; yapılamayan işlem hiçbir şey harcamaz', () => {
+  const Ln = CW.Line, seen = {}; let bad = '', g = [];
+  for (let i = 0; i < 40; i++) {
+    const s = withLine(702, 'reformist'); for (let k = 0; k < i; k++) CW.rng(s); const S = s.sats.HUN; S.lt = 'hard'; const f0 = s.flags.festivalCost || 0;
+    const c1 = Ln.congressInfo(s).gain, p0 = s.power, r = Ln.holdCongress(s); if (!r.ok || !(s.flags.festivalCost > f0)) bad = 'kongre'; seen[s.power < p0 ? 'kongreTers' : 'kongre'] = 1; const c2 = Ln.congressInfo(s).gain; if (!(c2 < c1)) bad = 'kongre azalmıyor'; g = [c1, c2];
+    const v0 = Ln.fit(s, 'HUN').v, tr = Ln.train(s, 'HUN'); if (!tr.ok || !(Ln.fit(s, 'HUN').v > v0)) bad = 'eğitim'; seen[/karışma/.test(tr.msg) ? 'egitimTers' : 'egitim'] = 1;
+    const m0 = S.mood, w = Ln.wing(s, 'HUN'); if (!w.ok) bad = 'kanat'; seen[S.lt === 'reform' ? 'kanat' : 'kanatTers'] = 1; if (S.lt !== 'reform' && !(S.mood < m0)) bad = 'kanat bedelsiz';
+  }
+  const s = withLine(703, 'stalin'), a = JSON.stringify(s), no = [Ln.train(s, 'IND'), Ln.wing(s, 'IND'), Ln.wing(s, 'POL'), Ln.train(s, 'POL'), Ln.wing(s, 'CHN')]; if (no.some(x => x.ok || !x.msg) || JSON.stringify(s) !== a) bad = 'başarısız işlem durumu değiştirdi';
+  return { ok: !bad && Object.keys(seen).length === 6, info: (bad || 'altı sonuç da görüldü') + '; kongrenin katkısı ' + g.join(' → ') + '; ' + no[2].msg };
+});
+T('V0.10.3 çizgi: her çizginin hem artısı hem eksisi gerçekten uygulanır; Stalinizm yalnız ceza, reform yalnız ödül değildir', () => {
+  const Ln = CW.Line, o = {}; let ok = true;
+  Object.keys(LAWSET).forEach(k => { const E = Ln.EFF[k], plus = (E.ctl > 0) + (E.soft > 0) + (E.eff > 0) + (E.pow > 0) + Object.values(E.app || {}).filter(v => v > 0).length, minus = (E.ctl < 0) + (E.soft < 0) + (E.dis > 0) + (E.pow < 0) + (E.exp > 0) + (E.nat > 0) + Object.values(E.app || {}).filter(v => v < 0).length, f = Object.values(Ln.FIT[k]); ok = ok && plus > 0 && minus > 0 && f.some(v => v > 0) && f.some(v => v < 0); o[k] = plus + '/' + minus; });
+  const go = k => { const s = withLine(704, 'kolektif'); s.line.k = k; s.line.p = { stalin: 0, kolektif: 0, teknokrat: 0, reformist: 0 }; s.line.p[k] = 100; for (let i = 0; i < 12; i++) { s.line.k = k; s.line.p[k] = 100; run(s, 1); } return s; }, R = {}; Object.keys(LAWSET).forEach(k => { R[k] = go(k); });
+  return { ok: ok && R.stalin.control > R.reformist.control + 2 && R.reformist.culture.soft > R.stalin.culture.soft + 2 && R.teknokrat.econ.sysEff > R.kolektif.econ.sysEff && R.teknokrat.econ.expect > R.kolektif.econ.expect && R.kolektif.factions.appar.app > R.stalin.factions.appar.app, info: 'artı/eksi ' + JSON.stringify(o) + '; kontrol ' + Object.values(R).map(s => s.control.toFixed(0)).join('/') + ', itibar ' + Object.values(R).map(s => s.culture.soft.toFixed(0)).join('/') };
+});
+T('V0.10.3 kayıt: çizgisi olmayan eski durumda alan ilk ayda oluşur; okuma işlevleri durumu değiştirmez', () => {
+  const Ln = CW.Line, s = satPlay(705); delete s.line; const a = JSON.stringify(s); Ln.view(s); Ln.fit(s, 'POL'); Ln.countryLine(s, 'CHN'); Ln.congressInfo(s); Ln.trainInfo(s, 'POL'); Ln.wingInfo(s, 'POL'); Ln.targets(s); CW.World.explain(s, 'POL', 'SU'); const pure = JSON.stringify(s) === a;
+  run(s, 1); const r = CW.Save.deserialize(CW.Save.serialize(s)); return { ok: pure && !!s.line && s.line.k === 'kolektif' && r.ok && CW.Save.VERSION === 3 && CW.Save.SCHEMA === '0.9', info: 'çizgi ' + s.line.k };
+});
+T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
 // V0.8.3: sonuç listesi önceden V0.7 testlerinden ÖNCE yazdırılıyordu; V0.7+ testlerinin adları çıktıda görünmüyordu (toplam doğruydu)

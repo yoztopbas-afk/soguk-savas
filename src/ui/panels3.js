@@ -27,6 +27,7 @@
       h += '<h3>Uydu ülke durumu</h3><div class="grid3">' + kpi('Yönetim çizgisi', CW.Powers.LINE[S.lt]) + kpi('Halk havası', CW.fmt(S.mood) + '/100', S.mood < 36 ? 'neg' : S.mood > 60 ? 'pos' : '', 'Hedef ' + CW.fmt(T.t) + '. 36\'nın altında reform hareketi, grev ya da ulusal çizgi krizi çıkabilir.') + kpi('Batı\'ya döviz borcu', '%' + CW.fmt(S.wdebt * 100) + ' GSYH', S.wdebt > 0.15 ? 'neg' : '') + '</div>';
       h += '<table class="small">' + T.parts.map(function (p) { return '<tr><td>' + E(p[0]) + '</td><td class="r ' + (p[1] > 0 ? 'pos' : 'neg') + '">' + CW.sgn(p[1], 0) + '</td></tr>'; }).join('') + '</table>';
     } else if (ag) h += '<div class="small" style="margin-top:6px"><span class="muted">Gündemi:</span> ' + E(ag) + '</div>';
+    if (U.fitLine) h += U.fitLine(s, c.id); // V0.10.3
     return h;
   };
 
