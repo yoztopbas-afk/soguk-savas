@@ -64,7 +64,7 @@ Son tam koşu: kod commit'i `1a303e0`, 14 işin 14'ü geçti (unit 371/371, 21 b
 
 ## 5. Nerede kaldık
 
-V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitti. Oyun testinde bulunan on eksik `v0.10.1` dalında düzeltildi. V0.10.2 (oyunun ortası) kodlandı ve ölçüldü. `main` hâlâ V0.9.7.1.
+V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitti. Oyun testinde bulunan on eksik `v0.10.1` dalında düzeltildi. V0.10.2 (oyunun ortası) kodlandı ve ölçüldü. V0.10.1 24 Aralık 2026'da `main`'e birleşti (PR #7, etiket ve Release `v0.10.1`); `main` artık V0.10.1.
 
 | İncelemedeki sorun | Durum |
 |---|---|
@@ -76,7 +76,7 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 
 ## 6. Sıradaki işler
 
-1. `v0.10.1` → `main` birleştirme, `v0.10.1` etiketi ve Release: kullanıcı 23 Aralık 2026'da onayladı; GitHub girişi (`gh auth login`) bekliyor. `v0.10.2`'nin birleştirilmesi ayrıca onay ister.
+1. Kullanıcı onaylarsa `v0.10.2` → `main` için PR. Birleştirme, `v0.10.2` etiketi ve derlenmiş HTML'li GitHub Release onay ister.
 2. Diplomat oyunda reform zaferi enflasyon koşulu yüzünden gelmiyor (0/3). Enflasyonun nedeni mi, koşul mu değişmeli: kullanıcıya sorulacak.
 3. Sert Stalinist ve askerî botlar altı kampanyanın altısında 1974–1984 arasında çöküyor. Değiştirmeden önce kullanıcının oynayıp görüş vermesi beklenir.
 4. Reformist ve uzlaşmacı oyunlarda yalnız 2 zincir çıkıyor.
