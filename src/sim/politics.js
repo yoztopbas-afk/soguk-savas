@@ -139,7 +139,7 @@
   Po.satCtx = function (s) {
     var e = s.econ, reps = Object.values(s.reps).filter(function (r) { return r.status === 'member' && !r.econ; });
     var pw = CW.sum(reps, function (r) { return r.pop; }) || 1;
-    return { lsr: e.ls / e.expect, avgW: CW.sum(reps, function (r) { return r.wealth * r.pop; }) / pw, cas: s.counters.casualtiesRecent || 0, buzz: s.culture.buzz || 0, dev: CW.Society ? CW.Society.level(s) : 0 };
+    return { lsr: e.ls / e.expect, avgW: CW.sum(reps, function (r) { return r.wealth * r.pop; }) / pw, cas: s.counters.casualtiesRecent || 0, buzz: s.culture.buzz || 0, dev: CW.Society ? CW.Society.level(s) : 0, qual: CW.Society ? CW.Society.quality(s).v : 0 };
   };
   Po.repSatParts = function (s, r, c) {
     var e = s.econ, L = s.laws; c = c || Po.satCtx(s);
@@ -147,7 +147,8 @@
     var russian = /^R_/.test(r.id);
     var std = [
       ['Temel düzey', 55, 'base'],
-      ['Yaşam standardı ile beklenti farkı', 70 * (c.lsr - 1), 'ls'],
+      ['Yaşam standardı ile beklenti farkı', CW.Society ? CW.Society.gapTerm(70 * (c.lsr - 1)) : 70 * (c.lsr - 1), 'ls'],
+      ['Konut, tüketim malı ve hizmet kalitesi', c.qual || 0, 'qual'], // V0.10.2: refah arttıkça beklenti kaliteye kayar; karşılanınca kalıcı ödül
       ['Son yıllardaki gerçek ilerleme', Po.progressTerm(s), 'progress'], // V0.9.5 (E2)
       ['Tüketim malı kıtlığı ve kuyruklar', e.shortage <= CW.TUNE.short.satKnee ? -CW.TUNE.short.satSlope * e.shortage : -CW.TUNE.short.satSlope * CW.TUNE.short.satKnee - CW.TUNE.short.satAfterKnee * (e.shortage - CW.TUNE.short.satKnee), 'short'], // V0.8.3: 0,3 üstünde azalan ek etki (KALİBRASYON; önceden kıtlık 1,0'da −40)
       ['Gıda açığı', -60 * Math.max(0, 0.98 - e.foodBal), 'food'],

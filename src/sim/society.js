@@ -18,6 +18,33 @@
   S.level = function (s) { var e = s.econ, edu = s.soc ? s.soc.edu : 0; return CW.clamp((e.ls - 1) * T().ls + Math.min(T().eduMax, edu * T().edu), 0, 3); };
   S.stage = function (s) { return Math.min(3, Math.floor(S.level(s) + 1e-9)); };
   S.weight = function (lv, k) { var w = S.W[k]; if (!w) return 1; var i = Math.min(2, Math.floor(lv)), f = lv - i; return w[i] + (w[i + 1] - w[i]) * f; };
+  // V0.10.2: refah arttıkça halk miktardan çok kaliteye bakar: ev, raftaki mal ve hizmet. Her biri kişi başına, 1953 = 1.
+  // Aşama yükseldikçe beklenen düzey de yükselir; karşılanınca kalıcı bir ödül, geride kalınca eksi kalemdir. Yalnız okur.
+  S.QW = { hous: [0.5, 0.4, 0.3, 0.25], goods: [0.4, 0.45, 0.35, 0.3], serv: [0.1, 0.15, 0.35, 0.45] };
+  S.QN = { hous: 'konut', goods: 'tüketim malı', serv: 'sağlık, eğitim ve hizmet' };
+  S.quality = function (s, lv) {
+    var e = s.econ, o = function (k) { return (e.sec[k] && e.sec[k].out) || 0; }, pop = 0, t = T(), i, f, sum = 0; lv = lv === undefined ? S.level(s) : lv;
+    for (var id in s.reps) if (s.reps[id].status === 'member') pop += s.reps[id].pop;
+    var now = { hous: o('housing') / 5, goods: (o('consumer') * (1 - CW.clamp(e.shortage || 0, 0, 0.6)) + (e.consImpR || 0)) / 22, serv: o('social') / 10 }, k = 189 / Math.max(1, pop), r = {};
+    i = Math.min(2, Math.floor(lv)); f = lv - i;
+    ['hous', 'goods', 'serv'].forEach(function (x) { r[x] = now[x] * k / (1 + t[x] * lv); sum += (S.QW[x][i] + (S.QW[x][i + 1] - S.QW[x][i]) * f) * CW.clamp((r[x] - 1) * t.qualK, -1, 1); });
+    // Eksi taraf gelişmişlik kazancının (gain) altında kalır: gelişmek tek başına memnuniyeti düşürmez; karşılanan beklentinin ödülü çok daha büyüktür
+    return { r: r, v: Math.max(sum * t.qualMax / 3, -t.qualMin) * lv };
+  };
+  // Beklenti farkının memnuniyete etkisi: kopma noktasından sonra azalan getiri
+  S.gapTerm = function (x) { var t = T(); return x <= t.lsKnee ? x : t.lsKnee + (x - t.lsKnee) * t.lsSoft; };
+  // "Halk şu an ne istiyor" — tek satır. k: konu, t: metin, ok: her şey karşılanıyorsa true
+  S.want = function (s) {
+    var e = s.econ, lv = S.level(s), Q = S.quality(s, lv).r, L = s.laws, c = [];
+    if (e.foodBal < 0.98) c.push([e.foodBal - 0.35, 'food', 'daha çok gıda', 'Tarım üretimi ihtiyacın ' + CW.ek('%' + CW.fmt(e.foodBal * 100), 'si') + ' kadar.']);
+    if (e.shortage > 0.1) c.push([0.95 - e.shortage, 'short', 'dolu raflar', 'Halkın elinde para var ama alacak mal yok (kıtlık ' + Math.round(e.shortage * 100) + ').']);
+    if ((e.inflAvg || 0) > CW.TUNE.infl.satKnee) c.push([0.95 - e.inflAvg * 2, 'infl', 'fiyatların durmasını', 'Hayat pahalılığı yılda %' + CW.fmt(e.inflAvg * 100) + '.']);
+    if (lv >= 0.5) ['hous', 'goods', 'serv'].forEach(function (k) { if (Q[k] < 1) c.push([Q[k], k, { hous: 'daha iyi konut', goods: 'daha çok ve iyi tüketim malı', serv: 'daha iyi sağlık ve eğitim hizmeti' }[k], 'Şu an beklentinin ' + CW.ek('%' + CW.fmt(Q[k] * 100), 'si') + ' karşılanıyor.']); });
+    if (lv >= 2 && L.rights + L.participation === 0) c.push([0.93, 'free', 'daha çok kişisel hak ve katılım', 'Eğitimli kuşak söz istiyor.']);
+    if (e.ls < e.expect) c.push([0.9 - (1 - e.ls / e.expect), 'ls', 'geçimin düzelmesini', 'Yaşam standardı beklentinin altında.']);
+    c.sort(function (a, b) { return a[0] - b[0]; });
+    return c.length ? { ok: false, k: c[0][1], t: c[0][2], why: c[0][3], more: c.slice(1, 3).map(function (x) { return x[2]; }) } : { ok: true, k: null, t: 'bugünkü düzenin sürmesini', why: 'Konut, mal ve hizmet beklentileri karşılanıyor.', more: [] };
+  };
   // Memnuniyet kalemlerine uygula (Politics.repSatParts içinden)
   var memo = { lv: -1, w: null }; // aynı ayda bütün cumhuriyetler aynı ağırlıkları kullanır (yalnızca hız)
   S.apply = function (s, parts, lv) { if (memo.lv !== lv) { memo.w = {}; Object.keys(S.W).forEach(function (k) { memo.w[k] = S.weight(lv, k); }); memo.lv = lv; } var mw = memo.w; for (var i = 0; i < parts.length; i++) { var p = parts[i], w = mw[p[2]]; if (w !== undefined && w !== 1 && p[1]) p[1] *= w; } parts.push(['Gelişmişliğin kazanımları', T().gain * lv, 'devel']); return parts; };
