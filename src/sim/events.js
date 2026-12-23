@@ -191,7 +191,7 @@
     ] });
   def({ id: 'cuba_missiles', defIdx: 2, cat: 'military', critical: true, once: true, title: 'Küba\'ya füze konuşlandırma önerisi',
     cond: function (s) { var c = C(s, 'CUB'); return c && c.alive && s.rel.CUB.SU.trust > 35 && CW.orient(s, 'CUB') > 0.2 && yr(s) >= 1960 && !s.crisis && s.sci.done.indexOf('icbm') < 0; }, p: function () { return 0.04; },
-    text: 'Savunma Bakanlığı, ABD\'nin Türkiye ve İtalya\'daki füzelerine karşılık Küba\'ya orta menzilli füzeler yerleştirilmesini öneriyor. Havana, ABD işgaline karşı güvence istiyor. Bu adım ciddi bir nükleer kriz doğurabilir.',
+    text: function (s) { return 'Savunma Bakanlığı, ' + (CW.Military.usMissilesTUR(s) ? 'ABD\'nin Türkiye ve İtalya\'daki füzelerine' : 'ABD\'nin nükleer üstünlüğüne') + ' karşılık Küba\'ya orta menzilli füzeler yerleştirilmesini öneriyor. Havana, ABD işgaline karşı güvence istiyor. Bu adım ciddi bir nükleer kriz doğurabilir.'; },
     opts: [
       { t: 'Füzeleri gizlice konuşlandır', eff: function (s) { CW.Diplomacy.sign(s, { parties: ['SU', 'CUB'], clauses: [{ type: 'base', from: 'CUB', to: 'SU' }, { type: 'security_guarantee', from: 'SU', to: 'CUB' }], months: 0, name: 'Sovyet–Küba Savunma Protokolü' }); CW.Military.crisisCheck(s, 'base_CUB'); } },
       { t: 'Yalnızca konvansiyonel güvenlik garantisi ver', eff: function (s) { CW.Diplomacy.sign(s, { parties: ['SU', 'CUB'], clauses: [{ type: 'security_guarantee', from: 'SU', to: 'CUB' }], months: 0, name: 'Sovyet–Küba Güvenlik Garantisi' }); CW.tens(s, 3); } },

@@ -115,10 +115,18 @@
       neut: { trust: 20, easeDiv: 4, easeMax: 14, usDiv: 8, usFrom: 20, tens: 6, hawk: 0.04, usMem: -8, coh: -0.04, allyAge: 24, allyTrust: 45, bondYr: 2, bondMax: 8, bondKeep: 60, renew: 12 }
     },
     // --- V0.10: rutin dosyaların devri (routine.js) — KALİBRASYON ---
-    // KALİBRASYON: anlaşma uzatma (renew.js): kaç ay kala sorulur; aynı ülkeyle kaç ay içinde bitenler tek dosyada; uzatma süresi alt/üst; ülkenin kendisinin teklif ettiği güven
-    renew: { warn: 6, group: 12, min: 24, max: 120, trust: 10 },
+    // KALİBRASYON: anlaşma uzatma (renew.js): rapor aralığı (ay); raporu açtıran en yakın bitiş; rapora birlikte alınan bitişler; uzatma süresi alt/üst; ülkenin kendisinin teklif ettiği güven
+    renew: { every: 3, warn: 6, group: 12, min: 24, max: 120, trust: 10 },
+    stag: { rate: 0.004, grace: 10, max: 0.06, heal: 0.0015 }, // KALİBRASYON: bürokratik durgunluk: yıllık birikme, reformdan sonra başlamadan geçen yıl, üst sınır, reformdan sonra aylık azalma
     sci: { usFirst: 0.08 }, // KALİBRASYON: Sovyet "ilk"i başına ABD uzay araştırmasının yıllık hızlanması (seviye)
     rout: { same: 2, cap: 0.08 }, // kaç aynı cevaptan sonra devredilebilir; bakanlığın tek dosyada kullanabileceği döviz payı
+    jupiter: { from: 1959, to: 1970 }, // Türkiye'deki orta menzilli ABD füzeleri: konuşlandırma ve (kriz çıkmazsa) eskiyip çekilme yılı
+    // --- V0.10.1: ABD'nin kendi toparlanma programları (uspolitics.js) — KALİBRASYON ---
+    // wait: krizin kaçıncı ayında program aranır; bill: Kongre süresi; run: uygulama; check: ara değerlendirme; pain/drag/appr/unrest: bedel; gap: yeniden deneme arası;
+    // fail/failPress: her değerlendirmede çökme ihtimali ve Sovyet baskısının eklediği; failUnrest/failMax/failBill: çöken programın huzursuzluğa katkısı, üst sayısı, Kongre'de reddedilenin ağırlığı; press: tam baskı sayılan büyüme kaybı;
+    // fisc: gelir artışı (GSYH payı); mon/monRamp: enflasyonun açığa duyarlılığındaki azalma ve yerleşme süresi; cut/hold: savunma payı indirimi ve kalıcılığı; erode: kazanımın aşınma süresi;
+    // nato/heg: revizyonun ittifaka ve dolara bedeli; mandate/transit/adminDrop: yeni yönetimin yetki süresi, geçişi, eski programı bırakma ihtimali; defMin: revizyonun gerektirdiği savunma payı; easeInfl: faiz indirimine izin veren enflasyon
+    usrec: { wait: 12, bill: 6, run: 30, check: 10, pain: 18, drag: 0.02, appr: 0.03, unrest: 0.05, gap: 18, fail: 0.08, failPress: 0.25, failUnrest: 0.1, failMax: 4, failBill: 0.5, press: 0.015, fisc: 0.025, mon: 0.55, monRamp: 15, cut: 0.03, hold: 60, erode: 240, nato: 0.04, heg: 0.02, mandate: 18, transit: 6, adminDrop: 0.35, defMin: 0.095, easeInfl: 0.05 },
     // --- V0.10: ABD'nin karşı stratejisi (usstrat.js) — KALİBRASYON ---
     uss: { altMax: 0.18, cocom: 1.08, space: 3.5, med: 2, gap: 24,
       // Ekonomik blok ve Çin çizgileri: 10 yıllık artış ve düzey ölçekleri (dünya ekonomisi payı); basamak süreleri (ay); basamak başına ihracat kaybı; dosya aralığı; yaptırım süresi ve kaybı
@@ -126,7 +134,8 @@
     // --- V0.10: toplumun gelişme aşamaları (society.js) — KALİBRASYON ---
     soc: { ls: 2, edu: 0.3, eduMax: 0.9, gain: 1.3 }, // yaşam standardının ve birikmiş eğitimin düzeye katkısı; aşama başına memnuniyet kazancı
     // --- V0.10: çok aşamalı blok içi krizler (bloc.js) — KALİBRASYON ---
-    bloc: { thr: 38, up: 0.3, rest: 30, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22 }, // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği
+    bloc: { thr: 38, up: 0.3, rest: 30, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22, breach: 5, trustDrop: 25 }, // breach: uzlaşmayı bozan Moskova adımının en az ağırlığı; trustDrop: uzlaşmayı yeniden açan güven kaybı
+    // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği
     // --- V0.10: Prezidyum hafızası ve ittifakları (alliance.js) — KALİBRASYON ---
     alli: { half: 48, memMax: 14, join: 4, stick: 1.5, leadAmb: 0.45, turnAt: 72, ally: 5, voteMax: 8, succ: 7, heir: 14, heirBoost: 6, raceGap: 96, raceTenure: 96, raceAge: 68, raceClose: 14,
       // İttifakın siyasi gücü: yasa oylamasında kişi başına ağırlık ve tavan; kırgınlığın ölçüsü; atamaya itiraz eşikleri; siyasi fatura koşulları; ortak kırgınlığın meydan okumaya katkısı; yarışı kaybeden önderin yeni lidere karşı ilk desteği

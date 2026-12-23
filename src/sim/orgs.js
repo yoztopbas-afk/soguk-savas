@@ -143,21 +143,11 @@
     } };
 
   // ---------- Dışişleri Bakanlığı otomasyonu (§19) ----------
-  // Rutin: süresi dolan ticaret/kültür/bilim anlaşmalarının yenilenmesi (karşı taraf kabul ederse), aylık tek rapor.
+  // Rutin: süresi dolan ticaret/takas/kültür anlaşmaları, karşı taraf razıysa, son ayda yerinde uzar (V0.10.1: yeniden imzalanmaz); aylık tek rapor.
   O.fa = function (s) { var f = CW.Influence.fa(s); if (!f.pol) f.pol = { renew: true }; if (!f.month) f.month = []; return f; };
   O.ROUTINE = { trade: 1, clearing: 1, cultural: 1, science: 1, tech: 0 };
   O.faMonth = function (s) {
-    var f = O.fa(s), done = [];
-    if (f.pol.renew) s.treaties.forEach(function (t) {
-      if (t.status !== 'expired' || t.renewed || !CW.Diplomacy.hasSU(t)) return;
-      if (t.expT === undefined) t.expT = s.t;
-      if (s.t - t.expT > 1 || (t.rn && t.rn.no)) { t.renewed = -1; return; } // V0.10: oyuncu bitmesini seçtiyse yenilenmez
-      if (!t.clauses.every(function (c) { return O.ROUTINE[c.type]; })) { t.renewed = -1; return; }
-      var draft = { parties: t.parties.slice(), clauses: CW.deep(t.clauses).map(function (c) { delete c.live; return c; }), months: t.months || 60, proposer: 'SU', name: t.name };
-      var ev = CW.Diplomacy.evaluate(s, draft), ok = t.parties.every(function (p) { return p === 'SU' || (ev[p] && ev[p].accept); });
-      t.renewed = ok ? s.t : -1;
-      if (ok) { CW.Diplomacy.sign(s, draft, ev); done.push('yenilendi: ' + t.name); } else done.push('karşı taraf yenilemedi: ' + t.name);
-    });
+    var done = O.fa(s).pol.renew && CW.Renew ? CW.Renew.routineMonth(s) : [];
     if (done.length) { var txt = done.join('; ') + '.'; CW.Influence.faLog(s, txt); CW.note(s, 'diplomacy', 'Dışişleri: rutin anlaşma işlemleri', txt, 'treaties'); }
   };
 })();

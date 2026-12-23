@@ -53,6 +53,16 @@
   };
   // V0.10: açık uzatma dosyasına geçiş; sona eren anlaşmayı masaya getirme
   U.renewBtn = function (s, t) { var d = s.decisions.filter(function (x) { return x.ev === 'treaty_renew' && x.ctx.tids.indexOf(t.id) >= 0; })[0]; return d ? ' ' + btn('Uzatma dosyasını aç', 'openDec', { id: d.id }, null, 'sm') : ''; };
+  // V0.10.1: raporda anlaşma başına seçim (seçim dosyada tutulur, uygulama "Listedeki seçimi uygula" ile)
+  U.hook('decision', function (id) {
+    var s = U.s, d = s.decisions.filter(function (x) { return x.id === id && x.ev === 'treaty_renew'; })[0], l = d ? CW.Renew.items(s, d.ctx) : []; if (l.length < 2) return;
+    var A = CW.Renew.ACT, h = '<table class="small renew"><tr><th>Anlaşma</th><th>Bitiş</th><th>Karşı taraf</th><th>Karar</th></tr>' + l.map(function (i) {
+      return '<tr><td>' + E(i.t.name) + (i.hasAid ? '<br><span class="muted">yardım: yılda ' + CW.fmt(i.aid, 1) + ' mlr ruble</span>' : '') + '</td><td>' + E(CW.dateStr(CW.Renew.end(i.t))) + '</td><td>' + (i.V.by ? 'istiyor' : i.V.ok ? 'razı' : E(i.why)) + '</td><td><select data-c="renewPick" data-id="' + d.id + '" data-v="' + i.t.id + '">' +
+        ['full', 'lean', 'sweet', 'end'].filter(function (k) { return i.can[k]; }).map(function (k) { return '<option value="' + k + '"' + (i.sel === k ? ' selected' : '') + '>' + E(k === 'sweet' ? A[k] + ': ' + Dp.clauseText(s, i.sw.c) : A[k]) + '</option>'; }).join('') + '</select></td></tr>';
+    }).join('') + '</table>';
+    var o = document.querySelector('#modal .opt'); if (o) o.insertAdjacentHTML('beforebegin', h);
+  });
+  H.renewPick = function (el) { var r = CW.Renew.pick(U.s, el.dataset.id, el.dataset.v, el.value); if (!r.ok) U.toast(r.msg, 'bad'); U.decision(el.dataset.id); };
   H.treatyAgain = function (el) { var s = U.s, t = s.treaties.filter(function (x) { return x.id === el.dataset.v; })[0], d = t && CW.Renew.again(s, t); if (!d) return; U.draft = d; U.cb = null; U.dEval = null; U.tab.dip = 'editor'; U.open('diplomacy'); };
   U.breachControls = function (s, t, c) {
     if (!c.broken || c.from === 'SU' || !Dp.hasSU(t) || t.status !== 'active') return '';
@@ -306,7 +316,7 @@
   // V0.9: Dışişleri Bakanlığı yetki çerçevesi ve aylık raporu
   U.faBlock = function (s) {
     if (!CW.Orgs) return ''; var f = CW.Orgs.fa(s), r = f.rival || {};
-    var h = '<h3>Dışişleri Bakanlığı: yetki çerçevesi</h3><div class="small"><label><input type="checkbox" data-c="faRenew"' + (f.pol.renew ? ' checked' : '') + '> Süresi dolan ticaret, kültür ve bilim anlaşmalarını yenile (karşı taraf kabul ederse)</label><div class="muted">Öteki anlaşmalar için bitişten ' + CW.TUNE.renew.warn + ' ay önce size dosya gelir: ülke istiyorsa kendisi uzatma teklif eder, istemiyorsa bakanlık nedenini yazar.</div><br>Washington tekliflerine rutin yanıt: <b>' + ({ ask: 'bana sor', auto: 'bakanlık karşılar (yılda en çok ' + CW.fmt(r.cap || 0) + ' mn $; bu yıl ' + CW.fmt(r.spent || 0) + ')', none: 'yanıt verme' }[r.mode] || 'bana sor') + '</b> ' + U.btn('Bana sor', 'faRival', { v: 'ask' }, null, 'sm sec') + '</div>';
+    var h = '<h3>Dışişleri Bakanlığı: yetki çerçevesi</h3><div class="small"><label><input type="checkbox" data-c="faRenew"' + (f.pol.renew ? ' checked' : '') + '> Süresi dolan ticaret, kültür ve bilim anlaşmalarını yenile (karşı taraf kabul ederse)</label><div class="muted">Öteki anlaşmalar üç ayda bir tek raporda size gelir: karar gerektiren yoksa rapor açılmaz. Askerî ve siyasi yükümlülük içerenler ayrı dosyadadır. Sovyet para ya da silah yardımı içeren anlaşma sorulmadan yardımıyla uzamaz.</div><br>Washington tekliflerine rutin yanıt: <b>' + ({ ask: 'bana sor', auto: 'bakanlık karşılar (yılda en çok ' + CW.fmt(r.cap || 0) + ' mn $; bu yıl ' + CW.fmt(r.spent || 0) + ')', none: 'yanıt verme' }[r.mode] || 'bana sor') + '</b> ' + U.btn('Bana sor', 'faRival', { v: 'ask' }, null, 'sm sec') + '</div>';
     if (f.log && f.log.length) h += '<details><summary class="small">Bakanlığın son rutin işlemleri</summary>' + f.log.slice(0, 8).map(function (l) { return '<div class="small"><span class="muted">' + E(CW.dateStr(l.t)) + '</span> ' + E(l.txt) + '</div>'; }).join('') + '</details>';
     return h;
   };

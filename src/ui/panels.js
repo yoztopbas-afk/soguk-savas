@@ -106,6 +106,7 @@
     var G = CW.USGoals; if (!G) return ''; var v = G.view(s);
     var h = '<h3>Washington\'ın stratejik hedefleri</h3>';
     if (U.usStratBlock) h = U.usStratBlock(s) + h;
+    var pv = CW.USPol && CW.USPol.progView ? CW.USPol.progView(s) : null; if (pv) h = '<h3>Washington krizle nasıl uğraşıyor?</h3><div class="card small">' + pv.map(E).join('<br>') + '</div>' + h; // V0.10.1
     if (!v.known) return h + '<div class="small muted">' + E(v.why) + '</div>';
     if (!v.list.length) return h + '<div class="small muted">KGB raporu: şu an öne çıkan uzun vadeli bir hedef yok.</div>';
     return h + '<ul>' + v.list.map(function (o) { return '<li><b>' + E(o.name) + '</b> <span class="small muted">' + CW.ek(E(CW.dateStr(o.since)), 'den') + ' beri' + (o.targets ? (o.targets.length ? ' · hedef: ' + E(o.targets.join(', ')) : '') : ' · hedef ülkeler için daha güçlü istasyon gerekir') + '</span></li>'; }).join('') + '</ul>';

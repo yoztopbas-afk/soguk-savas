@@ -303,8 +303,8 @@
       var c = s.countries[x.cid], cost = Math.round(Math.max(60, c.gdp * 4));
       return [
         { t: 'Karşı teklif: kalkınma yardımı ve kredi (' + cost + ' milyon $)', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz'; }, eff: function (s2) { I.counter(s2, c, false); } },
-        { t: 'Baskı: ticaret ayrıcalıklarını kesmekle tehdit et', eff: function (s2) { if (CW.chance(s2, 0.25 + (c.dep || 0) / 200)) { s2.rel[c.id].SU.trust += 4; CW.remember(s2, c.id, 'SU', 'threat', -6, 'Moskova\'nın ticaret baskısı'); } else { c.flags.stDropOk = false; c.suStatus = 'none'; CW.remember(s2, c.id, 'SU', 'threat', -14, 'Moskova\'nın ticaret baskısı'); } } },
-        { t: 'Bırak: zorlamayalım', eff: function (s2) { s2.rel[c.id].SU.trust -= 4; } }
+        { t: 'Baskı: ticaret ayrıcalıklarını kesmekle tehdit et', eff: function (s2) { if (CW.chance(s2, 0.25 + (c.dep || 0) / 200)) { s2.rel[c.id].SU.trust = CW.clamp(s2.rel[c.id].SU.trust + 4, -100, 100); CW.remember(s2, c.id, 'SU', 'threat', -6, 'Moskova\'nın ticaret baskısı'); } else { c.flags.stDropOk = false; c.suStatus = 'none'; CW.remember(s2, c.id, 'SU', 'threat', -14, 'Moskova\'nın ticaret baskısı'); } } },
+        { t: 'Bırak: zorlamayalım', eff: function (s2) { s2.rel[c.id].SU.trust = CW.clamp(s2.rel[c.id].SU.trust - 4, -100, 100); } }
       ];
     } });
   var names = function (s, ids) { return ids.map(function (id) { return s.countries[id] && s.countries[id].name; }).filter(Boolean); };
@@ -340,7 +340,7 @@
     opts: function (s) { var a1 = fxAmt(s, 4000), a2 = fxAmt(s, 3000), k1 = fxK(s, 4000), k2 = fxK(s, 3000); return [
       { t: 'Batı\'dan tam donanımlı fabrikalar ve teknoloji satın al (−' + CW.fmt(a1) + ' milyon $)', ok: function (s2) { return s2.econ.reserves >= a1 ? (s2.us.cocom && s2.rel.USA.SU.trust < -30 ? 'Batı ihracat yasağı (CoCom) ve düşük güven' : null) : 'Yetersiz döviz'; }, eff: function (s2) { s2.econ.reserves -= a1; s2.econ.tfp *= 1 + 0.015 * k1; s2.econ.inv.consumer += 0.01 * k1; CW.hist(s2, 'Batı\'dan anahtar teslim fabrikalar satın alındı.', 1, 'economy'); } },
       { t: 'Tüketim malı ithalatı kampanyası (−' + CW.fmt(a2) + ' milyon $): kuyruklar kısalır', ok: function (s2) { return s2.econ.reserves >= a2 ? null : 'Yetersiz döviz'; }, eff: function (s2) { s2.econ.reserves -= a2; s2.econ.shortage = Math.max(0, s2.econ.shortage - 0.08 * k2); Object.values(s2.reps).forEach(function (r) { r.shock = (r.shock || 0) + 4 * k2; }); } },
-      { t: 'Müttefikler için kalkınma fonu (−' + CW.fmt(a2) + ' milyon $): bağımlılık ve güven', ok: function (s2) { return s2.econ.reserves >= a2 ? null : 'Yetersiz döviz'; }, eff: function (s2) { s2.econ.reserves -= a2; Object.values(s2.countries).forEach(function (c) { if (c.alive && (STW[c.suStatus || 'none'] || 0) > 0) { c.dep = (c.dep || 0) + 10 * k2; c.aidSU = (c.aidSU || 0) + 0.3 * k2; s2.rel[c.id].SU.trust += 5 * Math.min(2, k2); } }); } },
+      { t: 'Müttefikler için kalkınma fonu (−' + CW.fmt(a2) + ' milyon $): bağımlılık ve güven', ok: function (s2) { return s2.econ.reserves >= a2 ? null : 'Yetersiz döviz'; }, eff: function (s2) { s2.econ.reserves -= a2; Object.values(s2.countries).forEach(function (c) { if (c.alive && (STW[c.suStatus || 'none'] || 0) > 0) { c.dep = (c.dep || 0) + 10 * k2; c.aidSU = (c.aidSU || 0) + 0.3 * k2; s2.rel[c.id].SU.trust = CW.clamp(s2.rel[c.id].SU.trust + 5 * Math.min(2, k2), -100, 100); } }); } },
       { t: 'Rezervi koru', eff: function () { } }
     ]; } });
 })();

@@ -391,9 +391,15 @@
     face: { name: 'BM gözetiminde statüko (yüz kurtarma)', desc: 'Kimse açıkça geri adım atmış görünmez; kriz donar.', base: 0.4, w: 0.2 }
   };
   Mi.accidentRisk = function (k) { return k.level >= 5 ? 0.02 : k.level >= 4 ? 0.04 : 0; };
+  // V0.10.1: Türkiye'de pazarlık konusu olacak ABD füzesi gerçekten var mı? Türkiye ABD ile aynı paktta ya da topraklarında ABD üssü olmalı,
+  // füzeler konuşlandırılmış ve henüz çekilmemiş olmalı.
+  Mi.usMissilesTUR = function (s) {
+    var t = s.countries.TUR, y = CW.year(s.t), J = CW.TUNE.jupiter; if (!t || !t.alive || s.flags.usMissilesTurkeyOut !== undefined || CW.Diplomacy.neutral(t) || y < J.from) return false;
+    return (t.bases || []).indexOf('USA') >= 0 || y <= J.to && CW.isMember(s, 'NATO', 'TUR') && CW.isMember(s, 'NATO', 'USA');
+  };
   Mi.usOfferFor = function (s, k) {
     var key = k.cause.split('_')[0];
-    if (key === 'base') return { deal: 'guarantee', text: 'Füzeler çekilirse ABD ' + CW.ek(CW.cname(s, k.stake), 'e') + ' saldırmayacağını taahhüt edecek; Türkiye\'deki füzeler de birkaç ay içinde sessizce sökülecek.' };
+    if (key === 'base') return { deal: 'guarantee', text: 'Füzeler çekilirse ABD ' + CW.ek(CW.cname(s, k.stake), 'e') + ' saldırmayacağını taahhüt edecek' + (Mi.usMissilesTUR(s) ? '; Türkiye\'deki füzeler de birkaç ay içinde sessizce sökülecek.' : s.countries.TUR && (s.countries.TUR.bases || []).indexOf('USA') >= 0 ? '; Türkiye\'deki ABD üssü de boşaltılacak.' : '.') };
     if (key === 'nato' || key === 'direct') return { deal: 'mutual', text: 'Birlikler savaş öncesi hatlara çekilsin; ABD de alarm düzeyini düşürsün.' };
     return { deal: 'face', text: 'Taraflar mevcut hatlarda kalsın, BM gözlemcileri yerleşsin.' };
   };
@@ -414,10 +420,10 @@
     return { p: CW.clamp(p, 0.02, 0.95) };
   };
   Mi.applyDeal = function (s, k, pk, fromUS) {
-    var how = 'deal';
+    var how = 'deal', tur = k.cause.indexOf('base') === 0 && Mi.usMissilesTUR(s);
     if (CW.Statesmanship && CW.Statesmanship.crisisTerms) CW.Statesmanship.crisisTerms(s, k, pk, fromUS);
-    if (pk === 'mutual') { if (k.cause.indexOf('base') === 0) s.flags.usMissilesTurkeyOut = s.t; s.culture.prestige += 1; }
-    if (pk === 'guarantee') { if (k.stake && s.countries[k.stake]) { var C = s.countries[k.stake]; C.flags = C.flags || {}; C.flags.usGuarantee = s.t; C.usBacked = 0; } s.culture.prestige -= fromUS ? 0 : 1; if (k.cause.indexOf('base') === 0 && fromUS) s.flags.usMissilesTurkeyOut = s.t; }
+    if (pk === 'mutual') { if (tur) s.flags.usMissilesTurkeyOut = s.t; s.culture.prestige += 1; }
+    if (pk === 'guarantee') { if (k.stake && s.countries[k.stake]) { var C = s.countries[k.stake]; C.flags = C.flags || {}; C.flags.usGuarantee = s.t; C.usBacked = 0; } s.culture.prestige -= fromUS ? 0 : 1; if (tur && fromUS) s.flags.usMissilesTurkeyOut = s.t; }
     if (pk === 'trade') { s.culture.prestige -= 2; s.us.cocomPlus = false; s.flags.crisisTrade = s.t; s.us.approval -= 0.02; }
     if (pk === 'face') { s.culture.soft += 2; }
     Mi.endCrisis(s, how, pk === 'face'); s.flags.crisisDeal = s.t; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Krizin müzakereyle çözümü');
@@ -440,7 +446,7 @@
       case 'deescalate':
         Mi.endCrisis(s, 'su_backdown'); s.culture.prestige -= 4; CW.Politics.factionShock(s, { mil: -8, hard: -5, reform: 3 }); return CW.ok('Geri adım atıldı; kriz sona erdi. Ordu ve sertlik yanlıları hoşnutsuz.');
       case 'negotiate':
-        if (CW.chance(s, Mi.crisisOdds(s, 'negotiate', true).p)) { Mi.endCrisis(s, 'deal'); s.flags.crisisDeal = s.t; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Krizin müzakereyle çözümü'); if (k.cause.indexOf('base') === 0) { s.flags.usMissilesTurkeyOut = s.t; } return CW.ok('Gizli müzakereler sonuç verdi: karşılıklı tavizlerle kriz çözüldü.'); }
+        if (CW.chance(s, Mi.crisisOdds(s, 'negotiate', true).p)) { Mi.endCrisis(s, 'deal'); s.flags.crisisDeal = s.t; CW.remember(s, 'USA', 'SU', 'treaty', 8, 'Krizin müzakereyle çözümü'); if (k.cause.indexOf('base') === 0 && Mi.usMissilesTUR(s)) { s.flags.usMissilesTurkeyOut = s.t; } return CW.ok('Gizli müzakereler sonuç verdi: karşılıklı tavizlerle kriz çözüldü.'); }
         k.level = Math.max(1, k.level - (CW.rng(s) < 0.5 ? 1 : 0)); return CW.ok('Müzakereler sürüyor; henüz sonuç yok.');
       case 'hold': return CW.ok('Tutum korunuyor.');
       case 'escalate':

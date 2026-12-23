@@ -59,6 +59,20 @@
     var d = s.sci.done, c = CW.clamp((s.sci.lvl.computing - 1.5) / 6, 0, 1);
     return CW.clamp(c * (0.45 + (d.indexOf('automation') >= 0 ? 0.25 : 0) + (d.indexOf('ogas') >= 0 ? 0.3 : 0) + (s.flags.microelec ? 0.15 : 0)), 0, 1);
   };
+  // Bürokratik durgunluk: son ekonomi reformundan sonra birikir. V0.10.1: reform onu bir ayda silmez; reform anındaki
+  // düzeyden (flags.stagFrom) kademeli iner. Aya bağlı saf hesap olduğu için önizleme ve tahmin de aynı sonucu görür.
+  E.stagAt = function (s) {
+    var S = CW.TUNE.stag, m = s.t - (s.flags.lastReform || 0);
+    return Math.max(CW.clamp(S.rate * (m / 12 - S.grace), 0, S.max), (s.flags.stagFrom || 0) - S.heal * m, 0);
+  };
+  // Yalnız ekonomi yasaları reform sayılır; bir yasanın daha önce yürürlükte olmuş düzeyine dönmek sayılmaz (ileri geri değiştirmek kazanç vermez).
+  E.ECOLAWS = ['planning', 'ownership', 'prices', 'foreigntrade', 'agri'];
+  E.reformDone = function (s, law, old, to) {
+    if (E.ECOLAWS.indexOf(law) < 0) return false;
+    var A = s.flags.ecoSeen || (s.flags.ecoSeen = {}), L = A[law] || (A[law] = [CW.DATA.lawStart[law]]);
+    if (L.indexOf(old) < 0) L.push(old); if (L.indexOf(to) >= 0) return false;
+    L.push(to); s.flags.stagFrom = E.stagAt(s); s.flags.lastReform = s.t; return true;
+  };
   E.sysEff = function (s) {
     var e = s.econ, L = s.laws, sl = s.sci.lvl;
     var base = [1.0, 1.06, 1.12, 1.15][L.planning] + [0, 0.02, 0.035, 0.05][L.ownership] + L.foreigntrade * 0.01;
@@ -66,8 +80,7 @@
     var compL = Math.min(sl.computing, s.sci.us.computing + 1);
     var comp = Math.max(s.sci.done.indexOf('ogas') >= 0 ? 0.35 : 0.55, 1 - 0.05 * (compL - 0.5) - (s.sci.done.indexOf('ogas') >= 0 ? 0.25 : 0));
     e.drag = 0.17 * planW * Math.log(Math.max(1, e.gdp / e.gdp0)) * comp;
-    var lastReform = s.flags.lastReform || 0;
-    e.stag = CW.clamp(0.004 * ((s.t - lastReform) / 12 - 10), 0, 0.06);
+    e.stag = E.stagAt(s);
     var gulag = L.security === 0 ? 0.02 : 0;
     var hs = 0.01; // V0.9 karar A: ekonomi başkanının yeteneği verimliliği değiştirmez; 1953 değeri sabit (KALİBRASYON)
     var aut = (s.inst.economy.autonomy - 1) * 0.01;

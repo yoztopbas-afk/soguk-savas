@@ -443,6 +443,7 @@
   };
   Dp.monthTreaties = function (s) {
     if (Dp.monthSecrets) Dp.monthSecrets(s);
+    if (CW.Renew) CW.Renew.settle(s); // V0.10.1: raporda cevap beklerken süresi dolan anlaşma sessizce bitmez
     s.treaties.forEach(function (t) {
       if (t.status !== 'active') return;
       if (t.parties.some(function (id) { return !s.countries[id] || !s.countries[id].alive; })) { Dp.endTreaty(s, t, 'broken'); return; }
@@ -725,6 +726,7 @@
     if (perm) { delete F.flags.neutralTr; delete F.flags.neutralEnd; } else { F.flags.neutralTr = t.id; F.flags.neutralEnd = t.start + t.months; }
     if (!renew) F.flags.neutralBy = s.t; // bağ birikiminin başlangıcı
     Dp.enforceNeutrality(s, F);
+    if (west.length) CW.hist(s, F.name + ' tarafsızlığını ilan ederek Batı paktından ayrıldı (' + west.map(function (o) { return o.name; }).join(', ') + ').', 3, 'diplomacy'); // V0.10.1: Tarih'te görünsün
     if (!west.length || !Dp.hasSU(t)) return;
     CW.tens(s, N.tens); s.us.hawk = Math.min(0.9, s.us.hawk + N.hawk); CW.remember(s, 'USA', 'SU', 'threat', N.usMem, F.name + ' Moskova ile anlaşıp Batı paktından ayrıldı');
     west.forEach(function (o) { if (o.active) { o.cohOff = CW.clamp((o.cohOff || 0) + N.coh, -0.4, 0.2); o.cohesion = CW.clamp(o.cohesion + N.coh, 0, 1); } });
@@ -776,9 +778,11 @@
   // V0.9.7: Moskova ile ilişkinin derinliği — yürürlükteki anlaşmalar (düzeyleriyle), ekonomik bağımlılık, ortak tehdit, iş birliği hafızası
   Dp.DEPTH_NEED = { strategic: 8, ally: 16 };
   Dp.DEPTH_W = { trade: 3, clearing: 2, credit: 2, aid: 2, tech: 3, mil_aid: 3, arms: 2, nonaggression: 3, security_guarantee: 4, cultural: 1, port: 2, base: 3, support: 1 };
+  // V0.10.1: aynı türden madde ülke başına bir kez, en yüksek düzeyiyle sayılır (aynı ticaret anlaşmasını yinelemek bağı derinleştirmez)
   Dp.depth = function (s, xid) {
     var X = s.countries[xid], r = s.rel[xid], parts = [];
-    var tr = 0; s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('SU') < 0 || t.parties.indexOf(xid) < 0) return; t.clauses.forEach(function (k) { if (!k.live && k.live !== undefined) return; var inv = [k.from, k.to]; if (inv.indexOf(xid) < 0 || inv.indexOf('SU') < 0) return; /* yalnız SSCB ile bu ülke arasındaki maddeler */ tr += (Dp.DEPTH_W[k.type] || 1) * (k.type === 'trade' ? (k.lvl || 1) : 1); }); });
+    var best = {}; s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('SU') < 0 || t.parties.indexOf(xid) < 0) return; t.clauses.forEach(function (k) { if (!k.live && k.live !== undefined) return; var inv = [k.from, k.to]; if (inv.indexOf(xid) < 0 || inv.indexOf('SU') < 0) return; /* yalnız SSCB ile bu ülke arasındaki maddeler */ best[k.type] = Math.max(best[k.type] || 0, (Dp.DEPTH_W[k.type] || 1) * (k.type === 'trade' ? (k.lvl || 1) : 1)); }); });
+    var tr = CW.sum(Object.keys(best), function (k) { return best[k]; });
     parts.push(['anlaşmalar', Math.min(14, tr)]);
     parts.push(['ekonomik bağ', Math.min(8, (X.dep || 0) / 5)]);
     var th = r && r.USA ? r.USA.threat : 0; parts.push(['ortak tehdit', Math.min(6, Math.max(0, th) / 6)]);

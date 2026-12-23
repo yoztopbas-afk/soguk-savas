@@ -184,7 +184,7 @@
       var hp = CW.Leaders && CW.Leaders.demPick ? CW.Leaders.demPick(c, CW.year(s.t), leftWin ? 'L' : 'R') : null; c.demSide = leftWin ? 'L' : 'R'; if (hp) c.leader = hp[0];
       // Yasal ve güçlü komünist parti seçimle koalisyona girebilir. Seçim zaferi tek parti rejimi ilanı değildir.
       if (leftWin && cp.legal && !cp.front && cp.str >= 0.3) {
-        c.leftGov = true; c.leader = hp ? hp[0] + ' (halk cephesi hükümeti)' : 'Halk cephesi hükümeti (komünistler dahil)'; s.rel[c.id].SU.trust += 8; s.rel[c.id].USA.trust -= 6;
+        c.leftGov = true; c.leader = hp ? hp[0] + ' (halk cephesi hükümeti)' : 'Halk cephesi hükümeti (komünistler dahil)'; s.rel[c.id].SU.trust = CW.clamp(s.rel[c.id].SU.trust + 8, -100, 100); s.rel[c.id].USA.trust = CW.clamp(s.rel[c.id].USA.trust - 6, -100, 100);
         if (cp.str >= 0.42 && cp.org >= 0.5 && CW.rng(s) < 0.5) {
           c.leader = hp ? hp[0] + ' (sosyalist koalisyon)' : 'Seçimle gelen sosyalist koalisyon';
           // KALİBRASYON: seçimle alınan güçlü reform yetkisi, anayasal düzeni değiştirmeden ekonomik çizgiyi etkiler.

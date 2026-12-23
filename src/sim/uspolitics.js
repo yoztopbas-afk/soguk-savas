@@ -62,6 +62,102 @@
     if (P.scandal < 0.1 && CW.chance(s, pS)) A.scandal(s);
     P.scandal *= 0.97; P.dirt *= 0.98;
     if (P.signal && s.t - P.signal.t > 30) P.signal = null;
+    A.progMonth(s);
+  };
+
+  // ---------- V0.10.1: Washington'ın kendi toparlanma kararları ----------
+  // Neden gerekli: yüksek açık enflasyonu besler, Merkez Bankası faizi artırır, faiz borç yükünü ve açığı büyütür, açık yeniden enflasyon
+  // doğurur. Tek başına faiz artışı bu döngüyü kıramaz; bütçe reformu ya da dış yükün azaltılması gerekir.
+  // İki program vardır (aynı anda biri): ekonomik istikrar programı ve dış politika revizyonu. Önce Kongre oylaması, sonra uygulama; bedeli
+  // hemen, faydası sonra gelir. Yeni seçilen başkan bir geçiş döneminden sonra taze yetkiyle dener. Büyümeye ya da onaya doğrudan ekleme yoktur:
+  // program yalnız geliri, enflasyonun açığa duyarlılığını ve savunma hedefini değiştirir. Sovyet baskısı sürdükçe programın çökme ihtimali büyür;
+  // başarısız denemeler huzursuzluğu besler ve krizi derinleştirebilir (CW.Victory.uscMonth).
+  // Durum: s.uspol.prog = { k, st: 'bill' | 'run', t0, at, n }, trouble, fails, fisc, mon, cut, mandate, pcd. Katsayılar CW.TUNE.usrec.
+  var TR = function () { return CW.TUNE.usrec; };
+  A.PROGS = {
+    econ: { name: 'Ekonomik istikrar programı', bill: 'vergi, harcama ve para politikasını birlikte değiştiren istikrar yasası', cost: 'Uygulamanın ilk aylarında üretim yavaşlar, işsizlik artar, başkanın desteği düşer.', gain: 'Tutarsa bütçe geliri artar ve enflasyon düşer; faiz yükü hafifler.' },
+    fp: { name: 'Dış politika revizyonu', bill: 'savunma harcamasını ve dış taahhütleri azaltan bütçe', cost: 'Müttefikler Amerikan güvencesinden kuşku duyar, NATO\'nun uyumu ve doların ağırlığı azalır.', gain: 'Tutarsa savunma payı düşer, açık küçülür; Washington geri itme siyasetinden uzak durur.' }
+  };
+  // Sovyet baskısı (0–1): petrol, maden, pazar ve silahlanma kanallarının toplamı
+  A.pressure = function (s) { var p = s.us.press || {}; return CW.clamp(-((p.tot || 0) + Math.min(0, p.markets || 0)) / TR().press, 0, 1); };
+  A.fails = function (s) { return s.uspol ? s.uspol.fails || 0 : 0; };
+  // ABD'nin aylık hesabına giren etkiler (program yoksa hepsi sıfır)
+  A.econ = function (s) {
+    var P = s.uspol || {}, G = P.prog, T = TR(), run = G && G.st === 'run', pain = run && G.k === 'econ' && s.t - G.at < T.pain;
+    return { rev: P.fisc || 0, mon: P.mon || 0, drag: pain ? T.drag : 0, appr: run && G.k === 'econ' ? T.appr : 0, unrest: (pain ? T.unrest : 0) + T.failUnrest * (P.fails || 0), cut: P.cut || 0 };
+  };
+  A.inward = function (s) { return !!(s.uspol && (s.uspol.cut || 0) > 0.005); };
+  // Kongre oylamasının ve uygulamadaki bir denetimin olasılıkları
+  A.voteOdds = function (s, k) {
+    var P = s.uspol, u = s.us, T = TR(), own = P.house === u.party, man = P.mandate !== undefined && s.t - P.mandate < T.mandate ? (own ? 0.18 : 0.08) : 0;
+    var v = 0.35 + 0.05 * (u.skill - 5) + (own ? 0.1 : -0.1) + man + (u.approval - 0.3) * 0.6 - 0.2 * (P.scandal || 0) - 0.08 * A.pressure(s) + ((s.usc && s.usc.stage) || 0) * 0.03;
+    if (k === 'fp') v += -0.05 - u.hawk * 0.3 - (P.hawkC - 0.5) * 0.4 + u.weariness * 0.2 + (u.deficit > 0.1 ? 0.1 : 0) - (s.tension > 70 ? 0.1 : 0);
+    return CW.clamp(v, 0.05, 0.85);
+  };
+  A.failOdds = function (s, k) {
+    var u = s.us, T = TR(), hot = s.crisis ? 0.1 : 0, war = s.wars.some(function (w) { return w.active && w.usLevel >= 5; }) ? 0.08 : 0;
+    var v = T.fail + hot + war - 0.015 * (u.skill - 5) + (u.approval < 0.15 ? 0.06 : 0) + 0.1 * (s.uspol.scandal || 0);
+    v += k === 'fp' ? 0.2 * Math.min(1, (u.rivalPressure || 0) / 5) + (s.tension > 70 ? 0.1 : 0) : T.failPress * A.pressure(s);
+    return CW.clamp(v, 0.02, 0.7);
+  };
+  var tell = function (s, title, txt, w, su, west) {
+    CW.hist(s, 'ABD: ' + title + '.', w, 'world'); CW.news(s, 'Washington: ' + title, { su: su, west: west, nam: null }, w, 'world');
+    if (CW.USGoals && CW.USGoals.seen(s) >= 1) CW.note(s, 'intel', 'KGB: ' + title, txt, 'country:USA');
+  };
+  var pct = function (x) { return '%' + CW.fmt(x * 100); };
+  A.progFail = function (s, why) {
+    var P = s.uspol, G = P.prog, O = A.PROGS[G.k], run = G.st === 'run'; P.prog = null; P.pcd = P.pcd || {}; P.pcd[G.k] = s.t + TR().gap;
+    P.fails = Math.min(TR().failMax, (P.fails || 0) + (run ? 1 : TR().failBill)); // siyasi tıkanma da güveni aşındırır
+    if (run) { s.us.approval = Math.max(0.05, s.us.approval - 0.03); if (G.k === 'fp') s.us.hawk = Math.min(0.9, s.us.hawk + 0.05); }
+    tell(s, O.name + (run ? ' çöktü' : ' Kongre\'den geçmedi'), why + (run ? ' Program yarıda kaldı; kazanımların çoğu geri gidecek, toplumsal gerginlik artacak.' : ' Yönetim en erken ' + CW.dateStr(P.pcd[G.k]) + ' tarihinde ya da seçimden sonra yeniden deneyebilir.'), 2, 'Amerikan yönetimi kendi krizini çözemiyor.', run ? 'Program çöktü; piyasalar ve seçmen yönetime güvenini yitiriyor.' : 'Kongre ile Beyaz Saray uzlaşamadı.');
+  };
+  A.progStart = function (s, k) {
+    var P = s.uspol; P.prog = { k: k, st: 'bill', t0: s.t, at: s.t + TR().bill, n: 0 }; P.tried = P.tried || {}; P.tried[k] = (P.tried[k] || 0) + 1;
+    tell(s, A.PROGS[k].name + ' Kongre\'ye sunuldu', 'Yönetim ' + A.PROGS[k].bill + ' için ' + CW.dateStr(P.prog.at) + ' tarihinde oylama istiyor. ' + A.PROGS[k].cost + ' ' + A.PROGS[k].gain + ' Geçme ihtimali tahminimizce ' + pct(A.voteOdds(s, k)) + '.', 1, 'Tekeller krizin faturasını halka çıkarmaya hazırlanıyor.', 'Yönetim kemer sıkma ve reform için Kongre\'den destek istiyor.');
+  };
+  // Yeni yönetim: taze yetki, eski denemelerin yükü hafifler; geçiş döneminde program başlamaz
+  A.newAdmin = function (s) {
+    var P = s.uspol; if (!P || (P.trouble || 0) < TR().wait) return;
+    P.mandate = s.t; P.pcd = { econ: s.t + TR().transit, fp: s.t + TR().transit }; P.fails = Math.max(0, (P.fails || 0) - 1);
+    if (P.prog && CW.chance(s, P.prog.st === 'bill' ? 1 : TR().adminDrop)) A.progFail(s, 'Yeni yönetim önceki yönetimin programını sürdürmeyeceğini açıkladı.'); P.pcd.econ = P.pcd.fp = s.t + TR().transit;
+    tell(s, 'Yeni yönetimin önceliği ekonomi', s.us.presName + ' kriz ortamında göreve geliyor. ' + TR().transit + ' aylık geçişten sonra kendi programını sunması bekleniyor; ' + (P.house === s.us.party ? 'Kongre\'de çoğunluğu var.' : 'Kongre karşı partide, işi zor.'), 1, 'Yüzler değişir, tekellerin iktidarı sürer.', 'Seçmen değişim istedi; yeni yönetimden ekonomik toparlanma bekleniyor.');
+  };
+  A.progMonth = function (s) {
+    var P = s.uspol, u = s.us, T = TR(), G = P.prog, y = yr(s), m = CW.monthOf(s.t), bad = !!(s.usc && s.usc.stage >= 1) || u.infl > 0.07 && u.deficit > 0.06 && u.approval < 0.3;
+    if (bad || P.trouble) P.trouble = CW.clamp((P.trouble || 0) + (bad ? 1 : -2), 0, 120);
+    // Kazanımlar uygulama sürdükçe yerleşir; program yoksa çok yavaş aşınır, çöken programınki hızlı söner
+    var ek = G && G.st === 'run' && G.k === 'econ', fk = G && G.st === 'run' && G.k === 'fp', keep = P.keep || {};
+    var go = function (f, on, max, months, held) { var x = P[f] || 0; if (!x && !on) return; x = on ? Math.min(max, x + max / months) : Math.max(0, x - max / (held ? T.erode : 18)); P[f] = CW.round(x, 5); };
+    go('fisc', ek, T.fisc, T.run, keep.econ); go('mon', ek, T.mon, T.monRamp, keep.econ); go('cut', fk, T.cut, T.run, keep.fp && s.t - keep.fp < T.hold);
+    if (G && G.st === 'bill' && s.t >= G.at) {
+      var p = A.voteOdds(s, G.k);
+      if (CW.chance(s, p)) {
+        G.st = 'run'; G.at = s.t; G.p = CW.round(p, 2);
+        if (G.k === 'fp') { var o = s.orgs.NATO; if (o && o.active && o.cohesion !== undefined) o.cohesion = CW.clamp(o.cohesion - T.nato, 0, 1); u.hegemony = Math.max(0.1, u.hegemony - T.heg); CW.USGoals.drifting(s).forEach(function (id) { s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust - 4, -100, 100); }); }
+        tell(s, A.PROGS[G.k].name + ' yasalaştı', 'Uygulama ' + T.run + ' ay sürecek. ' + A.PROGS[G.k].cost + ' ' + A.PROGS[G.k].gain + ' Üzerlerindeki dış baskı sürerse programın çökme ihtimali artar.', 2, 'Kapitalizm krizini emekçinin sırtından çözmeye çalışıyor.', 'Zor ama gerekli önlemler yasalaştı.');
+      } else A.progFail(s, 'Oylama kaybedildi.');
+    } else if (G && G.st === 'run' && s.t > G.at && (s.t - G.at) % T.check === 0) {
+      if (CW.chance(s, A.failOdds(s, G.k))) A.progFail(s, s.crisis ? 'Uluslararası kriz yönetimin gündemini dağıttı.' : A.pressure(s) > 0.4 && G.k === 'econ' ? 'Petrol ve pazar kayıpları programın hesabını bozdu.' : 'Seçmen desteği ve Kongre çoğunluğu eridi.');
+      else if (s.t - G.at >= T.run) {
+        P.keep = P.keep || {}; P.keep[G.k] = s.t; P.prog = null; P.fails = 0; P.pcd = P.pcd || {}; P.pcd[G.k] = s.t + T.gap * 3;
+        tell(s, A.PROGS[G.k].name + ' tamamlandı', G.k === 'econ' ? 'Bütçe geliri arttı, enflasyonun açığa duyarlılığı azaldı. Toparlanmanın hızı bundan sonra petrol, pazar ve savunma yüküne bağlı.' : 'Savunma payı düşürüldü; Washington birkaç yıl dış taahhütlerini sınırlı tutacak.', 2, 'Washington nefes aldı; çelişkiler sürüyor.', 'Program sonuç verdi: mali tablo düzeliyor.');
+      }
+    } else if (!G && (P.trouble || 0) >= T.wait && !(y % 4 === 0 && m >= 3 && m <= 10)) { // seçim yılında bedelli program başlatılmaz
+      var cd = P.pcd || {}, tried = P.tried || {}, free = function (k) { return cd[k] === undefined || s.t >= cd[k]; };
+      if (free('econ') && !(P.keep && P.keep.econ && P.fisc > T.fisc * 0.5)) A.progStart(s, 'econ');
+      else if (free('fp') && tried.econ && u.defense > T.defMin && u.deficit > 0.05 && !A.inward(s)) A.progStart(s, 'fp');
+    }
+  };
+  // Oyuncunun gördüğü: yasalar ve sonuçları haberlerden, ihtimaller KGB'nin Washington istasyonundan
+  A.progView = function (s) {
+    var P = s.uspol; if (!P) return null; var G = P.prog, L = CW.USGoals ? CW.USGoals.seen(s) : 0, T = TR(), out = [];
+    if (G) out.push(A.PROGS[G.k].name + ': ' + (G.st === 'bill' ? 'Kongre\'de, oylama ' + CW.dateStr(G.at) : 'uygulamada, bitiş ' + CW.dateStr(G.at + T.run)) + '.' + (L >= 1 ? ' ' + A.PROGS[G.k].cost + ' ' + A.PROGS[G.k].gain : ''));
+    if (G && L >= 2) out.push(G.st === 'bill' ? 'KGB tahmini: geçme ihtimali ' + pct(A.voteOdds(s, G.k)) + '.' : 'KGB tahmini: ' + CW.dateStr(G.at + Math.ceil((s.t - G.at + 1) / T.check) * T.check) + ' tarihindeki ara değerlendirmede çökme ihtimali ' + pct(A.failOdds(s, G.k)) + (G.k === 'econ' && T.failPress * A.pressure(s) >= 0.005 ? '; dış baskımızın payı ' + pct(T.failPress * A.pressure(s)) : '') + '.');
+    if (P.fails) out.push('Reddedilen ve çöken programlar güveni aşındırdı: toplumsal gerginlik ' + (P.fails >= 2.5 ? 'belirgin biçimde ' : '') + 'artıyor.');
+    if (!G && (P.trouble || 0) >= T.wait) out.push('Washington kriz içinde ama şu an yürüyen bir programı yok.' + (P.pcd && P.pcd.econ > s.t && L >= 1 ? ' Yeni deneme en erken ' + CW.dateStr(P.pcd.econ) + '.' : ''));
+    if (P.keep && P.keep.econ && (P.fisc || 0) > 0) out.push('İstikrar programı ' + CW.dateStr(P.keep.econ) + ' tarihinde tamamlandı; etkisi sürüyor.');
+    if (!G && A.inward(s)) out.push('Dış taahhütler sınırlı tutuluyor.');
+    return out.length ? out : null;
   };
   A.midterm = function (s) {
     var P = s.uspol, u = s.us, other = u.party === 'R' ? 'D' : 'R';

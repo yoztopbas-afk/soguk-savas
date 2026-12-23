@@ -14,7 +14,7 @@
       var tags = []; if (L.planning >= 2) tags.push('piyasa'); if (L.press >= 3) tags.push('açıklık'); if (L.federal >= 2) tags.push('federatif');
       return 'Reformist sosyalizm' + (tags.length ? ' (' + tags.join(', ') + ')' : '');
     }
-    if (L.leadership === 0 && p < 50) return (s.t - (s.flags.lastReform || 0)) > 120 ? 'Bürokratik yönetim' : 'Kolektif parti yönetimi';
+    if (L.leadership === 0 && p < 50) return (s.t - (s.flags.lastLaw !== undefined ? s.flags.lastLaw : s.flags.lastReform || 0)) > 120 ? 'Bürokratik yönetim' : 'Kolektif parti yönetimi';
     if (L.leadership === 1) return 'Genel sekreter merkezli parti yönetimi';
     if (L.leadership === 0) return 'Kolektif liderlik (güçlü birinci sekreter)';
     return 'Karma sistem';
@@ -87,7 +87,7 @@
     return CW.ok(info.p.name + ' kabul edildi; ' + info.months + ' ayda tamamlanacak.');
   };
   function lawDone(s, pl) {
-    var old = s.laws[pl.law]; s.laws[pl.law] = pl.to; s.flags.lastReform = s.t;
+    var old = s.laws[pl.law]; s.laws[pl.law] = pl.to; s.flags.lastLaw = s.t; CW.Economy.reformDone(s, pl.law, old, pl.to); // lastLaw: yönetim adı herhangi bir yasaya bakar; durgunluk yalnız ekonomi reformuna
     var d = D.laws[pl.law];
     if (pl.law === 'press' && pl.to >= 2 && old < 2 && CW.Conseq) CW.Conseq.add(s, 'openPress', 'SU');
     if (['planning', 'prices', 'ownership'].indexOf(pl.law) >= 0 && pl.to > old) s.econ.shock += 0.025 * (pl.law === 'prices' && pl.to === 2 ? 2 : 1);

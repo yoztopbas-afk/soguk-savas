@@ -479,6 +479,13 @@
           else { CW.Diplomacy.freeNeutral(F, s.t); fixed.push('Anlaşması bitmiş tarafsızlık kaldırıldı: ' + F.name); }
         });
       });
+    } },
+    { id: 17, ver: '0.10.1', why: 'Blok uzlaşmaları kriz günlüğünden kurulur; uzlaşılmış talebin birikmiş baskısı silinir', fn: function (s, fixed) {
+      var P = s.blocs; if (!P || !P.press || P.deal) return;
+      P.deal = CW.Bloc.dealsOf(s); P.wide = {}; (P.log || []).forEach(function (L) { if (L.res === 'give' || L.res === 'free') P.wide[L.k] = { cid: L.cid, t: L.end }; });
+      Object.keys(P.deal).forEach(function (k) { if (/^(give|cond)$/.test(P.deal[k].res)) delete P.press[k]; });
+      if (P.cur && P.deal[P.cur.k + '|' + P.cur.cid]) { var D = P.deal[P.cur.k + '|' + P.cur.cid]; P.cur.prev = { res: D.res, t: D.t, n: D.n || 0, y: null }; }
+      if (Object.keys(P.deal).length) fixed.push('Blok içi uzlaşmalar kayda işlendi: ' + Object.keys(P.deal).length);
     } }
   ];
   S.runMigrations = function (s, fixed) {

@@ -111,7 +111,7 @@
   var pvCache = {};
   U.hook('decision', function (id) {
     var s = U.s, d = s.decisions.filter(function (x) { return x.id === id; })[0]; if (!d || d.kind !== 'event') return;
-    var key = id + ':' + s.t + ':' + s.day, pv = pvCache[key];
+    var key = id + ':' + s.t + ':' + s.day + ':' + JSON.stringify((d.ctx || {}).pick || ''), pv = pvCache[key];
     if (!pv) { try { pv = A.preview(s, id); } catch (err) { pv = null; } pvCache = {}; pvCache[key] = pv; }
     if (!pv) return;
     document.querySelectorAll('#modal .opt[data-id="' + id + '"]').forEach(function (b) {
