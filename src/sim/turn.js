@@ -244,7 +244,7 @@
     var y0 = CW.year(term.from), y1 = CW.year(s.t);
     var tone = ann > 0.045 ? 'hızlı bir büyüme dönemine' : ann > 0.02 ? 'ölçülü bir büyümeye' : ann > 0 ? 'durgunluğa yakın bir döneme' : 'ekonomik gerilemeye';
     var t = L.name + ', ' + y0 + '–' + y1 + ' yılları arasında ' + CW.fmt(yrs, 1) + ' yıl ülkeyi yönetti ve ' + tone + ' önderlik etti: ekonomi yıllık ortalama ' + CW.pct(ann) + ' ' + (ann >= 0 ? 'büyüdü' : 'küçüldü') + '. ';
-    t += 'Halk memnuniyeti ' + CW.fmt(first.sat) + '\'den ' + CW.fmt(last.sat) + '\'e ' + (last.sat >= first.sat ? 'yükseldi' : 'geriledi') + '; Sovyet modelinin dünyadaki çekiciliği ' + CW.fmt(first.soft) + '\'den ' + CW.fmt(last.soft) + '\'e ' + (last.soft >= first.soft ? 'çıktı' : 'indi') + '. ';
+    t += 'Halk memnuniyeti ' + CW.ek(CW.fmt(first.sat), 'den') + ' ' + CW.ek(CW.fmt(last.sat), 'e') + ' ' + (last.sat >= first.sat ? 'yükseldi' : 'geriledi') + '; Sovyet modelinin dünyadaki çekiciliği ' + CW.ek(CW.fmt(first.soft), 'den') + ' ' + CW.ek(CW.fmt(last.soft), 'e') + ' ' + (last.soft >= first.soft ? 'çıktı' : 'indi') + '. ';
     if (reforms) t += 'Dönemde ' + reforms + ' önemli yasa ve reform yürürlüğe girdi. ';
     if (treaties) t += treaties + ' uluslararası anlaşma imzalandı. ';
     if (wars) t += 'Sovyetler Birliği ' + wars + ' yeni çatışmayla yüz yüze geldi. ';
@@ -468,6 +468,17 @@
       var L=s.econ.treasuryUse;if(!L)return;
       if(!Array.isArray(L.projects))L.projects=[];if(!Array.isArray(L.log))L.log=[];
       ['committed','spent','refunded'].forEach(function(k){if(L[k]===undefined)L[k]=0;});
+    } },
+    { id: 16, ver: '0.10', why: 'Anlaşmayla gelen tarafsızlığın süresi', fn: function (s, fixed) {
+      (s.treaties || []).forEach(function (t) {
+        if (!t.months) return;
+        (t.clauses || []).forEach(function (c) {
+          var F = c.type === 'neutrality' && c.executed && s.countries[c.from]; if (!F || !F.flags || F.flags.neutral === undefined || F.flags.neutral === false || F.flags.neutralTr !== undefined || F.flags.neutral < t.start || (F.id === 'AUT' && s.flags.austriaFree !== undefined)) return;
+          F.flags.neutralBy = F.flags.neutral;
+          if (t.status === 'active') { F.flags.neutralTr = t.id; F.flags.neutralEnd = t.start + t.months; fixed.push('Tarafsızlığa bitiş tarihi eklendi: ' + F.name + ' (' + CW.dateStr(F.flags.neutralEnd) + ')'); }
+          else { CW.Diplomacy.freeNeutral(F, s.t); fixed.push('Anlaşması bitmiş tarafsızlık kaldırıldı: ' + F.name); }
+        });
+      });
     } }
   ];
   S.runMigrations = function (s, fixed) {

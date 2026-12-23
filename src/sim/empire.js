@@ -92,7 +92,7 @@
       if (r.resist > 0.15) {
         s.counters.insCas = (s.counters.insCas || 0) + r.resist * Math.min(25, r.pop) * 0.012;
         r.protest = Math.max(r.protest, r.resist * 0.8);
-        if (was <= 0.15) { CW.hist(s, r.name + '\'da silahlı direniş başladı.', 2, 'politics'); CW.note(s, 'politics', r.name + ': silahlı direniş', 'Ormanlarda ve dağlarda örgütlenen gruplar garnizonlara ve parti kadrolarına saldırıyor. Kayıplar ve güvenlik giderleri artacak.', 'republic:' + r.id, true); }
+        if (was <= 0.15) { CW.hist(s, CW.ek(r.name, 'de') + ' silahlı direniş başladı.', 2, 'politics'); CW.note(s, 'politics', r.name + ': silahlı direniş', 'Ormanlarda ve dağlarda örgütlenen gruplar garnizonlara ve parti kadrolarına saldırıyor. Kayıplar ve güvenlik giderleri artacak.', 'republic:' + r.id, true); }
         if (r.resist > 0.35 && (!r.insCd || s.t > r.insCd) && !s.decisions.some(function (d) { return d.ev === 'rep_insurgency'; })) { r.insCd = s.t + 30; CW.Events.queue(s, 'rep_insurgency', { rep: r.id }); }
       }
     });
@@ -118,11 +118,11 @@
       CW.tens(s, 0.03 * u.contain);
       if (CW.chance(s, 0.02 * u.contain)) {
         var nb = CW.neighbors(s, 'SU').filter(function (o) { var C = s.countries[o]; return C && C.alive && o !== 'USA' && (C.suStatus || 'none') === 'none' && s.rel[o] && s.rel[o].USA; });
-        if (nb.length) { var o = CW.pick(s, nb), C = s.countries[o]; s.rel[o].USA.trust = CW.clamp(s.rel[o].USA.trust + 6, -100, 100); C.aidUS = (C.aidUS || 0) + 0.2; if (CW.chance(s, 0.25) && C.bases.indexOf('USA') < 0) C.bases.push('USA'); CW.news(s, 'Washington ' + C.name + '\'a çevreleme yardımı ve askerî destek verdi', null, 1, 'world'); }
+        if (nb.length) { var o = CW.pick(s, nb), C = s.countries[o]; s.rel[o].USA.trust = CW.clamp(s.rel[o].USA.trust + 6, -100, 100); C.aidUS = (C.aidUS || 0) + 0.2; if (CW.chance(s, 0.25) && C.bases.indexOf('USA') < 0) C.bases.push('USA'); CW.news(s, 'Washington ' + CW.ek(C.name, 'e') + ' çevreleme yardımı ve askerî destek verdi', null, 1, 'world'); }
       }
       if (u.contain > 1 && CW.chance(s, 0.008 * u.contain)) {
         var nr = EM.newReps(s).filter(function (r) { return r.nat > 25; });
-        if (nr.length) { var R = CW.pick(s, nr); R.nat += 4; R.protest = (R.protest || 0) + 0.08; var seen = CW.chance(s, 0.3 + (s.intel.q || 0.3) * 0.5); if (seen) CW.note(s, 'intel', 'KGB: ' + R.name + '\'da ayrılıkçılara Batı desteği', 'Batılı servislerin ' + R.name + '\'daki milliyetçi gruplara para, radyo yayını ve yayın desteği verdiği tespit edildi.', 'republic:' + R.id); }
+        if (nr.length) { var R = CW.pick(s, nr); R.nat += 4; R.protest = (R.protest || 0) + 0.08; var seen = CW.chance(s, 0.3 + (s.intel.q || 0.3) * 0.5); if (seen) CW.note(s, 'intel', 'KGB: ' + CW.ek(R.name, 'de') + ' ayrılıkçılara Batı desteği', 'Batılı servislerin ' + CW.ek(R.name, 'deki') + ' milliyetçi gruplara para, radyo yayını ve yayın desteği verdiği tespit edildi.', 'republic:' + R.id); }
       }
       if (u.contain > 2 && !u.cocomPlus) { u.cocomPlus = true; u.cocom = true; CW.note(s, 'world', 'Batı teknoloji ambargosunu sıkılaştırdı', 'Sovyet askerî ve siyasi genişlemesine karşı CoCom listeleri genişletildi ve yeniden yürürlüğe kondu: bilişim ve sanayi araştırmaları %15 daha pahalı. Çevreleme baskısı 1\'in altına inince sıkılaştırma kalkar.', null); CW.hist(s, 'Batı, Sovyet genişlemesine karşı teknoloji ambargosunu sıkılaştırdı.', 2, 'world'); }
     }
@@ -204,9 +204,9 @@
       ];
     } });
   def({ id: 'rep_insurgency', defIdx: 1, cat: 'politics', critical: true, repeat: true, title: 'Silahlı direniş', cond: function () { return false; },
-    text: function (s, x) { var r = s.reps[x.rep]; if (!r) return ''; return r.name + '\'da silahlı direniş büyüyor (yoğunluk %' + CW.fmt((r.resist || 0) * 100) + '). Ulusal hareket ' + CW.fmt(r.nat) + ', Moskova\'ya güven ' + CW.fmt(r.trust) + (EM.annexed(r) ? '. Halk ilhakı kabul etmedi.' : '.') + ' İçişleri ve Genelkurmay ne yapılacağını soruyor.'; },
+    text: function (s, x) { var r = s.reps[x.rep]; if (!r) return ''; return CW.ek(r.name, 'de') + ' silahlı direniş büyüyor (yoğunluk %' + CW.fmt((r.resist || 0) * 100) + '). Ulusal hareket ' + CW.fmt(r.nat) + ', Moskova\'ya güven ' + CW.fmt(r.trust) + (EM.annexed(r) ? '. Halk ilhakı kabul etmedi.' : '.') + ' İçişleri ve Genelkurmay ne yapılacağını soruyor.'; },
     opts: [
-      { t: 'Kapsamlı askerî harekât', eff: function (s, x) { var r = s.reps[x.rep]; if (!r) return; r.resist *= 0.5; r.nat += 5; r.trust -= 5; r.repressed = (r.repressed || 0) + 20; s.counters.insCas = (s.counters.insCas || 0) + Math.min(25, r.pop) * 0.25; s.counters.repression++; CW.remember(s, 'USA', 'SU', 'intervention', -6, r.name + '\'da kanlı harekât'); CW.Politics.factionShock(s, { mil: 2, sec: 3, reform: -4 }); } },
+      { t: 'Kapsamlı askerî harekât', eff: function (s, x) { var r = s.reps[x.rep]; if (!r) return; r.resist *= 0.5; r.nat += 5; r.trust -= 5; r.repressed = (r.repressed || 0) + 20; s.counters.insCas = (s.counters.insCas || 0) + Math.min(25, r.pop) * 0.25; s.counters.repression++; CW.remember(s, 'USA', 'SU', 'intervention', -6, CW.ek(r.name, 'de') + ' kanlı harekât'); CW.Politics.factionShock(s, { mil: 2, sec: 3, reform: -4 }); } },
       { t: 'Af, yerel kadrolar ve dil hakları', eff: function (s, x) { var r = s.reps[x.rep]; if (!r) return; r.resist *= 0.7; r.trust += 12; r.nat = Math.max(0, r.nat - 6); r.lang = true; r.autonomy = Math.max(r.autonomy, 1); CW.Politics.factionShock(s, { nat: 4, hard: -4, sec: -3 }); } },
       { t: 'Toplu sürgün', ok: function (s) { return s.laws.security <= 1 ? null : 'Güvenlik aygıtı yasaları buna izin vermiyor'; }, eff: function (s, x) { var r = s.reps[x.rep]; if (!r) return; r.resist *= 0.3; r.pop *= 0.96; r.trust -= 20; r.nat0 = Math.max(r.nat0 || 0, r.nat); r.repressed = (r.repressed || 0) + 40; s.counters.repression++; s.culture.soft -= 6; ['USA', 'GBR', 'FRA', 'BRD'].forEach(function (o) { if (s.countries[o] && s.countries[o].alive) CW.remember(s, o, 'SU', 'intervention', -10, r.name + ' halkının sürgünü'); }); CW.hist(s, r.name + ' halkının bir bölümü Sibirya ve Orta Asya\'ya sürüldü.', 3, 'politics'); } },
       { t: 'Çekil: bağımsızlığını tanı', eff: function (s, x) { CW.Events.secede(s, x.rep, 'silahlı direniş sonrası Moskova\'nın çekilmesi'); CW.Politics.factionShock(s, { mil: -6, hard: -8, reform: 3 }); } }

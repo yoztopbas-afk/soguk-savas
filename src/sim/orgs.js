@@ -32,7 +32,7 @@
         run: function (s, o) { var x = mem(s, o).filter(function (m) { return m !== 'USA' && sovOf(s, m) >= 0.75 && s.rel[m] && s.rel[m].USA.trust < 35; }).sort(function (a, b) { return s.rel[a].USA.trust - s.rel[b].USA.trust; })[0]; var c = s.countries[x];
           coh(o, -0.04); if (s.rel[x].USA.trust < 15 && !c.flags.partial_NATO && CW.chance(s, 0.35)) { c.flags.partial_NATO = s.t; c.flags.nato_partial = s.t; c.bases = c.bases.filter(function (b) { return b !== 'USA'; }); CW.hist(s, c.name + ' NATO\'nun askerî kanadından çekildi; ABD üsleri kapatılıyor.', 2, 'diplomacy'); return c.name + ' askerî kanattan çekildi'; } return c.name + ' ortak komutada ABD ağırlığına itiraz etti'; } },
       { k: 'bases', n: 'Üslerin geleceği', cond: function (s, o) { return mem(s, o).some(function (m) { var c = s.countries[m]; return c && c.bases.indexOf('USA') >= 0 && c.pol && P().get(c, 'nat') && P().get(c, 'nat').sat < 0.3; }); },
-        run: function (s, o) { var x = mem(s, o).filter(function (m) { var c = s.countries[m]; return c && c.bases.indexOf('USA') >= 0 && c.pol && P().get(c, 'nat') && P().get(c, 'nat').sat < 0.3; })[0]; var c = s.countries[x]; if (CW.chance(s, 0.3)) { c.bases = c.bases.filter(function (b) { return b !== 'USA'; }); CW.remember(s, x, 'USA', 'snub', -4, 'ABD üsleri tartışması'); return c.name + ' ABD üslerinin kapatılmasını istedi'; } coh(o, -0.01); return c.name + '\'de üs tartışması; anlaşma yenilendi'; } },
+        run: function (s, o) { var x = mem(s, o).filter(function (m) { var c = s.countries[m]; return c && c.bases.indexOf('USA') >= 0 && c.pol && P().get(c, 'nat') && P().get(c, 'nat').sat < 0.3; })[0]; var c = s.countries[x]; if (CW.chance(s, 0.3)) { c.bases = c.bases.filter(function (b) { return b !== 'USA'; }); CW.remember(s, x, 'USA', 'snub', -4, 'ABD üsleri tartışması'); return c.name + ' ABD üslerinin kapatılmasını istedi'; } coh(o, -0.01); return CW.ek(c.name, 'de') + ' üs tartışması; anlaşma yenilendi'; } },
       { k: 'feud', n: 'Üyeler arası anlaşmazlık', cond: function (s, o) { return O.feud(s, o) !== null; }, run: function (s, o) { var f = O.feud(s, o); coh(o, -0.03); s.pairs[f.k] = Math.min(100, (s.pairs[f.k] || 0) + 4); return CW.cname(s, f.a) + ' ile ' + CW.cname(s, f.b) + ' arasındaki anlaşmazlık ittifakı sarsıyor'; } }
     ],
     WARSAW: [
@@ -48,7 +48,7 @@
     NAM: [
       { k: 'leader', n: 'Liderlik rekabeti', run: function (s, o) { var sc = (s.rpow && s.rpow.sc) || {}, L = mem(s, o).filter(function (m) { return s.countries[m]; }).sort(function (a, b) { return (sc[b] || 0) - (sc[a] || 0); })[0]; if (L) { o.leadBy = L; } coh(o, -0.01); return L ? CW.cname(s, L) + ' hareketin önde gelen sesi oldu' : 'Liderlik tartışması sürüyor'; } },
       { k: 'react', n: 'Büyük güç müdahalelerine ortak tepki', cond: function (s) { return O.bigWar(s) !== null; },
-        run: function (s, o) { var w = O.bigWar(s), who = w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0 || w.suLevel >= 5 ? 'SU' : 'USA'; mem(s, o).forEach(function (m) { if (s.countries[m]) CW.remember(s, m, who, 'intervention', -3, 'Bağlantısızlar ' + w.name + '\'nı kınadı'); }); coh(o, 0.03); return w.name + ' nedeniyle ' + CW.cname(s, who) + ' kınandı'; } },
+        run: function (s, o) { var w = O.bigWar(s), who = w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0 || w.suLevel >= 5 ? 'SU' : 'USA'; mem(s, o).forEach(function (m) { if (s.countries[m]) CW.remember(s, m, who, 'intervention', -3, 'Bağlantısızlar ' + CW.ek(w.name, 'i') + ' kınadı'); }); coh(o, 0.03); return w.name + ' nedeniyle ' + CW.cname(s, who) + ' kınandı'; } },
       { k: 'econ', n: 'Ortak ekonomik girişim', run: function (s, o) { var m = mem(s, o).filter(function (x) { return s.countries[x]; }); for (var i = 0; i + 1 < m.length && i < 8; i += 2) { var r = T().ensure(s, m[i], m[i + 1]) || T().get(s, m[i], m[i + 1]); if (r) r.trade = Math.min(100, r.trade + 2); } coh(o, 0.01); return 'Üyeler arası ticaret ve kalkınma fonu kararı'; } }
     ],
     UN: [
@@ -68,7 +68,7 @@
     ],
     EEC: [
       { k: 'integ', n: 'Ticari bütünleşme', run: function (s, o) { var m = mem(s, o); for (var i = 0; i < m.length; i++) for (var j = i + 1; j < m.length; j++) { var r = T().get(s, m[i], m[j]); if (r) r.trade = Math.min(100, r.trade + 1); } coh(o, 0.02); return 'Ortak gümrük ve tarım politikası derinleşti'; } },
-      { k: 'join', n: 'Üyelik müzakeresi', cond: function (s, o) { return O.eecCand(s, o) !== null; }, run: function (s, o) { var x = O.eecCand(s, o), veto = mem(s, o).filter(function (m) { return T().trust(s, m, x) < 0; })[0]; if (veto) { coh(o, -0.02); return CW.cname(s, veto) + ', ' + CW.cname(s, x) + '\'in üyeliğini veto etti'; } if (!D().joinOrg(s, o.id, x)) return CW.cname(s, x) + ' üyelik koşullarını karşılamadı'; return CW.cname(s, x) + ' topluluğa katıldı'; } },
+      { k: 'join', n: 'Üyelik müzakeresi', cond: function (s, o) { return O.eecCand(s, o) !== null; }, run: function (s, o) { var x = O.eecCand(s, o), veto = mem(s, o).filter(function (m) { return T().trust(s, m, x) < 0; })[0]; if (veto) { coh(o, -0.02); return CW.cname(s, veto) + ', ' + CW.ek(CW.cname(s, x), 'in') + ' üyeliğini veto etti'; } if (!D().joinOrg(s, o.id, x)) return CW.cname(s, x) + ' üyelik koşullarını karşılamadı'; return CW.cname(s, x) + ' topluluğa katıldı'; } },
       { k: 'indep', n: 'Avrupa\'nın bağımsızlığı', cond: function (s, o) { return mem(s, o).some(function (m) { return sovOf(s, m) >= 0.75; }); }, run: function (s, o) { coh(o, 0.01); o.indep = (o.indep || 0) + 1; return 'Avrupa\'nın ABD\'den bağımsız dış politikası tartışıldı'; } }
     ]
   };
@@ -123,7 +123,7 @@
   // ---------- Oyuncuya gelen kuruluş dosyaları ----------
   CW.Events.DEFS.org_item = { id: 'org_item', cat: 'diplomacy', critical: false, repeat: true, title: 'Kuruluş gündemi: Moskova\'nın tutumu', cond: function () { return false; },
     text: function (s, x) {
-      if (x.k === 'autonomy') return CW.cname(s, x.x) + ' Varşova Paktı\'nın ortak komutasında daha fazla söz hakkı ve kendi birlikleri üzerinde denetim istiyor. Kabul etmek ittifak uyumunu azaltır ama ' + CW.cname(s, x.x) + '\'in halk havasını yatıştırır; reddetmek ulusal tepkiyi büyütür.';
+      if (x.k === 'autonomy') return CW.cname(s, x.x) + ' Varşova Paktı\'nın ortak komutasında daha fazla söz hakkı ve kendi birlikleri üzerinde denetim istiyor. Kabul etmek ittifak uyumunu azaltır ama ' + CW.ek(CW.cname(s, x.x), 'in') + ' halk havasını yatıştırır; reddetmek ulusal tepkiyi büyütür.';
       if (x.k === 'energy') return 'COMECON üyeleri dünya petrol fiyatı yükselirken Sovyet petrolünün eski fiyattan verilmesini istiyor. Sübvansiyon döviz geliri kaybı demek; dünya fiyatına geçmek blok içinde huzursuzluk doğurur.';
       if (x.k === 'condemn') return 'BM\'de ' + CW.cname(s, x.x) + ' hakkında kınama ve yaptırım tasarısı oylanacak. Güvenlik Konseyi\'nde veto hakkımız var; vetonun dünya kamuoyunda bedeli olur.';
       return 'Kuruluş gündemi';
@@ -151,7 +151,7 @@
     if (f.pol.renew) s.treaties.forEach(function (t) {
       if (t.status !== 'expired' || t.renewed || !CW.Diplomacy.hasSU(t)) return;
       if (t.expT === undefined) t.expT = s.t;
-      if (s.t - t.expT > 1) { t.renewed = -1; return; }
+      if (s.t - t.expT > 1 || (t.rn && t.rn.no)) { t.renewed = -1; return; } // V0.10: oyuncu bitmesini seçtiyse yenilenmez
       if (!t.clauses.every(function (c) { return O.ROUTINE[c.type]; })) { t.renewed = -1; return; }
       var draft = { parties: t.parties.slice(), clauses: CW.deep(t.clauses).map(function (c) { delete c.live; return c; }), months: t.months || 60, proposer: 'SU', name: t.name };
       var ev = CW.Diplomacy.evaluate(s, draft), ok = t.parties.every(function (p) { return p === 'SU' || (ev[p] && ev[p].accept); });

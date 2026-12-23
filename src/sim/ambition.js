@@ -115,7 +115,7 @@
       { t: 'Merkez Komitesi\'nde karşı koy', eff: function (s, x) {
         var c = s.chars[x.c]; if (!c || !c.goal) return; var ch = A.chance(s, c), r = ch.win ? CW.Politics.demote(s, c.id, false, true) : null;
         if (ch.win && r && r.ok) { s.power = Math.min(100, s.power + 6); c.goal.prog = 0; CW.hist(s, c.name + ' Merkez Komitesi\'nde yenildi ve Prezidyum\'dan uzaklaştırıldı.', 3, 'politics'); }
-        else { s.power = Math.max(0, s.power - 10); c.goal.prog = Math.min(100, c.goal.prog + 10); var m = { appar: -3 }; m[c.faction] = 3; shock(s, m); CW.hist(s, 'Merkez Komitesi\'nde ' + c.name + '\'a karşı girişim başarısız oldu.', 3, 'politics'); if (s.partySupport < 40 && !s.flags.revoltCooldown) CW.Events.queue(s, 'presidium_revolt'); }
+        else { s.power = Math.max(0, s.power - 10); c.goal.prog = Math.min(100, c.goal.prog + 10); var m = { appar: -3 }; m[c.faction] = 3; shock(s, m); CW.hist(s, 'Merkez Komitesi\'nde ' + CW.ek(c.name, 'e') + ' karşı girişim başarısız oldu.', 3, 'politics'); if (s.partySupport < 40 && !s.flags.revoltCooldown) CW.Events.queue(s, 'presidium_revolt'); }
       } },
       { t: 'Tasfiye et (tutuklat)', ok: function (s, x) { return s.laws.security >= 2 ? 'Yasal sınırlar siyasi tutuklamaya izin vermiyor' : s.power < 45 ? 'Tutuklama için liderlik gücü en az 45 olmalı' : CW.Alliance ? CW.Alliance.veto(s, x.c) : null; }, eff: function (s, x) { CW.Politics.demote(s, x.c, true); } }
     ]

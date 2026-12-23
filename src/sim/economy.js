@@ -288,6 +288,8 @@
     e.growth = h.length >= 13 ? h[12] / h[0] - 1 : (h.length >= 4 ? Math.pow(h[h.length - 1] / h[0], 12 / (h.length - 1)) - 1 : 0.05) * (h.length >= 4 ? 1 : 1);
     if (h.length < 13) e.growth = CW.clamp(e.growth, -0.05, 0.12);
     e.inflY = Math.pow(1 + e.inflM, 12) - 1;
+    var inflNow = Math.max(0, e.inflY); // V0.10: hayat pahalılığı 12 aylık ortalamaya bakar
+    e.inflAvg = e.inflAvg === undefined ? inflNow : e.inflAvg + (inflNow - e.inflAvg) / CW.TUNE.infl.months;
     // Nüfus
     var gpop = 0.0145 - 0.006 * CW.clamp(e.ls - 1, 0, 1.5) + 0.002 * CW.clamp(s.sci.lvl.medicine - 1, 0, 1.5) - Math.min(0.011, 0.00035 * Math.max(0, CW.year(s.t) - 1955)) - // V0.5.2: tıbbın etkisi sınırlı, doğurganlık zamanla düşer (önceden aktif oyunda nüfus yılda %3 artıyordu)
        (e.foodBal < 0.9 ? (0.9 - e.foodBal) * 0.2 : 0);
@@ -537,7 +539,7 @@
     if (e.growth < 0.02) add('growth', 2, 'Büyüme yavaşladı (' + CW.pct(e.growth) + ')', 'Planlama karmaşıklığı (' + CW.pct(-e.drag) + '), bürokratik durgunluk (' + CW.pct(-e.stag) + ') ve azalan sermaye getirisi.' + (e.shock > 0.01 ? ' Reform geçiş şoku sürüyor.' : ''));
     if (e.energyBal < 1) add('energy', 2, 'Enerji açığı', 'Sanayi talebi enerji üretimini aşıyor; sanayi çıktısı kısılıyor.');
     if (e.inflY > 0.06) add('infl', 2, 'Enflasyon ' + CW.pct(e.inflY), 'Esnek fiyatlı sektörlerde para arzı mal arzından hızlı büyüyor.');
-    var debtGdp = (e.domDebt) / (e.gdp * e.P); if (debtGdp > 0.5) add('debt', 2, 'İç borç GSYH\'nin ' + CW.pct(debtGdp, 0) + '\'i', 'Faiz yükü ' + CW.fmt(B.exp.interest, 1) + ' milyar ruble.');
+    var debtGdp = (e.domDebt) / (e.gdp * e.P); if (debtGdp > 0.5) add('debt', 2, 'İç borç GSYH\'nin ' + CW.ek(CW.pct(debtGdp, 0), 'si'), 'Faiz yükü ' + CW.fmt(B.exp.interest, 1) + ' milyar ruble.');
     var has = function (id) { return out.some(function (p) { return p.id === id; }); };
     if (has('short') || has('food')) pk.push({ id: 'consumer_push', name: 'Tüketime öncelik paketi', desc: 'Yatırımların %8\'i ağır sanayi ve savunmadan tüketim malları, konut ve tarıma kaydırılır. Etkisi 1–2 yılda görülür.' });
     if (has('short') || has('infl')) pk.push({ id: 'tighten', name: 'Para sıkılaştırma', desc: 'Faiz +2 puan, açığın para basılarak finansmanı %20\'ye iner. Kıtlık/enflasyon azalır, borç faizi artar.' });
@@ -604,7 +606,7 @@
       keep('Enerji açığı sanayi çıktısını kısmaya devam eder.');
     } else if (pid === 'infl') {
       o.push({ id: 'tighten', name: 'Para basımını kıs, faizi artır', cost: 'Borçlanma maliyeti', time: '3–6 ay', expect: 'Enflasyon geriler', risk: 'Faiz yükü.' });
-      keep('Fiyatlar artmaya devam eder; reel ücretler düşer.');
+      keep('Fiyatlar artmaya devam eder; 12 aylık ortalama %5\'i aştıkça hayat pahalılığı memnuniyeti düşürür.');
     } else {
       o.push({ id: 'invest_up', name: 'Büyümeyi hızlandır: devlet yatırımını artır', cost: 'Yılda ~' + CW.fmt(0.02 * e.gdp * e.P, 1) + ' milyar ₽', time: '12–36 ay', expect: 'Sermaye birikimi', risk: 'Bütçe dengesi bozulabilir.' });
       o.push({ id: 'consumer_push', name: 'Refahı artır: tüketim mallarına yatırım', cost: 'Ağır sanayiden kaydırma', time: '12–24 ay', expect: 'Yaşam standardı ve memnuniyet artar', risk: 'Ordu ve sanayi lobisi tepkili.' });

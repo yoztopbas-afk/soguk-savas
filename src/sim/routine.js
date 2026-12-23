@@ -9,7 +9,9 @@
   R.EV = {
     rival_dossier: { who: 'Dışişleri', cost: function (s, x) { return CW.sum((x.ids || []).filter(function (id) { return s.countries[id]; }), function (id) { return CW.Influence.counterCost(s.countries[id]); }); } },
     rival_offer: { who: 'Dışişleri', cost: function (s, x) { return s.countries[x.cid] ? CW.Influence.counterCost(s.countries[x.cid]) : 0; } },
-    republic_demand: { who: 'Parti Sekreterliği' }
+    republic_demand: { who: 'Parti Sekreterliği' },
+    // Askerî ve siyasi yükümlülük içeren anlaşma devredilse de oyuncuya gelir
+    treaty_renew: { who: 'Dışişleri', keep: function (s, x) { return CW.Renew.strategic(s, x) ? 'askerî ya da siyasi yükümlülük içeriyor' : null; } }
   };
   var st = function (s) { if (!s.rout || typeof s.rout !== 'object') s.rout = { k: {}, on: {}, log: [] }; return s.rout; };
   // Sayılar ve parantezler dosyadan dosyaya değişir; aynı cevabı bunlar olmadan tanırız
@@ -27,7 +29,8 @@
     s.decisions.filter(function (d) { return d.kind === 'event' && !d.critical && !d.kept && on[d.ev]; }).forEach(function (d) {
       var o = on[d.ev], opts = CW.Events.options(s, d), i = -1; opts.forEach(function (x, j) { if (i < 0 && R.key(x.t) === o.a) i = j; });
       var spends = i >= 0 && /karşı teklif/i.test(opts[i].t) && !/ayrı değerlendir/.test(opts[i].t), c = spends && R.EV[d.ev].cost ? R.EV[d.ev].cost(s, d.ctx || {}) : 0;
-      var why = i < 0 ? 'verdiğiniz cevap bu dosyada yok' : opts[i].why ? opts[i].why : c > s.econ.reserves * CW.TUNE.rout.cap ? 'tutar döviz rezervinin %' + CW.fmt(CW.TUNE.rout.cap * 100) + '\'ini aşıyor' : null;
+      var held = R.EV[d.ev].keep ? R.EV[d.ev].keep(s, d.ctx || {}) : null;
+      var why = held ? held : i < 0 ? 'verdiğiniz cevap bu dosyada yok' : opts[i].why ? opts[i].why : c > s.econ.reserves * CW.TUNE.rout.cap ? 'tutar döviz rezervinin %' + CW.ek(CW.fmt(CW.TUNE.rout.cap * 100), 'sini') + ' aşıyor' : null;
       var log = function (t) { s.rout.log.unshift({ t: s.t, txt: t }); if (s.rout.log.length > 12) s.rout.log.length = 12; };
       if (why) { d.kept = 1; log(d.title + ': size bırakıldı (' + why + ')'); return; }
       if (!CW.Events.choose(s, d.id, i).ok) return;

@@ -22,14 +22,14 @@
     watch: function (s, x) { var c = s.countries[x.c]; return (c.dep || 0) >= TN().packDep ? 'Ekonomi Moskova\'ya bağımlı hâle geldi: yönetim değişirse tesislerin ve borcun geleceği masaya gelir.' : 'Bağımlılık arttıkça bir yönetim değişikliği tesisleri ve borcu tartışmaya açar.'; }
   };
   def({ id: 'cq_pack', cat: 'diplomacy', critical: false, defIdx: 1, title: 'Yeni yönetim Sovyet tesislerini tartışmaya açtı',
-    text: function (s, x) { var c = s.countries[x.cid]; return CW.year(x.from) + ' yılındaki kalkınma paketiyle ' + c.name + '\'da fabrikalar, limanlar ve santraller kurmuştuk. Yönetim değişti; yeni kadro borcun ertelenmesini istiyor ve tesislerin kime ait olduğunu soruyor. ' + (trust(s, c.id) >= TN().packTrust ? 'Moskova\'ya hâlâ güveniyorlar; pazarlık dostça.' : 'Moskova\'ya güven zayıf: ısrar edilirse kamulaştırma gündemde.'); },
+    text: function (s, x) { var c = s.countries[x.cid]; return CW.year(x.from) + ' yılındaki kalkınma paketiyle ' + CW.ek(c.name, 'de') + ' fabrikalar, limanlar ve santraller kurmuştuk. Yönetim değişti; yeni kadro borcun ertelenmesini istiyor ve tesislerin kime ait olduğunu soruyor. ' + (trust(s, c.id) >= TN().packTrust ? 'Moskova\'ya hâlâ güveniyorlar; pazarlık dostça.' : 'Moskova\'ya güven zayıf: ısrar edilirse kamulaştırma gündemde.'); },
     opts: function (s, x) {
       var c = s.countries[x.cid], amt = x.amt || 200, cost = Math.round(amt * 0.4 / 10) * 10, back = Math.round(amt * 0.25 / 10) * 10, safe = trust(s, c.id) >= TN().packTrust;
       return [
         { t: 'Borcu ertele, projeleri yeni kaynakla sürdür (' + cost + ' milyon $)', now: 'Güven ve bağımlılık artar.', later: Q.spent(s, 'bigPack', c.id) ? 'Hesap kapanır; bağımlılık ülkenin iç siyasetinde tartışılmayı sürdürür.' : 'Bir sonraki yönetim değişikliğinde aynı masa daha büyük bir borçla kurulur.', ok: money(cost),
-          eff: function (s2) { s2.econ.reserves -= cost; c.dep = (c.dep || 0) + 5; c.gdp *= 1.004; rem(s2, c.id, 'aid', 7, 'Moskova borcu erteledi'); Q.add(s2, 'bigPack', c.id, { lvl: x.lvl + 1, amt: amt + cost }); CW.hist(s2, c.name + '\'ın kalkınma borcu ertelendi.', 1, 'diplomacy'); } },
+          eff: function (s2) { s2.econ.reserves -= cost; c.dep = (c.dep || 0) + 5; c.gdp *= 1.004; rem(s2, c.id, 'aid', 7, 'Moskova borcu erteledi'); Q.add(s2, 'bigPack', c.id, { lvl: x.lvl + 1, amt: amt + cost }); CW.hist(s2, CW.ek(c.name, 'in') + ' kalkınma borcu ertelendi.', 1, 'diplomacy'); } },
         { t: 'Tesisleri ortak mülkiyete devret', now: 'Bağımlılık azalır, ilişki eşitlenir; teknokratlar kayıptan yakınır.', later: 'Hesap kapanır: baskıya değil çıkara dayanan daha sağlam bir ortaklık.',
-          eff: function (s2) { c.dep = Math.max(0, (c.dep || 0) - 12); base(c, 8); rem(s2, c.id, 'treaty', 8, 'Moskova tesisleri ortak mülkiyete devretti'); s2.culture.soft += 1.5; shock(s2, { techno: -3, reform: 2 }); CW.hist(s2, c.name + '\'daki Sovyet yapımı tesisler ortak mülkiyete geçti.', 2, 'diplomacy'); } },
+          eff: function (s2) { c.dep = Math.max(0, (c.dep || 0) - 12); base(c, 8); rem(s2, c.id, 'treaty', 8, 'Moskova tesisleri ortak mülkiyete devretti'); s2.culture.soft += 1.5; shock(s2, { techno: -3, reform: 2 }); CW.hist(s2, CW.ek(c.name, 'deki') + ' Sovyet yapımı tesisler ortak mülkiyete geçti.', 2, 'diplomacy'); } },
         safe ? { t: 'Sözleşmede ısrar et: borç ödensin (' + back + ' milyon $)', now: 'Döviz gelir; güven azalır.', later: 'Yönetim yeni bir büyük pakete daha mesafeli yaklaşır.',
           eff: function (s2) { s2.econ.reserves += back; rem(s2, c.id, 'snub', -7, 'Moskova borcu tahsil etti'); base(c, -4); } }
           : { t: 'Sözleşmede ısrar et', danger: true, now: 'Güven zayıf: ülke tesisleri kamulaştırır, para geri gelmez. Sertlik yanlıları kararlılığı destekler.', later: 'Batı sermayesi boşalan yeri doldurabilir.',
@@ -91,8 +91,8 @@
     opts: function (s, x) {
       var b = s.countries[x.by] || s.countries[x.cid], cost = Math.round(CW.clamp(150 + b.gdp * 6, 150, 1200) / 10) * 10;
       return [
-        { t: b.name + '\'a açık güvenlik sözü ver', now: 'Müttefiklerin güveni artar, ordu memnun olur; gerilim ve askerî yük yükselir.', later: 'Söz bağlayıcıdır: bir sonraki krizde geri durmak çok daha pahalıya gelir.',
-          eff: function (s2) { rem(s2, b.id, 'treaty', 11, 'Moskova açık güvenlik sözü verdi'); rem(s2, x.cid, 'visit', 5, 'Moskova müttefiklerini güvenceye aldı'); CW.tens(s2, 4); s2.milExtra = (s2.milExtra || 0) + 0.5; shock(s2, { mil: 3 }); CW.hist(s2, 'Moskova ' + b.name + '\'a açık güvenlik sözü verdi.', 2, 'diplomacy'); } },
+        { t: CW.ek(b.name, 'e') + ' açık güvenlik sözü ver', now: 'Müttefiklerin güveni artar, ordu memnun olur; gerilim ve askerî yük yükselir.', later: 'Söz bağlayıcıdır: bir sonraki krizde geri durmak çok daha pahalıya gelir.',
+          eff: function (s2) { rem(s2, b.id, 'treaty', 11, 'Moskova açık güvenlik sözü verdi'); rem(s2, x.cid, 'visit', 5, 'Moskova müttefiklerini güvenceye aldı'); CW.tens(s2, 4); s2.milExtra = (s2.milExtra || 0) + 0.5; shock(s2, { mil: 3 }); CW.hist(s2, 'Moskova ' + CW.ek(b.name, 'e') + ' açık güvenlik sözü verdi.', 2, 'diplomacy'); } },
         { t: 'Sözü değil kaynağı artır: savunma ve ekonomi paketi (' + cost + ' milyon $)', now: 'Tereddüt eden ülke yatışır; gerilim yükselmez.', later: 'Güven satın alınmış olur; öteki ortaklar da pay bekler.', ok: money(cost),
           eff: function (s2) { s2.econ.reserves -= cost; b.dep = (b.dep || 0) + 4; b.mil *= 1.03; rem(s2, b.id, 'aid', 7, 'Moskova savunma ve ekonomi paketi verdi'); } },
         { t: 'Yanıt verme', now: 'Kaynak ve gerilim korunur; ' + b.name + ' Washington\'a yaklaşır, öteki müttefikler not eder.', later: 'ABD\'nin teklifleri bu başkentlerde karşılık bulur.',
@@ -114,7 +114,7 @@
     due: function (s) { return s.factions.hard.app < TN().westHard; },
     owe: 'Kısa sürede Batı ile art arda anlaşmalar imzalandı.',
     remembers: 'Partinin ortodoks kanadı her imzayı bir ideolojik taviz olarak yazıyor.',
-    watch: function (s) { return 'Ortodoks hizbin desteği ' + CW.fmt(s.factions.hard.app) + '/100; ' + TN().westHard + '\'in altına inerse açık bir ideolojik meydan okuma gelir.'; }
+    watch: function (s) { return 'Ortodoks hizbin desteği ' + CW.fmt(s.factions.hard.app) + '/100; ' + CW.ek(TN().westHard, 'in') + ' altına inerse açık bir ideolojik meydan okuma gelir.'; }
   };
   def({ id: 'cq_west', cat: 'politics', critical: false, defIdx: 0, title: 'Ortodoks kanat Batı açılımına karşı çıkıyor',
     text: function () { return 'Batı ile art arda imzalanan anlaşmalar partinin ortodoks kanadını harekete geçirdi. Merkez Komitesi\'nde dağıtılan bir metin, yönetimi "sınıf mücadelesini diplomasiye kurban etmekle" suçluyor ve ideolojik bir hesaplaşma istiyor.'; },
@@ -145,7 +145,7 @@
   };
   Q.exposed = function (s, id, k) { if (k !== 'fund') return; var x = Q.find(s, 'leftFund', id); if (x) x.exp = 1; };
   def({ id: 'cq_left', cat: 'diplomacy', critical: false, defIdx: 0, title: 'Finanse ettiğimiz parti yol ayrımında',
-    text: function (s, x) { var n = CW.cname(s, x.cid); return x.exp ? n + ' basını, Moskova\'nın sol partiye para aktardığını belgeleriyle yayımladı. Hükümet partinin kapatılmasını tartışıyor; sendikalar aranıyor. Parti yönetimi bizden bir işaret bekliyor.' : n + '\'da desteklediğimiz parti artık küçük bir muhalefet değil. Sosyal demokratlar ortak bir "halk cephesi" öneriyor; karşılığında partinin Moskova\'dan bağımsız konuşmasını istiyorlar.'; },
+    text: function (s, x) { var n = CW.cname(s, x.cid); return x.exp ? n + ' basını, Moskova\'nın sol partiye para aktardığını belgeleriyle yayımladı. Hükümet partinin kapatılmasını tartışıyor; sendikalar aranıyor. Parti yönetimi bizden bir işaret bekliyor.' : CW.ek(n, 'de') + ' desteklediğimiz parti artık küçük bir muhalefet değil. Sosyal demokratlar ortak bir "halk cephesi" öneriyor; karşılığında partinin Moskova\'dan bağımsız konuşmasını istiyorlar.'; },
     opts: function (s, x) {
       var c = s.countries[x.cid], cost = Math.round(CW.clamp(20 + Math.sqrt(c.gdp) * 12, 30, 300) / 10) * 10, dem = c.gov === 'democracy';
       var org = function (d) { if (c.cp) c.cp.org = CW.clamp(c.cp.org + d, 0, 1); }, left = function (d) { c.left = CW.clamp(c.left + d, 0.01, 0.95); };
@@ -160,7 +160,7 @@
       ];
       return [
         { t: 'Halk cephesini destekle: parti kendi sesiyle konuşsun', now: dem ? 'Sol ittifak hükümeti etkiler; ülke Moskova\'ya daha açık olur. Sertlik yanlıları hoşnutsuz.' : 'Sol genişler, muhalefet birleşir; sertlik yanlıları hoşnutsuz.', later: 'Parti büyüdükçe Moskova\'dan bağımsızlaşır.',
-          eff: function (s2) { stop(s2); left(0.04); org(-0.03); if (dem && c.demSide !== 'L') CW.Leaders.changeDemSide(s2, c, 'L'); base(c, 6); shock(s2, { reform: 4, hard: -5 }); s2.culture.soft += 1; CW.hist(s2, c.name + '\'da halk cephesi kuruldu.', 2, 'diplomacy'); } },
+          eff: function (s2) { stop(s2); left(0.04); org(-0.03); if (dem && c.demSide !== 'L') CW.Leaders.changeDemSide(s2, c, 'L'); base(c, 6); shock(s2, { reform: 4, hard: -5 }); s2.culture.soft += 1; CW.hist(s2, CW.ek(c.name, 'de') + ' halk cephesi kuruldu.', 2, 'diplomacy'); } },
         { t: 'Moskova çizgisinde ısrar et', now: 'Örgüt sıkılaşır, sertlik yanlıları memnun; ittifak fırsatı kaçar.', later: 'Parti disiplinli ama yalnız kalır; ifşa riski sürer.',
           eff: function (s2) { org(0.08); left(-0.01); shock(s2, { hard: 4, reform: -3 }); } },
         { t: 'Geri çekil: hükümetle ilişkiyi seç', now: 'Finansman biter; hükümetle güven artar, parti küçülür.', later: 'Hesap kapanır; sol hareket Moskova\'ya kırgın kalır.',

@@ -79,7 +79,7 @@
   L.histCompare = function (s, k) {
     var real = L.REAL_PC[k]; if (!real || !CW.Economy.catchNow) return '';
     var mine = Math.round(CW.Economy.catchNow(s) * 100);
-    return 'Gerçek tarihte ' + (1953 + 10 * k) + '\'te SSCB\'nin kişi başı geliri ABD\'nin yaklaşık %' + real + '\'iydi; seninki %' + mine + ' (' + (mine >= real ? '+' : '') + (mine - real) + ' puan).';
+    return 'Gerçek tarihte ' + CW.ek((1953 + 10 * k), 'de') + ' SSCB\'nin kişi başı geliri ABD\'nin yaklaşık %' + CW.ek(real, 'siydi') + '; seninki %' + mine + ' (' + (mine >= real ? '+' : '') + (mine - real) + ' puan).';
   };
   L.month = function (s) {
     if (L.off || s.phase !== 'play' || s.t <= 0 || s.t % 120 !== 0) return;
@@ -141,7 +141,7 @@
     { y: 1972, real: 'Nükleer denge kuruldu; SALT I imzalandı.', game: function (s) { var h = histFind(s, /Nükleer denge kuruldu/); if (h) return CW.year(h.t) + ': nükleer denge kuruldu.'; if (s.t <= 228) return null; return CW.Nuke && s.nuke && CW.Nuke.ratio(s) >= 0.65 ? 'Bugün nükleer denge var (kuruluş tarihi kayıtlı değil).' : 'Nükleer denge kurulamadı.'; } },
     { y: 1979, real: 'Afganistan\'a müdahale; 1989\'a kadar süren savaş (~15 bin Sovyet kaybı).', game: function (s) { var c = choice(s, 'Kabil askerî müdahale istiyor'); if (c) return CW.year(c.t) + ': ' + c.txt + '.'; var w = s.wars.filter(function (x) { return (x.a.concat(x.b)).indexOf('AFG') >= 0 && (x.a.indexOf('SU') >= 0 || x.b.indexOf('SU') >= 0); })[0]; return w ? 'Afganistan\'da Sovyet savaşı: ' + w.name + '.' : (s.t > 320 ? 'Afganistan\'a askerî müdahale yapılmadı.' : null); } },
     { y: 1989, real: 'SSCB/ABD ekonomi oranı yaklaşık %35 idi.', game: function (s) { var st = s.stats.filter(function (x) { return x.t <= 433 && x.ugdp; }); if (s.t < 430 || !st.length) return null; var x = st[st.length - 1]; return 'SSCB/ABD ekonomi oranı %' + Math.round(x.gdp * 3.8 / x.ugdp * 100) + ' idi.'; } },
-    { y: 1991, real: 'Sovyetler Birliği Aralık 1991\'de dağıldı; 1953–1991 arasında 7 lider yönetti.', game: function (s) { if (s.t < 465 && !(s.over && s.over.type === 'su_collapse')) return null; var n = s.leaders.filter(function (l) { return l.from <= 465; }).length; return (s.over && s.over.type === 'su_collapse' ? 'Birlik ' + CW.year(s.over.t) + '\'de çözüldü.' : 'Birlik 1991\'i aştı ve sürüyor.') + ' 1991\'e kadar ' + n + ' lider yönetti.'; } }
+    { y: 1991, real: 'Sovyetler Birliği Aralık 1991\'de dağıldı; 1953–1991 arasında 7 lider yönetti.', game: function (s) { if (s.t < 465 && !(s.over && s.over.type === 'su_collapse')) return null; var n = s.leaders.filter(function (l) { return l.from <= 465; }).length; return (s.over && s.over.type === 'su_collapse' ? 'Birlik ' + CW.ek(CW.year(s.over.t), 'de') + ' çözüldü.' : 'Birlik 1991\'i aştı ve sürüyor.') + ' 1991\'e kadar ' + n + ' lider yönetti.'; } }
   ];
   L.turns = function (s) { return L.TURNS.concat(CW.Hooks ? CW.Hooks.turns(s).map(function (x) { return { y: x.y, real: x.real, game: function () { return x.game; } }; }) : []).sort(function (a, b) { return a.y - b.y; }).map(function (x) { var g = null; try { g = x.game(s); } catch (e) { g = null; } return g ? { y: x.y, real: x.real, game: g } : null; }).filter(Boolean); };
 

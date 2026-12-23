@@ -270,7 +270,7 @@
     var a = el.dataset.c; if (a && U.H[a]) U.H[a](el, e);
   };
   // V0.8.8: günlüğe yazılmayan (yalnızca gezinme/önizleme) eylemler
-  U.LOG_SKIP = ['nav', 'tab', 'goLink', 'planO', 'planA', 'warnImp', 'book', 'bookSec', 'bookClose', 'plogCopy', 'plogSave', 'plogSend', 'plogToggle'];
+  U.LOG_SKIP = ['nav', 'tab', 'goLink', 'budGo', 'planO', 'planA', 'warnImp', 'book', 'bookSec', 'bookClose', 'plogCopy', 'plogSave', 'plogSend', 'plogToggle'];
   // V0.8.8: sayfa içi onay penceresi. window.confirm yayınlanan sayfada (sandbox) çalışmaz.
   // Kullanım: if (!U.conf('…')) return;  İlk çağrı pencereyi açar ve false döner; "Evet" denince aynı eylem yeniden çalışır ve bu kez true döner.
   U.conf = function (msg) {

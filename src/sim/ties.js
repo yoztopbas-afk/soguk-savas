@@ -161,7 +161,7 @@
       if (x.id === actor || BIG[x.id]) return; // SSCB/ABD'nin tepkisi kendi modüllerinde
       if (s.tmemLast && s.tmemLast[x.id + '>' + actor + '>' + target] === s.t) return; // aynı ay aynı destek için bir kez
       (s.tmemLast = s.tmemLast || {})[x.id + '>' + actor + '>' + target] = s.t;
-      var m = -mag * x.h / 100; CW.remember(s, x.id, actor, 'backing', m, why || (CW.cname(s, actor) + ' düşmanımız ' + CW.cname(s, target) + '\'e destek verdi'));
+      var m = -mag * x.h / 100; CW.remember(s, x.id, actor, 'backing', m, why || (CW.cname(s, actor) + ' düşmanımız ' + CW.ek(CW.cname(s, target), 'e') + ' destek verdi'));
       hit.push({ id: x.id, mag: m });
     });
     return hit;

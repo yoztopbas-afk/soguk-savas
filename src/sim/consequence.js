@@ -117,7 +117,7 @@
   // ---------- Sonuç dosyaları ----------
   Q.aidCost = function (s, x) { return Math.round((250 + s.countries[x.cid].gdp * 6) * (1 + 0.5 * x.lvl)); };
   def({ id: 'cq_sat_aid', cat: 'diplomacy', critical: false, defIdx: 1, title: 'Müttefik daha fazlasını istiyor',
-    text: function (s, x) { var c = s.countries[x.cid]; return CW.year(x.from) + ' yılında ' + c.name + '\'daki krizi Sovyet yardımıyla yatıştırmıştık. Para bitti, ertelenen reformlar yapılmadı ve hoşnutsuzluk geri döndü. Yönetim bu kez daha büyük bir paket istiyor; diğer başkentler Moskova\'nın cevabını izliyor.'; },
+    text: function (s, x) { var c = s.countries[x.cid]; return CW.year(x.from) + ' yılında ' + CW.ek(c.name, 'deki') + ' krizi Sovyet yardımıyla yatıştırmıştık. Para bitti, ertelenen reformlar yapılmadı ve hoşnutsuzluk geri döndü. Yönetim bu kez daha büyük bir paket istiyor; diğer başkentler Moskova\'nın cevabını izliyor.'; },
     opts: function (s, x) {
       var c = s.countries[x.cid], S = s.sats[x.cid], cost = Q.aidCost(s, x), half = Math.round(cost / 2);
       return [
@@ -126,7 +126,7 @@
         { t: 'Yardımı ekonomik reforma bağla (' + half + ' milyon $)', now: 'Hava bir miktar düzelir; ülke reformcu çizgiye geçer. Sertlik yanlıları hoşnutsuz.', later: 'Bağımlılık hesabı kapanır, ama reformlar ileride siyasi taleplere dönüşebilir.', ok: function (s2) { return s2.econ.reserves >= half ? null : 'Yetersiz döviz (' + half + ' milyon $ gerekli)'; },
           eff: function (s2) { s2.econ.reserves -= half; S.lt = 'reform'; mood(S, 9); coh(s2, -0.02); CW.Politics.factionShock(s2, { hard: -4, reform: 3 }); rem(s2, c.id, 'aid', 3, 'Moskova reform şartıyla yardım etti'); CW.hist(s2, c.name + ' Sovyet desteğiyle ekonomik reformlara başladı.', 2, 'diplomacy'); } },
         { t: 'Reddet: herkes kendi hesabını kapatsın', now: 'Rezerv korunur, sertlik yanlıları memnun; ülkede hava ve güven bozulur.', later: 'Hoşnutsuzluk sürerse açık bir krize dönüşebilir.',
-          eff: function (s2) { mood(S, -10); rem(s2, c.id, 'snub', -7, 'Moskova yardım talebimizi geri çevirdi'); CW.Politics.factionShock(s2, { hard: 2 }); S.last = s2.t - 36; CW.hist(s2, 'Moskova ' + c.name + '\'ın yeni yardım talebini reddetti.', 1, 'diplomacy'); } }
+          eff: function (s2) { mood(S, -10); rem(s2, c.id, 'snub', -7, 'Moskova yardım talebimizi geri çevirdi'); CW.Politics.factionShock(s2, { hard: 2 }); S.last = s2.t - 36; CW.hist(s2, 'Moskova ' + CW.ek(c.name, 'in') + ' yeni yardım talebini reddetti.', 1, 'diplomacy'); } }
       ];
     } });
 
@@ -134,14 +134,14 @@
   var waveTxt = function (s, x) { return (x.wave || []).map(function (k) { return CW.cname(s, k); }).join(', '); };
   var waveMood = function (s, x, d) { (x.wave || []).forEach(function (k) { if (sat(s, k)) { mood(s.sats[k], d); if (d > 0) delete s.sats[k].crushed; } }); };
   def({ id: 'cq_sat_crush', cat: 'diplomacy', critical: true, defIdx: 1, title: 'Bastırılan hareket geri döndü',
-    text: function (s, x) { var c = s.countries[x.cid]; return CW.year(x.from) + ' yılında ' + c.name + '\'daki hareketi zorla susturmuştuk. O günleri çocukken yaşayanlar bugün meydanlarda; bastırılanların adları afişlerde. Korku dağıldı ve hareket bu kez parti tabanına da yayılıyor. Yönetim Moskova\'dan açık bir tutum bekliyor.' + (x.wave && x.wave.length ? ' Benzer biçimde susturulan ' + waveTxt(s, x) + ' için de emsal olacak.' : ''); },
+    text: function (s, x) { var c = s.countries[x.cid]; return CW.year(x.from) + ' yılında ' + CW.ek(c.name, 'deki') + ' hareketi zorla susturmuştuk. O günleri çocukken yaşayanlar bugün meydanlarda; bastırılanların adları afişlerde. Korku dağıldı ve hareket bu kez parti tabanına da yayılıyor. Yönetim Moskova\'dan açık bir tutum bekliyor.' + (x.wave && x.wave.length ? ' Benzer biçimde susturulan ' + waveTxt(s, x) + ' için de emsal olacak.' : ''); },
     opts: function (s, x) {
       var c = s.countries[x.cid], S = s.sats[x.cid], cost = Math.round(300 + c.gdp * 8), w = x.wave && x.wave.length ? waveTxt(s, x) : '';
       return [
         { t: 'Geçmişin hatasını kabul et, itibarları iade et ve reforma izin ver', now: 'Hava ve güven belirgin düzelir, dünyada itibar artar. Sertlik yanlıları ve güvenlik kadroları öfkeli; Pakt uyumu azalır.' + (w ? ' ' + w + ' toplumlarında da hava düzelir.' : ''), later: 'Eski hesap kapanır. Öteki başkentlerde de aynı istek yükselir.',
-          eff: function (s2) { S.lt = 'reform'; delete S.crushed; mood(S, 24); rem(s2, c.id, 'renounce', 12, 'Moskova geçmişteki baskıyı kabul etti'); s2.culture.soft += 3; coh(s2, -0.04); allMood(s2, c.id, -3); waveMood(s2, x, 12); CW.Politics.factionShock(s2, { hard: -7, sec: -4, reform: 6 }); CW.hist(s2, 'Moskova ' + c.name + '\'da geçmişte uygulanan baskıyı hata olarak tanımladı; reformların önü açıldı.', 3, 'diplomacy'); } },
+          eff: function (s2) { S.lt = 'reform'; delete S.crushed; mood(S, 24); rem(s2, c.id, 'renounce', 12, 'Moskova geçmişteki baskıyı kabul etti'); s2.culture.soft += 3; coh(s2, -0.04); allMood(s2, c.id, -3); waveMood(s2, x, 12); CW.Politics.factionShock(s2, { hard: -7, sec: -4, reform: 6 }); CW.hist(s2, 'Moskova ' + CW.ek(c.name, 'de') + ' geçmişte uygulanan baskıyı hata olarak tanımladı; reformların önü açıldı.', 3, 'diplomacy'); } },
         { t: 'Yönetimi değiştir ve refah paketiyle zaman kazan (' + cost + ' milyon $)', now: 'Hava kısmen düzelir; sistem değişmez.', later: Q.spent(s, 'satAid', c.id) ? 'Hareket yatışır, ama sorunlar çözülmez.' : 'Bu kez para vaat etmiş oluruz: etkisi sönünce yeni bir yardım talebi doğar.', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz (' + cost + ' milyon $ gerekli)'; },
-          eff: function (s2) { s2.econ.reserves -= cost; mood(S, 14); delete S.crushed; rem(s2, c.id, 'aid', 4, 'Yönetim değişikliği ve refah paketi'); Q.add(s2, 'satAid', c.id); CW.hist(s2, c.name + '\'da yönetim değişti; Moskova refah paketiyle hareketi yatıştırdı.', 2, 'diplomacy'); } },
+          eff: function (s2) { s2.econ.reserves -= cost; mood(S, 14); delete S.crushed; rem(s2, c.id, 'aid', 4, 'Yönetim değişikliği ve refah paketi'); Q.add(s2, 'satAid', c.id); CW.hist(s2, CW.ek(c.name, 'de') + ' yönetim değişti; Moskova refah paketiyle hareketi yatıştırdı.', 2, 'diplomacy'); } },
         { t: 'Bir kez daha askerî müdahale', danger: true, now: 'Denetim hemen sağlanır. Güven çöker, gerilim artar, Batı\'da ve dünyada ağır itibar kaybı; reformcular kopar.' + (w ? ' ' + w + ' toplumlarında hava bozulur.' : ''), later: Q.spent(s, 'satCrush', c.id) ? 'Halk umudunu yitirir; ülke Moskova\'ya yalnız zorla bağlı kalır.' : 'Korku yeniden başlar, ama aynı hesap daha ağır biçimde geri gelir.',
           eff: function (s2) { CW.Military.intervene(s2, c.id, 'geri dönen hareket'); waveMood(s2, x, -5); S.lt = 'hard'; S.mood = Math.max(S.mood, 42); S.crushed = s2.t; coh(s2, -0.03); s2.us.hawk = Math.min(0.9, s2.us.hawk + 0.05); } },
         { t: 'Kendi yoluna bırak: uydu statüsünü sona erdir', now: 'Ülke egemen bir stratejik ortak olur; dünya kamuoyunda itibar. Ordu ve sertlik yanlıları ağır tepki gösterir.', later: 'Öteki uydular aynı hakkı isteyebilir.',

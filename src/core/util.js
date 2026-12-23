@@ -2,7 +2,7 @@
 var CW = (typeof CW !== 'undefined') ? CW : {};
 (function () {
   'use strict';
-  CW.VERSION = '0.10';
+  CW.VERSION = '0.10.1';
   // mulberry32 — durum oyun kaydında tutulur, böylece kayıt/yükleme deterministiktir
   CW.rng = function (s) {
     var t = (s.rng = (s.rng + 0x6D2B79F5) >>> 0);
@@ -24,7 +24,7 @@ var CW = (typeof CW !== 'undefined') ? CW : {};
   CW.sig = function (x) { return 1 / (1 + Math.exp(-x)); };
 
   CW.MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
-  CW.dateStr = function (t) { var y = 1953 + Math.floor((t + 2) / 12), m = (t + 2) % 12; return CW.MONTHS[m] + ' ' + y; };
+  CW.dateStr = function (t) { var y = 1953 + Math.floor((t + 2) / 12), m = ((t + 2) % 12 + 12) % 12; return CW.MONTHS[m] + ' ' + y; };
   CW.dayStr = function (t, d) { return (d ? d + ' ' : '') + CW.dateStr(t); };
   CW.year = function (t) { return 1953 + Math.floor((t + 2) / 12); };
   CW.monthOf = function (t) { return (t + 2) % 12; }; // 0=Ocak
@@ -38,5 +38,32 @@ var CW = (typeof CW !== 'undefined') ? CW : {};
   CW.deep = function (o) { return JSON.parse(JSON.stringify(o)); };
   CW.ok = function (msg, extra) { var r = { ok: true, msg: msg || '' }; if (extra) for (var k in extra) r[k] = extra[k]; return r; };
   CW.fail = function (msg, extra) { var r = { ok: false, msg: msg }; if (extra) for (var k in extra) r[k] = extra[k]; return r; };
+  // ---------- Türkçe ekler (V0.10) ----------
+  // CW.ek(ad, tür): özel ada ya da sayıya kesme işaretiyle doğru eki getirir. Yeni metinde ek elle yazılmaz.
+  // Türler: 'in' (Irak'ın), 'e' (Irak'a), 'de' (Irak'ta), 'deki', 'den', 'i' (Irak'ı); sayılarda 'si' (%6'sı), 'sini', 'siydi', 'ler' (1960'lar).
+  var EK_ABBR = { ABD: 'de', SSCB: 'be', BM: 'me', AET: 'te', AT: 'te', AB: 'be', SSC: 'ce', VDC: 'ce', KGB: 'be', CIA: 'a', IMF: 'fe', RSFSR: 're', DAC: 'ce', DDC: 'ce' };
+  var EK_SOFT = { senegal: 1, nepal: 1 }; // son ünlüsü kalın yazılıp ince ek alan adlar
+  var EK_POSS = /(savaşı|paktı|cumhuriyeti|örgütü|birliği|topluluğu|konseyi|hareketi|ittifakı|bankası|krizi|sahili|adaları|adası|emirlikleri|krallığı|devletleri|devleti|bölgeleri|sistemi|anlaşması|antlaşması|bloku|kanalı|meclisi|federasyonu|komitesi|vadisi|yarımadası|cephesi|[a-zçğıöşü]{3,}(?:ları|leri))$/;
+  var EK_ONE = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], EK_TEN = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
+  // Sayının okunuşundaki son sözcük
+  var ekNum = function (t) {
+    var p = t.split(','), n = p.length > 1 && p[1] ? +p[1] : +p[0].replace(/\./g, '');
+    if (!n) return EK_ONE[0]; if (n % 10) return EK_ONE[n % 10]; if (n % 100) return EK_TEN[n % 100 / 10]; if (n % 1000) return 'yüz'; return n % 1e6 ? 'bin' : n % 1e9 ? 'milyon' : 'milyar';
+  };
+  CW.ek = function (word, kind) {
+    var w = String(word === undefined || word === null ? '' : word), tail = '', m = /^(.*\S)(\s*\([^()]*\))$/.exec(w); if (m) { w = m[1]; tail = m[2]; } // ayraçlı açıklama ekten sonraya kalır
+    if (!w) return w + tail;
+    var num = /(\d[\d.]*(?:,\d+)?)\s*%?$/.exec(w), last = w.split(/[\s–—-]+/).pop(), said = num ? ekNum(num[1]) : EK_ABBR[last] || last.toLocaleLowerCase('tr');
+    said = said.replace(/[âáà]/g, 'a').replace(/[îíì]/g, 'i').replace(/[ûúù]/g, 'u').replace(/[éèê]/g, 'e').replace(/[óôò]/g, 'o').replace(/[^a-zçğıöşü]/g, '');
+    if (/[^aeıioöuü]y$/.test(said)) said = said.slice(0, -1) + 'i'; // Kennedy
+    var vs = said.match(/[aeıioöuü]/g), v = vs ? vs[vs.length - 1] : 'e'; if (EK_SOFT[said]) v = 'e';
+    var A = 'aıou'.indexOf(v) >= 0 ? 'a' : 'e', I = { a: 'ı', 'ı': 'ı', e: 'i', i: 'i', o: 'u', u: 'u', 'ö': 'ü', 'ü': 'ü' }[v];
+    var open = /[aeıioöuü]$/.test(said), poss = !num && /\s/.test(w) && EK_POSS.test(said), D = !open && /[fstkçşhpx]$/.test(said) ? 't' : 'd', n = poss ? 'n' : '', P = (open ? 's' : '') + I;
+    if (poss) D = 'd';
+    var s = kind === 'in' ? (open ? 'n' : '') + I + 'n' : kind === 'e' ? (poss ? 'n' : open ? 'y' : '') + A : kind === 'i' ? (poss ? 'n' : open ? 'y' : '') + I
+      : kind === 'de' ? n + D + A : kind === 'deki' ? n + D + A + 'ki' : kind === 'den' ? n + D + A + 'n'
+      : kind === 'si' ? P : kind === 'sini' ? P + 'n' + I : kind === 'siydi' ? P + 'yd' + I : kind === 'ler' ? 'l' + A + 'r' : kind;
+    return w + '\'' + s + tail;
+  };
 })();
 if (typeof module !== 'undefined') module.exports = CW;

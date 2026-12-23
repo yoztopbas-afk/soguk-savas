@@ -111,7 +111,7 @@
     f.projects = (f.projects || []).concat([{ id: id, left: 36, per: amt / 36 }]);
     f.props = f.props.filter(function (p) { return p.id !== id; }); f.tot.pack = (f.tot.pack || 0) + amt;
     CW.remember(s, id, 'SU', 'aid', 6, 'Sovyet kalkınma paketi'); if (CW.Conseq) CW.Conseq.add(s, 'bigPack', id, { amt: amt });
-    CW.hist(s, c.name + '\'a ' + CW.fmt(amt) + ' milyon $\'lık Sovyet kalkınma paketi.', 1, 'diplomacy');
+    CW.hist(s, CW.ek(c.name, 'e') + ' ' + CW.fmt(amt) + ' milyon $\'lık Sovyet kalkınma paketi.', 1, 'diplomacy');
     return CW.ok(c.name + ': kalkınma paketi onaylandı; üç yıl boyunca fabrika, liman ve santral yatırımı.');
   };
   FX.projectsMonth = function (s) {

@@ -93,7 +93,7 @@
     watch: function () { return 'Memnuniyet düşer ya da birkaç cumhuriyette ulusal talepler büyürse basın bunu açıkça tartışır.'; }
   };
   def({ id: 'cq_press', cat: 'politics', critical: false, defIdx: 1, title: 'Basın, konuşulmayanları yazmaya başladı',
-    text: function (s) { var H = hot(s); return 'Sansürün gevşemesinden sonra gazeteler ' + (H.length ? H.slice(0, 2).map(function (r) { return r.name; }).join(' ve ') + '\'daki ulusal talepleri ve ' : '') + 'dükkân kuyruklarını birinci sayfaya taşıdı. Parti aygıtı "sınır aşıldı" diyor, yazarlar geri dönüş olmayacağını.'; },
+    text: function (s) { var H = hot(s); return 'Sansürün gevşemesinden sonra gazeteler ' + (H.length ? CW.ek(H.slice(0, 2).map(function (r) { return r.name; }).join(' ve '), 'deki') + ' ulusal talepleri ve ' : '') + 'dükkân kuyruklarını birinci sayfaya taşıdı. Parti aygıtı "sınır aşıldı" diyor, yazarlar geri dönüş olmayacağını.'; },
     opts: function (s) {
       var H = hot(s);
       return [

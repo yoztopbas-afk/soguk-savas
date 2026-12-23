@@ -114,7 +114,7 @@
       // Batı karşı önlemi: güçlenen partiyi yasaklatma (ABD'ye yakın demokrasilerde)
       if (cp.legal && c.gov !== 'communist' && !(c.region === 'europe' && c.gov === 'democracy') && cp.str > 0.2 && rel.USA.trust > 15 && CW.orient(s, c.id) < 0 && (!cp.ban || s.t - cp.ban > 60) && CW.chance(s, 0.002 + (cp.str - 0.2) * 0.02)) {
         cp.legal = false; cp.front = false; cp.ban = s.t; cp.org *= 0.7;
-        if (c.flags.leftLegal) { CW.remember(s, 'SU', c.id, 'violation', -10, c.name + ' komünist partiyi yeniden yasakladı'); c.flags.leftLegal = false; }
+        if (c.flags.leftLegal) { CW.remember(s, 'SU', c.id, 'violation', -10, c.name + ' komünist partiyi yeniden yasakladı'); CW.Diplomacy.leftRevoke(s, c); }
         CW.note(s, 'world', c.name + ' komünist partiyi yasakladı', 'Washington\'ın baskısıyla parti kapatıldı; örgüt yeraltına çekildi. Gizli finansman örgütü ayakta tutabilir.', 'country:' + c.id);
         CW.hist(s, c.name + ' komünist partiyi yasakladı.', 1, 'world');
       }
@@ -298,7 +298,7 @@
   var def = function (d) { CW.Events.DEFS[d.id] = d; };
   def({ id: 'rival_offer', cat: 'diplomacy', critical: false, repeat: true, title: 'Washington ortağımıza göz dikti',
     cond: function () { return false; }, // yalnızca nüfuz modülü kuyruğa alır
-    text: function (s, x) { var c = s.countries[x.cid], r = s.rel[x.cid]; if (!c || !r) return 'Ortaklık tehlikede.'; return c.name + ' ile ortaklığımız (' + CW.World.statusName(c.suStatus) + ') tehlikede. ABD ekonomik yardım ve siyasi işbirliği teklif ediyor; ' + c.name + '\'nin Washington\'a güveni ' + CW.fmt(r.USA.trust) + ', bize ' + CW.fmt(r.SU.trust) + '. Ortaklığın zayıflaması ticari ayrıcalıklarımızı, pazar ve hammadde payımızı riske atar. Geçerli anlaşmalar kendi şartlarına göre sürer.'; },
+    text: function (s, x) { var c = s.countries[x.cid], r = s.rel[x.cid]; if (!c || !r) return 'Ortaklık tehlikede.'; return c.name + ' ile ortaklığımız (' + CW.World.statusName(c.suStatus) + ') tehlikede. ABD ekonomik yardım ve siyasi işbirliği teklif ediyor; ' + CW.ek(c.name, 'in') + ' Washington\'a güveni ' + CW.fmt(r.USA.trust) + ', bize ' + CW.fmt(r.SU.trust) + '. Ortaklığın zayıflaması ticari ayrıcalıklarımızı, pazar ve hammadde payımızı riske atar. Geçerli anlaşmalar kendi şartlarına göre sürer.'; },
     opts: function (s, x) {
       var c = s.countries[x.cid], cost = Math.round(Math.max(60, c.gdp * 4));
       return [

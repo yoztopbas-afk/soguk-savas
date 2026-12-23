@@ -23,6 +23,14 @@
       dragChronic: 0.004,  // her kronik kıtlık yılı için ek fren
       dragMax: 0.06        // fren tavanı (yıllık büyümeden en fazla 6 puan)
     },
+    // --- V0.10: hayat pahalılığı (economy.js, politics.js, victory.js) — KALİBRASYON ---
+    infl: {
+      months: 12,          // enflasyon ortalamasının süresi: tek aylık fiyat sıçraması cezalandırılmaz
+      satKnee: 0.05,       // bu yıllık ortalamaya kadar halk pahalılıktan şikâyet etmez (müdahalesiz oyunda en yüksek %1,9)
+      satSlope: 40,        // üstü: memnuniyet −40 × (ortalama − %5); %10'da −2, %20'de −6
+      satMax: 10,          // en büyük kayıp (%30 ve üstü)
+      reformMax: 0.1       // reform zaferi için en yüksek 12 aylık ortalama
+    },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     fx: {
       energyMkt0: 1800,    // dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (milyon $/ay; ~21,6 milyar $/yıl). Satış bu ölçeğe yaklaştıkça
@@ -99,9 +107,17 @@
       armsGap: 48,             // silah sınırlama aşamaları arası en kısa süre (ay)
       visitGain: 5,            // V0.10: üst düzey ziyaretin güven etkisi
       visitFade: 0.3,          // V0.10: aynı 6 ay içindeki her yeni ziyaretin etki çarpanı
-      visitMin: 0.2            // V0.10: bunun altındaki etki sıfır sayılır
+      visitMin: 0.2,           // V0.10: bunun altındaki etki sıfır sayılır
+      // V0.10: sol partilere izin. Moskova'ya bağlılık iç riski hafifletir: statü payı + güven payı (20 üstü her 8 puan 1, en çok 5); madde hiçbir zaman kazanca dönmez
+      left: { status: { econ: 2, strategic: 5, ally: 9, dependent: 15, satellite: 22 }, from: 20, div: 8, max: 5, floor: -3 },
+      // V0.10: tarafsızlık. Batı paktından ayrılmak için gereken güven; güvenin ve ABD bağının etkisi; imzadan sonra ABD'nin tepkisi;
+      // tarafsızlıktan ittifaka geçiş (en az süre ve güven); tarafsızlık yıllarında birikip ortaklığı kolaylaştıran bağ; yenileme penceresi (ay)
+      neut: { trust: 20, easeDiv: 4, easeMax: 14, usDiv: 8, usFrom: 20, tens: 6, hawk: 0.04, usMem: -8, coh: -0.04, allyAge: 24, allyTrust: 45, bondYr: 2, bondMax: 8, bondKeep: 60, renew: 12 }
     },
     // --- V0.10: rutin dosyaların devri (routine.js) — KALİBRASYON ---
+    // KALİBRASYON: anlaşma uzatma (renew.js): kaç ay kala sorulur; aynı ülkeyle kaç ay içinde bitenler tek dosyada; uzatma süresi alt/üst; ülkenin kendisinin teklif ettiği güven
+    renew: { warn: 6, group: 12, min: 24, max: 120, trust: 10 },
+    sci: { usFirst: 0.08 }, // KALİBRASYON: Sovyet "ilk"i başına ABD uzay araştırmasının yıllık hızlanması (seviye)
     rout: { same: 2, cap: 0.08 }, // kaç aynı cevaptan sonra devredilebilir; bakanlığın tek dosyada kullanabileceği döviz payı
     // --- V0.10: ABD'nin karşı stratejisi (usstrat.js) — KALİBRASYON ---
     uss: { altMax: 0.18, cocom: 1.08, space: 3.5, med: 2, gap: 24,

@@ -128,7 +128,7 @@
     P.next = { y0: P.draft.y0, orient: orient, amb: amb, fc: PL.rates(s, orient), t: s.t };
     s.decisions.filter(function (d) { return d.ev === 'plan_draft'; }).forEach(function (d) { s.notes.forEach(function (n) { if (n.link === 'decision:' + d.id) n.read = true; }); });
     s.decisions = s.decisions.filter(function (d) { return d.ev !== 'plan_draft'; });
-    return CW.ok(PL.name(P.draft.y0) + ' onaylandı: ' + PL.ORIENT[orient].name.toLowerCase() + ', ' + PL.AMB[amb].toLowerCase() + ' hedefler. Ocak ' + P.draft.y0 + '\'te yürürlüğe girer.');
+    return CW.ok(PL.name(P.draft.y0) + ' onaylandı: ' + PL.ORIENT[orient].name.toLowerCase() + ', ' + PL.AMB[amb].toLowerCase() + ' hedefler. Ocak ' + CW.ek(P.draft.y0, 'de') + ' yürürlüğe girer.');
   };
   PL.revise = function (s, why) {
     var P = PL.init(s), c = P.cur;
@@ -314,7 +314,7 @@
       var c = s.plan.cur, G = c ? PL.progress(s, c) : null;
       return PL.name(d.y0) + ' için Gosplan taslağı hazır. ' + (G ? 'Yürürlükteki planın gerçekleşmesi şu an %' + Math.round(G.F * 100) + '. ' : '') +
         'Gosplan önerisi: ' + (d.rec === 'keep' ? 'mevcut yatırım yapısını korumak' : PL.ORIENT[d.rec].name.toLowerCase() + ' önceliği') + ' (' + PL.recWhy(s, d.rec) + '). ' +
-        'Yatırım yönelimini ve hedef düzeyini Ekonomi → Beş yıllık plan sekmesinden ayrıntılı seçebilir, hedefleri önceden görebilirsiniz. Karar verilmezse Gosplan mevcut yapıyla gerçekçi hedefleri uygular. Plan Ocak ' + d.y0 + '\'te yürürlüğe girer.';
+        'Yatırım yönelimini ve hedef düzeyini Ekonomi → Beş yıllık plan sekmesinden ayrıntılı seçebilir, hedefleri önceden görebilirsiniz. Karar verilmezse Gosplan mevcut yapıyla gerçekçi hedefleri uygular. Plan Ocak ' + CW.ek(d.y0, 'de') + ' yürürlüğe girer.';
     },
     opts: function (s) {
       var d = s.plan && s.plan.draft, rec = d ? d.rec : 'keep';
@@ -332,7 +332,7 @@
     text: function (s) {
       var c = s.plan && s.plan.cur; if (!c) return 'Plan hedefleri tutmuyor.';
       var G = PL.progress(s), lag = PL.IND.filter(function (x) { return G.ind[x[0]].f < 0.85; }).map(function (x) { return x[1].toLowerCase() + ' %' + Math.round(G.ind[x[0]].f * 100); });
-      return 'Gosplan raporu: ' + PL.name(c.y0) + ' hedeflerinin genel olarak %' + Math.round(G.F * 100) + '\'i gerçekleşiyor' + (lag.length ? ' (geride kalanlar: ' + lag.join(', ') + ')' : '') + '. ' +
+      return 'Gosplan raporu: ' + PL.name(c.y0) + ' hedeflerinin genel olarak %' + CW.ek(Math.round(G.F * 100), 'si') + ' gerçekleşiyor' + (lag.length ? ' (geride kalanlar: ' + lag.join(', ') + ')' : '') + '. ' +
         (c.amb >= 2 ? 'İşletmeler yıl sonlarında acele üretime yöneliyor; kalite düşüyor ve raporlar şişiriliyor. ' : '') + 'Revizyon hedefleri gerçekleşen düzeye çeker ama Parti içinde zayıflık sayılır.';
     },
     opts: [

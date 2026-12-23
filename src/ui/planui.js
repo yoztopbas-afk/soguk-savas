@@ -42,7 +42,7 @@
     var pk = U.planPick && U.planPick.y0 === d.y0 ? U.planPick : (U.planPick = { y0: d.y0, o: P.next ? P.next.orient : d.rec, a: P.next ? P.next.amb : 1 });
     var fc = PL.ratesCached(s, pk.o), tg = PL.targets(fc, pk.a), T = CW.TUNE.plan;
     var h = '<h3>Taslak: ' + E(PL.name(d.y0)) + '</h3>';
-    h += P.next ? '<div class="card good small">Onaylandı: <b>' + E(PL.ORIENT[P.next.orient].name) + '</b>, <b>' + E(PL.AMB[P.next.amb].toLowerCase()) + '</b> hedefler. Ocak ' + d.y0 + '\'e kadar değiştirebilirsiniz.</div>'
+    h += P.next ? '<div class="card good small">Onaylandı: <b>' + E(PL.ORIENT[P.next.orient].name) + '</b>, <b>' + E(PL.AMB[P.next.amb].toLowerCase()) + '</b> hedefler. Ocak ' + CW.ek(d.y0, 'e') + ' kadar değiştirebilirsiniz.</div>'
       : '<div class="card warn small">Taslak onay bekliyor. Karar verilmezse Gosplan mevcut yapıyla gerçekçi hedefleri uygular. Gosplan önerisi: <b>' + E(PL.ORIENT[d.rec].name) + '</b> (' + E(PL.recWhy(s, d.rec)) + ').</div>';
     h += '<h4>Yatırım yönelimi</h4><div class="row">' + PL.ORDER.map(function (o) { return '<button class="btn sm' + (pk.o === o ? '' : ' sec') + '" data-a="planO" data-v="' + o + '">' + E(PL.ORIENT[o].name) + (o === d.rec ? ' (öneri)' : '') + '</button>'; }).join(' ') + '</div>';
     h += '<div class="small muted">' + E(PL.ORIENT[pk.o].desc) + '</div>';

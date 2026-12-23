@@ -245,11 +245,11 @@
     c.stab = 0.45; c.govSince = s.t; c.suBacked = 0; c.usBacked = 0;
     M.leaderChanged(s, c.id);
     var how = left ? (c.gov === 'communist' ? 'devrim' : 'yönetim değişikliği') : 'askerî darbe';
-    CW.hist(s, c.name + '\'da ' + how + ' (' + oldGov + ' → ' + c.gov + ').', 2, 'world');
-    CW.news(s, c.name + '\'da ' + how, {
-      su: left ? c.name + ' halkı emperyalist kuklaları devirdi.' : c.name + '\'da CIA destekli cunta halkın iradesini çiğnedi.',
-      west: left ? c.name + '\'da kaos: komünist etkisindeki gruplar iktidarı ele geçirdi.' : c.name + '\'da ordu düzeni yeniden sağladı.',
-      nam: c.name + '\'daki iktidar değişikliği bölgesel dengeleri sarsıyor.' }, 2, 'world');
+    CW.hist(s, CW.ek(c.name, 'de') + ' ' + how + ' (' + oldGov + ' → ' + c.gov + ').', 2, 'world');
+    CW.news(s, CW.ek(c.name, 'de') + ' ' + how, {
+      su: left ? c.name + ' halkı emperyalist kuklaları devirdi.' : CW.ek(c.name, 'de') + ' CIA destekli cunta halkın iradesini çiğnedi.',
+      west: left ? CW.ek(c.name, 'de') + ' kaos: komünist etkisindeki gruplar iktidarı ele geçirdi.' : CW.ek(c.name, 'de') + ' ordu düzeni yeniden sağladı.',
+      nam: CW.ek(c.name, 'deki') + ' iktidar değişikliği bölgesel dengeleri sarsıyor.' }, 2, 'world');
     CW.note(s, 'world', c.name + ': ' + how, 'Yeni yönetim: ' + c.leader, 'country:' + c.id);
   };
   W.china = function (s) {
@@ -378,7 +378,7 @@
     // Bilim
     var boost = u.spaceBoost || 0;
     var USB = { computing: 0.095, industry: 0.085, agri: 0.08, medicine: 0.085, transport: 0.08, energy: 0.078, space: 0.07, defense: 0.08 }; // V0.9: ABD biliminin kendi ivmesi (KALİBRASYON)
-    Object.keys(s.sci.us).forEach(function (f) { s.sci.us[f] += ((USB[f] || 0.075) + 0.06 * CW.clamp(s.sci.lvl[f] - s.sci.us[f], 0, 2) + (f === 'space' ? 0.03 + boost * 0.08 : 0) + (f === 'computing' ? 0.025 : 0)) / 12 * (u.gdp / 1600) ** 0.3; });
+    Object.keys(s.sci.us).forEach(function (f) { s.sci.us[f] += ((USB[f] || 0.075) + 0.06 * CW.clamp(s.sci.lvl[f] - s.sci.us[f], 0, 2) + (f === 'space' ? 0.03 + boost * CW.TUNE.sci.usFirst : 0) + (f === 'computing' ? 0.025 : 0)) / 12 * (u.gdp / 1600) ** 0.3; });
     Object.keys(D.usRace).forEach(function (k) {
       var R = s.sci.race[k]; if (R.us !== null) return; var d = D.usRace[k];
       var lvl = k === 'network' ? s.sci.us.computing : s.sci.us.space;
@@ -429,7 +429,7 @@
     } else u.used[winner.id] = (u.used[winner.id] || 1) + 1;
     var pn = winParty === 'R' ? 'Cumhuriyetçi' : 'Demokrat';
     CW.hist(s, 'ABD seçimleri: ' + winner.name + ' (' + pn + ') ' + (changed ? 'kazandı.' : 'yeniden seçildi.'), 2, 'world');
-    CW.news(s, 'ABD\'de ' + winner.name + ' ' + (changed ? 'başkan seçildi' : 'ikinci döneme başladı'), { su: 'ABD seçimleri tekelci sermayenin iki partisi arasında bir tercihten ibaret.', west: 'Amerikan halkı ' + winner.name + '\'ı seçti; yeni yönetim Moskova\'ya karşı tutumunu belirleyecek.', nam: 'Washington\'daki yönetim değişikliği yardım politikalarını etkileyebilir.' }, 2);
+    CW.news(s, 'ABD\'de ' + winner.name + ' ' + (changed ? 'başkan seçildi' : 'ikinci döneme başladı'), { su: 'ABD seçimleri tekelci sermayenin iki partisi arasında bir tercihten ibaret.', west: 'Amerikan halkı ' + CW.ek(winner.name, 'i') + ' seçti; yeni yönetim Moskova\'ya karşı tutumunu belirleyecek.', nam: 'Washington\'daki yönetim değişikliği yardım politikalarını etkileyebilir.' }, 2);
     CW.note(s, 'world', 'ABD seçimleri: ' + winner.name, 'Parti: ' + pn + ' — Şahinlik: ' + CW.fmt(winner.hawk * 100) + '/100 (tahmini)', 'country:USA');
   };
   U.threat = function (s) {

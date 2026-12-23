@@ -226,9 +226,9 @@
   // ---------------- Ekonomi ve toplum ----------------
   def({ id: 'drought', cat: 'economy', title: 'Kuraklık', repeat: true,
     cond: function (s) { var m = CW.monthOf(s.t); return m >= 5 && m <= 7; }, p: function () { return 0.03; },
-    text: function (s, x) { return (s.reps[x.rep] ? s.reps[x.rep].name : 'Tarım bölgeleri') + '\'da şiddetli kuraklık hasadı vurdu. Ulusal gıda arzı ve tahıl ithalatı etkilenecek.'; },
+    text: function (s, x) { return CW.ek((s.reps[x.rep] ? s.reps[x.rep].name : 'Tarım bölgeleri'), 'de') + ' şiddetli kuraklık hasadı vurdu. Ulusal gıda arzı ve tahıl ithalatı etkilenecek.'; },
     pre: function (s) { return { rep: CW.pick(s, ['UKR', 'KAZ', 'R_VOL', 'R_SOU', 'UKR']) }; },
-    eff: function (s, x) { var r = s.reps[x.rep]; if (r) { r.harvest *= 0.72; r.shock = (r.shock || 0) - 5; } CW.hist(s, (r ? r.name : '') + '\'da kuraklık.', 2, 'economy'); } });
+    eff: function (s, x) { var r = s.reps[x.rep]; if (r) { r.harvest *= 0.72; r.shock = (r.shock || 0) - 5; } CW.hist(s, CW.ek((r ? r.name : ''), 'de') + ' kuraklık.', 2, 'economy'); } });
   def({ id: 'grain_crisis', defIdx: 1, cat: 'economy', critical: true, title: 'Tahıl krizi', repeat: true, cd: 24,
     cond: function (s) { return s.econ.foodBal < 0.93 && s.econ.reserves < 500; }, p: function () { return 0.5; },
     text: 'Gıda arzı ihtiyacın belirgin biçimde altında ve döviz rezervleri ithalat için yetersiz. Şehirlerde ekmek kuyrukları uzuyor.',
@@ -264,7 +264,7 @@
   def({ id: 'earthquake', cat: 'economy', title: 'Deprem', repeat: true, cd: 120,
     cond: function () { return true; }, p: function () { return 0.004; },
     pre: function (s) { return { rep: CW.pick(s, ['UZB', 'ARM', 'TJK', 'GEO', 'AZE', 'KGZ']) }; },
-    text: function (s, x) { return s.reps[x.rep] ? s.reps[x.rep].name + '\'da büyük deprem; şehir merkezleri ağır hasar gördü.' : 'Büyük deprem.'; },
+    text: function (s, x) { return s.reps[x.rep] ? CW.ek(s.reps[x.rep].name, 'de') + ' büyük deprem; şehir merkezleri ağır hasar gördü.' : 'Büyük deprem.'; },
     opts: [
       { t: 'Tüm cumhuriyetlerden seferberlikle yeniden inşa', eff: function (s, x) { var r = s.reps[x.rep]; if (r) { r.trust += 10; r.shock = (r.shock || 0) + 4; } s.econ.sec.housing.K *= 0.995; s.econ.M += 1; } },
       { t: 'Standart yardım', eff: function (s, x) { var r = s.reps[x.rep]; if (r) r.shock = (r.shock || 0) - 4; } }
@@ -299,7 +299,7 @@
     opts: [
       { t: 'Referanduma izin ver', eff: function (s, x) { var r = s.reps[x.rep]; if (!r) return; var yes = CW.clamp(0.3 + r.nat / 140 - r.trust / 200 - r.wealth * 0.2, 0.05, 0.95), vote = CW.Diplomacy.refVote(s, yes); if (vote > 0.5) Ev.secede(s, x.rep, 'referandum (%' + CW.fmt(vote * 100) + ' evet)'); else { r.nat -= 15; r.trust += 10; CW.hist(s, r.name + ' referandumda Birlik\'te kalmayı seçti (%' + CW.fmt(vote * 100) + ' evet).', 3, 'politics'); } s.culture.soft += 2; } },
       { t: 'Yeni birlik antlaşması müzakere et', ok: function (s) { return CW.Politics.lawSupport(s, 'federal', Math.min(3, s.laws.federal + 1)).total < 0.35 ? 'Merkez Komitesi federal yeniden yapılanmaya karşı (destek %35 altında)' : null; }, eff: function (s, x) { var r = s.reps[x.rep]; shock(s, { hard: -4, appar: -3, nat: 5 }); r.nat -= 18; r.trust += 12; r.autonomy = 2; if (s.laws.federal < 3 && !s.pendingLaws.some(function (p) { return p.law === 'federal'; })) s.pendingLaws.push({ law: 'federal', to: s.laws.federal + 1, left: 6, total: 6 }); } },
-      { t: 'Olağanüstü hâl ilan et', ok: function (s) { return s.laws.security <= 2 ? null : 'Meclis denetimi buna izin vermiyor'; }, eff: function (s, x) { var r = s.reps[x.rep]; r.protest = 0.1; r.repressed = 40; r.nat += 8; s.counters.repression++; s.counters.casHist.push(0.2); s.culture.soft -= 5; CW.Politics.factionShock(s, { sec: 5, reform: -8 }); Object.keys(s.rel).forEach(function (o) { if (s.countries[o].alive && s.countries[o].region === 'europe') CW.remember(s, o, 'SU', 'threat', -4, r.name + '\'da olağanüstü hâl'); }); CW.hist(s, r.name + '\'da olağanüstü hâl ilan edildi.', 3, 'politics'); } }
+      { t: 'Olağanüstü hâl ilan et', ok: function (s) { return s.laws.security <= 2 ? null : 'Meclis denetimi buna izin vermiyor'; }, eff: function (s, x) { var r = s.reps[x.rep]; r.protest = 0.1; r.repressed = 40; r.nat += 8; s.counters.repression++; s.counters.casHist.push(0.2); s.culture.soft -= 5; CW.Politics.factionShock(s, { sec: 5, reform: -8 }); Object.keys(s.rel).forEach(function (o) { if (s.countries[o].alive && s.countries[o].region === 'europe') CW.remember(s, o, 'SU', 'threat', -4, CW.ek(r.name, 'de') + ' olağanüstü hâl'); }); CW.hist(s, CW.ek(r.name, 'de') + ' olağanüstü hâl ilan edildi.', 3, 'politics'); } }
     ] });
   def({ id: 'presidium_revolt', defIdx: 1, cat: 'politics', critical: true, title: 'Prezidyum\'da isyan',
     pre: function (s) { var c = s.presidium.map(function (i) { return s.chars[i]; }).filter(function (c) { return c && c.alive && !c.arrested && c.id !== s.leaderId; }).sort(function (a, b) { return (b.amb * 10 - b.loyal / 10 + s.factions[b.faction].str * 30) - (a.amb * 10 - a.loyal / 10 + s.factions[a.faction].str * 30); })[0]; s.flags.revoltCooldown = s.t; return c ? { c: c.id } : null; },
@@ -364,9 +364,9 @@
   def({ id: 'moon_first', cat: 'science', critical: false, once: true, title: 'Ay\'da Sovyet bayrağı',
     text: 'Sovyet kozmonotları Ay yüzeyine ilk adımı attı. Dünya basını haftalardır başka bir şey konuşmuyor; Washington\'da "teknolojik üstünlük" iddiası sarsıldı.',
     opts: [
-      { t: 'Ay örneklerini tüm dünya bilim insanlarıyla paylaş', eff: function (s) { s.culture.soft += 6; CW.remember(s, 'USA', 'SU', 'science', 6, 'Ay örneklerinin paylaşılması'); Object.values(s.countries).forEach(function (c) { if (c.alive && c.region === 'europe') CW.remember(s, c.id, 'SU', 'science', 4, 'Ay örnekleri'); }); } },
-      { t: 'Sosyalizmin zaferi olarak propaganda seferberliği', eff: function (s) { s.culture.buzz += 8; s.culture.prestige += 5; s.us.approval -= 0.03; s.us.spaceBoost += 1; } },
-      { t: 'ABD\'ye ortak uzay görevi öner', eff: function (s) { CW.tens(s, -(6)); CW.remember(s, 'USA', 'SU', 'science', 10, 'Ortak uzay görevi önerisi'); s.us.approval += 0.02; } }
+      { t: 'Ay örneklerini tüm dünya bilim insanlarıyla paylaş', now: 'Sovyet kültürünün çekiciliği artar; ABD ve Avrupa ülkeleri bunu olumlu hatırlar.', eff: function (s) { s.culture.soft += 6; CW.remember(s, 'USA', 'SU', 'science', 6, 'Ay örneklerinin paylaşılması'); Object.values(s.countries).forEach(function (c) { if (c.alive && c.region === 'europe') CW.remember(s, c.id, 'SU', 'science', 4, 'Ay örnekleri'); }); } },
+      { t: 'Sosyalizmin zaferi olarak propaganda seferberliği', now: 'İtibar artar, ABD yönetiminin desteği düşer.', later: 'ABD uzay araştırmasını hızlandırır; etkisi yeni bir uzay "ilk"i kadardır.', eff: function (s) { s.culture.buzz += 8; s.culture.prestige += 5; s.us.approval -= 0.03; s.us.spaceBoost += 1; } },
+      { t: 'ABD\'ye ortak uzay görevi öner', now: 'Gerilim azalır, ABD bunu olumlu hatırlar; ABD yönetiminin desteği biraz artar.', eff: function (s) { CW.tens(s, -(6)); CW.remember(s, 'USA', 'SU', 'science', 10, 'Ortak uzay görevi önerisi'); s.us.approval += 0.02; } }
     ] });
   def({ id: 'olympics_pre', cat: 'culture', critical: false, repeat: true, title: 'Olimpiyat Oyunları yaklaşıyor',
     text: function (s, x) { var bad = s.rel.USA.SU.trust < -60 || s.crisis; return x.yr + ' Yaz Olimpiyatları yaklaşıyor. ' + (bad ? 'Batı\'da Sovyet sporcularının katılımının engellenmesi tartışılıyor; Uluslararası Olimpiyat Komitesi baskı altında.' : 'Sovyet sporcular hazırlıklarını tamamladı.'); },
@@ -381,7 +381,7 @@
         { t: 'Siyasi protesto olarak boykot et', eff: function (s2) { s2.flags['olyBoycott' + x.yr] = 'su'; Ev.olyReact(s2, x.yr, 'su'); } }];
     } });
   def({ id: 'cia_op', cat: 'intel', critical: false, title: 'ABD gizli operasyonu tespit edildi',
-    text: function (s, x) { return 'İstihbaratımız ' + C(s, x.c).name + '\'da Washington destekli muhalefet faaliyetlerini belgeledi.'; },
+    text: function (s, x) { return 'İstihbaratımız ' + CW.ek(C(s, x.c).name, 'de') + ' Washington destekli muhalefet faaliyetlerini belgeledi.'; },
     opts: [
       { t: 'Belgeleri dünya basınına sızdır', eff: function (s, x) { CW.remember(s, x.c, 'USA', 'intervention', -18, 'İfşa edilen ABD gizli operasyonu'); C(s, x.c).usBacked = 0; s.culture.soft += 2; s.us.approval -= 0.01; CW.tens(s, 1); } },
       { t: 'Hükümeti gizlice uyar', eff: function (s, x) { C(s, x.c).usBacked = 0; C(s, x.c).subv = 0; CW.remember(s, x.c, 'SU', 'aid', 10, 'Moskova bizi uyardı'); } },
@@ -476,7 +476,7 @@
     var text = typeof d.text === 'function' ? d.text(s, ctx) : d.text;
     if (!d.opts) { if (d.eff) d.eff(s, ctx); CW.note(s, d.cat || 'world', d.title, text, d.cat || null, false); CW.reportLine(s, d.title + ': ' + text); return; }
     var opts = typeof d.opts === 'function' ? d.opts(s, ctx) : d.opts;
-    Ev.addDecision(s, { kind: 'event', ev: id, ctx: ctx, title: d.title, text: text, critical: !!d.critical, deadline: s.t + (d.critical ? 1 : 3), cat: d.cat, optLabels: opts.map(function (o) { return { t: o.t, danger: !!o.danger }; }) });
+    Ev.addDecision(s, { kind: 'event', ev: id, ctx: ctx, title: d.titleFn ? d.titleFn(s, ctx) : d.title, text: text, critical: !!d.critical, deadline: s.t + (d.critical ? 1 : 3), cat: d.cat, optLabels: opts.map(function (o) { return { t: o.t, danger: !!o.danger }; }) });
   };
   Ev.addDecision = function (s, dec) {
     dec.id = CW.uid(s, 'd'); dec.t = s.t; dec.day = s.day || 1; s.decisions.push(dec);
@@ -486,8 +486,11 @@
   };
   Ev.options = function (s, dec) {
     if (dec.kind === 'event') { var d = Ev.DEFS[dec.ev]; var o = typeof d.opts === 'function' ? d.opts(s, dec.ctx) : d.opts; return o.map(function (x, i) { return { t: x.t, who: CW.Alliance ? CW.Alliance.optLine(s, dec, i) : '', danger: x.danger, now: x.now || null, later: x.later || null, why: x.ok ? x.ok(s, dec.ctx) : null }; }); }
-    if (dec.kind === 'proposal') return [{ t: 'Kabul et ve imzala', why: CW.Diplomacy.validate(s, dec.prop) }, { t: 'Reddet' }, { t: 'Müzakere masasına taşı (düzenle)' }];
-    if (dec.kind === 'war') return [{ t: 'Saldırıya uğrayan tarafa silah desteği' }, { t: 'Saldıran tarafa silah desteği' }, { t: 'Tarafsız kal, ateşkes çağrısı yap' }];
+    if (dec.kind === 'proposal') { var bad = CW.Diplomacy.validate(s, dec.prop); return [{ t: 'Kabul et ve imzala', why: bad }, { t: 'Reddet', now: bad ? 'Teklif artık imzalanamadığı için güven kaybı olmaz.' : null }, { t: 'Müzakere masasına taşı (düzenle)' }]; }
+    if (dec.kind === 'war') { // V0.10: taraflar adla yazılır; sıra (0: savunan, 1: saldıran) değişmez
+      var ww = s.wars.filter(function (x) { return x.id === dec.war; })[0], Mil = CW.Military; if (!ww) return [{ t: 'Dosyayı kapat' }];
+      return [-1, 1].map(function (sd) { var me = Mil.sideName(s, ww, sd), foe = Mil.sideName(s, ww, -sd); return { t: CW.ek(me, 'e') + ' silah desteği ver', now: 'yılda ' + CW.fmt(Mil.COST[3], 1) + ' milyar ruble; gerilim artar. ' + me + ' bunu yardım, ' + foe + ' düşmanlık sayar.' }; }).concat([{ t: 'Tarafsız kal, ateşkes çağrısı yap' }]);
+    }
     if (dec.kind === 'postwar') return [{ t: 'Kapsamlı yeniden inşa yardımı (3 yıl)' }, { t: 'Sınırlı yardım' }, { t: 'Yardım yapma' }];
     return [];
   };
@@ -563,7 +566,7 @@
   };
   Ev.defaultIdx = function (s, dec) {
     if (dec.kind === 'proposal') return 1; if (dec.kind === 'war' || dec.kind === 'postwar') return 2;
-    var opts = Ev.options(s, dec), d = Ev.DEFS[dec.ev], idx = d && d.defIdx !== undefined ? Math.min(d.defIdx, opts.length - 1) : opts.length - 1;
+    var opts = Ev.options(s, dec), d = Ev.DEFS[dec.ev], idx = d && d.defIdx !== undefined ? Math.min(typeof d.defIdx === 'function' ? d.defIdx(s, dec.ctx || {}) : d.defIdx, opts.length - 1) : opts.length - 1;
     while (idx > 0 && opts[idx].why) idx--; return idx;
   };
   Ev.seedInitial = function (s) { Ev.fire(s, 'gulag_amnesty'); Ev.plan(s, 'mar53_secretariat', {}, 14); };

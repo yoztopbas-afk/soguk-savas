@@ -48,7 +48,7 @@
   B.spill = function (s, kind, cid, how) {
     var hit = []; (how === 'force' ? CW.Powers.SATS : CW.Powers.SATS.filter(function (id) { return kind === 'trade' || kind === 'china' ? gw(s, id, 'autonomy') >= 0.4 || gw(s, id, 'industry') >= 0.6 : true; })).forEach(function (id) {
       if (id === cid || !H.sat(s, id)) return; var p = spOf(s, id); hit.push(id);
-      if (how === 'force') { p.f = Math.min(60, p.f + T().fear); p.r = Math.min(30, p.r + T().resent); H.rem(s, id, 'intervention', -3, s.countries[cid].name + '\'a yapılanlar'); }
+      if (how === 'force') { p.f = Math.min(60, p.f + T().fear); p.r = Math.min(30, p.r + T().resent); H.rem(s, id, 'intervention', -3, CW.ek(s.countries[cid].name, 'e') + ' yapılanlar'); }
       else { p.w = Math.min(40, p.w + (how === 'half' ? T().give * 0.4 : T().give)); p.from = cid; }
     });
     return hit;
@@ -114,8 +114,8 @@
     text: function (s, x) { var c = s.countries[x.cid], p = st(s).sp[x.cid]; return B.KINDS[x.k].demand(c) + (p && p.w > 5 && p.from && s.countries[p.from] ? ' Örnek olarak ' + s.countries[p.from].name + ' gösteriliyor.' : '') + ' Vereceğimiz cevap yalnızca bu ülkeyi ilgilendirmiyor.'; },
     opts: function (s, x) { var K = B.KINDS[x.k], c = s.countries[x.cid]; return [
       { t: K.give, ok: gone, now: 'Ülkede hava ve güven düzelir; blok uyumu azalır, sertlik yanlıları hoşnutsuz.', later: SPILL, eff: function (s2) { give(s2, x.k, x.cid, false); } },
-      { t: K.cond, ok: gone, now: 'Hava biraz düzelir; karşı taraf formülü tartar.', later: 'Kabul ederse kriz kapanır, örneği sınırlı yayılır. Yetersiz bulursa kriz büyür.', eff: function (s2) { var C = cur(s2, x); C.ans = 'cond'; C.at = s2.t; H.mood(s2.sats[x.cid], 4); CW.Politics.factionShock(s2, { hard: -1 }); CW.hist(s2, 'Moskova ' + c.name + '\'a koşullu bir formül önerdi.', 1, 'diplomacy'); } },
-      { t: 'Reddet: blok disiplini esastır', ok: gone, now: 'Sertlik yanlıları memnun; ülkede hava ve güven bozulur.', later: 'Geri adım atarsa çizgimiz korunur ama kırgınlık kalır. Atmazsa açık krize gideriz.', eff: function (s2) { var C = cur(s2, x); C.ans = 'no'; C.at = s2.t; H.mood(s2.sats[x.cid], -5); H.rem(s2, x.cid, 'snub', -6, 'Moskova talebimizi reddetti'); CW.Politics.factionShock(s2, { hard: 2 }); CW.hist(s2, 'Moskova ' + c.name + '\'ın talebini reddetti.', 1, 'diplomacy'); } }
+      { t: K.cond, ok: gone, now: 'Hava biraz düzelir; karşı taraf formülü tartar.', later: 'Kabul ederse kriz kapanır, örneği sınırlı yayılır. Yetersiz bulursa kriz büyür.', eff: function (s2) { var C = cur(s2, x); C.ans = 'cond'; C.at = s2.t; H.mood(s2.sats[x.cid], 4); CW.Politics.factionShock(s2, { hard: -1 }); CW.hist(s2, 'Moskova ' + CW.ek(c.name, 'e') + ' koşullu bir formül önerdi.', 1, 'diplomacy'); } },
+      { t: 'Reddet: blok disiplini esastır', ok: gone, now: 'Sertlik yanlıları memnun; ülkede hava ve güven bozulur.', later: 'Geri adım atarsa çizgimiz korunur ama kırgınlık kalır. Atmazsa açık krize gideriz.', eff: function (s2) { var C = cur(s2, x); C.ans = 'no'; C.at = s2.t; H.mood(s2.sats[x.cid], -5); H.rem(s2, x.cid, 'snub', -6, 'Moskova talebimizi reddetti'); CW.Politics.factionShock(s2, { hard: 2 }); CW.hist(s2, 'Moskova ' + CW.ek(c.name, 'in') + ' talebini reddetti.', 1, 'diplomacy'); } }
     ]; } });
   H.def({ id: 'bl_react', cat: 'diplomacy', critical: false, defIdx: 2, title: 'Blok krizi büyüyor',
     text: function (s, x) { return B.KINDS[x.k].react(s.countries[x.cid]) + (cur(s, x) ? ' Dışişleri\'nin görüşü: ' + B.outlook(s) + '.' : ''); },
@@ -135,7 +135,7 @@
         return o;
       }
       o.push({ t: 'Yönetimi değiştir', ok: gone, now: 'Moskova\'ya bağlı kadrolar işbaşına gelir; hava ve güven bozulur.', later: 'Hareket susturulmuş olur, çözülmüş değil. Öteki başkentler korkar.', eff: function (s2) { S.crushed = s2.t; H.mood(S, -6); if (c.sov !== undefined) c.sov = Math.max(0.05, c.sov - 0.05); H.rem(s2, x.cid, 'intervention', -8, 'Moskova yönetimimizi değiştirdi'); CW.Conseq.add(s2, 'satCrush', x.cid); CW.Politics.factionShock(s2, { hard: 3, reform: -4 }); finish(s2, 'swap', 'force', c.name + ' yönetimi Moskova\'nın baskısıyla değişti.'); } });
-      o.push({ t: 'Askerî müdahale', danger: true, ok: gone, now: 'Denetim hemen sağlanır. Güven çöker, gerilim artar, dünyada ağır itibar kaybı.', later: 'Korku uzun sürer; halk unutmaz ve hareket daha büyük dönebilir.', eff: function (s2) { CW.Military.intervene(s2, x.cid, 'blok krizi'); S.lt = 'hard'; S.mood = Math.max(S.mood, 42); S.crushed = s2.t; H.coh(s2, -0.03); finish(s2, 'force', 'force', c.name + '\'daki kriz askerî müdahaleyle bitirildi.'); } });
+      o.push({ t: 'Askerî müdahale', danger: true, ok: gone, now: 'Denetim hemen sağlanır. Güven çöker, gerilim artar, dünyada ağır itibar kaybı.', later: 'Korku uzun sürer; halk unutmaz ve hareket daha büyük dönebilir.', eff: function (s2) { CW.Military.intervene(s2, x.cid, 'blok krizi'); S.lt = 'hard'; S.mood = Math.max(S.mood, 42); S.crushed = s2.t; H.coh(s2, -0.03); finish(s2, 'force', 'force', CW.ek(c.name, 'deki') + ' kriz askerî müdahaleyle bitirildi.'); } });
       o.push({ t: 'Kendi yoluna bırak: uydu statüsünü sona erdir', ok: gone, now: 'Ülke egemen bir stratejik ortak olur; ordu ve sertlik yanlıları ağır tepki gösterir.', later: SPILL, eff: function (s2) { CW.Diplomacy.applyStatus(s2, x.cid, 'strategic', 'release'); H.coh(s2, -0.06); CW.Politics.factionShock(s2, { hard: -9, mil: -6, sec: -4, reform: 5 }); finish(s2, 'free', 'give', c.name + ' Moskova\'nın onayıyla bloktan ayrı bir yola girdi.'); } });
       return o;
     } });

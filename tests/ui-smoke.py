@@ -107,6 +107,12 @@ def run(W, H):
         check(tag + ' ekonomi seçeneği arayüzden uygulanır', inv1 != inv0)
         # V0.3: bütçe taslağı ve canlı önizleme
         pg.locator('#pbody .tab', has_text='Bütçe ve politika').click(); pg.wait_for_timeout(150)
+        # V0.10: gider satırı onu belirleyen ayara götürür; ayarı olmayan satır tıklanmaz
+        pg.locator('#pbody tr[data-a=budGo][data-v=invest]').click(); pg.wait_for_timeout(120)
+        go1 = pg.evaluate("""(()=>{const a=document.activeElement,r=a.getBoundingClientRect(),p=document.getElementById('ecoPrev').getBoundingClientRect();return a.dataset.k==='invest'&&r.top>p.bottom&&r.bottom<innerHeight})()""")
+        pg.locator('#pbody tr[data-a=budGo][data-v=interest]').click(); pg.wait_for_timeout(120)
+        go2 = pg.locator('#pbody .tab.on').inner_text(); pg.locator('#pbody .tab', has_text='Bütçe ve politika').click(); pg.wait_for_timeout(120)
+        check(tag + ' V0.10: bütçede gider satırına tıklayınca ilgili ayar açılır', go1 and go2 == 'Borç ve döviz' and pg.locator('#pbody tr[data-a=budGo][data-v=autoProg]').count() == 0, 'yatırım kaydırıcısı görünür: %s, faiz → %s' % (go1, go2))
         d0 = pg.evaluate("CW.UI.s.econ.policy.defense")
         pg.evaluate("""(()=>{var el=document.querySelector('[data-c=polD][data-k=defense]'); el.value=(+el.value-0.02).toFixed(3); el.dispatchEvent(new Event('input',{bubbles:true}));})()""")
         pg.wait_for_timeout(400)

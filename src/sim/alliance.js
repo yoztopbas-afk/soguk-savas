@@ -189,7 +189,7 @@
   var lift = function (s, c, v) { if (c.goal) c.goal.boost = (c.goal.boost || 0) + v; };
   var pick = function (s, x, w, l) {
     if (ok2(s, x)) return; var a = s.chars[x[w]], b = s.chars[x[l]], m = {}; Object.values(s.chars).forEach(function (c) { if (c.heir) delete c.heir; });
-    a.heir = s.t + 1; lift(s, a, T().heirBoost); L.recall(s, a, 'heir', 5, 'veliaht gösterilmesi'); L.recall(s, b, 'heir', -6, 'veliaht yarışında geçilmesi'); L.allies(s, b.id).forEach(function (i) { if (i !== a.id) L.recall(s, s.chars[i], 'heir', -3, b.name + '\'in veliaht yarışında geçilmesi'); });
+    a.heir = s.t + 1; lift(s, a, T().heirBoost); L.recall(s, a, 'heir', 5, 'veliaht gösterilmesi'); L.recall(s, b, 'heir', -6, 'veliaht yarışında geçilmesi'); L.allies(s, b.id).forEach(function (i) { if (i !== a.id) L.recall(s, s.chars[i], 'heir', -3, CW.ek(b.name, 'in') + ' veliaht yarışında geçilmesi'); });
     if (a.faction !== b.faction) { m[a.faction] = 4; m[b.faction] = -4; CW.Politics.factionShock(s, m); } CW.hist(s, a.name + ' veliaht olarak öne çıkarıldı.', 2, 'politics');
   };
   var nm = function (s, i) { return s.chars[i] ? s.chars[i].name : 'aday'; };

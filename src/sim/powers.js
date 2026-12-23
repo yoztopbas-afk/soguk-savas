@@ -89,29 +89,29 @@
   def({ id: 'sat_crisis', cat: 'diplomacy', critical: true, repeat: true, defIdx: 2, title: 'Uydu ülkede kriz', cond: no,
     text: function (s, x) {
       var c = s.countries[x.cid], S = s.sats[x.cid], K = KIND[x.kind] || KIND.strikes;
-      return c.name + '\'da ' + K.name + '. ' + K.text + ' Halk havası ' + CW.fmt(S.mood) + '/100' + (S.wdebt > 0.05 ? '; Batı\'ya döviz borcu GSYH\'nin %' + CW.fmt(S.wdebt * 100) + '\'i' : '') + '. Yönetim Moskova\'nın tavrını bekliyor.';
+      return CW.ek(c.name, 'de') + ' ' + K.name + '. ' + K.text + ' Halk havası ' + CW.fmt(S.mood) + '/100' + (S.wdebt > 0.05 ? '; Batı\'ya döviz borcu GSYH\'nin %' + CW.ek(CW.fmt(S.wdebt * 100), 'si') : '') + '. Yönetim Moskova\'nın tavrını bekliyor.';
     },
     opts: function (s, x) {
       var c = s.countries[x.cid], S = s.sats[x.cid], cost = Math.round(250 + c.gdp * 6);
       return [
         { t: 'Tavizler: ucuz enerji, kredi ve fiyat sübvansiyonu (' + cost + ' milyon $)', later: 'Reform ertelenir: etkisi sönünce daha büyük bir yardım talebi doğabilir.', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz'; },
-          eff: function (s2) { s2.econ.reserves -= cost; S.mood = Math.min(100, S.mood + 20); c.dep = (c.dep || 0) + 6; rem(s2, c.id, 'aid', 6, 'Moskova krizde yardım etti'); CW.Conseq.add(s2, 'satAid', c.id); CW.hist(s2, c.name + '\'daki kriz Sovyet yardımıyla yatıştırıldı.', 2, 'diplomacy'); } },
+          eff: function (s2) { s2.econ.reserves -= cost; S.mood = Math.min(100, S.mood + 20); c.dep = (c.dep || 0) + 6; rem(s2, c.id, 'aid', 6, 'Moskova krizde yardım etti'); CW.Conseq.add(s2, 'satAid', c.id); CW.hist(s2, CW.ek(c.name, 'deki') + ' kriz Sovyet yardımıyla yatıştırıldı.', 2, 'diplomacy'); } },
         { t: x.kind === 'national' ? 'Ulusal çizgiyi kabul et (Varşova Paktı uyumu azalır)' : 'Yerel reformlara izin ver (sınırlı)', eff: function (s2) {
           S.lt = x.kind === 'national' ? 'national' : 'reform'; S.mood = Math.min(100, S.mood + 22); cohEast(s2, -0.05);
           if (CW.Bloc) CW.Bloc.spill(s2, x.kind === 'national' ? 'trade' : 'reform', c.id, 'give'); // V0.10: örnek yayılır
           CW.Politics.factionShock(s2, { hard: -4, reform: 3 }); rem(s2, c.id, 'visit', 5, 'Moskova kendi yolumuza saygı gösterdi');
           CW.hist(s2, c.name + ' ' + (S.lt === 'national' ? 'ulusal komünist bir çizgiye geçti' : 'sınırlı reformlara başladı') + '; Moskova müdahale etmedi.', 2, 'diplomacy'); } },
         { t: 'Yerel güçlerle sıkıyönetim (Sovyet askeri girmez)', later: 'Talepler karşılanmadan susturulur: korku dağılınca hareket daha büyük dönebilir.', eff: function (s2) {
-          if (CW.chance(s2, S.lt === 'reform' ? 0.55 : 0.75)) { S.mood = Math.min(100, S.mood + 10); S.lt = 'hard'; S.crushed = s2.t; CW.Conseq.add(s2, 'satCrush', c.id); s2.culture.soft -= 3; rem(s2, 'USA', 'repression', -3, c.name + '\'da sıkıyönetim'); CW.hist(s2, c.name + '\'da sıkıyönetim ilan edildi; hareket bastırıldı.', 2, 'diplomacy'); }
-          else { S.mood = Math.max(0, S.mood - 8); S.last = s2.t - 48; s2.culture.soft -= 2; CW.hist(s2, c.name + '\'da sıkıyönetim tutmadı; huzursuzluk sürüyor.', 2, 'diplomacy'); CW.note(s2, 'diplomacy', c.name + ': sıkıyönetim başarısız', 'Kriz bir yıl içinde yeniden alevlenebilir.', 'country:' + c.id, true); } } },
+          if (CW.chance(s2, S.lt === 'reform' ? 0.55 : 0.75)) { S.mood = Math.min(100, S.mood + 10); S.lt = 'hard'; S.crushed = s2.t; CW.Conseq.add(s2, 'satCrush', c.id); s2.culture.soft -= 3; rem(s2, 'USA', 'repression', -3, CW.ek(c.name, 'de') + ' sıkıyönetim'); CW.hist(s2, CW.ek(c.name, 'de') + ' sıkıyönetim ilan edildi; hareket bastırıldı.', 2, 'diplomacy'); }
+          else { S.mood = Math.max(0, S.mood - 8); S.last = s2.t - 48; s2.culture.soft -= 2; CW.hist(s2, CW.ek(c.name, 'de') + ' sıkıyönetim tutmadı; huzursuzluk sürüyor.', 2, 'diplomacy'); CW.note(s2, 'diplomacy', c.name + ': sıkıyönetim başarısız', 'Kriz bir yıl içinde yeniden alevlenebilir.', 'country:' + c.id, true); } } },
         { t: 'Askerî müdahale (Sovyet ve müttefik birlikleri)', danger: true, later: 'Korku uzun sürer, ama halk unutmaz: ileride daha büyük bir kriz doğabilir.', eff: function (s2) {
           var wp = s2.orgs.WARSAW && s2.orgs.WARSAW.active ? 'Varşova Paktı birlikleri' : 'Sovyet birlikleri';
           S.mood = 45; S.lt = 'hard'; S.crushed = s2.t; CW.Conseq.add(s2, 'satCrush', c.id, { hard: 1 }); if (CW.Bloc) CW.Bloc.spill(s2, 'reform', c.id, 'force'); CW.tens(s2, 6); s2.culture.soft -= 10; s2.culture.cred = Math.max(0, s2.culture.cred - 0.05); s2.us.hawk = Math.min(0.9, s2.us.hawk + 0.05);
           s2.counters.interventions = (s2.counters.interventions || 0) + 1; cohEast(s2, -0.03);
-          ['FRA', 'ITA', 'GBR', 'BRD', 'YUG', 'CHN', 'IND'].forEach(function (id) { rem(s2, id, 'intervention', -6, c.name + '\'a Sovyet müdahalesi'); });
+          ['FRA', 'ITA', 'GBR', 'BRD', 'YUG', 'CHN', 'IND'].forEach(function (id) { rem(s2, id, 'intervention', -6, CW.ek(c.name, 'e') + ' Sovyet müdahalesi'); });
           CW.Politics.factionShock(s2, { hard: 4, mil: 2, reform: -6 });
-          CW.hist(s2, wp + ' ' + c.name + '\'a girdi.', 3, 'diplomacy');
-          CW.news(s2, 'Sovyet tankları ' + c.name + '\'da', { su: 'Kardeş ülkenin talebi üzerine sosyalizmin kazanımları korundu.', west: c.name + '\'daki halk hareketi tanklarla ezildi.', nam: 'Bloklar kendi bölgelerinde zor kullanıyor.' }, 3, 'diplomacy'); } }
+          CW.hist(s2, wp + ' ' + CW.ek(c.name, 'e') + ' girdi.', 3, 'diplomacy');
+          CW.news(s2, 'Sovyet tankları ' + CW.ek(c.name, 'de'), { su: 'Kardeş ülkenin talebi üzerine sosyalizmin kazanımları korundu.', west: CW.ek(c.name, 'deki') + ' halk hareketi tanklarla ezildi.', nam: 'Bloklar kendi bölgelerinde zor kullanıyor.' }, 3, 'diplomacy'); } }
       ];
     } });
 

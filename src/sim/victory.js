@@ -21,6 +21,18 @@
     return s.vic;
   };
 
+  // Reform zaferinin koşulları: [sağlandı mı, sağlanmadıysa oyuncuya yazılan neden]. V0.10: enflasyon koşulu eklendi.
+  V.reformConds = function (s) {
+    var e = s.econ, mx = CW.TUNE.infl.reformMax, inf = e.inflAvg || 0;
+    return [
+      [yr(s) >= 1995, 'sayım 1995\'te başlar'],
+      [s.laws.participation >= 3 || s.laws.planning >= 2, 'çok partili sistem ya da piyasa sosyalizmi yürürlükte değil'],
+      [(s.flags.secessions || 0) < 2, 'Birlik\'ten ayrılan cumhuriyetler var'],
+      [s.satisfaction >= 45, 'memnuniyet ' + CW.fmt(s.satisfaction, 1) + ' (en az 45)'],
+      [e.lsSlow ? e.ls >= e.lsSlow : e.growth > 0, 'yaşam standardı son yılların ortalamasının altında'], // aylık büyüme gürültüsüne bağlı değil
+      [inf < mx, '12 aylık enflasyon ' + CW.pct(inf) + ' (' + CW.pct(mx, 0) + ' altında olmalı)']
+    ];
+  };
   // ---------- C1: zafer yolları ----------
   // need: ay sayısı (koşul kesintisiz bu kadar sürmeli); prog: 0..1 yaklaşma
   V.PATHS = [
@@ -31,9 +43,10 @@
     { id: 'v_coex', name: 'Barış içinde bir arada yaşama', need: 120, goal: 'Silah sınırlamasının son aşaması ve 10 yıl düşük gerilim (12 aylık ortalama 30 altı)',
       prog: function (s) { return CW.clamp(((s.flags.armsControl || 0) / 3) * 0.6 + CW.clamp((60 - s.tension) / 30, 0, 1) * 0.4, 0, 1); },
       ok: function (s) { return (s.flags.armsControl || 0) >= 3 && (s.vic.tens12 !== undefined ? s.vic.tens12 : s.tension) < 30; } }, // 12 aylık ortalama gerilim: tek bir krizin 10 yılı sıfırlamaması için
-    { id: 'v_reform', name: 'Reform zaferi', need: 60, goal: 'Çok partili sistem ya da piyasa sosyalizmi yürürlükteyken 1995\'ten itibaren 5 yıl kesintisiz: Birlik ayakta, memnuniyet 45+, yaşam standardı son yılların ortalamasının üstünde',
+    { id: 'v_reform', name: 'Reform zaferi', need: 60, goal: 'Çok partili sistem ya da piyasa sosyalizmi yürürlükteyken 1995\'ten itibaren 5 yıl kesintisiz: Birlik ayakta, memnuniyet 45+, yaşam standardı son yılların ortalamasının üstünde, 12 aylık enflasyon %10\'un altında',
       prog: function (s) { var r = Math.max(s.laws.participation / 3, s.laws.planning / 2); return CW.clamp(r, 0, 1) * CW.clamp((yr(s) - 1953) / 47, 0, 1); },
-      ok: function (s) { return yr(s) >= 1995 && (s.laws.participation >= 3 || s.laws.planning >= 2) && (s.flags.secessions || 0) < 2 && s.satisfaction >= 45 && (s.econ.lsSlow ? s.econ.ls >= s.econ.lsSlow : s.econ.growth > 0); } }, // ilerleme: yaşam standardı beş yıllık ortalamasının üstünde (aylık büyüme gürültüsüne bağlı değil) // KALİBRASYON (ölçüm): %1 eşiği tek bir zayıf yılda 51 aylık birikimi sıfırlıyordu // 60 ay kesintisiz: 2000'de kazanmak için reform en geç 1995'te
+      miss: function (s) { return V.reformConds(s).filter(function (c) { return !c[0]; }).map(function (c) { return c[1]; }); },
+      ok: function (s) { return V.reformConds(s).every(function (c) { return c[0]; }); } }, // KALİBRASYON (ölçüm): %1 eşiği tek bir zayıf yılda 51 aylık birikimi sıfırlıyordu // 60 ay kesintisiz: 2000'de kazanmak için reform en geç 1995'te
     { id: 'v_retreat', name: 'ABD\'nin geri çekilmesi', need: 1, goal: 'ABD dünyadan gerçekten çekilir: Avrasya\'daki üsleri ve ittifak garantileri biter, dış yardımı ve savunması (GSYH\'nin %6\'sı altı) düşer, NATO dağılır',
       prog: function (s) { var R = V.retreatState(s); return (R.basesGone + R.aidLow + R.defLow + R.natoGone) / 4; },
       ok: function (s) { return V.retreatDone(s); } }
@@ -55,7 +68,7 @@
   };
   V.paths = function (s) {
     var G = s.vic || { st: {}, won: [] }; // V0.9.6.1: okuma kayda yazmaz
-    return V.PATHS.map(function (p) { var st = (G.st || {})[p.id] || 0, pr = 0; try { pr = p.prog(s); } catch (e) { pr = 0; } return { id: p.id, name: p.name, goal: p.goal, prog: pr, months: st, need: p.need, won: (G.won || []).indexOf(p.id) >= 0 }; });
+    return V.PATHS.map(function (p) { var st = (G.st || {})[p.id] || 0, pr = 0; try { pr = p.prog(s); } catch (e) { pr = 0; } return { id: p.id, name: p.name, goal: p.goal, prog: pr, months: st, need: p.need, miss: p.miss ? p.miss(s) : [], won: (G.won || []).indexOf(p.id) >= 0 }; });
   };
 
   // ---------- C2: dönüm noktaları (her biri bir kez) ----------

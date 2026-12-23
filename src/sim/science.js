@@ -12,6 +12,12 @@
   };
   // V0.4: dünya sınırının (ABD) ötesindeki öncü araştırma katlanarak pahalılaşır
   Sc.cost = function (s, f) { var l = s.sci.lvl[f]; return 10 * Math.pow(1.3, l) * Math.pow(3, Math.max(0, l - s.sci.us[f] - 0.5)) * (s.us.cocomPlus && (f === 'computing' || f === 'industry') ? 1.15 : 1) * (CW.USStrat ? CW.USStrat.sciCost(s, f) : 1) * (f === 'agri' && s.flags.lysenkoism !== false && !s.flags.lysenkoEnd ? 1.4 : 1); };
+  // V0.10: Sovyet "ilk"lerinin ABD uzay araştırmasına kattığı yıllık hız. Yalnız okur; ekranda yaklaşık değer (0,1 adım) gösterilir.
+  Sc.usPush = function (s) {
+    var firsts = Object.keys(D.raceNames).filter(function (k) { var R = s.sci.race[k]; return R && R.su !== null && (R.us === null || R.su <= R.us); });
+    var v = (s.us.spaceBoost || 0) * CW.TUNE.sci.usFirst * Math.pow(s.us.gdp / 1600, 0.3), a = CW.round(v, 1);
+    return { v: v, firsts: firsts, txt: v < 0.005 ? '' : a >= 0.1 ? 'yılda yaklaşık +' + CW.fmt(a, 1) + ' seviye' : 'yılda 0,1 seviyeden az' };
+  };
   Sc.month = function (s) {
     var rp = Sc.rp(s) / 12; s.sci.rpY = rp * 12;
     var pr = s.sci.prio, tot = CW.sum(Object.keys(pr), function (f) { return pr[f]; }) || 1;
@@ -123,7 +129,7 @@
   In.leak = function (s, cid) {
     if (CW.rng(s) > (s.intel.q || 0.3)) return;
     var c = s.countries[cid];
-    CW.note(s, 'intel', 'İstihbarat: ' + c.name + '\'da ABD gizli operasyonu', 'Ajanlarımız ' + c.name + '\'da Washington destekli muhalefet faaliyetini tespit etti. Bu bilgiyi kamuoyuna açıklayabilir ya da hükümeti gizlice uyarabiliriz.', 'country:' + cid);
+    CW.note(s, 'intel', 'İstihbarat: ' + CW.ek(c.name, 'de') + ' ABD gizli operasyonu', 'Ajanlarımız ' + CW.ek(c.name, 'de') + ' Washington destekli muhalefet faaliyetini tespit etti. Bu bilgiyi kamuoyuna açıklayabilir ya da hükümeti gizlice uyarabiliriz.', 'country:' + cid);
     CW.Events.queue(s, 'cia_op', { c: cid });
   };
 

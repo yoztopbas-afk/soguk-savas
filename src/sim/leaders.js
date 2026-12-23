@@ -104,8 +104,8 @@
       var x = L.DEMHIST[id].filter(function (e) { return e[1] === yr && e[2] === side; })[0];
       if (!x || x[0] === c.leader) return;
       var old = c.leader; c.leader = x[0]; c.demSide = side; CW.Memory.leaderChanged(s, c.id);
-      CW.news(s, c.name + ': ' + old + ' görevi ' + x[0] + '\'a devretti', null, c.gdp > 100 ? 2 : 1, 'world');
-      if (c.gdp > 150) CW.hist(s, c.name + '\'da hükümet başkanı değişti: ' + x[0] + '.', 1, 'world');
+      CW.news(s, c.name + ': ' + old + ' görevi ' + CW.ek(x[0], 'e') + ' devretti', null, c.gdp > 100 ? 2 : 1, 'world');
+      if (c.gdp > 150) CW.hist(s, CW.ek(c.name, 'de') + ' hükümet başkanı değişti: ' + x[0] + '.', 1, 'world');
     });
   };
   var GEN = { natleft: 'Milliyetçi-solcu hükümet', relnat: 'Dinî-milliyetçi hükümet', military: 'Askerî yönetim', authoritarian: 'Tek parti yönetimi', monarchy: 'Hanedan halefi', communist: 'Parti yönetimi', democracy: 'Seçilmiş hükümet' };
@@ -158,7 +158,7 @@
     }
     if (c.id === 'CHN' && old === 'Mao Zedong') { s.flags.maoDead = s.t; CW.hist(s, 'Mao Zedong öldü.', 3, 'world'); }
     d.since = s.t; if (!changedGov) CW.Memory.leaderChanged(s, c.id);
-    var txt = how === 'death' ? (old + ' öldü; yerine ' + c.leader + ' geçti.') : how === 'coup' ? (c.name + '\'da darbe: ' + old + ' devrildi, iktidarda ' + c.leader + '.') : (c.name + '\'da iktidar değişti: ' + c.leader + '.');
+    var txt = how === 'death' ? (old + ' öldü; yerine ' + c.leader + ' geçti.') : how === 'coup' ? (CW.ek(c.name, 'de') + ' darbe: ' + old + ' devrildi, iktidarda ' + c.leader + '.') : (CW.ek(c.name, 'de') + ' iktidar değişti: ' + c.leader + '.');
     CW.news(s, txt, null, c.gdp > 40 ? 2 : 1, 'world');
     if (c.gdp > 25 || L.HIST[c.id]) CW.hist(s, c.name + ': ' + txt, how === 'coup' ? 2 : 1, 'world');
   };

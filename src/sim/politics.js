@@ -151,6 +151,7 @@
       ['Son yıllardaki gerçek ilerleme', Po.progressTerm(s), 'progress'], // V0.9.5 (E2)
       ['Tüketim malı kıtlığı ve kuyruklar', e.shortage <= CW.TUNE.short.satKnee ? -CW.TUNE.short.satSlope * e.shortage : -CW.TUNE.short.satSlope * CW.TUNE.short.satKnee - CW.TUNE.short.satAfterKnee * (e.shortage - CW.TUNE.short.satKnee), 'short'], // V0.8.3: 0,3 üstünde azalan ek etki (KALİBRASYON; önceden kıtlık 1,0'da −40)
       ['Gıda açığı', -60 * Math.max(0, 0.98 - e.foodBal), 'food'],
+      ['Hayat pahalılığı', Po.inflTerm(s), 'infl'], // V0.10: fiyatlar serbestleşince kıtlık enflasyona döner, bedeli kaybolmaz
       // V0.3: bütçe kararlarının halka doğrudan yansıyan kalemleri (başlangıç politikasında sıfır)
       ['Eğitim, sağlık ve sosyal hizmetler', Po.socialTerm(e.policy.social), 'social'],
       ['Gıda fiyat desteği', [-4, 0, 3][e.policy.foodSub], 'foodsub'],
@@ -188,6 +189,7 @@
   };
   // V0.9.5 (E): ilk birkaç puanlık sosyal harcama artışı daha görünür; sonrası azalan getiriyle (en yüksek düzey eskisinden düşük)
   Po.socialTerm = function (x) { var d = x - 0.06; return d > 0 ? 250 * Math.min(d, 0.03) + 100 * Math.max(0, d - 0.03) : 150 * d; };
+  Po.inflTerm = function (s) { var T = CW.TUNE.infl, x = (s.econ.inflAvg || 0) - T.satKnee; return x > 0 ? -Math.min(T.satMax, T.satSlope * x) : 0; };
   Po.progressTerm = function (s) { var e = s.econ; if (!e.lsSlow) return 0; var gr = (e.ls / e.lsSlow - 1) / 5; return CW.clamp((gr - 0.015) * 200, -5, 5); };
   Po.expectStep = function (s) {
     var e = s.econ, L = s.laws;
@@ -344,7 +346,7 @@
     CW.Memory.leaderChanged(s, 'SU');
     Po.recalc(s);
     CW.hist(s, c.name + ' Sovyetler Birliği\'nin yeni lideri oldu.', 3, 'politics');
-    CW.news(s, c.name + ' Sovyet yönetiminin başına geçti', { su: 'Merkez Komitesi oybirliğiyle ' + c.name + '\'u seçti; parti ve halk birliği sağlam.', west: 'Kremlin\'de yeni dönem: ' + c.name + ' iktidarda. Batılı analistler politika değişikliği bekliyor.', nam: 'Moskova\'da yönetim değişikliği bağlantısız ülkelerde dikkatle izleniyor.' }, 3, 'politics');
+    CW.news(s, c.name + ' Sovyet yönetiminin başına geçti', { su: 'Merkez Komitesi oybirliğiyle ' + CW.ek(c.name, 'i') + ' seçti; parti ve halk birliği sağlam.', west: 'Kremlin\'de yeni dönem: ' + c.name + ' iktidarda. Batılı analistler politika değişikliği bekliyor.', nam: 'Moskova\'da yönetim değişikliği bağlantısız ülkelerde dikkatle izleniyor.' }, 3, 'politics');
     return CW.ok();
   };
   Po.successionCandidates = function (s) {
@@ -391,7 +393,7 @@
     if (arrest && s.laws.security >= 2) return CW.fail('Yasal sınırlar siyasi tutuklamaya izin vermiyor');
     if (arrest && s.power < 45) return CW.fail('Tutuklama için liderlik gücü en az 45 olmalı');
     var vt = !voted && CW.Alliance ? CW.Alliance.veto(s, cid) : null; if (vt) return CW.fail(vt);
-    if (!voted && !arrest && c.amb > 0.7 && s.power < 35 && s.presidium.indexOf(cid) >= 0) return CW.fail('Prezidyum çoğunluğu ' + c.name + '\'un uzaklaştırılmasını desteklemiyor (liderlik gücü 35 altında)');
+    if (!voted && !arrest && c.amb > 0.7 && s.power < 35 && s.presidium.indexOf(cid) >= 0) return CW.fail('Prezidyum çoğunluğu ' + CW.ek(c.name, 'in') + ' uzaklaştırılmasını desteklemiyor (liderlik gücü 35 altında)');
     if (CW.Alliance) CW.Alliance.onRemoved(s, c, arrest ? 'arrest' : 'out'); // V0.10: müttefikleri unutmaz
     if (arrest) c.arrested = s.t + 1; else c.dismissed = s.t + 1;
     Po.vacate(s, c);
@@ -422,7 +424,7 @@
     var r = s.reps[rid]; if (!r || r.status !== 'member') return CW.fail('Geçersiz'); if (s.laws.security >= 3) return CW.fail('Meclis denetimi baskı operasyonlarını engelliyor');
     r.protest *= 0.3; r.repressed = (r.repressed || 0) + 25; r.shock = (r.shock || 0) - 10; r.nat += 4; s.counters.repression++;
     Po.factionShock(s, { sec: 4, reform: -6 }); s.culture.soft -= 2;
-    CW.hist(s, r.name + '\'da güvenlik operasyonu: protestolar bastırıldı.', 2, 'politics');
+    CW.hist(s, CW.ek(r.name, 'de') + ' güvenlik operasyonu: protestolar bastırıldı.', 2, 'politics');
     return CW.ok('Protestolar bastırıldı; güven azaldı, milliyetçilik derinleşti.');
   };
   // ---------- V0.2: Bakanların görüşleri (kurumsal çıkar + hizip) ----------
