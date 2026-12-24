@@ -29,51 +29,54 @@
   var lead = function (s) { return CW.leader(s) || { reform: 0, faction: '' }; };
   var recent = function (s, t, n) { return t !== undefined && t !== null && s.t - t < n; };
 
+  var top = function (p) { return K.slice().sort(function (a, b) { return p[b] - p[a]; }); };
+  // Son yasa değişikliği: V0.10.3 öncesi kayıtta lastLaw yoktur, son ekonomi reformuna bakılır (Politics.regime ile aynı kural)
+  Ln.lastLaw = function (s) { var F = s.flags; return F.lastLaw !== undefined ? F.lastLaw : F.lastReform || 0; };
   // ---------- Çizginin hesabı: [neden, puan] ----------
   Ln.parts = function (s) {
     var L = s.laws, e = s.econ, F = s.flags, l = lead(s), lv = CW.DATA.laws, o = { stalin: [], kolektif: [], teknokrat: [], reformist: [] };
     var add = function (k, why, v) { if (v) o[k].push([why, CW.round(v, 1)]); }, law = function (n) { return lv[n].levels[L[n]]; };
+    var laws = { stalin: 0, kolektif: 0, teknokrat: 0, reformist: 0 }, rule = function (k, why, v) { laws[k] += v; add(k, why, v); }; // yasadan gelen kalem: yasaların gösterdiği çizgi bunların toplamından okunur
     var arrests = Object.values(s.chars).filter(function (c) { return c.arrested && recent(s, c.arrested, 60); }).length;
     var crush = CW.sum(Object.values(s.sats || {}), function (S) { return recent(s, S.crushed, 60) ? 1 : 0; });
     var des = F.destalin !== undefined, par = F.destalinPartial !== undefined;
-    add('stalin', 'güvenlik: ' + law('security'), [24, 8, 0, 0][L.security]);
-    add('stalin', 'basın: ' + law('press'), [10, 4, 0, 0, 0][L.press]);
-    add('stalin', 'önderlik: ' + law('leadership'), [0, 12, 26][L.leadership]);
-    add('stalin', 'aşırı merkeziyet', L.federal === 0 ? 6 : 0);
-    add('stalin', 'din karşıtı baskı', L.religion === 0 ? 4 : 0);
+    rule('stalin', 'güvenlik: ' + law('security'), [24, 8, 0, 0][L.security]);
+    rule('stalin', 'basın: ' + law('press'), [10, 4, 0, 0, 0][L.press]);
+    rule('stalin', 'önderlik: ' + law('leadership'), [0, 12, 26][L.leadership]);
+    rule('stalin', 'aşırı merkeziyet', L.federal === 0 ? 6 : 0);
+    rule('stalin', 'din karşıtı baskı', L.religion === 0 ? 4 : 0);
     add('stalin', 'üst düzey tutuklamalar', Math.min(12, arrests * 5));
     add('stalin', 'müttefiklerde güç kullanımı', Math.min(8, crush * 4));
     add('stalin', 'Stalin\'in reddedilmesi', des ? -26 : par ? -8 : 0);
     add('stalin', 'liderin sert görüşü', Math.max(0, -l.reform) * 14);
-    add('kolektif', 'önderlik: ' + law('leadership'), [30, 12, 0][L.leadership]);
-    add('kolektif', 'merkezî planlama sürüyor', L.planning === 0 ? 8 : 0);
-    add('kolektif', 'güvenlik: ' + law('security'), [4, 10, 4, 0][L.security]);
-    add('kolektif', 'parti içi denge', [4, 10, 4, 0][L.participation]);
-    add('kolektif', 'denetimli kamuoyu', L.press <= 1 ? 6 : 0);
+    rule('kolektif', 'önderlik: ' + law('leadership'), [30, 4, 0][L.leadership]); // baskın genel sekreter kurul yönetimi değildir: asıl puanı Stalinist çizgiye gider
+    rule('kolektif', 'merkezî planlama sürüyor', L.planning === 0 ? 8 : 0);
+    rule('kolektif', 'güvenlik: ' + law('security'), [4, 10, 4, 0][L.security]);
+    rule('kolektif', 'parti içi denge', [4, 10, 4, 0][L.participation]);
+    rule('kolektif', 'denetimli kamuoyu', L.press <= 1 ? 6 : 0);
     add('kolektif', 'kişi kültünün eleştirilmesi', par ? 8 : des ? 4 : 0);
-    add('kolektif', 'uzun süredir değişmeyen yasalar', s.t - (F.lastLaw === undefined ? 0 : F.lastLaw) > 120 ? 6 : 0);
-    add('teknokrat', 'planlama: ' + law('planning'), [0, 32, 28, 18][L.planning]);
-    add('teknokrat', 'fiyatlar: ' + law('prices'), [0, 12, 12][L.prices]);
-    add('teknokrat', 'dış ticaret: ' + law('foreigntrade'), [0, 7, 9][L.foreigntrade]);
-    add('teknokrat', 'tarım: ' + law('agri'), [0, 5, 8, 6][L.agri]);
-    add('teknokrat', 'işletme mülkiyeti', L.ownership > 0 ? 3 : 0);
+    rule('teknokrat', 'planlama: ' + law('planning'), [0, 32, 28, 18][L.planning]);
+    rule('teknokrat', 'fiyatlar: ' + law('prices'), [0, 12, 12][L.prices]);
+    rule('teknokrat', 'dış ticaret: ' + law('foreigntrade'), [0, 7, 9][L.foreigntrade]);
+    rule('teknokrat', 'tarım: ' + law('agri'), [0, 5, 8, 6][L.agri]);
+    rule('teknokrat', 'işletme mülkiyeti', L.ownership > 0 ? 3 : 0);
     add('teknokrat', 'bilim bütçesi', CW.clamp((e.policy.science - 0.012) * 1500, 0, 10));
     add('teknokrat', 'Batı teknolojisi', e.policy.techImports ? 4 : 0);
     add('teknokrat', 'lider teknokratlardan', l.faction === 'techno' ? 6 : 0);
-    add('reformist', 'basın: ' + law('press'), [0, 3, 14, 22, 26][L.press]);
-    add('reformist', 'katılım: ' + law('participation'), [0, 3, 14, 24][L.participation]);
-    add('reformist', 'haklar: ' + law('rights'), [0, 5, 14][L.rights]);
-    add('reformist', 'güvenlik: ' + law('security'), [0, 0, 8, 12][L.security]);
-    add('reformist', 'piyasa ve mülkiyet reformu', [0, 0, 8, 10][L.planning] + [0, 2, 5, 8][L.ownership]);
-    add('reformist', 'din ve cumhuriyet özerkliği', (L.religion >= 2 ? 4 : 0) + (L.federal >= 2 ? 5 : 0));
+    rule('reformist', 'basın: ' + law('press'), [0, 3, 14, 22, 26][L.press]);
+    rule('reformist', 'katılım: ' + law('participation'), [0, 3, 14, 24][L.participation]);
+    rule('reformist', 'haklar: ' + law('rights'), [0, 5, 14][L.rights]);
+    rule('reformist', 'güvenlik: ' + law('security'), [0, 0, 8, 12][L.security]);
+    rule('reformist', 'piyasa ve mülkiyet reformu', [0, 0, 8, 10][L.planning] + [0, 2, 5, 8][L.ownership]);
+    rule('reformist', 'din ve cumhuriyet özerkliği', (L.religion >= 2 ? 4 : 0) + (L.federal >= 2 ? 5 : 0));
     add('reformist', 'Stalin\'in reddedilmesi', des ? 14 : 0);
     add('reformist', 'liderin reformcu görüşü', Math.max(0, l.reform) * 12);
+    if (s.t - Ln.lastLaw(s) > 120) add(top(laws)[0], 'uzun süredir değişmeyen yasalar', 6);
     if (CW.Heritage) CW.Heritage.push(s).forEach(function (x) { add(x[0], x[1], x[2]); });
     K.forEach(function (k) { o[k].sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); }); });
     return o;
   };
   Ln.targets = function (s) { var P = Ln.parts(s), o = {}; K.forEach(function (k) { o[k] = CW.round(CW.clamp(CW.sum(P[k], function (x) { return x[1]; }), 0, 100), 1); }); return o; };
-  var top = function (p) { return K.slice().sort(function (a, b) { return p[b] - p[a]; }); };
   var fresh = function (s) { var p = Ln.targets(s); return { p: p, k: top(p)[0], since: s.t, cong: null, sch: {}, w: {} }; };
   var st = function (s) { if (!s.line || !s.line.p) s.line = fresh(s); if (!s.line.sch) s.line.sch = {}; if (!s.line.w) s.line.w = {}; return s.line; };
   Ln.state = st;

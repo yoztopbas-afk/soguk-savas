@@ -2554,6 +2554,22 @@ T('V0.10.3 kayıt: çizgisi olmayan eski durumda alan ilk ayda oluşur; okuma i�
   const Ln = CW.Line, s = satPlay(705); delete s.line; const a = JSON.stringify(s); Ln.view(s); Ln.fit(s, 'POL'); Ln.countryLine(s, 'CHN'); Ln.congressInfo(s); Ln.trainInfo(s, 'POL'); Ln.wingInfo(s, 'POL'); Ln.targets(s); CW.World.explain(s, 'POL', 'SU'); const pure = JSON.stringify(s) === a;
   run(s, 1); const r = CW.Save.deserialize(CW.Save.serialize(s)); return { ok: pure && !!s.line && s.line.k === 'kolektif' && r.ok && CW.Save.VERSION === 3 && CW.Save.SCHEMA === '0.9', info: 'çizgi ' + s.line.k };
 });
+// Eski kayıt durumu: lastLaw yok, son ekonomi reformu 1963; oyundaki çizgi kolektiften başlar. 180 ay ilerletir, çizgi değişimlerini döndürür.
+const line15 = (leadership, reform) => {
+  const Ln = CW.Line, s = satPlay(706); Object.keys(s.laws).forEach(k => { s.laws[k] = 0; }); Object.assign(s.laws, { leadership, security: 1 });
+  s.t = 324; s.flags.lastReform = 131; delete s.flags.lastLaw; CW.leader(s).reform = reform; delete s.line; const first = Ln.cur(s), P = Ln.parts(s); Ln.state(s); s.line.k = 'kolektif'; s.line.p = { stalin: 34, kolektif: 52, teknokrat: 10, reformist: 4 };
+  const log = []; for (let i = 1; i <= 180; i++) { const k = s.line.k; s.t++; Ln.month(s); if (s.line.k !== k) log.push(s.line.k + '@' + i); } return { s, first, P, log, end: s.line.k };
+};
+T('V0.10.3 çizgi: 1980 kaydının yasaları (baskın genel sekreter, sansür, aşırı merkeziyet) Stalinist çıkar ve yasalar değişmedikçe 15 yıl öyle kalır', () => {
+  const old = /uzun süredir değişmeyen/, R = [-0.5, 0, 0.5].map(r => line15(1, r)), x = R[1], pt = (k, re) => (x.P[k].find(q => re.test(q[0])) || [0, 0])[1];
+  const lead = pt('kolektif', /önderlik/) <= pt('stalin', /önderlik/) / 2, stale = pt('stalin', old) > 0 && !pt('kolektif', old);
+  return { ok: R.every(q => q.first === 'stalin' && q.end === 'stalin' && q.log.length === 1) && lead && stale, info: 'kolektiften geçiş ' + R.map(q => q.log.join(' ') || 'yok').join(' / ') + '; hedef ' + JSON.stringify(CW.Line.targets(x.s)) };
+});
+T('V0.10.3 çizgi: kolektif liderlik 15 yıl kolektif kalır; lastLaw olmayan eski kayıtta son reforma bakılır, eskiyen yasalar kendi çizgisine yarar', () => {
+  const Ln = CW.Line, R = [-0.9, 0, 0.5].map(r => line15(0, r)), old = P => Object.keys(P).filter(k => P[k].some(q => /uzun süredir değişmeyen/.test(q[0]))).join();
+  const s = satPlay(707); s.t = 324; delete s.flags.lastLaw; s.flags.lastReform = 300; const fresh = old(Ln.parts(s)); s.flags.lastReform = 100; const late = old(Ln.parts(s)); s.flags.lastLaw = 320; const now = old(Ln.parts(s)); s.flags.lastLaw = 100; const by = {}; Object.keys(LAWSET).forEach(k => { const z = cloneS(s); Object.assign(z.laws, LAWSET[k]); by[k] = old(Ln.parts(z)); });
+  return { ok: R.every(q => q.first === 'kolektif' && q.end === 'kolektif' && !q.log.length) && fresh === '' && late === 'kolektif' && now === '' && Object.keys(by).every(k => by[k] === k), info: 'eskiyen yasalar: ' + JSON.stringify(by) };
+});
 // ================= V0.10.3 Aşama 2: uyumsuzluktan doğan krizler =================
 const LK = [['revision', 'CHN', null], ['revision', 'ALB', null], ['movement', 'HUN', { dir: 'up' }], ['movement', 'POL', { dir: 'far' }], ['dispute', 'POL', { b: 'DDR' }]];
 const lkSetup = (seed, k, id, ex) => { const s = withLine(seed, ex && ex.dir === 'far' ? 'stalin' : 'reformist'); s.decisions = []; s.crisis = null; s.events.queue = []; if (s.sats[id]) s.sats[id].lt = ex && ex.dir === 'far' ? 'reform' : 'hard'; if (ex && ex.b) s.sats[ex.b].lt = 'national'; CW.Bloc.month(s); s.blocs.cur = null; return s; };
