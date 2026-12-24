@@ -1,4 +1,12 @@
-# Durum (STATUS) — V0.10.2
+# Durum (STATUS) — V0.10.3
+
+## V0.10.3 — 24 Aralık 2026 (dal `v0.10.3`; birleştirme, etiket ve Release onay bekliyor)
+
+İdeoloji, blok krizleri, kadro ve liderin mirası tek sistem: Moskova'nın hesaplanan çizgisi, müttefiklerin uyumu, uyumsuzluktan doğan üç kriz türü, tek kadro ayarı ve "Çizginin devamı" göstergesi, yeni liderin mirası sürdürmesi, düzeltmesi ya da reddetmesi. Yeni ekran yok, kayıt şeması aynı. Ölçümler ve tablolar: [V0.10.3_CHANGELOG.md](V0.10.3_CHANGELOG.md).
+
+Yerelde (Windows 11 / Node 24, parçalı koşu): 387/387 birim testi, on tohumda tarih bantları 0 sapma, V0.9.7.1 ve V0.10 kayıtları açılıyor, 24 kampanya hatasız. **GitHub koşusu (`bcb9cbb`): 15 işin 15'i geçti ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51467074105)).** Sonrasında yalnız belgeler ve test betiğinin kapanışı değişti.
+
+Açık: Romanya krizlerin %39'unda taraf (V0.10.2'de %56); revizyonizm suçlaması seyrek (24 kampanyada 2); Stalinist ve askerî oyunların altısından beşi çöküyor; 2006 kaydı 1,5 MB hedefinin üstünde. Reform zaferi çözüldü: %10 eşiği makul çıktı, oyuncuya yanlış bilgi veriliyordu.
 
 ## V0.10.2 — 24 Aralık 2026 (24 Aralık 2026'da main'e birleşti, PR #8; Release v0.10.2)
 

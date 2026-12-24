@@ -31,7 +31,7 @@ Aynı akış ve aynı dosyalar (`bl_demand` → `bl_react` → `bl_end`), aynı 
 | İki müttefikin anlaşmazlığı | komşu iki uydu | çizgileri ayrı, güven düşük; Moskova arabulucu |
 
 - Var olan olaylara bağlanır: Çin'de kopuş ya da eşitlik krizi varken suçlama açılmaz, sonucu `relBase` üzerinden aynı kopuş hesabına girer. Polonya, Macaristan ve Prag olayları beklerken ya da yeni yaşanmışken o ülkede reform hareketi açılmaz; kabul edilen hareket olayın koşulunu da yumuşatır.
-- Art arda aynı ülke ya da aynı konu gelmez. Daha önce kriz yaşamış ülke ve tür daha yavaş birikir; bugünkü Romanya ağırlığı böyle dağılır. Toplam kriz sayısı artmaz.
+- Art arda aynı ülke ya da aynı konu gelmez. Daha önce kriz yaşamış ülke ve tür daha yavaş birikir; bugünkü Romanya ağırlığı böyle dağılır. Yıllık pencere sayısı artmaz (ölçüm: V0.10.3_CHANGELOG.md).
 
 ## 3. Kadro politikası
 
