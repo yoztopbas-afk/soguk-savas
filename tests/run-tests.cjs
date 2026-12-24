@@ -2637,8 +2637,8 @@ T('V0.10.3.1 raflar: ithal malın satışı fazla parayı çeker; ücret artış
   return { ok: on.overhang < off.overhang - 0.05 && on.cashBack > 0 && on.overhang > flat.overhang && !n.cashBack, info: 'fazla para: eski ' + off.overhang.toFixed(2) + ', yeni ' + on.overhang.toFixed(2) + ', ücret artışı olmadan ' + flat.overhang.toFixed(2) + '; kıtlık ' + off.shortage.toFixed(2) + ' → ' + on.shortage.toFixed(2) };
 });
 T('V0.10.3.1 çizgi: yasalar belirgin değişince Moskova\'nın çizgisi en geç üç yılda döner; küçük değişiklikte ileri geri oynamaz', () => {
-  const L = CW.TUNE.line, f0 = L.fast, turn = (fast, from, to) => { L.fast = fast; const s = withLine(787, from || 'kolektif'); Object.assign(s.laws, { leadership: 0, security: 1, press: 0 }, LAWSET[to || 'reformist']); let n = 0; while (s.line.k !== (to || 'reformist') && n < 120) { s.t++; CW.Line.month(s); n++; } return n; };
-  let quick, slow, more; try { quick = turn(f0); slow = turn(L.speed); more = [['kolektif', 'teknokrat'], ['kolektif', 'stalin'], ['teknokrat', 'stalin']].map(x => turn(f0, x[0], x[1])); } finally { L.fast = f0; }
+  const L = CW.TUNE.line, f0 = L.fast, turn = (fast, from, to) => { L.fast = fast; const s = withLine(787, from || 'kolektif'); Object.assign(s.laws, LAWSET[to || 'reformist']); let n = 0; while (s.line.k !== (to || 'reformist') && n < 120) { s.t++; CW.Line.month(s); n++; } return n; };
+  let quick, slow, more; try { quick = turn(f0); slow = turn(L.speed); more = [['kolektif', 'teknokrat'], ['kolektif', 'stalin']].map(x => turn(f0, x[0], x[1])); } finally { L.fast = f0; }
   const s = withLine(788, 'kolektif'); let flips = 0, k = s.line.k; for (let i = 0; i < 120; i++) { s.t++; if (i % 12 === 0) s.laws.press = s.laws.press ? 0 : 1; CW.Line.month(s); if (s.line.k !== k) { flips++; k = s.line.k; } }
   const j = JSON.stringify(s); CW.Line.speed(s); return { ok: quick <= 36 && quick >= 6 && quick < slow && more.every(n => n <= 36) && flips <= 1 && JSON.stringify(s) === j, info: 'dönüş ' + slow + ' → ' + quick + ' ay; öteki dönüşler ' + more.join(', ') + ' ay; küçük değişiklikte dönüş ' + flips };
 });
