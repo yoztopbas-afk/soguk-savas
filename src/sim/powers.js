@@ -37,6 +37,8 @@
     });
     if (!s.powers) s.powers = { done: {}, deals: [], cub: 0 };
   };
+  // V0.10.3: senaryolu olayların (Polonya, Macaristan, Prag) sonucu ülkenin çizgisine işlenir
+  P.setLine = function (s, id, lt) { if (P.isSat(s, id) && P.LINE[lt]) s.sats[id].lt = lt; };
   P.isSat = function (s, id) { var c = s.countries[id]; return !!(c && c.alive && c.suStatus === 'satellite' && s.sats && s.sats[id]); };
 
   // ---------- Uydu ülkeler ----------
@@ -49,6 +51,7 @@
     var info = CW.USPol ? CW.USPol.flow(s) : 0.3;
     t += add('Batı yayınları', -14 * info * (EXPO[id] || 0.7));
     t += add('Çizgi', S.lt === 'reform' ? 6 : S.lt === 'national' ? 8 : 0);
+    if (CW.Line) t += add('Moskova ile çizgi uyumu', CW.Line.moodTerm(s, id)); // V0.10.3
     if (y >= 1975) t += add('Batı ile tüketim farkı', -Math.min(8, (y - 1975) * 0.5));
     t += add('Batı kredileri', S.wdebt > 0 ? (S.wdebt < 0.2 && y < 1981 ? 5 : -40 * Math.max(0, S.wdebt - 0.1)) : 0);
     t += add('Moskova\'nın zayıflığı', -0.35 * (s.flags.erosion || 0) - ((s.flags.secessions || 0) * 2));

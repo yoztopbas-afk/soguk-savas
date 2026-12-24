@@ -1,0 +1,8722 @@
+{
+ "surum": "0.10.3",
+ "arac": "tools/measure-strategies.cjs",
+ "tarih": "2026-12-24",
+ "not": "Yerel koşu (Windows 11 / Node 24). onceki: aynı araç, V0.10.2 kodu.",
+ "kampanyalar": [
+  {
+   "strateji": "asker",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Nisan 1982",
+   "son": [
+    "su_collapse@1982"
+   ],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 9,
+    "kaynak": {
+     "eylem": 4,
+     "varsayilan": 4,
+     "secim": 1
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1960,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "suez"
+     },
+     {
+      "y": 1961,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1962,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     },
+     {
+      "y": 1963,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1977,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1979,
+      "ev": "sat_crush",
+      "c": "ROU",
+      "src": "secim",
+      "kaynak": "bl_end"
+     },
+     {
+      "y": 1981,
+      "ev": "abandon",
+      "c": "IDN",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     }
+    ],
+    "acilan": 15
+   },
+   "ittifak": 4,
+   "siyasiFatura": 0,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 2,
+   "lider": 1,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 48.5,
+    "itibar": 6.5,
+    "cekicilik": 38.7,
+    "memnun": 26.1,
+    "guc": 49.7,
+    "parti": 54.4,
+    "uyduGuven": 56.5,
+    "gsyh": 292.2,
+    "ulusal": 24.9
+   },
+   "guc": {
+    "enAz": 35,
+    "alti50Ay": 228,
+    "enYuksekAday": 43
+   },
+   "abd": {
+    "ay": {
+     "econ": 312,
+     "arm": 216,
+     "oil": 96
+    },
+    "tepkiliAy": 312,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_event_ban"
+    ]
+   },
+   "blokKrizi": [
+    "1957 POL reform force",
+    "1968 ROU trade force"
+   ],
+   "cizgi": {
+    "son": "kolektif",
+    "ay": {
+     "kolektif": 348
+    },
+    "degisim": []
+   },
+   "pencere": {
+    "enCok": 19,
+    "top": 351
+   },
+   "rezerv": {
+    "son": 6034,
+    "enYuksek": 6207,
+    "enAzAyIthalat": 3.2,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 9729,
+    "harcama": {
+     "tech": 16258,
+     "cons": 139667,
+     "dev": 13531,
+     "raw": 8118,
+     "debt": 1209
+    }
+   },
+   "dunya": {
+    "ortak": 7,
+    "pay": 0.2,
+    "gerilimOrt": 50,
+    "cinGuven": -56,
+    "kopus": false,
+    "abdGuven": -94
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 31,
+     "1973": 28
+    },
+    "son": 24,
+    "parti": 55
+   },
+   "gsyh": 344,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1431,
+   "sn": 23
+  },
+  {
+   "strateji": "asker",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 1992",
+   "son": [
+    "su_collapse@1992"
+   ],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 13,
+    "kaynak": {
+     "eylem": 4,
+     "varsayilan": 7,
+     "secim": 1,
+     "kendiliginden": 1
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "SYR",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     },
+     {
+      "y": 1959,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "suez"
+     },
+     {
+      "y": 1961,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1963,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     },
+     {
+      "y": 1982,
+      "ev": "abandon",
+      "c": "SYR",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     },
+     {
+      "y": 1987,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1987,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1990,
+      "ev": "west",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 21
+   },
+   "ittifak": 4,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 3,
+   "lider": 1,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 45.9,
+    "itibar": 9.4,
+    "cekicilik": 46,
+    "memnun": 25.2,
+    "guc": 52.4,
+    "parti": 54.8,
+    "uyduGuven": 66.7,
+    "gsyh": 306.9,
+    "ulusal": 26.6
+   },
+   "guc": {
+    "enAz": 38,
+    "alti50Ay": 227,
+    "enYuksekAday": 45
+   },
+   "abd": {
+    "ay": {
+     "econ": 429,
+     "arm": 180,
+     "eur": 96
+    },
+    "tepkiliAy": 429,
+    "olay": [
+     "us_event_ban",
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1958 POL reform force"
+   ],
+   "cizgi": {
+    "son": "kolektif",
+    "ay": {
+     "kolektif": 465
+    },
+    "degisim": []
+   },
+   "pencere": {
+    "enCok": 22,
+    "top": 521
+   },
+   "rezerv": {
+    "son": 4519,
+    "enYuksek": 7519,
+    "enAzAyIthalat": 3.1,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 13767,
+    "harcama": {
+     "tech": 24040,
+     "cons": 209138,
+     "dev": 20024,
+     "raw": 12015,
+     "debt": 1108
+    }
+   },
+   "dunya": {
+    "ortak": 7,
+    "pay": 0.153,
+    "gerilimOrt": 50,
+    "cinGuven": -46,
+    "kopus": true,
+    "abdGuven": -88
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 33,
+     "1973": 26,
+     "1983": 23
+    },
+    "son": 24,
+    "parti": 54
+   },
+   "gsyh": 411,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1561,
+   "sn": 33
+  },
+  {
+   "strateji": "asker",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Haziran 1985",
+   "son": [
+    "su_collapse@1985"
+   ],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 11,
+    "kaynak": {
+     "eylem": 4,
+     "varsayilan": 4,
+     "secim": 3
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1957,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "suez"
+     },
+     {
+      "y": 1962,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1963,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     },
+     {
+      "y": 1966,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "secim",
+      "kaynak": "poland_october"
+     },
+     {
+      "y": 1974,
+      "ev": "abandon",
+      "c": "SYR",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     },
+     {
+      "y": 1979,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1983,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 20
+   },
+   "ittifak": 6,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 4,
+   "lider": 4,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 55.2,
+    "itibar": 15.3,
+    "cekicilik": 40.6,
+    "memnun": 25.6,
+    "guc": 42.7,
+    "parti": 56.4,
+    "uyduGuven": 45.3,
+    "gsyh": 303.2,
+    "ulusal": 27.7
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 262,
+    "enYuksekAday": 48
+   },
+   "abd": {
+    "ay": {
+     "econ": 350,
+     "arm": 216,
+     "oil": 72
+    },
+    "tepkiliAy": 350,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_event_ban",
+     "us_sanction",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1959 ROU trade force",
+    "1963 POL reform force"
+   ],
+   "cizgi": {
+    "son": "kolektif",
+    "ay": {
+     "kolektif": 386
+    },
+    "degisim": []
+   },
+   "pencere": {
+    "enCok": 20,
+    "top": 422
+   },
+   "rezerv": {
+    "son": 3993,
+    "enYuksek": 5550,
+    "enAzAyIthalat": 3.2,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 11809,
+    "harcama": {
+     "tech": 19742,
+     "cons": 170362,
+     "dev": 16433,
+     "raw": 9860,
+     "debt": 1172
+    }
+   },
+   "dunya": {
+    "ortak": 8,
+    "pay": 0.166,
+    "gerilimOrt": 53,
+    "cinGuven": -49,
+    "kopus": false,
+    "abdGuven": -100
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 30,
+     "1973": 27,
+     "1983": 21
+    },
+    "son": 26,
+    "parti": 55
+   },
+   "gsyh": 349,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1517,
+   "sn": 27
+  },
+  {
+   "strateji": "cin",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 7,
+    "kaynak": {
+     "eylem": 3,
+     "varsayilan": 3,
+     "kendiliginden": 1
+    },
+    "liste": [
+     {
+      "y": 1960,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1968,
+      "ev": "chn_equal",
+      "c": "CHN",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1970,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1985,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1990,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1998,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1999,
+      "ev": "west",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 16
+   },
+   "ittifak": 12,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 2,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 3,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 83.4,
+    "itibar": 0.9,
+    "cekicilik": 52.9,
+    "memnun": 44.7,
+    "guc": 53.6,
+    "parti": 56.1,
+    "uyduGuven": 74.6,
+    "gsyh": 320.3,
+    "ulusal": 14.4
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 369,
+    "enYuksekAday": 60
+   },
+   "abd": {
+    "ay": {
+     "econ": 598,
+     "sino": 322
+    },
+    "tepkiliAy": 598,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1959 ROU trade cond",
+    "1979 HUN reform cond",
+    "1983 ROU trade give",
+    "1986 CSK reform cond",
+    "1989 POL-DDR dispute cond",
+    "1996 ALB reform cond",
+    "2003 ROU-BGR dispute cond"
+   ],
+   "cizgi": {
+    "son": "kolektif",
+    "ay": {
+     "kolektif": 634
+    },
+    "degisim": []
+   },
+   "pencere": {
+    "enCok": 18,
+    "top": 613
+   },
+   "rezerv": {
+    "son": 5072,
+    "enYuksek": 5072,
+    "enAzAyIthalat": 2.1,
+    "ucAyAltiAy": 8,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 15613,
+    "harcama": {
+     "tech": 50370,
+     "cons": 309293,
+     "dev": 41034,
+     "raw": 24620,
+     "debt": 1314
+    }
+   },
+   "dunya": {
+    "ortak": 5,
+    "pay": 0.304,
+    "gerilimOrt": 32,
+    "cinGuven": 76,
+    "kopus": false,
+    "abdGuven": -71
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 48,
+     "1973": 47,
+     "1983": 42,
+     "1993": 31,
+     "2003": 30
+    },
+    "son": 29,
+    "parti": 41
+   },
+   "gsyh": 513,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1606,
+   "sn": 48
+  },
+  {
+   "strateji": "cin",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 10,
+    "kaynak": {
+     "eylem": 3,
+     "varsayilan": 7
+    },
+    "liste": [
+     {
+      "y": 1959,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1964,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "china_un"
+     },
+     {
+      "y": 1966,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1971,
+      "ev": "chn_equal",
+      "c": "CHN",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1986,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1989,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1995,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2000,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2004,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 15
+   },
+   "ittifak": 10,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 6,
+   "lider": 5,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 79.1,
+    "itibar": 2,
+    "cekicilik": 50.4,
+    "memnun": 44.7,
+    "guc": 41.5,
+    "parti": 58.8,
+    "uyduGuven": 74,
+    "gsyh": 319.6,
+    "ulusal": 14.5
+   },
+   "guc": {
+    "enAz": 20,
+    "alti50Ay": 526,
+    "enYuksekAday": 54
+   },
+   "abd": {
+    "ay": {
+     "econ": 598
+    },
+    "tepkiliAy": 598,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1960 ROU trade cond",
+    "1983 ROU trade give",
+    "1986 CSK reform cond",
+    "1988 POL-DDR dispute cond",
+    "1994 HUN reform cond",
+    "2001 ALB reform cond",
+    "2004 POL movement cond"
+   ],
+   "cizgi": {
+    "son": "kolektif",
+    "ay": {
+     "kolektif": 634
+    },
+    "degisim": []
+   },
+   "pencere": {
+    "enCok": 20,
+    "top": 626
+   },
+   "rezerv": {
+    "son": 3921,
+    "enYuksek": 3921,
+    "enAzAyIthalat": 2.7,
+    "ucAyAltiAy": 3,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 12181,
+    "harcama": {
+     "tech": 52718,
+     "cons": 239030,
+     "dev": 42098,
+     "raw": 25259,
+     "debt": 1296
+    }
+   },
+   "dunya": {
+    "ortak": 5,
+    "pay": 0.159,
+    "gerilimOrt": 37,
+    "cinGuven": 66,
+    "kopus": false,
+    "abdGuven": -83
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 49,
+     "1973": 50,
+     "1983": 39,
+     "1993": 39,
+     "2003": 36
+    },
+    "son": 34,
+    "parti": 41
+   },
+   "gsyh": 541,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1602,
+   "sn": 39
+  },
+  {
+   "strateji": "cin",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 9,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 7
+    },
+    "liste": [
+     {
+      "y": 1961,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1968,
+      "ev": "chn_equal",
+      "c": "CHN",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1984,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "china_un"
+     },
+     {
+      "y": 1984,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1987,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1990,
+      "ev": "abandon",
+      "c": "IND",
+      "src": "varsayilan",
+      "kaynak": "cn_india"
+     },
+     {
+      "y": 1991,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1994,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1999,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 13
+   },
+   "ittifak": 8,
+   "siyasiFatura": 1,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 4,
+   "lider": 3,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 81.1,
+    "itibar": 0.9,
+    "cekicilik": 50.7,
+    "memnun": 46.6,
+    "guc": 47.1,
+    "parti": 59.2,
+    "uyduGuven": 73.1,
+    "gsyh": 321.2,
+    "ulusal": 13.7
+   },
+   "guc": {
+    "enAz": 20,
+    "alti50Ay": 480,
+    "enYuksekAday": 45
+   },
+   "abd": {
+    "ay": {
+     "econ": 598,
+     "sino": 310
+    },
+    "tepkiliAy": 598,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "us_event_ban",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1959 ROU trade cond",
+    "1981 HUN reform cond",
+    "1984 ROU trade give",
+    "1988 CSK reform cond",
+    "1992 POL-DDR dispute cond",
+    "1996 ALB reform cond",
+    "2003 ROU-BGR dispute cond"
+   ],
+   "cizgi": {
+    "son": "kolektif",
+    "ay": {
+     "kolektif": 634
+    },
+    "degisim": []
+   },
+   "pencere": {
+    "enCok": 17,
+    "top": 550
+   },
+   "rezerv": {
+    "son": 6019,
+    "enYuksek": 6019,
+    "enAzAyIthalat": 2.4,
+    "ucAyAltiAy": 3,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 19041,
+    "harcama": {
+     "tech": 79828,
+     "cons": 315219,
+     "dev": 63092,
+     "raw": 37855,
+     "debt": 1370
+    }
+   },
+   "dunya": {
+    "ortak": 5,
+    "pay": 0.27,
+    "gerilimOrt": 37,
+    "cinGuven": 78,
+    "kopus": false,
+    "abdGuven": -79
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 49,
+     "1973": 49,
+     "1983": 45,
+     "1993": 43,
+     "2003": 40
+    },
+    "son": 39,
+    "parti": 45
+   },
+   "gsyh": 551,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1579,
+   "sn": 48
+  },
+  {
+   "strateji": "diplomat",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 2,
+    "prices": 1,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 9,
+    "kaynak": {
+     "eylem": 3,
+     "varsayilan": 4,
+     "kendiliginden": 2
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1960,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1960,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1961,
+      "ev": "west",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 1963,
+      "ev": "west",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 1967,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "china_un"
+     },
+     {
+      "y": 1983,
+      "ev": "pack",
+      "c": "EGY",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1986,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1998,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 14
+   },
+   "ittifak": 11,
+   "siyasiFatura": 5,
+   "engellenen": 0,
+   "meydanOkuma": 1,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 2,
+   "yasa": {
+    "deneme": 49,
+    "ret": 45,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 86.7,
+    "itibar": 2.7,
+    "cekicilik": 71.3,
+    "memnun": 60.4,
+    "guc": 58.1,
+    "parti": 57.7,
+    "uyduGuven": 71.9,
+    "gsyh": 485.7,
+    "ulusal": 13.7
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 213,
+    "enYuksekAday": 55
+   },
+   "abd": {
+    "ay": {
+     "econ": 598,
+     "bloc": 96,
+     "oil": 84,
+     "cut": 120
+    },
+    "tepkiliAy": 598,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_sdi",
+     "us_unrest",
+     "coop_arms"
+    ]
+   },
+   "blokKrizi": [
+    "1959 ROU trade cond",
+    "1982 ROU trade give",
+    "1988 POL-DDR dispute cond",
+    "1995 CSK movement give"
+   ],
+   "cizgi": {
+    "son": "teknokrat",
+    "ay": {
+     "kolektif": 115,
+     "teknokrat": 519
+    },
+    "degisim": [
+     "1962 kolektif yönetim → teknokrat."
+    ]
+   },
+   "pencere": {
+    "enCok": 14,
+    "top": 489
+   },
+   "rezerv": {
+    "son": 3254,
+    "enYuksek": 5451,
+    "enAzAyIthalat": 2.3,
+    "ucAyAltiAy": 2,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 10121,
+    "harcama": {
+     "tech": 280092,
+     "cons": 333846,
+     "dev": 203409,
+     "raw": 123107,
+     "debt": 1413,
+     "pack": 2000
+    }
+   },
+   "dunya": {
+    "ortak": 10,
+    "pay": 0.217,
+    "gerilimOrt": 37,
+    "cinGuven": -43,
+    "kopus": false,
+    "abdGuven": -79
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 61,
+     "1973": 63,
+     "1983": 62,
+     "1993": 43,
+     "2003": 48
+    },
+    "son": 51,
+    "parti": 50
+   },
+   "gsyh": 628,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1646,
+   "sn": 54
+  },
+  {
+   "strateji": "diplomat",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [
+    "v_reform@1999"
+   ],
+   "zafer": [
+    "v_reform"
+   ],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 2,
+    "prices": 1,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 12,
+    "kaynak": {
+     "eylem": 3,
+     "varsayilan": 8,
+     "kendiliginden": 1
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1957,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "suez"
+     },
+     {
+      "y": 1960,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1961,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1962,
+      "ev": "west",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 1965,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "china_un"
+     },
+     {
+      "y": 1970,
+      "ev": "abandon",
+      "c": "IND",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1988,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1988,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1993,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2001,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     }
+    ],
+    "acilan": 17
+   },
+   "ittifak": 10,
+   "siyasiFatura": 1,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 3,
+   "yasa": {
+    "deneme": 49,
+    "ret": 45,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 81.7,
+    "itibar": 4.2,
+    "cekicilik": 73.2,
+    "memnun": 60.9,
+    "guc": 50,
+    "parti": 60,
+    "uyduGuven": 71.8,
+    "gsyh": 488.9,
+    "ulusal": 13.8
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 234,
+    "enYuksekAday": 46
+   },
+   "abd": {
+    "ay": {
+     "econ": 597,
+     "bloc": 120,
+     "oil": 60,
+     "cut": 119
+    },
+    "tepkiliAy": 597,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi",
+     "coop_arms"
+    ]
+   },
+   "blokKrizi": [
+    "1960 ROU trade cond",
+    "1986 ROU trade give",
+    "1994 POL-DDR dispute cond"
+   ],
+   "cizgi": {
+    "son": "teknokrat",
+    "ay": {
+     "kolektif": 115,
+     "teknokrat": 518
+    },
+    "degisim": [
+     "1962 kolektif yönetim → teknokrat."
+    ]
+   },
+   "pencere": {
+    "enCok": 15,
+    "top": 505
+   },
+   "rezerv": {
+    "son": 4663,
+    "enYuksek": 4765,
+    "enAzAyIthalat": 2.4,
+    "ucAyAltiAy": 7,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 15832,
+    "harcama": {
+     "tech": 337720,
+     "cons": 372126,
+     "dev": 245411,
+     "raw": 148015,
+     "debt": 2420,
+     "pack": 7000
+    }
+   },
+   "dunya": {
+    "ortak": 13,
+    "pay": 0.257,
+    "gerilimOrt": 37,
+    "cinGuven": -1,
+    "kopus": true,
+    "abdGuven": -53
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 62,
+     "1973": 64,
+     "1983": 59,
+     "1993": 51,
+     "2003": 58
+    },
+    "son": 58,
+    "parti": 57
+   },
+   "gsyh": 979,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1629,
+   "sn": 54
+  },
+  {
+   "strateji": "diplomat",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [
+    "v_reform@1999"
+   ],
+   "zafer": [
+    "v_reform"
+   ],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 2,
+    "prices": 1,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 10,
+    "kaynak": {
+     "eylem": 4,
+     "varsayilan": 6
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1957,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1961,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "china_un"
+     },
+     {
+      "y": 1961,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1984,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1991,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1999,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 16
+   },
+   "ittifak": 11,
+   "siyasiFatura": 4,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 4,
+   "lider": 2,
+   "yasa": {
+    "deneme": 49,
+    "ret": 45,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 82.2,
+    "itibar": 4.2,
+    "cekicilik": 70.5,
+    "memnun": 59.7,
+    "guc": 57.5,
+    "parti": 58.4,
+    "uyduGuven": 71,
+    "gsyh": 488.2,
+    "ulusal": 13.3
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 145,
+    "enYuksekAday": 47
+   },
+   "abd": {
+    "ay": {
+     "econ": 597,
+     "bloc": 108,
+     "oil": 36,
+     "cut": 119
+    },
+    "tepkiliAy": 597,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_sdi",
+     "coop_arms",
+     "us_event_ban"
+    ]
+   },
+   "blokKrizi": [
+    "1958 ROU trade give",
+    "1988 CSK movement cond",
+    "1996 HUN movement give",
+    "1999 POL-DDR dispute cond"
+   ],
+   "cizgi": {
+    "son": "teknokrat",
+    "ay": {
+     "kolektif": 115,
+     "teknokrat": 518
+    },
+    "degisim": [
+     "1962 kolektif yönetim → teknokrat."
+    ]
+   },
+   "pencere": {
+    "enCok": 18,
+    "top": 522
+   },
+   "rezerv": {
+    "son": 6055,
+    "enYuksek": 6152,
+    "enAzAyIthalat": 2,
+    "ucAyAltiAy": 3,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 19489,
+    "harcama": {
+     "tech": 344762,
+     "cons": 368378,
+     "dev": 248246,
+     "raw": 150526,
+     "debt": 2406,
+     "pack": 4000
+    }
+   },
+   "dunya": {
+    "ortak": 12,
+    "pay": 0.253,
+    "gerilimOrt": 40,
+    "cinGuven": -6,
+    "kopus": true,
+    "abdGuven": -65
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 62,
+     "1973": 62,
+     "1983": 53,
+     "1993": 56,
+     "2003": 60
+    },
+    "son": 61,
+    "parti": 56
+   },
+   "gsyh": 1009,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1643,
+   "sn": 57
+  },
+  {
+   "strateji": "pasif",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 7,
+    "kaynak": {
+     "varsayilan": 7
+    },
+    "liste": [
+     {
+      "y": 1987,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1988,
+      "ev": "sat_aid",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1990,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1995,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1996,
+      "ev": "sat_aid",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 2002,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2003,
+      "ev": "sat_aid",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     }
+    ],
+    "acilan": 13
+   },
+   "ittifak": 7,
+   "siyasiFatura": 0,
+   "engellenen": 0,
+   "meydanOkuma": 2,
+   "ayaklanma": 0,
+   "veliaht": 4,
+   "lider": 2,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 79.5,
+    "itibar": 1.2,
+    "cekicilik": 48.7,
+    "memnun": 46.2,
+    "guc": 52.9,
+    "parti": 59.3,
+    "uyduGuven": 74,
+    "gsyh": 321,
+    "ulusal": 13.5
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 326,
+    "enYuksekAday": 55
+   },
+   "abd": {
+    "ay": {},
+    "tepkiliAy": 0,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1960 ROU trade cond",
+    "1979 DDR reform cond",
+    "1983 ROU trade give",
+    "1986 CSK reform cond",
+    "1992 HUN reform cond",
+    "1998 ALB reform cond",
+    "2003 HUN-ROU dispute cond"
+   ],
+   "cizgi": {
+    "son": "kolektif",
+    "ay": {
+     "kolektif": 634
+    },
+    "degisim": []
+   },
+   "pencere": {
+    "enCok": 19,
+    "top": 554
+   },
+   "rezerv": {
+    "son": 3586,
+    "enYuksek": 3586,
+    "enAzAyIthalat": 0.4,
+    "ucAyAltiAy": 8,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 10455,
+    "harcama": {
+     "tech": 59885,
+     "cons": 243835,
+     "dev": 47377,
+     "raw": 28443,
+     "debt": 1302
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.075,
+    "gerilimOrt": 32,
+    "cinGuven": -47,
+    "kopus": false,
+    "abdGuven": -66
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 48,
+     "1973": 46,
+     "1983": 47,
+     "1993": 40,
+     "2003": 31
+    },
+    "son": 31,
+    "parti": 44
+   },
+   "gsyh": 538,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1469,
+   "sn": 44
+  },
+  {
+   "strateji": "pasif",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 6,
+    "kaynak": {
+     "varsayilan": 6
+    },
+    "liste": [
+     {
+      "y": 1960,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1986,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1987,
+      "ev": "sat_aid",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1991,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1995,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2006,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 11
+   },
+   "ittifak": 10,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 6,
+   "lider": 2,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 83.4,
+    "itibar": 1.4,
+    "cekicilik": 45.9,
+    "memnun": 47.3,
+    "guc": 53.5,
+    "parti": 57.8,
+    "uyduGuven": 68.8,
+    "gsyh": 321.1,
+    "ulusal": 14.8
+   },
+   "guc": {
+    "enAz": 20,
+    "alti50Ay": 336,
+    "enYuksekAday": 53
+   },
+   "abd": {
+    "ay": {},
+    "tepkiliAy": 0,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1961 ROU trade cond",
+    "1984 CSK reform cond",
+    "1990 HUN reform cond",
+    "1997 POL-DDR dispute cond",
+    "2004 DDR reform cond"
+   ],
+   "cizgi": {
+    "son": "kolektif",
+    "ay": {
+     "kolektif": 634
+    },
+    "degisim": []
+   },
+   "pencere": {
+    "enCok": 17,
+    "top": 556
+   },
+   "rezerv": {
+    "son": 3776,
+    "enYuksek": 3776,
+    "enAzAyIthalat": 2.3,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 10570,
+    "harcama": {
+     "tech": 69229,
+     "cons": 224455,
+     "dev": 54068,
+     "raw": 32466,
+     "debt": 1338
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.073,
+    "gerilimOrt": 33,
+    "cinGuven": -26,
+    "kopus": true,
+    "abdGuven": -66
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 48,
+     "1973": 49,
+     "1983": 49,
+     "1993": 42,
+     "2003": 38
+    },
+    "son": 39,
+    "parti": 46
+   },
+   "gsyh": 555,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1450,
+   "sn": 34
+  },
+  {
+   "strateji": "pasif",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 6,
+    "kaynak": {
+     "varsayilan": 6
+    },
+    "liste": [
+     {
+      "y": 1986,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1987,
+      "ev": "sat_aid",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1991,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1992,
+      "ev": "sat_aid",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1996,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2002,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 12
+   },
+   "ittifak": 8,
+   "siyasiFatura": 4,
+   "engellenen": 0,
+   "meydanOkuma": 3,
+   "ayaklanma": 0,
+   "veliaht": 6,
+   "lider": 6,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 78.5,
+    "itibar": 1.3,
+    "cekicilik": 48.2,
+    "memnun": 45.1,
+    "guc": 35.6,
+    "parti": 57,
+    "uyduGuven": 73.8,
+    "gsyh": 322.4,
+    "ulusal": 15.5
+   },
+   "guc": {
+    "enAz": 17,
+    "alti50Ay": 598,
+    "enYuksekAday": 57
+   },
+   "abd": {
+    "ay": {},
+    "tepkiliAy": 0,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1959 ROU trade cond",
+    "1982 DDR reform cond",
+    "1984 ROU trade give",
+    "1987 CSK reform cond",
+    "1992 POL-DDR dispute cond",
+    "1995 HUN reform cond",
+    "2001 ALB reform cond"
+   ],
+   "cizgi": {
+    "son": "kolektif",
+    "ay": {
+     "kolektif": 634
+    },
+    "degisim": []
+   },
+   "pencere": {
+    "enCok": 23,
+    "top": 578
+   },
+   "rezerv": {
+    "son": 3228,
+    "enYuksek": 3228,
+    "enAzAyIthalat": 1.6,
+    "ucAyAltiAy": 6,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 9095,
+    "harcama": {
+     "tech": 47727,
+     "cons": 234522,
+     "dev": 38248,
+     "raw": 22956,
+     "debt": 1323
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.069,
+    "gerilimOrt": 35,
+    "cinGuven": -29,
+    "kopus": false,
+    "abdGuven": -97
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 48,
+     "1973": 48,
+     "1983": 40,
+     "1993": 29,
+     "2003": 26
+    },
+    "son": 26,
+    "parti": 41
+   },
+   "gsyh": 511,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1532,
+   "sn": 46
+  },
+  {
+   "strateji": "reformist",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Çok partili demokrasi (karma ekonomi)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 4,
+    "religion": 1,
+    "participation": 3,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 2,
+    "rights": 1,
+    "federal": 2,
+    "foreigntrade": 0,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 4,
+    "kaynak": {
+     "eylem": 2,
+     "kendiliginden": 1,
+     "varsayilan": 1
+    },
+    "liste": [
+     {
+      "y": 1956,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 2003,
+      "ev": "press",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 2003,
+      "ev": "press",
+      "c": "SU",
+      "src": "varsayilan",
+      "kaynak": "cq_press"
+     }
+    ],
+    "acilan": 10
+   },
+   "ittifak": 10,
+   "siyasiFatura": 6,
+   "engellenen": 0,
+   "meydanOkuma": 1,
+   "ayaklanma": 0,
+   "veliaht": 6,
+   "lider": 2,
+   "yasa": {
+    "deneme": 238,
+    "ret": 221,
+    "ittifakEngeli": 7
+   },
+   "ort": {
+    "kontrol": 50,
+    "itibar": 3.1,
+    "cekicilik": 73.3,
+    "memnun": 77.6,
+    "guc": 51.4,
+    "parti": 53.9,
+    "uyduGuven": 73.4,
+    "gsyh": 522,
+    "ulusal": 13.8
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 291,
+    "enYuksekAday": 55
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1960 ROU trade cond",
+    "1963 ALB revision cond",
+    "1986 HUN movement give",
+    "1989 POL-DDR dispute sideA",
+    "1991 CSK movement give",
+    "1996 ROU-BGR dispute sideA",
+    "2002 BGR movement give"
+   ],
+   "cizgi": {
+    "son": "reformist",
+    "ay": {
+     "kolektif": 109,
+     "teknokrat": 443,
+     "reformist": 82
+    },
+    "degisim": [
+     "1962 kolektif yönetim → teknokrat.",
+     "1999 teknokrat → reformist."
+    ]
+   },
+   "pencere": {
+    "enCok": 13,
+    "top": 425
+   },
+   "rezerv": {
+    "son": 7329,
+    "enYuksek": 7329,
+    "enAzAyIthalat": 2.2,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 21669,
+    "harcama": {
+     "tech": 393908,
+     "cons": 414400,
+     "dev": 275661,
+     "raw": 170854,
+     "debt": 2429
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.1,
+    "gerilimOrt": 32,
+    "cinGuven": -13,
+    "kopus": true,
+    "abdGuven": -56
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 72,
+     "1973": 80,
+     "1983": 79,
+     "1993": 72,
+     "2003": 96
+    },
+    "son": 96,
+    "parti": 52
+   },
+   "gsyh": 1085,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1587,
+   "sn": 55
+  },
+  {
+   "strateji": "reformist",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Çok partili demokrasi (karma ekonomi)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 4,
+    "religion": 1,
+    "participation": 3,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 2,
+    "rights": 1,
+    "federal": 2,
+    "foreigntrade": 0,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 4,
+    "kaynak": {
+     "eylem": 2,
+     "kendiliginden": 1,
+     "varsayilan": 1
+    },
+    "liste": [
+     {
+      "y": 1956,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1994,
+      "ev": "press",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 1994,
+      "ev": "press",
+      "c": "SU",
+      "src": "varsayilan",
+      "kaynak": "cq_press"
+     }
+    ],
+    "acilan": 8
+   },
+   "ittifak": 13,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 4,
+   "lider": 4,
+   "yasa": {
+    "deneme": 192,
+    "ret": 175,
+    "ittifakEngeli": 17
+   },
+   "ort": {
+    "kontrol": 48.9,
+    "itibar": 4.1,
+    "cekicilik": 79,
+    "memnun": 80.5,
+    "guc": 47.8,
+    "parti": 54.1,
+    "uyduGuven": 74.6,
+    "gsyh": 532.8,
+    "ulusal": 13.6
+   },
+   "guc": {
+    "enAz": 20,
+    "alti50Ay": 420,
+    "enYuksekAday": 49
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1959 ROU trade cond",
+    "1962 ALB revision cond",
+    "1984 ROU trade give",
+    "1989 POL-DDR dispute sideA",
+    "1992 ALB movement give",
+    "1998 BGR movement give",
+    "2004 ROU-BGR dispute sideA"
+   ],
+   "cizgi": {
+    "son": "reformist",
+    "ay": {
+     "kolektif": 100,
+     "teknokrat": 357,
+     "reformist": 177
+    },
+    "degisim": [
+     "1961 kolektif yönetim → teknokrat.",
+     "1991 teknokrat → reformist."
+    ]
+   },
+   "pencere": {
+    "enCok": 15,
+    "top": 411
+   },
+   "rezerv": {
+    "son": 7300,
+    "enYuksek": 7300,
+    "enAzAyIthalat": 2.3,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 21687,
+    "harcama": {
+     "tech": 393213,
+     "cons": 383314,
+     "dev": 263086,
+     "raw": 168094,
+     "debt": 2440
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.112,
+    "gerilimOrt": 33,
+    "cinGuven": -52,
+    "kopus": false,
+    "abdGuven": -50
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 73,
+     "1973": 84,
+     "1983": 80,
+     "1993": 86,
+     "2003": 96
+    },
+    "son": 97,
+    "parti": 58
+   },
+   "gsyh": 1071,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1631,
+   "sn": 49
+  },
+  {
+   "strateji": "reformist",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Çok partili demokrasi (karma ekonomi)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 4,
+    "religion": 1,
+    "participation": 3,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 2,
+    "rights": 1,
+    "federal": 2,
+    "foreigntrade": 0,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 4,
+    "kaynak": {
+     "eylem": 2,
+     "kendiliginden": 1,
+     "varsayilan": 1
+    },
+    "liste": [
+     {
+      "y": 1956,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 2002,
+      "ev": "press",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 2002,
+      "ev": "press",
+      "c": "SU",
+      "src": "varsayilan",
+      "kaynak": "cq_press"
+     }
+    ],
+    "acilan": 8
+   },
+   "ittifak": 14,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 2,
+   "yasa": {
+    "deneme": 243,
+    "ret": 226,
+    "ittifakEngeli": 45
+   },
+   "ort": {
+    "kontrol": 48.2,
+    "itibar": 3,
+    "cekicilik": 76.5,
+    "memnun": 78.6,
+    "guc": 54.3,
+    "parti": 53.7,
+    "uyduGuven": 75.4,
+    "gsyh": 514.5,
+    "ulusal": 13.5
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 288,
+    "enYuksekAday": 51
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1959 ROU trade cond",
+    "1986 POL-DDR dispute sideA",
+    "1988 CSK movement give",
+    "1992 ROU-BGR dispute sideA",
+    "1998 BGR movement give",
+    "2002 HUN-ROU dispute sideA"
+   ],
+   "cizgi": {
+    "son": "reformist",
+    "ay": {
+     "kolektif": 98,
+     "teknokrat": 414,
+     "reformist": 122
+    },
+    "degisim": [
+     "1961 kolektif yönetim → teknokrat.",
+     "1995 teknokrat → reformist."
+    ]
+   },
+   "pencere": {
+    "enCok": 14,
+    "top": 445
+   },
+   "rezerv": {
+    "son": 5624,
+    "enYuksek": 6127,
+    "enAzAyIthalat": 2.3,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 17643,
+    "harcama": {
+     "tech": 419697,
+     "cons": 493701,
+     "dev": 294756,
+     "raw": 183051,
+     "debt": 2434
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.113,
+    "gerilimOrt": 34,
+    "cinGuven": -17,
+    "kopus": true,
+    "abdGuven": -64
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 74,
+     "1973": 82,
+     "1983": 79,
+     "1993": 76,
+     "2003": 91
+    },
+    "son": 95,
+    "parti": 57
+   },
+   "gsyh": 1073,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1608,
+   "sn": 60
+  },
+  {
+   "strateji": "stalinist",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Kasım 1990",
+   "son": [
+    "su_collapse@1990"
+   ],
+   "zafer": [],
+   "rejim": "Stalinist yönetim",
+   "yasalar": {
+    "leadership": 2,
+    "press": 0,
+    "religion": 0,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 0,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 8,
+    "kaynak": {
+     "eylem": 3,
+     "secim": 5
+    },
+    "liste": [
+     {
+      "y": 1954,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1970,
+      "ev": "purge",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1980,
+      "ev": "purge",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1981,
+      "ev": "sat_crush",
+      "c": "ROU",
+      "src": "secim",
+      "kaynak": "bl_end"
+     },
+     {
+      "y": 1984,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1985,
+      "ev": "sat_aid",
+      "c": "ROU",
+      "src": "secim",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1985,
+      "ev": "sat_aid",
+      "c": "HUN",
+      "src": "secim",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1989,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 14
+   },
+   "ittifak": 12,
+   "siyasiFatura": 5,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 4,
+   "lider": 3,
+   "yasa": {
+    "deneme": 4,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 56.1,
+    "itibar": 0.9,
+    "cekicilik": 44,
+    "memnun": 22.2,
+    "guc": 61.2,
+    "parti": 48.9,
+    "uyduGuven": 76,
+    "gsyh": 307.1,
+    "ulusal": 29.9
+   },
+   "guc": {
+    "enAz": 26,
+    "alti50Ay": 106,
+    "enYuksekAday": 43
+   },
+   "abd": {
+    "ay": {
+     "arm": 96,
+     "cut": 240
+    },
+    "tepkiliAy": 336,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "coop_arms",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1958 POL reform swap",
+    "1961 ROU trade swap",
+    "1984 CSK reform back"
+   ],
+   "cizgi": {
+    "son": "stalin",
+    "ay": {
+     "kolektif": 54,
+     "stalin": 397
+    },
+    "degisim": [
+     "1957 kolektif yönetim → stalinist."
+    ]
+   },
+   "pencere": {
+    "enCok": 23,
+    "top": 428
+   },
+   "rezerv": {
+    "son": 1931,
+    "enYuksek": 3330,
+    "enAzAyIthalat": 1.3,
+    "ucAyAltiAy": 2,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 5608,
+    "harcama": {
+     "tech": 12987,
+     "cons": 113006,
+     "dev": 10823,
+     "raw": 6494,
+     "debt": 992
+    }
+   },
+   "dunya": {
+    "ortak": 3,
+    "pay": 0.091,
+    "gerilimOrt": 36,
+    "cinGuven": -49,
+    "kopus": false,
+    "abdGuven": -82
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 23,
+     "1973": 25,
+     "1983": 23
+    },
+    "son": 23,
+    "parti": 44
+   },
+   "gsyh": 373,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1531,
+   "sn": 33
+  },
+  {
+   "strateji": "stalinist",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Stalinist yönetim",
+   "yasalar": {
+    "leadership": 2,
+    "press": 0,
+    "religion": 0,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 0,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 12,
+    "kaynak": {
+     "eylem": 3,
+     "varsayilan": 3,
+     "secim": 6
+    },
+    "liste": [
+     {
+      "y": 1954,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1967,
+      "ev": "purge",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1977,
+      "ev": "purge",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1986,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1987,
+      "ev": "sat_aid",
+      "c": "DDR",
+      "src": "secim",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1988,
+      "ev": "sat_crush",
+      "c": "ROU",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1990,
+      "ev": "sat_aid",
+      "c": "ROU",
+      "src": "secim",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1992,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1995,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1996,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2000,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     }
+    ],
+    "acilan": 21
+   },
+   "ittifak": 15,
+   "siyasiFatura": 10,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 6,
+   "yasa": {
+    "deneme": 8,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 52.1,
+    "itibar": 0.9,
+    "cekicilik": 47.5,
+    "memnun": 22.2,
+    "guc": 54.1,
+    "parti": 47.7,
+    "uyduGuven": 71.4,
+    "gsyh": 306.9,
+    "ulusal": 30.3
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 189,
+    "enYuksekAday": 55
+   },
+   "abd": {
+    "ay": {
+     "arm": 96,
+     "cut": 336
+    },
+    "tepkiliAy": 432,
+    "olay": [
+     "coop_epi",
+     "coop_arms",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1958 POL reform back",
+    "1961 ROU trade back",
+    "1983 HUN reform swap",
+    "1990 ROU trade swap"
+   ],
+   "cizgi": {
+    "son": "stalin",
+    "ay": {
+     "kolektif": 54,
+     "stalin": 580
+    },
+    "degisim": [
+     "1957 kolektif yönetim → stalinist."
+    ]
+   },
+   "pencere": {
+    "enCok": 21,
+    "top": 733
+   },
+   "rezerv": {
+    "son": 4646,
+    "enYuksek": 4646,
+    "enAzAyIthalat": 2.3,
+    "ucAyAltiAy": 2,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 13763,
+    "harcama": {
+     "tech": 25637,
+     "cons": 224040,
+     "dev": 21364,
+     "raw": 12818,
+     "debt": 995
+    }
+   },
+   "dunya": {
+    "ortak": 4,
+    "pay": 0.058,
+    "gerilimOrt": 37,
+    "cinGuven": -66,
+    "kopus": false,
+    "abdGuven": -100
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 22,
+     "1973": 23,
+     "1983": 21,
+     "1993": 23,
+     "2003": 30
+    },
+    "son": 29,
+    "parti": 42
+   },
+   "gsyh": 610,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1602,
+   "sn": 46
+  },
+  {
+   "strateji": "stalinist",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Mayıs 1999",
+   "son": [
+    "su_collapse@1999"
+   ],
+   "zafer": [],
+   "rejim": "Genel sekreter merkezli parti yönetimi",
+   "yasalar": {
+    "leadership": 1,
+    "press": 0,
+    "religion": 0,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 0,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 10,
+    "kaynak": {
+     "eylem": 3,
+     "varsayilan": 1,
+     "secim": 6
+    },
+    "liste": [
+     {
+      "y": 1954,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1965,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1969,
+      "ev": "purge",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1974,
+      "ev": "purge",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1979,
+      "ev": "sat_crush",
+      "c": "ROU",
+      "src": "secim",
+      "kaynak": "bl_end"
+     },
+     {
+      "y": 1981,
+      "ev": "sat_aid",
+      "c": "ROU",
+      "src": "secim",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1985,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1991,
+      "ev": "sat_crush",
+      "c": "ROU",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1994,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1995,
+      "ev": "sat_aid",
+      "c": "CSK",
+      "src": "secim",
+      "kaynak": "cq_sat_crush"
+     }
+    ],
+    "acilan": 16
+   },
+   "ittifak": 10,
+   "siyasiFatura": 5,
+   "engellenen": 0,
+   "meydanOkuma": 1,
+   "ayaklanma": 0,
+   "veliaht": 6,
+   "lider": 6,
+   "yasa": {
+    "deneme": 9,
+    "ret": 2,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 50,
+    "itibar": 1.1,
+    "cekicilik": 48.8,
+    "memnun": 22.2,
+    "guc": 55.9,
+    "parti": 49.7,
+    "uyduGuven": 68.4,
+    "gsyh": 307.1,
+    "ulusal": 30.2
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 235,
+    "enYuksekAday": 55
+   },
+   "abd": {
+    "ay": {
+     "arm": 96,
+     "cut": 180
+    },
+    "tepkiliAy": 276,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_event_ban",
+     "coop_arms",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1958 ROU trade swap",
+    "1964 POL reform swap",
+    "1982 HUN reform swap",
+    "1993 CSK reform swap"
+   ],
+   "cizgi": {
+    "son": "stalin",
+    "ay": {
+     "kolektif": 54,
+     "stalin": 499
+    },
+    "degisim": [
+     "1957 kolektif yönetim → stalinist."
+    ]
+   },
+   "pencere": {
+    "enCok": 18,
+    "top": 614
+   },
+   "rezerv": {
+    "son": 2624,
+    "enYuksek": 3184,
+    "enAzAyIthalat": 1.2,
+    "ucAyAltiAy": 3,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 7793,
+    "harcama": {
+     "tech": 18849,
+     "cons": 163711,
+     "dev": 15706,
+     "raw": 9424,
+     "debt": 1543
+    }
+   },
+   "dunya": {
+    "ortak": 3,
+    "pay": 0.07,
+    "gerilimOrt": 40,
+    "cinGuven": -46,
+    "kopus": false,
+    "abdGuven": -93
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 25,
+     "1973": 21,
+     "1983": 20,
+     "1993": 29
+    },
+    "son": 28,
+    "parti": 38
+   },
+   "gsyh": 382,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1564,
+   "sn": 41
+  },
+  {
+   "strateji": "teknokrat",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 2,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 4,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 2
+    },
+    "liste": [
+     {
+      "y": 1956,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1986,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1995,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 9
+   },
+   "ittifak": 15,
+   "siyasiFatura": 4,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 6,
+   "lider": 2,
+   "yasa": {
+    "deneme": 9,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 69.6,
+    "itibar": 3.1,
+    "cekicilik": 80.8,
+    "memnun": 66.6,
+    "guc": 51.2,
+    "parti": 52.2,
+    "uyduGuven": 73,
+    "gsyh": 599.8,
+    "ulusal": 13.4
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 167,
+    "enYuksekAday": 51
+   },
+   "abd": {
+    "ay": {
+     "tech": 96
+    },
+    "tepkiliAy": 96,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1958 ROU trade give"
+   ],
+   "cizgi": {
+    "son": "teknokrat",
+    "ay": {
+     "kolektif": 63,
+     "teknokrat": 571
+    },
+    "degisim": [
+     "1958 kolektif yönetim → teknokrat."
+    ]
+   },
+   "pencere": {
+    "enCok": 15,
+    "top": 437
+   },
+   "rezerv": {
+    "son": 8605,
+    "enYuksek": 8605,
+    "enAzAyIthalat": 2.2,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 25414,
+    "harcama": {
+     "tech": 427641,
+     "cons": 566724,
+     "dev": 296074,
+     "raw": 186995,
+     "debt": 2437
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.132,
+    "gerilimOrt": 33,
+    "cinGuven": -31,
+    "kopus": false,
+    "abdGuven": -63
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 67,
+     "1973": 72,
+     "1983": 62,
+     "1993": 60,
+     "2003": 58
+    },
+    "son": 57,
+    "parti": 55
+   },
+   "gsyh": 1192,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1602,
+   "sn": 55
+  },
+  {
+   "strateji": "teknokrat",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 2,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 3,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 1
+    },
+    "liste": [
+     {
+      "y": 1957,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1990,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 6
+   },
+   "ittifak": 12,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 2,
+   "yasa": {
+    "deneme": 12,
+    "ret": 3,
+    "ittifakEngeli": 3
+   },
+   "ort": {
+    "kontrol": 66.3,
+    "itibar": 3.6,
+    "cekicilik": 79.8,
+    "memnun": 66.5,
+    "guc": 52,
+    "parti": 53.1,
+    "uyduGuven": 74.1,
+    "gsyh": 601.4,
+    "ulusal": 14.8
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 153,
+    "enYuksekAday": 38
+   },
+   "abd": {
+    "ay": {
+     "tech": 96
+    },
+    "tepkiliAy": 96,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1961 ROU trade cond",
+    "1986 HUN movement give",
+    "1993 POL-DDR dispute cond",
+    "1995 CSK movement cond"
+   ],
+   "cizgi": {
+    "son": "teknokrat",
+    "ay": {
+     "kolektif": 55,
+     "teknokrat": 579
+    },
+    "degisim": [
+     "1957 kolektif yönetim → teknokrat."
+    ]
+   },
+   "pencere": {
+    "enCok": 15,
+    "top": 473
+   },
+   "rezerv": {
+    "son": 8019,
+    "enYuksek": 8019,
+    "enAzAyIthalat": 2.1,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 24621,
+    "harcama": {
+     "tech": 418452,
+     "cons": 540132,
+     "dev": 294843,
+     "raw": 183336,
+     "debt": 1455
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.107,
+    "gerilimOrt": 36,
+    "cinGuven": -1,
+    "kopus": true,
+    "abdGuven": -70
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 66,
+     "1973": 72,
+     "1983": 61,
+     "1993": 59,
+     "2003": 57
+    },
+    "son": 57,
+    "parti": 54
+   },
+   "gsyh": 1164,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1584,
+   "sn": 43
+  },
+  {
+   "strateji": "teknokrat",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 2,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 5,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 3
+    },
+    "liste": [
+     {
+      "y": 1956,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1986,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1989,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1993,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 7
+   },
+   "ittifak": 6,
+   "siyasiFatura": 4,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 3,
+   "yasa": {
+    "deneme": 12,
+    "ret": 3,
+    "ittifakEngeli": 3
+   },
+   "ort": {
+    "kontrol": 68.3,
+    "itibar": 2.9,
+    "cekicilik": 80.3,
+    "memnun": 66.1,
+    "guc": 49.7,
+    "parti": 54.3,
+    "uyduGuven": 71.6,
+    "gsyh": 601.5,
+    "ulusal": 15.1
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 389,
+    "enYuksekAday": 36
+   },
+   "abd": {
+    "ay": {
+     "tech": 96
+    },
+    "tepkiliAy": 96,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1959 ROU trade cond",
+    "1982 ROU trade give",
+    "1986 DDR movement give",
+    "1992 POL-DDR dispute cond"
+   ],
+   "cizgi": {
+    "son": "teknokrat",
+    "ay": {
+     "kolektif": 62,
+     "teknokrat": 572
+    },
+    "degisim": [
+     "1958 kolektif yönetim → teknokrat."
+    ]
+   },
+   "pencere": {
+    "enCok": 17,
+    "top": 445
+   },
+   "rezerv": {
+    "son": 9483,
+    "enYuksek": 9483,
+    "enAzAyIthalat": 2.2,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 28294,
+    "harcama": {
+     "tech": 441721,
+     "cons": 586709,
+     "dev": 303512,
+     "raw": 192753,
+     "debt": 1457
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.101,
+    "gerilimOrt": 34,
+    "cinGuven": -55,
+    "kopus": false,
+    "abdGuven": -50
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 65,
+     "1973": 72,
+     "1983": 61,
+     "1993": 59,
+     "2003": 58
+    },
+    "son": 56,
+    "parti": 56
+   },
+   "gsyh": 1128,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1587,
+   "sn": 57
+  },
+  {
+   "strateji": "uzlasma",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 1,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 2,
+    "kaynak": {
+     "eylem": 2
+    },
+    "liste": [
+     {
+      "y": 1962,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 6
+   },
+   "ittifak": 11,
+   "siyasiFatura": 5,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 2,
+   "yasa": {
+    "deneme": 34,
+    "ret": 30,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 69.9,
+    "itibar": 2.7,
+    "cekicilik": 67.5,
+    "memnun": 68.5,
+    "guc": 56.2,
+    "parti": 57.8,
+    "uyduGuven": 76.5,
+    "gsyh": 439.7,
+    "ulusal": 12.6
+   },
+   "guc": {
+    "enAz": 25,
+    "alti50Ay": 132,
+    "enYuksekAday": 52
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1959 ROU trade cond",
+    "1986 POL-DDR dispute cond",
+    "1989 CSK movement give",
+    "1992 ROU-BGR dispute cond"
+   ],
+   "cizgi": {
+    "son": "teknokrat",
+    "ay": {
+     "kolektif": 114,
+     "teknokrat": 520
+    },
+    "degisim": [
+     "1962 kolektif yönetim → teknokrat."
+    ]
+   },
+   "pencere": {
+    "enCok": 13,
+    "top": 456
+   },
+   "rezerv": {
+    "son": 5007,
+    "enYuksek": 5007,
+    "enAzAyIthalat": 3.4,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 15248,
+    "harcama": {
+     "tech": 331398,
+     "cons": 237219,
+     "dev": 231161,
+     "raw": 141380,
+     "debt": 1441
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.101,
+    "gerilimOrt": 14,
+    "cinGuven": -12,
+    "kopus": true,
+    "abdGuven": 28
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 63,
+     "1973": 69,
+     "1983": 69,
+     "1993": 69,
+     "2003": 70
+    },
+    "son": 69,
+    "parti": 59
+   },
+   "gsyh": 919,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1663,
+   "sn": 52
+  },
+  {
+   "strateji": "uzlasma",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 1,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 3,
+    "kaynak": {
+     "varsayilan": 1,
+     "eylem": 2
+    },
+    "liste": [
+     {
+      "y": 1959,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1962,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 5
+   },
+   "ittifak": 11,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 2,
+   "yasa": {
+    "deneme": 34,
+    "ret": 30,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 68.9,
+    "itibar": 3.6,
+    "cekicilik": 61.3,
+    "memnun": 68,
+    "guc": 50.7,
+    "parti": 59.5,
+    "uyduGuven": 74.2,
+    "gsyh": 436.5,
+    "ulusal": 13.5
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 430,
+    "enYuksekAday": 54
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1961 ROU trade cond",
+    "1984 CSK movement give",
+    "1987 POL-DDR dispute cond",
+    "1994 ROU-BGR dispute cond",
+    "2001 BGR movement cond",
+    "2004 HUN-ROU dispute cond"
+   ],
+   "cizgi": {
+    "son": "teknokrat",
+    "ay": {
+     "kolektif": 114,
+     "teknokrat": 520
+    },
+    "degisim": [
+     "1962 kolektif yönetim → teknokrat."
+    ]
+   },
+   "pencere": {
+    "enCok": 15,
+    "top": 458
+   },
+   "rezerv": {
+    "son": 5195,
+    "enYuksek": 5195,
+    "enAzAyIthalat": 3.2,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 15717,
+    "harcama": {
+     "tech": 340881,
+     "cons": 243790,
+     "dev": 238622,
+     "raw": 145698,
+     "debt": 2367
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.109,
+    "gerilimOrt": 14,
+    "cinGuven": -28,
+    "kopus": true,
+    "abdGuven": 58
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 64,
+     "1973": 69,
+     "1983": 69,
+     "1993": 71,
+     "2003": 68
+    },
+    "son": 67,
+    "parti": 55
+   },
+   "gsyh": 937,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1567,
+   "sn": 41
+  },
+  {
+   "strateji": "uzlasma",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 1,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 2,
+    "kaynak": {
+     "eylem": 2
+    },
+    "liste": [
+     {
+      "y": 1963,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 5
+   },
+   "ittifak": 13,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 2,
+   "yasa": {
+    "deneme": 34,
+    "ret": 30,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 69.2,
+    "itibar": 2.5,
+    "cekicilik": 65.3,
+    "memnun": 68.7,
+    "guc": 50.8,
+    "parti": 60.2,
+    "uyduGuven": 78.2,
+    "gsyh": 441.1,
+    "ulusal": 14
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 277,
+    "enYuksekAday": 48
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1959 ROU trade cond",
+    "1982 ROU trade give",
+    "1985 POL-DDR dispute cond",
+    "1988 ALB movement cond",
+    "1992 CSK-POL dispute cond",
+    "1994 BGR movement give",
+    "1997 HUN-ROU dispute cond",
+    "2002 ALB movement give"
+   ],
+   "cizgi": {
+    "son": "teknokrat",
+    "ay": {
+     "kolektif": 114,
+     "teknokrat": 520
+    },
+    "degisim": [
+     "1962 kolektif yönetim → teknokrat."
+    ]
+   },
+   "pencere": {
+    "enCok": 15,
+    "top": 481
+   },
+   "rezerv": {
+    "son": 4237,
+    "enYuksek": 4237,
+    "enAzAyIthalat": 2.7,
+    "ucAyAltiAy": 2,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 13255,
+    "harcama": {
+     "tech": 375021,
+     "cons": 270016,
+     "dev": 252097,
+     "raw": 158469,
+     "debt": 1410
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.103,
+    "gerilimOrt": 18,
+    "cinGuven": -52,
+    "kopus": false,
+    "abdGuven": 25
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 64,
+     "1973": 71,
+     "1983": 72,
+     "1993": 68,
+     "2003": 67
+    },
+    "son": 67,
+    "parti": 57
+   },
+   "gsyh": 933,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1546,
+   "sn": 49
+  }
+ ],
+ "onceki": [
+  {
+   "strateji": "asker",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ağustos 1985",
+   "son": [
+    "su_collapse@1985"
+   ],
+   "zafer": [],
+   "rejim": "Kolektif liderlik (güçlü birinci sekreter)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 8,
+    "kaynak": {
+     "eylem": 4,
+     "varsayilan": 4
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1963,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1969,
+      "ev": "abandon",
+      "c": "SYR",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     },
+     {
+      "y": 1970,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1977,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     }
+    ],
+    "acilan": 18
+   },
+   "ittifak": 4,
+   "siyasiFatura": 0,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 3,
+   "lider": 1,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 46.9,
+    "itibar": 9.9,
+    "cekicilik": 46.1,
+    "memnun": 25.8,
+    "guc": 53.9,
+    "parti": 53,
+    "uyduGuven": 55.6,
+    "gsyh": 303.7,
+    "ulusal": 25.9
+   },
+   "guc": {
+    "enAz": 37,
+    "alti50Ay": 88,
+    "enYuksekAday": 42
+   },
+   "abd": {
+    "ay": {
+     "econ": 352,
+     "arm": 216,
+     "eur": 72
+    },
+    "tepkiliAy": 352,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_china_opening",
+     "us_event_ban",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade force",
+    "1962 ROU trade force"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 19,
+    "top": 421
+   },
+   "rezerv": {
+    "son": 3841,
+    "enYuksek": 6515,
+    "enAzAyIthalat": 3.3,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 12916,
+    "harcama": {
+     "tech": 20488,
+     "cons": 176851,
+     "dev": 17055,
+     "raw": 10234,
+     "debt": 1160
+    }
+   },
+   "dunya": {
+    "ortak": 8,
+    "pay": 0.181,
+    "gerilimOrt": 50,
+    "cinGuven": -41,
+    "kopus": true,
+    "abdGuven": -76
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 33,
+     "1973": 26,
+     "1983": 22
+    },
+    "son": 24,
+    "parti": 48
+   },
+   "gsyh": 349,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1475,
+   "sn": 25
+  },
+  {
+   "strateji": "asker",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Mart 1987",
+   "son": [
+    "su_collapse@1987"
+   ],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 12,
+    "kaynak": {
+     "eylem": 4,
+     "varsayilan": 7,
+     "secim": 1
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "SYR",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     },
+     {
+      "y": 1959,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "suez"
+     },
+     {
+      "y": 1963,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "abandon",
+      "c": "IND",
+      "src": "varsayilan",
+      "kaynak": "cn_india"
+     },
+     {
+      "y": 1968,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1973,
+      "ev": "abandon",
+      "c": "SYR",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     },
+     {
+      "y": 1986,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "secim",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 18
+   },
+   "ittifak": 4,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 3,
+   "lider": 3,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 47.5,
+    "itibar": 13.2,
+    "cekicilik": 50.2,
+    "memnun": 26.3,
+    "guc": 48.3,
+    "parti": 56.4,
+    "uyduGuven": 59.2,
+    "gsyh": 305.6,
+    "ulusal": 25
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 191,
+    "enYuksekAday": 44
+   },
+   "abd": {
+    "ay": {
+     "econ": 371,
+     "arm": 216,
+     "eur": 72
+    },
+    "tepkiliAy": 371,
+    "olay": [
+     "us_event_ban",
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade force",
+    "1962 ROU trade force"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 24,
+    "top": 425
+   },
+   "rezerv": {
+    "son": 5246,
+    "enYuksek": 7811,
+    "enAzAyIthalat": 3,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 14205,
+    "harcama": {
+     "tech": 23100,
+     "cons": 200857,
+     "dev": 19241,
+     "raw": 11545,
+     "debt": 1136
+    }
+   },
+   "dunya": {
+    "ortak": 10,
+    "pay": 0.188,
+    "gerilimOrt": 55,
+    "cinGuven": -47,
+    "kopus": false,
+    "abdGuven": -70
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 33,
+     "1973": 29,
+     "1983": 22
+    },
+    "son": 25,
+    "parti": 56
+   },
+   "gsyh": 361,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1539,
+   "sn": 26
+  },
+  {
+   "strateji": "asker",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Haziran 1987",
+   "son": [
+    "su_collapse@1987"
+   ],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 9,
+    "kaynak": {
+     "eylem": 4,
+     "varsayilan": 5
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1957,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "suez"
+     },
+     {
+      "y": 1962,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1963,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1975,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "postwar"
+     },
+     {
+      "y": 1978,
+      "ev": "abandon",
+      "c": "IND",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1979,
+      "ev": "abandon",
+      "c": "IND",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     }
+    ],
+    "acilan": 16
+   },
+   "ittifak": 5,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 3,
+   "lider": 2,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 64.6,
+    "itibar": 13.6,
+    "cekicilik": 47.4,
+    "memnun": 26,
+    "guc": 53.1,
+    "parti": 55.4,
+    "uyduGuven": 57.8,
+    "gsyh": 307.7,
+    "ulusal": 27.7
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 99,
+    "enYuksekAday": 44
+   },
+   "abd": {
+    "ay": {
+     "econ": 374,
+     "arm": 216,
+     "eur": 24,
+     "oil": 96
+    },
+    "tepkiliAy": 374,
+    "olay": [
+     "us_rival",
+     "us_event_ban",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_china_opening"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade force",
+    "1962 ROU trade force"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 19,
+    "top": 435
+   },
+   "rezerv": {
+    "son": 4347,
+    "enYuksek": 7253,
+    "enAzAyIthalat": 3.2,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 11615,
+    "harcama": {
+     "tech": 23690,
+     "cons": 204974,
+     "dev": 19719,
+     "raw": 11834,
+     "debt": 1218
+    }
+   },
+   "dunya": {
+    "ortak": 10,
+    "pay": 0.188,
+    "gerilimOrt": 48,
+    "cinGuven": -28,
+    "kopus": true,
+    "abdGuven": -55
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 29,
+     "1973": 29,
+     "1983": 24
+    },
+    "son": 23,
+    "parti": 53
+   },
+   "gsyh": 363,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1527,
+   "sn": 28
+  },
+  {
+   "strateji": "cin",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 6,
+    "kaynak": {
+     "eylem": 3,
+     "varsayilan": 3
+    },
+    "liste": [
+     {
+      "y": 1960,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1968,
+      "ev": "chn_equal",
+      "c": "CHN",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1971,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1982,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1986,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1995,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 18
+   },
+   "ittifak": 11,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 3,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 84.1,
+    "itibar": 0.8,
+    "cekicilik": 53.7,
+    "memnun": 45.2,
+    "guc": 52.5,
+    "parti": 54.5,
+    "uyduGuven": 71.1,
+    "gsyh": 320,
+    "ulusal": 14.8
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 338,
+    "enYuksekAday": 44
+   },
+   "abd": {
+    "ay": {
+     "econ": 598,
+     "sino": 370
+    },
+    "tepkiliAy": 598,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade cond",
+    "1967 POL reform cond",
+    "1971 ROU trade cond",
+    "1982 ROU trade give",
+    "2000 POL reform cond",
+    "2005 DDR reform cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 19,
+    "top": 621
+   },
+   "rezerv": {
+    "son": 4990,
+    "enYuksek": 4990,
+    "enAzAyIthalat": 3,
+    "ucAyAltiAy": 3,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 11936,
+    "harcama": {
+     "tech": 56166,
+     "cons": 274706,
+     "dev": 44979,
+     "raw": 26988,
+     "debt": 1331
+    }
+   },
+   "dunya": {
+    "ortak": 4,
+    "pay": 0.244,
+    "gerilimOrt": 36,
+    "cinGuven": 82,
+    "kopus": false,
+    "abdGuven": -73
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 48,
+     "1973": 48,
+     "1983": 44,
+     "1993": 36,
+     "2003": 31
+    },
+    "son": 30,
+    "parti": 44
+   },
+   "gsyh": 530,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1583,
+   "sn": 44
+  },
+  {
+   "strateji": "cin",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 9,
+    "kaynak": {
+     "eylem": 3,
+     "varsayilan": 6
+    },
+    "liste": [
+     {
+      "y": 1959,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1968,
+      "ev": "chn_equal",
+      "c": "CHN",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1984,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1984,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1988,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1992,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1996,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2000,
+      "ev": "abandon",
+      "c": "IND",
+      "src": "varsayilan",
+      "kaynak": "cn_india"
+     },
+     {
+      "y": 2004,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 14
+   },
+   "ittifak": 10,
+   "siyasiFatura": 1,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 3,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 79.2,
+    "itibar": 1.4,
+    "cekicilik": 52.6,
+    "memnun": 46.4,
+    "guc": 49.3,
+    "parti": 57.4,
+    "uyduGuven": 69.3,
+    "gsyh": 322.9,
+    "ulusal": 12.6
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 429,
+    "enYuksekAday": 46
+   },
+   "abd": {
+    "ay": {
+     "econ": 598,
+     "sino": 346
+    },
+    "tepkiliAy": 598,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade cond",
+    "1965 POL reform cond",
+    "1972 ROU trade cond",
+    "1979 POL reform cond",
+    "1982 CSK reform cond",
+    "1986 HUN reform cond",
+    "1989 ROU trade give",
+    "1997 ALB reform cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 18,
+    "top": 588
+   },
+   "rezerv": {
+    "son": 4773,
+    "enYuksek": 4773,
+    "enAzAyIthalat": 2.4,
+    "ucAyAltiAy": 6,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 14609,
+    "harcama": {
+     "tech": 64102,
+     "cons": 281342,
+     "dev": 50834,
+     "raw": 30500,
+     "debt": 1349
+    }
+   },
+   "dunya": {
+    "ortak": 5,
+    "pay": 0.239,
+    "gerilimOrt": 34,
+    "cinGuven": 69,
+    "kopus": false,
+    "abdGuven": -58
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 51,
+     "1973": 50,
+     "1983": 39,
+     "1993": 39,
+     "2003": 34
+    },
+    "son": 32,
+    "parti": 42
+   },
+   "gsyh": 528,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1535,
+   "sn": 38
+  },
+  {
+   "strateji": "cin",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 8,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 6
+    },
+    "liste": [
+     {
+      "y": 1960,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1968,
+      "ev": "chn_equal",
+      "c": "CHN",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1972,
+      "ev": "abandon",
+      "c": "IND",
+      "src": "varsayilan",
+      "kaynak": "cn_india"
+     },
+     {
+      "y": 1974,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1984,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1985,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1991,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1994,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 16
+   },
+   "ittifak": 10,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 6,
+   "lider": 2,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 89.2,
+    "itibar": 1,
+    "cekicilik": 55.1,
+    "memnun": 46.7,
+    "guc": 56.7,
+    "parti": 55.5,
+    "uyduGuven": 71.4,
+    "gsyh": 322,
+    "ulusal": 17.9
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 242,
+    "enYuksekAday": 43
+   },
+   "abd": {
+    "ay": {
+     "econ": 598,
+     "sino": 394
+    },
+    "tepkiliAy": 598,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade give",
+    "1965 POL reform cond",
+    "2000 DDR reform cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 17,
+    "top": 625
+   },
+   "rezerv": {
+    "son": 6150,
+    "enYuksek": 6150,
+    "enAzAyIthalat": 1.8,
+    "ucAyAltiAy": 8,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 19386,
+    "harcama": {
+     "tech": 97347,
+     "cons": 318222,
+     "dev": 76180,
+     "raw": 45710,
+     "debt": 1355
+    }
+   },
+   "dunya": {
+    "ortak": 5,
+    "pay": 0.333,
+    "gerilimOrt": 35,
+    "cinGuven": 87,
+    "kopus": false,
+    "abdGuven": -68
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 48,
+     "1973": 46,
+     "1983": 44,
+     "1993": 45,
+     "2003": 41
+    },
+    "son": 44,
+    "parti": 46
+   },
+   "gsyh": 562,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1581,
+   "sn": 46
+  },
+  {
+   "strateji": "diplomat",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [
+    "v_reform@1999"
+   ],
+   "zafer": [
+    "v_reform"
+   ],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 2,
+    "prices": 1,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 14,
+    "kaynak": {
+     "eylem": 4,
+     "varsayilan": 8,
+     "kendiliginden": 2
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1960,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1960,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1961,
+      "ev": "west",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 1963,
+      "ev": "west",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 1967,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "china_un"
+     },
+     {
+      "y": 1980,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1982,
+      "ev": "pack",
+      "c": "EGY",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1982,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1983,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1990,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1992,
+      "ev": "pack",
+      "c": "EGY",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1994,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2002,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 21
+   },
+   "ittifak": 10,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 4,
+   "lider": 3,
+   "yasa": {
+    "deneme": 49,
+    "ret": 45,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 84.8,
+    "itibar": 3.7,
+    "cekicilik": 68.5,
+    "memnun": 61.7,
+    "guc": 52.7,
+    "parti": 59.7,
+    "uyduGuven": 73.9,
+    "gsyh": 484.1,
+    "ulusal": 13.9
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 327,
+    "enYuksekAday": 45
+   },
+   "abd": {
+    "ay": {
+     "econ": 597,
+     "bloc": 96,
+     "oil": 84
+    },
+    "tepkiliAy": 597,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_sdi",
+     "us_unrest",
+     "coop_arms"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade cond",
+    "1970 ROU trade cond",
+    "1998 ROU trade give"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 15,
+    "top": 486
+   },
+   "rezerv": {
+    "son": 5220,
+    "enYuksek": 5948,
+    "enAzAyIthalat": 2.4,
+    "ucAyAltiAy": 3,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 17033,
+    "harcama": {
+     "tech": 340185,
+     "cons": 408810,
+     "dev": 244028,
+     "raw": 149137,
+     "debt": 1446,
+     "pack": 6000
+    }
+   },
+   "dunya": {
+    "ortak": 11,
+    "pay": 0.221,
+    "gerilimOrt": 34,
+    "cinGuven": -32,
+    "kopus": false,
+    "abdGuven": -53
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 61,
+     "1973": 63,
+     "1983": 63,
+     "1993": 53,
+     "2003": 57
+    },
+    "son": 57,
+    "parti": 56
+   },
+   "gsyh": 931,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1621,
+   "sn": 51
+  },
+  {
+   "strateji": "diplomat",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [
+    "v_reform@1999"
+   ],
+   "zafer": [
+    "v_reform"
+   ],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 2,
+    "prices": 1,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 11,
+    "kaynak": {
+     "eylem": 4,
+     "varsayilan": 7
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1959,
+      "ev": "abandon",
+      "c": "EGY",
+      "src": "varsayilan",
+      "kaynak": "suez"
+     },
+     {
+      "y": 1959,
+      "ev": "abandon",
+      "c": "IND",
+      "src": "varsayilan",
+      "kaynak": "cn_india"
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1960,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1962,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1963,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 1991,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1997,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2006,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 15
+   },
+   "ittifak": 9,
+   "siyasiFatura": 1,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 4,
+   "lider": 2,
+   "yasa": {
+    "deneme": 49,
+    "ret": 45,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 82.9,
+    "itibar": 4.2,
+    "cekicilik": 71.9,
+    "memnun": 60,
+    "guc": 50.5,
+    "parti": 60.4,
+    "uyduGuven": 73.7,
+    "gsyh": 480.7,
+    "ulusal": 13.1
+   },
+   "guc": {
+    "enAz": 22,
+    "alti50Ay": 418,
+    "enYuksekAday": 45
+   },
+   "abd": {
+    "ay": {
+     "econ": 597,
+     "bloc": 96,
+     "oil": 84,
+     "cut": 119
+    },
+    "tepkiliAy": 597,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_sdi",
+     "coop_arms"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade cond",
+    "1971 ROU trade cond",
+    "1976 POL reform cond",
+    "1996 ROU trade give",
+    "1998 CSK reform cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 16,
+    "top": 493
+   },
+   "rezerv": {
+    "son": 4458,
+    "enYuksek": 4588,
+    "enAzAyIthalat": 2.2,
+    "ucAyAltiAy": 3,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 14904,
+    "harcama": {
+     "tech": 312112,
+     "cons": 338747,
+     "dev": 226345,
+     "raw": 136518,
+     "debt": 1447,
+     "pack": 2000
+    }
+   },
+   "dunya": {
+    "ortak": 12,
+    "pay": 0.261,
+    "gerilimOrt": 40,
+    "cinGuven": -39,
+    "kopus": false,
+    "abdGuven": -51
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 61,
+     "1973": 62,
+     "1983": 55,
+     "1993": 57,
+     "2003": 58
+    },
+    "son": 59,
+    "parti": 56
+   },
+   "gsyh": 982,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1681,
+   "sn": 44
+  },
+  {
+   "strateji": "diplomat",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [
+    "v_reform@1999"
+   ],
+   "zafer": [
+    "v_reform"
+   ],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 2,
+    "prices": 1,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 10,
+    "kaynak": {
+     "eylem": 4,
+     "varsayilan": 6
+    },
+    "liste": [
+     {
+      "y": 1955,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1956,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1959,
+      "ev": "bloc",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1960,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "china_un"
+     },
+     {
+      "y": 1962,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1985,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1990,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2000,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "org_item"
+     },
+     {
+      "y": 2006,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 16
+   },
+   "ittifak": 8,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 3,
+   "yasa": {
+    "deneme": 50,
+    "ret": 46,
+    "ittifakEngeli": 1
+   },
+   "ort": {
+    "kontrol": 84.6,
+    "itibar": 2,
+    "cekicilik": 70.3,
+    "memnun": 61.6,
+    "guc": 52.6,
+    "parti": 58.6,
+    "uyduGuven": 72,
+    "gsyh": 484.5,
+    "ulusal": 12.9
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 255,
+    "enYuksekAday": 46
+   },
+   "abd": {
+    "ay": {
+     "econ": 597,
+     "bloc": 108,
+     "oil": 60
+    },
+    "tepkiliAy": 597,
+    "olay": [
+     "us_rival",
+     "coop_epi",
+     "us_sanction",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi",
+     "coop_arms"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade give",
+    "1966 POL reform cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 16,
+    "top": 509
+   },
+   "rezerv": {
+    "son": 5666,
+    "enYuksek": 5847,
+    "enAzAyIthalat": 2,
+    "ucAyAltiAy": 2,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 18162,
+    "harcama": {
+     "tech": 334840,
+     "cons": 382997,
+     "dev": 243521,
+     "raw": 146917,
+     "debt": 1449,
+     "pack": 3000
+    }
+   },
+   "dunya": {
+    "ortak": 12,
+    "pay": 0.223,
+    "gerilimOrt": 37,
+    "cinGuven": 4,
+    "kopus": true,
+    "abdGuven": -60
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 63,
+     "1973": 63,
+     "1983": 60,
+     "1993": 59,
+     "2003": 57
+    },
+    "son": 58,
+    "parti": 57
+   },
+   "gsyh": 997,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1688,
+   "sn": 54
+  },
+  {
+   "strateji": "pasif",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 8,
+    "kaynak": {
+     "varsayilan": 7,
+     "kendiliginden": 1
+    },
+    "liste": [
+     {
+      "y": 1980,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1981,
+      "ev": "sat_aid",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1985,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1986,
+      "ev": "sat_aid",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1991,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1994,
+      "ev": "sat_aid",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 2003,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2003,
+      "ev": "west",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 14
+   },
+   "ittifak": 7,
+   "siyasiFatura": 0,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 4,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 77.6,
+    "itibar": 1.4,
+    "cekicilik": 48.5,
+    "memnun": 44.3,
+    "guc": 54,
+    "parti": 53.9,
+    "uyduGuven": 70.4,
+    "gsyh": 319.1,
+    "ulusal": 13.8
+   },
+   "guc": {
+    "enAz": 16,
+    "alti50Ay": 345,
+    "enYuksekAday": 55
+   },
+   "abd": {
+    "ay": {},
+    "tepkiliAy": 0,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_china_opening"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade cond",
+    "1971 ROU trade cond",
+    "2002 POL reform cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 18,
+    "top": 583
+   },
+   "rezerv": {
+    "son": 3127,
+    "enYuksek": 3127,
+    "enAzAyIthalat": 1,
+    "ucAyAltiAy": 7,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 8731,
+    "harcama": {
+     "tech": 42214,
+     "cons": 215899,
+     "dev": 34013,
+     "raw": 20409,
+     "debt": 1283
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.072,
+    "gerilimOrt": 32,
+    "cinGuven": -7,
+    "kopus": true,
+    "abdGuven": -79
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 48,
+     "1973": 45,
+     "1983": 42,
+     "1993": 33,
+     "2003": 28
+    },
+    "son": 28,
+    "parti": 44
+   },
+   "gsyh": 517,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1494,
+   "sn": 44
+  },
+  {
+   "strateji": "pasif",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 8,
+    "kaynak": {
+     "varsayilan": 8
+    },
+    "liste": [
+     {
+      "y": 1959,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1984,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1985,
+      "ev": "sat_aid",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1990,
+      "ev": "sat_crush",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1991,
+      "ev": "sat_aid",
+      "c": "CSK",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1994,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1999,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2000,
+      "ev": "sat_aid",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     }
+    ],
+    "acilan": 13
+   },
+   "ittifak": 9,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 6,
+   "lider": 7,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 82.5,
+    "itibar": 2.4,
+    "cekicilik": 47.3,
+    "memnun": 46.1,
+    "guc": 38.8,
+    "parti": 58.7,
+    "uyduGuven": 69.6,
+    "gsyh": 319.8,
+    "ulusal": 15.8
+   },
+   "guc": {
+    "enAz": 20,
+    "alti50Ay": 569,
+    "enYuksekAday": 53
+   },
+   "abd": {
+    "ay": {},
+    "tepkiliAy": 0,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade cond",
+    "1970 POL reform cond",
+    "1999 DDR reform cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 17,
+    "top": 552
+   },
+   "rezerv": {
+    "son": 4168,
+    "enYuksek": 4168,
+    "enAzAyIthalat": 1.3,
+    "ucAyAltiAy": 9,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 11827,
+    "harcama": {
+     "tech": 71394,
+     "cons": 253799,
+     "dev": 56021,
+     "raw": 33631,
+     "debt": 1344
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.068,
+    "gerilimOrt": 35,
+    "cinGuven": -17,
+    "kopus": true,
+    "abdGuven": -75
+   },
+   "toplum": {
+    "asama": 2,
+    "memnuniyet": {
+     "1963": 48,
+     "1973": 49,
+     "1983": 46,
+     "1993": 42,
+     "2003": 37
+    },
+    "son": 38,
+    "parti": 44
+   },
+   "gsyh": 554,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1500,
+   "sn": 39
+  },
+  {
+   "strateji": "pasif",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 7,
+    "kaynak": {
+     "varsayilan": 7
+    },
+    "liste": [
+     {
+      "y": 1980,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1981,
+      "ev": "sat_aid",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1984,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1986,
+      "ev": "sat_aid",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1989,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1991,
+      "ev": "sat_aid",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "cq_sat_crush"
+     },
+     {
+      "y": 1993,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 15
+   },
+   "ittifak": 7,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 4,
+   "lider": 4,
+   "yasa": {
+    "deneme": 0,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 78.6,
+    "itibar": 1.6,
+    "cekicilik": 46.2,
+    "memnun": 45.8,
+    "guc": 49.5,
+    "parti": 55.6,
+    "uyduGuven": 72.3,
+    "gsyh": 320.5,
+    "ulusal": 16
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 403,
+    "enYuksekAday": 54
+   },
+   "abd": {
+    "ay": {},
+    "tepkiliAy": 0,
+    "olay": [
+     "coop_epi",
+     "us_china_opening",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade cond",
+    "1972 ROU trade cond",
+    "1987 ROU trade give"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 16,
+    "top": 558
+   },
+   "rezerv": {
+    "son": 4904,
+    "enYuksek": 4904,
+    "enAzAyIthalat": 1.1,
+    "ucAyAltiAy": 6,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 13773,
+    "harcama": {
+     "tech": 84289,
+     "cons": 267513,
+     "dev": 65884,
+     "raw": 39534,
+     "debt": 1190
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.073,
+    "gerilimOrt": 33,
+    "cinGuven": -16,
+    "kopus": true,
+    "abdGuven": -59
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 48,
+     "1973": 45,
+     "1983": 47,
+     "1993": 42,
+     "2003": 39
+    },
+    "son": 40,
+    "parti": 40
+   },
+   "gsyh": 557,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1486,
+   "sn": 44
+  },
+  {
+   "strateji": "reformist",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Çok partili demokrasi (karma ekonomi)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 4,
+    "religion": 1,
+    "participation": 3,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 2,
+    "rights": 1,
+    "federal": 2,
+    "foreigntrade": 0,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 5,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 2,
+     "kendiliginden": 1
+    },
+    "liste": [
+     {
+      "y": 1956,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 2001,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 2001,
+      "ev": "press",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 2001,
+      "ev": "press",
+      "c": "SU",
+      "src": "varsayilan",
+      "kaynak": "cq_press"
+     }
+    ],
+    "acilan": 8
+   },
+   "ittifak": 12,
+   "siyasiFatura": 6,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 2,
+   "yasa": {
+    "deneme": 210,
+    "ret": 193,
+    "ittifakEngeli": 3
+   },
+   "ort": {
+    "kontrol": 48.4,
+    "itibar": 3,
+    "cekicilik": 74.8,
+    "memnun": 80,
+    "guc": 54.2,
+    "parti": 52.7,
+    "uyduGuven": 78.6,
+    "gsyh": 524.5,
+    "ulusal": 13.8
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 319,
+    "enYuksekAday": 49
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade cond",
+    "1988 CSK reform give",
+    "1996 BGR reform give",
+    "1998 POL trade cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 15,
+    "top": 438
+   },
+   "rezerv": {
+    "son": 6628,
+    "enYuksek": 6628,
+    "enAzAyIthalat": 2,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 20404,
+    "harcama": {
+     "tech": 424838,
+     "cons": 419691,
+     "dev": 296361,
+     "raw": 183557,
+     "debt": 2419
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.106,
+    "gerilimOrt": 31,
+    "cinGuven": -16,
+    "kopus": true,
+    "abdGuven": -45
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 72,
+     "1973": 81,
+     "1983": 82,
+     "1993": 77,
+     "2003": 96
+    },
+    "son": 96,
+    "parti": 55
+   },
+   "gsyh": 1067,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1603,
+   "sn": 54
+  },
+  {
+   "strateji": "reformist",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Çok partili demokrasi (karma ekonomi)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 4,
+    "religion": 1,
+    "participation": 3,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 2,
+    "rights": 1,
+    "federal": 2,
+    "foreigntrade": 0,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 5,
+    "kaynak": {
+     "eylem": 2,
+     "kendiliginden": 1,
+     "varsayilan": 2
+    },
+    "liste": [
+     {
+      "y": 1956,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1987,
+      "ev": "press",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 1987,
+      "ev": "press",
+      "c": "SU",
+      "src": "varsayilan",
+      "kaynak": "cq_press"
+     },
+     {
+      "y": 2005,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     }
+    ],
+    "acilan": 9
+   },
+   "ittifak": 10,
+   "siyasiFatura": 6,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 2,
+   "yasa": {
+    "deneme": 186,
+    "ret": 169,
+    "ittifakEngeli": 18
+   },
+   "ort": {
+    "kontrol": 46.8,
+    "itibar": 3,
+    "cekicilik": 77.1,
+    "memnun": 83,
+    "guc": 53.6,
+    "parti": 52.2,
+    "uyduGuven": 78.9,
+    "gsyh": 529.1,
+    "ulusal": 14.9
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 338,
+    "enYuksekAday": 50
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 16,
+    "top": 421
+   },
+   "rezerv": {
+    "son": 6412,
+    "enYuksek": 6412,
+    "enAzAyIthalat": 2.3,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 20860,
+    "harcama": {
+     "tech": 476074,
+     "cons": 439923,
+     "dev": 313779,
+     "raw": 202184,
+     "debt": 2428
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.098,
+    "gerilimOrt": 32,
+    "cinGuven": -16,
+    "kopus": true,
+    "abdGuven": -64
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 75,
+     "1973": 84,
+     "1983": 85,
+     "1993": 84,
+     "2003": 94
+    },
+    "son": 96,
+    "parti": 60
+   },
+   "gsyh": 1063,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1590,
+   "sn": 48
+  },
+  {
+   "strateji": "reformist",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Çok partili demokrasi (karma ekonomi)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 4,
+    "religion": 1,
+    "participation": 3,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 2,
+    "rights": 1,
+    "federal": 2,
+    "foreigntrade": 0,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 4,
+    "kaynak": {
+     "eylem": 2,
+     "kendiliginden": 1,
+     "varsayilan": 1
+    },
+    "liste": [
+     {
+      "y": 1956,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 2002,
+      "ev": "press",
+      "c": "SU",
+      "src": "kendiliginden",
+      "kaynak": ""
+     },
+     {
+      "y": 2002,
+      "ev": "press",
+      "c": "SU",
+      "src": "varsayilan",
+      "kaynak": "cq_press"
+     }
+    ],
+    "acilan": 8
+   },
+   "ittifak": 8,
+   "siyasiFatura": 4,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 6,
+   "lider": 2,
+   "yasa": {
+    "deneme": 206,
+    "ret": 189,
+    "ittifakEngeli": 18
+   },
+   "ort": {
+    "kontrol": 48.6,
+    "itibar": 3,
+    "cekicilik": 77.2,
+    "memnun": 81.6,
+    "guc": 55.2,
+    "parti": 54.5,
+    "uyduGuven": 78.3,
+    "gsyh": 527.9,
+    "ulusal": 13.2
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 255,
+    "enYuksekAday": 46
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_china_opening",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade cond",
+    "1990 CSK reform give"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 16,
+    "top": 442
+   },
+   "rezerv": {
+    "son": 6000,
+    "enYuksek": 6000,
+    "enAzAyIthalat": 2.2,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 17745,
+    "harcama": {
+     "tech": 462677,
+     "cons": 433901,
+     "dev": 298432,
+     "raw": 195484,
+     "debt": 1448
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.094,
+    "gerilimOrt": 32,
+    "cinGuven": -20,
+    "kopus": true,
+    "abdGuven": -43
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 73,
+     "1973": 84,
+     "1983": 83,
+     "1993": 76,
+     "2003": 95
+    },
+    "son": 95,
+    "parti": 56
+   },
+   "gsyh": 1029,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1576,
+   "sn": 56
+  },
+  {
+   "strateji": "stalinist",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Kasım 1979",
+   "son": [
+    "su_collapse@1979"
+   ],
+   "zafer": [],
+   "rejim": "Stalinist yönetim",
+   "yasalar": {
+    "leadership": 2,
+    "press": 0,
+    "religion": 0,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 0,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 3,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 1
+    },
+    "liste": [
+     {
+      "y": 1954,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1972,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1974,
+      "ev": "purge",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 9
+   },
+   "ittifak": 4,
+   "siyasiFatura": 1,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 2,
+   "lider": 3,
+   "yasa": {
+    "deneme": 4,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 53.4,
+    "itibar": 1,
+    "cekicilik": 46.2,
+    "memnun": 21.5,
+    "guc": 65.6,
+    "parti": 49.1,
+    "uyduGuven": 64.6,
+    "gsyh": 277.6,
+    "ulusal": 30
+   },
+   "guc": {
+    "enAz": 23,
+    "alti50Ay": 77,
+    "enYuksekAday": 30
+   },
+   "abd": {
+    "ay": {
+     "arm": 96,
+     "cut": 55
+    },
+    "tepkiliAy": 151,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "coop_arms"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade swap",
+    "1962 ROU trade swap",
+    "1971 ROU trade swap"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 17,
+    "top": 281
+   },
+   "rezerv": {
+    "son": 1884,
+    "enYuksek": 3243,
+    "enAzAyIthalat": 3.7,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 5400,
+    "harcama": {
+     "tech": 7434,
+     "cons": 64215,
+     "dev": 6195,
+     "raw": 3717,
+     "debt": 1035
+    }
+   },
+   "dunya": {
+    "ortak": 3,
+    "pay": 0.107,
+    "gerilimOrt": 37,
+    "cinGuven": -52,
+    "kopus": false,
+    "abdGuven": -60
+   },
+   "toplum": {
+    "asama": 1,
+    "memnuniyet": {
+     "1963": 21,
+     "1973": 20
+    },
+    "son": 30,
+    "parti": 46
+   },
+   "gsyh": 261,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1419,
+   "sn": 21
+  },
+  {
+   "strateji": "stalinist",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Eylül 1976",
+   "son": [
+    "su_collapse@1976"
+   ],
+   "zafer": [],
+   "rejim": "Bürokratik yönetim",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 0,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 0,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 4,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 1,
+     "secim": 1
+    },
+    "liste": [
+     {
+      "y": 1954,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1974,
+      "ev": "sat_crush",
+      "c": "ROU",
+      "src": "secim",
+      "kaynak": "bl_end"
+     },
+     {
+      "y": 1975,
+      "ev": "purge",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 9
+   },
+   "ittifak": 7,
+   "siyasiFatura": 6,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 2,
+   "lider": 3,
+   "yasa": {
+    "deneme": 5,
+    "ret": 1,
+    "ittifakEngeli": 1
+   },
+   "ort": {
+    "kontrol": 43.3,
+    "itibar": 0.8,
+    "cekicilik": 46.6,
+    "memnun": 20.9,
+    "guc": 66.3,
+    "parti": 47.5,
+    "uyduGuven": 61.2,
+    "gsyh": 266.4,
+    "ulusal": 28.2
+   },
+   "guc": {
+    "enAz": 20,
+    "alti50Ay": 65,
+    "enYuksekAday": 41
+   },
+   "abd": {
+    "ay": {
+     "arm": 96,
+     "cut": 5
+    },
+    "tepkiliAy": 101,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "coop_arms"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade swap",
+    "1966 ROU trade back",
+    "1974 ROU trade swap"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 22,
+    "top": 272
+   },
+   "rezerv": {
+    "son": 1799,
+    "enYuksek": 3265,
+    "enAzAyIthalat": 2.3,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 4574,
+    "harcama": {
+     "tech": 5202,
+     "cons": 45148,
+     "dev": 4335,
+     "raw": 2601,
+     "debt": 511
+    }
+   },
+   "dunya": {
+    "ortak": 3,
+    "pay": 0.109,
+    "gerilimOrt": 39,
+    "cinGuven": -53,
+    "kopus": false,
+    "abdGuven": -67
+   },
+   "toplum": {
+    "asama": 1,
+    "memnuniyet": {
+     "1963": 21,
+     "1973": 22
+    },
+    "son": 29,
+    "parti": 41
+   },
+   "gsyh": 219,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1370,
+   "sn": 18
+  },
+  {
+   "strateji": "stalinist",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Kasım 1982",
+   "son": [
+    "su_collapse@1982"
+   ],
+   "zafer": [],
+   "rejim": "Genel sekreter merkezli parti yönetimi",
+   "yasalar": {
+    "leadership": 1,
+    "press": 0,
+    "religion": 0,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 0,
+    "prices": 0,
+    "security": 0,
+    "rights": 0,
+    "federal": 0,
+    "foreigntrade": 0,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 4,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 2
+    },
+    "liste": [
+     {
+      "y": 1954,
+      "ev": "arms",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1965,
+      "ev": "abandon",
+      "c": "PRK",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1965,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1974,
+      "ev": "purge",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 9
+   },
+   "ittifak": 9,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 3,
+   "lider": 4,
+   "yasa": {
+    "deneme": 5,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 42.6,
+    "itibar": 0.9,
+    "cekicilik": 50.3,
+    "memnun": 22,
+    "guc": 58.9,
+    "parti": 48.2,
+    "uyduGuven": 62.5,
+    "gsyh": 290.7,
+    "ulusal": 29.2
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 117,
+    "enYuksekAday": 38
+   },
+   "abd": {
+    "ay": {
+     "arm": 96,
+     "cut": 91
+    },
+    "tepkiliAy": 187,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "coop_arms",
+     "us_china_opening"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade swap",
+    "1964 ROU trade back"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 18,
+    "top": 359
+   },
+   "rezerv": {
+    "son": 2460,
+    "enYuksek": 3213,
+    "enAzAyIthalat": 3.6,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 3170,
+    "harcama": {
+     "tech": 9046,
+     "cons": 78176,
+     "dev": 7537,
+     "raw": 4522,
+     "debt": 1025
+    }
+   },
+   "dunya": {
+    "ortak": 3,
+    "pay": 0.113,
+    "gerilimOrt": 37,
+    "cinGuven": -1,
+    "kopus": true,
+    "abdGuven": -63
+   },
+   "toplum": {
+    "asama": 1,
+    "memnuniyet": {
+     "1963": 23,
+     "1973": 21
+    },
+    "son": 23,
+    "parti": 42
+   },
+   "gsyh": 339,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1436,
+   "sn": 24
+  },
+  {
+   "strateji": "teknokrat",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 2,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 5,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 3
+    },
+    "liste": [
+     {
+      "y": 1956,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1986,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1990,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 1994,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     }
+    ],
+    "acilan": 8
+   },
+   "ittifak": 11,
+   "siyasiFatura": 5,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 3,
+   "lider": 3,
+   "yasa": {
+    "deneme": 9,
+    "ret": 0,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 67.8,
+    "itibar": 3.6,
+    "cekicilik": 81.5,
+    "memnun": 67.6,
+    "guc": 49.1,
+    "parti": 54.5,
+    "uyduGuven": 75.2,
+    "gsyh": 600.9,
+    "ulusal": 15.3
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 334,
+    "enYuksekAday": 43
+   },
+   "abd": {
+    "ay": {
+     "tech": 96
+    },
+    "tepkiliAy": 96,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade give",
+    "1967 POL reform cond",
+    "2005 DDR reform cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 13,
+    "top": 427
+   },
+   "rezerv": {
+    "son": 8094,
+    "enYuksek": 8094,
+    "enAzAyIthalat": 2.3,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 24115,
+    "harcama": {
+     "tech": 439881,
+     "cons": 585295,
+     "dev": 301964,
+     "raw": 192037,
+     "debt": 2436
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.117,
+    "gerilimOrt": 34,
+    "cinGuven": -43,
+    "kopus": false,
+    "abdGuven": -61
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 67,
+     "1973": 73,
+     "1983": 62,
+     "1993": 53,
+     "2003": 57
+    },
+    "son": 56,
+    "parti": 55
+   },
+   "gsyh": 1138,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1551,
+   "sn": 51
+  },
+  {
+   "strateji": "teknokrat",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 2,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 5,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 3
+    },
+    "liste": [
+     {
+      "y": 1957,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1988,
+      "ev": "abandon",
+      "c": "CHN",
+      "src": "varsayilan",
+      "kaynak": "korea_armistice"
+     },
+     {
+      "y": 1992,
+      "ev": "sat_crush",
+      "c": "POL",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     },
+     {
+      "y": 2001,
+      "ev": "sat_crush",
+      "c": "DDR",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 11
+   },
+   "ittifak": 10,
+   "siyasiFatura": 1,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 2,
+   "yasa": {
+    "deneme": 13,
+    "ret": 4,
+    "ittifakEngeli": 4
+   },
+   "ort": {
+    "kontrol": 70.6,
+    "itibar": 3.3,
+    "cekicilik": 79.7,
+    "memnun": 67.5,
+    "guc": 52.5,
+    "parti": 53.1,
+    "uyduGuven": 74.4,
+    "gsyh": 603.2,
+    "ulusal": 13.7
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 181,
+    "enYuksekAday": 44
+   },
+   "abd": {
+    "ay": {
+     "tech": 96
+    },
+    "tepkiliAy": 96,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade cond",
+    "1972 ROU trade cond",
+    "1979 POL reform cond",
+    "1982 ROU trade give"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 15,
+    "top": 479
+   },
+   "rezerv": {
+    "son": 7825,
+    "enYuksek": 7825,
+    "enAzAyIthalat": 2.1,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 23726,
+    "harcama": {
+     "tech": 437644,
+     "cons": 584257,
+     "dev": 299330,
+     "raw": 190839,
+     "debt": 1460
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.113,
+    "gerilimOrt": 37,
+    "cinGuven": -40,
+    "kopus": false,
+    "abdGuven": -65
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 65,
+     "1973": 73,
+     "1983": 62,
+     "1993": 58,
+     "2003": 55
+    },
+    "son": 55,
+    "parti": 56
+   },
+   "gsyh": 1095,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1597,
+   "sn": 40
+  },
+  {
+   "strateji": "teknokrat",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm (piyasa)",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 1,
+    "planning": 2,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 2,
+    "agri": 2
+   },
+   "zincir": {
+    "n": 3,
+    "kaynak": {
+     "eylem": 2,
+     "varsayilan": 1
+    },
+    "liste": [
+     {
+      "y": 1956,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1959,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1996,
+      "ev": "sat_crush",
+      "c": "HUN",
+      "src": "varsayilan",
+      "kaynak": "sat_crisis"
+     }
+    ],
+    "acilan": 7
+   },
+   "ittifak": 12,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 3,
+   "yasa": {
+    "deneme": 12,
+    "ret": 3,
+    "ittifakEngeli": 3
+   },
+   "ort": {
+    "kontrol": 68.4,
+    "itibar": 2.3,
+    "cekicilik": 78.1,
+    "memnun": 68.4,
+    "guc": 49.8,
+    "parti": 53,
+    "uyduGuven": 73.7,
+    "gsyh": 619.6,
+    "ulusal": 15.1
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 293,
+    "enYuksekAday": 46
+   },
+   "abd": {
+    "ay": {
+     "tech": 96
+    },
+    "tepkiliAy": 96,
+    "olay": [
+     "coop_epi",
+     "coop_space",
+     "us_event_ban",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade give",
+    "1985 POL reform cond",
+    "2000 DDR reform cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 14,
+    "top": 445
+   },
+   "rezerv": {
+    "son": 8184,
+    "enYuksek": 8315,
+    "enAzAyIthalat": 2.5,
+    "ucAyAltiAy": 2,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 23920,
+    "harcama": {
+     "tech": 449814,
+     "cons": 603884,
+     "dev": 305808,
+     "raw": 195918,
+     "debt": 1468
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.106,
+    "gerilimOrt": 37,
+    "cinGuven": -51,
+    "kopus": false,
+    "abdGuven": -73
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 66,
+     "1973": 73,
+     "1983": 60,
+     "1993": 55,
+     "2003": 54
+    },
+    "son": 54,
+    "parti": 55
+   },
+   "gsyh": 1078,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1616,
+   "sn": 53
+  },
+  {
+   "strateji": "uzlasma",
+   "tohum": 101,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 1,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 2,
+    "kaynak": {
+     "eylem": 2
+    },
+    "liste": [
+     {
+      "y": 1963,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 6
+   },
+   "ittifak": 11,
+   "siyasiFatura": 3,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 3,
+   "yasa": {
+    "deneme": 34,
+    "ret": 30,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 68.4,
+    "itibar": 2.1,
+    "cekicilik": 67,
+    "memnun": 68.8,
+    "guc": 50.8,
+    "parti": 58.6,
+    "uyduGuven": 75.7,
+    "gsyh": 437,
+    "ulusal": 14.6
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 356,
+    "enYuksekAday": 49
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_china_opening"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade give",
+    "1968 POL reform give",
+    "1987 CSK reform give",
+    "1993 POL trade cond",
+    "1996 BGR reform give"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 14,
+    "top": 434
+   },
+   "rezerv": {
+    "son": 4635,
+    "enYuksek": 4635,
+    "enAzAyIthalat": 3,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 14293,
+    "harcama": {
+     "tech": 354088,
+     "cons": 253392,
+     "dev": 246491,
+     "raw": 151118,
+     "debt": 2409
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.11,
+    "gerilimOrt": 12,
+    "cinGuven": -1,
+    "kopus": true,
+    "abdGuven": 38
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 63,
+     "1973": 70,
+     "1983": 70,
+     "1993": 64,
+     "2003": 70
+    },
+    "son": 69,
+    "parti": 59
+   },
+   "gsyh": 926,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1551,
+   "sn": 46
+  },
+  {
+   "strateji": "uzlasma",
+   "tohum": 303,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 1,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 2,
+    "kaynak": {
+     "eylem": 2
+    },
+    "liste": [
+     {
+      "y": 1962,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 6
+   },
+   "ittifak": 8,
+   "siyasiFatura": 2,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 6,
+   "lider": 1,
+   "yasa": {
+    "deneme": 34,
+    "ret": 30,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 73.7,
+    "itibar": 2.7,
+    "cekicilik": 67,
+    "memnun": 69.5,
+    "guc": 57.4,
+    "parti": 58.4,
+    "uyduGuven": 81,
+    "gsyh": 437,
+    "ulusal": 12.6
+   },
+   "guc": {
+    "enAz": 38,
+    "alti50Ay": 198,
+    "enYuksekAday": 49
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1957 ROU trade cond",
+    "1972 ROU trade cond",
+    "1986 ROU reform give",
+    "1989 CSK reform give",
+    "1992 BGR reform give",
+    "1995 POL trade cond",
+    "1997 ROU trade give",
+    "2000 ALB reform give",
+    "2003 POL trade cond"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 13,
+    "top": 444
+   },
+   "rezerv": {
+    "son": 4051,
+    "enYuksek": 4051,
+    "enAzAyIthalat": 2.9,
+    "ucAyAltiAy": 1,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 12540,
+    "harcama": {
+     "tech": 369892,
+     "cons": 266696,
+     "dev": 250493,
+     "raw": 156609,
+     "debt": 1421
+    }
+   },
+   "dunya": {
+    "ortak": 2,
+    "pay": 0.103,
+    "gerilimOrt": 17,
+    "cinGuven": -35,
+    "kopus": false,
+    "abdGuven": 47
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 63,
+     "1973": 71,
+     "1983": 72,
+     "1993": 67,
+     "2003": 68
+    },
+    "son": 68,
+    "parti": 57
+   },
+   "gsyh": 922,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1578,
+   "sn": 39
+  },
+  {
+   "strateji": "uzlasma",
+   "tohum": 7,
+   "doviz": "bakanlik",
+   "bitis": "Ocak 2006",
+   "son": [],
+   "zafer": [],
+   "rejim": "Reformist sosyalizm",
+   "yasalar": {
+    "leadership": 0,
+    "press": 0,
+    "religion": 1,
+    "participation": 0,
+    "ownership": 0,
+    "planning": 1,
+    "prices": 1,
+    "security": 1,
+    "rights": 0,
+    "federal": 1,
+    "foreigntrade": 1,
+    "agri": 0
+   },
+   "zincir": {
+    "n": 2,
+    "kaynak": {
+     "eylem": 2
+    },
+    "liste": [
+     {
+      "y": 1962,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     },
+     {
+      "y": 1964,
+      "ev": "west",
+      "c": "SU",
+      "src": "eylem",
+      "kaynak": ""
+     }
+    ],
+    "acilan": 5
+   },
+   "ittifak": 14,
+   "siyasiFatura": 5,
+   "engellenen": 0,
+   "meydanOkuma": 0,
+   "ayaklanma": 0,
+   "veliaht": 5,
+   "lider": 2,
+   "yasa": {
+    "deneme": 34,
+    "ret": 30,
+    "ittifakEngeli": 0
+   },
+   "ort": {
+    "kontrol": 70.2,
+    "itibar": 2.4,
+    "cekicilik": 62.4,
+    "memnun": 68.5,
+    "guc": 52.5,
+    "parti": 58.5,
+    "uyduGuven": 78.1,
+    "gsyh": 434.4,
+    "ulusal": 16.6
+   },
+   "guc": {
+    "enAz": 21,
+    "alti50Ay": 322,
+    "enYuksekAday": 47
+   },
+   "abd": {
+    "ay": {
+     "cut": 120
+    },
+    "tepkiliAy": 120,
+    "olay": [
+     "coop_arms",
+     "coop_epi",
+     "coop_space",
+     "us_sdi"
+    ]
+   },
+   "blokKrizi": [
+    "1956 ROU trade cond",
+    "1972 ROU trade cond",
+    "1979 POL reform give",
+    "1981 ROU trade give",
+    "1986 CSK reform give",
+    "1989 POL trade cond",
+    "1992 ALB reform give",
+    "1994 BGR reform give"
+   ],
+   "cizgi": null,
+   "pencere": {
+    "enCok": 14,
+    "top": 483
+   },
+   "rezerv": {
+    "son": 4116,
+    "enYuksek": 4116,
+    "enAzAyIthalat": 3.3,
+    "ucAyAltiAy": 0,
+    "yillikBorcAltiAy": 0,
+    "ithalatKesintiAy": 0,
+    "gecikmeAy": 0,
+    "gidaAcigiAy": 0,
+    "ithalatYil": 12667,
+    "harcama": {
+     "tech": 333349,
+     "cons": 239864,
+     "dev": 226219,
+     "raw": 141220,
+     "debt": 1390
+    }
+   },
+   "dunya": {
+    "ortak": 1,
+    "pay": 0.102,
+    "gerilimOrt": 16,
+    "cinGuven": -66,
+    "kopus": false,
+    "abdGuven": 55
+   },
+   "toplum": {
+    "asama": 3,
+    "memnuniyet": {
+     "1963": 63,
+     "1973": 69,
+     "1983": 71,
+     "1993": 70,
+     "2003": 68
+    },
+    "son": 68,
+    "parti": 55
+   },
+   "gsyh": 924,
+   "guard": 0,
+   "gecersiz": 0,
+   "uygulanamayan": 0,
+   "kayitKB": 1570,
+   "sn": 47
+  }
+ ]
+}

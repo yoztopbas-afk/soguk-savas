@@ -190,6 +190,7 @@
     var dT = 6 + 34 * edu + 10 * CW.clamp(Math.log(Math.max(1, e.ls)) / Math.log(4), 0, 1) + 5 * L.press + 3 * (s.culture.exchange ? 1 : 0)
       - (L.security === 0 ? 10 : L.security === 1 ? 4 : 0) - (L.press === 0 ? 4 : 0) + (s.counters.repression ? 2 : 0) + (e.growth < 0.02 ? 6 : 0) + (CW.USPol ? CW.USPol.infoDissent(s) - 4 : 0)
       + CW.clamp(((s.flags.malaise || 0) - 12) * 0.12, 0, 10); // V0.9.5 (F): süren orta düzey hoşnutsuzluk reform taleplerini büyütür
+    dT += CW.Line ? CW.Line.eff(s, 'dis') : 0; // V0.10.3
     s.dissent = (s.dissent === undefined ? 5 : s.dissent);
     s.dissent += (CW.clamp(dT, 0, 100) - s.dissent) * 0.02;
     s.unrest += s.dissent / 900;

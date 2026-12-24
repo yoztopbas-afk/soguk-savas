@@ -1,0 +1,2310 @@
+{
+ "surum": "0.10.3",
+ "arac": "tools/measure-cadre.cjs",
+ "tarih": "2026-12-24",
+ "not": "24 tohum × 3 kadro ayarı, 24 yıl",
+ "kosular": [
+  {
+   "line": "kolektif",
+   "seed": 1,
+   "cadre": "loyal",
+   "devam": 0.74,
+   "fark": 11.265,
+   "uyum": 0.771,
+   "yetenek": 6.361,
+   "kurum": 7.994,
+   "sadakat": 51.564,
+   "halefSansi": 0.673,
+   "otekiHizip": 54.158,
+   "parti": 57.025,
+   "pencere": 193,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Leonid Brejnev",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.1,
+    "surdur": 0.8,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 1,
+   "cadre": "even",
+   "devam": 0.683,
+   "fark": 8.435,
+   "uyum": 0.7,
+   "yetenek": 6.519,
+   "kurum": 8.089,
+   "sadakat": 51.718,
+   "halefSansi": 0.583,
+   "otekiHizip": 55.348,
+   "parti": 57.848,
+   "pencere": 196,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Andrey Gromıko",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.07,
+    "surdur": 0.73,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 1,
+   "cadre": "skill",
+   "devam": 0.681,
+   "fark": 4.315,
+   "uyum": 0.707,
+   "yetenek": 6.556,
+   "kurum": 8.089,
+   "sadakat": 52.87,
+   "halefSansi": 0.422,
+   "otekiHizip": 56.262,
+   "parti": 58.145,
+   "pencere": 197,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.73,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 2,
+   "cadre": "loyal",
+   "devam": 0.709,
+   "fark": 16.95,
+   "uyum": 0.726,
+   "yetenek": 6.495,
+   "kurum": 7.56,
+   "sadakat": 48.918,
+   "halefSansi": 0.764,
+   "otekiHizip": 54.206,
+   "parti": 58.034,
+   "pencere": 198,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.83,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 2,
+   "cadre": "even",
+   "devam": 0.644,
+   "fark": 14.031,
+   "uyum": 0.646,
+   "yetenek": 6.741,
+   "kurum": 8.065,
+   "sadakat": 49.876,
+   "halefSansi": 0.723,
+   "otekiHizip": 55.518,
+   "parti": 58.578,
+   "pencere": 199,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Andrey Gromıko",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.07,
+    "surdur": 0.73,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 2,
+   "cadre": "skill",
+   "devam": 0.661,
+   "fark": 7.569,
+   "uyum": 0.664,
+   "yetenek": 6.771,
+   "kurum": 8.065,
+   "sadakat": 50.664,
+   "halefSansi": 0.516,
+   "otekiHizip": 56.377,
+   "parti": 58.798,
+   "pencere": 200,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.72,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 3,
+   "cadre": "loyal",
+   "devam": 0.781,
+   "fark": 14.644,
+   "uyum": 0.824,
+   "yetenek": 6.423,
+   "kurum": 6.479,
+   "sadakat": 47.422,
+   "halefSansi": 0.707,
+   "otekiHizip": 52.439,
+   "parti": 58.805,
+   "pencere": 207,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1968,
+     "st": "reject",
+     "from": "kolektif",
+     "to": "reformist",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.82,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 3,
+   "cadre": "even",
+   "devam": 0.639,
+   "fark": 9.026,
+   "uyum": 0.689,
+   "yetenek": 6.674,
+   "kurum": 8.375,
+   "sadakat": 48.568,
+   "halefSansi": 0.624,
+   "otekiHizip": 55.568,
+   "parti": 58.063,
+   "pencere": 196,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Andrey Gromıko",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.07,
+    "surdur": 0.73,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 3,
+   "cadre": "skill",
+   "devam": 0.649,
+   "fark": 3.474,
+   "uyum": 0.691,
+   "yetenek": 6.93,
+   "kurum": 8.567,
+   "sadakat": 43.999,
+   "halefSansi": 0.39,
+   "otekiHizip": 56.165,
+   "parti": 58.626,
+   "pencere": 209,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1968,
+     "st": "reject",
+     "from": "kolektif",
+     "to": "reformist",
+     "faction": "appar",
+     "adm": 7
+    },
+    {
+     "y": 1972,
+     "st": "keep",
+     "from": "kolektif",
+     "to": "kolektif",
+     "faction": "sec",
+     "adm": 8
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.75,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 4,
+   "cadre": "loyal",
+   "devam": 0.779,
+   "fark": 17.265,
+   "uyum": 0.803,
+   "yetenek": 6.622,
+   "kurum": 8.082,
+   "sadakat": 50.103,
+   "halefSansi": 0.775,
+   "otekiHizip": 53.016,
+   "parti": 59.342,
+   "pencere": 201,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1971,
+     "st": "keep",
+     "from": "kolektif",
+     "to": "kolektif",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.81,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 4,
+   "cadre": "even",
+   "devam": 0.685,
+   "fark": 14.753,
+   "uyum": 0.721,
+   "yetenek": 6.876,
+   "kurum": 8.161,
+   "sadakat": 53.089,
+   "halefSansi": 0.74,
+   "otekiHizip": 54.634,
+   "parti": 58.841,
+   "pencere": 202,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Andrey Gromıko",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.07,
+    "surdur": 0.75,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 4,
+   "cadre": "skill",
+   "devam": 0.667,
+   "fark": 7.87,
+   "uyum": 0.698,
+   "yetenek": 6.948,
+   "kurum": 8.161,
+   "sadakat": 54.66,
+   "halefSansi": 0.539,
+   "otekiHizip": 55.206,
+   "parti": 59.016,
+   "pencere": 203,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Lavrenti Beriya",
+    "uyum": 0.59,
+    "adm": 8,
+    "ret": 0.22,
+    "surdur": 0.45,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 5,
+   "cadre": "loyal",
+   "devam": 0.751,
+   "fark": 15.608,
+   "uyum": 0.812,
+   "yetenek": 6.571,
+   "kurum": 7.726,
+   "sadakat": 55.584,
+   "halefSansi": 0.754,
+   "otekiHizip": 53.459,
+   "parti": 58.079,
+   "pencere": 185,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1976,
+     "st": "fix",
+     "from": "kolektif",
+     "to": "stalin",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Frol Kozlov",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.1,
+    "surdur": 0.78,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 5,
+   "cadre": "even",
+   "devam": 0.701,
+   "fark": 14.109,
+   "uyum": 0.745,
+   "yetenek": 6.747,
+   "kurum": 7.976,
+   "sadakat": 53.52,
+   "halefSansi": 0.753,
+   "otekiHizip": 54.39,
+   "parti": 58.074,
+   "pencere": 188,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Andrey Gromıko",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.07,
+    "surdur": 0.72,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 5,
+   "cadre": "skill",
+   "devam": 0.732,
+   "fark": 5.755,
+   "uyum": 0.76,
+   "yetenek": 6.758,
+   "kurum": 7.97,
+   "sadakat": 57.526,
+   "halefSansi": 0.468,
+   "otekiHizip": 55.407,
+   "parti": 58.259,
+   "pencere": 196,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.74,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 6,
+   "cadre": "loyal",
+   "devam": 0.763,
+   "fark": 13.358,
+   "uyum": 0.804,
+   "yetenek": 6.787,
+   "kurum": 8.149,
+   "sadakat": 51.338,
+   "halefSansi": 0.714,
+   "otekiHizip": 54.081,
+   "parti": 58.643,
+   "pencere": 191,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.82,
+    "sonuc": "reject"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 6,
+   "cadre": "even",
+   "devam": 0.717,
+   "fark": 10.133,
+   "uyum": 0.723,
+   "yetenek": 6.952,
+   "kurum": 8.244,
+   "sadakat": 52.551,
+   "halefSansi": 0.624,
+   "otekiHizip": 54.756,
+   "parti": 58.675,
+   "pencere": 195,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Aleksandr Şelepin",
+    "uyum": 0.86,
+    "adm": 6,
+    "ret": 0.13,
+    "surdur": 0.61,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "kolektif",
+   "seed": 6,
+   "cadre": "skill",
+   "devam": 0.708,
+   "fark": 7.273,
+   "uyum": 0.721,
+   "yetenek": 7.078,
+   "kurum": 8.244,
+   "sadakat": 53.846,
+   "halefSansi": 0.531,
+   "otekiHizip": 55.14,
+   "parti": 58.771,
+   "pencere": 196,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.71,
+    "sonuc": "reject"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 13,
+   "cadre": "loyal",
+   "devam": 0.747,
+   "fark": 22.632,
+   "uyum": 0.766,
+   "yetenek": 6.321,
+   "kurum": 5.415,
+   "sadakat": 42.672,
+   "halefSansi": 0.883,
+   "otekiHizip": 35.689,
+   "parti": 43.823,
+   "pencere": 213,
+   "ay": 280,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Mihail Gorbaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.13,
+    "surdur": 0.74,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 13,
+   "cadre": "even",
+   "devam": 0.574,
+   "fark": 27.359,
+   "uyum": 0.487,
+   "yetenek": 7.045,
+   "kurum": 9.017,
+   "sadakat": 38.262,
+   "halefSansi": 0.904,
+   "otekiHizip": 37.833,
+   "parti": 45.556,
+   "pencere": 201,
+   "ay": 264,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Georgi Malenkov",
+    "uyum": 0.73,
+    "adm": 7,
+    "ret": 0.32,
+    "surdur": 0.31,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 13,
+   "cadre": "skill",
+   "devam": 0.565,
+   "fark": 15.188,
+   "uyum": 0.497,
+   "yetenek": 6.905,
+   "kurum": 8.25,
+   "sadakat": 40.367,
+   "halefSansi": 0.707,
+   "otekiHizip": 37.176,
+   "parti": 44.044,
+   "pencere": 219,
+   "ay": 288,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Georgi Malenkov",
+    "uyum": 0.73,
+    "adm": 7,
+    "ret": 0.25,
+    "surdur": 0.38,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 14,
+   "cadre": "loyal",
+   "devam": 0.626,
+   "fark": 15.706,
+   "uyum": 0.54,
+   "yetenek": 6.022,
+   "kurum": 7.536,
+   "sadakat": 40.472,
+   "halefSansi": 0.623,
+   "otekiHizip": 37.11,
+   "parti": 45.57,
+   "pencere": 220,
+   "ay": 288,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Mihail Gorbaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.13,
+    "surdur": 0.66,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 14,
+   "cadre": "even",
+   "devam": 0.544,
+   "fark": 10.024,
+   "uyum": 0.411,
+   "yetenek": 6.441,
+   "kurum": 8.064,
+   "sadakat": 39.598,
+   "halefSansi": 0.545,
+   "otekiHizip": 37.748,
+   "parti": 46.151,
+   "pencere": 219,
+   "ay": 288,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Mihail Gorbaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.13,
+    "surdur": 0.61,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 14,
+   "cadre": "skill",
+   "devam": 0.525,
+   "fark": 3.377,
+   "uyum": 0.425,
+   "yetenek": 6.522,
+   "kurum": 8.014,
+   "sadakat": 41.428,
+   "halefSansi": 0.359,
+   "otekiHizip": 38.645,
+   "parti": 46.703,
+   "pencere": 228,
+   "ay": 288,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 0.82,
+    "adm": 8,
+    "ret": 0.15,
+    "surdur": 0.48,
+    "sonuc": "reject"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 15,
+   "cadre": "loyal",
+   "devam": 0.684,
+   "fark": 22.182,
+   "uyum": 0.64,
+   "yetenek": 6.587,
+   "kurum": 7.386,
+   "sadakat": 41.288,
+   "halefSansi": 0.814,
+   "otekiHizip": 36.512,
+   "parti": 45.7,
+   "pencere": 232,
+   "ay": 288,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Georgi Malenkov",
+    "uyum": 0.73,
+    "adm": 7,
+    "ret": 0.11,
+    "surdur": 0.57,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 15,
+   "cadre": "even",
+   "devam": 0.603,
+   "fark": 25.602,
+   "uyum": 0.477,
+   "yetenek": 6.751,
+   "kurum": 7.979,
+   "sadakat": 39.806,
+   "halefSansi": 0.837,
+   "otekiHizip": 37.454,
+   "parti": 46.761,
+   "pencere": 218,
+   "ay": 288,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Mihail Gorbaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.21,
+    "surdur": 0.47,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 15,
+   "cadre": "skill",
+   "devam": 0.621,
+   "fark": 13.783,
+   "uyum": 0.537,
+   "yetenek": 6.877,
+   "kurum": 8.15,
+   "sadakat": 42.832,
+   "halefSansi": 0.668,
+   "otekiHizip": 38.222,
+   "parti": 47.438,
+   "pencere": 235,
+   "ay": 288,
+   "son": "reformist",
+   "her": [
+    {
+     "y": 1975,
+     "st": "fix",
+     "from": "reformist",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 0.82,
+    "adm": 8,
+    "ret": 0.15,
+    "surdur": 0.49,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 16,
+   "cadre": "loyal",
+   "devam": 0.687,
+   "fark": 7.051,
+   "uyum": 0.607,
+   "yetenek": 6.406,
+   "kurum": 7.256,
+   "sadakat": 41.552,
+   "halefSansi": 0.467,
+   "otekiHizip": 35.321,
+   "parti": 41.429,
+   "pencere": 202,
+   "ay": 245,
+   "son": "reformist",
+   "her": [
+    {
+     "y": 1970,
+     "st": "keep",
+     "from": "reformist",
+     "to": "reformist",
+     "faction": "reform",
+     "adm": 6
+    }
+   ],
+   "halef": {
+    "ad": "Mihail Gorbaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.13,
+    "surdur": 0.67,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 16,
+   "cadre": "even",
+   "devam": 0.429,
+   "fark": 3.918,
+   "uyum": 0.365,
+   "yetenek": 6.773,
+   "kurum": 7.855,
+   "sadakat": 36.091,
+   "halefSansi": 0.435,
+   "otekiHizip": 37.02,
+   "parti": 42.963,
+   "pencere": 203,
+   "ay": 247,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Mihail Gorbaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.19,
+    "surdur": 0.5,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 16,
+   "cadre": "skill",
+   "devam": 0.452,
+   "fark": 2.001,
+   "uyum": 0.416,
+   "yetenek": 6.98,
+   "kurum": 8.158,
+   "sadakat": 38.135,
+   "halefSansi": 0.323,
+   "otekiHizip": 37.743,
+   "parti": 43.955,
+   "pencere": 228,
+   "ay": 262,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Nikolay Rıjkov",
+    "uyum": 0.77,
+    "adm": 7,
+    "ret": 0.2,
+    "surdur": 0.41,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 17,
+   "cadre": "loyal",
+   "devam": 0.556,
+   "fark": 28.376,
+   "uyum": 0.446,
+   "yetenek": 6.395,
+   "kurum": 7.732,
+   "sadakat": 38.746,
+   "halefSansi": 0.865,
+   "otekiHizip": 37.308,
+   "parti": 46.093,
+   "pencere": 227,
+   "ay": 288,
+   "son": "reformist",
+   "her": [
+    {
+     "y": 1975,
+     "st": "keep",
+     "from": "reformist",
+     "to": "reformist",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 0.82,
+    "adm": 8,
+    "ret": 0.08,
+    "surdur": 0.58,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 17,
+   "cadre": "even",
+   "devam": 0.538,
+   "fark": 28.465,
+   "uyum": 0.405,
+   "yetenek": 6.558,
+   "kurum": 7.804,
+   "sadakat": 38.175,
+   "halefSansi": 0.883,
+   "otekiHizip": 37.565,
+   "parti": 46.35,
+   "pencere": 229,
+   "ay": 288,
+   "son": "reformist",
+   "her": [
+    {
+     "y": 1975,
+     "st": "keep",
+     "from": "reformist",
+     "to": "reformist",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Mihail Gorbaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.13,
+    "surdur": 0.6,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 17,
+   "cadre": "skill",
+   "devam": 0.529,
+   "fark": 14.722,
+   "uyum": 0.419,
+   "yetenek": 6.568,
+   "kurum": 7.804,
+   "sadakat": 39.399,
+   "halefSansi": 0.689,
+   "otekiHizip": 37.722,
+   "parti": 46.476,
+   "pencere": 229,
+   "ay": 288,
+   "son": "reformist",
+   "her": [
+    {
+     "y": 1975,
+     "st": "keep",
+     "from": "reformist",
+     "to": "reformist",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 0.82,
+    "adm": 8,
+    "ret": 0.17,
+    "surdur": 0.45,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 18,
+   "cadre": "loyal",
+   "devam": 0.677,
+   "fark": 17.252,
+   "uyum": 0.671,
+   "yetenek": 6.301,
+   "kurum": 6.76,
+   "sadakat": 43.182,
+   "halefSansi": 0.66,
+   "otekiHizip": 34.937,
+   "parti": 42.55,
+   "pencere": 230,
+   "ay": 288,
+   "son": "reformist",
+   "her": [
+    {
+     "y": 1967,
+     "st": "fix",
+     "from": "reformist",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Mihail Gorbaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.13,
+    "surdur": 0.73,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 18,
+   "cadre": "even",
+   "devam": 0.53,
+   "fark": 17.869,
+   "uyum": 0.421,
+   "yetenek": 6.929,
+   "kurum": 8.343,
+   "sadakat": 39.09,
+   "halefSansi": 0.819,
+   "otekiHizip": 37.2,
+   "parti": 45.257,
+   "pencere": 181,
+   "ay": 241,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Georgi Malenkov",
+    "uyum": 0.73,
+    "adm": 7,
+    "ret": 0.31,
+    "surdur": 0.31,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "reformist",
+   "seed": 18,
+   "cadre": "skill",
+   "devam": 0.537,
+   "fark": 12.764,
+   "uyum": 0.437,
+   "yetenek": 7.089,
+   "kurum": 8.348,
+   "sadakat": 37.713,
+   "halefSansi": 0.663,
+   "otekiHizip": 38.352,
+   "parti": 46.637,
+   "pencere": 207,
+   "ay": 258,
+   "son": "reformist",
+   "her": [],
+   "halef": {
+    "ad": "Georgi Malenkov",
+    "uyum": 0.73,
+    "adm": 7,
+    "ret": 0.31,
+    "surdur": 0.32,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 19,
+   "cadre": "loyal",
+   "devam": 0.664,
+   "fark": 15.734,
+   "uyum": 0.702,
+   "yetenek": 6.501,
+   "kurum": 7.32,
+   "sadakat": 51.554,
+   "halefSansi": 0.74,
+   "otekiHizip": 52.423,
+   "parti": 61.083,
+   "pencere": 210,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1958,
+     "st": "reject",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    },
+    {
+     "y": 1975,
+     "st": "keep",
+     "from": "kolektif",
+     "to": "kolektif",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.8,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 19,
+   "cadre": "even",
+   "devam": 0.634,
+   "fark": 16.875,
+   "uyum": 0.671,
+   "yetenek": 6.838,
+   "kurum": 8.076,
+   "sadakat": 50.985,
+   "halefSansi": 0.847,
+   "otekiHizip": 52.905,
+   "parti": 61.41,
+   "pencere": 210,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1958,
+     "st": "reject",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    },
+    {
+     "y": 1975,
+     "st": "keep",
+     "from": "kolektif",
+     "to": "kolektif",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Lavrenti Beriya",
+    "uyum": 0.59,
+    "adm": 8,
+    "ret": 0.27,
+    "surdur": 0.38,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 19,
+   "cadre": "skill",
+   "devam": 0.627,
+   "fark": 8.075,
+   "uyum": 0.647,
+   "yetenek": 6.847,
+   "kurum": 8.076,
+   "sadakat": 53.533,
+   "halefSansi": 0.594,
+   "otekiHizip": 53.281,
+   "parti": 61.518,
+   "pencere": 211,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1958,
+     "st": "reject",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    },
+    {
+     "y": 1975,
+     "st": "keep",
+     "from": "kolektif",
+     "to": "kolektif",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.76,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 20,
+   "cadre": "loyal",
+   "devam": 0.417,
+   "fark": 11.075,
+   "uyum": 0.542,
+   "yetenek": 6.4,
+   "kurum": 7.224,
+   "sadakat": 42.56,
+   "halefSansi": 0.692,
+   "otekiHizip": 50.772,
+   "parti": 55.331,
+   "pencere": 214,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1967,
+     "st": "fix",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    },
+    {
+     "y": 1975,
+     "st": "fix",
+     "from": "kolektif",
+     "to": "stalin",
+     "faction": "appar",
+     "adm": 6
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.76,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 20,
+   "cadre": "even",
+   "devam": 0.213,
+   "fark": 11.004,
+   "uyum": 0.311,
+   "yetenek": 6.77,
+   "kurum": 7.712,
+   "sadakat": 45.087,
+   "halefSansi": 0.711,
+   "otekiHizip": 50.719,
+   "parti": 55.057,
+   "pencere": 213,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1971,
+     "st": "fix",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 0.45,
+    "adm": 8,
+    "ret": 0.3,
+    "surdur": 0.28,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 20,
+   "cadre": "skill",
+   "devam": 0.219,
+   "fark": 5.469,
+   "uyum": 0.274,
+   "yetenek": 6.798,
+   "kurum": 7.712,
+   "sadakat": 46.681,
+   "halefSansi": 0.499,
+   "otekiHizip": 51.136,
+   "parti": 55.201,
+   "pencere": 213,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1971,
+     "st": "fix",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.69,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 21,
+   "cadre": "loyal",
+   "devam": 0.6,
+   "fark": 15.6,
+   "uyum": 0.684,
+   "yetenek": 6.339,
+   "kurum": 7.244,
+   "sadakat": 52.026,
+   "halefSansi": 0.758,
+   "otekiHizip": 52.158,
+   "parti": 54.035,
+   "pencere": 227,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1960,
+     "st": "reject",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    },
+    {
+     "y": 1977,
+     "st": "keep",
+     "from": "kolektif",
+     "to": "kolektif",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Frol Kozlov",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.1,
+    "surdur": 0.76,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 21,
+   "cadre": "even",
+   "devam": 0.56,
+   "fark": 16.015,
+   "uyum": 0.647,
+   "yetenek": 6.84,
+   "kurum": 8.101,
+   "sadakat": 51.183,
+   "halefSansi": 0.789,
+   "otekiHizip": 53.535,
+   "parti": 55.66,
+   "pencere": 218,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1960,
+     "st": "reject",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Andrey Gromıko",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.07,
+    "surdur": 0.69,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 21,
+   "cadre": "skill",
+   "devam": 0.592,
+   "fark": 8.199,
+   "uyum": 0.655,
+   "yetenek": 6.805,
+   "kurum": 7.815,
+   "sadakat": 55.338,
+   "halefSansi": 0.579,
+   "otekiHizip": 53.411,
+   "parti": 55.38,
+   "pencere": 211,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1960,
+     "st": "reject",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.74,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 22,
+   "cadre": "loyal",
+   "devam": 0.571,
+   "fark": 5.58,
+   "uyum": 0.636,
+   "yetenek": 6.223,
+   "kurum": 7.02,
+   "sadakat": 46.242,
+   "halefSansi": 0.507,
+   "otekiHizip": 51.148,
+   "parti": 56.977,
+   "pencere": 218,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1965,
+     "st": "fix",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    },
+    {
+     "y": 1975,
+     "st": "fix",
+     "from": "kolektif",
+     "to": "stalin",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Leonid Brejnev",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.1,
+    "surdur": 0.73,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 22,
+   "cadre": "even",
+   "devam": 0.534,
+   "fark": 10.347,
+   "uyum": 0.603,
+   "yetenek": 6.421,
+   "kurum": 8.032,
+   "sadakat": 44.958,
+   "halefSansi": 0.671,
+   "otekiHizip": 52.467,
+   "parti": 58.463,
+   "pencere": 222,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1965,
+     "st": "fix",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    },
+    {
+     "y": 1972,
+     "st": "keep",
+     "from": "kolektif",
+     "to": "kolektif",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.73,
+    "sonuc": "reject"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 22,
+   "cadre": "skill",
+   "devam": 0.52,
+   "fark": 6.822,
+   "uyum": 0.545,
+   "yetenek": 6.602,
+   "kurum": 8.025,
+   "sadakat": 46.642,
+   "halefSansi": 0.522,
+   "otekiHizip": 53.373,
+   "parti": 58.531,
+   "pencere": 227,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1965,
+     "st": "fix",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    },
+    {
+     "y": 1972,
+     "st": "keep",
+     "from": "kolektif",
+     "to": "kolektif",
+     "faction": "appar",
+     "adm": 7
+    },
+    {
+     "y": 1976,
+     "st": "reject",
+     "from": "kolektif",
+     "to": "stalin",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Leonid Brejnev",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.1,
+    "surdur": 0.65,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 23,
+   "cadre": "loyal",
+   "devam": 0.384,
+   "fark": 4.405,
+   "uyum": 0.433,
+   "yetenek": 6.454,
+   "kurum": 5.757,
+   "sadakat": 44.349,
+   "halefSansi": 0.479,
+   "otekiHizip": 46.504,
+   "parti": 53.016,
+   "pencere": 216,
+   "ay": 288,
+   "son": "stalin",
+   "her": [
+    {
+     "y": 1972,
+     "st": "reject",
+     "from": "stalin",
+     "to": "kolektif",
+     "faction": "hard",
+     "adm": 6
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 0.68,
+    "adm": 7,
+    "ret": 0.13,
+    "surdur": 0.51,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 23,
+   "cadre": "even",
+   "devam": 0.244,
+   "fark": 8.019,
+   "uyum": 0.339,
+   "yetenek": 6.71,
+   "kurum": 8.057,
+   "sadakat": 44.147,
+   "halefSansi": 0.61,
+   "otekiHizip": 50.026,
+   "parti": 53.868,
+   "pencere": 209,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1972,
+     "st": "reject",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Andrey Gromıko",
+    "uyum": 1,
+    "adm": 6,
+    "ret": 0.07,
+    "surdur": 0.73,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 23,
+   "cadre": "skill",
+   "devam": 0.291,
+   "fark": 5.206,
+   "uyum": 0.346,
+   "yetenek": 6.755,
+   "kurum": 8.057,
+   "sadakat": 45.418,
+   "halefSansi": 0.48,
+   "otekiHizip": 50.802,
+   "parti": 53.972,
+   "pencere": 211,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1972,
+     "st": "reject",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.73,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 24,
+   "cadre": "loyal",
+   "devam": 0.54,
+   "fark": 7.396,
+   "uyum": 0.663,
+   "yetenek": 6.17,
+   "kurum": 6.393,
+   "sadakat": 41.699,
+   "halefSansi": 0.591,
+   "otekiHizip": 50.96,
+   "parti": 55.576,
+   "pencere": 228,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1965,
+     "st": "fix",
+     "from": "stalin",
+     "to": "reformist",
+     "faction": "appar",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.76,
+    "sonuc": "reject"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 24,
+   "cadre": "even",
+   "devam": 0.53,
+   "fark": 7.211,
+   "uyum": 0.605,
+   "yetenek": 6.553,
+   "kurum": 7.673,
+   "sadakat": 49.559,
+   "halefSansi": 0.547,
+   "otekiHizip": 52.818,
+   "parti": 54.397,
+   "pencere": 227,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1965,
+     "st": "fix",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 0.45,
+    "adm": 8,
+    "ret": 0.29,
+    "surdur": 0.29,
+    "sonuc": "reject"
+   }
+  },
+  {
+   "line": "stalin",
+   "seed": 24,
+   "cadre": "skill",
+   "devam": 0.52,
+   "fark": 4.016,
+   "uyum": 0.569,
+   "yetenek": 6.778,
+   "kurum": 7.845,
+   "sadakat": 52.84,
+   "halefSansi": 0.411,
+   "otekiHizip": 53.344,
+   "parti": 54.283,
+   "pencere": 229,
+   "ay": 288,
+   "son": "kolektif",
+   "her": [
+    {
+     "y": 1965,
+     "st": "fix",
+     "from": "stalin",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.09,
+    "surdur": 0.73,
+    "sonuc": "reject"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 7,
+   "cadre": "loyal",
+   "devam": 0.832,
+   "fark": 5.834,
+   "uyum": 0.831,
+   "yetenek": 6.566,
+   "kurum": 7.693,
+   "sadakat": 52.476,
+   "halefSansi": 0.455,
+   "otekiHizip": 53.2,
+   "parti": 60.056,
+   "pencere": 195,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.86,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 7,
+   "cadre": "even",
+   "devam": 0.806,
+   "fark": 7.468,
+   "uyum": 0.756,
+   "yetenek": 6.656,
+   "kurum": 7.836,
+   "sadakat": 49.304,
+   "halefSansi": 0.517,
+   "otekiHizip": 53.737,
+   "parti": 60.496,
+   "pencere": 198,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.8,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 7,
+   "cadre": "skill",
+   "devam": 0.824,
+   "fark": 3.354,
+   "uyum": 0.788,
+   "yetenek": 6.841,
+   "kurum": 8.036,
+   "sadakat": 48.751,
+   "halefSansi": 0.363,
+   "otekiHizip": 53.445,
+   "parti": 60.021,
+   "pencere": 208,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [
+    {
+     "y": 1972,
+     "st": "keep",
+     "from": "teknokrat",
+     "to": "teknokrat",
+     "faction": "appar",
+     "adm": 5
+    }
+   ],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 0.45,
+    "adm": 7,
+    "ret": 0.12,
+    "surdur": 0.51,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 8,
+   "cadre": "loyal",
+   "devam": 0.813,
+   "fark": 4.23,
+   "uyum": 0.738,
+   "yetenek": 6.631,
+   "kurum": 7.779,
+   "sadakat": 50.11,
+   "halefSansi": 0.418,
+   "otekiHizip": 53.015,
+   "parti": 60.137,
+   "pencere": 191,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.86,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 8,
+   "cadre": "even",
+   "devam": 0.775,
+   "fark": 5.577,
+   "uyum": 0.652,
+   "yetenek": 6.855,
+   "kurum": 8.207,
+   "sadakat": 47.181,
+   "halefSansi": 0.481,
+   "otekiHizip": 53.553,
+   "parti": 60.633,
+   "pencere": 197,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [],
+   "halef": {
+    "ad": "Andrey Gromıko",
+    "uyum": 0.64,
+    "adm": 6,
+    "ret": 0.12,
+    "surdur": 0.5,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 8,
+   "cadre": "skill",
+   "devam": 0.808,
+   "fark": 2.424,
+   "uyum": 0.688,
+   "yetenek": 6.769,
+   "kurum": 7.807,
+   "sadakat": 49.201,
+   "halefSansi": 0.347,
+   "otekiHizip": 53.704,
+   "parti": 60.639,
+   "pencere": 189,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [],
+   "halef": {
+    "ad": "Yegor Ligaçov",
+    "uyum": 0.45,
+    "adm": 7,
+    "ret": 0.14,
+    "surdur": 0.48,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 9,
+   "cadre": "loyal",
+   "devam": 0.846,
+   "fark": 7.876,
+   "uyum": 0.786,
+   "yetenek": 6.606,
+   "kurum": 6.331,
+   "sadakat": 61.121,
+   "halefSansi": 0.447,
+   "otekiHizip": 48.721,
+   "parti": 56.019,
+   "pencere": 193,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [
+    {
+     "y": 1966,
+     "st": "fix",
+     "from": "teknokrat",
+     "to": "reformist",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.84,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 9,
+   "cadre": "even",
+   "devam": 0.804,
+   "fark": 26.607,
+   "uyum": 0.731,
+   "yetenek": 6.555,
+   "kurum": 7.907,
+   "sadakat": 49.884,
+   "halefSansi": 0.883,
+   "otekiHizip": 53.531,
+   "parti": 61.753,
+   "pencere": 206,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [
+    {
+     "y": 1976,
+     "st": "keep",
+     "from": "teknokrat",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.78,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 9,
+   "cadre": "skill",
+   "devam": 0.824,
+   "fark": 4.225,
+   "uyum": 0.742,
+   "yetenek": 6.619,
+   "kurum": 7.849,
+   "sadakat": 54.467,
+   "halefSansi": 0.385,
+   "otekiHizip": 52.404,
+   "parti": 58.978,
+   "pencere": 197,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [
+    {
+     "y": 1966,
+     "st": "fix",
+     "from": "teknokrat",
+     "to": "reformist",
+     "faction": "techno",
+     "adm": 7
+    },
+    {
+     "y": 1976,
+     "st": "reject",
+     "from": "teknokrat",
+     "to": "reformist",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Leonid Brejnev",
+    "uyum": 0.64,
+    "adm": 6,
+    "ret": 0.1,
+    "surdur": 0.57,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 10,
+   "cadre": "loyal",
+   "devam": 0.839,
+   "fark": 9.266,
+   "uyum": 0.753,
+   "yetenek": 6.654,
+   "kurum": 7.277,
+   "sadakat": 55.745,
+   "halefSansi": 0.494,
+   "otekiHizip": 49.318,
+   "parti": 57.017,
+   "pencere": 190,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [
+    {
+     "y": 1966,
+     "st": "keep",
+     "from": "teknokrat",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.82,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 10,
+   "cadre": "even",
+   "devam": 0.828,
+   "fark": 9.766,
+   "uyum": 0.708,
+   "yetenek": 6.746,
+   "kurum": 8.146,
+   "sadakat": 52.313,
+   "halefSansi": 0.51,
+   "otekiHizip": 50.813,
+   "parti": 58.151,
+   "pencere": 188,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [
+    {
+     "y": 1966,
+     "st": "keep",
+     "from": "teknokrat",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.76,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 10,
+   "cadre": "skill",
+   "devam": 0.831,
+   "fark": 4.933,
+   "uyum": 0.717,
+   "yetenek": 6.746,
+   "kurum": 8.146,
+   "sadakat": 53.117,
+   "halefSansi": 0.414,
+   "otekiHizip": 51.41,
+   "parti": 58.548,
+   "pencere": 189,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [
+    {
+     "y": 1966,
+     "st": "keep",
+     "from": "teknokrat",
+     "to": "teknokrat",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.78,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 11,
+   "cadre": "loyal",
+   "devam": 0.805,
+   "fark": 28.455,
+   "uyum": 0.736,
+   "yetenek": 6.654,
+   "kurum": 8.014,
+   "sadakat": 49.084,
+   "halefSansi": 0.925,
+   "otekiHizip": 51.929,
+   "parti": 59.787,
+   "pencere": 202,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [],
+   "halef": {
+    "ad": "Georgi Malenkov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.11,
+    "surdur": 0.82,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 11,
+   "cadre": "even",
+   "devam": 0.801,
+   "fark": 28.401,
+   "uyum": 0.719,
+   "yetenek": 6.673,
+   "kurum": 8.271,
+   "sadakat": 48.711,
+   "halefSansi": 0.926,
+   "otekiHizip": 52.727,
+   "parti": 60.306,
+   "pencere": 201,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [],
+   "halef": {
+    "ad": "Georgi Malenkov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.11,
+    "surdur": 0.77,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 11,
+   "cadre": "skill",
+   "devam": 0.809,
+   "fark": 14.19,
+   "uyum": 0.725,
+   "yetenek": 6.682,
+   "kurum": 8.271,
+   "sadakat": 48.803,
+   "halefSansi": 0.684,
+   "otekiHizip": 53.162,
+   "parti": 60.53,
+   "pencere": 203,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [],
+   "halef": {
+    "ad": "Georgi Malenkov",
+    "uyum": 1,
+    "adm": 7,
+    "ret": 0.11,
+    "surdur": 0.79,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 12,
+   "cadre": "loyal",
+   "devam": 0.845,
+   "fark": 18.833,
+   "uyum": 0.848,
+   "yetenek": 6.602,
+   "kurum": 6.982,
+   "sadakat": 55.465,
+   "halefSansi": 0.693,
+   "otekiHizip": 51.012,
+   "parti": 58.878,
+   "pencere": 195,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [
+    {
+     "y": 1971,
+     "st": "reject",
+     "from": "teknokrat",
+     "to": "reformist",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.86,
+    "sonuc": "keep"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 12,
+   "cadre": "even",
+   "devam": 0.824,
+   "fark": 19.202,
+   "uyum": 0.768,
+   "yetenek": 6.717,
+   "kurum": 7.923,
+   "sadakat": 50.363,
+   "halefSansi": 0.71,
+   "otekiHizip": 52.801,
+   "parti": 60.28,
+   "pencere": 193,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [
+    {
+     "y": 1971,
+     "st": "reject",
+     "from": "teknokrat",
+     "to": "reformist",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.8,
+    "sonuc": "fix"
+   }
+  },
+  {
+   "line": "teknokrat",
+   "seed": 12,
+   "cadre": "skill",
+   "devam": 0.839,
+   "fark": 9.514,
+   "uyum": 0.805,
+   "yetenek": 6.735,
+   "kurum": 7.958,
+   "sadakat": 52.553,
+   "halefSansi": 0.547,
+   "otekiHizip": 53.899,
+   "parti": 61.081,
+   "pencere": 198,
+   "ay": 288,
+   "son": "teknokrat",
+   "her": [
+    {
+     "y": 1971,
+     "st": "reject",
+     "from": "teknokrat",
+     "to": "reformist",
+     "faction": "techno",
+     "adm": 7
+    }
+   ],
+   "halef": {
+    "ad": "Aleksey Kosıgin",
+    "uyum": 1,
+    "adm": 8,
+    "ret": 0.07,
+    "surdur": 0.81,
+    "sonuc": "fix"
+   }
+  }
+ ]
+}

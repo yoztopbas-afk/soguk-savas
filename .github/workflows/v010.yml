@@ -1,7 +1,7 @@
 name: V0.10 dogrulama
 on:
   push:
-    branches: [v0.10, 'v0.10.1', 'v0.10.2']
+    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3']
 permissions:
   contents: read
 concurrency:
@@ -54,7 +54,7 @@ jobs:
             validation/
             tests/*results.txt
           retention-days: 14
-  # 21 kampanya yalnız commit mesajında [kampanya] varsa çalışır.
+  # 24 kampanya yalnız commit mesajında [kampanya] varsa çalışır.
   kampanya:
     if: contains(github.event.head_commit.message, '[kampanya]')
     runs-on: ubuntu-latest
@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        strateji: [diplomat, stalinist, asker, reformist, cin, uzlasma, pasif]
+        strateji: [diplomat, stalinist, asker, reformist, cin, uzlasma, teknokrat, pasif]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

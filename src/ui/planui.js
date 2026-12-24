@@ -110,6 +110,29 @@
     if (CW.Alliance) h += CW.Alliance.memView(s, c).slice(0, 3).map(function (m) { return '<div class="' + (m.v < 0 ? 'neg' : 'pos') + '">' + E(m.txt) + ' (' + CW.sgn(m.v, 0) + ')</div>'; }).join('');
     return h;
   };
+  // V0.10.3: Moskova'nın çizgisi — Prezidyum'da ve ülke dosyasında birer satır (sim/line.js)
+  var pct = function (x) { return '%' + CW.fmt(x * 100); };
+  U.lineBlock = function (s) {
+    if (!CW.Line) return ''; var V = CW.Line.view(s), I = CW.Line.congressInfo(s);
+    return '<div class="card small" id="lineCard"><div class="row"><span><b>Moskova\'nın çizgisi: ' + E(V.name) + '</b> <span class="muted">— neden: ' + E(V.why.join(', ') || 'belirgin bir kalem yok') + (V.to ? '; ' + E(CW.Line.NAME[V.to.k].toLocaleLowerCase('tr')) + ' çizgiye kayıyor (' + E(V.to.why.join(', ')) + ')' : '') + '</span></span><span class="sp"></span>' + U.btn('Parti kongresini topla', 'lineCong', {}, s.decisions.some(function (d) { return d.critical; }) ? 'Önce kritik kararı verin' : null, 'sm') + '</div>' +
+      '<details><summary>Artısı, eksisi ve kongrenin bedeli</summary><div><span class="pos">' + E(V.pro) + '</span> <span class="neg">' + E(V.con) + '</span></div><div class="muted">Kongre çizgiyi ve kadroyu bağlar, uyumlu müttefikleri yaklaştırır, uyumsuzları uzaklaştırır. Gideri ' + CW.fmt(I.cost, 1) + ' milyar ₽; açık tartışma çıkma ihtimali ' + pct(I.risk) + (I.echo >= 1 ? '. Son kongrenin etkisi sürüyor: yenisinin katkısı ' + pct(I.gain / (CW.TUNE.line.congMax * 0.7)) : '') + '. Çizgi menüden seçilmez; yasalarınız ve kararlarınız değiştirir.</div></details></div>';
+  };
+  // Kadro politikası ve tek gösterge (sim/heritage.js)
+  U.cadreBlock = function (s) {
+    var Hr = CW.Heritage; if (!Hr) return ''; var k = Hr.cadre(s), O = Hr.outlook(s);
+    return '<div class="card small" id="cadreCard"><div class="row"><b>Kadro politikası</b> ' + ['loyal', 'skill', 'even'].map(function (x) { return U.btn(Hr.CADRE[x].n, 'cadre', { v: x }, k === x ? 'Geçerli ayar' : null, 'sm' + (k === x ? '' : ' sec')); }).join(' ') + '</div><div class="muted">' + E(Hr.CADRE[k].d) + ' Elle yaptığınız atamalara karışmaz.</div>' +
+      (O ? '<div style="margin-top:4px"><b class="' + (O.pct >= 0.6 ? 'pos' : O.pct < 0.4 ? 'neg' : '') + '">Çizginin devamı: ' + pct(O.pct) + '.</b> En güçlü halef: ' + E(O.heir.name) + (O.why.length ? ' <span class="muted">(' + E(O.why.join('; ')) + ')</span>' : '') + '</div>' : '') + '</div>';
+  };
+  U.H.cadre = function (el) { U.res(CW.Heritage.setCadre(U.s, el.dataset.v)); };
+  U.H.lineCong = function () { U.res(CW.Line.holdCongress(U.s)); };
+  U.fitLine = function (s, id) {
+    var L = CW.Line && CW.Line.countryLine(s, id); if (!L) return '';
+    var tr = CW.Line.trainInfo(s, id), w = CW.Line.wingInfo(s, id), sat = CW.Powers.isSat(s, id);
+    return '<div class="small" id="fitLine" style="margin-top:6px"><span class="muted">Çizgi uyumu:</span> <span class="' + (L.v > 0 ? 'pos' : L.v < 0 ? 'neg' : '') + '">' + E(L.t) + '</span> <span class="muted">(' + E(L.d) + ')</span><div class="row">' +
+      U.btn('Kadro eğitimi ve propaganda', 'lineTrain', { v: id }, CW.Line.trainWhy(s, id), 'sm sec') + '<span class="muted">' + CW.fmt(tr.cost, 2) + ' milyar ₽ · ters tepme ' + pct(tr.risk) + '</span></div>' + (sat ? '<div class="row">' + U.btn('Yakın kanadı destekle', 'lineWing', { v: id }, CW.Line.wingWhy(s, id), 'sm sec') + '<span class="muted">' + CW.fmt(w.cost, 1) + ' milyar ₽ · başarı ' + pct(w.p) + '; olmazsa güven ve hava bozulur</span></div>' : '') + '</div>';
+  };
+  U.H.lineTrain = function (el) { U.res(CW.Line.train(U.s, el.dataset.v)); };
+  U.H.lineWing = function (el) { U.res(CW.Line.wing(U.s, el.dataset.v)); };
   // V0.10: Prezidyum'daki ittifaklar (sim/alliance.js)
   U.pactBlock = function (s) {
     if (!CW.Alliance) return ''; var V = CW.Alliance.view(s);

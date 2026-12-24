@@ -181,9 +181,12 @@
   };
   L.race = function (s) {
     var ld = CW.leader(s); if (!ld || ld.alive === false || s.t % 3 !== 1 || (s.flags.heirAt && s.t - s.flags.heirAt < T().raceGap)) return null;
-    var term = s.leaders[s.leaders.length - 1], ten = s.t - term.from, age = CW.age(s, ld); if (term.to !== null || ten < 36 || !(ten >= T().raceTenure || age >= T().raceAge)) return null;
-    var C = CW.Politics.successionCandidates(s); if (C.length < 2 || C[0].score - C[1].score > T().raceClose || s.decisions.some(function (d) { return d.ev === 'succession' || d.ev === 'heir_race'; })) return null;
-    return { a: C[0].c.id, b: C[1].c.id, age: age, ten: Math.floor(ten / 12), strong: s.power >= 60 ? 1 : 0 };
+    var term = s.leaders[s.leaders.length - 1], ten = s.t - term.from, age = CW.age(s, ld); if (term.to !== null || ten < 36) return null; var due = ten >= T().raceTenure || age >= T().raceAge;
+    var C = CW.Politics.successionCandidates(s); if (C.length < 2) return null;
+    // V0.10.3: çizgiye karşı güçlü aday; aynı dosya, aynı aralık. Yoğun yılda bekler.
+    var op = CW.Heritage && s.line && !CW.Events.busy(s) && CW.Heritage.odds(s, C[0].c).reject >= CW.TUNE.heritage.opAt && CW.Heritage.align(s, C[0].c) < 0.5;
+    if (!op && (!due || C[0].score - C[1].score > T().raceClose) || s.decisions.some(function (d) { return d.ev === 'succession' || d.ev === 'heir_race'; })) return null;
+    return { a: C[0].c.id, b: C[1].c.id, age: age, ten: Math.floor(ten / 12), strong: s.power >= 60 ? 1 : 0, op: op ? 1 : 0 };
   };
   var ok2 = function (s, x) { var ok = function (i) { var c = s.chars[i]; return c && c.alive && !c.retired && !c.arrested && s.presidium.indexOf(i) >= 0 && i !== s.leaderId; }; return ok(x.a) && ok(x.b) ? null : 'Adaylardan biri artık Prezidyum\'da değil'; };
   var lift = function (s, c, v) { if (c.goal) c.goal.boost = (c.goal.boost || 0) + v; };
@@ -197,15 +200,16 @@
     id: 'heir_race', title: 'Veliaht yarışı', cat: 'politics', defIdx: 0,
     text: function (s, x) {
       var al = function (i) { var a = L.allies(s, i); return a.length ? ' (yanında ' + names(s, a) + ')' : ''; };
+      if (x.op) return 'Sekreterlik uyarıyor: en güçlü halef adayı ' + nm(s, x.a) + al(x.a) + ' Moskova\'nın çizgisinden (' + CW.Line.NAME[CW.Line.cur(s)].toLocaleLowerCase('tr') + ') farklı düşünüyor. Neden: ' + (CW.Heritage.odds(s, s.chars[x.a]).why.slice(0, 2).join(', ') || 'kendi görüşü') + '. Başa geçerse çizgiyi reddetmesi beklenir. En yakın rakibi ' + nm(s, x.b) + al(x.b) + '.';
       return (x.strong ? 'Liderliğiniz güçlü; tam da bu yüzden kimse sizinle değil, sizden sonrası için yarışıyor. ' : 'Prezidyum sizden sonrasını konuşuyor. ') + 'Neden şimdi: ' + (x.age >= T().raceAge ? x.age + ' yaşındasınız' : x.ten + ' yıldır görevdesiniz') + ' ve iki adayın desteği birbirine yakın. ' + nm(s, x.a) + al(x.a) + ' ile ' + nm(s, x.b) + al(x.b) + ' şimdiden taraftar topluyor.';
     },
     opts: function (s, x) {
       return [
-        { t: 'Kimseyi öne çıkarma, yarış sürsün', now: 'Liderlik gücü −1; ikisi de taraftar toplamayı sürdürür.', later: 'Liderliğiniz zayıflarsa liderliğe oynayan adayın desteği daha hızlı büyür.', eff: function (s2, x2) { s2.power = Math.max(0, s2.power - 1); if (!ok2(s2, x2)) { lift(s2, s2.chars[x2.a], 3); lift(s2, s2.chars[x2.b], 3); } } },
-        { t: nm(s, x.a) + ' veliaht olsun', ok: ok2, now: nm(s, x.a) + ' memnun; ' + nm(s, x.b) + ' ve müttefikleri kırgın.', later: 'Halef seçiminde adaylığı güçlenir. Ama siz zayıflarsanız en hazır rakip de o olur.', eff: function (s2, x2) { pick(s2, x2, 'a', 'b'); } },
-        { t: nm(s, x.b) + ' veliaht olsun', ok: ok2, now: nm(s, x.b) + ' memnun; ' + nm(s, x.a) + ' ve müttefikleri kırgın.', later: 'Halef seçiminde adaylığı güçlenir. Ama siz zayıflarsanız en hazır rakip de o olur.', eff: function (s2, x2) { pick(s2, x2, 'b', 'a'); } },
+        { t: 'Dengele: kimseyi öne çıkarma, yarış sürsün', now: 'Liderlik gücü −1; ikisi de taraftar toplamayı sürdürür.', later: 'Liderliğiniz zayıflarsa liderliğe oynayan adayın desteği daha hızlı büyür.', eff: function (s2, x2) { s2.power = Math.max(0, s2.power - 1); if (!ok2(s2, x2)) { lift(s2, s2.chars[x2.a], 3); lift(s2, s2.chars[x2.b], 3); } } },
+        { t: 'Destekle: ' + nm(s, x.a) + ' veliaht olsun', ok: ok2, now: nm(s, x.a) + ' memnun; ' + nm(s, x.b) + ' ve müttefikleri kırgın.', later: 'Halef seçiminde adaylığı güçlenir. Ama siz zayıflarsanız en hazır rakip de o olur.', eff: function (s2, x2) { pick(s2, x2, 'a', 'b'); } },
+        { t: 'Destekle: ' + nm(s, x.b) + ' veliaht olsun', ok: ok2, now: nm(s, x.b) + ' memnun; ' + nm(s, x.a) + ' ve müttefikleri kırgın.', later: 'Halef seçiminde adaylığı güçlenir. Ama siz zayıflarsanız en hazır rakip de o olur.', eff: function (s2, x2) { pick(s2, x2, 'b', 'a'); } },
         { t: 'İkisini de uyar: halef konusu kapandı', ok: ok2, now: 'Liderlik gücü +3; ikisi de kırılır.', later: 'Ortak kırgınlık, iki rakibi aynı ittifakta buluşturabilir.', eff: function (s2, x2) { s2.power = Math.min(100, s2.power + 3); ['a', 'b'].forEach(function (k) { L.recall(s2, s2.chars[x2[k]], 'heirstop', -4, 'halef tartışmasının kapatılması'); }); } }
-      ];
+      ].concat(x.op ? [{ t: 'Önünü kes: ' + nm(s, x.a) + ' Prezidyum\'dan çıkarılsın', danger: true, ok: function (s2, x2) { var c = s2.chars[x2.a]; return ok2(s2, x2) || L.veto(s2, x2.a) || (c.amb > 0.7 && s2.power < 35 ? 'Prezidyum çoğunluğu bunu desteklemiyor (liderlik gücü 35 altında)' : null); }, now: CW.DATA.factions[s.chars[x.a].faction].name + ' hizbi öfkelenir ve zayıflar; müttefikleri bunu unutmaz.', later: 'Çizginin devam etme şansı artar. Yerini Sekreterlik kadro politikasına göre doldurur.', eff: function (s2, x2) { CW.Politics.demote(s2, x2.a, false); } }] : []);
     }
   };
   L.succession = function (s, c) { return T().succ * L.following(s, c.id) + (c.heir ? T().heir : 0); };
@@ -217,7 +221,7 @@
   };
   L.memView = function (s, c) { return (c.mem || []).filter(function (m) { return Math.abs(weight(s, m)) >= 1; }).map(function (m) { return { txt: m.txt, v: CW.round(weight(s, m), 0), t: m.t }; }).sort(function (a, b) { return Math.abs(b.v) - Math.abs(a.v); }); };
   // Karar seçeneğinin Prezidyum'daki karşılığı (yalnızca gerçekten uygulanan etkiler)
-  L.OPT = { sat_crisis: { 2: 'satCrush', 3: 'satCrush' } };
+  L.OPT = { destalin: { 0: 'destalin' }, sat_crisis: { 2: 'satCrush', 3: 'satCrush' } };
   L.optLine = function (s, d, i) {
     if (d.ev === 'amb_challenge' && i > 0 || d.ev === 'amb_denounce' && i === 1) { var id = d.ev === 'amb_challenge' ? d.ctx.c : d.ctx.tgt; return s.chars[id] ? L.removeNote(s, id) : ''; }
     var k = L.OPT[d.ev] && L.OPT[d.ev][i], S = k ? L.stance(s, k) : null; if (!S) return '';

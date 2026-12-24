@@ -86,7 +86,7 @@
     var aut = (s.inst.economy.autonomy - 1) * 0.01;
     // V0.8.1: kıtlığın gerçek sonuçları — alınacak mal yoksa çalışma isteği düşer; kronik kıtlık bunu kalıcılaştırır
     var TS = CW.TUNE.short; e.shortDrag = Math.min(TS.dragMax, TS.dragSlope * Math.max(0, (e.shortage || 0) - TS.dragKnee) + TS.dragChronic * (e.shortAcc || 0)); // en fazla %6 (kalibrasyon: kıtlık sarmalı yaratmamalı)
-    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag;
+    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag + (CW.Line ? CW.Line.eff(s, 'eff') : 0); // V0.10.3: teknokrat çizginin küçük artısı
   };
 
   // V0.9 (§13.4): keşif ile ekonomide kullanım ayrı süreçler. Üretim verimliliği araştırma düzeyinden değil yaygınlaşma
@@ -127,6 +127,9 @@
     var confidence = 1 / (1 + stress), liquid = Math.max(0, e.M) * C.liquidShare * confidence;
     return { confidence: confidence, available: liquid, monthly: Math.min(liquid, (nominal * C.savingShare / 12 + due) * confidence) };
   };
+  // V0.10.3: enflasyonun bütçe kaynağı. Ölçüm: açık sürerken faiz artırmak 3–4 yıl sonra ters tepiyor; kalıcı düşüş açığın kapanmasıyla geliyor.
+  var bigGap = function (e) { var B = e.budget; return !!B && B.bal < -0.01 * e.gdp * e.P; };
+  E.inflWhy = function (s) { var e = s.econ, f = e.finance; if (!bigGap(e)) return ''; var p = f && f.emission > 0 ? f.emission * 12 / (e.gdp * e.P) : 0; return 'Bütçe açığı GSYH\'nin ' + CW.pct(-e.budget.bal / (e.gdp * e.P), 1) + ' kadarı' + (p > 0.002 ? '; yılda GSYH\'nin ' + CW.pct(p, 1) + ' kadar para basılıyor.' : '.'); };
   E.financing = function (e, B) {
     var bal = B.bal / 12, due = (B.principalDue || 0) / 12, cash = Math.max(0, e.treasury || 0);
     var gap = Math.max(0, due - bal), draw = Math.min(cash, gap), deposit = Math.max(0, bal - due);
@@ -572,14 +575,14 @@
     if (e.reserves < 400) add('fx', 3, 'Döviz rezervleri kritik (' + CW.fmt(e.reserves) + ' milyon $)', 'İthalat ve dış borç servisi ihracat gelirlerini aşıyor.');
     if (e.growth < 0.02) add('growth', 2, 'Büyüme yavaşladı (' + CW.pct(e.growth) + ')', 'Planlama karmaşıklığı (' + CW.pct(-e.drag) + '), bürokratik durgunluk (' + CW.pct(-e.stag) + ') ve azalan sermaye getirisi.' + (e.shock > 0.01 ? ' Reform geçiş şoku sürüyor.' : ''));
     if (e.energyBal < 1) add('energy', 2, 'Enerji açığı', 'Sanayi talebi enerji üretimini aşıyor; sanayi çıktısı kısılıyor.');
-    if (e.inflY > 0.06) add('infl', 2, 'Enflasyon ' + CW.pct(e.inflY), 'Esnek fiyatlı sektörlerde para arzı mal arzından hızlı büyüyor.');
+    if (e.inflY > 0.06) add('infl', 2, 'Enflasyon ' + CW.pct(e.inflY), E.inflWhy(s) || 'Esnek fiyatlı sektörlerde para arzı mal arzından hızlı büyüyor.');
     var debtGdp = (e.domDebt) / (e.gdp * e.P); if (debtGdp > 0.5) add('debt', 2, 'İç borç GSYH\'nin ' + CW.ek(CW.pct(debtGdp, 0), 'si'), 'Faiz yükü ' + CW.fmt(B.exp.interest, 1) + ' milyar ruble.');
     var has = function (id) { return out.some(function (p) { return p.id === id; }); };
     if (has('short') || has('food')) pk.push({ id: 'consumer_push', name: 'Tüketime öncelik paketi', desc: 'Yatırımların %8\'i ağır sanayi ve savunmadan tüketim malları, konut ve tarıma kaydırılır. Etkisi 1–2 yılda görülür.' });
-    if (has('short') || has('infl')) pk.push({ id: 'tighten', name: 'Para sıkılaştırma', desc: 'Faiz +2 puan, açığın para basılarak finansmanı %20\'ye iner. Kıtlık/enflasyon azalır, borç faizi artar.' });
+    if (has('short') || has('infl')) pk.push({ id: 'tighten', name: 'Para sıkılaştırma', desc: 'Faiz +2 puan, açığın para basılarak finansmanı %20\'ye iner. Kıtlık/enflasyon azalır, borç faizi artar.' + (bigGap(e) ? ' Bütçe açığı sürerse birkaç yıl içinde ters teper.' : '') });
     if (has('short') && s.laws.prices === 0) pk.push({ id: 'price_adjust', name: 'Resmî fiyat düzeltmesi', desc: 'Devlet fiyatları %10 artırılır: para fazlası emilir ama halk memnuniyeti düşer.' });
     if (has('food')) pk.push({ id: 'grain_buy', name: 'Acil tahıl alımı', desc: 'Rezervlerden 300 milyon $ ile dış piyasadan tahıl alınır.' });
-    if (has('deficit') || has('debt')) pk.push({ id: 'austerity', name: 'Mali disiplin', desc: 'Devlet yatırımı −2 puan, savunma −1 puan. Açık kapanır, büyüme yavaşlar.' });
+    if (has('deficit') || has('debt') || has('infl') && bigGap(e)) pk.push({ id: 'austerity', name: 'Mali disiplin', desc: 'Devlet yatırımı −2 puan, savunma −1 puan. Açık kapanır, büyüme yavaşlar.' });
     if (has('fx')) pk.push({ id: 'export_push', name: 'Döviz seferberliği', desc: '50 ton altın satışı, tüketim malı ithalatının durdurulması, enerji yatırımına öncelik.' });
     if (has('growth') && s.laws.planning === 0) pk.push({ id: 'reform_hint', name: 'Ekonomik yönetim reformu öner', desc: 'İşletme özerkliği reformunu siyaset masasına taşı (Siyaset → Reform paketleri).' });
     if (has('energy')) pk.push({ id: 'energy_push', name: 'Enerji önceliği', desc: 'Enerji sektörünün yatırım payı artırılır.' });
@@ -641,7 +644,8 @@
       o.push({ id: 'energy_push', name: 'Enerji sektörüne öncelik', cost: 'Sanayi ve konut yatırımından kaydırma', time: '12–24 ay', expect: 'Enerji üretimi artar; sanayi kısıntısı biter', risk: 'Tüketim malı arzı yavaşlar.' });
       keep('Enerji açığı sanayi çıktısını kısmaya devam eder.');
     } else if (pid === 'infl') {
-      o.push({ id: 'tighten', name: 'Para basımını kıs, faizi artır', cost: 'Borçlanma maliyeti', time: '3–6 ay', expect: 'Enflasyon geriler', risk: 'Faiz yükü.' });
+      o.push({ id: 'tighten', name: 'Para basımını kıs, faizi artır', cost: 'Borçlanma maliyeti', time: '3–6 ay', expect: 'Enflasyon ilk yıllarda geriler', risk: bigGap(e) ? 'Bütçe açığı sürüyor: tahvil faizi birikir, piyasa doyunca para yine basılır ve enflasyon birkaç yıl sonra daha yüksek döner.' : 'Faiz yükü.' });
+      if (bigGap(e)) o.push({ id: 'austerity', name: 'Açığı kapat: yatırım ve savunmayı kıs', cost: 'Devlet yatırımı −2, savunma −1 puan', time: '12–24 ay', expect: 'Para basma ihtiyacı azalır; enflasyondaki düşüş kalıcı olur', risk: 'Büyüme yavaşlar; ordu ve teknokratlar tepkili.' });
       keep('Fiyatlar artmaya devam eder; 12 aylık ortalama %5\'i aştıkça hayat pahalılığı memnuniyeti düşürür.');
     } else {
       o.push({ id: 'invest_up', name: 'Büyümeyi hızlandır: devlet yatırımını artır', cost: 'Yılda ~' + CW.fmt(0.02 * e.gdp * e.P, 1) + ' milyar ₽', time: '12–36 ay', expect: 'Sermaye birikimi', risk: 'Bütçe dengesi bozulabilir.' });

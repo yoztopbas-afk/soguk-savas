@@ -30,7 +30,7 @@
       [(s.flags.secessions || 0) < 2, 'Birlik\'ten ayrılan cumhuriyetler var'],
       [s.satisfaction >= 45, 'memnuniyet ' + CW.fmt(s.satisfaction, 1) + ' (en az 45)'],
       [e.lsSlow ? e.ls >= e.lsSlow : e.growth > 0, 'yaşam standardı son yılların ortalamasının altında'], // aylık büyüme gürültüsüne bağlı değil
-      [inf < mx, '12 aylık enflasyon ' + CW.pct(inf) + ' (' + CW.pct(mx, 0) + ' altında olmalı)']
+      [inf < mx, '12 aylık enflasyon ' + CW.pct(inf) + ' (' + CW.pct(mx, 0) + ' altında olmalı)' + (CW.Economy.inflWhy(s) ? '. ' + CW.Economy.inflWhy(s) + ' Kalıcı yol: açığı kapatmak ve para basımını kısmak' : '')]
     ];
   };
   // ---------- C1: zafer yolları ----------

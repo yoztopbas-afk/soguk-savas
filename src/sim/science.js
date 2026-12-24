@@ -143,7 +143,7 @@
     var credT = CW.clamp(0.75 - Math.max(0, gap) * 1.2 + 0.03 * s.laws.press, 0.1, 0.95);
     c.cred += (credT - c.cred) * 0.05;
     var softT = 22 + 45 * ratio + (e.growth - u.growth) * 250 + c.prestige * 0.8 + (c.buzz || 0) + c.cred * 15 - [8, 3, 0, 0][s.laws.security]
-      - 45 * (1 - Math.exp(-Math.max(0, CW.Memory.reputation(s, 'SU')) / 1200)) + (c.exchange ? 3 : 0) + (c.fairs ? 2 : 0) + (c.film ? 2 : 0) + c.sports + c.prop * 2 * c.cred + e.policy.culture * 1000 - (c.filmEmbargoWest ? 2 : 0);
+      - 45 * (1 - Math.exp(-Math.max(0, CW.Memory.reputation(s, 'SU')) / 1200)) + (c.exchange ? 3 : 0) + (c.fairs ? 2 : 0) + (c.film ? 2 : 0) + c.sports + c.prop * 2 * c.cred + e.policy.culture * 1000 - (c.filmEmbargoWest ? 2 : 0) + (CW.Line ? CW.Line.eff(s, 'soft') : 0);
     c.soft += (CW.clamp(softT, 0, 100) - c.soft) * 0.06; c.soft = CW.clamp(c.soft, 0, 100);
     c.buzz = (c.buzz || 0) * 0.9; c.prestige *= 0.996; c.usPrestige = (c.usPrestige || 0) * 0.996;
     // Olimpiyatlar

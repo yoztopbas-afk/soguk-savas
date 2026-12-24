@@ -115,6 +115,7 @@
     if (f === 'reform' || f === 'techno') { var sat = (s.satisfaction - 50) * 0.3; t += sat; why.push(['Halk memnuniyeti', sat]); }
     if (s.satisfaction < 30 && f !== 'reform' && f !== 'techno') { var ds = -(30 - s.satisfaction) * 0.4; t += ds; why.push(['Halk huzursuzluğu ve düzen kaygısı', ds]); }
     if (f === 'hard' && s.flags.destalin) { t -= 12; why.push(['Destalinizasyon', -12]); }
+    var lna = CW.Line ? CW.Line.app(s, f) : 0; if (lna) { t += lna; why.push(['Moskova\'nın çizgisi', lna]); } // V0.10.3
     var pres = (s.culture.prestige || 0) * 0.3; t += pres; why.push(['Uluslararası prestij', pres]);
     var pcr = s.plan && s.plan.cred ? s.plan.cred * ({ appar: 1, techno: 0.8, hard: 0.6 }[f] || 0.3) : 0; t += pcr; why.push(['Beş yıllık planın itibarı', pcr]); // V0.8.7
     var sh = s.factions[f].shock || 0; why.push(['Son kararlar', sh]);
@@ -194,7 +195,7 @@
   Po.progressTerm = function (s) { var e = s.econ; if (!e.lsSlow) return 0; var gr = (e.ls / e.lsSlow - 1) / 5; return CW.clamp((gr - 0.015) * 200, -5, 5); };
   Po.expectStep = function (s) {
     var e = s.econ, L = s.laws;
-    e.expect += (e.ls * (1.012 + 0.03 * L.press + 0.02 * (s.culture.exchange ? 1 : 0) + (s.culture.filmEmbargoSU ? -0.01 : 0.01)) - e.expect) * 0.015;
+    e.expect += (e.ls * (1.012 + (CW.Line ? CW.Line.eff(s, 'exp') : 0) + 0.03 * L.press + 0.02 * (s.culture.exchange ? 1 : 0) + (s.culture.filmEmbargoSU ? -0.01 : 0.01)) - e.expect) * 0.015;
   };
 
   Po.month = function (s) {
@@ -215,7 +216,7 @@
       r.sat += (CW.clamp(tgt, 0, 100) - r.sat) * 0.12; r.shock = (r.shock || 0) * 0.9;
       var tTrust = 55 + (r.sat - 50) * 0.6 - r.nat * 0.35 + L.federal * 6 + r.autonomy * 6 - (r.repressed || 0) + (CW.Empire ? CW.Empire.trustOff(r) * 0.5 + (r.voice ? 5 : 0) : 0);
       r.trust += (CW.clamp(tTrust, 0, 100) - r.trust) * 0.05;
-      var natT = r.nat + (L.press >= 3 ? 0.25 : L.press >= 2 ? 0.08 : -0.03) + (r.trust < 40 ? 0.1 : -0.05) - (r.autonomy * 0.03) + (r.repressed ? 0.05 : 0) + (CW.USPol ? CW.USPol.infoNat(s, r) : 0) + (CW.Real ? CW.Real.demoNat(s, r) : 0);
+      var natT = r.nat + (L.press >= 3 ? 0.25 : L.press >= 2 ? 0.08 : -0.03) + (r.trust < 40 ? 0.1 : -0.05) - (r.autonomy * 0.03) + (r.repressed ? 0.05 : 0) + (CW.USPol ? CW.USPol.infoNat(s, r) : 0) + (!russian && CW.Line ? CW.Line.eff(s, 'nat') : 0) + (CW.Real ? CW.Real.demoNat(s, r) : 0);
       if (!russian) { if (r.nat0 === undefined) r.nat0 = Math.max(10, r.nat); var floor = r.nat0 * (r.econ ? 0.7 : 0.45) + (s.dissent || 0) * 0.12; if (natT < floor) natT += (floor - natT) * 0.03; r.nat = CW.clamp(natT, 0, 100); } else r.nat = CW.clamp(r.nat + (L.press >= 3 && s.flags.russianSov ? 0.1 : -0.02), 0, 100);
       r.wealth += 0.0004 * r.invest + 0.0001 * (e.growth - 0.02) * 10;
       r.repressed = Math.max(0, (r.repressed || 0) - 0.3);
@@ -232,6 +233,7 @@
     var secHead = s.chars[s.inst.security.head];
     var ctl = [86, 72, 56, 42][L.security] + s.econ.policy.intel * 600 - 3 * L.press - s.unrest * 0.5 + (s.partySupport - 50) * 0.15 + (secHead && secHead.loyal > 50 ? 4 : -8);
     ctl -= 10 * Math.max(0, (s.econ.shortage || 0) - 0.3); // V0.8.1: karaborsa ve yolsuzluk
+    ctl += CW.Line ? CW.Line.eff(s, 'ctl') : 0; // V0.10.3: çizginin artısı ya da eksisi
     ctl -= (s.flags.erosion || 0); // V0.5.3: kronik hoşnutsuzlukla aşınan dayanak
     s.control += (CW.clamp(ctl, 5, 100) - s.control) * 0.1;
     // Hizipler
@@ -249,7 +251,7 @@
     // Liderlik gücü
     var loyalHeads = Object.keys(s.inst).filter(function (k) { var h = s.chars[s.inst[k].head]; return h && h.loyal > 55; }).length;
     var tenure = (s.t - s.leaders[s.leaders.length - 1].from) / 12;
-    var pt = 20 + 0.35 * s.partySupport + 3 * loyalHeads + Math.min(15, tenure * 2) + [0, 10, 20][L.leadership] + (secHead && secHead.loyal > 55 ? 6 : -6) - (L.participation >= 2 ? 8 : 0);
+    var pt = 20 + 0.35 * s.partySupport + 3 * loyalHeads + Math.min(15, tenure * 2) + [0, 10, 20][L.leadership] + (secHead && secHead.loyal > 55 ? 6 : -6) - (L.participation >= 2 ? 8 : 0) + (CW.Line ? CW.Line.eff(s, 'pow') : 0);
     s.power += (CW.clamp(pt, 0, 100) - s.power) * 0.05;
     // Kurumların adları
     Po.instNames(s);
@@ -306,8 +308,8 @@
   };
   Po.available = function (s) { var y = CW.year(s.t); return Object.values(s.chars).filter(function (c) { return c.alive && !c.retired && !c.arrested && c.from <= y && CW.age(s, c) >= 30; }); };
   Po.bestFor = function (s, inst) {
-    var sk = D.institutions[inst].skill;
-    var c = Po.available(s).filter(function (x) { return !x.office && !x.dismissed && x.id !== s.leaderId; }).sort(function (a, b) { return (b.sk[sk] + b.loyal / 25) - (a.sk[sk] + a.loyal / 25); });
+    var sk = D.institutions[inst].skill, R = function (x) { var b = x.sk[sk] + x.loyal / 25; return CW.Heritage ? CW.Heritage.rank(s, x, x.sk[sk], b) : b; }; // V0.10.3: kadro politikası
+    var c = Po.available(s).filter(function (x) { return !x.office && !x.dismissed && x.id !== s.leaderId; }).sort(function (a, b) { return R(b) - R(a); });
     if (!c.length) { Po.genChar(s); return Po.bestFor(s, inst); }
     return c[0];
   };
@@ -320,13 +322,13 @@
     s.chars[id] = c; return c;
   };
   Po.renewPresidium = function (s) {
-    var y = CW.year(s.t);
+    var y = CW.year(s.t), R = function (x) { var b = x.sk.adm + x.amb * 4 + (x.office ? 2 : 0); return CW.Heritage ? CW.Heritage.rank(s, x, x.sk.adm, b) : b; };
     while (s.presidium.length < 9) {
       var SCI = ['keldysh', 'kurchatov', 'korolev', 'nesmeyanov', 'sakharov', 'glushkov'];
       var cand = Po.available(s).filter(function (c) { return s.presidium.indexOf(c.id) < 0 && c.id !== s.leaderId && CW.age(s, c) >= 40 && c.from <= y && SCI.indexOf(c.id) < 0 && CW.age(s, c) < 75; })
-        .sort(function (a, b) { return (b.sk.adm + b.amb * 4 + (b.office ? 2 : 0)) - (a.sk.adm + a.amb * 4 + (a.office ? 2 : 0)); });
+        .sort(function (a, b) { return R(b) - R(a); });
       var c = cand[0] || Po.genChar(s);
-      s.presidium.push(c.id); CW.note(s, 'politics', c.name + ' Prezidyum\'a girdi', D.factions[c.faction].name, 'institutions');
+      s.presidium.push(c.id); if (CW.Heritage) CW.Heritage.onFill(s, c); CW.note(s, 'politics', c.name + ' Prezidyum\'a girdi', D.factions[c.faction].name, 'institutions');
     }
     if (s.presidium.indexOf(s.leaderId) < 0 && CW.leader(s).alive !== false && !CW.leader(s).retired && !CW.leader(s).arrested) s.presidium.unshift(s.leaderId); // V0.9: ölü lider halef seçilene kadar geri eklenmez
   };
@@ -337,6 +339,7 @@
   };
   Po.setLeader = function (s, id, how) {
     var c = s.chars[id]; if (!c || !c.alive || c.retired || c.arrested) return CW.fail('Geçersiz aday');
+    var her = CW.Heritage ? CW.Heritage.before(s, c) : null; // V0.10.3: önceki çizgi, kadro ve ülkenin durumu
     if (s.leaders[s.leaders.length - 1].to === null) Po.endTerm(s, how || 'görevden ayrıldı');
     if (CW.Alliance) CW.Alliance.newLeader(s, c);
     delete c.dismissed; c.goal = { k: 'steady', tgt: null, prog: 0, mood: 0, since: s.t };
@@ -345,6 +348,7 @@
     s.power = Math.max(25, s.power * 0.5);
     Object.keys(s.factions).forEach(function (f) { s.factions[f].shock = (s.factions[f].shock || 0) + (f === c.faction ? 10 : 0); });
     CW.Memory.leaderChanged(s, 'SU');
+    if (CW.Heritage) CW.Heritage.onLeader(s, c, her);
     Po.recalc(s);
     CW.hist(s, c.name + ' Sovyetler Birliği\'nin yeni lideri oldu.', 3, 'politics');
     CW.news(s, c.name + ' Sovyet yönetiminin başına geçti', { su: 'Merkez Komitesi oybirliğiyle ' + CW.ek(c.name, 'i') + ' seçti; parti ve halk birliği sağlam.', west: 'Kremlin\'de yeni dönem: ' + c.name + ' iktidarda. Batılı analistler politika değişikliği bekliyor.', nam: 'Moskova\'da yönetim değişikliği bağlantısız ülkelerde dikkatle izleniyor.' }, 3, 'politics');
@@ -353,7 +357,8 @@
   Po.successionCandidates = function (s) {
     return s.presidium.map(function (id) { return s.chars[id]; }).filter(function (c) { return c && c.alive && !c.retired && !c.arrested && !c.dismissed && c.id !== s.leaderId && CW.age(s, c) < 82; })
       .map(function (c) { var f = s.factions[c.faction]; return { c: c, score: f.str * 100 * (f.app / 50) + c.sk.adm * 2 + c.amb * 10 + (c.goal && c.goal.k === 'throne' ? c.goal.prog * 0.3 : 0) + (CW.Alliance ? CW.Alliance.succession(s, c) : 0) }; })
-      .sort(function (a, b) { return b.score - a.score; }).slice(0, 4);
+      .sort(function (a, b) { return b.score - a.score; }).slice(0, 4)
+      .map(function (x, i, A) { if (i && CW.Heritage) x.score = A[0].score - (A[0].score - x.score) * CW.Heritage.spread(s); return x; }); // V0.10.3: yetenekli kadroda kimse veliaht olarak hazırlanmaz, adaylar yakınlaşır
   };
 
   // --- Oyuncu eylemleri: atama, Prezidyum, tasfiye ---
@@ -377,7 +382,7 @@
     CW.hist(s, c.name + ' atandı: ' + I.name + (old ? ' (' + old.name + ' görevden alındı)' : ''), 2, 'politics');
     return CW.ok(c.name + ' göreve başladı.');
   };
-  Po.vacateOffice = function (s, k) { var b = Po.bestFor(s, k); s.inst[k].head = b.id; b.office = k; };
+  Po.vacateOffice = function (s, k) { var b = Po.bestFor(s, k); s.inst[k].head = b.id; b.office = k; if (CW.Heritage) CW.Heritage.onFill(s, b); };
   Po.setAutonomy = function (s, inst, lvl) { lvl = +lvl; if (!s.inst[inst] || [0, 1, 2].indexOf(lvl) < 0) return CW.fail('Geçersiz'); s.inst[inst].autonomy = lvl; return CW.ok(); };
   Po.setAuto = function (s, inst, on) { if (!s.inst[inst]) return CW.fail('Geçersiz'); s.inst[inst].auto = !!on; return CW.ok(); };
   Po.promote = function (s, cid) {

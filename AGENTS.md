@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 371 test (V0.10.2), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 389 test (V0.10.3), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -91,6 +91,11 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10.2 halkın beklentisi: `Society.quality` (memnuniyet kalemi `qual`); eksi tarafı `TUNE.soc.qualMin` ile sınırlıdır. "Halk şu an ne istiyor" satırı yalnız `Society.want` ile yazılır.
 - V0.10.2 seçim: yeni başkanın onayı `US.election` içinde oy payından gelir (`TUNE.uspres`); büyüme bonusu verilmez, etki `USPol.voteOdds` üzerindendir. ABD ölçümlerinde en az 12, tercihen 24 farklı şans kullanın; altı şans yanıltıcıdır.
 - V0.10.2 tempo: bir yılda `TUNE.pace.quiet` dosya geldiyse aciliyeti olmayan ülke talepleri bekler (`Events.busy`). Yeni tekrarlı ve acil olmayan dosya eklerken aynı denetimi kullanın.
+- V0.10.3 çizgi `CW.Line` (`sim/line.js`, `s.line`): Moskova'nın çizgisi yasa ve kararlardan hesaplanır, oyuncuya seçtirilmez; yeni etki adlandırılmış neden kalemi olarak eklenir. Uyduların çizgisi yalnız `s.sats[].lt`'dir, ikinci bir alan kurulmaz. Sosyalist olmayan ülkeden uyum beklenmez; ittifaka ve Comecon'a uyum şartı konmaz.
+- V0.10.3 uyumsuzluk krizleri `sim/blocline.js` (`Bloc.KINDS` revision/movement/dispute): eşik `Bloc.need` ile geçmiş krizlere göre yükselir (aynı ülke, tür ve ikili). Çin, Polonya, Macaristan ve Prag olayları beklerken ya da yeni yaşanmışken aynı konu açılmaz. Katsayılar `TUNE.bloc`; değişiklikte 24 kampanyanın ülke ve tür dağılımı raporlanır.
+- V0.10.3 kadro ve miras `CW.Heritage` (`sim/heritage.js`, `TUNE.heritage`): kadro ayarı yalnız Sekreterliğin doldurduğu yerde geçerlidir, elle atamaya dokunmaz; Dengeli ayar V0.10.2 seçimini aynen yapar. Ekrandaki "Çizginin devamı" ile gerçek kura aynı işlevden (`Heritage.odds`) gelir. Yeni lider yasayı kendiliğinden değiştirmez. Karşılaştırma: `tools/measure-cadre.cjs`.
+- V0.10.3 enflasyon: neden metni `Economy.inflWhy`'dan gelir (sorun kartı ve reform zaferi koşulu). Bütçe açığı sürerken faiz artırmak kalıcı çözüm diye sunulmaz. Reform zaferinin %10 eşiği (`TUNE.infl.reformMax`) ölçülmeden değiştirilmez.
+- V0.10.3 önizleme: `festivalCost` ile yapılan tek seferlik gider "Tek seferlik gider" diye yazılır, yıllık bütçe etkisi diye gösterilmez.
 - V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.

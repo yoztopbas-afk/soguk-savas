@@ -176,12 +176,23 @@
       // V0.10.2: konut, mal ve hizmet kalitesi. Beklenen düzey = 1 + eğim × aşama (1953 = 1); kalem en çok ± qualMax × aşama / 3
       hous: 0.45, goods: 0.4, serv: 0.35, qualK: 2.5, qualMax: 8, qualMin: 0.3 }, // qualMin: karşılanmayan beklentinin aşama başına en büyük eksisi
     // --- V0.10: çok aşamalı blok içi krizler (bloc.js) — KALİBRASYON ---
-    bloc: { thr: 38, up: 0.3, rest: 30, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22, breach: 5, trustDrop: 25 }, // breach: uzlaşmayı bozan Moskova adımının en az ağırlığı; trustDrop: uzlaşmayı yeniden açan güven kaybı
+    bloc: { thrGo: 100, sameGap: 72, pairGap: 144, fade: 240, again: 55, againKind: 40, againPair: 220, againOpen: 90, // V0.10.3: krizin açılma eşiği; aynı ülke ya da konu, aynı ikili için en az ara (ay); geçmiş krizlerin sönümü ve eşiğe katkısı
+      ln: { destalin: 54, partial: 18, scriptGap: 36 }, // blocline.js: Stalin'in reddinin ve genel eleştirinin sert partilerde uyandırdığı tepki; senaryolu olaydan sonraki ara (ay)
+      thr: 38, up: 0.3, rest: 30, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22, breach: 5, trustDrop: 25 }, // breach: uzlaşmayı bozan Moskova adımının en az ağırlığı; trustDrop: uzlaşmayı yeniden açan güven kaybı
     // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği
     // --- V0.10: Prezidyum hafızası ve ittifakları (alliance.js) — KALİBRASYON ---
     alli: { half: 48, memMax: 14, join: 4, stick: 1.5, leadAmb: 0.45, turnAt: 72, ally: 5, voteMax: 8, succ: 7, heir: 14, heirBoost: 6, raceGap: 96, raceTenure: 96, raceAge: 68, raceClose: 14,
       // İttifakın siyasi gücü: yasa oylamasında kişi başına ağırlık ve tavan; kırgınlığın ölçüsü; atamaya itiraz eşikleri; siyasi fatura koşulları; ortak kırgınlığın meydan okumaya katkısı; yarışı kaybeden önderin yeni lidere karşı ilk desteği
       lawK: 0.018, lawMax: 0.09, lawMin: 0.15, hostAt: 60, hostSpan: 30, vetoHost: 0.35, vetoPower: 50, demGap: 48, demAge: 12, demHost: 0.3, demPart: 0.55, resentK: 0.45, resentMax: 14, loserBoost: 12 }, // hafızanın yarı ömrü (ay); ittifak eşiği; müttefik başına liderlik desteği ve halef puanı; veliaht yarışı koşulları
+    // --- V0.10.3: Moskova'nın çizgisi ve uyum (line.js) — KALİBRASYON ---
+    line: { speed: 0.035, lead: 5, trust: 3, mood: 2, // aylık yaklaşma; çizgi değişimi için fark; bir uyum puanının güvene ve uydudaki halk havasına etkisi
+      congMax: 14, congHalf: 36, congHold: 0.5, congCost: 0.6, // kongrenin en yüksek ağırlığı, yarı ömrü (ay), çizgiyi tutma payı, gideri (milyar ₽)
+      schHalf: 48, schCost: 0.15, wingCost: 0.4 }, // kadro eğitiminin yarı ömrü; eğitim (ülke büyüklüğüyle artar) ve yakın kanat gideri (milyar ₽)
+    // --- V0.10.3: kadro politikası ve liderin mirası (heritage.js) — KALİBRASYON ---
+    heritage: { wLine: 10, fillShock: 1.5, skillGap: 0.5, temp: 8, half: 60, opAt: 0.32, // sadık kadroda çizgi yakınlığının ağırlığı; her atamada öteki hiziplerin kırgınlığı; yetenekli kadroda adaylar arası farkın daralması; halef şansının keskinliği; tutumun yarı ömrü (ay); veliaht dosyasını açan ret ihtimali
+      r0: 0.02, rView: 0.5, rBad: 0.22, rAmb: 0.18, rCadre: 0.55, rCong: 0.12, rMin: 0.03, rMinAmb: 0.12, rMax: 0.85, // çizgiyi reddetme ihtimali: görüş farkı, kötü durum, hırs; kadro ve kongre düşürür; taban ve tavan
+      k0: 0.7, kView: 0.55, kCadre: 0.5, kBad: 0.2, // reddetmeyen liderin çizgiyi aynen sürdürme payı
+      keep: 5, fix: 6, reject: 12 }, // tutumun çizgi hesabına kattığı puan
     // --- V0.10: ülkelerin stratejik hedefleri (goals.js) — KALİBRASYON ---
     goals: { min: 0.35, balance: 35, leadDrift: 1.5 }, // hedef eşiği; bağlantısız ülkenin denge aradığı güven farkı; önderlik isteyen ortağın yıllık soğuması
     // --- V0.10: karar zincirleri (consequence.js) — KALİBRASYON ---
