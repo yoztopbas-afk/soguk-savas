@@ -60,7 +60,9 @@ Oyun kayıtları tarayıcıda durur ve depoyla taşınmaz. Kullanıcı eski bilg
 - Sonuç: `gh run list --branch v0.10.3`, sonra `gh run view <numara>`.
 - Kayıt uyumluluk testi (`tests/v0941-compat.cjs`) bu iş akışında yoktur; kayıt biçimine dokunulursa ayrıca çalıştırılır.
 
-Son iki koşu:
+Son koşu, `dfa715c` (çizgi hesabı düzeltmesi; son oyun kodu): 15 işin 15'i geçti, unit 389/389, 21 bant 0 sapma, 24 kampanya: https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51538205009
+
+Önceki iki koşu:
 
 - `be1b397` (son koşu): 7 işin 7'si geçti, unit 387/387. Kampanyalar bu commit'te istenmedi: https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51469699567
 - `bcb9cbb` (son oyun kodu): 15 işin 15'i geçti; 21 bant 0 sapma, 24 kampanya: https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51467074105
@@ -80,6 +82,8 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 - Karar önizlemesinde tek seferlik gider artık yıllık bütçe etkisi diye görünmüyor.
 - Ölçümler, `V0.10.3_CHANGELOG.md`, `STATUS.md`, `AGENTS.md` ve ham veriler (`docs/raporlar/v0103-*.json`).
 
+- Çizgi hesabı düzeltmesi (`dfa715c`): ayrıntı günlükte.
+
 **Kaldı:**
 
 - Kullanıcının V0.10.3'ü oynayıp görüş vermesi.
@@ -89,7 +93,7 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 
 - Romanya krizlerin %39'unda taraf (V0.10.2'de %56); ilk kriz hemen hep onun ticaret talebi.
 - Revizyonizm suçlaması çok seyrek: 24 kampanyada 2 kez, ikisi de Arnavutluk'ta.
-- Stalinist ve askerî ölçüm oyunlarının altısından beşi çöküyor.
+- Stalinist ve askerî ölçüm oyunlarının altısından dördü çöküyor.
 - Pasif oyunda bir tohumda en yoğun yıl 23 pencere (V0.10.2'de en çok 18). Yıllık ortalama aynı: 10,7.
 - 2006 kaydı çoğu kampanyada 1,5 MB hedefinin üstünde.
 
@@ -111,7 +115,7 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 
 1. V0.10.3 yayımlandıktan sonra sıradaki sürümün konusu kullanıcıyla kararlaştırılır; yeni dal `main`'den açılır. Aşağıdaki maddeler açık konulardır.
 2. Blok krizlerinde Romanya hâlâ ilk sırada (%39); revizyonizm suçlaması çok seyrek.
-3. Sert Stalinist ve askerî botlar altı kampanyanın beşinde çöküyor (1982–1999). Değiştirmeden önce kullanıcının oynayıp görüş vermesi beklenir.
+3. Sert Stalinist ve askerî botlar altı kampanyanın dördünde çöküyor (1982–1992). Değiştirmeden önce kullanıcının oynayıp görüş vermesi beklenir.
 4. Reformist ve uzlaşmacı oyunlarda yalnız 2 zincir çıkıyor.
 5. 2006 kaydı çoğu kampanyada 1,5 MB hedefinin üstünde.
 
