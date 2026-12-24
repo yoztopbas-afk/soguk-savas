@@ -1,6 +1,16 @@
-# Durum (STATUS) — V0.10.3.1
+# Durum (STATUS) — V0.10.4
 
-## V0.10.3.1 — 24 Aralık 2026 (main'e birleşti, PR #10; etiket ve Release onay bekliyor)
+## V0.10.4 — 24 Aralık 2026 (`v0.10.4` dalı, birleştirme onay bekliyor)
+
+Başarı hissi: 13 büyük anda tam ekran kutlama sahnesi, küçük kalıcı katkılar, Genel bakış'ta en yakın üç başarı, rafların sade dili. Hedef, ceza ve yeni karar penceresi yok. Ayrıntı ve tablolar: [V0.10.4_CHANGELOG.md](V0.10.4_CHANGELOG.md).
+
+**Son koşu: SONKOSU**
+
+Oyun kodunun kampanyalı koşusu: 403/403 birim testi, 21 bant 0 sapma, 24 kampanya hatasız; arayüzde 76/78, kalan iki kontrol uzun manşetin sütunu taşırmasıydı ve düzeltildi ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51596138583)).
+
+Açık: ölçüm oyunlarında 1978–1984 arasında hiç sahne yok; silahlanmanın sonu, Batılı müttefik, Çin ile barışma ve ABD'yi geçme sahneleri hiçbirinde gelmedi. "ABD ekonomisi 1989" bandı üç şansla kırılgan. Fiyatlar sabit ve ücret artışı sürerken 1985–1990 kıtlığı hâlâ yüksek. Stalinist ölçüm oyunlarının üçü de çöküyor. 2006 kaydı 1,5 MB hedefinin üstünde.
+
+## V0.10.3.1 — 24 Aralık 2026 (main'e birleşti, PR #10; Release v0.10.3.1)
 
 Beş küçük düzeltme: geçim sıkıntısından doğan blok krizleri ve ayrı metinle dönen talepler, stratejik ortaklıkta güven şartı, halef seçeneğinin yasa yazısı, ithal malın fazla parayı çekmesi, çizginin daha çabuk dönmesi. Ayrıntı ve tablolar: [V0.10.3.1_CHANGELOG.md](V0.10.3.1_CHANGELOG.md).
 
