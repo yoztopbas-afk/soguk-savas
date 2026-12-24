@@ -67,7 +67,7 @@
     h += '<h3>ABD iç durumu</h3><div>Aşama: <b>' + E(V.STAGES[C.stage || 0]) + '</b>' + (C.outcome ? ' · son kriz: ' + E(V.OUT[C.outcome][0]) : '') + '</div><div class="small muted">Zincir: ekonomik kriz (iki yıl daralma) → toplumsal huzursuzluk → siyasi kriz → bir yıl içinde sonuç (en olası reform; sağcı yönetim, ayrılık, dünyadan çekilme; iç savaş ancak güçlü örgütlü bir solla ve çok nadir).</div>';
     h += '<div>' + btn('KGB: ABD krizini derinleştir', 'kgbUsCrisis', {}, why || '') + '</div><div class="small muted">Bedeli ' + V.KGB_COST + ' milyon $, ABD\'de KGB istasyonu gerekir. İfşa riski %15–40 (istasyon güçlendikçe azalır); ifşa olursa Amerikan halkı Moskova\'ya karşı birleşir.</div>';
     var ms = V.milestones(s), got = ms.filter(function (m) { return m.t !== undefined; });
-    h += '<h3>Dönüm noktaları (' + got.length + '/' + ms.length + ')</h3>' + (got.length ? '<ul>' + got.map(function (m) { return '<li><b>' + E(m.name) + '</b> <span class="small muted">' + (m.t === -1 ? 'kayıttan önce' : E(CW.dateStr(m.t))) + ' — ' + E(m.text) + '</span></li>'; }).join('') + '</ul>' : '<div class="small muted">Henüz yok.</div>');
+    h += '<h3>Dönüm noktaları (' + got.length + '/' + ms.length + ')</h3>' + U.soonBlock(s) + U.giftBlock(s) + '<h4>Ulaşılanlar</h4>' + (got.length ? '<ul>' + got.map(function (m) { return '<li><b>' + E(m.name) + '</b> <span class="small muted">' + (m.t === -1 ? 'kayıttan önce' : E(CW.dateStr(m.t))) + ' — ' + E(m.text) + '</span></li>'; }).join('') + '</ul>' : '<div class="small muted">Henüz yok.</div>');
     return h;
   };
   // V0.10.2: petrol riski — enerjinin ihracattaki payı ve fiyat yarıya inerse yıllık kayıp
@@ -125,6 +125,18 @@
     if (!v.list.length) return h + '<div class="small muted">KGB raporu: şu an öne çıkan uzun vadeli bir hedef yok.</div>';
     return h + '<ul>' + v.list.map(function (o) { return '<li><b>' + E(o.name) + '</b> <span class="small muted">' + CW.ek(E(CW.dateStr(o.since)), 'den') + ' beri' + (o.targets ? (o.targets.length ? ' · hedef: ' + E(o.targets.join(', ')) : '') : ' · hedef ülkeler için daha güçlü istasyon gerekir') + '</span></li>'; }).join('') + '</ul>';
   };
+  // V0.10.4: rafların sade dili (metin CW.Moments.shelf; Genel bakış'taki Yaklaşanlar ile aynı cümle)
+  var sbar = function (p) { return '<div class="sbar"><span style="width:' + Math.round(CW.clamp(p, 0, 1) * 100) + '%"></span></div>'; };
+  var cap1 = function (t) { return t.charAt(0).toLocaleUpperCase('tr') + t.slice(1); };
+  U.shelfLine = function (s) { var S = CW.Moments.shelf(s); return '<div class="shelf"><b>' + E(cap1(S.now)) + '.</b>' + sbar(S.full) + '<div class="small">' + E(S.how) + '</div></div>'; };
+  U.soonBlock = function (s) {
+    var L = CW.Moments.soon(s, 3); if (!L.length) return '';
+    return '<h4>Yaklaşanlar</h4>' + L.map(function (x) { return '<div class="soon" data-id="' + x.id + '"><b>' + E(x.name) + ':</b> ' + E(x.now) + '.' + sbar(x.p) + '<div class="small muted">' + E(x.how) + (x.gift ? ' Kalıcı katkı: ' + E(x.gift) + '.' : '') + '</div></div>'; }).join('') + '<div class="small muted">Yalnızca bilgi: kaçırmanın cezası yok.</div>';
+  };
+  U.giftBlock = function (s) {
+    var L = CW.Moments.got(s); if (!L.length) return '';
+    return '<h4>Büyük anların kalıcı katkısı</h4><div>Toplam: <b>' + E(CW.Moments.total(s)) + '</b></div><ul class="small">' + L.map(function (m) { return '<li>' + E(m.name) + ' <span class="muted">(' + E(CW.dateStr(m.t)) + '): ' + E(m.gift) + '</span></li>'; }).join('') + '</ul>';
+  };
   U.welfareBlock = function (s) {
     var e = s.econ, sp = e.shortParts || { money: 0, food: 0, goods: 0 }, prog = CW.Politics.progressTerm ? CW.Politics.progressTerm(s) : 0;
     var lsg = e.lsSlow ? (e.ls / e.lsSlow - 1) / 5 : 0.015, lsr = e.ls / e.expect, why;
@@ -137,12 +149,12 @@
     else why = 'Üretim ve refah birlikte artıyor; halk bunu hissediyor.';
     var h = '<div class="card"><div class="grid3">' + kpi('Üretim (yıllık büyüme)', CW.pct(e.growth), e.growth < 0.02 ? 'neg' : 'pos') +
       kpi('Erişilebilen refah', CW.fmt(e.ls, 2), lsg < 0.01 ? 'neg' : 'pos', 'son 5 yıl yılda ' + CW.pct(lsg)) +
-      kpi('Memnuniyet', CW.fmt(s.satisfaction), s.satisfaction < 35 ? 'neg' : (s.satisfaction >= 50 ? 'pos' : '')) + '</div><div><b>' + E(why) + '</b></div>';
-    var rows = [['Para fazlası', sp.money, 'Fiyat reformu, ücret artışını durdurma, faiz artışı ya da tüketim malı ithalatı (Bütçe ve politika).'],
+      kpi('Memnuniyet', CW.fmt(s.satisfaction), s.satisfaction < 35 ? 'neg' : (s.satisfaction >= 50 ? 'pos' : '')) + '</div>' + U.shelfLine(s) + '<div><b>' + E(why) + '</b></div>';
+    var rows = [['Halkın parası maldan fazla', sp.money, 'Fiyat reformu, ücret artışını durdurma, faiz artışı ya da tüketim malı ithalatı (Bütçe ve politika).'],
       ['Gıda', sp.food, 'Tahıl ithalatı, tarım yatırımı ya da tarım reformu (Bütçe ve politika, Yatırımlar).'],
       ['Enerji ve hammadde', sp.goods, 'Enerji yatırımı (Yatırımlar).']];
-    if (e.shortage > 0.05) h += '<h4>Kıtlığın nedenleri</h4><table>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="r">' + CW.fmt(Math.min(1, r[1]) * 100) + '</td><td class="small">' + (r[1] > 0.03 ? E(r[2]) : '') + '</td></tr>'; }).join('') + '</table>';
-    if ((e.shortAcc || 0) >= 2) h += '<div class="warn small">Kıtlık ' + CW.fmt(e.shortAcc, 0) + ' yıldır yüksek. Ana neden: ' + { money: 'para fazlası', food: 'gıda', goods: 'enerji ve hammadde' }[top] + '. Kıtlık 0,25\'in altına inince sayaç hızla düşer.</div>';
+    if (e.shortage > 0.05) h += '<h4>Raflar neden boşalıyor? (100 = en ağır)</h4><table>' + rows.map(function (r) { return '<tr><td>' + r[0] + '</td><td class="r">' + CW.fmt(Math.min(1, r[1]) * 100) + '</td><td class="small">' + (r[1] > 0.03 ? E(r[2]) : '') + '</td></tr>'; }).join('') + '</table>';
+    if ((e.shortAcc || 0) >= 2) h += '<div class="warn small">Raflar ' + CW.fmt(e.shortAcc, 0) + ' yıldır boş. Ana neden: ' + { money: 'halkın parası maldan fazla', food: 'gıda eksik', goods: 'enerji ve hammadde eksik' }[top] + '. Raflar %75\'ten fazla dolunca bu sayaç hızla düşer.</div>';
     if ((e.autoProg || 0) > 0.001 || (e.taxRelief || 0) > 0.001) h += '<div class="small muted">Maliye, kalıcı bütçe fazlasını kullanıyor: GSYH\'nin %' + CW.ek(CW.fmt((e.autoProg || 0) * 100, 1), 'si') + ' konut ve tüketim yatırımına' + ((e.taxRelief || 0) > 0.001 ? ', devir vergisinde %' + CW.fmt(e.taxRelief * 100) + ' indirim' : '') + '.</div>';
     h += '<div class="small muted">Memnuniyete katkı: son yıllardaki ilerleme ' + (prog >= 0 ? '+' : '') + CW.fmt(prog, 1) + '.</div>';
     return h + '</div>';
@@ -155,7 +167,7 @@
     if (T.cur === 'plan' && U.planTab) h += U.planTab(s); // V0.8.7
     if (T.cur === 'sum') {
       h += '<div class="card"><b>' + CW.Economy.model(s) + '</b><div class="muted">Planlama: ' + D.laws.planning.levels[s.laws.planning] + ' · Fiyatlar: ' + D.laws.prices.levels[s.laws.prices] + ' · Mülkiyet: ' + D.laws.ownership.levels[s.laws.ownership] + '</div></div>';
-      h += '<div class="grid3">' + kpi('Merkezî hesap GSYH (mlr ₽, sabit)', CW.fmt(e.gdp, 1)) + kpi('Yıllık büyüme', CW.pct(e.growth), e.growth < 0.02 ? 'neg' : 'pos') + kpi('Yaşam standardı', CW.fmt(e.ls, 2), '', '1953 = 1,00') + kpi('Kıtlık endeksi', CW.fmt(e.shortage * 100), e.shortage > 0.25 ? 'neg' : '') + kpi('Enflasyon', CW.pct(e.inflY || 0), (e.inflAvg || 0) > CW.TUNE.infl.satKnee ? 'neg' : '', '12 aylık ortalama ' + CW.pct(e.inflAvg || 0)) + kpi('Gıda dengesi', CW.pct(e.foodBal - 1), e.foodBal < 0.98 ? 'neg' : 'pos') + kpi('Enerji dengesi', CW.pct(e.energyBal - 1), e.energyBal < 1 ? 'neg' : 'pos') + kpi('Döviz rezervi', CW.fmt(e.reserves) + ' mn $') + kpi('Bütçe dengesi', CW.fmt(B.bal, 1) + ' mlr ₽', B.bal < 0 ? 'neg' : 'pos') + '</div>';
+      h += '<div class="grid3">' + kpi('Merkezî hesap GSYH (mlr ₽, sabit)', CW.fmt(e.gdp, 1)) + kpi('Yıllık büyüme', CW.pct(e.growth), e.growth < 0.02 ? 'neg' : 'pos') + kpi('Yaşam standardı', CW.fmt(e.ls, 2), '', '1953 = 1,00') + kpi('Raflar', '%' + CW.fmt(Math.floor(100 - e.shortage * 100)) + ' dolu', e.shortage > 0.25 ? 'neg' : '') + kpi('Enflasyon', CW.pct(e.inflY || 0), (e.inflAvg || 0) > CW.TUNE.infl.satKnee ? 'neg' : '', '12 aylık ortalama ' + CW.pct(e.inflAvg || 0)) + kpi('Gıda dengesi', CW.pct(e.foodBal - 1), e.foodBal < 0.98 ? 'neg' : 'pos') + kpi('Enerji dengesi', CW.pct(e.energyBal - 1), e.energyBal < 1 ? 'neg' : 'pos') + kpi('Döviz rezervi', CW.fmt(e.reserves) + ' mn $') + kpi('Bütçe dengesi', CW.fmt(B.bal, 1) + ' mlr ₽', B.bal < 0 ? 'neg' : 'pos') + '</div>';
       var UT = CW.Economy.unionTotals(s);
       h += '<h3>Birlik toplamı (üye cumhuriyetler)</h3><div class="grid3">' + kpi('Toplam nüfus', CW.fmt(UT.pop, 1) + ' mn') + kpi('Reel GSYH', CW.fmt(UT.real, 1) + ' mlr ₽') + kpi('Nominal GSYH', CW.fmt(UT.nominal, 1) + ' mlr ₽') + kpi('Kişi başı reel gelir', CW.fmt(UT.perCap, 0) + ' ₽') + '</div><div class="muted small">Merkezî üretim ' + CW.fmt(UT.center, 1) + ' + ayrı bölgesel üretim ' + CW.fmt(UT.regions, 1) + ' mlr sabit ₽. Merkeze aktarılan mal payı ikinci kez sayılmaz. Bölgesel $ hesabı mevcut Birlik dönüşüm oranıyla çevrilir. Merkezî hesapta yaşam standardı ve ABD karşılaştırması merkezî model nüfusunu kullanır.</div>';
       h += U.ceilBlock(s); if (U.realBlock) h += U.realBlock(s);
@@ -281,6 +293,7 @@
       });
     }
     if (T.cur === 'fac') {
+      var mp = CW.Moments ? CW.Moments.eff(s, 'party') : 0; if (mp) h += '<div class="small">Büyük anların kalıcı katkısı: parti desteği <b class="pos">+' + CW.fmt(mp) + '</b></div>'; // V0.10.4
       Object.keys(D.factions).forEach(function (f) {
         var F = s.factions[f], tg = CW.Politics.factionTarget(s, f);
         h += '<div class="card"><div class="row"><b style="color:' + D.factions[f].color + '">' + D.factions[f].name + '</b><span class="sp"></span><span class="small">MK ağırlığı %' + CW.fmt(F.str * 100) + '</span></div><div class="small muted">' + D.factions[f].likes + '</div><div class="small">Lidere onay: <b>' + CW.fmt(F.app) + '</b> (eğilim ' + CW.fmt(tg.t) + ')</div>' + bar(F.app, 100) + '<details><summary class="small">Neden?</summary>' + whyList(tg.why) + '</details></div>';
@@ -526,7 +539,7 @@
     [1, 2, 3].forEach(function (i) { var m = U.slotMeta(i); h += '<div class="card row"><b>Yuva ' + i + '</b><span class="small">' + (m ? E(m) : '<span class="muted">boş</span>') + '</span><span class="sp"></span>' + btn('Kaydet', 'saveSlot', { v: i }, null, 'sm') + (m ? btn('Yükle', 'loadSlot', { v: i }, null, 'sm sec') + btn('Sil', 'delSlot', { v: i }, null, 'sm sec') : '') + '</div>'; });
     h += '<div class="row">' + btn('Dosyaya aktar (.json)', 'exportSave') + '<label class="btn sec">Dosyadan içe aktar<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label>' + btn('Yeni oyun', 'toStart', {}, null, 'danger') + '</div>';
     if (U.stopsBlock) h += U.stopsBlock();
-    h += '<h3>Ayarlar</h3><label class="small"><input type="checkbox" data-c="reviewPref"' + (U.showReview ? ' checked' : '') + '> Ay sonunda aylık değerlendirme kartını göster</label>';
+    h += '<h3>Ayarlar</h3><label class="small"><input type="checkbox" data-c="reviewPref"' + (U.showReview ? ' checked' : '') + '> Ay sonunda aylık değerlendirme kartını göster</label><br><label class="small"><input type="checkbox" data-c="momPref"' + (U.showMoments ? ' checked' : '') + '> Büyük anlarda tam ekran kutlama sahnesi göster (kapalıyken haber ve kalıcı katkı yine gelir)</label>';
     h += '<div class="card small">Dünya tohumu: <b>' + s.seed + '</b>. Aynı tohum ve aynı kararlar aynı tarihi üretir (deterministik RNG; durum kayıtta saklanır).</div>';
     if (U.plogBlock) h += U.plogBlock(s); // V0.8.8
     if (U.book && s.phase === 'play') h += '<h3>Kampanyayı bitir</h3><p class="small">Oyunun zorunlu bir sonu yok. İstediğiniz an burada bitirip tarihin hükmünü ve alternatif tarih kitabını görebilir, sonra dilerseniz kaldığınız yerden devam edebilirsiniz.</p><div class="row">' + btn('Kampanyayı burada bitir', 'retire', {}, s.decisions.some(function (d) { return d.critical; }) ? 'Önce kritik karar dosyalarını sonuçlandırın' : null, 'sm sec') + btn('Tarih kitabını aç', 'book', {}, null, 'sm sec') + '</div>';

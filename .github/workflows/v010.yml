@@ -1,7 +1,7 @@
 name: V0.10 dogrulama
 on:
   push:
-    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1']
+    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4']
 permissions:
   contents: read
 concurrency:

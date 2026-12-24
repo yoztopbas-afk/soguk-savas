@@ -187,6 +187,12 @@
     alli: { half: 48, memMax: 14, join: 4, stick: 1.5, leadAmb: 0.45, turnAt: 72, ally: 5, voteMax: 8, succ: 7, heir: 14, heirBoost: 6, raceGap: 96, raceTenure: 96, raceAge: 68, raceClose: 14,
       // İttifakın siyasi gücü: yasa oylamasında kişi başına ağırlık ve tavan; kırgınlığın ölçüsü; atamaya itiraz eşikleri; siyasi fatura koşulları; ortak kırgınlığın meydan okumaya katkısı; yarışı kaybeden önderin yeni lidere karşı ilk desteği
       lawK: 0.018, lawMax: 0.09, lawMin: 0.15, hostAt: 60, hostSpan: 30, vetoHost: 0.35, vetoPower: 50, demGap: 48, demAge: 12, demHost: 0.3, demPart: 0.55, resentK: 0.45, resentMax: 14, loserBoost: 12 }, // hafızanın yarı ömrü (ay); ittifak eşiği; müttefik başına liderlik desteği ve halef puanı; veliaht yarışı koşulları
+    // --- V0.10.4: büyük anların kalıcı katkısı (moments.js) — KALİBRASYON; oyunu kolaylaştırmayacak kadar küçük tutulur ---
+    mom: { cool: 35, coolMax: 55, lowShort: 0.2, lowSat: 40, // Washington'ın yumuşak konuştuğu gerilim; halkın buruk konuştuğu kıtlık ve memnuniyet
+      // sci: araştırma üretimine oran; soft: çekiciliğin yöneldiği düzey; pres: erimeyen itibar; sat, party, power: puan
+      gift: { uydu: { sci: 0.01 }, insanli: { sci: 0.01 }, ay: { sci: 0.02 }, istasyon: { sci: 0.01 }, // çekicilik/itibar ödülünü proje zaten veriyor
+        kuyruk: { sat: 1, party: 1 }, pc50: { soft: 1 }, pc75: { soft: 1 }, pc100: { soft: 2 }, bati: { pres: 3 }, cin: { pres: 3 },
+        nuke: { power: 2 }, arms: { pres: 2, soft: 1 }, birlik: { party: 2 } } },
     // --- V0.10.3: Moskova'nın çizgisi ve uyum (line.js) — KALİBRASYON ---
     line: { speed: 0.035, fast: 0.07, fastGap: 8, lead: 5, // V0.10.3.1 fast: yasalar en az fastGap puan farkla başka çizgiyi gösterirken aylık hız (dönüş 5–6 yıldan 2–3 yıla iner)
       trust: 3, mood: 2, // aylık yaklaşma; çizgi değişimi için fark; bir uyum puanının güvene ve uydudaki halk havasına etkisi

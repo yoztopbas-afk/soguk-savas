@@ -1,7 +1,7 @@
 # Gerçek tarayıcıda arayüz duman testi (Playwright + Chromium). Çalıştırma:
 #   python3 tests/ui-smoke.py dist/soguk-savas.html
 # Her iki öncelikli çözünürlükte (1366x768, 1920x1080) temel akışları dener; JS hatalarını yakalar.
-import sys, os
+import sys, os, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -345,6 +345,35 @@ def run(W, H):
         pg.locator('#pbody .btn', has_text='Yükle').first.click(); pg.wait_for_timeout(300)
         h1 = pg.evaluate("CW.Save.hash(CW.UI.s)")
         check(tag + ' tarayıcı yuvasına kayıt/yükleme aynı durumu verir', h0 == h1)
+        # V0.10.4: büyük an sahneleri — her sahne sığar, fotoğraf gömülüdür, yılda bir gelir, dosya üstüne binmez, ayardan kapanır
+        pg.evaluate("(function(){var U=CW.UI,s=U.s;s.decisions=[];U.closeModal();U.sceneClose();document.getElementById('review').hidden=true;s.mom={d:{},q:[],y:0};})()")
+        shot_dir = os.path.join(os.path.dirname(__file__), '..', 'validation'); os.makedirs(shot_dir, exist_ok=True)
+        SC = [('uydu', '', 54, 0, 0), ('insanli', '', 97, 1, 0), ('ay', '', 144, 0, 0), ('istasyon', '', 220, 1, 1), ('kuyruk', 'ms_noshort', 240, 0, 0), ('pc50', 'ms_pc50', 260, 0, 1), ('pc75', 'ms_pc75', 330, 1, 0), ('pc100', 'ms_pc100', 420, 0, 0), ('bati', 'FRA', 280, 0, 0), ('cin', 'ms_china', 143, 0, 0), ('nuke', 'ms_nukepar', 300, 0, 0), ('arms', 'ms_arms3', 400, 1, 0), ('birlik', 'ms_1991', 467, 1, 0)]
+        bad_sc = []
+        for (i_, v_, t_, c_, l_) in SC:
+            pg.evaluate("(function(a){CW.UI.momentScene({id:a[0],v:a[1],t:a[2],cool:a[3],low:a[4],ten:50});})(%s)" % json.dumps([i_, v_, t_, c_, l_])); pg.wait_for_timeout(180)
+            r_ = pg.evaluate("""(function(){var q=function(x){return document.querySelector('#scene '+x);},p=q('.mpaper'),h=q('.mhead'),im=q('.mphoto img'),f=q('.mbot'),g=q('.mgo').getBoundingClientRect(),m=q('.mscene');
+              return {ok:p.scrollHeight<=p.clientHeight+1&&h.scrollWidth<=h.clientWidth+1&&m.scrollWidth<=m.clientWidth+1&&m.scrollHeight<=m.clientHeight+1&&g.bottom<=innerHeight&&g.right<=innerWidth&&im.naturalWidth===960&&im.src.indexOf('data:image/webp')===0, fs:parseFloat(getComputedStyle(h).fontSize), bf:parseFloat(getComputedStyle(p).fontSize), iw:im.naturalWidth, ph:[p.scrollHeight,p.clientHeight]};})()""")
+            if not r_['ok'] or r_['fs'] < 24 or r_['bf'] < 12.5: bad_sc.append(i_ + ' ' + json.dumps(r_))
+            pg.screenshot(path=os.path.join(shot_dir, 'sahne-%s-%s.png' % (i_, tag)))
+        check(tag + ' V0.10.4: 13 büyük an sahnesi taşmadan sığar, fotoğraf gömülü', not bad_sc, '; '.join(bad_sc[:3]))
+        pg.locator('#scene .mgo').click(); pg.wait_for_timeout(100)
+        ok_m1 = pg.locator('#scene.open').count() == 0
+        pg.evaluate("(function(){CW.MOMENT_IMG.ay='data:image/webp;base64,AAAA';CW.UI.momentScene({id:'ay',v:'',t:144,cool:0,low:0});})()"); pg.wait_for_timeout(250)
+        ok_m2 = pg.locator('#scene .mscene.noimg').count() == 1 and not pg.locator('#scene .mphoto').is_visible() and pg.locator('#scene .mhead').is_visible()
+        pg.screenshot(path=os.path.join(shot_dir, 'sahne-resimsiz-%s.png' % tag)); pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
+        r_ = pg.evaluate("""(function(){var U=CW.UI,s=U.s,o=[],on=function(){var e=document.getElementById('scene');return e.classList.contains('open')&&e.classList.contains('mom');};
+          var t0=s.t,q=function(){s.mom={d:{},q:[{id:'uydu',t:t0,v:'',cool:0,low:0},{id:'insanli',t:t0,v:'',cool:0,low:0}],y:0};}; q();
+          document.getElementById('modal').classList.add('open'); U.runHooks('postAdvance',{}); o.push(!on()&&s.mom.q.length===2); document.getElementById('modal').classList.remove('open');
+          U.runHooks('postAdvance',{}); o.push(on()&&s.mom.q.length===1); U.sceneClose(); U.runHooks('postAdvance',{}); o.push(!on()&&s.mom.q.length===1);
+          s.t+=12; U.runHooks('postAdvance',{}); o.push(on()&&s.mom.q.length===0); U.sceneClose(); q(); s.mom.y=0; U.showMoments=false; U.runHooks('postAdvance',{}); o.push(!on()&&s.mom.q.length===0); U.showMoments=true; s.t=t0; s.mom={d:{},q:[],y:0}; return o;})()""")
+        check(tag + ' V0.10.4: tek tıkla geçilir, resimsiz açılır, dosya üstüne binmez, yılda bir gelir, ertelenen gelecek yıl gelir, ayardan kapanır', ok_m1 and ok_m2 and all(r_), str([ok_m1, ok_m2] + r_))
+        pg.evaluate("CW.UI.open('overview')"); pg.wait_for_timeout(150); pg.evaluate("CW.UI.tab.ov='state';CW.UI.render()"); pg.wait_for_timeout(150)
+        so = pg.evaluate("(function(){var a=[].slice.call(document.querySelectorAll('#pbody .soon'));if(a[0])a[0].scrollIntoView({block:'center'});return a.map(function(x){return x.textContent;});})()"); pg.wait_for_timeout(100)
+        pg.screenshot(path=os.path.join(shot_dir, 'yaklasanlar-%s.png' % tag))
+        ec = pg.evaluate("CW.UI.welfareBlock(CW.UI.s)")
+        check(tag + ' V0.10.4: yaklaşan üç başarı ve ekonomi panelinde rafların sade dili', len(so) == 3 and 'Raflar %' in ec and 'dolu' in ec, ' | '.join(so)[:300])
+        pg.evaluate("CW.UI.close()")
         # Otomatik oynatma birkaç ay
         pg.locator('#autoBtn').click(); pg.wait_for_timeout(4500); answer(); pg.locator('#autoBtn').click()
         t = pg.evaluate("CW.UI.s.t")

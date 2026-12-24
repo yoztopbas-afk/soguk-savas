@@ -132,7 +132,7 @@
   Po.malaisePenalty = function (s) { var m = (s.flags && s.flags.malaise) || 0; return CW.clamp((m - 12) * 0.06, 0, 6); };
   Po.recalc = function (s) {
     var tot = 0; Object.keys(s.factions).forEach(function (f) { tot += s.factions[f].str * s.factions[f].app; });
-    s.partySupport = tot - Po.malaisePenalty(s); // V0.9.5 (F)
+    s.partySupport = Math.min(100, tot - Po.malaisePenalty(s) + (CW.Moments ? CW.Moments.eff(s, 'party') : 0)); // V0.9.5 (F)
     Object.values(s.chars).forEach(function (c) { if (c.alive) c.loyal = Po.charLoyalty(s, c); });
   };
 
@@ -171,6 +171,7 @@
       ['Beş yıllık plan: tutulan ve tutulmayan vaatler', s.plan ? s.plan.satFx || 0 : 0, 'plan'] // V0.8.7
     ];
     if (CW.Society) CW.Society.apply(s, std, c.dev || 0); // V0.10: kalemlerin ağırlığı toplumun gelişme aşamasına bağlı
+    var mo = CW.Moments ? CW.Moments.eff(s, 'sat') : 0; if (mo) std.push(['Büyük başarının hatırası: kuyruklar bitti', mo, 'moment']); // V0.10.4
     if (CW.Empire) std = std.concat(CW.Empire.satParts(s, r));
     if(CW.Economy.treasurySocial&&CW.Economy.treasurySocial(s)>0)std.push(['Hazine: gerçekleşen geçici hizmet desteği',CW.Economy.treasurySocial(s),'treasurySocial']);
     return r.econ ? CW.Union.satParts(s, r, std) : std;
@@ -251,7 +252,7 @@
     // Liderlik gücü
     var loyalHeads = Object.keys(s.inst).filter(function (k) { var h = s.chars[s.inst[k].head]; return h && h.loyal > 55; }).length;
     var tenure = (s.t - s.leaders[s.leaders.length - 1].from) / 12;
-    var pt = 20 + 0.35 * s.partySupport + 3 * loyalHeads + Math.min(15, tenure * 2) + [0, 10, 20][L.leadership] + (secHead && secHead.loyal > 55 ? 6 : -6) - (L.participation >= 2 ? 8 : 0) + (CW.Line ? CW.Line.eff(s, 'pow') : 0);
+    var pt = 20 + 0.35 * s.partySupport + 3 * loyalHeads + Math.min(15, tenure * 2) + [0, 10, 20][L.leadership] + (secHead && secHead.loyal > 55 ? 6 : -6) - (L.participation >= 2 ? 8 : 0) + (CW.Line ? CW.Line.eff(s, 'pow') : 0) + (CW.Moments ? CW.Moments.eff(s, 'power') : 0);
     s.power += (CW.clamp(pt, 0, 100) - s.power) * 0.05;
     // Kurumların adları
     Po.instNames(s);
