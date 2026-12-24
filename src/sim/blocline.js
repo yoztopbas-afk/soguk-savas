@@ -2,8 +2,9 @@
 //  revision — revizyonizm suçlaması (Çin, Arnavutluk): 20. Kongre, yumuşama ve reformcu çizgi biriktirir. Kopuş Çin'in var olan
 //   kopuş hesabına (sinoPolemic, relBase), Arnavutluk'ta bloktan ayrılığa bağlanır; eşitlik krizi (china) ayrı konu olarak kalır.
 //  movement — müttefikte reform hareketi: ya Moskova değişmiş, oradaki sert yönetim değişmemiştir (up), ya da oradaki yol
-//   Moskova'nın sınırını aşmıştır (far). Polonya, Macaristan ve Prag olayları beklerken ya da yeni yaşanmışken açılmaz.
-//  dispute — çizgileri ayrı düşen iki komşu müttefikin anlaşmazlığı; Moskova arabulucudur.
+//   Moskova'nın sınırını aşmıştır (far). V0.10.3.1: herkes sert çizgideyken de düşük halk havası ve yavaş büyüme geçim protestosu
+//   doğurur (home). Polonya, Macaristan ve Prag olayları beklerken ya da yeni yaşanmışken açılmaz.
+//  dispute — iki komşu müttefikin anlaşmazlığı: çizgileri ayrı düşmüştür ya da (V0.10.3.1) sıkıntı ve gerginlik eski konuyu büyütmüştür; Moskova arabulucudur.
 // Rastgelelik kullanmaz. Katsayılar CW.TUNE.bloc.ln — KALİBRASYON.
 (function () {
   'use strict';
@@ -69,21 +70,27 @@
   var rally = function (s, id) { var y = 0, n = 0; Ln.allies(s).forEach(function (i) { if (i === id) return; var v = Ln.fit(s, i).v; if (v > 0) y++; else if (v < 0) n++; }); return [y, n]; };
 
   // ---------- Müttefikte reform hareketi ----------
-  var dirOf = function (s, id) { var f = Ln.fit(s, id); return !f || f.v >= -0.05 ? null : f.lt === 'hard' ? 'up' : f.lt === 'reform' || f.raw <= -1.5 ? 'far' : null; };
+  var slow = function (s, id) { return Math.max(0, T().slowG - (s.countries[id].g || 0)) * T().slowK; }; // yavaş büyümenin baskısı
+  // Çizgisi aynı iki komşu yalnız gerçek bir sıkıntı ya da gerginlik varken kavga eder
+  var strained = function (s, a, b) { return (s.sats[a].mood + s.sats[b].mood) / 2 < 50 || slow(s, a) + slow(s, b) > 0 || !!CW.Ties && CW.Ties.trust(s, a, b) + CW.Ties.trust(s, b, a) < 2 * T().badTrust; };
+  var lineDir = function (s, id) { var f = Ln.fit(s, id); return !f || f.v >= -0.05 ? null : f.lt === 'hard' ? 'up' : f.lt === 'reform' || f.raw <= -1.5 ? 'far' : null; };
+  var dirOf = function (s, id) { var S = H.sat(s, id); return lineDir(s, id) || (s.line && S && S.lt === 'hard' && S.mood < T().homeAt ? 'home' : null); };
   // Moskova'nın kendisi değiştiyse istek "reform talebi" değil, bizi örnek gösteren bir harekettir: aynı ülkede iki ayrı konu açılmaz
   var reformPress = K.reform.press; K.reform.press = function (s, id) { return s.line && dirOf(s, id) === 'up' ? -99 : reformPress(s, id); };
   K.movement = {
     name: 'Müttefikte reform hareketi', calm: 1,
     cands: function (s) { return CW.Powers.SATS.filter(function (id) { return H.sat(s, id) && dirOf(s, id) && !B.scripted(s, id); }).map(function (id) { return { cid: id, dir: dirOf(s, id) }; }); },
-    press: function (s, id, X) { var S = H.sat(s, id), f = Ln.fit(s, id); if (S.crushed && s.t - S.crushed < 60) return -99; return -f.v * 20 + (X.dir === 'up' ? (56 - S.mood) * 1.3 + (s.laws.press >= 2 ? 8 : 0) + 14 : 16 + (S.mood - 45) * 0.4 + CW.Diplomacy.sov(s.countries[id]) * 12); },
-    want: function (s, id) { var S = H.sat(s, id), C = s.blocs.cur; return !S ? 0 : C && C.dir === 'far' ? 24 + CW.Diplomacy.sov(s.countries[id]) * 18 : 30 + (56 - S.mood) * 0.8; },
-    demand: function (c, s, C) { return C && C.dir === 'far' ? c.name + ' yönetiminin başlattığı değişim Moskova\'nın çizdiği sınırı aşıyor: yeni programda partinin rolü ve blokla ilişkiler de tartışmaya açılmış. Yönetim bunun kendi yolları olduğunu söylüyor ve anlayış bekliyor.' : CW.ek(c.name, 'de') + ' fabrikalar ve üniversiteler Moskova\'daki değişimi örnek gösteriyor: "Moskova\'da olan burada neden olmasın?" Sert çizgideki yönetim ise hareketi durdurmak için arkasında durmamızı istiyor.'; },
-    react: function (c, s, C) { return C && C.dir === 'far' ? c.name + ' yönetimi geri adım atmadı; program halk toplantılarında oylanıyor, komşu başkentler kaygılı.' : CW.ek(c.name, 'de') + ' cevabımız iki tarafı da yatıştırmadı: gösteriler büyüdü, yönetim ikiye bölündü.'; },
-    end: function (c, s, C) { return C && C.dir === 'far' ? c.name + ' yönetimi programı ilan etmek üzere. Ya bu yolu tanıyacağız ya da durduracağız.' : CW.ek(c.name, 'de') + ' yönetim sokağın denetimini yitiriyor; hareket kendi hükümetini kurmaya hazır.'; },
+    press: function (s, id, X) { var S = H.sat(s, id), f = Ln.fit(s, id); if (S.crushed && s.t - S.crushed < 60) return -99; if (X.dir === 'home') return T().homeBase + Math.max(0, T().homeMood - S.mood) * T().homeK + slow(s, id); return -f.v * 20 + (X.dir === 'up' ? (56 - S.mood) * 1.3 + (s.laws.press >= 2 ? 8 : 0) + 14 : 16 + (S.mood - 45) * 0.4 + CW.Diplomacy.sov(s.countries[id]) * 12); },
+    want: function (s, id) { var S = H.sat(s, id), C = s.blocs.cur; return !S ? 0 : C && C.dir === 'far' ? 24 + CW.Diplomacy.sov(s.countries[id]) * 18 : (C && C.dir === 'home' ? 26 : 30) + (56 - S.mood) * 0.8; },
+    demand: function (c, s, C) { return C && C.dir === 'home' ? CW.ek(c.name, 'de') + ' fabrikalarda iş yavaşlatma ve geçim protestoları başladı' + ((c.g || 0) < T().slowG ? '; büyüme %' + CW.fmt((c.g || 0) * 100, 1) + ' düzeyine indi' : '') + '. İşçiler ücret, konut ve dolu raf istiyor; sert çizgideki yönetim çözüm bulamıyor ve ne yapacağını Moskova\'ya soruyor.' : C && C.dir === 'far' ? c.name + ' yönetiminin başlattığı değişim Moskova\'nın çizdiği sınırı aşıyor: yeni programda partinin rolü ve blokla ilişkiler de tartışmaya açılmış. Yönetim bunun kendi yolları olduğunu söylüyor ve anlayış bekliyor.' : CW.ek(c.name, 'de') + ' fabrikalar ve üniversiteler Moskova\'daki değişimi örnek gösteriyor: "Moskova\'da olan burada neden olmasın?" Sert çizgideki yönetim ise hareketi durdurmak için arkasında durmamızı istiyor.'; },
+    react: function (c, s, C) { return C && C.dir === 'home' ? CW.ek(c.name, 'de') + ' cevabımız fabrikaları yatıştırmadı: grev komiteleri birbirine bağlandı, yerel parti örgütleri taleplere sahip çıkmaya başladı.' : C && C.dir === 'far' ? c.name + ' yönetimi geri adım atmadı; program halk toplantılarında oylanıyor, komşu başkentler kaygılı.' : CW.ek(c.name, 'de') + ' cevabımız iki tarafı da yatıştırmadı: gösteriler büyüdü, yönetim ikiye bölündü.'; },
+    end: function (c, s, C) { return C && C.dir === 'home' ? CW.ek(c.name, 'de') + ' genel grev çağrısı yapıldı. Yönetim ya geçim programını kabul edip değişecek ya da Moskova\'nın gücüyle ayakta kalacak.' : C && C.dir === 'far' ? c.name + ' yönetimi programı ilan etmek üzere. Ya bu yolu tanıyacağız ya da durduracağız.' : CW.ek(c.name, 'de') + ' yönetim sokağın denetimini yitiriyor; hareket kendi hükümetini kurmaya hazır.'; },
     again: { cond: 'Çizdiğimiz sınırın artık dar geldiğini söylüyorlar.', give: 'Verdiğimiz onayın geri alınmayacağına dair güvence istiyorlar.', back: 'Hareket yeraltında örgütlendi ve daha kararlı döndü.', force: 'Aynı talepler bu kez partinin içinden geliyor.' },
-    give: 'Değişimin yanında dur', cond: 'Sınır çiz: ekonomide değişim olur, partinin önderliği ve ittifak tartışılmaz',
+    give: function (C) { return C.dir === 'home' ? 'Taleplerin yanında dur: yönetim ve ekonomi politikası değişsin' : 'Değişimin yanında dur'; },
+    cond: function (C) { return C.dir === 'home' ? 'Yalnız geçim: ücretler ve raflar düzelsin, siyasi düzen değişmesin' : 'Sınır çiz: ekonomide değişim olur, partinin önderliği ve ittifak tartışılmaz'; },
     settle: function (s, C, a) {
       var S = s.sats[C.cid], n = nm(s, C.cid), far = C.dir === 'far';
+      if (C.dir === 'home' && a !== 'no') { H.mood(S, 5); return { res: 'cond', how: null, txt: CW.ek(n, 'de') + ' geçim programı kabul edildi; siyasi düzen değişmedi.' }; }
       if (a === 'no') { if (far) S.lt = 'hard'; H.mood(S, -5); H.rem(s, C.cid, 'snub', -4, 'Moskova değişimi durdurdu'); return { res: 'back', how: null, txt: far ? n + ' programı geri çekti; yönetim sert çizgiye döndü.' : CW.ek(n, 'deki') + ' hareket söndü; yönetim yerinde kaldı.' }; }
       H.mood(S, 5); if (s.line) s.line.sch[C.cid] = { v: CW.round(Ln.school(s, C.cid) + 14, 2), t: s.t };
       return { res: 'cond', how: 'half', txt: CW.ek(n, 'de') + ' değişim Moskova\'nın çizdiği sınırlar içinde kaldı.' };
@@ -104,11 +111,13 @@
   var both = function (s, C, f) { [C.cid, C.b].forEach(function (i) { if (s.sats[i]) f(i, s.sats[i]); }); };
   K.dispute = {
     name: 'İki müttefikin anlaşmazlığı', calm: 1, words: ['uzlaşma yakın', 'taraflar pazarlık ediyor', 'taraflar uzlaşmaya yanaşmıyor'],
-    cands: function (s) { return B.PAIRS.filter(function (p) { return H.sat(s, p[0]) && H.sat(s, p[1]) && s.sats[p[0]].lt !== s.sats[p[1]].lt && !B.scripted(s, p[0]) && !B.scripted(s, p[1]); }).map(function (p) { return { cid: p[0], b: p[1] }; }); },
+    cands: function (s) { return B.PAIRS.filter(function (p) { return H.sat(s, p[0]) && H.sat(s, p[1]) && (s.sats[p[0]].lt !== s.sats[p[1]].lt || s.line && strained(s, p[0], p[1])) && !B.scripted(s, p[0]) && !B.scripted(s, p[1]); }).map(function (p) { return { cid: p[0], b: p[1] }; }); },
     valid: function (s, C) { return !!(H.sat(s, C.cid) && C.b && H.sat(s, C.b)); },
-    press: function (s, id, X) { var tr = CW.Ties ? (CW.Ties.trust(s, id, X.b) + CW.Ties.trust(s, X.b, id)) / 2 : 0; return 23 + pairOf(id, X.b)[3] + 8 * (gw(s, id, 'autonomy') + gw(s, X.b, 'autonomy')) + Math.max(0, 50 - (s.sats[id].mood + s.sats[X.b].mood) / 2) * 0.5 - tr * 0.1; },
+    press: function (s, id, X) { var tr = CW.Ties ? (CW.Ties.trust(s, id, X.b) + CW.Ties.trust(s, X.b, id)) / 2 : 0;
+      if (s.sats[id].lt === s.sats[X.b].lt) return T().sameBase + pairOf(id, X.b)[3] + 8 * (gw(s, id, 'autonomy') + gw(s, X.b, 'autonomy')) + Math.max(0, 50 - (s.sats[id].mood + s.sats[X.b].mood) / 2) + (slow(s, id) + slow(s, X.b)) / 2 + (T().tense - tr) * T().tenseK; // V0.10.3.1
+      return 23 + pairOf(id, X.b)[3] + 8 * (gw(s, id, 'autonomy') + gw(s, X.b, 'autonomy')) + Math.max(0, 50 - (s.sats[id].mood + s.sats[X.b].mood) / 2) * 0.5 - tr * 0.1; },
     want: function (s, id) { var C = s.blocs.cur; return 38 + pairOf(id, C.b)[3] * 0.7 - Math.max(0, trust(s, C.b)) * 0.12; },
-    demand: function (c, s, C) { var d = s.countries[C.b]; return c.name + ' ile ' + d.name + ' arasındaki anlaşmazlık parti gazetelerine taşındı. Konu: ' + pairOf(C.cid, C.b)[2] + '. Çizgileri de ayrı: ' + c.name + ' ' + Ln.ALLY[s.sats[C.cid].lt] + ', ' + d.name + ' ' + Ln.ALLY[s.sats[C.b].lt] + '. İkisi de Moskova\'nın kendisini haklı bulmasını istiyor.'; },
+    demand: function (c, s, C) { var d = s.countries[C.b]; return c.name + ' ile ' + d.name + ' arasındaki anlaşmazlık parti gazetelerine taşındı. Konu: ' + pairOf(C.cid, C.b)[2] + '. ' + (s.sats[C.cid].lt !== s.sats[C.b].lt ? 'Çizgileri de ayrı: ' + c.name + ' ' + Ln.ALLY[s.sats[C.cid].lt] + ', ' + d.name + ' ' + Ln.ALLY[s.sats[C.b].lt] + '.' : (s.sats[C.cid].mood + s.sats[C.b].mood) / 2 < 50 || slow(s, C.cid) + slow(s, C.b) > 0 ? 'Çizgileri aynı; kavgayı büyüten geçim sıkıntısı: iki yönetim de kendi halkına komşuyu suçlu gösteriyor.' : 'Çizgileri aynı, ama aralarındaki güven zayıf.') + ' İkisi de Moskova\'nın kendisini haklı bulmasını istiyor.'; },
     react: function (c, s, C) { return 'Komisyon tıkandı: ' + c.name + ' ile ' + s.countries[C.b].name + ' sınır geçişlerini yavaşlattı ve ortak projeleri askıya aldı.'; },
     end: function (c, s, C) { return c.name + ' ile ' + s.countries[C.b].name + ' büyükelçilerini geri çağırmaya hazırlanıyor. Moskova\'nın son sözü bekleniyor.'; },
     again: { cond: 'Komisyonun kararlarına uyulmadığını söylüyorlar.', give: '', back: 'Aynı anlaşmazlık yeniden gazetelerde.', force: '' }, give: '', cond: '',

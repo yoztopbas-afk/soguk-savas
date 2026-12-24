@@ -39,13 +39,18 @@
     other: function (x) { return 'Bu arada ' + x + ' daha geniş bir hak aldı; aynısını istiyor.'; },
     trust: function (x) { return 'Moskova\'ya güveni o günden bu yana belirgin düştü (' + x + ').'; }
   };
+  var RES = { give: 'talep kabul edildi', cond: 'koşullu uzlaşma', back: 'geri adım attılar', swap: 'yönetim değiştirildi', force: 'askerî müdahale', free: 'kendi yoluna bırakıldı', freeze: 'ayrılık donduruldu', left: 'çözülmeden kaldı', sideA: 'taraf tuttuk', sideB: 'taraf tuttuk', split: 'kopuş' };
   B.ask = function (s, k, cid, prev) {
     var c = s.countries[cid], K = B.KINDS[k]; if (!prev || !K.again) return K.demand(c, s, (s.blocs || {}).cur || {});
+    // V0.10.3.1: her dönüşün metni ayrıdır; ikinci ve sonraki dönüşte dosya önceki başvuruların dökümüyle gelir
+    var past = ((s.blocs || {}).log || []).filter(function (l) { return l.k === k && l.cid === cid && (l.b || null) === (((s.blocs || {}).cur || {}).b || null); }), core = function (r) { var a = K.again[r]; return Array.isArray(a) ? a[Math.min(a.length, Math.max(1, past.length)) - 1] : a; };
+    var tail = past.length > 1 ? ' Aynı konudaki ' + (past.length + 1) + '. dosya: ' + past.map(function (l) { return CW.year(l.end) + ' ' + (RES[l.res] || 'sonuçsuz'); }).join(', ') + '.' : '';
     var at = CW.dateStr(prev.t), y = prev.y ? ' ' + WHY[prev.y.r](prev.y.x) : '';
-    if (prev.res === 'cond') return c.name + ', ' + at + ' tarihli koşullu uzlaşmayı yeniden açıyor.' + y + ' ' + K.again.cond;
-    if (prev.res === 'give') return c.name + ', ' + at + ' tarihinde tanıdığımız hakkın geri alındığını söylüyor.' + y + ' ' + K.again.give;
-    if (prev.res === 'back') return c.name + ' yönetimine ' + at + ' tarihinde ' + (prev.n > 1 ? prev.n + '. kez ' : '') + 'hayır demiştik; geri adım attılar ama konuyu kapatmadılar. ' + K.again.back;
-    return CW.ek(c.name, 'deki') + ' hareketi ' + at + ' tarihinde zor kullanarak susturmuştuk. ' + K.again.force;
+    if (prev.res === 'cond') return c.name + ', ' + at + ' tarihli koşullu uzlaşmayı yeniden açıyor.' + y + ' ' + core('cond') + tail;
+    if (prev.res === 'give') return c.name + ', ' + at + ' tarihinde tanıdığımız hakkın geri alındığını söylüyor.' + y + ' ' + core('give') + tail;
+    if (prev.res === 'back') return c.name + ' yönetimine ' + at + ' tarihinde ' + (prev.n > 1 ? prev.n + '. kez ' : '') + 'hayır demiştik; geri adım attılar ama konuyu kapatmadılar. ' + core('back') + tail;
+    if (prev.res !== 'swap' && prev.res !== 'force') return K.demand(c, s, (s.blocs || {}).cur || {}) + ' Bu konu ' + at + ' tarihinde de önümüze gelmişti (' + (RES[prev.res] || 'sonuçsuz') + ').' + tail; // taraf tutulan, dondurulan ya da ortada bırakılan dosya
+    return CW.ek(c.name, 'deki') + ' hareketi ' + at + ' tarihinde zor kullanarak susturmuştuk. ' + core('force') + tail;
   };
   var spOf = function (s, id) { var P = st(s).sp; return P[id] || (P[id] = { w: 0, f: 0, r: 0 }); };
   B.KINDS = {
@@ -54,13 +59,13 @@
       press: function (s, id) { var c = s.countries[id], S = H.sat(s, id); return !S || S.lt === 'national' || id === 'ALB' ? -99 : 30 * gw(s, id, 'autonomy') + 14 * gw(s, id, 'industry') + (CW.Diplomacy.sov(c) - 0.4) * 50 - Math.max(0, trust(s, id)) * 0.1; },
       want: function (s, id) { return 34 * gw(s, id, 'autonomy') + (CW.Diplomacy.sov(s.countries[id]) - 0.4) * 30; },
       demand: function (c) { return c.name + ' yönetimi, ortak planlamanın kendisini hammadde deposu yaptığını söylüyor ve Batı ile kendi ticaret anlaşmalarını imzalama hakkı istiyor.'; },
-      react: function (c) { return c.name + ' cevabımızı yeterli bulmadı: ticaret heyetleri Moskova\'ya haber vermeden Batı başkentlerine gitti ve gazeteler "egemen ekonomi" yazıyor.'; },
-      end: function (c) { return c.name + ' yönetimi geri dönmeyecek bir noktaya geldi. Batı ile anlaşma imza masasında; ya bu çizgiyi tanıyacağız ya da zorla durduracağız.'; },
+      react: function (c, s, C) { return C && C.prev ? c.name + ' bu kez beklemedi: önceki görüşmelerin tutanaklarını kendi parti örgütüne dağıttı ve Batılı bankalarla ödeme koşullarını konuşmaya başladı.' : c.name + ' cevabımızı yeterli bulmadı: ticaret heyetleri Moskova\'ya haber vermeden Batı başkentlerine gitti ve gazeteler "egemen ekonomi" yazıyor.'; },
+      end: function (c, s, C) { return C && C.prev ? c.name + ' yönetimi konunun artık üçüncü bir görüşmeyle kapanmayacağını söylüyor: dış ticaret yasası kendi meclislerinde oylanmak üzere. Ya tanıyacağız ya da durduracağız.' : c.name + ' yönetimi geri dönmeyecek bir noktaya geldi. Batı ile anlaşma imza masasında; ya bu çizgiyi tanıyacağız ya da zorla durduracağız.'; },
       again: {
-        cond: 'Stratejik malların ortak planda kalması kaydının da kaldırılmasını, Batı ile ticaretin bütünüyle serbest olmasını istiyor.',
-        give: 'Bağımsız ticaret hakkının bu kez yazılı güvenceyle iadesini istiyor.',
-        back: 'Bu kez ellerinde Batılı firmalarla hazırlanmış sözleşme taslakları ve ortak planın yol açtığı kayıpların dökümü var; ticaret hakkını yeniden istiyorlar.',
-        force: 'Yeni kadrolar da aynı sonuca vardı: ortak plan ülkeye pahalıya geliyor. Bağımsız ticaret hakkı bu kez parti içinden isteniyor.'
+        cond: ['Stratejik malların ortak planda kalması kaydının da kaldırılmasını, Batı ile ticaretin bütünüyle serbest olmasını istiyor.', 'Kayıtların her yıl yeniden yorumlandığını, imzaladıkları sözleşmelerin Moskova\'da bekletildiğini söylüyor; bu kez kısıtların takvime bağlanarak kalkmasını istiyor.'],
+        give: ['Bağımsız ticaret hakkının bu kez yazılı güvenceyle iadesini istiyor.', 'Batılı alıcıların kararsız Moskova yüzünden çekildiğini söylüyor; hakkın Comecon belgelerine de yazılmasını istiyor.'],
+        back: ['Bu kez ellerinde Batılı firmalarla hazırlanmış sözleşme taslakları ve ortak planın yol açtığı kayıpların dökümü var; ticaret hakkını yeniden istiyorlar.', 'Artık yalnız kayıpları değil, ödenecek borçları konuşuyorlar: Batı\'ya satış hakkı olmadan sanayi yatırımlarını bitiremeyeceklerini söylüyorlar.'],
+        force: ['Yeni kadrolar da aynı sonuca vardı: ortak plan ülkeye pahalıya geliyor. Bağımsız ticaret hakkı bu kez parti içinden isteniyor.', 'İşbaşına getirdiğimiz yönetim de fabrikaları hammaddesiz çalıştıramıyor; ticaret hakkını bu kez bizim atadığımız kişiler istiyor.']
       },
       give: 'Bağımsız ticaret hakkını tanı', cond: 'Koşullu özerklik: Batı ile ticaret serbest, stratejik mallar ortak planda'
     },
@@ -113,15 +118,18 @@
   B.pull = function (s, id) { var p = s.blocs && s.blocs.sp ? s.blocs.sp[id] : null; return p ? p.w - p.f + (p.f < 5 ? p.r : 0) : 0; };
 
   // ---------- Akış ----------
+  // V0.10.3.1: geçim sıkıntısından doğan hareket ile Moskova'yı örnek alan ya da sınırı aşan hareket ayrı konulardır; birinin uzlaşması ötekini kapatmaz
+  var other = function (D, X, ex) { var d = (ex || X).dir; return !!D.dir && !!d && (D.dir === 'home') !== (d === 'home'); };
   B.start = function (s, k, cid, step, ex) { // ex: türün ek alanları (b: ikinci ülke, dir: yön)
     var P = st(s), X0 = Object.assign({ k: k, cid: cid }, ex || {}); if (P.cur || !valid(s, X0)) return null;
-    var key = keyOf(X0), D = P.deal[key]; P.cur = { k: k, cid: cid, st: step || 1, t0: s.t, at: s.t, lean: 0, ans: step ? 'no' : null }; if (D) P.cur.prev = { res: D.res, t: D.t, n: D.n || 0, y: D.open ? { r: D.open.r, x: D.open.x } : null }; if (ex) Object.assign(P.cur, ex); P.n++; P.press[key] = 0; [cid, X0.b].forEach(function (i) { if (i && s.sats && s.sats[i]) s.sats[i].last = s.t; });
+    var key = keyOf(X0), D = P.deal[key]; P.cur = { k: k, cid: cid, st: step || 1, t0: s.t, at: s.t, lean: 0, ans: step ? 'no' : null }; if (D) P.cur.prev = { res: D.res, t: D.t, n: D.n || 0, y: D.open ? { r: D.open.r, x: D.open.x } : null }; if (D && other(D, P.cur, ex)) delete P.cur.prev; if (ex) Object.assign(P.cur, ex); P.n++; P.press[key] = 0; [cid, X0.b].forEach(function (i) { if (i && s.sats && s.sats[i]) s.sats[i].last = s.t; });
     if (!step) CW.Events.queue(s, 'bl_demand', { cid: cid, k: k }); return P.cur;
   };
   var finish = function (s, res, how, txt) {
     var P = st(s), C = P.cur; if (!C) return; var hit = how ? B.spill(s, C.k, C.cid, how) : [];
     P.cur = null; P.lastEnd = s.t; var key = keyOf(C), old = P.deal[key];
     P.deal[key] = { res: res, t: s.t, ld: s.countries[C.cid].leader, tr: CW.round(trust(s, C.cid), 1), n: res === 'back' ? (old && old.res === 'back' ? old.n || 1 : 0) + 1 : 0 };
+    if (C.dir) P.deal[key].dir = C.dir;
     if (res === 'give' || res === 'cond') delete P.press[key]; else P.press[key] = -40; // uzlaşma saklanır; reddedilen talep zamanla yeniden birikebilir
     var ent = { k: C.k, cid: C.cid, t: C.t0, end: s.t, res: res, hit: hit }; if (C.b) ent.b = C.b; P.log.push(ent); if (P.log.length > 20) P.log.shift();
     CW.hist(s, txt, 2, 'diplomacy'); CW.note(s, 'diplomacy', 'Blok krizi kapandı: ' + s.countries[C.cid].name, txt + (hit.length ? (how === 'force' ? ' Öteki başkentler korktu, ama unutmayacak: ' : ' Aynı talebi dile getirmesi beklenenler: ') + hit.map(function (i) { return s.countries[i].name; }).join(', ') + '.' : ''), 'country:' + C.cid, true);
@@ -152,7 +160,7 @@
       if (k === 'china') return; var K = B.KINDS[k];
       (K.cands ? K.cands(s) : CW.Powers.SATS.filter(function (id) { return H.sat(s, id); }).map(function (id) { return { cid: id }; })).forEach(function (X) {
         var id = X.cid, C0 = Object.assign({ k: k }, X), key = keyOf(C0), D = P.deal[key];
-        if (B.settled(s, k, id)) { var ch = B.changed(s, k, id); if (!ch) return; D.open = { r: ch.r, x: ch.x, t: s.t }; CW.hist(s, CW.ek(s.countries[id].name, 'in') + ' Moskova ile uzlaşması (' + CW.dateStr(D.t) + ') tartışmaya açıldı.', 1, 'diplomacy'); }
+        if (B.settled(s, k, id) && !other(D, X)) { var ch = B.changed(s, k, id); if (!ch) return; D.open = { r: ch.r, x: ch.x, t: s.t }; CW.hist(s, CW.ek(s.countries[id].name, 'in') + ' Moskova ile uzlaşması (' + CW.dateStr(D.t) + ') tartışmaya açıldı.', 1, 'diplomacy'); }
         var x = K.press(s, id, X) + B.pull(s, id) - T().thr, v = CW.round(CW.clamp((P.press[key] || 0) + (x > 0 ? x * T().up : Math.max(-1, x * 0.05)), -100, 260), 2);
         if (v) P.press[key] = v; else delete P.press[key];
         if (v < T().thrGo || K.calm && CW.Events.busy(s) || [id, X.b].some(function (i) { return i && s.sats[i] && s.t - s.sats[i].last <= 24; })) return;
@@ -173,12 +181,13 @@
   };
   var cur = function (s, x) { var C = s.blocs && s.blocs.cur; return C && C.cid === x.cid ? C : null; };
   B.cur = cur; var gone = B.gone = function (s, x) { return cur(s, x) && valid(s, cur(s, x)) ? null : 'Bu kriz artık sürmüyor'; };
+  var lab = function (v, s, x) { return typeof v === 'function' ? v(cur(s, x) || {}) : v; };
   var SPILL = 'Aynı şeyi isteyen öteki başkentler bunu örnek gösterir.';
   H.def({ id: 'bl_demand', cat: 'diplomacy', critical: false, defIdx: 1, title: 'Blok içinde talep',
     text: function (s, x) { var c = s.countries[x.cid], p = st(s).sp[x.cid]; var C = cur(s, x), pv = C && C.prev; return B.ask(s, x.k, x.cid, pv) + (p && p.w > 5 && p.from && s.countries[p.from] && !(pv && pv.y && pv.y.r === 'other') ? ' Örnek olarak ' + s.countries[p.from].name + ' gösteriliyor.' : '') + ' Vereceğimiz cevap yalnızca bu ülkeyi ilgilendirmiyor.'; },
     opts: function (s, x) { var K = B.KINDS[x.k], c = s.countries[x.cid]; if (K.opts) return K.opts(s, x, 'demand'); return [
-      { t: K.give, ok: gone, now: 'Ülkede hava ve güven düzelir; blok uyumu azalır, sertlik yanlıları hoşnutsuz.', later: SPILL, eff: function (s2) { give(s2, x.k, x.cid, false); } },
-      { t: K.cond, ok: gone, now: 'Hava biraz düzelir; karşı taraf formülü tartar.', later: 'Kabul ederse kriz kapanır, örneği sınırlı yayılır. Yetersiz bulursa kriz büyür.', eff: function (s2) { var C = cur(s2, x); C.ans = 'cond'; C.at = s2.t; H.mood(s2.sats[x.cid], 4); CW.Politics.factionShock(s2, { hard: -1 }); CW.hist(s2, 'Moskova ' + CW.ek(c.name, 'e') + ' koşullu bir formül önerdi.', 1, 'diplomacy'); } },
+      { t: lab(K.give, s, x), ok: gone, now: 'Ülkede hava ve güven düzelir; blok uyumu azalır, sertlik yanlıları hoşnutsuz.', later: SPILL, eff: function (s2) { give(s2, x.k, x.cid, false); } },
+      { t: lab(K.cond, s, x), ok: gone, now: 'Hava biraz düzelir; karşı taraf formülü tartar.', later: 'Kabul ederse kriz kapanır, örneği sınırlı yayılır. Yetersiz bulursa kriz büyür.', eff: function (s2) { var C = cur(s2, x); C.ans = 'cond'; C.at = s2.t; H.mood(s2.sats[x.cid], 4); CW.Politics.factionShock(s2, { hard: -1 }); CW.hist(s2, 'Moskova ' + CW.ek(c.name, 'e') + ' koşullu bir formül önerdi.', 1, 'diplomacy'); } },
       { t: 'Reddet: blok disiplini esastır', ok: gone, now: 'Sertlik yanlıları memnun; ülkede hava ve güven bozulur.', later: 'Geri adım atarsa çizgimiz korunur ama kırgınlık kalır. Atmazsa açık krize gideriz.', eff: function (s2) { var C = cur(s2, x); C.ans = 'no'; C.at = s2.t; H.mood(s2.sats[x.cid], -5); H.rem(s2, x.cid, 'snub', -6, 'Moskova talebimizi reddetti'); CW.Politics.factionShock(s2, { hard: 2 }); CW.hist(s2, 'Moskova ' + CW.ek(c.name, 'in') + ' talebini reddetti.', 1, 'diplomacy'); } }
     ]; } });
   H.def({ id: 'bl_react', cat: 'diplomacy', critical: false, defIdx: 2, title: 'Blok krizi büyüyor',

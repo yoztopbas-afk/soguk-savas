@@ -220,6 +220,7 @@
     e.shortSm = e.shortSm === undefined ? e.shortage || 0 : e.shortSm + ((e.shortage || 0) - e.shortSm) / TF.shelfMonths; // V0.10.2: ithalat kararı tek ayın değil son ayların raf durumuna bakar
     var fxAuto = !!(s.fx && s.fx.auto); // V0.9.7: bakanlık devredeyse fazlayı yalnız bakanlık harcar (tek mekanizma)
     var autoImp$ = fxAuto ? 0 : P.techImports && e.reserves > target ? (e.reserves - target) * TF.absorbOn * CW.clamp(e.reserves / (3 * target), 1, TF.absorbOnMax) : (e.reserves > target * 2 ? (e.reserves - target * 2) * TF.absorbOff : 0); e.autoImp = autoImp$ * 12;
+    if (!fxAuto && autoImp$ > 0) autoImp$ *= 1 + TF.shelfRush * CW.clamp(((e.shortSm || 0) - TF.rushKnee) / 0.4, 0, 1), e.autoImp = autoImp$ * 12; // V0.10.3.1: raflar uzun süredir boşsa fazla döviz daha hızlı mala çevrilir (güvenlik hedefine dokunmaz)
     var rcap = E.resCap(s); if (rcap && e.reserves > rcap) { /* V0.9.5 (A3) atıl rezerv ithalata döner; V0.9.6.1 yıllık birim */ autoImp$ += (e.reserves - rcap) * 0.1; e.autoImp = autoImp$ * 12; }
     var shelf = Math.min(TF.shelfMax, 0.6 + (e.shortSm || 0) * TF.shelfShift); // V0.10.2: raflar boşken fazla döviz önce tüketim malına gider
     consImp$ += autoImp$ * shelf + (e.fxCons || 0); e.fxCons = 0; /* V0.9.7: bakanlığın tüketim malı alımı burada, ithalat olarak bir kez ödenir */
@@ -267,7 +268,10 @@
     E.fiscalStabilizer(e, B);
     // Satılamayan tahvil ücretsiz kaynak değildir: açıkça kaydedilen emisyon ve siyasi bedel doğurur.
     s.unrest += Math.min(2, finance.forcedEmission / Math.max(1, e.gdp * e.P) * 12 * CW.TUNE.credit.protest);
-    e.M = Math.max(10, e.M * (1 + 0.85 * nomG + wagePush - absorb) + finance.emission + finance.draw - finance.deposit);
+    // V0.10.3.1 (ölçüm: docs/raporlar/V0.10.3.1_RAF_OLCUMU.md): ithal mal ruble ile satılır ve halkın elindeki fazla parayı geri çeker. Önceden mal rafa giriyor ama
+    //  birikmiş para yerinde kalıyordu; ücret artışının parası yıllarca biriktiği için hiçbir ithalat yetmiyordu. Fazla para azsa etki yoktur.
+    var soak = consImp$ * 12 / 1000 / E.RUB_USD * 0.5 * e.P / 12 * TF.shelfCash * CW.clamp(((e.overhang || 0) - TF.cashKnee) / 0.2, 0, 1); e.cashBack = soak * 12;
+    e.M = Math.max(10, e.M * (1 + 0.85 * nomG + wagePush - absorb) + finance.emission + finance.draw - finance.deposit - soak);
     var f = CW.clamp([0.05, 0.45, 0.9][L.prices] + 0.05 * L.ownership, 0, 0.95);
     var O = e.M / (e.kM * G * e.P) - 1;
     var Pprev = e.P;
@@ -569,7 +573,7 @@
   E.analyze = function (s) {
     var e = s.econ, B = e.budget, out = [], pk = [];
     var add = function (id, sev, text, cause) { out.push({ id: id, sev: sev, text: text, cause: cause }); };
-    if (e.shortage > 0.15) add('short', e.shortage > 0.35 ? 3 : 2, 'Tüketim mallarında kıtlık (endeks ' + CW.fmt(e.shortage * 100) + ')', 'Nüfusun elindeki para (' + CW.fmt(e.M, 1) + ' milyar) satın alınabilir mal arzını aşıyor; sabit fiyatlar nedeniyle fazla talep kuyruklara dönüşüyor. ' + (e.policy.wages > 0 ? 'Ücretler üretimden hızlı artıyor: halkın elindeki para her yıl yaklaşık %5 fazladan büyüyor. ' : '') + (e.policy.emission > 0.5 && B.bal < 0 ? 'Bütçe açığının çoğu para basılarak kapatılıyor.' : '') + (e.inv.consumer < 0.12 ? ' Tüketim malları yatırım payı düşük.' : '') + (CW.FX && e.reserves > 2 * CW.FX.target(s) ? ' Kasadaki döviz tek başına raf doldurmaz: fazla para rubledir, ithalat bunun ancak bir bölümünü karşılar.' : ''));
+    if (e.shortage > 0.15) add('short', e.shortage > 0.35 ? 3 : 2, 'Tüketim mallarında kıtlık (endeks ' + CW.fmt(e.shortage * 100) + ')', 'Nüfusun elindeki para (' + CW.fmt(e.M, 1) + ' milyar) satın alınabilir mal arzını aşıyor; sabit fiyatlar nedeniyle fazla talep kuyruklara dönüşüyor. ' + (e.policy.wages > 0 ? 'Ücretler üretimden hızlı artıyor: halkın elindeki para her yıl yaklaşık %5 fazladan büyüyor. ' : '') + (e.policy.emission > 0.5 && B.bal < 0 ? 'Bütçe açığının çoğu para basılarak kapatılıyor.' : '') + (e.inv.consumer < 0.12 ? ' Tüketim malları yatırım payı düşük.' : '') + (CW.FX && e.reserves > 2 * CW.FX.target(s) ? ' Kasadaki döviz tek başına raf doldurmaz: fazla para rubledir, ithalat bunun ancak bir bölümünü karşılar.' + (e.cashBack > 0 ? ' İthal malın satışı yılda ' + CW.fmt(e.cashBack, 1) + ' milyar ₽ fazla parayı geri çekiyor.' : '') : ''));
     if (e.foodBal < 0.98) add('food', e.foodBal < 0.9 ? 3 : 2, 'Gıda açığı (' + CW.pct(e.foodBal - 1) + ')', 'Tarım çıktısı ihtiyacın altında' + (e.harvest < 0.95 ? '; bu yıl hasat zayıf (çarpan ' + CW.fmt(e.harvest, 2) + ')' : '') + (s.laws.agri === 0 ? '; düşük alım fiyatları köylünün üretim teşvikini kırıyor' : '') + '.');
     if (B.bal < -0.03 * e.gdp * e.P) add('deficit', 2, 'Bütçe açığı ' + CW.fmt(-B.bal, 1) + ' milyar ruble', 'Harcamalar gelirleri aşıyor: en büyük kalemler yatırım (' + CW.fmt(B.exp.invest, 1) + ') ve savunma (' + CW.fmt(B.exp.defense, 1) + ').');
     if (e.reserves < 400) add('fx', 3, 'Döviz rezervleri kritik (' + CW.fmt(e.reserves) + ' milyon $)', 'İthalat ve dış borç servisi ihracat gelirlerini aşıyor.');

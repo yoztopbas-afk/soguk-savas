@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 389 test (V0.10.3), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 396 test (V0.10.3.1), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -96,6 +96,10 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10.3 kadro ve miras `CW.Heritage` (`sim/heritage.js`, `TUNE.heritage`): kadro ayarı yalnız Sekreterliğin doldurduğu yerde geçerlidir, elle atamaya dokunmaz; Dengeli ayar V0.10.2 seçimini aynen yapar. Ekrandaki "Çizginin devamı" ile gerçek kura aynı işlevden (`Heritage.odds`) gelir. Yeni lider yasayı kendiliğinden değiştirmez. Karşılaştırma: `tools/measure-cadre.cjs`.
 - V0.10.3 enflasyon: neden metni `Economy.inflWhy`'dan gelir (sorun kartı ve reform zaferi koşulu). Bütçe açığı sürerken faiz artırmak kalıcı çözüm diye sunulmaz. Reform zaferinin %10 eşiği (`TUNE.infl.reformMax`) ölçülmeden değiştirilmez.
 - V0.10.3 önizleme: `festivalCost` ile yapılan tek seferlik gider "Tek seferlik gider" diye yazılır, yıllık bütçe etkisi diye gösterilmez.
+- V0.10.3.1 blok krizleri: geçim hareketi (`movement`, `dir: 'home'`) ve çizgisi aynı müttefiklerin anlaşmazlığı yalnız düşük halk havası, yavaş büyüme ya da gerginlik varken birikir; uzlaşması siyasi hareketi kapatmaz (`deal.dir`). Dönen talebin metni `KINDS[k].again` içinde dönüş sayısına göre değişir. Blok krizi sürerken acil olmayan ülke teklifleri bekler.
+- V0.10.3.1 ithalat: ithal tüketim malının satışı yalnız fazla para `TUNE.fx.cashKnee` üstündeyken para çeker; ücret artışının bedeli bununla sıfırlanmaz (testi var).
+- V0.10.3.1 çizgi hızı `Ln.speed`: yalnız yasalar başka çizgiyi belirgin farkla gösterirken artar; liderin tutumu ya da kongre tek başına hızlandırmaz.
+- Test ve ölçüm kullanıcının bilgisayarında çalıştırılmaz: güncelleme bitince bir kez GitHub Actions'ta. Commit mesajında `[olcum]` yalnız ölçer, `[kampanya]` testlerle birlikte 24 kampanyayı ve raf ölçümünü çalıştırır.
 - V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.

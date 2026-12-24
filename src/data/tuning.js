@@ -47,6 +47,8 @@
       shelfMax: 0.9,       // tüketim malı payının tavanı
       shelfMonths: 8,      // raf durumunun ortalama süresi (ay): ithalat her ay yön değiştirmez
       shelfKnee: 0.04, shelfTake: 0.7, // bakanlık yönetimi: kıtlık bu eşiği aşınca öteki kanallardan en çok bu pay tüketim malına kayar
+      shelfCash: 1.5, cashKnee: 0.15, // V0.10.3.1: ithal tüketim malının perakende satışı fazla parayı çeker (iç fiyatın katı); fazla para bu orandan azsa çekmez
+      shelfRush: 1, rushKnee: 0.4,     // V0.10.3.1: ortalama kıtlık bu eşiği aşınca otomatik ithalatın hızı en çok (1 + shelfRush) katına çıkar
       trade: 0.0005,       // dış satışın bütçeye katkısı (milyar ₽ / milyon $)
       // V0.10.2: büyük ve kalıcı döviz projeleri (fx.js FX.BIG). KALİBRASYON
       bigRef: 350,         // proje bedeli ekonominin boyuyla ölçeklenir: bedel = taban × GSYH / bu değer
@@ -177,7 +179,8 @@
       hous: 0.45, goods: 0.4, serv: 0.35, qualK: 2.5, qualMax: 8, qualMin: 0.3 }, // qualMin: karşılanmayan beklentinin aşama başına en büyük eksisi
     // --- V0.10: çok aşamalı blok içi krizler (bloc.js) — KALİBRASYON ---
     bloc: { thrGo: 100, sameGap: 72, pairGap: 144, fade: 240, again: 55, againKind: 40, againPair: 220, againOpen: 90, // V0.10.3: krizin açılma eşiği; aynı ülke ya da konu, aynı ikili için en az ara (ay); geçmiş krizlerin sönümü ve eşiğe katkısı
-      ln: { destalin: 54, partial: 18, scriptGap: 36 }, // blocline.js: Stalin'in reddinin ve genel eleştirinin sert partilerde uyandırdığı tepki; senaryolu olaydan sonraki ara (ay)
+      ln: { destalin: 54, partial: 18, scriptGap: 36,
+        homeBase: 26, homeMood: 54, homeAt: 52, homeK: 1.6, slowG: 0.045, slowK: 500, sameBase: 20, badTrust: 10, tense: 25, tenseK: 0.8 }, // V0.10.3.1 home: geçim sıkıntısından doğan hareket (halk havası ve yavaş büyüme); same: çizgisi aynı iki müttefikin anlaşmazlığı (tense: bu güvenin altı gerginlik sayılır).
       thr: 38, up: 0.3, rest: 30, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22, breach: 5, trustDrop: 25 }, // breach: uzlaşmayı bozan Moskova adımının en az ağırlığı; trustDrop: uzlaşmayı yeniden açan güven kaybı
     // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği
     // --- V0.10: Prezidyum hafızası ve ittifakları (alliance.js) — KALİBRASYON ---
@@ -185,7 +188,8 @@
       // İttifakın siyasi gücü: yasa oylamasında kişi başına ağırlık ve tavan; kırgınlığın ölçüsü; atamaya itiraz eşikleri; siyasi fatura koşulları; ortak kırgınlığın meydan okumaya katkısı; yarışı kaybeden önderin yeni lidere karşı ilk desteği
       lawK: 0.018, lawMax: 0.09, lawMin: 0.15, hostAt: 60, hostSpan: 30, vetoHost: 0.35, vetoPower: 50, demGap: 48, demAge: 12, demHost: 0.3, demPart: 0.55, resentK: 0.45, resentMax: 14, loserBoost: 12 }, // hafızanın yarı ömrü (ay); ittifak eşiği; müttefik başına liderlik desteği ve halef puanı; veliaht yarışı koşulları
     // --- V0.10.3: Moskova'nın çizgisi ve uyum (line.js) — KALİBRASYON ---
-    line: { speed: 0.035, lead: 5, trust: 3, mood: 2, // aylık yaklaşma; çizgi değişimi için fark; bir uyum puanının güvene ve uydudaki halk havasına etkisi
+    line: { speed: 0.035, fast: 0.065, fastGap: 12, lead: 5, // V0.10.3.1 fast: yasalar en az fastGap puan farkla başka çizgiyi gösterirken aylık hız (dönüş 5–6 yıldan 2–3 yıla iner)
+      trust: 3, mood: 2, // aylık yaklaşma; çizgi değişimi için fark; bir uyum puanının güvene ve uydudaki halk havasına etkisi
       congMax: 14, congHalf: 36, congHold: 0.5, congCost: 0.6, // kongrenin en yüksek ağırlığı, yarı ömrü (ay), çizgiyi tutma payı, gideri (milyar ₽)
       schHalf: 48, schCost: 0.15, wingCost: 0.4 }, // kadro eğitiminin yarı ömrü; eğitim (ülke büyüklüğüyle artar) ve yakın kanat gideri (milyar ₽)
     // --- V0.10.3: kadro politikası ve liderin mirası (heritage.js) — KALİBRASYON ---

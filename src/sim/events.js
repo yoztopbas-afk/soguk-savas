@@ -321,7 +321,8 @@
     opts: function (s) {
       var c = CW.Politics.successionCandidates(s);
       var o = c.map(function (x) { return { t: x.c.name + ' (' + CW.DATA.factions[x.c.faction].name + ', ' + CW.age(s, x.c) + ' yaş)', eff: function (s2) { if (s2.partySupport < 35 && x !== c[0] && CW.chance(s2, 0.4)) { CW.Politics.setLeader(s2, c[0].c.id, 'iktidar mücadelesi'); s2.unrest += 4; CW.note(s2, 'politics', 'Adayınız kaybetti', c[0].c.name + ' Merkez Komitesi\'nde çoğunluğu sağladı.', 'politics', true); } else CW.Politics.setLeader(s2, x.c.id); } }; });
-      o.push({ t: 'Kolektif liderlik: en güçlü aday, yetkileri sınırlı', eff: function (s2) { if (c[0]) { CW.Politics.setLeader(s2, c[0].c.id); s2.laws.leadership = 0; s2.power = Math.max(20, s2.power - 10); } } });
+      var LN = CW.DATA.laws.leadership, lv = s.laws.leadership; // V0.10.3.1: seçenek yasayı da değiştirir; oyuncu bunu seçmeden önce görür
+      o.push({ t: 'Kolektif liderlik: en güçlü aday' + (c[0] ? ' (' + c[0].c.name + ')' : '') + ', yetkileri sınırlı', now: lv === 0 ? '"' + LN.name + '" yasası zaten "' + LN.levels[0] + '"; değişmez. Yeni lider 10 puan daha az liderlik gücüyle başlar.' : '"' + LN.name + '" yasası değişir: ' + LN.levels[lv] + ' → ' + LN.levels[0] + '. Yeni lider 10 puan daha az liderlik gücüyle başlar.', later: lv === 0 ? 'Kararları kurul paylaşmayı sürdürür.' : 'Moskova\'nın çizgisi kolektif yönetime yaklaşır. Yasayı geri almak için Merkez Komitesi desteği gerekir.', eff: function (s2) { if (c[0]) { CW.Politics.setLeader(s2, c[0].c.id); if (s2.laws.leadership !== 0) { s2.laws.leadership = 0; s2.flags.lastLaw = s2.t; } s2.power = Math.max(20, s2.power - 10); } } });
       return o;
     } });
   def({ id: 'leader_retire', cat: 'politics', critical: true, title: 'Liderin sağlığı',

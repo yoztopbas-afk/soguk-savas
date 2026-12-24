@@ -45,7 +45,7 @@ Oyun kayıtları tarayıcıda durur ve depoyla taşınmaz. Kullanıcı eski bilg
 ## 3. Kullanıcının tercihleri
 
 - Türkçe konuşulur, açıklamalar sade tutulur.
-- **Ağır testler kullanıcının bilgisayarında çalıştırılmaz**; işlemciyi ve belleği zorluyor. Yerelde yalnız derleme ve değişen koda ait küçük kontroller yapılır. Tam testler GitHub Actions'ta çalışır.
+- **Ağır testler kullanıcının bilgisayarında çalıştırılmaz**; işlemciyi ve belleği zorluyor. Yerelde test ve ölçüm yapılmaz, her adımdan sonra da test koşulmaz: güncelleme tamamen bitince bir kez GitHub Actions'ta.
 - Diplomatik kapasite sınırı yoktur ve geri getirilmez.
 - Halefiyet yarışı başarılı lider için de başlar.
 - Karar zincirlerinin sayısı yapay biçimde artırılmaz; zincir oyuncunun gerçek davranışından doğmalıdır.
@@ -53,7 +53,7 @@ Oyun kayıtları tarayıcıda durur ve depoyla taşınmaz. Kullanıcı eski bilg
 
 ## 4. Testler
 
-`.github/workflows/v010.yml`, `v0.10`, `v0.10.1`, `v0.10.2` ve `v0.10.3` dallarına her gönderimde 7 işi paralel çalıştırır: unit, history, scenarios, fuzz, hedefli, ui-smoke, ui-ek. Yaklaşık 4,5 dakika sürer.
+`.github/workflows/v010.yml`, `v0.10`, `v0.10.1`, `v0.10.2`, `v0.10.3` ve `v0.10.3.1` dallarına her gönderimde 7 işi paralel çalıştırır: unit, history, scenarios, fuzz, hedefli, ui-smoke, ui-ek. Yaklaşık 4,5 dakika sürer.
 
 - Commit mesajında `[kampanya]` varsa 24 strateji kampanyası da çalışır (8 oynayış × 3 tohum). Yalnız denge değişikliğinde gerekir.
 - Yalnız belge değiştiyse commit mesajına `[skip ci]` yazılabilir.
@@ -71,7 +71,7 @@ Son koşu, `dfa715c` (çizgi hesabı düzeltmesi; son oyun kodu): 15 işin 15'i 
 
 ## 5. Nerede kaldık
 
-V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitti. Oyun testinde bulunan on eksik `v0.10.1` dalında düzeltildi. V0.10.2 (oyunun ortası) kodlandı ve ölçüldü. V0.10.1 24 Aralık 2026'da `main`'e birleşti (PR #7), V0.10.2 aynı gün (PR #8). İkisinin de etiketi ve Release'i var; `main` artık V0.10.2.
+V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitti. Oyun testinde bulunan on eksik `v0.10.1` dalında düzeltildi. V0.10.2 (oyunun ortası) kodlandı ve ölçüldü. V0.10.1 24 Aralık 2026'da `main`'e birleşti (PR #7), V0.10.2 aynı gün (PR #8). İkisinin de etiketi ve Release'i var; sonra V0.10.3 (PR #9).
 
 ### V0.10.3 (24 Aralık 2026 gecesi)
 
@@ -87,7 +87,7 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 **Kaldı:**
 
 - Kullanıcının V0.10.3'ü oynayıp görüş vermesi.
-- PR açmak, `main`'e birleştirmek, `v0.10.3` etiketi ve derlenmiş HTML'li Release. PR henüz açılmadı; **hepsi kullanıcının onayını bekliyor.**
+- `main`'e birleşti (PR #9), etiketi ve Release'i var. `v0.10.3` dalı kullanıcının isteğiyle silinmedi.
 
 **Bilinen sorunlar:**
 
