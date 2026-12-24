@@ -161,7 +161,7 @@
       (K.cands ? K.cands(s) : CW.Powers.SATS.filter(function (id) { return H.sat(s, id); }).map(function (id) { return { cid: id }; })).forEach(function (X) {
         var id = X.cid, C0 = Object.assign({ k: k }, X), key = keyOf(C0), D = P.deal[key];
         if (B.settled(s, k, id) && !other(D, X)) { var ch = B.changed(s, k, id); if (!ch) return; D.open = { r: ch.r, x: ch.x, t: s.t }; CW.hist(s, CW.ek(s.countries[id].name, 'in') + ' Moskova ile uzlaşması (' + CW.dateStr(D.t) + ') tartışmaya açıldı.', 1, 'diplomacy'); }
-        var x = K.press(s, id, X) + B.pull(s, id) - T().thr, v = CW.round(CW.clamp((P.press[key] || 0) + (x > 0 ? x * T().up : Math.max(-1, x * 0.05)), -100, 260), 2);
+        var x = K.press(s, id, X) + B.pull(s, id) + (X.dir === 'home' && P.sp[id] ? P.sp[id].f * T().ln.homeFear : 0) /* V0.10.3.1: korku boş rafı unutturmaz */ - T().thr, v = CW.round(CW.clamp((P.press[key] || 0) + (x > 0 ? x * T().up : Math.max(-1, x * 0.05)), -100, 260), 2);
         if (v) P.press[key] = v; else delete P.press[key];
         if (v < T().thrGo || K.calm && CW.Events.busy(s) || [id, X.b].some(function (i) { return i && s.sats[i] && s.t - s.sats[i].last <= 24; })) return;
         v -= B.need(s, C0); if (v >= 0 && (!best || v > best.v)) best = { k: k, id: id, v: v, x: X };

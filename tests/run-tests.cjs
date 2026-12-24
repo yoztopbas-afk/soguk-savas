@@ -2632,15 +2632,15 @@ T('V0.10.3.1 halef: "Kolektif liderlik" seçeneği yasayı değiştireceğini ya
   return { ok: a.r.ok && a.o.now.indexOf(N.levels[2] + ' → ' + N.levels[0]) > 0 && a.o.now.indexOf(N.name) >= 0 && !!a.o.later && a.s.laws.leadership === 0 && a.s.flags.lastLaw === a.s.t && b.r.ok && /değişmez/.test(b.o.now) && b.s.laws.leadership === 0, info: a.o.now };
 });
 T('V0.10.3.1 raflar: ithal malın satışı fazla parayı çeker; ücret artışının bedeli sürer; fazla para yokken etki yoktur', () => {
-  const F = CW.TUNE.fx, k0 = F.shelfCash, r0 = F.shelfRush, play = (cash, wages) => { F.shelfCash = cash ? k0 : 0; F.shelfRush = cash ? r0 : 0; const s = ng(785); s.econ.M *= 1.7; s.econ.policy.wages = wages; for (let i = 0; i < 36; i++) { s.econ.reserves = 15000; run(s, 1); } return s.econ; };
+  const F = CW.TUNE.fx, k0 = F.shelfCash, r0 = F.shelfRush, play = (cash, wages) => { F.shelfCash = cash ? k0 : 0; F.shelfRush = cash ? r0 : 0; const s = ng(785); run(s, 3); s.econ.M *= 1.7; s.econ.policy.wages = wages; for (let i = 0; i < 36; i++) { s.econ.reserves = 15000; run(s, 1); } return s.econ; };
   let on, off, flat; try { on = play(1, 1); off = play(0, 1); flat = play(1, 0); } finally { F.shelfCash = k0; F.shelfRush = r0; } const n = run(ng(786), 6).econ;
   return { ok: on.overhang < off.overhang - 0.05 && on.cashBack > 0 && on.overhang > flat.overhang && !n.cashBack, info: 'fazla para: eski ' + off.overhang.toFixed(2) + ', yeni ' + on.overhang.toFixed(2) + ', ücret artışı olmadan ' + flat.overhang.toFixed(2) + '; kıtlık ' + off.shortage.toFixed(2) + ' → ' + on.shortage.toFixed(2) };
 });
 T('V0.10.3.1 çizgi: yasalar belirgin değişince Moskova\'nın çizgisi en geç üç yılda döner; küçük değişiklikte ileri geri oynamaz', () => {
-  const L = CW.TUNE.line, f0 = L.fast, turn = fast => { L.fast = fast; const s = withLine(787, 'kolektif'); Object.assign(s.laws, LAWSET.reformist); let n = 0; while (s.line.k !== 'reformist' && n < 120) { s.t++; CW.Line.month(s); n++; } return n; };
-  let quick, slow; try { quick = turn(f0); slow = turn(L.speed); } finally { L.fast = f0; }
+  const L = CW.TUNE.line, f0 = L.fast, turn = (fast, from, to) => { L.fast = fast; const s = withLine(787, from || 'kolektif'); Object.assign(s.laws, { leadership: 0, security: 1, press: 0 }, LAWSET[to || 'reformist']); let n = 0; while (s.line.k !== (to || 'reformist') && n < 120) { s.t++; CW.Line.month(s); n++; } return n; };
+  let quick, slow, more; try { quick = turn(f0); slow = turn(L.speed); more = [['kolektif', 'teknokrat'], ['kolektif', 'stalin'], ['teknokrat', 'stalin']].map(x => turn(f0, x[0], x[1])); } finally { L.fast = f0; }
   const s = withLine(788, 'kolektif'); let flips = 0, k = s.line.k; for (let i = 0; i < 120; i++) { s.t++; if (i % 12 === 0) s.laws.press = s.laws.press ? 0 : 1; CW.Line.month(s); if (s.line.k !== k) { flips++; k = s.line.k; } }
-  const j = JSON.stringify(s); CW.Line.speed(s); return { ok: quick <= 36 && quick >= 6 && quick < slow && flips <= 1 && JSON.stringify(s) === j, info: 'dönüş ' + slow + ' → ' + quick + ' ay; küçük değişiklikte dönüş ' + flips };
+  const j = JSON.stringify(s); CW.Line.speed(s); return { ok: quick <= 36 && quick >= 6 && quick < slow && more.every(n => n <= 36) && flips <= 1 && JSON.stringify(s) === j, info: 'dönüş ' + slow + ' → ' + quick + ' ay; öteki dönüşler ' + more.join(', ') + ' ay; küçük değişiklikte dönüş ' + flips };
 });
 // ================= V0.10.3 Aşama 3: kadro politikası =================
 T('V0.10.3 kadro: dengeli ayar eski hesabın aynısıdır; sadık ayar çizgiye, yetenekli ayar beceriye göre doldurur; elle atamaya karışmaz', () => {
