@@ -101,7 +101,7 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 
 ### V0.10.3.1
 
-Beş düzeltme `v0.10.3.1` dalında bitti ve gönderildi: [V0.10.3.1_CHANGELOG.md](V0.10.3.1_CHANGELOG.md). PR, birleştirme, etiket ve Release kullanıcının onayını bekliyor.
+Beş düzeltme `v0.10.3.1` dalında bitti ve gönderildi: [V0.10.3.1_CHANGELOG.md](V0.10.3.1_CHANGELOG.md). PR #10 ile `main`'e birleşti; etiket ve Release kullanıcının onayını bekliyor.
 
 ### Önceki incelemenin durumu
 
@@ -115,7 +115,7 @@ Beş düzeltme `v0.10.3.1` dalında bitti ve gönderildi: [V0.10.3.1_CHANGELOG.m
 
 ## 6. Sıradaki işler
 
-**İlk yapılacak iş:** `git fetch`, `git switch v0.10.3.1`, `git pull`. Kullanıcı onaylarsa PR, birleştirme, etiket ve Release yapılır.
+**İlk yapılacak iş:** `git fetch`, `git switch main`, `git pull`. Kullanıcı onaylarsa `v0.10.3.1` etiketi ve Release yapılır.
 
 1. V0.10.3.1 yayımlandıktan sonra sıradaki sürümün konusu kullanıcıyla kararlaştırılır; yeni dal `main`'den açılır. Aşağıdaki maddeler açık konulardır.
 2. Blok krizlerinde Romanya hâlâ ilk sırada (%39); revizyonizm suçlaması çok seyrek.

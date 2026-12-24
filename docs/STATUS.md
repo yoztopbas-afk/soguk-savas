@@ -1,6 +1,6 @@
 # Durum (STATUS) — V0.10.3.1
 
-## V0.10.3.1 — 24 Aralık 2026 (dal `v0.10.3.1`; birleştirme, etiket ve Release onay bekliyor)
+## V0.10.3.1 — 24 Aralık 2026 (main'e birleşti, PR #10; etiket ve Release onay bekliyor)
 
 Beş küçük düzeltme: geçim sıkıntısından doğan blok krizleri ve ayrı metinle dönen talepler, stratejik ortaklıkta güven şartı, halef seçeneğinin yasa yazısı, ithal malın fazla parayı çekmesi, çizginin daha çabuk dönmesi. Ayrıntı ve tablolar: [V0.10.3.1_CHANGELOG.md](V0.10.3.1_CHANGELOG.md).
 
