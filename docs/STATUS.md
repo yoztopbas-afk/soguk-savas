@@ -1,6 +1,6 @@
 # Durum (STATUS) — V0.10.4
 
-## V0.10.4 — 24 Aralık 2026 (`v0.10.4` dalı, birleştirme onay bekliyor)
+## V0.10.4 — 24 Aralık 2026 (main'e birleşti, PR #11; etiket ve Release onay bekliyor)
 
 Başarı hissi: 13 büyük anda tam ekran kutlama sahnesi, küçük kalıcı katkılar, Genel bakış'ta en yakın üç başarı, rafların sade dili. Hedef, ceza ve yeni karar penceresi yok. Ayrıntı ve tablolar: [V0.10.4_CHANGELOG.md](V0.10.4_CHANGELOG.md).
 

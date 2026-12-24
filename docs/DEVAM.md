@@ -76,7 +76,7 @@ Son koşu, `dfa715c` (çizgi hesabı düzeltmesi; son oyun kodu): 15 işin 15'i 
 
 `v0.10.4` dalında bitti ve gönderildi: kutlama sahneleri, kalıcı katkılar, Yaklaşanlar, sade kıtlık dili. Sonuçlar `STATUS.md` ve `V0.10.4_CHANGELOG.md` içinde. Bu sürümde birim testi 403, arayüz kontrolü 78.
 
-**Kaldı:** kullanıcının onayıyla PR, birleştirme, etiket ve Release. V0.10.3.1'in etiketi ve Release'i var.
+**Kaldı:** kullanıcının onayıyla etiket ve Release (`main`'e birleşti, PR #11). V0.10.3.1'in etiketi ve Release'i var.
 
 **Fotoğraflar:** `src/img/` içinde yalnız WebP var. Orijinal PNG'ler depoya konmaz (kullanıcı isteği).
 
