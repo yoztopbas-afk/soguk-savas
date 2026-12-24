@@ -1,6 +1,6 @@
 # Başka bilgisayarda devam etme
 
-Bu dosya, projeyi yeni bir bilgisayarda sürdürecek Claude oturumu ve kullanıcı içindir. Son güncelleme: 24 Aralık 2026, dal `v0.10.3`.
+Bu dosya, projeyi yeni bir bilgisayarda sürdürecek Claude oturumu ve kullanıcı içindir. Son güncelleme: 24 Aralık 2026, dal `v0.10.3.1`.
 
 Dosya bir durum notudur, onay yerine geçmez: göndermek, PR açmak, birleştirmek, etiket ve Release için kullanıcının o oturumda onayı gerekir.
 
@@ -99,6 +99,10 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 
 **Depoda olmayanlar:** kullanıcının 1980 oyun kaydı ve onu 10 yıl ilerleten küçük ölçüm betikleri yalnız eski bilgisayarda. Aynı ölçüm yinelenecekse kayıt dosyası elle taşınmalı; sonuçları günlükte yazılı.
 
+### V0.10.3.1
+
+Beş düzeltme `v0.10.3.1` dalında bitti ve gönderildi: [V0.10.3.1_CHANGELOG.md](V0.10.3.1_CHANGELOG.md). PR, birleştirme, etiket ve Release kullanıcının onayını bekliyor.
+
 ### Önceki incelemenin durumu
 
 | İncelemedeki sorun | Durum |
@@ -111,9 +115,9 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 
 ## 6. Sıradaki işler
 
-**İlk yapılacak iş:** `git fetch`, `git switch v0.10.3`, `git pull`; sonra `node tools/build.cjs` ile oyunu açıp kullanıcıya Prezidyum ekranını, bir müttefikin ülke dosyasını ve kriz dosyalarını denetmek. Kullanıcı onaylarsa PR, birleştirme, etiket ve Release yapılır.
+**İlk yapılacak iş:** `git fetch`, `git switch v0.10.3.1`, `git pull`. Kullanıcı onaylarsa PR, birleştirme, etiket ve Release yapılır.
 
-1. V0.10.3 yayımlandıktan sonra sıradaki sürümün konusu kullanıcıyla kararlaştırılır; yeni dal `main`'den açılır. Aşağıdaki maddeler açık konulardır.
+1. V0.10.3.1 yayımlandıktan sonra sıradaki sürümün konusu kullanıcıyla kararlaştırılır; yeni dal `main`'den açılır. Aşağıdaki maddeler açık konulardır.
 2. Blok krizlerinde Romanya hâlâ ilk sırada (%39); revizyonizm suçlaması çok seyrek.
 3. Sert Stalinist ve askerî botlar altı kampanyanın dördünde çöküyor (1982–1992). Değiştirmeden önce kullanıcının oynayıp görüş vermesi beklenir.
 4. Reformist ve uzlaşmacı oyunlarda yalnız 2 zincir çıkıyor.

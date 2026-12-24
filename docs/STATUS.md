@@ -1,4 +1,12 @@
-# Durum (STATUS) — V0.10.3
+# Durum (STATUS) — V0.10.3.1
+
+## V0.10.3.1 — 24 Aralık 2026 (dal `v0.10.3.1`; birleştirme, etiket ve Release onay bekliyor)
+
+Beş küçük düzeltme: geçim sıkıntısından doğan blok krizleri ve ayrı metinle dönen talepler, stratejik ortaklıkta güven şartı, halef seçeneğinin yasa yazısı, ithal malın fazla parayı çekmesi, çizginin daha çabuk dönmesi. Ayrıntı ve tablolar: [V0.10.3.1_CHANGELOG.md](V0.10.3.1_CHANGELOG.md).
+
+Oyun kodunun son kampanyalı koşusu (`2e94e39`): 21 bant 0 sapma, 24 kampanya hatasız, birim testi 395/396; kalan tek test kendi kurulumu yüzünden kaldı ve düzeltildi ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51569759086)).
+
+Açık: Stalinist ölçüm oyunlarının üçü de çöküyor (V0.10.3'te aynı ölçümde üçte biri); revizyonizm suçlaması seyrek (24 kampanyada 2); 2006 kaydı 1,5 MB hedefinin üstünde.
 
 ## V0.10.3 — 24 Aralık 2026 (24 Aralık 2026'da main'e birleşti, PR #9; Release v0.10.3)
 
