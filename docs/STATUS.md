@@ -4,6 +4,8 @@
 
 Beş küçük düzeltme: geçim sıkıntısından doğan blok krizleri ve ayrı metinle dönen talepler, stratejik ortaklıkta güven şartı, halef seçeneğinin yasa yazısı, ithal malın fazla parayı çekmesi, çizginin daha çabuk dönmesi. Ayrıntı ve tablolar: [V0.10.3.1_CHANGELOG.md](V0.10.3.1_CHANGELOG.md).
 
+**Son koşu (`650c2ac`): 7 işin 7'si geçti, 396/396 birim testi, 21 bant 0 sapma, arayüz 72** ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51570696983)).
+
 Oyun kodunun son kampanyalı koşusu (`2e94e39`): 21 bant 0 sapma, 24 kampanya hatasız, birim testi 395/396; kalan tek test kendi kurulumu yüzünden kaldı ve düzeltildi ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51569759086)).
 
 Açık: Stalinist ölçüm oyunlarının üçü de çöküyor (V0.10.3'te aynı ölçümde üçte biri); revizyonizm suçlaması seyrek (24 kampanyada 2); 2006 kaydı 1,5 MB hedefinin üstünde.
