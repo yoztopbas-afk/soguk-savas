@@ -188,7 +188,7 @@
       // İttifakın siyasi gücü: yasa oylamasında kişi başına ağırlık ve tavan; kırgınlığın ölçüsü; atamaya itiraz eşikleri; siyasi fatura koşulları; ortak kırgınlığın meydan okumaya katkısı; yarışı kaybeden önderin yeni lidere karşı ilk desteği
       lawK: 0.018, lawMax: 0.09, lawMin: 0.15, hostAt: 60, hostSpan: 30, vetoHost: 0.35, vetoPower: 50, demGap: 48, demAge: 12, demHost: 0.3, demPart: 0.55, resentK: 0.45, resentMax: 14, loserBoost: 12 }, // hafızanın yarı ömrü (ay); ittifak eşiği; müttefik başına liderlik desteği ve halef puanı; veliaht yarışı koşulları
     // --- V0.10.3: Moskova'nın çizgisi ve uyum (line.js) — KALİBRASYON ---
-    line: { speed: 0.035, fast: 0.065, fastGap: 12, lead: 5, // V0.10.3.1 fast: yasalar en az fastGap puan farkla başka çizgiyi gösterirken aylık hız (dönüş 5–6 yıldan 2–3 yıla iner)
+    line: { speed: 0.035, fast: 0.07, fastGap: 8, lead: 5, // V0.10.3.1 fast: yasalar en az fastGap puan farkla başka çizgiyi gösterirken aylık hız (dönüş 5–6 yıldan 2–3 yıla iner)
       trust: 3, mood: 2, // aylık yaklaşma; çizgi değişimi için fark; bir uyum puanının güvene ve uydudaki halk havasına etkisi
       congMax: 14, congHalf: 36, congHold: 0.5, congCost: 0.6, // kongrenin en yüksek ağırlığı, yarı ömrü (ay), çizgiyi tutma payı, gideri (milyar ₽)
       schHalf: 48, schCost: 0.15, wingCost: 0.4 }, // kadro eğitiminin yarı ömrü; eğitim (ülke büyüklüğüyle artar) ve yakın kanat gideri (milyar ₽)
