@@ -484,7 +484,7 @@
 
   // ---------- Gelen talepler (ülkelerin Moskova'dan istekleri) ----------
   Dp.requests = function (s) {
-    if (s.decisions.filter(function (d) { return d.prop; }).length >= 6 || CW.Events.busy(s)) return;
+    if (s.decisions.filter(function (d) { return d.prop; }).length >= 6 || CW.Events.busy(s) || CW.Bloc && CW.Bloc.active(s)) return; // V0.10.3.1: blok krizi sürerken öteki ülkelerin aciliyeti olmayan teklifleri bekler
     var cands = [];
     Object.values(s.countries).forEach(function (c) {
       if (!c.alive || c.id === 'SU' || c.id === 'USA' || !s.rel[c.id]) return;
@@ -770,6 +770,8 @@
   };
   Dp.statusVeto = function (s, cid, st) {
     var c = s.countries[cid]; if (!c || !c.alive || s.colonies[cid] || /^(INS|REB|MUJ)_/.test(cid)) return 'Bağımsız devlet gerekli';
+    // V0.10.3.1: Moskova'ya güvenmeyen ülke stratejik ortak olmaz; derin ticaret bunu telafi etmez. Yalnız yükselirken bakılır: kurulmuş statü düşmez, ittifakın koşulları aynı kalır
+    if (st === 'strategic' && (Dp.RANK[c.suStatus] || 0) < Dp.RANK.strategic && s.rel[cid] && s.rel[cid].SU.trust < 0) return c.name + ' Moskova\'ya güvenmiyor (güven ' + CW.fmt(Math.min(-0.1, s.rel[cid].SU.trust), 1) + '): stratejik ortaklık için güven en az 0 olmalı';
     if ((Dp.RANK[st] || 0) < 3 || (Dp.RANK[st] || 0) <= (Dp.RANK[c.suStatus] || 0)) return null;
     if (Dp.neutral(c)) { var nw = Dp.neutralAllyWhy(s, c); if (nw) return nw; if (st !== 'ally') return c.name + ' tarafsız: önce ittifak kurulmalı'; }
     if (Object.values(s.orgs).some(function (o) { return o.active && Dp.pactSide(s, o) < 0 && o.members.indexOf(cid) >= 0; })) return 'Mevcut Batı savunma paktı ile çelişiyor';

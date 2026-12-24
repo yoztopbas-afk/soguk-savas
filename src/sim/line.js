@@ -33,7 +33,7 @@
   // Son yasa değişikliği: V0.10.3 öncesi kayıtta lastLaw yoktur, son ekonomi reformuna bakılır (Politics.regime ile aynı kural)
   Ln.lastLaw = function (s) { var F = s.flags; return F.lastLaw !== undefined ? F.lastLaw : F.lastReform || 0; };
   // ---------- Çizginin hesabı: [neden, puan] ----------
-  Ln.parts = function (s) {
+  var scores = function (s) {
     var L = s.laws, e = s.econ, F = s.flags, l = lead(s), lv = CW.DATA.laws, o = { stalin: [], kolektif: [], teknokrat: [], reformist: [] };
     var add = function (k, why, v) { if (v) o[k].push([why, CW.round(v, 1)]); }, law = function (n) { return lv[n].levels[L[n]]; };
     var laws = { stalin: 0, kolektif: 0, teknokrat: 0, reformist: 0 }, rule = function (k, why, v) { laws[k] += v; add(k, why, v); }; // yasadan gelen kalem: yasaların gösterdiği çizgi bunların toplamından okunur
@@ -74,8 +74,9 @@
     if (s.t - Ln.lastLaw(s) > 120) add(top(laws)[0], 'uzun süredir değişmeyen yasalar', 6);
     if (CW.Heritage) CW.Heritage.push(s).forEach(function (x) { add(x[0], x[1], x[2]); });
     K.forEach(function (k) { o[k].sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); }); });
-    return o;
+    return { o: o, laws: laws };
   };
+  Ln.parts = function (s) { return scores(s).o; };
   Ln.targets = function (s) { var P = Ln.parts(s), o = {}; K.forEach(function (k) { o[k] = CW.round(CW.clamp(CW.sum(P[k], function (x) { return x[1]; }), 0, 100), 1); }); return o; };
   var fresh = function (s) { var p = Ln.targets(s); return { p: p, k: top(p)[0], since: s.t, cong: null, sch: {}, w: {} }; };
   var st = function (s) { if (!s.line || !s.line.p) s.line = fresh(s); if (!s.line.sch) s.line.sch = {}; if (!s.line.w) s.line.w = {}; return s.line; };
@@ -179,10 +180,17 @@
     return CW.ok('Girişim ters tepti: ' + CW.ek(c.name, 'deki') + ' yakın kanat tasfiye edildi, güven ve halk havası bozuldu' + (S.lt === 'national' ? '; yönetim ulusal çizgiye kaydı.' : '.'));
   };
 
+  // V0.10.3.1: yaklaşma hızı. Yasalar başka bir çizgiyi belirgin farkla gösteriyorsa hızlanır; küçük farkta, geçici etkilerde (yeni liderin tutumu,
+  //  tutuklamalar) ve mevcut çizgiye dönüşte eski yavaş hız geçerlidir, böylece çizgi ileri geri oynamaz.
+  Ln.speed = function (s) {
+    var X = s.line, t = T(); if (!X || !X.k) return t.speed; var tg = Ln.targets(s), o = top(tg)[0], W = scores(s).laws;
+    if (o === X.k || top(W)[0] !== o) return t.speed; var gap = Math.min(tg[o] - tg[X.k], W[o] - W[X.k]);
+    return t.speed + (t.fast - t.speed) * CW.clamp((gap - t.lead) / (t.fastGap - t.lead), 0, 1);
+  };
   // ---------- Aylık adım ----------
   Ln.month = function (s) {
-    var X = st(s), tg = Ln.targets(s), t = T();
-    K.forEach(function (k) { X.p[k] = CW.round(X.p[k] + (tg[k] - X.p[k]) * t.speed, 2); });
+    var X = st(s), tg = Ln.targets(s), t = T(), sp = Ln.speed(s);
+    K.forEach(function (k) { X.p[k] = CW.round(X.p[k] + (tg[k] - X.p[k]) * sp, 2); });
     var o = top(X.p)[0], hold = t.lead + Ln.congress(s) * t.congHold;
     if (o !== X.k && X.p[o] > X.p[X.k] + hold) {
       var old = X.k, why = Ln.parts(s)[o].filter(function (x) { return x[1] > 0; }).slice(0, 2).map(function (x) { return x[0]; }).join(', ');

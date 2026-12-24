@@ -1,6 +1,6 @@
 # Başka bilgisayarda devam etme
 
-Bu dosya, projeyi yeni bir bilgisayarda sürdürecek Claude oturumu ve kullanıcı içindir. Son güncelleme: 24 Aralık 2026, dal `v0.10.3`.
+Bu dosya, projeyi yeni bir bilgisayarda sürdürecek Claude oturumu ve kullanıcı içindir. Son güncelleme: 24 Aralık 2026, dal `v0.10.3.1`.
 
 Dosya bir durum notudur, onay yerine geçmez: göndermek, PR açmak, birleştirmek, etiket ve Release için kullanıcının o oturumda onayı gerekir.
 
@@ -45,7 +45,7 @@ Oyun kayıtları tarayıcıda durur ve depoyla taşınmaz. Kullanıcı eski bilg
 ## 3. Kullanıcının tercihleri
 
 - Türkçe konuşulur, açıklamalar sade tutulur.
-- **Ağır testler kullanıcının bilgisayarında çalıştırılmaz**; işlemciyi ve belleği zorluyor. Yerelde yalnız derleme ve değişen koda ait küçük kontroller yapılır. Tam testler GitHub Actions'ta çalışır.
+- **Ağır testler kullanıcının bilgisayarında çalıştırılmaz**; işlemciyi ve belleği zorluyor. Yerelde test ve ölçüm yapılmaz, her adımdan sonra da test koşulmaz: güncelleme tamamen bitince bir kez GitHub Actions'ta.
 - Diplomatik kapasite sınırı yoktur ve geri getirilmez.
 - Halefiyet yarışı başarılı lider için de başlar.
 - Karar zincirlerinin sayısı yapay biçimde artırılmaz; zincir oyuncunun gerçek davranışından doğmalıdır.
@@ -53,7 +53,7 @@ Oyun kayıtları tarayıcıda durur ve depoyla taşınmaz. Kullanıcı eski bilg
 
 ## 4. Testler
 
-`.github/workflows/v010.yml`, `v0.10`, `v0.10.1`, `v0.10.2` ve `v0.10.3` dallarına her gönderimde 7 işi paralel çalıştırır: unit, history, scenarios, fuzz, hedefli, ui-smoke, ui-ek. Yaklaşık 4,5 dakika sürer.
+`.github/workflows/v010.yml`, `v0.10`, `v0.10.1`, `v0.10.2`, `v0.10.3` ve `v0.10.3.1` dallarına her gönderimde 7 işi paralel çalıştırır: unit, history, scenarios, fuzz, hedefli, ui-smoke, ui-ek. Yaklaşık 4,5 dakika sürer.
 
 - Commit mesajında `[kampanya]` varsa 24 strateji kampanyası da çalışır (8 oynayış × 3 tohum). Yalnız denge değişikliğinde gerekir.
 - Yalnız belge değiştiyse commit mesajına `[skip ci]` yazılabilir.
@@ -71,7 +71,7 @@ Son koşu, `dfa715c` (çizgi hesabı düzeltmesi; son oyun kodu): 15 işin 15'i 
 
 ## 5. Nerede kaldık
 
-V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitti. Oyun testinde bulunan on eksik `v0.10.1` dalında düzeltildi. V0.10.2 (oyunun ortası) kodlandı ve ölçüldü. V0.10.1 24 Aralık 2026'da `main`'e birleşti (PR #7), V0.10.2 aynı gün (PR #8). İkisinin de etiketi ve Release'i var; `main` artık V0.10.2.
+V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitti. Oyun testinde bulunan on eksik `v0.10.1` dalında düzeltildi. V0.10.2 (oyunun ortası) kodlandı ve ölçüldü. V0.10.1 24 Aralık 2026'da `main`'e birleşti (PR #7), V0.10.2 aynı gün (PR #8). İkisinin de etiketi ve Release'i var; sonra V0.10.3 (PR #9).
 
 ### V0.10.3 (24 Aralık 2026 gecesi)
 
@@ -87,7 +87,7 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 **Kaldı:**
 
 - Kullanıcının V0.10.3'ü oynayıp görüş vermesi.
-- PR açmak, `main`'e birleştirmek, `v0.10.3` etiketi ve derlenmiş HTML'li Release. PR henüz açılmadı; **hepsi kullanıcının onayını bekliyor.**
+- `main`'e birleşti (PR #9), etiketi ve Release'i var. `v0.10.3` dalı kullanıcının isteğiyle silinmedi.
 
 **Bilinen sorunlar:**
 
@@ -98,6 +98,10 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 - 2006 kaydı çoğu kampanyada 1,5 MB hedefinin üstünde.
 
 **Depoda olmayanlar:** kullanıcının 1980 oyun kaydı ve onu 10 yıl ilerleten küçük ölçüm betikleri yalnız eski bilgisayarda. Aynı ölçüm yinelenecekse kayıt dosyası elle taşınmalı; sonuçları günlükte yazılı.
+
+### V0.10.3.1
+
+Beş düzeltme `v0.10.3.1` dalında bitti ve gönderildi: [V0.10.3.1_CHANGELOG.md](V0.10.3.1_CHANGELOG.md). PR #10 ile `main`'e birleşti; etiket ve Release kullanıcının onayını bekliyor.
 
 ### Önceki incelemenin durumu
 
@@ -111,9 +115,9 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 
 ## 6. Sıradaki işler
 
-**İlk yapılacak iş:** `git fetch`, `git switch v0.10.3`, `git pull`; sonra `node tools/build.cjs` ile oyunu açıp kullanıcıya Prezidyum ekranını, bir müttefikin ülke dosyasını ve kriz dosyalarını denetmek. Kullanıcı onaylarsa PR, birleştirme, etiket ve Release yapılır.
+**İlk yapılacak iş:** `git fetch`, `git switch main`, `git pull`. Kullanıcı onaylarsa `v0.10.3.1` etiketi ve Release yapılır.
 
-1. V0.10.3 yayımlandıktan sonra sıradaki sürümün konusu kullanıcıyla kararlaştırılır; yeni dal `main`'den açılır. Aşağıdaki maddeler açık konulardır.
+1. V0.10.3.1 yayımlandıktan sonra sıradaki sürümün konusu kullanıcıyla kararlaştırılır; yeni dal `main`'den açılır. Aşağıdaki maddeler açık konulardır.
 2. Blok krizlerinde Romanya hâlâ ilk sırada (%39); revizyonizm suçlaması çok seyrek.
 3. Sert Stalinist ve askerî botlar altı kampanyanın dördünde çöküyor (1982–1992). Değiştirmeden önce kullanıcının oynayıp görüş vermesi beklenir.
 4. Reformist ve uzlaşmacı oyunlarda yalnız 2 zincir çıkıyor.
