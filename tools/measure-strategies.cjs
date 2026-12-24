@@ -62,6 +62,13 @@ const S = {
     if (i % 60 === 33) pact('USA', [{ type: 'nonaggression', from: 'SU', to: 'USA' }]);
     if (i % 36 === 23) law([['press', 1], ['prices', 1], ['planning', 1], ['foreigntrade', 1], ['security', 1], ['press', 2]]);
   } },
+  // V0.10.4: uzay programına öncelik veren teknokrat; uzay sahnelerini ölçer (V0.10.3.1 karşılığı yoktur)
+  uzay: { want: [/genel ifadelerle|Arabulucu|Kabul et|İmzala|ortak/i], act: i => {
+    if (i === 6) { set({ science: 0.02, invest: 0.15, social: 0.06 }); E.setPolicy(s, 'techImports', true); }
+    if (i === 2) CW.Science.setPrio(s, 'space', 4);
+    if (i % 3 === 0) ['icbm', 'sputnik', 'manned', 'lunar', 'station'].forEach(p => { if (!CW.Science.canStart(s, p)) CW.Science.start(s, p); });
+    if (i % 12 === 11) law([['planning', 1], ['prices', 1], ['agri', 1], ['foreigntrade', 1], ['security', 1]]);
+  } },
   pasif: { want: [], act: () => {} }
 }[strat];
 if (!S) throw new Error('Bilinmeyen strateji: ' + strat);

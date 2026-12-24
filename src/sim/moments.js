@@ -63,11 +63,11 @@
       where: function (v) { return CITY[v]; } },
     { id: 'cin', img: 'cin', ms: ['ms_china', 'ms_chinaback'], name: 'Çin ile birlik', head: 'MOSKOVA VE PEKİN YAN YANA',
       headBy: { ms_chinaback: 'MOSKOVA VE PEKİN BARIŞTI' }, where: function () { return 'Pekin'; },
-      factBy: { ms_china: 'İki ülke 1960\'larda koptu, 1969\'da sınırda çatıştı. İlişkiler ancak Mayıs 1989\'da normalleşti.', ms_chinaback: 'İlişkiler Mayıs 1989\'da normalleşti, ama ittifak bir daha kurulmadı.' },
+      factYBy: { ms_chinaback: 1989 }, factBy: { ms_china: 'İki ülke 1960\'larda koptu, 1969\'da sınırda çatıştı. İlişkiler ancak Mayıs 1989\'da normalleşti.', ms_chinaback: 'İlişkiler Mayıs 1989\'da normalleşti, ama ittifak bir daha kurulmadı.' },
       people: function (v) { return v === 'ms_chinaback' ? 'Uzak Doğu\'daki asker aileleri rahat bir nefes aldı. Pekin treni yeniden kalkıyor.' : 'Pekin\'den gelen öğrenciler ve mühendisler fabrikalarda alkışlanıyor. Doğu sınırı sakin.'; },
       cold: 'Washington iki cepheli bir rakiple karşı karşıya. Pasifik\'teki birlikler için ek para isteniyor.',
       cool: 'Dışişleri Bakanlığı "Pekin ile ayrı bir kapı açma" planını rafa kaldırdı.' },
-    { id: 'nuke', img: 'nukleer_denge', ms: ['ms_nukepar'], name: 'Nükleer denge', head: 'ARTIK KİMSE TEHDİT EDEMEZ', fact: 'SSCB, toplam nükleer başlık sayısında ABD\'yi 1978\'de geçti.',
+    { id: 'nuke', img: 'nukleer_denge', ms: ['ms_nukepar'], name: 'Nükleer denge', head: 'ARTIK KİMSE TEHDİT EDEMEZ', fact: 'SSCB, toplam nükleer başlık sayısında ABD\'yi 1978\'de geçti.', factY: 1978,
       people: 'Geçit törenini izleyenler gururlu, ama sessiz: savaşı görmüş olanlar bu silahların hiç kullanılmamasını diliyor.',
       cold: 'Pentagon "füze açığı" uyarısı yaptı. Generaller yeni silahlar için para istiyor.',
       cool: 'Washington\'da ortak görüş: iki taraf da kazanamaz, öyleyse sayıları birlikte sınırlamalı.',
@@ -135,8 +135,9 @@
   M.scene = function (s, x) {
     var m = M.def(x.id); if (!m) return null; var f = function (v) { return typeof v === 'function' ? v(x.v) : v; }, y = CW.year(x.t);
     var mine = m.mine || String(y), diff = '';
-    if (m.real) {
-      var d = y - m.real[1], n = CW.fmt(Math.abs(d));
+    var ry = m.real ? m.real[1] : m.factY || (m.factYBy && m.factYBy[x.v]);
+    if (ry) {
+      var d = y - ry, n = CW.fmt(Math.abs(d));
       diff = d < 0 ? 'Gerçek tarihten ' + n + ' yıl önce.' : d > 0 ? 'Gerçek tarihten ' + n + ' yıl sonra.' : 'Gerçek tarihle aynı yıl.';
     }
     return { id: m.id, img: m.img, place: (m.where ? f(m.where) : 'Moskova') + ', ' + y, head: (m.headBy && m.headBy[x.v]) || m.head,

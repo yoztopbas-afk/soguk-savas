@@ -10,7 +10,7 @@ concurrency:
 jobs:
   # [olcum] yazan commit yalnız ölçer, test çalıştırmaz.
   test:
-    if: "!contains(github.event.head_commit.message, '[olcum]')"
+    if: "!contains(github.event.head_commit.message, '[olcum]') && !contains(github.event.head_commit.message, '[katki]')"
     name: ${{ matrix.ad }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -78,6 +78,51 @@ jobs:
         if: always()
         with:
           name: v010-raf-${{ matrix.oynayis }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
+  # V0.10.4: [katki] yazan commit yalnız büyük anların katkısını ölçer (açık/kapalı, 24 tohum) ve uzay oynayışını koşturur.
+  katki:
+    if: contains(github.event.head_commit.message, '[katki]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        tohum: ['5,7,11', '21,22,23', '31,32,33', '41,42,43', '51,52,53', '61,62,63', '71,72,73', '81,82,83']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Katki olcumu
+        shell: bash
+        run: |
+          mkdir -p validation
+          for m in acik kapali yalniz-kuyruk yalniz-cin; do node tools/measure-gifts.cjs ${{ matrix.tohum }} $m > validation/katki_${m}_${{ matrix.tohum }}.txt & done; wait
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v010-katki-${{ strategy.job-index }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
+  uzay:
+    if: contains(github.event.head_commit.message, '[katki]') || contains(github.event.head_commit.message, '[kampanya]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Uzay oynayisi
+        shell: bash
+        run: |
+          mkdir -p validation
+          for t in 7 101 303; do node tools/measure-strategies.cjs $t uzay > validation/uzay_$t.json & done; wait
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v010-uzay-${{ github.sha }}
           path: validation/
           retention-days: 14
   # 24 kampanya yalnız commit mesajında [kampanya] varsa çalışır.

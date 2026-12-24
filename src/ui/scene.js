@@ -57,7 +57,7 @@
   // Başlık ve metin, sütuna sığana kadar küçülür
   var fit = function () {
     var el = $('scene'), h = el && el.querySelector('.mhead'), b = el && el.querySelector('.mpaper'); if (!h || !b) return;
-    var n = Math.min(76, Math.round(window.innerHeight * 0.074)), max = window.innerHeight * 0.24; h.style.fontSize = n + 'px'; b.style.fontSize = '';
+    var n = Math.min(116, Math.round(window.innerHeight * 0.105)), max = window.innerHeight * 0.3; h.style.fontSize = n + 'px'; b.style.fontSize = '';
     while (n > 20 && (h.scrollWidth > h.clientWidth + 1 || h.offsetHeight > max)) h.style.fontSize = --n + 'px';
     var f = parseFloat(getComputedStyle(b).fontSize); while (f > 12 && b.scrollHeight > b.clientHeight + 1) { f -= 0.5; b.style.fontSize = f + 'px'; if (n > 24) h.style.fontSize = --n + 'px'; }
   };
