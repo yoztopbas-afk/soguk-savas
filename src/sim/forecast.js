@@ -78,7 +78,17 @@
     var k = keyOf(s); if (cache.key === k) return cache.val;
     var v = F.run(F.clone(s)); cache.key = k; cache.val = v; return v;
   };
-  F.reset = function () { cache.key = null; cache.val = null; };
+  F.reset = function () { cache.key = null; cache.val = null; next.key = null; };
+  // V0.10.5: üst çubuk için gelecek ay beklenen rezerv değişimi (milyon $, yaklaşık). Bir kez hesaplanır ve saklanır; ay ya da politika
+  // değişince yenilenir. Oyun durumuna, RNG'ye ve kimlik sayacına dokunmaz: hafif kopyanın paylaştığı alanlar da burada ayrılır.
+  var next = { key: null, d: 0 };
+  F.nextRes = function (s) {
+    var W = CW.Warn, f = s.fx || {}, k = [s.seed, s.t, W.fcKey(s), f.auto, f.min, f.strat, (f.projects || []).length, (s.treaties || []).filter(function (t) { return t.status === 'active'; }).length, s.flags.importFreeze, (s.econ.debt || []).length].join('|');
+    if (next.key === k) return next.d;
+    var c = W.leanClone(s), r0 = c.econ.reserves; W.LEAN_SHARE.forEach(function (x) { if (c[x] !== undefined && x !== 'plog' && x !== 'legacy') c[x] = CW.deep(c[x]); });
+    c.rng = CW.hashStr('nx|' + s.seed + '|' + s.t) >>> 0; F.step(c); F.nextRuns = (F.nextRuns || 0) + 1;
+    next.key = k; next.d = c.econ.reserves - r0; return next.d;
+  };
 
   // apply(c) kopyaya kararı uygular ve CW.ok/fail döndürür (ya da hiçbir şey).
   F.compare = function (s, apply) {

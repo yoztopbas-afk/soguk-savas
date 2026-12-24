@@ -5,11 +5,12 @@
   var MC = CW.MapColor = {};
   function hex(c) { return [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)]; }
   var mix = MC.mix = function (a, b, t) { var A = hex(a), B = hex(b); t = CW.clamp(t, 0, 1); return '#' + A.map(function (x, i) { return Math.round(x + (B[i] - x) * t).toString(16).padStart(2, '0'); }).join(''); };
+  MC.dark = function (c) { var h = hex(c); return h[0] * 0.299 + h[1] * 0.587 + h[2] * 0.114 < 112; };
   var scale3 = MC.scale3 = function (a, m, b, t) { return t < 0.5 ? mix(a, m, t * 2) : mix(m, b, (t - 0.5) * 2); };
   MC.C = {
     su: '#A32930', sat: '#C85B5F', ally: '#D78080', partner: '#E3AAA3', redOther: '#C99A86',
     us: '#405D85', west: '#7894B2', westLean: '#A7B6C6', china: '#C98B2E', chinaLean: '#E2C38A',
-    sea: '#5E7F86', land0: '#D9CBA6', none: '#CFC6B4', colonyMix: '#F2EBDD'
+    sea: '#1F2937', land0: '#D9CBA6', none: '#CFC6B4', colonyMix: '#F2EBDD'
   };
   // Siyasi haritada ülkelerin kendi kimlik renkleri (dönem atlası tonları)
   var ATLAS = ['#C9B27C', '#A9B48A', '#C7A08A', '#B4A3B8', '#9FB0A2', '#D1B990', '#B9A27A', '#A6AFC0', '#C4AE9C', '#B8BE94', '#CDB0A2', '#AEB7A0'];

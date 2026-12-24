@@ -19,38 +19,6 @@
   };
   H.goLink = function (el) { U.goLink(el.dataset.v); };
 
-  // ---------- 2. "Neden?" penceresi ----------
-  U.whyPop = function (key, el) {
-    var s = U.s, B = A.breakdown(s, key), pop = $('whypop');
-    if (!pop) { pop = document.createElement('div'); pop.id = 'whypop'; document.body.appendChild(pop); }
-    var tr = B.trend, trTxt = Math.abs(tr) < 0.05 ? 'son 3 ayda değişmedi' : 'son 3 ayda ' + (tr > 0 ? 'arttı' : 'azaldı') + ' (' + CW.sgn(key === 'gr' ? tr * 100 : tr, 1) + (key === 'gr' ? ' puan' : '') + ')';
-    pop.innerHTML = '<div class="row"><b>' + E(B.title) + ': neden bu değer?</b><span class="sp"></span><button class="x sm" data-a="whyClose" title="Kapat">' + CW.ICON('close', 12) + '</button></div>' +
-      '<div class="small muted">' + trTxt + '</div><table class="small">' + B.rows.map(function (r) { return '<tr><td>' + E(r[0]) + '</td><td class="r ' + r[2] + '">' + E(r[1]) + '</td></tr>'; }).join('') + '</table>' +
-      (B.note ? '<div class="small muted">' + E(B.note) + '</div>' : '') + '<div class="row" style="margin-top:6px"><span class="sp"></span>' + btn('Ekrana git', 'whyGo', { v: B.link }, null, 'sm') + '</div>';
-    var r = el.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(window.innerWidth - 330, r.left)) + 'px'; pop.style.top = (r.bottom + 4) + 'px'; pop.hidden = false;
-  };
-  H.why = function (el) { var p = $('whypop'); if (p && !p.hidden && p.dataset.k === el.dataset.k) { p.hidden = true; return; } U.whyPop(el.dataset.k, el); $('whypop').dataset.k = el.dataset.k; };
-  H.whyClose = function () { var p = $('whypop'); if (p) p.hidden = true; };
-  H.whyGo = function (el) { H.whyClose(); U.stack = []; U.open(el.dataset.v); };
-  document.addEventListener('click', function (e) { var p = $('whypop'); if (p && !p.hidden && !e.target.closest('#whypop') && !e.target.closest('[data-a=why]')) p.hidden = true; }, true);
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') H.whyClose(); });
-  // Üst çubuk: 3 aylık eğilim ve tıklayınca döküm
-  U.hook('top', function () {
-    var s = U.s; if (!s) return;
-    var keys = ['bal', 'res', 'gr', 'sat', 'ps', 'ctl', 'cap', 'ten', 'soft'], inv = { ten: true };
-    var cells = document.querySelectorAll('#res .rc');
-    cells.forEach(function (c, i) {
-      var k = keys[i]; if (!k) return;
-      c.dataset.a = 'why'; c.dataset.k = k; c.title = (c.title || '') + ' — tıklayın: neden bu değer?';
-      var d = c.querySelector('.d'); if (d) d.remove();
-      if (k === 'bal' || k === 'cap') return;
-      var tr = A.trend(s, k), th = k === 'gr' ? 0.001 : k === 'res' ? 20 : 0.5;
-      if (Math.abs(tr) < th) return;
-      var good = inv[k] ? tr < 0 : tr > 0, sp = document.createElement('span'); sp.className = 'd ' + (good ? 'up' : 'dn'); sp.textContent = tr > 0 ? '▲' : '▼'; sp.title = 'Son 3 ay: ' + CW.sgn(k === 'gr' ? tr * 100 : tr, 1);
-      var v = c.querySelector('.v'); (v || c).appendChild(sp);
-    });
-  });
-
   // ---------- 3. Tarihle karşılaştırma ----------
   U.histBlock = function (s) {
     var Hh = A.history(s);
@@ -68,7 +36,7 @@
     var a = s.stats.slice(-120).map(get).filter(function (v) { return v !== null && !isNaN(v); }); if (a.length < 2) return '';
     var mn = Math.min.apply(null, a), mx = Math.max.apply(null, a), rg = mx - mn || 1;
     var pts = a.map(function (v, i) { return (i / (a.length - 1) * 300).toFixed(1) + ',' + (40 - (v - mn) / rg * 36).toFixed(1); }).join(' ');
-    return '<div class="trend"><div class="small"><b>' + label + '</b> <span class="muted">' + fmt(a[a.length - 1]) + ' (aralık ' + fmt(mn) + ' – ' + fmt(mx) + ')</span></div><svg class="spark" viewBox="0 0 300 44" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="#9e1b1b" stroke-width="1.6"/></svg></div>';
+    return '<div class="trend"><div class="small"><b>' + label + '</b> <span class="muted">' + fmt(a[a.length - 1]) + ' (aralık ' + fmt(mn) + ' – ' + fmt(mx) + ')</span></div><svg class="spark" viewBox="0 0 300 44" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="#8E2A2F" stroke-width="1.6"/></svg></div>';
   };
   U.trendBlock = function (s) {
     var n = Math.min(120, s.stats.length);

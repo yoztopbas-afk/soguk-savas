@@ -80,23 +80,9 @@
   // ---------- Üst çubuk ----------
   U.renderTop = function () {
     var s = U.s; if (!s) return;
-    var e = s.econ, prev = s.stats[s.stats.length - 2] || s.stats[s.stats.length - 1];
-    var d = function (now, before, inv) { if (before === undefined) return ''; var x = now - before; if (Math.abs(x) < 0.05) return ''; var good = inv ? x < 0 : x > 0; return '<span class="d ' + (good ? 'up' : 'dn') + '">' + (x > 0 ? '▲' : '▼') + '</span>'; };
-    var cap = CW.Cap.state(s);
-    var cells = [
-      ['economy', 'ruble', 'Bütçe', (e.budget.bal >= 0 ? '+' : '−') + CW.fmt(Math.abs(e.budget.bal), 1) + ' mlr ₽', '', e.budget.bal < -0.03 * e.gdp * e.P, 'Yıllık bütçe dengesi (milyar ruble)'],
-      ['economy', 'dollar', 'Döviz', CW.fmt(e.reserves) + ' mn $', d(e.reserves, prev.res), e.reserves < 400, 'Döviz rezervi: dış borç ve ithalat yalnızca bununla ödenir'],
-      ['economy', 'gauge', 'Büyüme', CW.pct(e.growth), d(e.growth * 100, prev.gr * 100), e.growth < 0.02, 'Yıllık ekonomik büyüme'],
-      ['people', 'people', 'Memnuniyet', CW.fmt(s.satisfaction), d(s.satisfaction, prev.sat), s.satisfaction < 35, 'Halk memnuniyeti (protesto azlığı memnuniyet demek değildir)'],
-      ['politics', 'party', 'Parti desteği', CW.fmt(s.partySupport), d(s.partySupport, prev.ps), s.partySupport < 35, 'Merkez Komitesi\'nin lidere desteği'],
-      ['politics', 'shield', 'Kontrol', CW.fmt(s.control), d(s.control, prev.ctl), s.control < 40, 'Devlet kontrolü: kararları uygulatma ve açık muhalefeti sınırlama kapasitesi'],
-      ['institutions', 'institutions', 'Devlet aygıtı', CW.fmt(cap.load, 0) + '/' + CW.fmt(cap.cap, 0), '', cap.over, 'Uygulama yükü / kapasitesi. Aşılırsa işler engellenmez, yavaşlar.'],
-      ['military', 'tension', 'Gerilim', CW.fmt(s.tension) + (s.crisis ? ' !' : ''), d(s.tension, prev.ten, true), s.tension > 70, 'Uluslararası gerilim'],
-      ['culture', 'star', 'Çekicilik', CW.fmt(s.culture.soft), d(s.culture.soft, prev.soft), s.culture.soft < 30, 'Sovyet modelinin dünyadaki çekiciliği']
-    ];
-    $('res').innerHTML = cells.map(function (c, i) { return '<button class="rc' + (c[5] ? ' warn' : '') + (i === 2 || i === 5 || i === 8 ? ' opt2' : '') + '" data-a="nav" data-v="' + c[0] + '" title="' + E(c[6]) + '">' + I(c[1], 16) + '<span><span class="t">' + c[2] + '</span><span class="v">' + c[3] + c[4] + '</span></span></button>'; }).join('');
+    $('res').innerHTML = U.topHTML(s); // V0.10.5: göstergeler ui/topbar.js
     $('date').textContent = CW.dayStr(s.t, s.day);
-    $('leaderName').textContent = CW.leader(s).name + ' · ' + CW.Politics.regime(s);
+    $('leaderName').textContent = $('leaderName').title = CW.leader(s).name + ' · ' + CW.Politics.regime(s);
     var unread = s.notes.filter(function (n) { return !n.read; }).length, crit = s.decisions.filter(function (x) { return x.critical; }).length, dec = s.decisions.length;
     $('bellBadge').hidden = !unread; $('bellBadge').textContent = unread > 99 ? '99+' : unread;
     var db = $('decBadge'); db.hidden = !dec; db.textContent = dec; db.className = 'badge' + (crit ? ' crit' : '');
@@ -166,7 +152,7 @@
     if (d.prop) { extra = '<div class="card"><b>Teklif edilen maddeler</b><ul class="small">' + d.prop.clauses.map(function (c) { return '<li>' + E(CW.Diplomacy.clauseText(s, c)) + '</li>'; }).join('') + '</ul><div class="muted">Dışişleri değerlendirmesi: ' + (d.advice > 3 ? 'çıkarımıza' : d.advice < -3 ? 'maliyetli' : 'dengeli') + ' (' + CW.fmt(d.advice) + ')</div></div>'; }
     if (d.kind === 'war') { var w = s.wars.filter(function (x) { return x.id === d.war; })[0]; if (w) extra = U.warCard(s, w); }
     $('modal').innerHTML = '<div class="dlg"><header><h2>' + E(d.title) + '</h2>' + (d.critical ? '' : '<button class="x" data-a="closeModal" title="Kapat">' + I('close', 16) + '</button>') + '</header><div class="body">' +
-      (d.critical ? '<span class="stamp">KRİTİK DOSYA</span>' : '<span class="stamp" style="border-color:#857D70;color:#5A544B">KARAR DOSYASI</span>') + '<span class="ddate">' + CW.dayStr(d.t, d.day) + '</span>' +
+      (d.critical ? '<span class="stamp">KRİTİK DOSYA</span>' : '<span class="stamp calm">KARAR DOSYASI</span>') + '<span class="ddate">' + CW.dayStr(d.t, d.day) + '</span>' +
       U.figStrip(s, d) + '<p class="lead">' + E(d.text) + '</p>' + extra + '<div class="muted small">' + (d.critical ? 'Zaman bu dosya karara bağlanana kadar durdu.' : 'Son tarih: ' + CW.dateStr(d.deadline) + ' — süre dolarsa bakanlığın varsayılan önerisi uygulanır.') + '</div>' +
       (U.meetBtn && CW.Alliance && CW.Alliance.OPT[d.ev] ? '<div class="row">' + U.meetBtn('dec:' + d.id + ':' + Object.keys(CW.Alliance.OPT[d.ev])[0], 'Prezidyum\'u topla') + '</div>' : '') +
       opts.map(function (o, i) { return '<button class="opt' + (o.danger ? ' danger' : '') + '" data-a="choose" data-id="' + d.id + '" data-v="' + i + '"' + (o.why ? ' disabled' : '') + '>' + E(o.t) + (o.now ? '<small>Şimdi: ' + E(o.now) + '</small>' : '') + (o.later ? '<small>Uzun vadede: ' + E(o.later) + '</small>' : '') + (o.who ? '<small>Prezidyum\'da: ' + E(o.who) + '</small>' : '') + (o.why ? '<small>' + E(o.why) + '</small>' : '') + '</button>'; }).join('') + '</div></div>';

@@ -2751,6 +2751,27 @@ T('V0.10.4 yaklaşanlar: en yakın üç başarı, ilerleme ve sade açıklama; u
   return { ok: same && L.length === 3 && L[0].p >= L[1].p && L[1].p >= L[2].p && all.every(x => x.now && x.how && x.p >= 0 && x.p < 1 && !/undefined|NaN|—/.test(x.now + x.how)) && q && /^raflar %88 dolu$/.test(q.now) && /Tüketim yatırımı ve ithalat hızlandırır, ücret artışı yavaşlatır/.test(q.how) && !all.some(x => x.id === 'uydu') && gone, info: L.map(x => x.name + ' %' + Math.round(x.p * 100)).join(', ') };
 });
 // V0.8.3: sonuç listesi önceden V0.7 testlerinden ÖNCE yazdırılıyordu; V0.7+ testlerinin adları çıktıda görünmüyordu (toplam doğruydu)
+// ---------- V0.10.5: üst göstergeler ----------
+T('V0.10.5: döviz tahmini ve dökümler durumu, RNG ve kimlik sayacını değiştirmez', () => {
+  const s = ng(1051); AP.autoDecide(CW, s); run(s, 30); let bad = 0; const K = ['bal', 'res', 'gr', 'shelf', 'sat', 'ps', 'ctl', 'cap', 'ten', 'soft'];
+  for (let i = 0; i < 12; i++) { const a = JSON.stringify(s); CW.Forecast.nextRes(s); K.forEach(k => CW.Advisor.breakdown(s, k)); if (JSON.stringify(s) !== a) bad++; run(s, 1); }
+  return { ok: !bad, info: '12 ayda ' + bad + ' fark' };
+});
+T('V0.10.5: döviz tahmini saklanır; ay ya da politika değişince bir kez yenilenir', () => {
+  const s = ng(1052), F = CW.Forecast; AP.autoDecide(CW, s); run(s, 3); F.reset(); const n = F.nextRuns || 0, L = [];
+  for (let i = 0; i < 5; i++) F.nextRes(s); L.push(F.nextRuns - n); CW.Economy.setPolicy(s, 'wages', 1); F.nextRes(s); F.nextRes(s); L.push(F.nextRuns - n); run(s, 1); F.nextRes(s); L.push(F.nextRuns - n);
+  return { ok: L.join() === '1,2,3', info: L.join(' → ') };
+});
+T('V0.10.5: bütçe ve döviz dökümü aylıktır ve toplamı tutar; ruble yazımı', () => {
+  const s = ng(1053); AP.autoDecide(CW, s); run(s, 14); const e = s.econ, B = e.budget, A = CW.Advisor, sum = o => Object.values(o).reduce((a, b) => a + b, 0);
+  const tot = Math.abs(sum(B.rev) - B.R) < 1e-6 && Math.abs(sum(B.exp) - B.X) < 1e-6, b = A.breakdown(s, 'bal'), n = Object.keys(B.rev).concat(Object.keys(B.exp)).filter(k => Math.abs(B.rev[k] || B.exp[k] || 0) / 12 >= 0.0005).length;
+  const en = A.breakdown(s, 'res').rows.find(r => /Enerji/.test(r[0])), u = [A.rub(-0.1, true), A.rub(1.25, true), A.rub(0.34), A.rub(0), A.rub(0.9999)];
+  return { ok: tot && b.rows.length === n && b.lead.indexOf(A.rub(B.bal / 12, true)) >= 0 && en && en[1].indexOf(CW.fmt(e.trade.energyExp / 12)) === 1 && u[0] === '−100 mn ₽' && u[2] === '340 mn ₽' && u[3] === '0 mn ₽' && u[4] === '1,0 mlr ₽', info: n + ' kalem · ' + u.join(' | ') };
+});
+T('V0.10.5: raf dökümü kıtlığın kendi kalemleridir; ilk yıl büyüme için neden yazar', () => {
+  const s = ng(1054); AP.autoDecide(CW, s); run(s, 4); const g0 = CW.Advisor.breakdown(s, 'gr').lead; run(s, 14); const g1 = CW.Advisor.breakdown(s, 'gr').lead, B = CW.Advisor.breakdown(s, 'shelf'), P = s.econ.shortParts;
+  return { ok: /ilk yıl dolmadı/.test(g0) && /^Son 12 ayın reel büyümesi/.test(g1) && Math.abs(CW.clamp(P.money + P.food + P.goods, 0, 1) - s.econ.shortage) < 1e-9 && B.lead.indexOf('%' + CW.fmt(Math.floor((1 - s.econ.shortage) * 100)) + ' dolu') > 0 && B.rows.length >= 2, info: g0 + ' · ' + B.lead };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + '/test-results.txt', results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

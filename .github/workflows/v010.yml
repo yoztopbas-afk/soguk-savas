@@ -1,7 +1,7 @@
 name: V0.10 dogrulama
 on:
   push:
-    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4']
+    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5']
 permissions:
   contents: read
 concurrency:
@@ -55,6 +55,43 @@ jobs:
           path: |
             validation/
             tests/*results.txt
+          retention-days: 14
+  # V0.10.5: [arayuz] ya da [kampanya] — V0.10.4 ile aynı oyun: simülasyon özeti, süre, döviz tahmini, eski kayıtlar ve öncesi/sonrası görüntüler.
+  karsilastir:
+    if: contains(github.event.head_commit.message, '[arayuz]') || contains(github.event.head_commit.message, '[kampanya]')
+    name: karsilastir-${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: sim, komut: "node tools/compare-sim.cjs ../v0.10.4 . 120 7,101,303 && node tools/compare-saves.cjs . ../v0.9.7.1 ../v0.10.1 ../v0.10.4" }
+          - { ad: once, ui: true, komut: "node ../v0.10.4/tools/build.cjs && python3 tests/ui-tema.py ../v0.10.4/dist/soguk-savas.html once --yalniz-goruntu" }
+          - { ad: sonra, ui: true, komut: "node tools/build.cjs && python3 tests/ui-tema.py dist/soguk-savas.html sonra" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Eski surumler
+        run: for v in v0.9.7.1 v0.10.1 v0.10.4; do git worktree add ../$v refs/tags/$v; done
+      - name: Tarayici
+        if: matrix.ui
+        run: python3 -m pip install playwright && python3 -m playwright install --with-deps chromium
+      - name: Karsilastir
+        shell: bash
+        run: |
+          mkdir -p validation
+          set -o pipefail
+          ( ${{ matrix.komut }} ) 2>&1 | tee validation/karsilastir-${{ matrix.ad }}.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v010-karsilastir-${{ matrix.ad }}-${{ github.sha }}
+          path: validation/
           retention-days: 14
   olcum:
     if: contains(github.event.head_commit.message, '[olcum]') || contains(github.event.head_commit.message, '[kampanya]')

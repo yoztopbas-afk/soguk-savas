@@ -60,8 +60,8 @@
   D.factions = {
     hard: { name: 'Stalinist sertlik yanlıları', color: '#5a1414', pref: { press: -2, religion: -1, security: -2, planning: -1, ownership: -2, participation: -2, rights: -1, leadership: 1, agri: -1, foreigntrade: -1, prices: -1, federal: -1 }, likes: 'Disiplin, ağır sanayi, ideolojik saflık' },
     appar: { name: 'Parti aygıtı', color: '#8a2a1f', pref: { participation: -2, press: -1, federal: -1, leadership: -1, security: 0, planning: -0.5, ownership: -1 }, likes: 'İstikrar, kadro güvencesi, kolektif yönetim' },
-    techno: { name: 'Teknokratlar ve yöneticiler', color: '#7a6a3a', pref: { planning: 1.5, prices: 1, foreigntrade: 1, agri: 1, ownership: 0.5, press: 0.3 }, likes: 'Verimlilik, bilim, ekonomik büyüme' },
-    reform: { name: 'Reformcular', color: '#b5652d', pref: { press: 2, rights: 2, security: 1.5, participation: 1.5, religion: 1, planning: 1, ownership: 1, federal: 0.5 }, likes: 'Çözülme, özgürlükler, yaşam standardı' },
+    techno: { name: 'Teknokratlar ve yöneticiler', color: '#65572E', pref: { planning: 1.5, prices: 1, foreigntrade: 1, agri: 1, ownership: 0.5, press: 0.3 }, likes: 'Verimlilik, bilim, ekonomik büyüme' },
+    reform: { name: 'Reformcular', color: '#8F4A1C', pref: { press: 2, rights: 2, security: 1.5, participation: 1.5, religion: 1, planning: 1, ownership: 1, federal: 0.5 }, likes: 'Çözülme, özgürlükler, yaşam standardı' },
     mil: { name: 'Ordu ve savunma sanayisi', color: '#4a4a3a', pref: { security: 0.5, leadership: -0.5, press: -0.5 }, likes: 'Savunma bütçesi, prestij, Batı karşısında güç' },
     sec: { name: 'Güvenlik aygıtı', color: '#2d2d3a', pref: { security: -2, press: -1.5, rights: -1, participation: -1, religion: -0.5 }, likes: 'Yetki, kaynak, denetim' },
     nat: { name: 'Cumhuriyet kadroları', color: '#6a5a8a', pref: { federal: 2, religion: 0.5, press: 0.3, planning: 0.5 }, likes: 'Özerklik, bölgesel yatırım' }
