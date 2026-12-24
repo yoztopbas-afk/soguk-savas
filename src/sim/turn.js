@@ -53,7 +53,9 @@
       if (s.phase === 'play') T.review(s, prevT);
       if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)
       if (CW.Legacy) CW.Legacy.month(s);
+      if (CW.Moments) CW.Moments.init(s); // V0.10.4: eski kayıtta geçmiş başarılar sessizce işaretlenir
       if (CW.Victory) CW.Victory.month(s); // V0.9.6
+      if (CW.Moments && s.phase === 'play') CW.Moments.month(s);
       if (CW.USGoals) CW.USGoals.month(s);
       if (CW.USStrat) CW.USStrat.month(s); // V0.10
       if (CW.Diplomacy.initiativeMonth) CW.Diplomacy.initiativeMonth(s);

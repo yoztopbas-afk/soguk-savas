@@ -4,7 +4,7 @@
   'use strict';
   var V = CW.Victory = {};
   var yr = function (s) { return CW.year(s.t); };
-  var allies = function (s) { return Object.values(s.countries).filter(function (c) { return c.alive && ['satellite', 'ally', 'dependent', 'strategic'].indexOf(c.suStatus) >= 0; }).length; };
+  var allies = V.allies = function (s) { return Object.values(s.countries).filter(function (c) { return c.alive && ['satellite', 'ally', 'dependent', 'strategic'].indexOf(c.suStatus) >= 0; }).length; };
 
   // V0.9.6.1: jeopolitik zafer gerçek dünya ekonomisi üzerinden (iki süper güç dahil); blok göstergesi süper güçleri dışarıda bırakır
   // Etki alanı: müttefik ve daha yakın ülkelerin ekonomisi bütünüyle, stratejik ve ekonomik ortaklar kısmen sayılır (blok göstergesinin ağırlıklarından ayrı; GPT ölçümü %40 bu ağırlıklarla)
@@ -73,7 +73,7 @@
 
   // ---------- C2: dönüm noktaları (her biri bir kez) ----------
   V.MS = [
-    ['ms_pc50', 'Kişi başı gelir ABD\'nin yarısına ulaştı', 'Gerçek tarihte SSCB bu düzeye hiç ulaşmadı (en yüksek ~%35).', function (s) { return CW.Economy.catchNow(s) >= 0.5; }],
+    ['ms_pc50', 'Kişi başı gelir ABD\'nin yarısına ulaştı', 'Maddison verisine göre SSCB bu düzeye hiç ulaşmadı (en yüksek yaklaşık %36).', function (s) { return CW.Economy.catchNow(s) >= 0.5; }],
     ['ms_pc75', 'Kişi başı gelir ABD\'nin dörtte üçünde', 'Batı Avrupa düzeyi: Moskova\'nın vitrinleri artık Paris\'inkilerle kıyaslanıyor.', function (s) { return CW.Economy.catchNow(s) >= 0.75; }],
     ['ms_pc100', 'Kişi başı gelirde ABD geçildi', 'Kruşçev\'in "sizi gömeceğiz" sözü ekonomide gerçek oldu.', function (s) { return CW.Economy.catchNow(s) >= 1; }],
     ['ms_sat60', 'Halk memnun', 'Memnuniyet ilk kez 60\'ı aştı.', function (s) { return s.satisfaction >= 60; }],

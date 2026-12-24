@@ -62,11 +62,18 @@ const S = {
     if (i % 60 === 33) pact('USA', [{ type: 'nonaggression', from: 'SU', to: 'USA' }]);
     if (i % 36 === 23) law([['press', 1], ['prices', 1], ['planning', 1], ['foreigntrade', 1], ['security', 1], ['press', 2]]);
   } },
+  // V0.10.4: uzay programına öncelik veren teknokrat; uzay sahnelerini ölçer (V0.10.3.1 karşılığı yoktur)
+  uzay: { want: [/genel ifadelerle|Arabulucu|Kabul et|İmzala|ortak/i], act: i => {
+    if (i === 6) { set({ science: 0.02, invest: 0.15, social: 0.06 }); E.setPolicy(s, 'techImports', true); }
+    if (i === 2) CW.Science.setPrio(s, 'space', 4);
+    if (i % 3 === 0) ['icbm', 'sputnik', 'manned', 'lunar', 'station'].forEach(p => { if (!CW.Science.canStart(s, p)) CW.Science.start(s, p); });
+    if (i % 12 === 11) law([['planning', 1], ['prices', 1], ['agri', 1], ['foreigntrade', 1], ['security', 1]]);
+  } },
   pasif: { want: [], act: () => {} }
 }[strat];
 if (!S) throw new Error('Bilinmeyen strateji: ' + strat);
 // ---------- Kaynak izleme (yalnız ölçüm) ----------
-let ctx = 'kendiliginden'; const born = [], fired = {}, chain = [], lines = {}, wins = [], sat = {}, yr = () => CW.year(s.t);
+let ctx = 'kendiliginden'; const anlar = [], born = [], fired = {}, chain = [], lines = {}, wins = [], sat = {}, yr = () => CW.year(s.t);
 const add0 = CW.Conseq.add; CW.Conseq.add = function (x, kind, cid, o) { const old = CW.Conseq.find(x, kind, cid), r = add0(x, kind, cid, o); if (r && r !== old) born.push({ k: kind, c: cid, t: x.t, src: ctx, ev: evNow }); return r; };
 let evNow = '';
 const queue0 = CW.Events.queue; CW.Events.queue = function (x, ev, cx) { if (/^cq_/.test(ev)) { const b = born.filter(y => y.c === cx.cid && y.t === cx.from).pop() || {}; chain.push({ y: CW.year(x.t), ev: ev.slice(3), c: cx.cid, src: b.src || '?', kaynak: b.ev || '' }); } return queue0.apply(this, arguments); };
@@ -79,7 +86,7 @@ const fx = { lt3: 0, cut: 0, arr: 0, food: 0, minCover: 99, n: 0, serv: 0 }, pw 
 const N = +lim || 634, t0 = Date.now();
 for (let i = 0; i < N; i++) {
   if (s.phase !== 'play') { const T = s.over && s.over.type; wins.push(T + '@' + yr()); if (!s.over || !CW.Turn.CONTINUABLE[T]) break; if (CW.Turn.cont) CW.Turn.cont(s); else s.phase = 'play'; if (s.phase !== 'play') break; }
-  CW.Turn.advanceMonth(s, decide); if (s.phase !== 'play') continue; ctx = 'eylem'; S.act(i); ctx = 'kendiliginden';
+  CW.Turn.advanceMonth(s, decide); { const d = CW.Moments && CW.Moments.due(s); if (d) { anlar.push(yr() + ' ' + d.id + (CW.year(d.t) !== yr() ? ' (başarı ' + CW.year(d.t) + ')' : '')); CW.Moments.seen(s, d.id); } } if (s.phase !== 'play') continue; ctx = 'eylem'; S.act(i); ctx = 'kendiliginden';
   const e = s.econ, t = e.trade || {}, cov = e.reserves / Math.max(1, (t.imp || 0) / 12); fx.n++;
   if (i > 36) { if (cov < 3) fx.lt3++; fx.minCover = Math.min(fx.minCover, cov); if (e.importCut > 0) fx.cut++; if (e.arrears > 0) fx.arr++; if (e.reserves < (t.debtServ || 0)) fx.serv++; if (e.foodBal < 0.985) fx.food++; }
   if (s.t % 48 === 30 && s.sats) { const e = s.econ; uydu.push({ y: yr(), u: Object.fromEntries(CW.Powers.SATS.filter(k => CW.Powers.isSat(s, k)).map(k => [k, [s.sats[k].lt, Math.round(s.sats[k].mood), +(s.countries[k].g * 100).toFixed(1), Math.round(s.countries[k].stab * 100)]])), cift: CW.Bloc.PAIRS.map(p => Math.round((CW.Ties.trust(s, p[0], p[1]) + CW.Ties.trust(s, p[1], p[0])) / 2)), kitlik: +e.shortage.toFixed(2), rez: Math.round(e.reserves) }); }
@@ -90,7 +97,7 @@ for (let i = 0; i < N; i++) {
   resMax = Math.max(resMax, e.reserves); tens += s.tension; if (s.t % 120 === 0) sat[yr()] = Math.round(s.satisfaction);
 }
 const f = re => Object.entries(fired).filter(([k]) => re.test(k)).reduce((a, b) => a + b[1], 0), by = {}; chain.forEach(c => by[c.src] = (by[c.src] || 0) + 1);
-console.log(JSON.stringify({ strateji: strat, tohum: +seed, doviz: bak === 'elle' ? 'elle' : 'bakanlik', bitis: CW.dateStr(s.t), son: wins, zafer: (s.vic && s.vic.won || []), rejim: Po.regime(s), yasalar: s.laws,
+console.log(JSON.stringify({ strateji: strat, tohum: +seed, doviz: bak === 'elle' ? 'elle' : 'bakanlik', bitis: CW.dateStr(s.t), son: wins, zafer: (s.vic && s.vic.won || []), anlar, anKatki: CW.Moments ? CW.Moments.total(s) : '', anBekleyen: s.mom ? s.mom.q.map(x => x.id) : [], rejim: Po.regime(s), yasalar: s.laws,
   zincir: { n: chain.length, kaynak: by, liste: chain, acilan: born.length }, ittifak: s.palli ? s.palli.n || 0 : 0, siyasiFatura: f(/^al_/), engellenen: s.palli ? s.palli.blk || 0 : 0, meydanOkuma: f(/^amb_challenge/), ayaklanma: f(/revolt|plot/), veliaht: f(/^heir_race/), lider: s.leaders.length, yasa: { deneme: lawTry, ret: lawNo, ittifakEngeli: lawBlock },
   ort: Object.fromEntries(Object.entries(av).map(([k, v]) => [k, +(v / Math.max(1, avN)).toFixed(1)])), guc: { enAz: Math.round(pw.min), alti50Ay: pw.lt50, enYuksekAday: Math.round(pw.throne) }, abd: { ay: lines, tepkiliAy: usAll, olay: Object.keys(fired).filter(k => /^us_|^coop_/.test(k)) }, blokKrizi: s.blocs ? s.blocs.log.map(l => CW.year(l.t) + ' ' + l.cid + (l.b ? '-' + l.b : '') + ' ' + l.k + ' ' + l.res) : [],
   cizgi: s.line ? { son: s.line.k, ay: lineM, degisim: s.history.filter(h => /çizgisi değişti/.test(h.text)).map(h => CW.year(h.t) + ' ' + h.text.split(': ')[1]) } : null, uydu, pencere: { yil: winY, enCok: Math.max(...Object.values(winY)), top: Object.values(winY).reduce((a, b) => a + b, 0) },

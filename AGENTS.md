@@ -40,11 +40,11 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 396 test (V0.10.3.1), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
+node tests/run-tests.cjs          # 403 test (V0.10.4), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (72 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (78 kontrol), JS hatası olmamalı
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
 
@@ -100,6 +100,8 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10.3.1 ithalat: ithal tüketim malının satışı yalnız fazla para `TUNE.fx.cashKnee` üstündeyken para çeker; ücret artışının bedeli bununla sıfırlanmaz (testi var).
 - V0.10.3.1 çizgi hızı `Ln.speed`: yalnız yasalar başka çizgiyi belirgin farkla gösterirken artar; liderin tutumu ya da kongre tek başına hızlandırmaz.
 - Test ve ölçüm kullanıcının bilgisayarında çalıştırılmaz: güncelleme bitince bir kez GitHub Actions'ta. Commit mesajında `[olcum]` yalnız ölçer, `[kampanya]` testlerle birlikte 24 kampanyayı ve raf ölçümünü çalıştırır.
+- V0.10.4 büyük anlar `CW.Moments` (`sim/moments.js`, `s.mom`, `TUNE.mom`): her an bir kez, yılda en çok bir sahne, uzayda yalnız dünyada ilk olunca. Katkı başarı ayında verilir, sahneye bağlı değildir. Hedef, ceza ya da karar eklenmez. Zaten ödül veren başarıya aynı ödül ikinci kez yazılmaz (`had` satırı). Gerçek tarih kaynaktan doğrulanır; geç kalan oyuncu önde gösterilmez. Rafların sade cümlesi yalnız `Moments.shelf`'ten gelir.
+- V0.10.4 fotoğraflar `src/img/*.webp` (960 px, gömülü toplam en çok 1,2 MB); resimde yazı olmaz, orijinal PNG depoya konmaz.
 - V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
 - Benzer dosyalar kurum raporunda birleşir (ör. `rival_dossier`, Dışişleri yetki çerçevesi `s.fa`). Otomasyon oyuncunun bütçesini ve yetkisini aşmaz; stratejik kararlar oyuncuda kalır.

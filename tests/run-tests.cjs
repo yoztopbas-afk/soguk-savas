@@ -2704,6 +2704,52 @@ T('V0.10.3 önizleme: tek seferlik gider yıllık bütçe etkisi diye yazılmaz;
 T('V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok', () => {
   const f = AP.failures; return { ok: f.length === 0, info: f.length ? f.slice(0, 4).map(x => x.ev + ': ' + x.msg).join('; ') : 'yok' };
 });
+// ================= V0.10.4: büyük anlar =================
+// Yapay ay: yalnız dönüm noktası ve büyük an denetimi; bütün simülasyon çalışmaz
+const momStep = (s, n) => { const out = []; for (let i = 0; i < (n || 1); i++) { s.t++; CW.Moments.init(s); CW.Victory.month(s); CW.Moments.month(s); const d = CW.Moments.due(s); if (d) { out.push([CW.year(s.t), d.id, CW.year(d.t)]); CW.Moments.seen(s, d.id); } } return out; };
+const momGame = seed => { const s = ng(seed || 7); s.econ.shortage = 0.5; s.econ.catchRatio = 0.2; s.countries.CHN.suStatus = 'none'; s.nuke = { su: 1, us: 100, prio: 1, parity: null, cheat: false, ratif: {} }; s.satisfaction = 50; return s; };
+T('V0.10.4 sahne: her büyük an bir kez gelir, yılda biri aşmaz, ertelenen kaybolmaz ve sırayla gelir', () => {
+  const s = momGame(); momStep(s, 72); const M = CW.Moments; s.econ.shortage = 0; s.econ.catchRatio = 1.2; s.nuke.su = 200; s.countries.FRA.suStatus = 'ally';
+  const out = momStep(s, 144), ids = out.map(x => x[1]), yrs = out.map(x => x[0]);
+  const want = ['kuyruk', 'pc50', 'pc75', 'pc100', 'bati', 'nuke'];
+  return { ok: want.every(k => ids.filter(x => x === k).length === 1) && ids.length === want.length && new Set(yrs).size === yrs.length && out[1][0] === out[0][0] + 1 && out[5][2] === out[0][0] && !s.mom.q.length, info: out.map(x => x[0] + ' ' + x[1]).join(', ') };
+});
+T('V0.10.4 sahne: uzayda yalnız dünyada ilk olunca gelir; geç kalan sahne ve katkı almaz', () => {
+  const M = CW.Moments, a = momGame(), b = momGame(); momStep(a, 5); momStep(b, 5);
+  a.t++; CW.Science.complete(a, 'sputnik'); M.month(a); b.t++; b.sci.race.satellite.us = b.t - 1; CW.Science.complete(b, 'sputnik'); M.month(b);
+  const da = M.due(a), db = M.due(b);
+  return { ok: da && da.id === 'uydu' && M.eff(a, 'sci') === CW.TUNE.mom.gift.uydu.sci && !db && M.eff(b, 'sci') === 0 && Math.abs(CW.Science.rp(a) / (CW.Science.rp(b) * 1.01) - 1) < 1e-9, info: 'ilk: ' + (da && da.id) + ', geç kalan: ' + (db ? db.id : 'yok') };
+});
+T('V0.10.4 kayıt: gösterilen sahne yüklemeden sonra tekrarlanmaz, bekleyen sahne kayıtta durur', () => {
+  const M = CW.Moments, s = ng(7); run(s, 3); s.t = Math.max(s.t, 60); M.init(s); M.LIST.forEach(m => { delete s.mom.d[m.id]; }); s.mom.q = []; s.countries.FRA.suStatus = 'ally'; s.vic.ms.ms_pc50 = s.t; M.month(s);
+  const first = M.due(s); M.seen(s, first.id); const r = CW.Save.deserialize(CW.Save.serialize(s)); if (!r.ok) return { ok: false, info: r.msg };
+  const x = r.state, now = M.due(x); x.t += 12; const next = M.due(x); M.month(x); const twice = x.mom.q.filter(q => q.id === first.id).length;
+  return { ok: !now && next && next.id !== first.id && !twice && x.mom.q.length === s.mom.q.length, info: first.id + ' gösterildi; yüklemeden sonra bu yıl sahne yok, gelecek yıl ' + (next && next.id) };
+});
+T('V0.10.4 eski kayıt: geçmiş başarılar için sahne açılmaz, katkı toplu verilmez; yeni başarı normal gelir', () => {
+  const M = CW.Moments, s = momGame(); momStep(s, 72); s.econ.shortage = 0; s.econ.catchRatio = 0.6; s.countries.ITA.suStatus = 'ally'; s.sci.race.satellite.su = 40; momStep(s, 3); delete s.mom;
+  const p0 = s.culture.prestige, out = momStep(s, 40), none = !out.length && !M.total(s) && s.culture.prestige === p0; s.econ.catchRatio = 0.8; const o2 = momStep(s, 2);
+  return { ok: none && o2.length === 1 && o2[0][1] === 'pc75' && M.eff(s, 'soft') === 1, info: 'eski: ' + (out.length || 'sahne yok') + ', yeni: ' + o2.map(x => x[1]) };
+});
+T('V0.10.4 katkı: sahne beklese ya da kapalı olsa da başarı ayında bir kez verilir, haber düşer, oyundaki yerine yansır', () => {
+  const M = CW.Moments, s = ng(7); run(s, 2); s.t = 70; M.init(s); const p0 = s.culture.prestige; s.countries.JPN.suStatus = 'ally'; M.month(s); M.month(s); const p1 = s.culture.prestige;
+  s.vic.ms.ms_noshort = s.t; s.vic.ms.ms_arms3 = s.t; const ps0 = (CW.Politics.recalc(s), s.partySupport); M.month(s); CW.Politics.recalc(s);
+  const note = s.notes.filter(n => n.title.indexOf('Büyük an: ') === 0).length, part = CW.Politics.satBreakdown(s), txt = JSON.stringify(part); M.dropAll(s);
+  const g = CW.TUNE.mom.gift, sum = g.bati.pres + g.arms.pres; s.culture.prestige = 100; for (let i = 0; i < 3000; i++) { const pf = M.eff(s, 'pres'); s.culture.prestige = pf + (s.culture.prestige - pf) * 0.996; }
+  return { ok: Math.abs(p1 - p0 - g.bati.pres) < 1e-9 && Math.abs(s.partySupport - ps0 - 1) < 1e-9 && note === 3 && /kuyruklar bitti/.test(txt) && !M.due(s) && M.eff(s, 'sat') === 1 && Math.abs(s.culture.prestige - sum) < 0.01, info: 'itibar +' + (p1 - p0) + ', parti +' + (s.partySupport - ps0).toFixed(1) + ', ' + note + ' haber; toplam ' + M.total(s) };
+});
+T('V0.10.4 metinler: gerçek tarih doğru yazılır, geç kalan önde gösterilmez, Washington gerginlikte ve yumuşamada farklı konuşur', () => {
+  const M = CW.Moments, s = ng(7), at = y => (y - 1953) * 12 + 1, sc = (id, t, o) => M.scene(s, Object.assign({ id: id, t: t, v: '', cool: 0, low: 0 }, o)); let bad = '';
+  const e = sc('ay', at(1965)), l = sc('uydu', at(1959)), q = sc('insanli', at(1961));
+  M.LIST.forEach(m => (m.ms && m.ms.length > 1 ? m.ms : m.west ? ['GBR', 'FRA', 'ITA', 'BRD', 'JPN'] : ['']).forEach(v => [0, 1].forEach(c => [0, 1].forEach(w => { const S = sc(m.id, at(1975), { v: v, cool: c, low: w }); if (!S.head || !S.people || !S.wash || !S.real || !S.gift || /undefined|null|NaN|—/.test(JSON.stringify(S))) bad = m.id + ' ' + v; }))));
+  const diffW = M.LIST.every(m => sc(m.id, 300, { v: m.west ? 'FRA' : '' }).wash !== sc(m.id, 300, { v: m.west ? 'FRA' : '', cool: 1 }).wash);
+  return { ok: !bad && diffW && e.place === 'Moskova, 1965' && e.real === 'ABD, Temmuz 1969' && e.mine === '1965' && /4 yıl önce/.test(e.diff) && /2 yıl sonra/.test(l.diff) && /aynı yıl/.test(q.diff), info: bad || e.real + ' / ' + e.diff + ' · uydu 1959: ' + l.diff };
+});
+T('V0.10.4 yaklaşanlar: en yakın üç başarı, ilerleme ve sade açıklama; ulaşılan ve kaçan listeden çıkar; okuma durumu değiştirmez', () => {
+  const M = CW.Moments, s = ng(7); run(s, 30); s.econ.shortage = 0.12; s.econ.shortParts = { money: 0.12, food: 0, goods: 0 }; s.sci.race.satellite.us = 20; const h = JSON.stringify(s), L = M.soon(s, 3), all = M.soon(s, 99), same = JSON.stringify(s) === h;
+  const q = all.find(x => x.id === 'ms_noshort'); s.vic.ms.ms_noshort = 30; const gone = !M.soon(s, 99).some(x => x.id === 'ms_noshort');
+  return { ok: same && L.length === 3 && L[0].p >= L[1].p && L[1].p >= L[2].p && all.every(x => x.now && x.how && x.p >= 0 && x.p < 1 && !/undefined|NaN|—/.test(x.now + x.how)) && q && /^raflar %88 dolu$/.test(q.now) && /Tüketim yatırımı ve ithalat hızlandırır, ücret artışı yavaşlatır/.test(q.how) && !all.some(x => x.id === 'uydu') && gone, info: L.map(x => x.name + ' %' + Math.round(x.p * 100)).join(', ') };
+});
 // V0.8.3: sonuç listesi önceden V0.7 testlerinden ÖNCE yazdırılıyordu; V0.7+ testlerinin adları çıktıda görünmüyordu (toplam doğruydu)
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));

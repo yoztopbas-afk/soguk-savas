@@ -8,7 +8,7 @@
   Sc.rp = function (s) {
     var e = s.econ, head = s.chars[s.inst.science.head];
     var spend = e.policy.science * e.gdp;
-    return spend * 6 * 1.32 /* V0.9 karar A: bakan yeteneği çarpanı yok; 1953 değeri sabit (KALİBRASYON) */ * (0.7 + 5 * e.policy.social) * (1 + 0.04 * s.sci.lvl.computing) * (s.laws.press >= 2 ? 1.05 : 1) * (s.inst.science.autonomy === 2 ? 1.06 : s.inst.science.autonomy === 0 ? 0.95 : 1) * (s.flags.lysenko ? 1 : 1);
+    return spend * 6 * 1.32 /* V0.9 karar A: bakan yeteneği çarpanı yok; 1953 değeri sabit (KALİBRASYON) */ * (0.7 + 5 * e.policy.social) * (1 + 0.04 * s.sci.lvl.computing) * (s.laws.press >= 2 ? 1.05 : 1) * (s.inst.science.autonomy === 2 ? 1.06 : s.inst.science.autonomy === 0 ? 0.95 : 1) * (s.flags.lysenko ? 1 : 1) * (CW.Moments ? 1 + CW.Moments.eff(s, 'sci') : 1); // V0.10.4: uzaydaki ilklerin kalıcı katkısı
   };
   // V0.4: dünya sınırının (ABD) ötesindeki öncü araştırma katlanarak pahalılaşır
   Sc.cost = function (s, f) { var l = s.sci.lvl[f]; return 10 * Math.pow(1.3, l) * Math.pow(3, Math.max(0, l - s.sci.us[f] - 0.5)) * (s.us.cocomPlus && (f === 'computing' || f === 'industry') ? 1.15 : 1) * (CW.USStrat ? CW.USStrat.sciCost(s, f) : 1) * (f === 'agri' && s.flags.lysenkoism !== false && !s.flags.lysenkoEnd ? 1.4 : 1); };
@@ -66,7 +66,7 @@
     }
     var fname = d.name;
     if (d.race) {
-      var R = s.sci.race[d.race]; R.su = s.t; var first = R.us === null;
+      var R = s.sci.race[d.race]; R.su = s.t; var first = R.us === null; if (first) R.first = 1; // V0.10.4: büyük an yalnız dünyada ilk olunca
       c.prestige += first ? 10 : 3; c.buzz = (c.buzz || 0) + (first ? 8 : 2);
       if (first) {
         s.us.approval -= 0.05; s.us.spaceBoost = (s.us.spaceBoost || 0) + 1; s.us.sputnikShock = (s.us.sputnikShock || 0) + 0.008; s.us.rally = -0.02;
@@ -143,9 +143,9 @@
     var credT = CW.clamp(0.75 - Math.max(0, gap) * 1.2 + 0.03 * s.laws.press, 0.1, 0.95);
     c.cred += (credT - c.cred) * 0.05;
     var softT = 22 + 45 * ratio + (e.growth - u.growth) * 250 + c.prestige * 0.8 + (c.buzz || 0) + c.cred * 15 - [8, 3, 0, 0][s.laws.security]
-      - 45 * (1 - Math.exp(-Math.max(0, CW.Memory.reputation(s, 'SU')) / 1200)) + (c.exchange ? 3 : 0) + (c.fairs ? 2 : 0) + (c.film ? 2 : 0) + c.sports + c.prop * 2 * c.cred + e.policy.culture * 1000 - (c.filmEmbargoWest ? 2 : 0) + (CW.Line ? CW.Line.eff(s, 'soft') : 0);
+      - 45 * (1 - Math.exp(-Math.max(0, CW.Memory.reputation(s, 'SU')) / 1200)) + (c.exchange ? 3 : 0) + (c.fairs ? 2 : 0) + (c.film ? 2 : 0) + c.sports + c.prop * 2 * c.cred + e.policy.culture * 1000 - (c.filmEmbargoWest ? 2 : 0) + (CW.Line ? CW.Line.eff(s, 'soft') : 0) + (CW.Moments ? CW.Moments.eff(s, 'soft') : 0);
     c.soft += (CW.clamp(softT, 0, 100) - c.soft) * 0.06; c.soft = CW.clamp(c.soft, 0, 100);
-    c.buzz = (c.buzz || 0) * 0.9; c.prestige *= 0.996; c.usPrestige = (c.usPrestige || 0) * 0.996;
+    c.buzz = (c.buzz || 0) * 0.9; var pf = CW.Moments ? CW.Moments.eff(s, 'pres') : 0; c.prestige = pf + (c.prestige - pf) * 0.996; /* V0.10.4: büyük anların itibarı erimez */ c.usPrestige = (c.usPrestige || 0) * 0.996;
     // Olimpiyatlar
     if (yr >= 1956 && yr % 4 === 0) {
       if (CW.monthOf(s.t) === 4 && !s.flags['oly' + yr]) { s.flags['oly' + yr] = 1; CW.Events.queue(s, 'olympics_pre', { yr: yr }); }

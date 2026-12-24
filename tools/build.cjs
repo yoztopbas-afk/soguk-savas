@@ -8,7 +8,12 @@ html = html.replace('<link rel="stylesheet" href="styles.css">', () => '<style>\
 const block = html.slice(html.indexOf('<!-- SCRIPTS:BEGIN -->'), html.indexOf('<!-- SCRIPTS:END -->') + '<!-- SCRIPTS:END -->'.length);
 const files = [...block.matchAll(/src="([^"]+)"/g)].map(m => m[1]);
 const js = files.map(f => '/* ---- ' + f + ' ---- */\n' + fs.readFileSync(path.join(src, f), 'utf8').replace(/<\/script/gi, '<\\/script')).join('\n');
-html = html.replace(block, () => '<script>\n' + js + '\n</script>');
+// V0.10.4: büyük an fotoğrafları (src/img/*.webp) gömülür; toplam sınır 1,2 MB
+const imgDir = path.join(src, 'img'), img = {};
+for (const f of fs.readdirSync(imgDir).filter(f => f.endsWith('.webp')).sort()) img[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(path.join(imgDir, f)).toString('base64');
+const imgJs = '/* ---- img ---- */\nCW.MOMENT_IMG = ' + JSON.stringify(img) + ';';
+if (imgJs.length > 1.2e6) throw new Error('Büyük an fotoğrafları 1,2 MB sınırını aşıyor: ' + imgJs.length);
+html = html.replace(block, () => '<script>\n' + js + '\n' + imgJs + '\n</script>');
 fs.mkdirSync(path.join(__dirname, '..', 'dist'), { recursive: true });
 const out = path.join(__dirname, '..', 'dist', 'soguk-savas.html');
 fs.writeFileSync(out, html);

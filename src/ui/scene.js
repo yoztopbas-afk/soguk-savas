@@ -5,11 +5,11 @@
   var show = function (title, html) {
     var el = $('scene'); if (!el) { el = document.createElement('div'); el.id = 'scene'; document.body.appendChild(el); }
     el.innerHTML = '<div class="dlg scdlg"><header><h2>' + E(title) + '</h2><button class="x" data-a="sceneClose" title="Kapat (Esc)">' + CW.ICON('close', 16) + '</button></header><article>' + html + '</article></div>';
-    el.classList.add('open'); if (CW.ICON.hydrate) CW.ICON.hydrate(el);
+    el.classList.remove('mom'); el.classList.add('open'); if (CW.ICON.hydrate) CW.ICON.hydrate(el);
   };
-  U.sceneClose = H.sceneClose = function () { var el = $('scene'); if (el) el.classList.remove('open'); };
-  document.addEventListener('keydown', function (e) { var el = $('scene'); if (el && el.classList.contains('open') && (e.key === 'Escape' || e.key === ' ')) { e.preventDefault(); e.stopImmediatePropagation(); U.sceneClose(); } }, true);
-  U.hook('setState', function () { U.sceneClose(); });
+  U.sceneClose = H.sceneClose = function () { var el = $('scene'); if (el) el.classList.remove('open', 'mom'); var again = U.momAuto; U.momAuto = false; if (again && U.s && U.s.phase === 'play' && !U.auto) U.toggleAuto(); };
+  document.addEventListener('keydown', function (e) { var el = $('scene'); if (el && el.classList.contains('open') && (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter' && el.classList.contains('mom'))) { e.preventDefault(); e.stopImmediatePropagation(); U.sceneClose(); } }, true);
+  U.hook('setState', function () { U.momAuto = false; U.sceneClose(); });
 
   // ---------- Prezidyum toplantısı ----------
   U.meeting = function (topic) {
@@ -47,4 +47,46 @@
     var P = G.press(s, 12); if (!P.length) return '<p class="muted">Son on iki ayda dünya basınının farklı yorumladığı bir gelişme yok.</p>';
     return '<p class="muted small">Son on iki ayın öne çıkan gelişmeleri, dört başkentin gözünden. Pekin satırı Çin\'in bugünkü çizgisine göre yazılır.</p>' + P.map(function (n) { return '<div class="card"><div class="muted small">' + CW.dateStr(n.t) + '</div><b class="serif">' + E(n.text) + '</b><table class="press">' + n.rows.map(function (r) { return '<tr><td><b>' + r[0] + '</b><div class="muted small">' + r[1] + '</div></td><td class="small">' + E(r[2]) + '</td></tr>'; }).join('') + '</table></div>'; }).join('');
   };
+
+  // ---------- Büyük anlar (V0.10.4): tam ekran kutlama sahnesi. Veri ve kurallar sim/moments.js; burada yalnız çizim. ----------
+  U.showMoments = true; U.momAuto = false;
+  try { if (localStorage.getItem('sogukSavas.moments') === '0') U.showMoments = false; } catch (e) { }
+  H.momPref = function (el) { U.showMoments = el.checked; try { localStorage.setItem('sogukSavas.moments', el.checked ? '1' : '0'); } catch (e) { } };
+  // Derlenen tek dosyada resimler gömülüdür (tools/build.cjs); geliştirme sayfasında src/img altından okunur
+  var imgSrc = function (k) { return (CW.MOMENT_IMG && CW.MOMENT_IMG[k]) || 'img/' + k + '.webp'; };
+  // Başlık ve metin, sütuna sığana kadar küçülür
+  var fit = function () {
+    var el = $('scene'), h = el && el.querySelector('.mhead'), b = el && el.querySelector('.mpaper'); if (!h || !b) return;
+    var n = Math.min(108, Math.round(window.innerHeight * 0.098)), max = window.innerHeight * 0.27; h.style.fontSize = n + 'px'; b.style.fontSize = '';
+    while (n > 20 && (h.scrollWidth > h.clientWidth + 1 || h.offsetHeight > max)) h.style.fontSize = --n + 'px';
+    var f = parseFloat(getComputedStyle(b).fontSize); while (f > 12 && b.scrollHeight > b.clientHeight + 1) { f -= 0.5; b.style.fontSize = f + 'px'; if (n > 24) h.style.fontSize = --n + 'px'; }
+  };
+  U.momentScene = function (x) {
+    var S = CW.Moments.scene(U.s, x); if (!S) return false;
+    var el = $('scene'); if (!el) { el = document.createElement('div'); el.id = 'scene'; document.body.appendChild(el); }
+    el.innerHTML = '<div class="mscene" role="dialog" aria-label="' + E(S.head) + '" lang="tr"><header class="mtop"><i></i><span class="mstar"></span><b>Soğuk Savaş — Kremlin 1953</b><i></i></header>' +
+      '<div class="mbody"><div class="mphoto"><img alt=""></div><article class="mpaper"><div class="mplace">' + E(S.place.toLocaleUpperCase('tr')) + '</div><h1 class="mhead">' + E(S.head) + '</h1><div class="mband">DÜNYA BASINI</div>' +
+      '<h2>Halkın tepkisi</h2><p>' + E(S.people) + '</p><h2>Washington\'ın tepkisi</h2><p>' + E(S.wash) + '</p>' +
+      '<h2>Tarihsel karşılaştırma</h2><p><b>Gerçekte:</b> ' + E(S.real) + (/[.!?]$/.test(S.real) ? '' : '.') + '<br><b>Sizin kampanyanız:</b> ' + E(S.mine) + (/[.!?]$/.test(S.mine) ? '' : '.') + (S.diff ? ' <span class="mdiff">' + E(S.diff) + '</span>' : '') + '</p></article></div>' +
+      '<footer class="mbot"><div><b>Kalıcı katkı:</b> ' + E(S.gift) + (S.had ? '<span class="mhad">Bu başarı ayrıca verdi: ' + E(S.had) + '</span>' : '') + '</div><button class="mgo" data-a="sceneClose">Devam et</button></footer></div>';
+    var star = $('brandStar'), ms = el.querySelector('.mstar'); if (star) ms.innerHTML = star.innerHTML;
+    var im = el.querySelector('.mphoto img'); im.onerror = function () { el.firstChild.classList.add('noimg'); fit(); }; im.src = imgSrc(S.img);
+    el.classList.add('open', 'mom'); fit(); el.querySelector('.mgo').focus();
+    return true;
+  };
+  window.addEventListener('resize', function () { var el = $('scene'); if (el && el.classList.contains('mom') && el.classList.contains('open')) fit(); });
+  // Karar dosyası, başka bir sahne ya da pencere açıkken bekler; sıradan düşmez
+  U.momentBusy = function (s) {
+    var open = function (id) { var x = $(id); return !!(x && x.classList.contains('open')); };
+    return s.phase !== 'play' || ['scene', 'modal', 'ask', 'end', 'book', 'manual', 'start'].some(open) || s.decisions.some(function (d) { return d.critical; }) || !!(U.cur && U.cur.id === 'files' && s.decisions.length);
+  };
+  U.momentCheck = function () {
+    var s = U.s; if (!s || !CW.Moments || s.phase !== 'play') return false;
+    if (!U.showMoments) { CW.Moments.dropAll(s); return false; }
+    var x = CW.Moments.due(s); if (!x || U.momentBusy(s)) return false;
+    var auto = !!U.auto; if (auto) U.stopAuto();
+    if (U.momentScene(x)) U.momAuto = auto;
+    CW.Moments.seen(s, x.id); return true;
+  };
+  U.hook('postAdvance', function () { U.momentCheck(); });
 })();
