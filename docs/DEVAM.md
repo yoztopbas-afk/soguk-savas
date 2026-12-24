@@ -60,13 +60,42 @@ Oyun kayıtları tarayıcıda durur ve depoyla taşınmaz. Kullanıcı eski bilg
 - Sonuç: `gh run list --branch v0.10.3`, sonra `gh run view <numara>`.
 - Kayıt uyumluluk testi (`tests/v0941-compat.cjs`) bu iş akışında yoktur; kayıt biçimine dokunulursa ayrıca çalıştırılır.
 
-Son tam koşu: kod commit'i `bcb9cbb`, 15 işin 15'i geçti (unit 387/387, 21 bant 0 sapma, 24 kampanya): https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51467074105
+Son iki koşu:
+
+- `be1b397` (son koşu): 7 işin 7'si geçti, unit 387/387. Kampanyalar bu commit'te istenmedi: https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51469699567
+- `bcb9cbb` (son oyun kodu): 15 işin 15'i geçti; 21 bant 0 sapma, 24 kampanya: https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51467074105
+
+İki commit arasında `src/` değişmedi; yalnız belgeler, test betiğinin kapanışı ve ölçüm aracının çıktısı değişti.
 
 ## 5. Nerede kaldık
 
 V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitti. Oyun testinde bulunan on eksik `v0.10.1` dalında düzeltildi. V0.10.2 (oyunun ortası) kodlandı ve ölçüldü. V0.10.1 24 Aralık 2026'da `main`'e birleşti (PR #7), V0.10.2 aynı gün (PR #8). İkisinin de etiketi ve Release'i var; `main` artık V0.10.2.
 
-V0.10.3 (çizgi, blok krizleri, kadro, miras) `v0.10.3` dalında bitti, ölçüldü ve gönderildi. **Birleştirme, etiket ve Release kullanıcının onayını bekliyor.**
+### V0.10.3 (24 Aralık 2026 gecesi)
+
+**Bitti** (`v0.10.3` dalı, hepsi GitHub'da):
+
+- Aşama 1–4: Moskova'nın çizgisi ve müttefiklerin uyumu, uyumsuzluktan doğan krizler, kadro politikası, liderin mirası.
+- Ek: reform zaferi ölçüldü. %10 enflasyon eşiği makul çıktı ve değişmedi; oyuncuya yazılan neden ve öneri düzeltildi.
+- Karar önizlemesinde tek seferlik gider artık yıllık bütçe etkisi diye görünmüyor.
+- Ölçümler, `V0.10.3_CHANGELOG.md`, `STATUS.md`, `AGENTS.md` ve ham veriler (`docs/raporlar/v0103-*.json`).
+
+**Kaldı:**
+
+- Kullanıcının V0.10.3'ü oynayıp görüş vermesi.
+- PR açmak, `main`'e birleştirmek, `v0.10.3` etiketi ve derlenmiş HTML'li Release. PR henüz açılmadı; **hepsi kullanıcının onayını bekliyor.**
+
+**Bilinen sorunlar:**
+
+- Romanya krizlerin %39'unda taraf (V0.10.2'de %56); ilk kriz hemen hep onun ticaret talebi.
+- Revizyonizm suçlaması çok seyrek: 24 kampanyada 2 kez, ikisi de Arnavutluk'ta.
+- Stalinist ve askerî ölçüm oyunlarının altısından beşi çöküyor.
+- Pasif oyunda bir tohumda en yoğun yıl 23 pencere (V0.10.2'de en çok 18). Yıllık ortalama aynı: 10,7.
+- 2006 kaydı çoğu kampanyada 1,5 MB hedefinin üstünde.
+
+**Depoda olmayanlar:** kullanıcının 1980 oyun kaydı ve onu 10 yıl ilerleten küçük ölçüm betikleri yalnız eski bilgisayarda. Aynı ölçüm yinelenecekse kayıt dosyası elle taşınmalı; sonuçları günlükte yazılı.
+
+### Önceki incelemenin durumu
 
 | İncelemedeki sorun | Durum |
 |---|---|
@@ -78,7 +107,9 @@ V0.10.3 (çizgi, blok krizleri, kadro, miras) `v0.10.3` dalında bitti, ölçül
 
 ## 6. Sıradaki işler
 
-1. Sıradaki sürümün konusu kullanıcıyla kararlaştırılır; yeni dal `main`'den açılır. Aşağıdaki maddeler açık konulardır.
+**İlk yapılacak iş:** `git fetch`, `git switch v0.10.3`, `git pull`; sonra `node tools/build.cjs` ile oyunu açıp kullanıcıya Prezidyum ekranını, bir müttefikin ülke dosyasını ve kriz dosyalarını denetmek. Kullanıcı onaylarsa PR, birleştirme, etiket ve Release yapılır.
+
+1. V0.10.3 yayımlandıktan sonra sıradaki sürümün konusu kullanıcıyla kararlaştırılır; yeni dal `main`'den açılır. Aşağıdaki maddeler açık konulardır.
 2. Blok krizlerinde Romanya hâlâ ilk sırada (%39); revizyonizm suçlaması çok seyrek.
 3. Sert Stalinist ve askerî botlar altı kampanyanın beşinde çöküyor (1982–1999). Değiştirmeden önce kullanıcının oynayıp görüş vermesi beklenir.
 4. Reformist ve uzlaşmacı oyunlarda yalnız 2 zincir çıkıyor.
