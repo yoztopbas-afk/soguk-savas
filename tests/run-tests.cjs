@@ -2735,8 +2735,8 @@ T('V0.10.4 katkı: sahne beklese ya da kapalı olsa da başarı ayında bir kez 
   const M = CW.Moments, s = ng(7); run(s, 2); s.t = 70; M.init(s); const p0 = s.culture.prestige; s.countries.JPN.suStatus = 'ally'; M.month(s); M.month(s); const p1 = s.culture.prestige;
   s.vic.ms.ms_noshort = s.t; s.vic.ms.ms_arms3 = s.t; const ps0 = (CW.Politics.recalc(s), s.partySupport); M.month(s); CW.Politics.recalc(s);
   const note = s.notes.filter(n => n.title.indexOf('Büyük an: ') === 0).length, part = CW.Politics.satBreakdown(s), txt = JSON.stringify(part); M.dropAll(s);
-  s.culture.prestige = 0; for (let i = 0; i < 400; i++) { const pf = M.eff(s, 'pres'); s.culture.prestige = pf + (s.culture.prestige - pf) * 0.996; }
-  return { ok: Math.abs(p1 - p0 - 3) < 1e-9 && Math.abs(s.partySupport - ps0 - 1) < 1e-9 && note === 3 && /kuyruklar bitti/.test(txt) && !M.due(s) && M.eff(s, 'sat') === 1 && s.culture.prestige > 3.9, info: 'itibar +' + (p1 - p0) + ', parti +' + (s.partySupport - ps0).toFixed(1) + ', ' + note + ' haber; toplam ' + M.total(s) };
+  const g = CW.TUNE.mom.gift, sum = g.bati.pres + g.arms.pres; s.culture.prestige = 100; for (let i = 0; i < 3000; i++) { const pf = M.eff(s, 'pres'); s.culture.prestige = pf + (s.culture.prestige - pf) * 0.996; }
+  return { ok: Math.abs(p1 - p0 - g.bati.pres) < 1e-9 && Math.abs(s.partySupport - ps0 - 1) < 1e-9 && note === 3 && /kuyruklar bitti/.test(txt) && !M.due(s) && M.eff(s, 'sat') === 1 && Math.abs(s.culture.prestige - sum) < 0.01, info: 'itibar +' + (p1 - p0) + ', parti +' + (s.partySupport - ps0).toFixed(1) + ', ' + note + ' haber; toplam ' + M.total(s) };
 });
 T('V0.10.4 metinler: gerçek tarih doğru yazılır, geç kalan önde gösterilmez, Washington gerginlikte ve yumuşamada farklı konuşur', () => {
   const M = CW.Moments, s = ng(7), at = y => (y - 1953) * 12 + 1, sc = (id, t, o) => M.scene(s, Object.assign({ id: id, t: t, v: '', cool: 0, low: 0 }, o)); let bad = '';

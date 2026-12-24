@@ -10,7 +10,7 @@ concurrency:
 jobs:
   # [olcum] yazan commit yalnız ölçer, test çalıştırmaz.
   test:
-    if: "!contains(github.event.head_commit.message, '[olcum]') && !contains(github.event.head_commit.message, '[katki]')"
+    if: "!contains(github.event.head_commit.message, '[olcum]') && (!contains(github.event.head_commit.message, '[katki]') || contains(github.event.head_commit.message, '[kampanya]'))"
     name: ${{ matrix.ad }}
     runs-on: ubuntu-latest
     timeout-minutes: 30

@@ -191,8 +191,8 @@
     mom: { cool: 35, coolMax: 55, lowShort: 0.2, lowSat: 40, // Washington'ın yumuşak konuştuğu gerilim; halkın buruk konuştuğu kıtlık ve memnuniyet
       // sci: araştırma üretimine oran; soft: çekiciliğin yöneldiği düzey; pres: erimeyen itibar; sat, party, power: puan
       gift: { uydu: { sci: 0.01 }, insanli: { sci: 0.01 }, ay: { sci: 0.02 }, istasyon: { sci: 0.01 }, // çekicilik/itibar ödülünü proje zaten veriyor
-        kuyruk: { sat: 1, party: 1 }, pc50: { soft: 1 }, pc75: { soft: 1 }, pc100: { soft: 2 }, bati: { pres: 3 }, cin: { pres: 3 },
-        nuke: { power: 2 }, arms: { pres: 2, soft: 1 }, birlik: { party: 2 } } },
+        kuyruk: { sat: 1, party: 1 }, pc50: { soft: 1 }, pc75: { soft: 1 }, pc100: { soft: 2 }, bati: { pres: 2 }, cin: { pres: 2 }, // 1 itibar çekiciliği 0,8, hizip onayını 0,3 artırır
+        nuke: { power: 2 }, arms: { pres: 1, soft: 1 }, birlik: { party: 2 } } },
     // --- V0.10.3: Moskova'nın çizgisi ve uyum (line.js) — KALİBRASYON ---
     line: { speed: 0.035, fast: 0.07, fastGap: 8, lead: 5, // V0.10.3.1 fast: yasalar en az fastGap puan farkla başka çizgiyi gösterirken aylık hız (dönüş 5–6 yıldan 2–3 yıla iner)
       trust: 3, mood: 2, // aylık yaklaşma; çizgi değişimi için fark; bir uyum puanının güvene ve uydudaki halk havasına etkisi
