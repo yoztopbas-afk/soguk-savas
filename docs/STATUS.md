@@ -4,7 +4,7 @@
 
 Başarı hissi: 13 büyük anda tam ekran kutlama sahnesi, küçük kalıcı katkılar, Genel bakış'ta en yakın üç başarı, rafların sade dili. Hedef, ceza ve yeni karar penceresi yok. Ayrıntı ve tablolar: [V0.10.4_CHANGELOG.md](V0.10.4_CHANGELOG.md).
 
-**Son koşu: SONKOSU**
+**Son koşu (`30c6983`): 7 işin 7'si geçti, 403/403 birim testi, 21 bant 0 sapma, arayüz 78/78** ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51597325232)).
 
 Oyun kodunun kampanyalı koşusu: 403/403 birim testi, 21 bant 0 sapma, 24 kampanya hatasız; arayüzde 76/78, kalan iki kontrol uzun manşetin sütunu taşırmasıydı ve düzeltildi ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51596138583)).
 
