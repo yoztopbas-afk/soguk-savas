@@ -24,6 +24,7 @@
     <svg id="map" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Dünya haritası"></svg>
     <div id="modebar"><span class="mlabel">Harita</span><div id="modes"></div></div>
     <div id="zoom"><button data-a="zoomOut" title="Uzaklaştır"><span data-icon="minus"></span></button><button data-a="zoomIn" title="Yakınlaştır"><span data-icon="plus"></span></button><button data-a="zoomFit" title="Tüm dünya"><span data-icon="fit"></span></button></div>
+    <div id="proj" hidden><button data-a="proj" data-v="0" aria-pressed="true" title="Düz harita">Düz</button><button data-a="proj" data-v="1" aria-pressed="false" title="Dönen küre">Küre</button></div>
     <div id="legend"></div>
     <div id="tip"></div>
     <div id="review" hidden></div>
@@ -53,6 +54,8 @@
 <script src="data/tuning.js"></script>
 <script src="data/leader-profiles.js"></script>
 <script src="data/mapdata.js"></script>
+<script src="data/geo.js"></script>
+<script src="data/regions.js"></script>
 <script src="data/countries.js"></script>
 <script src="data/politics.js"></script>
 <script src="data/world.js"></script>
@@ -128,7 +131,11 @@
 <script src="ui/portrait-assets.js"></script>
 <script src="ui/portrait-pack.js"></script>
 <script src="ui/mapcolor.js"></script>
+<script src="ui/maplogic.js"></script>
 <script src="ui/map.js"></script>
+<script src="ui/earcut.js"></script>
+<script src="ui/mapgeo.js"></script>
+<script src="ui/mapgl.js"></script>
 <script src="ui/app.js"></script>
 <script src="ui/panels.js"></script>
 <script src="ui/panels2.js"></script>

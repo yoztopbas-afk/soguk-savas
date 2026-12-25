@@ -2782,6 +2782,26 @@ T('V0.10.5: raf dökümü kıtlığın kendi kalemleridir; ilk yıl büyüme iç
   const s = ng(1054); AP.autoDecide(CW, s); run(s, 4); const g0 = CW.Advisor.breakdown(s, 'gr').lead; run(s, 14); const g1 = CW.Advisor.breakdown(s, 'gr').lead, B = CW.Advisor.breakdown(s, 'shelf'), P = s.econ.shortParts;
   return { ok: /ilk yıl dolmadı/.test(g0) && /^Son 12 ayın reel büyümesi/.test(g1) && Math.abs(CW.clamp(P.money + P.food + P.goods, 0, 1) - s.econ.shortage) < 1e-9 && B.lead.indexOf('%' + CW.fmt(Math.floor((1 - s.econ.shortage) * 100)) + ' dolu') > 0 && B.rows.length >= 2, info: g0 + ' · ' + B.lead };
 });
+// ---------- V0.11: yeni harita (geometri, tıklama, adlar; arayüz dosyaları DOM olmadan yüklenir) ----------
+const mapLoad = () => { const fs = require('fs'), vm = require('vm'), c = { CW, Math, console }; vm.createContext(c); for (const f of ['data/geo.js', 'data/regions.js', 'ui/earcut.js', 'ui/mapcolor.js', 'ui/mapgeo.js', 'ui/maplogic.js']) vm.runInContext(fs.readFileSync(__dirname + '/../src/' + f, 'utf8'), c, { filename: f }); return CW.MapGeo.load(); };
+T('V0.11: 187 toprak ve 94 bölge geometride var; simülasyon harita verisini okumaz', () => {
+  const G = mapLoad(), s = ng(), t = Object.keys(s.terr), no = t.filter(x => !G.TP[x]), rg = CW.REGIONS.filter(r => G.RP[r.id] === undefined || G.PC[G.RP[r.id]].t !== r.t);
+  const fs = require('fs'), sim = fs.readdirSync(__dirname + '/../src/sim').filter(f => /CW\.(GEO|REGIONS|PRODUCTION|MAPLL|MapGeo|MapLogic)\b/.test(fs.readFileSync(__dirname + '/../src/sim/' + f, 'utf8')));
+  return { ok: t.length === 187 && !no.length && CW.REGIONS.length === 94 && !rg.length && !sim.length, info: t.length + ' toprak, ' + CW.REGIONS.length + ' bölge' + (no.length ? ', eksik ' + no : '') + (sim.length ? ', okuyan ' + sim : '') };
+});
+T('V0.11: her üretim merkezi kendi toprağının ve bölgesinin içinde (denizdeki yazılı)', () => {
+  const G = mapLoad(), bad = CW.PRODUCTION.filter(p => { const i = G.at(p.lon, p.lat); return p.deniz ? i >= 0 : i < 0 || G.PC[i].t !== p.terr || (p.bolge || '') !== G.PC[i].r; });
+  return { ok: CW.PRODUCTION.length === 65 && !bad.length, info: CW.PRODUCTION.filter(p => p.deniz).map(p => p.n).join(', ') + ' denizde' + (bad.length ? '; yanlış: ' + bad.map(p => p.n) : '') };
+});
+T('V0.11: her parçanın içindeki nokta kendi parçasını bulur (180 derece çizgisi dahil)', () => {
+  const G = mapLoad(); let n = 0; const bad = []; G.PC.forEach((p, i) => { const q = G.inside(i); if (!q) { if (p.a > 0) bad.push(p.t + p.r); return; } n++; if (G.at(q[0], q[1]) !== i) bad.push(p.t + p.r); });
+  const chu = G.at(-175, 66), fea = chu >= 0 && G.PC[chu].t; return { ok: !bad.length && n === 281 && fea === 'R_FEA', info: n + ' parça; Çukotka −175: ' + fea + (bad.length ? '; yanlış ' + bad : '') };
+});
+T('V0.11: toprak el değiştirince iki ülkenin adı yenilenir, geri dönünce ilk yer aynen gelir', () => {
+  const G = mapLoad(), w = () => 0.55, s = ng(), lab = k => { const o = G.owners(s), ix = []; o.forEach((x, i) => { if (x === k) ix.push(i); }); return JSON.stringify(G.place(k, ix, 0, w)); };
+  const a = [lab('POL'), lab('CSK')], old = s.terr.SVK; s.terr.SVK = 'POL'; const b = [lab('POL'), lab('CSK')]; s.terr.SVK = old; const c = [lab('POL'), lab('CSK')];
+  return a[0] !== b[0] && a[1] !== b[1] && a[0] === c[0] && a[1] === c[1];
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + '/test-results.txt', results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

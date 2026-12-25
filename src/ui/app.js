@@ -256,7 +256,7 @@
     var a = el.dataset.c; if (a && U.H[a]) U.H[a](el, e);
   };
   // V0.8.8: günlüğe yazılmayan (yalnızca gezinme/önizleme) eylemler
-  U.LOG_SKIP = ['nav', 'tab', 'goLink', 'budGo', 'planO', 'planA', 'warnImp', 'book', 'bookSec', 'bookClose', 'plogCopy', 'plogSave', 'plogSend', 'plogToggle'];
+  U.LOG_SKIP = ['nav', 'proj', 'ecoShow', 'tab', 'goLink', 'budGo', 'planO', 'planA', 'warnImp', 'book', 'bookSec', 'bookClose', 'plogCopy', 'plogSave', 'plogSend', 'plogToggle'];
   // V0.8.8: sayfa içi onay penceresi. window.confirm yayınlanan sayfada (sandbox) çalışmaz.
   // Kullanım: if (!U.conf('…')) return;  İlk çağrı pencereyi açar ve false döner; "Evet" denince aynı eylem yeniden çalışır ve bu kez true döner.
   U.conf = function (msg) {
@@ -301,8 +301,10 @@
   H.mode = function (el) { CW.Map.setMode(el.dataset.v); };
   H.legendToggle = function () { CW.Map.legendMin = !CW.Map.legendMin; CW.Map.legend(); };
   H.repMetric = function (el) { CW.Map.repMetric = el.dataset.v; CW.Map.recolor(); };
-  H.zoomIn = function () { var r = $('map').getBoundingClientRect(); CW.Map.zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.5); };
-  H.zoomOut = function () { var r = $('map').getBoundingClientRect(); CW.Map.zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.5); };
+  H.zoomIn = function () { CW.Map.zoom(1.5); };
+  H.proj = function (el) { CW.MapGL.setT(+el.dataset.v); };
+  H.ecoShow = function (el) { CW.MapGL.toggle(el.dataset.v); CW.Map.legend(); };
+  H.zoomOut = function () { CW.Map.zoom(1 / 1.5); };
   H.zoomFit = function () { CW.Map.fitWorld(); };
   H.advance = function () { U.advance(); };
   H.auto = function () { U.toggleAuto(); };
