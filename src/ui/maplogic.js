@@ -53,16 +53,30 @@
 
   // ---------- Ekonomi haritası ----------
   var FLOW = { trade: 1, clearing: 1, credit: 1 };
-  // Yürürlükteki ticaret, takas ve kredi anlaşmaları; aynı ülke çifti tek çizgidir. c: 0 bizim, 1 ABD'nin, 2 diğer
+  // Hat yalnız yürürlükteki anlaşmanın işleyen (live), bozulmamış maddesinden doğar ve maddenin from/to uçları arasındadır.
+  // Aynı ülke çifti, yön ve sıra ne olursa olsun tek hattır. c: 0 bizim, 1 ABD'nin, 2 üçüncü ülkelerin; w: önem (madde düzeyi × karşı ülkenin ekonomisi)
+  var gdp = function (s, id) { return Math.max(1, +(id === 'SU' ? s.econ.gdp : id === 'USA' ? s.us.gdp : (s.countries[id] || {}).gdp) || 1); };
   L.flows = function (s) {
-    var seen = {}, out = [];
+    var P = {}, out = [], n = [0, 0, 0];
     (s.treaties || []).forEach(function (t) {
-      if (t.status !== 'active' || !t.clauses.some(function (c) { return FLOW[c.type]; })) return;
-      var P = t.parties.filter(function (id) { return live(s, id); }), hub = P.indexOf('SU') >= 0 ? 'SU' : P.indexOf('USA') >= 0 ? 'USA' : P[0];
-      P.forEach(function (id) { if (id === hub) return; var k = hub + '|' + id; if (seen[k]) return; seen[k] = 1; out.push({ a: hub, b: id, c: hub === 'SU' ? 0 : hub === 'USA' ? 1 : 2 }); });
+      if (t.status !== 'active') return;
+      (t.clauses || []).forEach(function (c) {
+        if (!FLOW[c.type] || !c.live || c.broken || !c.from || !c.to || c.from === c.to || !live(s, c.from) || !live(s, c.to)) return;
+        var p = [c.from, c.to].sort(), h = p.indexOf('SU') >= 0 ? 'SU' : p.indexOf('USA') >= 0 ? 'USA' : p[0], k = p.join('|'), f = P[k] = P[k] || { a: h, b: p[0] === h ? p[1] : p[0], c: h === 'SU' ? 0 : h === 'USA' ? 1 : 2, k: k, lv: {} };
+        f.lv[c.type] = Math.max(f.lv[c.type] || 0, +c.lvl || 1);
+      });
     });
-    return out;
+    Object.keys(P).forEach(function (k) { var f = P[k], l = 0; Object.keys(f.lv).forEach(function (t) { l += f.lv[t]; }); f.w = l * Math.sqrt(gdp(s, f.b)); out.push(f); });
+    out.sort(function (a, b) { return b.w - a.w || (a.k < b.k ? -1 : 1); });
+    // SSCB ve ABD hatları sırayla dizilir: zengin Batı ekonomileri Moskova'nın hatlarını listeden itmesin
+    out.forEach(function (f) { f.r = n[f.c]++; });
+    return out.sort(function (a, b) { return (a.c === 2) - (b.c === 2) || a.r - b.r || a.c - b.c; });
   };
+  // Haritada çizilecek hatlar: ülke seçiliyse onun hepsi, değilse yalnız SSCB ve ABD'ninkiler (önem sırasıyla)
+  L.flowsFor = function (s, id) { return L.flows(s).filter(function (f) { return id ? f.a === id || f.b === id : f.c < 2; }); };
+  // Seçim yokken yakınlığa (k, 1 = bütün dünya) göre en çok kaç hat
+  L.FLOW0 = 12;
+  L.flowCap = function (k) { return k <= 1.5 ? L.FLOW0 : Math.round(L.FLOW0 * Math.pow(k / 1.5, 1.5)); };
   L.sites = function (s) { var y = CW.year(s.t); return (CW.PRODUCTION || []).filter(function (p) { return p.ok && p.yil <= y; }); };
   L.sitesText = function (s, t) { return L.sites(s).filter(function (p) { return p.terr === t; }).map(function (p) { return p.n + ' (' + L.RES[p.k][0].toLocaleLowerCase('tr') + ')'; }).join(', '); };
 

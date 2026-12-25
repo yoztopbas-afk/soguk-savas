@@ -2810,6 +2810,31 @@ T('V0.11: bölge satırı yalnız doğrulanmış bilgiyi ve başlamış talebi y
   const c0 = L.claims(s).length; s.wars.push({ id: 'tw', name: 'x', active: true, a: ['IRQ'], b: ['IRN'], terr: [{ id: 'IRN', ctrl: 0.3 }] }); const c1 = L.claims(s).join(), w = L.regionLine(s, 'IRN_K').txt; s.wars.pop();
   return { ok: !/istiyor/.test(a) && /istiyor/.test(b) && b0 && h === null && c0 === 0 && c1 === 'IRN_K' && /Irak.*istiyor/.test(w) && L.claims(s).length === 0, info: a + ' → ' + b };
 });
+T('V0.11: ticaret hattı yalnız işleyen maddeden, from/to arasında ve çift başına tek çizilir', () => {
+  mapLoad(); const L = CW.MapLogic, s = ng(), F = (p, c, st) => { s.treaties = [{ id: 'a', status: st || 'active', parties: p, clauses: c }]; return L.flows(s).map(f => f.a + '>' + f.b).join(); }, k = (from, to, o) => Object.assign({ type: 'trade', from, to, lvl: 1, live: true }, o || {});
+  const r = { pasif: F(['SU', 'IND'], [k('SU', 'IND', { live: false })]), bozuk: F(['SU', 'IND'], [k('SU', 'IND', { broken: true })]), bitmis: F(['SU', 'IND'], [k('SU', 'IND')], 'ended'), baska: F(['SU', 'IND'], [k('SU', 'IND', { type: 'cultural' })]), uclu: F(['SU', 'IND', 'EGY'], [k('IND', 'EGY'), k('SU', 'IND', { type: 'mil_aid' })]), ters: F(['IND', 'SU'], [k('IND', 'SU'), k('SU', 'IND', { type: 'credit' })]) };
+  s.treaties = [['IND', 'EGY'], ['EGY', 'IND']].map((p, i) => ({ id: 't' + i, status: 'active', parties: p, clauses: [k(p[0], p[1])] })); r.iki = L.flows(s).length;
+  return { ok: !r.pasif && !r.bozuk && !r.bitmis && !r.baska && r.uclu === 'EGY>IND' && r.ters === 'SU>IND' && r.iki === 1, info: JSON.stringify(r) };
+});
+T('V0.11: uzaktan en çok 12 SSCB/ABD hattı, yakınlaşınca artar; ülke seçilince yalnız onunkiler', () => {
+  mapLoad(); const L = CW.MapLogic, s = ng(), A = Object.keys(s.countries).filter(i => i !== 'SU' && i !== 'USA' && s.countries[i].alive && s.countries[i].terr.length).sort(), add = (a, b, l) => s.treaties.push({ id: 'x' + s.treaties.length, status: 'active', parties: [a, b], clauses: [{ type: 'trade', from: a, to: b, lvl: l, live: true }] });
+  s.treaties = []; A.forEach((x, i) => { add(i % 2 ? 'SU' : 'USA', x, 1 + i % 3); if (i % 3 === 0 && A[i + 1]) add(x, A[i + 1], 1); });
+  const all = L.flows(s), far = L.flowsFor(s, null), x = A[0], mine = L.flowsFor(s, x), top = far.slice(0, 12), key = l => l.map(f => f.k).join(), a = key(far); s.treaties.reverse(); const b = key(L.flowsFor(s, null)), cap = [1, 1.5, 2, 3, 5, 8].map(L.flowCap);
+  const own = far.filter(f => f.c === 0), sorted = own.every((f, i) => !i || own[i - 1].w >= f.w);
+  return { ok: all.length > far.length && far.every(f => f.c < 2) && top.filter(f => f.c === 0).length === 6 && sorted && a === b && cap[0] === 12 && cap[1] === 12 && cap.every((n, i) => i < 2 || n > cap[i - 1]) && mine.length === 2 && mine.some(f => f.c === 2) && mine.every(f => f.a === x || f.b === x), info: all.length + ' hat, sınır ' + cap };
+});
+T('V0.11: SSCB ve ABD adları ortada ve en çok 10 derece eğik; ad başkentin üstüne gelmez', () => {
+  const G = mapLoad(), s = ng(), w = () => 0.56, o = G.owners(s), P = CW.MAPLL.cap, out = {}, over = []; let n = 0;
+  const lab = (k, nm) => { const ix = []; o.forEach((x, i) => { if (x === k) ix.push(i); }); if (!ix.length) return null; const l = G.place(nm, ix, k === 'SU' || k === 'USA' ? k : 0, w, P[k]); if (l) G.glyphs(l, w); return l; };
+  for (const [k, nm] of [['SU', s.countries.SU.name], ['USA', 'ABD']]) { const l = lab(k, nm), q = G.unrot(l, l.x, l.y); out[k] = { ad: nm, egim: Math.round(Math.abs(Math.asin(l.sn)) * 573) / 10, lon: Math.round(q[0]), lat: Math.round(q[1]) }; }
+  for (const k of ['SU', 'USA', 'FRA', 'POL', 'TUR', 'IRN', 'EGY', 'IND', 'CHN', 'BRA', 'ESP', 'ITA']) { const l = lab(k, k === 'SU' ? s.countries.SU.name : s.countries[k].name); if (!l) continue; n++; const c = P[k], X = c[0] * l.k * l.cs + c[1] * l.sn, Y = -c[0] * l.k * l.sn + c[1] * l.cs; if (Math.abs(X - l.x) < l.w / 2 && Math.abs(Y - l.y) < l.s * 0.42) over.push(k); }
+  return { ok: out.SU.ad === 'Sovyetler Birliği' && out.SU.egim <= 10 && out.USA.egim <= 10 && out.SU.lon > 75 && out.SU.lon < 110 && out.USA.lon > -108 && out.USA.lon < -90 && n === 12 && !over.length, info: JSON.stringify(out) + (over.length ? ' üstünde: ' + over : '') };
+});
+T('V0.11: harf dokusu: uzaklık kanalı kenarda yarım, içeride büyük, dışarıda küçük', () => {
+  const fs = require('fs'), vm = require('vm'), c = { CW, Math, console }; vm.createContext(c); vm.runInContext(fs.readFileSync(__dirname + '/../src/ui/mapglyph.js', 'utf8'), c); const M = CW.MapGlyph, C = M.C, al = new Uint8Array(C * C);
+  for (let y = 40; y < 88; y++) for (let x = 50; x < 78; x++) al[y * C + x] = 255; const r = M.field(al), v = (x, y) => r[(y * C + x) * 2];
+  return { ok: Math.abs(v(50, 64) - 134) <= 8 && v(64, 64) > 250 && v(40, 64) < 10 && v(45, 64) > 40 && v(45, 64) < 85 && r[(64 * C + 64) * 2 + 1] === 255, info: [40, 45, 50, 64].map(x => v(x, 64)).join() };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

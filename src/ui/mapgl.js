@@ -1,13 +1,13 @@
 // V0.11 WebGL 2 harita çizimi: düz harita ile dönen küre aynı veriden, tek izdüşüm formülüyle (T=0 düz, T=1 küre) çizilir.
-// Ülkeler, kabartma, kıyı ışığı, sınırlar, cephe ve ticaret hatları ekran kartında; yazılar ve işaretler üstteki canvas'ta.
+// Ülkeler, kabartma, kıyı ışığı, sınırlar, cephe, ticaret hatları ve ülke adları ekran kartında; başkentler, denizler ve işaretler üstteki canvas'ta.
 // Hareket yoksa çizim yapılmaz. WebGL 2 yoksa ya da bağlam kaybolursa CW.Map yedek SVG haritayı kullanır (ui/map.js).
 (function () {
   'use strict';
-  var G = CW.MapGL = { on: false, res: true, trade: true }, Mp = CW.Map, Gm = CW.MapGeo, Lg = CW.MapLogic, MC = CW.MapColor;
+  var G = CW.MapGL = { on: false, res: true, trade: true }, Mp = CW.Map, Gm = CW.MapGeo, Gy = CW.MapGlyph, Lg = CW.MapLogic, MC = CW.MapColor;
   var PI = Math.PI, RAD = PI / 180, TAU = 2 * PI, W = 512, clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); }, wrap = Gm.wrap;
   var wrapEl, cv, ov, cx, gl, P = {}, V = {}, B = {}, TX = {}, calm = false, raf = 0, last = 0, dirty = true;
   var vw = 0, vh = 0, dpr = 1, now = { lon: 0.55, lat: 0.6, R: 200, T: 0 }, to = { lon: 0.55, lat: 0.6, R: 200, T: 0 }, spin = { x: 0, y: 0 };
-  var tex = new Float32Array(W * 3 * 4), goal = new Float32Array(W * 3), base = new Float32Array(W * 3), keys = [], KEY = {}, TONE = {}, NM = {}, queue = [], marks = [], arrows = [], dots = [], flows = [], eco = 0, phase = 0, half = false, nF = 0, nC = 0, bench = null, tri = null, hov = null, selSet = {};
+  var tex = new Float32Array(W * 5 * 4), goal = new Float32Array(W * 3), base = new Float32Array(W * 3), keys = [], KEY = {}, TONE = {}, NM = {}, queue = [], marks = [], arrows = [], dots = [], flows = [], eco = 0, phase = 0, half = false, nF = 0, nC = 0, bench = null, tri = null, hov = null, selSet = {};
   var FONT = 'Georgia,"Times New Roman","Liberation Serif",serif', SANS = '"Segoe UI",system-ui,Roboto,"Noto Sans",Arial,sans-serif';
 
   // ---------- Gölgelendiriciler ----------
@@ -40,6 +40,12 @@
       FR + 'uniform float A,M;in vec2 q,v;in float n;flat in vec2 k;void main(){' + HID + 'float x=abs(n),e=1.-smoothstep(.72,1.,x),f=fract((v.x-M)/17.),b=smoothstep(.0,.07,f)*(1.-smoothstep(.42,.5,f))*(1.-smoothstep(.3,.5,x));' +
       'if(k.x>2.5){o=vec4(mix(vec3(.1,.09,.08),vec3(.98,.95,.9),1.-smoothstep(.45,.7,x)),e*step(fract(v.x/11.),.58)*A);}' +
       'else{vec3 u=k.x>1.5?vec3(.2,.2,.19):k.x>.5?vec3(.11,.18,.29):vec3(.36,.06,.09),w=k.x>1.5?vec3(.86,.85,.82):k.x>.5?vec3(.7,.8,.93):vec3(1.,.8,.73);o=vec4(mix(u,w,b),e*A*k.y);}o.a*=mix(1.,smoothstep(0.,.2,q.x),T);}'],
+    // Ülke adları: her harf haritaya bağlı bir dörtgen (s: köşeler, derece, yazı ekseninde; d: dokudaki yeri; n: adın sırası). Adın eğimi, boyu, ortası ve rengi P'nin 4. ve 5. satırında.
+    name: [PRJ + 'uniform highp sampler2D P;uniform float Z;layout(location=0)in vec2 e;layout(location=1)in vec4 s;layout(location=2)in vec4 d;layout(location=3)in vec4 n;out vec2 q,u;flat out vec3 k;void main(){int i=int(n.x);vec4 a=texelFetch(P,ivec2(i,3),0),b=texelFetch(P,ivec2(i,4),0);' +
+      'float x=a.w*R*.017453293;vec2 w=vec2(e.x,e.y+.5),g=mix(s.xy,s.zw,w);vec4 m=prj(b.xy),p=prj(vec2((g.x*a.x-g.y*a.y)/a.z,g.x*a.y+g.y*a.x)*.017453293);gl_Position=x<8.||(T>.5&&m.z<.1)?vec4(2.,2.,0.,1.):vec4(p.xy*R/V*2.,0.,1.);' +
+      'q=p.zw;u=mix(d.xy,d.zw,w);k=vec3(b.z,b.w,clamp((x-7.)/2.5,0.,1.)*(x>90.?clamp(1.6-x/150.,.35,1.):1.)*(b.w>.5?.96:b.z>.5?.84:.78)*Z);}',
+      FR + 'uniform sampler2D A;in vec2 q,u;flat in vec3 k;void main(){' + HID + 'float S=float(textureSize(A,0).x),r=length(vec2(length(dFdx(u)),length(dFdy(u))))*S*.7071;float d=(texture(A,u).r-.5)*2.*' + Gy.PAD + '.,f=mix(clamp(d/r+.5,0.,1.),texture(A,u,-.5).g,smoothstep(.8,1.5,r));' +
+      'float s=k.y>.5?clamp((d+' + (Gy.E / 16) + '.)/r+.5,0.,1.)*.565*(1.-f):0.,a=f+s;if(a<.004)discard;vec3 c=k.x>.5?vec3(.984,.965,.937):vec3(.141,.114,.102);o=vec4(mix(vec3(.078,.094,.11),c,f/a),a*k.z*mix(1.,clamp((q.x-.06)*5.,0.,1.),T));}'],
     glow: [HEAD + 'in vec2 l;out vec2 p;void main(){p=l;gl_Position=vec4(l,0,1);}',
       FR + 'uniform vec2 V;uniform float R;in vec2 p;void main(){float d=length(p*V*.5)/R;vec3 b=vec3(.055,.082,.106);b+=vec3(.16,.24,.3)*exp(-max(d-1.,0.)*9.)*T*step(.9,d);o=vec4(b,1);}']
   };
@@ -65,7 +71,8 @@
     V.land = vao(function () { att(0, 2, tri.pos); att(1, 1, tri.id); });
     var sea = [], i, j; for (i = 0; i < 120; i++) for (j = 0; j < 60; j++) { var a = -PI + i * 3 * RAD, b = a + 3 * RAD, c = -PI / 2 + j * 3 * RAD, d = c + 3 * RAD; sea.push(a, c, b, c, b, d, a, c, b, d, a, d); }
     V.ocean = vao(function () { att(0, 2, sea); }); V.glow = vao(function () { att(0, 2, [-1, -1, 3, -1, -1, 3]); });
-    Object.keys(N).forEach(function (k) { inst(k, 1); }); inst('flow', 2); inst('claim', 2);
+    Object.keys(N).forEach(function (k) { inst(k, 1); }); inst('flow', 2); inst('claim', 2); inst('name', 3);
+    CELL = {}; cells = 0; nd = true; TX.A = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, TX.A); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, AW, AW, 0, gl.RG, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAX_LEVEL, 4); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     TX.P = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TX.P); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
     TX.H = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TX.H); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([128, 128, 128, 255])); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     if (!CW.RELIEF) return;
@@ -98,7 +105,7 @@
   var stop = function () { spin.x = spin.y = 0; };
   G.focus = function (t, k) { var a = Gm.anc[t]; if (!a) return; to.lon = now.lon + wrap(a.lon * RAD - now.lon); to.lat = a.lat * RAD; to.R = minR(0) * (k || 2.5); stop(); fix(to); redraw(); };
   G.fit = function () { stop(); to.lon = now.lon + wrap(0.55 - now.lon); to.lat = 0.6; to.R = minR(to.T) * (to.T > 0.5 ? 1.04 : 1); fix(to); redraw(); };
-  G.jump = function () { now.lon = to.lon; now.lat = to.lat; now.R = to.R; now.T = to.T; for (var i = 0; i < Gm.PC.length; i++) for (var j = 0; j < 3; j++) tex[i * 4 + j] = goal[i * 3 + j]; G.names(); redraw(); G.drawNow(); }; // testler: hareketi beklemeden son hâl
+  G.jump = function () { eco = Mp.mode === 'economic' ? 1 : 0; now.lon = to.lon; now.lat = to.lat; now.R = to.R; now.T = to.T; for (var i = 0; i < Gm.PC.length; i++) for (var j = 0; j < 3; j++) tex[i * 4 + j] = goal[i * 3 + j]; G.names(); redraw(); G.drawNow(); }; // testler: hareketi beklemeden son hâl
   G.zoomAt = function (px, py, f) { var a = inv(px, py), R = to.R; to.R *= f; fix(to); if (a && f > 1) { var g = 1 - R / to.R; to.lon += wrap(a[0] * RAD - to.lon) * g; to.lat += (a[1] * RAD - to.lat) * g; fix(to); } redraw(); };
   G.setT = function (v, keep) { var far = now.R < minR(v ? 0 : 1) * 1.35 || to.R < minR(to.T) * 1.2; to.T = v ? 1 : 0; if (far) to.R = v ? minR(1) * 1.04 : minR(0); fix(to); if (!keep) try { localStorage.setItem('sogukSavas.harita', v ? 'kure' : 'duz'); } catch (e) { } G.bar(); redraw(); };
   G.bar = function () { document.querySelectorAll('#proj button').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.v === to.T)); }); };
@@ -107,7 +114,7 @@
   // ---------- Oyunun durumundan çizim verisi (ay sonunda ve kip değişince) ----------
   var rgb = function (h) { return [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255]; };
   var lum = function (c) { return c[0] * 0.299 + c[1] * 0.587 + c[2] * 0.114; };
-  var nameOf = function (s, key) { if (key.indexOf('x:') === 0) return ''; if (key.indexOf('col:') === 0) return s.colonies[key.slice(4)].name.replace(/ \(.*\)/, ''); if (key === 'far:GRL') return 'Grönland'; return CW.UI.shortName(s, key); };
+  var nameOf = function (s, key) { if (key.indexOf('x:') === 0) return ''; if (key.indexOf('col:') === 0) return s.colonies[key.slice(4)].name.replace(/ \(.*\)/, ''); if (key === 'far:GRL') return 'Grönland'; if (key === 'SU') return (s.countries.SU && s.countries.SU.name) || 'Sovyetler Birliği'; return CW.UI.shortName(s, key); };
   var seg = function (out, f) { var n = 0, i, L = Gm.LN; for (i = 0; i < L.length; i++) if (f(L[i])) { out.push(L[i].s); n += L[i].s.length; } var r = new Float32Array(n), p = 0; out.forEach(function (x) { r.set(x, p); p += x.length; }); return r; };
   var put = function (name, f) { var d = seg([], f); N[name] = d.length / 4; fill(name, d); };
   var owners = function (s) {
@@ -120,15 +127,37 @@
       put('terr', function (l) { return l.b >= 0 && nk[l.a] === nk[l.b] && PC[l.a].t !== PC[l.b].t; });
       put('region', function (l) { return l.b >= 0 && nk[l.a] === nk[l.b] && PC[l.a].t === PC[l.b].t; });
     }
-    Object.keys(NM).forEach(function (k) { if (!KEY[k]) delete NM[k]; });
-    Object.keys(KEY).forEach(function (k) { var n = nameOf(s, k); if (!n) return; if (touched[k] || !NM[k] || NM[k].nm !== n) { NM[k] = { nm: n, l: null }; if (queue.indexOf(k) < 0) queue.push(k); } });
+    Object.keys(NM).forEach(function (k) { if (!KEY[k]) { delete NM[k]; nd = true; } });
+    Object.keys(KEY).forEach(function (k) { var n = nameOf(s, k); if (!n) return; if (touched[k] || !NM[k] || NM[k].nm !== n) { NM[k] = { nm: n, l: null }; nd = true; if (queue.indexOf(k) < 0) queue.push(k); } });
     if (queue.length > 1) queue.sort(function (a, b) { return area(b) - area(a); });
   };
   var area = function (k) { return (KEY[k] || []).reduce(function (a, i) { return a + Gm.PC[i].a; }, 0); };
   // Harf genişliği bir kez ölçülür
   var GW = {}, mc = null; G.gw = function (ch, b) { var k = (b ? 'b' : 'n') + ch; if (GW[k] === undefined) { mc = mc || document.createElement('canvas').getContext('2d'); mc.font = (b ? '700 ' : '') + '40px ' + FONT; GW[k] = mc.measureText(ch).width / 40; } return GW[k]; };
-  var nextName = function () { var k = queue.shift(), n = NM[k]; if (!n || !KEY[k]) return; n.l = Gm.place(n.nm, KEY[k], k === 'SU' || k === 'USA' ? k : 0, G.gw); n.g = n.l ? Gm.glyphs(n.l, G.gw) : null; };
-  G.names = function () { while (queue.length) nextName(); return NM; };
+  var capOf = function (k) { return CW.MAPLL.cap[k === 'DRV' ? 'VNN' : k === 'DDR' ? 'BERLIN' : k]; };
+  var nextName = function () {
+    var k = queue.shift(), n = NM[k], l; if (!n || !KEY[k]) return; l = n.l = Gm.place(n.nm, KEY[k], k === 'SU' || k === 'USA' ? k : 0, G.gw, capOf(k)); n.g = l ? Gm.glyphs(l, G.gw) : null; nd = true; if (!l) return;
+    // q: adın ortası ve çakışma kutularının uçları (derece); eğik ad daha çok parçaya bölünür
+    var c = Math.abs(l.sn) < 0.06 ? 2 : clamp(Math.ceil(l.w / l.s / 1.6), 1, 6), i; n.q = [Gm.unrot(l, l.x, l.y)]; for (i = 0; i <= c; i++) n.q.push(Gm.unrot(l, l.x + l.w * (i / c - 0.5), l.y));
+  };
+  // ---------- Harf dokusu ve harf tamponu: yalnız sahiplik ya da ad değişince (ve bağlam geri gelince) kurulur ----------
+  var AW = 2048, CELL = {}, cells = 0, nd = true, NL = [], nB = 0; G.letterBuilds = 0;
+  var cell = function (ch, st) {
+    var k = st + ch, n = AW / Gy.C; if (CELL[k] !== undefined) return CELL[k]; if (cells >= n * n) return null;
+    var x = cells % n * Gy.C, y = Math.floor(cells / n) * Gy.C; cells++; gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, TX.A); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, Gy.C, Gy.C, gl.RG, gl.UNSIGNED_BYTE, Gy.make(ch, st, FONT));
+    return CELL[k] = [x + Gy.C / 2, y + Gy.C / 2];
+  };
+  var letters = function () {
+    var o = [], c0 = cells; NL = []; nd = false; G.letterBuilds++;
+    Object.keys(NM).forEach(function (key) {
+      var n = NM[key], l = n.l, i = NL.length; if (!l || i >= W) return; NL.push(key); var st = l.big ? 'b' : key.indexOf('col:') === 0 ? 'i' : 'n', u = l.s / Gy.E, h = 58;
+      n.g.forEach(function (c) { if (c.c === ' ') return; var q = cell(c.c, st), w = Math.min(63, c.w / u / 2 + (st === 'i' ? 24 : 14)); if (q) o.push(c.x - w * u, l.y - h * u, c.x + w * u, l.y + h * u, (q[0] - w) / AW, (q[1] + h) / AW, (q[0] + w) / AW, (q[1] - h) / AW, i, 0, 0, 0); });
+    });
+    nB = o.length / 12; fill('name', new Float32Array(o)); if (cells !== c0) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, TX.A); gl.generateMipmap(gl.TEXTURE_2D); } nameRows();
+  };
+  // Adların durumu (P dokusu): ülkenin rengi değişince yalnız burası yenilenir, harfler kurulmaz
+  var nameRows = function () { NL.forEach(function (key, i) { var n = NM[key], l = n && n.l; if (!l) return; tex.set([l.cs, l.sn, l.k, l.s], (3 * W + i) * 4); tex.set([n.q[0][0] * RAD, n.q[0][1] * RAD, l.big || (TONE[key] && TONE[key][0] < 0.53) ? 1 : 0, l.big ? 1 : 0], (4 * W + i) * 4); }); };
+  G.names = function () { while (queue.length) nextName(); if (nd && G.on) letters(); return NM; };
   G.keys = function () { return keys; };
 
   G.update = function () {
@@ -151,7 +180,7 @@
       tex[i * 4 + 3] = occ.t[p.t] || occ.r[p.r] ? 2 : col && s.colonies[p.t] ? 1 : 0;
       var q = z[p.t]; for (j = 0; j < 4; j++) { tex[(W + i) * 4 + j] = q ? q[j] : 0; tex[(2 * W + i) * 4 + j] = q ? q[4 + j] : 0; }
     });
-    tint();
+    nameRows(); tint();
     if (!G.first) { G.first = true; for (var i = 0; i < PC.length; i++) for (var j = 0; j < 3; j++) tex[i * 4 + j] = goal[i * 3 + j]; }
     marks = Lg.marks(s, mode);
     put('sel', function (l) { var a = !!selSet[PC[l.a].t], b = l.b >= 0 && !!selSet[PC[l.b].t]; return a !== b; });
@@ -174,24 +203,29 @@
     return { p: r, len: w };
   };
   var ARC = {};
-  var economy = function (s) {
-    flows = G.trade ? Lg.flows(s).map(function (f) { var a = where(s, f.a), b = where(s, f.b); if (!a || !b) return null; var k = a + '|' + b, c = ARC[k] = ARC[k] || arc(a, b); return { a: f.a, b: f.b, c: f.c, p: c.p, len: c.len }; }).filter(Boolean) : [];
-    if (bench) flows = flows.concat(bench.extra);
-    var id = Mp.sel && s.terr[Mp.sel], mine = id && id !== 'SU' && flows.some(function (f) { return f.a === id || f.b === id; }), out = [];
+  // Seçim yoksa önem sırasıyla dizilir ve yakınlık kadarı çizilir (tampon yeniden kurulmaz); ülke seçiliyse yalnız onun hatları
+  var ends = [], extra = 0, pick = null, economy = function (s) {
+    pick = (Mp.sel && s.terr[Mp.sel]) || null;
+    flows = G.trade ? Lg.flowsFor(s, pick).map(function (f) { var a = where(s, f.a), b = where(s, f.b); if (!a || !b) return null; var k = a + '|' + b, c = ARC[k] = ARC[k] || arc(a, b); return { a: f.a, b: f.b, c: f.c, p: c.p, len: c.len }; }).filter(Boolean) : [];
+    extra = bench ? bench.extra.length : 0; if (bench) flows = bench.extra.concat(flows);
+    var out = []; ends = [0];
     flows.forEach(function (f) {
-      var al = mine && f.a !== id && f.b !== id ? 0.22 : 0.95, d = 0, A = f.p[0], st = f.len / (f.p.length - 1);
-      for (var i = 1; i < f.p.length; i++) { var x = A[0] + wrap(f.p[i][0] - A[0]), q = [x, f.p[i][1]]; out.push(A[0], A[1], q[0], q[1], d, d + st, f.c, al); d += st; A = q; }
+      var d = 0, A = f.p[0], st = f.len / (f.p.length - 1);
+      for (var i = 1; i < f.p.length; i++) { var x = A[0] + wrap(f.p[i][0] - A[0]), q = [x, f.p[i][1]]; out.push(A[0], A[1], q[0], q[1], d, d + st, f.c, 0.95); d += st; A = q; }
+      ends.push(out.length / 8);
     });
-    nF = out.length / 8; fill('flow', new Float32Array(out));
+    fill('flow', new Float32Array(out)); nF = ends[G.flowShown()];
   };
+  G.flowShown = function () { return pick ? flows.length : Math.min(flows.length, extra + Lg.flowCap(now.R / minR(now.T))); };
   G.flowCount = function () { return flows.length; };
   G.toggle = function (k) { G[k] = !G[k]; G.update(); };
 
   // ---------- Çizim ----------
   var use = function (q, O) { gl.useProgram(q.p); var u = q.u; if (u.C) gl.uniform2f(u.C, now.lon, now.lat); if (u.V) gl.uniform2f(u.V, vw, vh); if (u.R) gl.uniform1f(u.R, now.R); if (u.T) gl.uniform1f(u.T, now.T); if (u.O) gl.uniform1f(u.O, O); };
   var drawGL = function () {
+    if (nd) letters();
     var R = now.R, hw = vw / 2 / R, off = now.T > 0.998 ? [0] : [-TAU, 0, TAU].filter(function (o) { return -PI - now.lon + o < hw && PI + 0.4 - now.lon + o > -hw; });
-    gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TX.H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TX.P); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, W, 3, 0, gl.RGBA, gl.FLOAT, tex);
+    gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TX.H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TX.P); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, W, 5, 0, gl.RGBA, gl.FLOAT, tex);
     gl.disable(gl.BLEND); use(P.glow, 0); gl.bindVertexArray(V.glow); gl.drawArrays(gl.TRIANGLES, 0, 3);
     off.forEach(function (o) { use(P.ocean, o); gl.bindVertexArray(V.ocean); gl.drawArrays(gl.TRIANGLES, 0, 43200); });
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE);
@@ -203,7 +237,8 @@
     line('state', clamp(R / 420, 0.8, 2), 0.1, 0.09, 0.08, 0.62); line('coast', clamp(R / 480, 0.7, 1.5), 0.06, 0.08, 0.1, 0.75);
     line('sel', 4.2, 0.1, 0.09, 0.08, 0.85); line('sel', 2, 1, 1, 1, 1); line('rsel', 1.4, 1, 1, 1, 0.8);
     if (nC) flow('claim', nC, 1, 0, off, 2.6);
-    if (eco > 0.01 && nF) flow('flow', nF, eco, phase * 26, off, 3.4);
+    nF = ends.length ? ends[G.flowShown()] : 0; if (eco > 0.01 && nF) flow('flow', nF, eco, phase * 26, off, 3.4);
+    if (nB && !G.noNames) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, TX.A); gl.bindVertexArray(V.name); off.forEach(function (o) { use(P.name, o); gl.uniform1i(P.name.u.P, 0); gl.uniform1i(P.name.u.A, 2); gl.uniform1f(P.name.u.Z, 1 - 0.32 * eco); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nB); }); }
   };
   var flow = function (v, n, a, m, off, w) { gl.bindVertexArray(V[v]); off.forEach(function (o) { use(P.flow, o); gl.uniform1f(P.flow.u.W, w); gl.uniform1f(P.flow.u.A, a); gl.uniform1f(P.flow.u.M, m); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }); };
 
@@ -223,43 +258,60 @@
     if (!im) { im = IMG[k] = new Image(); im.onload = function () { im.ok = true; redraw(); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="40" viewBox="0 0 30 20">' + b + '</svg>'); }
     return im.ok ? im : null;
   };
-  var drawNames = function (box) {
-    cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.lineJoin = 'round'; var econ = Mp.mode === 'economic';
-    Object.keys(NM).forEach(function (key) {
-      var l = NM[key].l, g = NM[key].g; if (!l) return; var px = l.s * RAD * now.R; if (px < 8) return;
-      var q0 = Gm.unrot(l, l.x, l.y), m = prj(q0[0], q0[1]); if (m[2] < 0.1 || m[0] < -vw || m[0] > 2 * vw || m[1] < -vh || m[1] > 2 * vh) return;
-      var dark = l.big || (TONE[key] && TONE[key][0] < 0.53), al = clamp((px - 7) / 2.5, 0, 1) * (px > 90 ? clamp(1.6 - px / 150, 0.35, 1) : 1) * (l.big ? 0.96 : dark ? 0.84 : 0.78) * (econ ? 0.68 : 1), e = l.s * 0.25;
-      cx.font = (l.big ? '700 ' : key.indexOf('col:') === 0 ? 'italic ' : '') + '40px ' + FONT;
-      g.forEach(function (c) {
-        if (c.c === ' ') return; var f = function (a, b) { var q = Gm.unrot(l, a, b); return prj(q[0], q[1], m[3]); }, p = f(c.x, l.y); if (p[2] < 0.06 || p[0] < -60 || p[0] > vw + 60 || p[1] < -60 || p[1] > vh + 60) return;
-        var r = f(c.x + e, l.y), t = f(c.x, l.y + e), z = l.s / e / 40; cx.setTransform((r[0] - p[0]) * z * dpr, (r[1] - p[1]) * z * dpr, (p[0] - t[0]) * z * dpr, (p[1] - t[1]) * z * dpr, p[0] * dpr, p[1] * dpr); cx.globalAlpha = al * clamp((p[2] - 0.06) * 5, 0, 1);
-        if (l.big) { cx.lineWidth = 5; cx.strokeStyle = '#14181c90'; cx.strokeText(c.c, 0, 0); } cx.fillStyle = dark ? '#FBF6EF' : '#241D1A'; cx.fillText(c.c, 0, 0); var h = px * 0.42; box.push([p[0] - h, p[1] - h, p[0] + h, p[1] + h]);
-      });
+  // Adların ekrandaki yeri: ad başına en çok altı kutu (işaret ve etiketler bunların üstüne gelmez). Harfleri ekran kartı çizer.
+  var nameBoxes = function (box) {
+    NL.forEach(function (key) {
+      var n = NM[key], l = n && n.l; if (!l) return; var px = l.s * RAD * now.R; if (px < 8) return;
+      var m = prj(n.q[0][0], n.q[0][1]); if (m[2] < 0.1 || m[0] < -vw || m[0] > 2 * vw || m[1] < -vh || m[1] > 2 * vh) return;
+      var h = px * 0.42, a = null, i, p; for (i = 1; i < n.q.length; i++) { p = prj(n.q[i][0], n.q[i][1], m[3]); if (a && a[2] > 0.02 && p[2] > 0.02) box.push([Math.min(a[0], p[0]) - 1, Math.min(a[1], p[1]) - h, Math.max(a[0], p[0]) + 1, Math.max(a[1], p[1]) + h]); a = p; }
     });
-    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.globalAlpha = 1;
   };
   var drawOv = function () {
     var s = CW.UI.s, k = G.k(), box = [], hit = function (a, b, c, d) { return box.some(function (q) { return a < q[2] && c > q[0] && b < q[3] && d > q[1]; }); };
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, vw, vh); dots = []; if (!s || (now.T > 0.02 && now.T < 0.98)) return;
     cx.textBaseline = 'middle'; cx.lineJoin = 'round';
     if (k <= 4) { cx.textAlign = 'center'; cx.font = 'italic ' + (12.5 * Math.pow(k, 0.25)).toFixed(1) + 'px ' + FONT; cx.fillStyle = '#93A3B1'; if ('letterSpacing' in cx) cx.letterSpacing = '3px'; Object.keys(CW.MAPLL.sea).forEach(function (id) { var q = CW.MAPLL.sea[id], p = prj(q[0], q[1]); if (p[2] < 0.35) return; cx.globalAlpha = clamp((p[2] - 0.35) * 5, 0, 1); cx.fillText(q[2], p[0], p[1]); }); if ('letterSpacing' in cx) cx.letterSpacing = '0px'; cx.globalAlpha = 1; }
-    drawNames(box); var see = function (p, m) { return p[2] > 0.12 && p[0] > -m && p[0] < vw + m && p[1] > -m && p[1] < vh + m; };
+    if (!G.noNames) nameBoxes(box); G.nameBox = box.slice(); G.capAt = []; var see = function (p, m) { return p[2] > 0.12 && p[0] > -m && p[0] < vw + m && p[1] > -m && p[1] < vh + m; }, on = function (x, y, h) { return hit(x - h, y - h, x + h, y + h); };
     // Üretim merkezleri: uzaktan yalnız büyükler
     if (eco > 0.01 && G.res) { cx.globalAlpha = eco; var r = clamp(now.R / 34, 7, 13); Lg.sites(s).forEach(function (q) { if (!q.buyuk && now.R < 430) return; var p = prj(q.lon, q.lat); if (!see(p, 20)) return; glyph(q.k, p[0], p[1], r); box.push([p[0] - r - 2, p[1] - r - 2, p[0] + r + 2, p[1] + r + 2]); }); cx.globalAlpha = 1; }
     // Çok küçük bölgeler: tıklanabilir nokta
-    (CW.REGIONS || []).forEach(function (q) { if (!q.nokta) return; var i = Gm.RP[q.id], pc = Gm.PC[i], sz = Math.sqrt(pc.a) * RAD * now.R; if (sz > 16) return; var p = prj(pc.lon, pc.lat); if (!see(p, 5) || dots.some(function (d) { return Math.hypot(d[0] - p[0], d[1] - p[1]) < 9; })) return; dots.push([p[0], p[1], i]); cx.beginPath(); cx.arc(p[0], p[1], 2.3, 0, TAU); cx.fillStyle = Mp.rsel === q.id ? '#FFFFFF' : 'rgba(240,235,228,.85)'; cx.strokeStyle = 'rgba(25,22,22,.85)'; cx.lineWidth = 1; cx.fill(); cx.stroke(); });
+    (CW.REGIONS || []).forEach(function (q) { if (!q.nokta) return; var i = Gm.RP[q.id], pc = Gm.PC[i], sz = Math.sqrt(pc.a) * RAD * now.R; if (sz > 16) return; var p = prj(pc.lon, pc.lat); if (!see(p, 5) || on(p[0], p[1], 3) || dots.some(function (d) { return Math.hypot(d[0] - p[0], d[1] - p[1]) < 9; })) return; dots.push([p[0], p[1], i]); cx.beginPath(); cx.arc(p[0], p[1], 2.3, 0, TAU); cx.fillStyle = Mp.rsel === q.id ? '#FFFFFF' : 'rgba(240,235,228,.85)'; cx.strokeStyle = 'rgba(25,22,22,.85)'; cx.lineWidth = 1; cx.fill(); cx.stroke(); });
     // Başkentler
     cx.font = '12px ' + SANS;
-    Lg.caps(s, k).forEach(function (c) {
-      var p = prj(c.lon, c.lat); if (!see(p, 60) || p[2] < 0.15) return; var q = c.id === 'SU' ? 3.6 : 2.8; cx.beginPath(); if (c.sq) cx.rect(p[0] - q, p[1] - q, q * 2, q * 2); else cx.arc(p[0], p[1], q, 0, TAU); cx.fillStyle = '#FFFFFF'; cx.strokeStyle = '#211E1F'; cx.lineWidth = 1.2; cx.fill(); cx.stroke();
-      if (c.flag) { var im = flag(s, c.id); if (im) { cx.drawImage(im, p[0] - 19, p[1] - 4.5, 13, 9); cx.lineWidth = 0.8; cx.strokeStyle = 'rgba(0,0,0,.55)'; cx.strokeRect(p[0] - 19, p[1] - 4.5, 13, 9); } }
-      if (!c.label) return; var w = cx.measureText(c.name).width, o = [[8, 0], [-w - (c.flag ? 22 : 8), 0], [-w / 2, -14], [-w / 2, 15], [8, -12], [8, 13], [-w - 8, -13], [-w - 8, 14]].filter(function (o) { return !hit(p[0] + o[0] - 1, p[1] + o[1] - 7, p[0] + o[0] + w + 1, p[1] + o[1] + 7); })[0]; if (!o) return;
+    var caps = Lg.caps(s, k).map(function (c) {
+      var p = prj(c.lon, c.lat), q = c.id === 'SU' ? 3.6 : 2.8; if (!see(p, 60) || p[2] < 0.15 || on(p[0], p[1], q)) return null; // adın altında kalan başkent, yakınlaşıp açığa çıkınca görünür
+      cx.beginPath(); if (c.sq) cx.rect(p[0] - q, p[1] - q, q * 2, q * 2); else cx.arc(p[0], p[1], q, 0, TAU); cx.fillStyle = '#FFFFFF'; cx.strokeStyle = '#211E1F'; cx.lineWidth = 1.2; cx.fill(); cx.stroke(); return { c: c, p: p, q: q };
+    }).filter(Boolean);
+    caps.forEach(function (o) { var b = [o.p[0] - o.q, o.p[1] - o.q, o.p[0] + o.q, o.p[1] + o.q]; box.push(b); G.capAt.push(b); });
+    drawMarks(box, see, on, k);
+    cx.font = '12px ' + SANS;
+    caps.forEach(function (e) {
+      var c = e.c, p = e.p, fx = 0;
+      if (c.flag) {
+        var im = flag(s, c.id), g = im && [[-19, -4.5], [6, -4.5], [-6.5, -15], [-6.5, 6]].filter(function (o) { return !hit(p[0] + o[0], p[1] + o[1], p[0] + o[0] + 13, p[1] + o[1] + 9); })[0];
+        if (g) { cx.drawImage(im, p[0] + g[0], p[1] + g[1], 13, 9); cx.lineWidth = 0.8; cx.strokeStyle = 'rgba(0,0,0,.55)'; cx.strokeRect(p[0] + g[0], p[1] + g[1], 13, 9); g[2] = [p[0] + g[0], p[1] + g[1], p[0] + g[0] + 13, p[1] + g[1] + 9]; box.push(g[2]); G.capAt.push(g[2]); fx = g[0]; }
+      }
+      if (!c.label) return; var w = cx.measureText(c.name).width, L = fx === -19 ? 22 : 8, o = [[fx === 6 ? 22 : 8, 0], [-w - L, 0], [-w / 2, -14], [-w / 2, 15], [8, -12], [8, 13], [-w - 8, -13], [-w - 8, 14]].filter(function (o) { return !hit(p[0] + o[0] - 1, p[1] + o[1] - 7, p[0] + o[0] + w + 1, p[1] + o[1] + 7); })[0]; if (!o) return;
       box.push([p[0] + o[0] - 1, p[1] + o[1] - 7, p[0] + o[0] + w + 1, p[1] + o[1] + 7]); cx.textAlign = 'left'; cx.lineWidth = 3; cx.strokeStyle = '#14181cc8'; cx.strokeText(c.name, p[0] + o[0], p[1] + o[1]); cx.fillStyle = '#FFFFFF'; cx.fillText(c.name, p[0] + o[0], p[1] + o[1]);
     });
-    // Cephe okları ve işaretler
+    // Cephe okları
     arrows.forEach(function (a) { var p = prj(a.lon, a.lat), q = prj(a.lon + a.dx * 0.3, a.lat + a.dy * 0.3), L = Math.hypot(q[0] - p[0], q[1] - p[1]); if (!see(p, 10) || !L) return; var x = (q[0] - p[0]) / L * 8, y = (q[1] - p[1]) / L * 8; cx.beginPath(); cx.moveTo(p[0] + x, p[1] + y); cx.lineTo(p[0] - y * 0.7, p[1] + x * 0.7); cx.lineTo(p[0] + y * 0.7, p[1] - x * 0.7); cx.closePath(); cx.fillStyle = a.col; cx.strokeStyle = '#F4F1EE'; cx.lineWidth = 0.9; cx.fill(); cx.stroke(); });
-    var z = Math.pow(k, 0.15); cx.lineCap = 'round';
-    marks.forEach(function (m) { var a = m.cap ? { lon: CW.MAPLL.cap[m.cap][0], lat: CW.MAPLL.cap[m.cap][1] } : Gm.anc[m.t]; if (!a) return; var p = prj(a.lon, a.lat); if (!see(p, 20)) return; cx.setTransform(dpr * z, 0, 0, dpr * z, (p[0] + m.ox) * dpr, (p[1] + m.oy - (m.kind === 'war' ? 10 : 0)) * dpr); Lg.SHAPE[m.kind].forEach(function (h) { if (h[1]) { cx.fillStyle = h[1]; cx.fill(path(h[0])); } cx.strokeStyle = h[2]; cx.lineWidth = h[3]; cx.stroke(path(h[0])); }); });
+  };
+  // Savaş, kriz, blok, üs ve risk işaretleri: toprağın boş yerinde durur; aynı toprağınkiler yan yana. Uzakta yine de ada değerse en yakın boş yere kayar.
+  var SPOT = {}, NEAR = []; [12, 20, 30, 42, 56].forEach(function (d) { [[0, -1], [0, 1], [1, 0], [-1, 0], [0.7, -0.7], [-0.7, -0.7], [0.7, 0.7], [-0.7, 0.7]].forEach(function (q) { NEAR.push([q[0] * d, q[1] * d]); }); });
+  var spotOf = function (t) {
+    var K = Gm.TP[t] && keys[Gm.TP[t][0]], l = K && NM[K] && NM[K].l, g = t + (l ? l.nm + l.x + ',' + l.y : '-'); if (!SPOT[t] || SPOT[t].g !== g) { SPOT[t] = Gm.spot(t, l, capOf(K)); SPOT[t].g = g; } return SPOT[t];
+  };
+  var drawMarks = function (box, see, on, k) {
+    var z = Math.pow(k, 0.15), n = {}, i = {}; cx.lineCap = 'round'; G.markAt = [];
+    marks.forEach(function (m) { var a = m.cap || m.t; n[a] = (n[a] || 0) + 1; });
+    marks.forEach(function (m) {
+      var id = m.cap || m.t, c = m.cap && CW.MAPLL.cap[m.cap], a = c ? { lon: c[0], lat: c[1] } : Gm.anc[m.t] && spotOf(m.t); if (!a) return; var p = prj(a.lon, a.lat), j = i[id] = (i[id] || 0) + 1; if (!see(p, 20)) return;
+      var h = 8 * z, x = p[0] + (j - (n[id] + 1) / 2) * 17 * z, y = p[1], q;
+      if (on(x, y, h)) { q = NEAR.filter(function (o) { return !on(x + o[0], y + o[1], h); })[0]; if (!q) return; x += q[0]; y += q[1]; }
+      box.push([x - h, y - h, x + h, y + h]); G.markAt.push([x - h, y - h, x + h, y + h]);
+      cx.setTransform(dpr * z, 0, 0, dpr * z, x * dpr, y * dpr); Lg.SHAPE[m.kind].forEach(function (g) { if (g[1]) { cx.fillStyle = g[1]; cx.fill(path(g[0])); } cx.strokeStyle = g[2]; cx.lineWidth = g[3]; cx.stroke(path(g[0])); });
+    });
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.lineCap = 'butt';
   };
   G.drawNow = function () { if (!G.on || !vw || !vh) return; var T = now.T; now.T = T * T * (3 - 2 * T); drawGL(); drawOv(); now.T = T; };
@@ -311,7 +363,7 @@
     };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('pointerleave', function () { tip.style.display = 'none'; if (hov) { hov = null; tint(); redraw(); } });
-    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); G.on = false; if (raf) cancelAnimationFrame(raf); raf = 0; bench = null; Mp.useSvg(); });
+    cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); G.on = false; if (raf) cancelAnimationFrame(raf); raf = 0; bench = null; G.noNames = false; Mp.useSvg(); });
     cv.addEventListener('webglcontextrestored', function () { try { keys = []; setup(); G.on = true; Mp.useGl(); } catch (err) { console.error('Harita yeniden kurulamadı', err); G.on = false; Mp.useSvg(); } });
   };
   G.hover = function (e, n) { var i = G.pick(n[0], n[1]), t = i < 0 ? null : Gm.PC[i].t; Mp.tip(e, t, i < 0 ? '' : Gm.PC[i].r); if (t !== hov) { hov = t; tint(); redraw(); } };
@@ -320,13 +372,16 @@
   G.bench = function (done) {
     if (bench || !G.on) return false; var s = CW.UI.s, T = Object.keys(Gm.anc), x = [], i;
     for (i = 0; i < 200; i++) { var a = Gm.anc[T[i * 37 % T.length]], b = Gm.anc[T[(i * 71 + 13) % T.length]]; if (a === b) continue; var c = arc([a.lon, a.lat], [b.lon, b.lat]); x.push({ a: '?', b: '?', c: i % 2, p: c.p, len: c.len }); }
-    G.names(); bench = { extra: x, d: [], keep: { lon: to.lon, lat: to.lat, R: to.R, T: to.T }, mode: Mp.mode, done: done, t0: 0 }; Mp.setMode('economic'); redraw(); return !!s;
+    G.names(); bench = { extra: x, d: [], keep: { lon: to.lon, lat: to.lat, R: to.R, T: to.T }, mode: Mp.mode, done: done, t0: 0, out: [] }; Mp.setMode('economic'); redraw(); return !!s;
   };
   var benchStep = function (t, dt) {
     var b = bench; if (!b.t0) { b.t0 = b.p = t; return; } b.d.push(t - b.p); b.p = t; var e = (t - b.t0) / 1000; to.T = e > 4 ? 1 : 0; now.lon += dt * 0.0006; to.lon = now.lon; to.lat = 0.45 + Math.sin(e) * 0.25; to.R = 420 + Math.sin(e * 1.6) * 220; fix(to); if (e < 8) return;
-    var d = b.d.slice(Math.min(20, b.d.length >> 1)).sort(function (x, y) { return x - y; }), avg = d.reduce(function (x, y) { return x + y; }, 0) / d.length, p = d[Math.floor(d.length * 0.95)], x = gl.getExtension('WEBGL_debug_renderer_info'), g = x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'ekran kartı okunamadı';
-    bench = null; if (!d.length) d = [e * 1000]; ['lon', 'lat', 'R', 'T'].forEach(function (n) { to[n] = b.keep[n]; }); G.bar(); Mp.setMode(b.mode);
-    b.done('Harita hız testi (V' + (CW.VERSION || '0.11') + '): ortalama ' + Math.round(1000 / avg) + ', en yavaş anlarda ' + Math.round(1000 / p) + ' kare/sn; ' + cv.width + '×' + cv.height + '; ' + g, 1000 / avg);
+    var d = b.d.slice(Math.min(20, b.d.length >> 1)).sort(function (x, y) { return x - y; }); if (!d.length) d = [e * 1000];
+    b.out.push([1000 / (d.reduce(function (x, y) { return x + y; }, 0) / d.length), 1000 / d[Math.floor(d.length * 0.95)]]);
+    ['lon', 'lat', 'R', 'T'].forEach(function (n) { to[n] = b.keep[n]; }); if (b.out.length < 2) { ['lon', 'lat', 'R', 'T'].forEach(function (n) { now[n] = to[n]; }); b.d = []; b.t0 = 0; G.noNames = true; return; } // ikinci tur aynı yoldan, adlar kapalı
+    bench = null; G.noNames = false; G.bar(); Mp.setMode(b.mode);
+    var x = gl.getExtension('WEBGL_debug_renderer_info'), g = x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'ekran kartı okunamadı', L = function (ad, r) { return 'Harita hız testi (V' + (CW.VERSION || '0.11') + '), ' + ad + ': ortalama ' + Math.round(r[0]) + ', en yavaş anlarda ' + Math.round(r[1]) + ' kare/sn; ' + cv.width + '×' + cv.height + '; ' + g; };
+    b.done(L('adlar açık', b.out[0]) + '\n' + L('adlar kapalı', b.out[1]), b.out);
   };
 
   // ---------- Kurulum ----------

@@ -110,10 +110,14 @@
 
   // ---------- Ülke adı ----------
   // Ülkenin içine sığan en büyük yazı aranır: önce ortada olması, sonra büyüklük, sonra yataylık. Yer elle yazılmaz.
+  // SSCB ve ABD (big) en çok 10 derece eğilir ve ortadan az ayrılır. cap ([boylam, enlem]): başkent; ad onun üstüne gelmez.
   // w(harf, kalın): harfin genişliği / yazı boyu. Dönen: s boy (derece), x,y merkez (döndürülmüş eksende), cs,sn eğim, k boylam ölçeği, sp harf arası
   var ringArea = function (r) { var A = 0, x = 0, y = 0; for (var i = 0, j = r.length - 2; i < r.length; j = i, i += 2) { var k = r[j] * r[i + 1] - r[i] * r[j + 1]; A += k; x += (r[i] + r[j]) * k; y += (r[i + 1] + r[j + 1]) * k; } return A ? [Math.abs(A / 2), x / 3 / A, y / 3 / A] : [0, r[0], r[1]]; };
-  Gm.place = function (nm, idx, big, w) {
-    var ps = idx.map(function (i) { return Gm.PC[i]; }), P = [], ln = nm.split(''), su = big === 'SU';
+  Gm.place = function (nm, idx, big, w, cap) {
+    var a = place(nm, idx, big, w), b = a && cap ? place(nm, idx, big, w, cap) : null; return b && b.s >= a.s * 0.5 ? b : a; // başkente yer açmak yazıyı yarıdan çok küçültüyorsa vazgeçilir
+  };
+  var place = function (nm, idx, big, w, cap) {
+    var ps = idx.map(function (i) { return Gm.PC[i]; }), P = [], ln = nm.split(''), su = big === 'SU', fw = big ? 0.94 : 0.84; // fw: enin yazıya düşen payı
     ps.forEach(function (p) { p.polys.forEach(function (q) { if (q.b[2] - q.b[0] > 0.4 || ps.length === 1) P.push(q); }); });
     if (!P.length || !ln.length) return null;
     var W0 = ln.reduce(function (a, ch) { return a + w(ch, !!big); }, 0);
@@ -121,7 +125,7 @@
     // Uzaktaki parça (Alaska, denizaşırı ada) ağırlık merkezine katılmaz
     var A = 0, gx = 0, gy = 0; AR.forEach(function (q) { if (su || Math.hypot(q[1] - mx[1], q[2] - mx[2]) < Math.sqrt(mx[0]) * 1.3) { A += q[0]; gx += q[1] * q[0]; gy += q[2] * q[0]; } }); gx /= A; gy /= A;
     var k = Math.cos((su ? 60 : gy) * RAD), len = Math.sqrt(A * k), K = [], top = 0, N = 44;
-    for (var th = -60; th <= 60; th += 10) {
+    for (var th = big ? -10 : -60; th <= (big ? 10 : 60); th += big ? 5 : 10) {
       var cs = Math.cos(th * RAD), sn = Math.sin(th * RAD), y0 = 1e9, y1 = -1e9;
       var RR = P.map(function (p, q) {
         return p.r.map(function (r, h) {
@@ -148,33 +152,48 @@
         I.forEach(function (v) { var z = M[M.length - 1]; if (z && v[0] - z[1] < 0.05) z[1] = Math.max(z[1], v[1]); else M.push([v[0], v[1]]); });
         S.push(M);
       });
+      if (cap) { var gap = Math.min(0.8, 0.08 * len), px = cap[0] * k * cs + cap[1] * sn, py = -cap[0] * k * sn + cap[1] * cs; S = S.map(function (I, m) { if (Math.abs(y0 + dy * m - py) > Math.max(gap, dy * 0.6)) return I; var o = []; I.forEach(function (v) { if (v[1] <= px - gap || v[0] >= px + gap) o.push(v); else { if (v[0] < px - gap) o.push([v[0], px - gap]); if (v[1] > px + gap) o.push([px + gap, v[1]]); } }); return o; }); }
       for (j = 0; j <= N; j++) {
         if ((N - j) * dy * 0.72 < top * 0.5) break;
         var cur = S[j];
         for (var d = 1; j + d <= N && cur.length; d++) {
           var nx = [], T = S[j + d];
-          for (var a = 0; a < cur.length; a++) for (var b = 0; b < T.length; b++) { var lo = Math.max(cur[a][0], T[b][0]), hi = Math.min(cur[a][1], T[b][1]); if (hi > lo && (hi - lo) * 0.84 / W0 >= top * 0.5) nx.push([lo, hi]); } // yarı boyun altı aday olamaz
+          for (var a = 0; a < cur.length; a++) for (var b = 0; b < T.length; b++) { var lo = Math.max(cur[a][0], T[b][0]), hi = Math.min(cur[a][1], T[b][1]); if (hi > lo && (hi - lo) * fw / W0 >= top * 0.5) nx.push([lo, hi]); } // yarı boyun altı aday olamaz
           cur = nx;
-          for (a = 0; a < cur.length; a++) { var wd = cur[a][1] - cur[a][0], z = Math.min(d * dy * 0.72, wd * 0.84 / W0); if (z < top * 0.5) continue; if (z > top) top = z; K.push([z, wd, cur[a][0], cur[a][1], y0 + dy * j, y0 + dy * (j + d), cs, sn, th, X0, Y0]); }
+          for (a = 0; a < cur.length; a++) { var wd = cur[a][1] - cur[a][0], z = Math.min(d * dy * 0.72, wd * fw / W0); if (z < top * 0.5) continue; if (z > top) top = z; K.push([z, wd, cur[a][0], cur[a][1], y0 + dy * j, y0 + dy * (j + d), cs, sn, th, X0, Y0]); }
         }
       }
     }
     var best = null, cl = function (x, a, b) { return Math.max(a, Math.min(b, x)); };
     K.forEach(function (q) {
       if (q[0] < top * 0.5) return;
-      var s = Math.min(q[0], top * 0.88), hw = W0 * s / 2 + q[1] * 0.06, hh = s * 0.62;
+      var s = Math.min(q[0], top * (big ? 0.98 : 0.88)), hw = W0 * s / 2 + q[1] * (big ? 0.02 : 0.06), hh = s * 0.62;
       var x = q[2] + hw > q[3] - hw ? (q[2] + q[3]) / 2 : cl(q[9], q[2] + hw, q[3] - hw), y = q[4] + hh > q[5] - hh ? (q[4] + q[5]) / 2 : cl(q[10], q[4] + hh, q[5] - hh);
-      var v = s / top - Math.abs(q[8]) / 130 - 1.5 * Math.hypot(x - q[9], y - q[10]) / len;
+      var v = s / top - Math.abs(q[8]) / 130 - (big ? 2.5 : 1.5) * Math.hypot(x - q[9], y - q[10]) / len;
       if (!best || v > best.v) best = { v: v, s: s, x: x, y: y, cs: q[6], sn: q[7], w: 2 * Math.min(x - q[2], q[3] - x) };
     });
     if (!best) return null;
-    return { nm: nm, big: !!big, s: best.s, x: best.x, y: best.y, cs: best.cs, sn: best.sn, k: k, sp: Math.min(0.55, Math.max(0, (best.w * 0.84 / best.s - W0) / Math.max(1, ln.length - 1) * 0.7)) };
+    return { nm: nm, big: !!big, s: best.s, x: best.x, y: best.y, cs: best.cs, sn: best.sn, k: k, sp: Math.min(0.55, Math.max(0, (best.w * fw / best.s - W0) / Math.max(1, ln.length - 1) * 0.7)) };
   };
   // Yazı ekseni → derece
   Gm.unrot = function (l, a, b) { return [(a * l.cs - b * l.sn) / l.k, a * l.sn + b * l.cs]; };
+  // İşaret yeri (savaş, üs, risk): toprağın içinde; sınırdan, ülke adından ve başkentten en uzak nokta. Sabittir, yakınlaşınca oynamaz.
+  Gm.spot = function (t, l, cap) {
+    var a = Gm.anc[t], b = Gm.box(t), n = 16, k = Math.cos(a.lat * RAD), P = [], O = [], i, j, best = null, ps = Gm.TP[t];
+    for (i = -1; i <= n; i++) for (j = -1; j <= n; j++) { var x = b[0] + (b[2] - b[0]) * (i + 0.5) / n, y = b[1] + (b[3] - b[1]) * (j + 0.5) / n; (ps.some(function (q) { return Gm.inPiece(q, x, y); }) ? P : O).push([x * k, y]); }
+    P.push([a.lon * k, a.lat]);
+    P.forEach(function (p) {
+      var d = 99, q; for (q = 0; q < O.length; q++) d = Math.min(d, Math.hypot(O[q][0] - p[0], O[q][1] - p[1]));
+      if (cap) d = Math.min(d, Math.hypot(cap[0] * k - p[0], cap[1] - p[1]));
+      if (l) { var X = p[0] / k * l.k * l.cs + p[1] * l.sn, Y = -p[0] / k * l.k * l.sn + p[1] * l.cs, dx = Math.max(0, Math.abs(X - l.x) - l.w / 2), dy = Math.max(0, Math.abs(Y - l.y) - l.s * 0.45); d = Math.min(d, Math.hypot(dx, dy)); }
+      if (!best || d > best[2] + 1e-6) best = [p[0] / k, p[1], d];
+    });
+    return { lon: best[0], lat: best[1] };
+  };
   // Harflerin köşeleri (derece): taşma ölçümü ve çizim aynı yerleşimi kullanır
   Gm.glyphs = function (l, w) {
     var ln = l.nm.split(''), W = ln.map(function (c) { return w(c, l.big); }), tot = -l.sp, u, out = []; W.forEach(function (a) { tot += a + l.sp; }); u = -tot / 2;
+    l.w = tot * l.s; // yazının bütün eni (derece)
     ln.forEach(function (c, i) { out.push({ c: c, x: l.x + (u + W[i] / 2) * l.s, w: W[i] * l.s }); u += W[i] + l.sp; });
     return out;
   };

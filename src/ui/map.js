@@ -224,7 +224,7 @@
     });
     var arr = Object.values(by).map(function (e) {
       var nm, c = e.best.c;
-      if (e.key === 'SU') { nm = 'SOVYETLER BİRLİĞİ'; c = [1440, 175]; e.area = 99999; }
+      if (e.key === 'SU') { nm = ((s.countries.SU || {}).name || 'Sovyetler Birliği').toLocaleUpperCase('tr'); c = [1440, 175]; e.area = 99999; }
       else if (e.col) { var col = s.colonies[e.key.slice(4)]; nm = col.name.replace(/ \(.*\)/, ''); }
       else nm = CW.UI.shortName(s, e.o);
       return { key: e.key, o: e.o, area: e.area, c: c, nm: nm, col: e.col };
@@ -283,7 +283,7 @@
       if (Mp.gl) { // V0.11: ekonomi haritası
         rows.push('<div class="row">' + [['res', 'Kaynaklar'], ['trade', 'Ticaret']].map(function (p) { return '<button class="btn sm ' + (CW.MapGL[p[0]] ? '' : 'sec') + '" data-a="ecoShow" data-v="' + p[0] + '" aria-pressed="' + !!CW.MapGL[p[0]] + '">' + p[1] + '</button>'; }).join('') + '</div>');
         if (CW.MapGL.res) rows.push('<div class="lrows">' + Object.keys(Lg.RES).map(function (k) { return '<div class="row"><span class="sw rd" style="background:' + Lg.RES[k][1] + '"></span>' + Lg.RES[k][0] + '</div>'; }).join('') + '</div>');
-        if (CW.MapGL.trade) rows.push('<div class="muted small">Akan çizgi: yürürlükteki ticaret, takas ve kredi anlaşması (kırmızı bizim, mavi ABD\'nin, gri diğer). Ülke seçince onunkiler öne çıkar.</div>');
+        if (CW.MapGL.trade) rows.push('<div class="muted small">Akan çizgi: yürürlükteki ticaret, takas ve kredi anlaşması (kırmızı bizim, mavi ABD\'nin, gri diğer). Uzaktan yalnız en önemli ' + Lg.FLOW0 + ' SSCB ve ABD hattı görünür, yakınlaşınca artar. Ülke seçince yalnız onun hatları kalır; paneli kapatınca geri gelir.</div>');
       }
     }
     if (m === 'military') { grad('#ECE4D2', '#8A8678', '#2F3438', 'Zayıf ordu', 'Güçlü ordu'); rows.push('<div class="muted small">Kırmızı ton: savaştaki ülke · yıldız: Sovyet/ABD üssü · kesikli çizgi: cephe (kontrol oranından)</div>'); }
