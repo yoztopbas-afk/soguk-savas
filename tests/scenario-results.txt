@@ -1,26 +1,26 @@
-## 1. Ekonomik reform ve refah (120 ay, 4733 ms)
+## 1. Ekonomik reform ve refah (120 ay, 6255 ms)
 - Reform paketi: Ekonomik yönetim reformu kabul edildi; 9 ayda tamamlanacak. | Tüketime öncelik: Paket uygulandı.
-Sonuç: Mart 1963 · büyüme 4,3% · yaşam std. 1.38 · memnuniyet 61 · parti 57 · döviz 6534 · gerilim 29 · çekicilik 52 · rejim: Reformist sosyalizm
+Sonuç: Mart 1963 · büyüme 7,2% · yaşam std. 1.42 · memnuniyet 61 · parti 63 · döviz 7649 · gerilim 30 · çekicilik 58 · rejim: Reformist sosyalizm
 - Yürürlükteki planlama: İşletme özerkliği, fiyatlar: Kısmen esnek fiyatlar, model: Özerk işletmeli planlı ekonomi
-## 2. Bilimsel gelişim (144 ay, 5147 ms)
-Sonuç: Mart 1965 · büyüme 5,7% · yaşam std. 1.33 · memnuniyet 35 · parti 61 · döviz 7545 · gerilim 37 · çekicilik 77 · rejim: Kolektif liderlik (güçlü birinci sekreter)
+## 2. Bilimsel gelişim (144 ay, 6799 ms)
+Sonuç: Mart 1965 · büyüme 6,0% · yaşam std. 1.46 · memnuniyet 49 · parti 65 · döviz 8526 · gerilim 35 · çekicilik 82 · rejim: Kolektif liderlik (güçlü birinci sekreter)
 - Tamamlanan projeler: Kıtalararası balistik füze (R-7), İlk yapay uydu, Jet yolcu uçağı, Sivil nükleer enerji programı, Sibirya hidroelektrik barajları, Kitlesel aşı ve halk sağlığı programı, İlk insanlı uzay uçuşu, Nükleer denizaltı filosu, Endüstriyel otomasyon, Avrupa'ya doğalgaz boru hattı, Ulusal bilgisayar ağı (OGAS)
 - Yarış: Kıtalararası füze SSCB Haziran 1956 / ABD Şubat 1960; İlk uydu SSCB Mayıs 1957 / ABD Şubat 1960; İlk insanlı uçuş SSCB Ağustos 1959 / ABD Ekim 1962; Ay'a ilk insanlı iniş SSCB — / ABD —; İlk uzay istasyonu SSCB — / ABD —; Ulusal bilgisayar ağı SSCB Kasım 1964 / ABD —
-## 3. Askerî rekabet (96 ay, 3304 ms)
-Sonuç: Mart 1961 · büyüme 3,3% · yaşam std. 1.10 · memnuniyet 27 · parti 54 · döviz 3089 · gerilim 28 · çekicilik 54 · rejim: Kolektif parti yönetimi
+## 3. Askerî rekabet (96 ay, 3827 ms)
+Sonuç: Mart 1961 · büyüme 5,9% · yaşam std. 1.13 · memnuniyet 27 · parti 57 · döviz 3114 · gerilim 29 · çekicilik 57 · rejim: Kolektif parti yönetimi
 - Savunma payı 18,0%, Sovyet askerî güç 180, ABD duruşu: containment, müdahale sayısı 0, kriz: yok
-## 4. Diplomatik uzlaşma (96 ay, 3214 ms)
+## 4. Diplomatik uzlaşma (96 ay, 3445 ms)
 - Hindistan teklifi: Anlaşma imzalandı: Sovyet–Hindistan Kapsamlı Anlaşması | Finlandiya: Anlaşma imzalandı: Sovyet–Finlandiya Kapsamlı Anlaşması | Açıklama: Barış içinde bir arada yaşama açıklaması yapıldı. İnandırıcılık %60 oranında etkili oldu.
-Sonuç: Mart 1961 · büyüme 4,4% · yaşam std. 1.16 · memnuniyet 48 · parti 58 · döviz 4573 · gerilim 21 · çekicilik 54 · rejim: Kolektif liderlik (güçlü birinci sekreter)
-- Yürürlükteki anlaşma: 85, ABD duruşu: containment, Washington'ın güveni -10
-## 5. Stres testi: yüksek savunma, para basma, ithalat (180 ay, 6274 ms)
-Sonuç: Mart 1968 · büyüme 2,6% · yaşam std. 1.21 · memnuniyet 23 · parti 47 · döviz 3215 · gerilim 34 · çekicilik 43 · rejim: Kolektif liderlik (güçlü birinci sekreter)
-- Kıtlık endeksi 100, kıtlık ayı 0, kriz aşamaları {"econ":0.15,"fiscal":0,"influence":0,"social":1,"political":0,"central":0}, faz play
-## 6. Denge kontrolü: her ay yatırımı artır (180 ay, 5561 ms)
-Sonuç: Mart 1968 · büyüme 5,5% · yaşam std. 1.50 · memnuniyet 33 · parti 56 · döviz 9601 · gerilim 30 · çekicilik 53 · rejim: Bürokratik yönetim
-- Son 5 yıl ortalama büyüme 4,8%, yatırım payı 32,0%, kıtlık 100, yaşam std. 1.50 (azalan getiri, kıtlık ve memnuniyet maliyeti)
-## 7. Gerçek pasif yönetim (politika değişikliği yok) (180 ay, 4560 ms)
-Sonuç: Mart 1968 · büyüme 3,1% · yaşam std. 1.31 · memnuniyet 48 · parti 55 · döviz 6933 · gerilim 54 · çekicilik 48 · rejim: Kolektif liderlik (güçlü birinci sekreter)
+Sonuç: Mart 1961 · büyüme 3,9% · yaşam std. 1.19 · memnuniyet 51 · parti 58 · döviz 4171 · gerilim 20 · çekicilik 54 · rejim: Kolektif parti yönetimi
+- Yürürlükteki anlaşma: 83, ABD duruşu: containment, Washington'ın güveni -10
+## 5. Stres testi: yüksek savunma, para basma, ithalat (180 ay, 7585 ms)
+Sonuç: Mart 1968 · büyüme 3,3% · yaşam std. 1.29 · memnuniyet 24 · parti 51 · döviz 5253 · gerilim 35 · çekicilik 52 · rejim: Bürokratik yönetim
+- Kıtlık endeksi 100, kıtlık ayı 0, kriz aşamaları {"econ":0,"fiscal":0,"influence":0,"social":1,"political":0,"central":0}, faz play
+## 6. Denge kontrolü: her ay yatırımı artır (180 ay, 8623 ms)
+Sonuç: Mart 1968 · büyüme 1,6% · yaşam std. 1.50 · memnuniyet 29 · parti 52 · döviz 5887 · gerilim 37 · çekicilik 53 · rejim: Kolektif liderlik (güçlü birinci sekreter)
+- Son 5 yıl ortalama büyüme 4,4%, yatırım payı 32,0%, kıtlık 100, yaşam std. 1.50 (azalan getiri, kıtlık ve memnuniyet maliyeti)
+## 7. Gerçek pasif yönetim (politika değişikliği yok) (180 ay, 7670 ms)
+Sonuç: Mart 1968 · büyüme 3,9% · yaşam std. 1.35 · memnuniyet 49 · parti 60 · döviz 8216 · gerilim 37 · çekicilik 53 · rejim: Kolektif liderlik (güçlü birinci sekreter)
 - Politika başlangıçtakiyle aynı: evet; gıda 1.04, kıtlık 13
 
 ## Denetim

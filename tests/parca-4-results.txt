@@ -1,0 +1,107 @@
+GEÇTİ | Borç ve faiz hesaplanır | anapara 10 → 9.00, faiz kalemi 0.90 | 754
+GEÇTİ | Çok taraflı anlaşmada her ülke kendi maddesini değerlendirir | Fransa 13.7 kabul, Yunanistan -29.0 ret | 78
+GEÇTİ | Kritik bildirimler ve olaylar çalışır | 1 kritik karar | 64
+GEÇTİ | Olaylar diğer mekanikleri etkiler (kuraklık → gıda/ithalat) | hasat 1.00 → 0.95, tahıl ithalatı 270 → 717 mn $/yıl | 441
+GEÇTİ | Nükleer felaket sonu çalışır | Nükleer felaket | 75
+GEÇTİ | Cumhuriyet ayrılabilir; yeni devlet oluşur | yeni devlet: Litvanya | 46
+GEÇTİ | V0.2: Siyasi yetki puanı olmadan aynı ay içinde birden çok geçerli işlem | 9/9 işlem aynı ayda; kapasite yükü 6.5/16.2, hız 1 | 53
+GEÇTİ | V0.2: Yatırım maliyeti yalnızca bir kez alınır (bilimsel proje) | ilerleme 4.27% (duraklamalı) = 4.27% (kesintisiz) | 305
+GEÇTİ | V0.2: Gönüllü birleşme ile zorla ilhak farklı sonuç doğurur | güven 80 / 35, gerilim 58 / 65, Hindistan hafızası -3.0 / -25.0 | 94
+GEÇTİ | V0.2: Kırım 1953'te RSFSR'de; 1954 devri harita ve nüfusu tutarlı değiştirir | 1953: R_SOU; devir sonrası: UKR | 74
+GEÇTİ | V0.3: Memnuniyet dökümü aylık hesapla aynı hedefi verir | hedef 45.6, şimdi 46.0, bir ay sonra 45.9 | 458
+GEÇTİ | V0.3: Önizleme uzun oyunda da hızlı (1973 durumunda) | ilk hesap 129 ms (temel senaryo dahil), sonraki 67 ms; kayıt 1185 KB | 10187
+GEÇTİ | V0.9: Yüklemede tanımı olmayan karar dosyası sessizce silinmez; oyuncuya bildirilir | Yüklendi (onarılan: kaldırılan karar dosyası: olmayan_dosya) | 99
+GEÇTİ | V0.4: Kuruluşlara coğrafya ve blok koşulu (İsveç Varşova Paktı'na, Japonya SEATO'ya giremez) | Varşova Paktı yalnızca Avrupa'daki sosyalist ve Moskova'ya bağlı devletler içindir | 29
+GEÇTİ | V0.4: Ortaklık kaybının siyasi bedeli vardır; geçerli ticaret sözleşmesi korunur | geçerli ticaret: active; siyasi kayıp ve rakip kazancı kaydedildi | 38
+GEÇTİ | V0.4: Kırmızı hat kanalı: silah sınırlama gerilimi ve ABD savunmasını düşürür | Silah sınırlama görüşmeleri gerçekleşti. / tekrar: Bu kanal 48 ay sonra yeniden kullanılabilir | 38
+GEÇTİ | V0.4.1: Döviz yokken makine ve tüketim malı ithalatı kısılır; ödenmeyen borç faiz ve kredi notu kaybı doğurur | ithalat kesintisi %100, borç 2000 → 2010, kredi notu 64 | 115
+GEÇTİ | V0.5: Büyüyen Birlik yönetim gideri ve koordinasyon yükü getirir | yönetim gideri 0.40 mlr ₽, kapasite yükü 2 → 10 | 28
+GEÇTİ | V0.5: Yeni cumhuriyetlerin kimliği kalıcıdır; ayrılık eşiği eski cumhuriyetlerden düşüktür; kayıt uyumu | Polonya ulusal hareketi 5 → 9.1 | 217
+GEÇTİ | V0.5.1: Çekilme kararı eski devleti bölgesi ve adıyla yeniden kurar; Birlik sermayesi düşülmez | İran / mideast | 39
+GEÇTİ | V0.5.2: Uzun süren derin hoşnutsuzluk genel greve dönüşür; düzen kaygısı bütün hizipleri etkiler | genel grev dosyası açıldı, sert çizgi hizbi de etkileniyor | 21
+GEÇTİ | V0.5.3: Bilgisayar ve otomasyon birikimi yıllar içinde yerleşir ve verimliliği artırır | hedef %100: 1 yılda %13, 5 yılda %50 | 1273
+GEÇTİ | V0.6: SDI'ya yanıt verilmezse Sovyet caydırıcılığı zayıflar; petrol savaşı petrol fiyatını düşürür | askerî oran 0.90 → yanıtsız 0.78 → eşdeğer program 0.88; petrol 1.00 → 0.65 | 30
+GEÇTİ | V0.7: Uydu ülkeler — halk havası, Batı borcu ve sistemik kriz; tavizler ve müdahale | tür strikes, hava 23 → 43, hedef 28 | 21
+GEÇTİ | V0.7: Bilgi akışı — karıştırma akışı azaltır, gider yazar; akış muhalefeti ve Baltık ulusal hareketini besler | akış karıştırmayla 0.25, karıştırmasız 0.56 | 19
+GEÇTİ | V0.8: Ayın öncelikleri — kritik dosya önce, her maddede neden ve bağlantı | 3:5. beş yıllık plan (1951–1955) geride (gerçekleşme %50) | 2:Polonya: halk havası kriz eşiğine yaklaşıyor (43 → 36) | 1:Kötü bir hasatta gıda açığı (tampon 0,0%) | 1:Finlandiya Moskova'dan uzaklaşıyor (güven 5) | 0:Fırsat: Çin Halk Cumhuriyeti ile ticaret fırsatı | 417
+GEÇTİ | V0.8: Karar önizlemesi asıl durumu değiştirmez, anlık etkiyi ve şansı gösterir | Döviz +1.500 mn $ · Dış borç +1.500 mn $ · Gerilim −6 · Güven: Batı Almanya +14 · Doğu Almanya halk havası −6 | 80
+GEÇTİ | V0.8.1: Sovyet çöküşünden sonra devam edilemez; barışçıl üstünlükten sonra devam edilir ve çöküş denetimi sürer | Bu sondan sonra devam edilemez: Sovyet süper güç düzeninin çözülmesi · üstünlük sonrası çöküş: su_collapse | 54
+GEÇTİ | V0.8.1 kötüye kullanım: aynı ay içinde aynı eylemi tekrar tekrar yapmak | Doğu Almanya: 6 ziyaretin toplam güven etkisi 6.95 (ilki 5), silah 1/6, gizli finansman 1/6; 10 yardım paketinin güven etkisi ilkinin 4.0 katı | 532
+GEÇTİ | V0.8.2 kötüye kullanım: tek anlaşmada çok sayıda kredi maddesi (Codex senaryosu) | Bir anlaşmada en fazla 12 madde olabilir · Aynı madde bir anlaşmada iki kez yer alamaz (Kredi) | 35
+GEÇTİ | V0.8.2 kötüye kullanım: aynı anlaşmada mükerrer yardım, teknoloji, taviz, toprak ve üs maddeleri | reddedildi, reddedildi, reddedildi, reddedildi, reddedildi | 26
+GEÇTİ | V0.8.3: Dünya enerji pazarı doyar; rezerv hedefin çok üstündeyse ithalat politikası kapalıyken de harcanır | pazar emme oranı 0.75, fazla rezerv harcaması 272.794 → 0 | 25
+GEÇTİ | V0.8.3: Kıtlık memnuniyet eğrisi yumuşadı; denge katsayıları CW.TUNE içinde | kıtlık 0.3 → -12.0, 1.0 → -27.4 | 62
+GEÇTİ | V0.8.4: Politika değişikliği uyarıyı etkiler; öneri gerçek işlemi uygular | önce 9 ay; "Döviz seferberliği" sonrası: model eşiğe ulaşılmayacağını gösteriyor, dosya kapanmak üzere | 138
+GEÇTİ | V0.8.4: Uyarı sistemi simülasyonu değiştirmez (36 ay, açık/kapalı aynı sonuç); hafif kopya aynı tahmini verir | aynı sonuç true, hafif kopya true | 1859
+GEÇTİ | V0.8.6: Karne gerçek değişikliklere tepki verir (bedel, ekonomi, kontrol) | bedel 73→23, ekonomi 53→73, devlet 52→10 | 1069
+GEÇTİ | V0.8.6: Gönüllü son: kampanya bitirilir, kitap açılır, devam edilebilir; kritik dosya varken bitirilemez | son: retire, devam true | 184
+GEÇTİ | V0.8.7: İddialı plan seferberlik getirir; piyasa sosyalizminde plan yol göstericidir (seferberlik yok) | verimlilik (18 ay): gerçekçi 1,1038, aşırı iddialı 1,1093 · yol gösterici planda fark 0,000000 | 2379
+GEÇTİ | V0.8.7: Müdahalesiz oyunda gerçekçi planlar ortalamada tutar (Gosplan tahmini kalibre) | 6.=%101, 7.=%89, 8.=%101, 9.=%90, 10.=%96 · ortalama %95 | 9116
+GEÇTİ | V0.8.8: Batı demokrasilerinde tarihsel hükümet başkanları; Çin kendi savaş ve ittifak kararlarını verir | İngiltere Winston Churchill / Clement Attlee / Harold Macmillan / Harold Wilson · Çin: {"india":146,"bomb":147,"pak":159} | 3019
+GEÇTİ | V0.9 hata 2–3: üçüncü ülkeler arası teknoloji ve kültür anlaşması SSCB'ye yazılmaz | Fransa–Hindistan Kapsamlı Anlaşması | 37
+GEÇTİ | V0.9: ortadan kalkan ülke kuruluşlardan düşer; ölü lider Prezidyum'a geri girmez | GBR çıkarıldı; Prezidyum 9 | 35
+GEÇTİ | V0.9 kanca: koşul tutarsa pencerede bir kez gerçekleşir; komünist ülke Batı ittifakına davet edilmez | SEATO üyeleri: USA,AUS,NZL,PHL,THA | 20
+GEÇTİ | V0.9 ilişki: düşmanımın dostu — silah satışı alıcının bütün rakiplerinde düşmanlıkla orantılı iz bırakır | Mısır -6,0, Ürdün -4,8, Fransa 0 · önizleme: Mısır -6, Suriye -6, Ürdün -4.8, Irak -4 | 35
+GEÇTİ | V0.9 iç siyaset: her ülkede güç odakları; destek toplamı 1; sol odak c.left ile, parti örgütü ile bağlı; gündem ülkesi kendi profilini alır | tamam · Türkiye: army, nat, rel, left, biz, mid | 21
+GEÇTİ | V0.9 rejim: yeni yönetim otomatik müttefik olmaz; ittifak, üs ve savaş katılımı kendi takvimiyle gözden geçirilir | takvim: org:NATO, base:USA · 40 ay sonra: askerî kanattan çekildi, ABD üssü kapatıldı | 648
+GEÇTİ | V0.9 blok: uydu krizinin türünü ve havayı odakların hoşnutsuzluğu belirler | hava hedefi 37→31 · en hoşnutsuz odak rel | 19
+GEÇTİ | V0.9 sis: darbe önizlemesi gerçek şansı değil KGB tahminini gösterir; istasyon yoksa tahmin yok | Başarı şansı %29–%81 (KGB tahmini, güven orta) Maliyet 20 milyon $; hazırlık 24 ay Başarı: sol güçlü ve örgütlüyse sosyalist, değilse milliyetçi-solcu yönetim; gerilim +5, ABD ile güven −10 Başarısızlık: güven −30, sol hareket zayıflar | Tahmin yok: Bu ülkede istasyonumuz yok: yalnızca kamuya açık bilgi | 22
+GEÇTİ | V0.9 KGB: otomasyon bütçe tavanını aşmaz ve onay gerektiren program açmaz | 5 program · aylık harcama 29,6 / tavan 30 mn $ (otomasyonun programları 20,3) | 40
+GEÇTİ | V0.9 bölge: gündem rakiplikleri başlangıçta kurulur; güç puanından bölgesel güçler çıkar | bölgesel güçler: Birleşik Krallık, Fransa, Türkiye, Kanada, Brezilya, Güney Afrika, Çin Halk Cumhuriyeti, Hindistan | 20
+GEÇTİ | V0.9 bölge: bölgesel savaş kancası koşul tutmazsa gerekçesiyle kapanır | taraflardan biri zaten savaşta | 19
+GEÇTİ | V0.9 ekonomi: teknoloji ekonomide gecikmeyle yaygınlaşır; yatırım ve bilgisayar altyapısı yaygınlaşmayı hızlandırır | 2 yıl sonra kalan fark: varsayılan 0.99, yüksek yatırım+dijital 0.64 düzey | 56
+GEÇTİ | V0.9 ekonomi: ticaret bağımlılığı kalem ve ortak bazında; tek ortağa yoğunlaşma işaretlenir | Tahıl ithalatı: USA 59%, CAN 15% | Makine ve teknoloji ithalatı: JPN 23%, FIN 19% | Enerji ihracatı (döviz getiren): ITA 14%, CHN 14% | 161
+GEÇTİ | V0.9 plan: revizyonda ilk hedefler saklanır; itibar ilk hedeflere göre başarıyı da içerir; dönem ve performans ayrı gösterilir | süre %28, revize hedefe göre %99, ilk hedefe göre %87, plan sonu tahmini %100 | 813
+GEÇTİ | V0.9 bakanlar: KGB başkanı raporun güvenini ve hatalı değerlendirmeyi belirler, aralık genişliğini değil; hasta bakan emeklilik ister | aralık ±0.180 her iki durumda; güven %45 → %34; emeklilik dosyası true | 127
+GEÇTİ | V0.9.1 oyun testi: Türkiye NATO'da kalır; işgal altındaki Avusturya ve Franco İspanyası NATO'ya giremez; eski kayıt onarılır | Türkiye NATO faydası 43.9; 30 ay sonra NATO: Türkiye true, Avusturya false, İspanya false · onarım: NATO üyeliği geri alındı: Avusturya (işgal altında) (Avusturya dört gücün işgali altında; askerî bloğa giremez) | 406
+GEÇTİ | V0.9.2: sınır savaşı ve ateşkes ana bölgeyi devredemez; ikincil bölge ve ilhak mümkün | yenilgi JOR, ateşkes JOR, ikincil ISR, ilhak ISR | 90
+GEÇTİ | V0.9.2: küçük ülke yardımı otomatik tam bağımlılık yaratmaz; alternatif destek bağımlılığı azaltır | düşük yardım 27.3, yüksek 50.0, alternatif 27.3 | 17
+GEÇTİ | V0.10.2: Washington dosyası yılda bir gelir; stratejik ülke de toplu dosyada bekler, yalnız kaybedilme riski olan beklemez | true,true,true,true,true | 21
+GEÇTİ | V0.9.2: kuruluş kurma ve davet vetoyu atlayamaz | Finlandiya tarafsızlığını ilan etti | 28
+GEÇTİ | V0.9.2: bölgesel askerî yardım tanımlı madde kullanır; eski arms onarılır | Askerî yardım maddesi düzeltildi: Hindistan–Mısır Askerî yardım | 30
+GEÇTİ | V0.9.2: tutuklu ve görevden alınmış başkanlar otomatik yeniden atanmaz; eski kayıt onarımı idempotenttir | görevden alınma, onarım ve geçersiz lider reddi | 25
+GEÇTİ | V0.9.2: devlet ortadan kalkınca yabancı üs ve garanti sona erer; eski bozuk hak da onarılır | yabancı haklar ve eski bozuk live bayrağı güvenli kapatıldı | 23
+GEÇTİ | V0.9.2: tarafsız ülkede yeni üs ve dış savunma sözü reddedilir; ekonomik kuruluş korunur | üs ve askerî bağ kapandı; stratejik ortaklık ve ekonomik üyelik sürdü | 22
+GEÇTİ | V0.9.2: demokratik profil geçersiz kanadı reddeder ve takvim tek başına lideri değiştirmez | geçersiz komut etkisiz; seçim veya gerçek hükümet değişimi gereklidir | 24
+GEÇTİ | V0.9.2: doğrudan rejim türü çağrısı da gerçek parti gücünü atlayamaz; geçersiz tür etkisizdir | natleft / communist; geçersiz tür durumu korudu | 72
+GEÇTİ | V0.9.2: Birlik toplamı ayrılmış cumhuriyeti dışlar; yeni üye yoksa merkez hesabına eşittir | okuma saf; ayrılan üretim ve nüfus dahil değil | 26
+GEÇTİ | V0.9.2: kredi piyasası borç ve enflasyonla daralır; satılmayan tahvil zorunlu emisyon olarak açıkça kaydedilir | borç tavanı yok; finansman açığı gizlenmeden para ve siyasi maliyete dönüşür | 20
+GEÇTİ | V0.9.2: ilişki indeksi açık ve kapalı 12 aylık akış aynı RNG ve kayıt durumunu üretir | 12 ayda davranış ve RNG birebir aynı | 501
+GEÇTİ | V0.9.5 B: petrol silahı ancak yeterli üretici payıyla açılır ve ABD büyümesini düşürür | payla açıldı; petrol etkisi -2.34 puan; tekrar kapalı | 2136
+GEÇTİ | V0.9.6.1: petrol ambargosu yaşamayan üreticiyi saymaz; katılmayanın ABD güveni değişmez | pay 0.53 → 0.14 | 2165
+GEÇTİ | V0.9.6.1: 35 altı yıpranma kendi sayacıyla; ABD siyasi krizden toparlanabilir; KGB bedelli | toparlandı: true · KGB: Döviz yetersiz (400 milyon $ gerekir) | 68
+GEÇTİ | V0.9.6.1c: pazar hesabı — tarafsız ekonomik ortak etkisiz, statü sırası korunur, ticaret düzeyi önemli | müttefik 0.0828 < bağımlı 0.0894; düzey1 0.0708 < düzey3 0.0867 | 57
+GEÇTİ | V0.9.7: tarafsız ülke ABD'nin daha büyük teklifini karşılaştırır ve daha fazlasını ister | yine kabul, toplam 12.3 | 1004
+GEÇTİ | V0.9.7b: döviz muhasebesi — tüketim alımı bir kez ödenir, otomatik makine ithalatı bedelli, bakanlık asgari rezervi korur | tüketim 4.118 (rezervden ayrıca düşülmedi), otomatik ithalat 127.441/yıl, en düşük rezerv 21.030 | 1017
+GEÇTİ | V0.9.7.1: derinlik kesin koşul — gerekenin hemen altında da reddedilir; bakanlık net girişi harcar; tahmin bakanlığı içerir | derinlik 6.9/8, giriş 951 mn $/ay, tahminde bakanlık: true | 454
+GEÇTİ | V0.10 zincir: yardımla yatıştırılan kriz, hava bozulunca bir kez geri döner; reform hesabı kapatır | dosya 1, ikinci paket 873 mn $, sonra düzey 2, reformla kapandı | 71
+GEÇTİ | V0.10 zincir: kalkınma paketi yönetim değişince, savunma kesintisi gerilimde döner; onarılan hesap söner | paket dosyası 1, ordu dosyası 1, pay geri verilince: savunma payı geri verildi | 237
+GEÇTİ | V0.10 hedef: 46 gündem ülkesinin hedefi var; savaş ve yönetim değişikliği günceller; ülkeler kendileri adım atar; KGB ölçüsünde görünür | 80 ülke bir yılda adım attı; istasyonsuz 1, güçlü istasyonla 3 hedef görünür | 75
+GEÇTİ | V0.10 blok krizi: talep → cevap → tepki → sonuç; aynı anda tek kriz; bütün seçenekler uygulanır | 150 seçim; en uzun kriz 3 aşama; sonuçlar {"give":23,"swap":9,"force":9,"free":9,"cond":16} | 3913
+GEÇTİ | V0.10 hayat pahalılığı: %5 altında ceza yok, üstünde artar ve sınırda durur; tek aylık sıçrama cezalandırılmaz; dökümde görünür | ceza 0.0 / 0.0 / -2.0 / -6.0 / -10.0 / -10.0; hedef 44.1 → 38.1; tek ayda yıllık 34% → ceza 0.0 | 99
+GEÇTİ | V0.10 ABD iş birliği: teklifler koşula bağlı, her seçenek uygulanır ve sonucu yazılı; uyumsuz koşulda gelmez | 11 seçenek; gergin dönemde teklif yok, bir seferde tek teklif | 672
+GEÇTİ | V0.10 ABD ekonomik karşılığı: blok büyüdükçe kuşatma basamak yükseltir, ihracatı azaltır, dosya getirir; blok dağılınca kalkar | ihracat ×1.00 → ×0.85 (ödeme sistemiyle ×0.93); dosyalar us_rival, us_sanction | 59
+GEÇTİ | V0.10 sunum: toplantı, durum odası, basın ve on yıl raporu yalnızca okur; satırlar gerçek kayıtlara dayanır | saf true, üyeler 8/8, oda 3, basın 6 haber, Çin ally→split, on yıl Tarihe yakın | 1759
+GEÇTİ | V0.10 teklif: geçersiz yan madde paketten çıkar; beklerken geçersizleşen teklifi reddetmek güven düşürmez, geçerli teklifi reddetmek düşürür | true,true,false | 47
+GEÇTİ | V0.10 tarafsızlıktan ittifaka: iki yıl ve 45 güvenle erken geçiş açılır, bağ birikir; ittifak tarafsızlığı bitirir | İtalya Nisan 1958 tarihine kadar tarafsız. Erken ittifak için en az 24 ay tarafsızlık (şu an 30) ve 45 güven (şu an 30) gerekli · bağ 5 | 50
+GEÇTİ | V0.10 Türkçe ekler: ülke, savaş, kuruluş, kısaltma, sayı ve tarihte doğru ek; kaynakta elle yazılmış ek kalmadı | 36 örnek | 9
+GEÇTİ | V0.10.1 yardım: başka bir anlaşmanın kapsadığı yardım da sorulmadan uzamaz; rutin anlaşma yeniden imzalanmaz, yerinde uzar | true,true,true,true,true,true | 34
+GEÇTİ | V0.10.1 ABD toparlanması: Kongre, süre, bedel ve çökme ihtimali olan kendi programları; doğrudan büyüme ya da onay eklenmez; baskı çökme ihtimalini artırır | true,true,true,true,true,true,true,true,true,true,true,true,true,true,true · çökme ihtimali baskısız 0.21, baskı altında 0.44 | 105
+GEÇTİ | V0.10.2 petrol: fiyat yarıya inince kayıp enerji payıyla orantılı; ithalat, bütçe ve raflar etkilenir; öngörü satırı gerçeğe yakın | enerji payı %93 → kayıp %47; %68 → %35; öngörü 1.168 / gerçek 1.226; ithalat 2.274 → 1.617 | 132
+GEÇTİ | V0.10.2 Washington: aynı ülkeye tekrarlanan karşı teklifin etkisi azalır, zamanla toparlanır; bedeli rezerve bağlı değildir | güven etkisi 14.0 → 9.1 → 7.1; 15 yıl sonra 13.6 | 53
+GEÇTİ | V0.10.2 ABD: yeni başkan kazandığı oyla başlar ve aylar içinde ekonomik gerçeğe iner; yeniden seçilen küçük artış alır; büyüme bonusu yok | yeni başkan %51 → 18 ay sonra %17; yeniden seçilen +4; Kongre şansı farkı +24 puan | 398
+GEÇTİ | V0.10.3 uyum: uydularda s.sats[].lt temel alınır, güvene ve havaya adlandırılmış kalem girer; Hindistan ve Meksika'dan uyum beklenmez | Macaristan güveni 20 → 32; sert çizgi, Moskova stalinist: tam uyum | 53
+GEÇTİ | V0.10.3 çizgi: 1980 kaydının yasaları (baskın genel sekreter, sansür, aşırı merkeziyet) Stalinist çıkar ve yasalar değişmedikçe 15 yıl öyle kalır | kolektiften geçiş stalin@13 / stalin@18 / stalin@18; hedef {"stalin":46,"kolektif":32,"teknokrat":10,"reformist":0} | 179
+GEÇTİ | V0.10.3 krizler: aynı ülke ve konu art arda gelmez; geçmiş krizler eşiği yükseltir; hesap okumaları durumu değiştirmez | eşik 100; aynı ikili 7 yılda kapalı, 14 yılda 296; aynı ülkede başka konu 143 | 56
+GEÇTİ | V0.10.3.1 statü: Moskova'ya güveni eksi olan ülke stratejik ortaklığı kabul etmez; kurulmuş statü ve ittifak koşulu değişmez | Hindistan Moskova'ya güvenmiyor (güven -5,0): stratejik ortaklık için güven en az 0 olmalı | 46
+GEÇTİ | V0.10.3 kadro: dengeli ayar eski hesabın aynısıdır; sadık ayar çizgiye, yetenekli ayar beceriye göre doldurur; elle atamaya karışmaz | even: çizgi 0.33, yetenek 6.7, sertlerin tepkisi 0.0 · loyal: çizgi 0.73, yetenek 6.5, sertlerin tepkisi -9.0 · skill: çizgi 0.37, yetenek 7.2, sertlerin tepkisi 6.3 | 65
+GEÇTİ | V0.10.3 miras: yeni lider yasaları değiştirmez; tutumu çizgi kalemi ve öneri dosyası olur; her seçenek uygulanır; müttefikler çizgilerine göre tepki verir | üç tutum da görüldü; Macaristan (reformcu) -4.2, Çekoslovakya (sert) +4.2 | 1631
+GEÇTİ | V0.8.1 denetim: bütün test kampanyalarında uygulanamayan karar yok | yok | 0
+GEÇTİ | V0.10.4 eski kayıt: geçmiş başarılar için sahne açılmaz, katkı toplu verilmez; yeni başarı normal gelir | eski: sahne yok, yeni: pc75 | 24
+GEÇTİ | V0.10.5: döviz tahmini ve dökümler durumu, RNG ve kimlik sayacını değiştirmez | 12 ayda 0 fark | 620
+GEÇTİ | V0.10.5: raf dökümü kıtlığın kendi kalemleridir; ilk yıl büyüme için neden yazar | Son 12 ayın büyümesi henüz ölçülemiyor: ilk yıl dolmadı. 9 ay sonra görünür. · Raflar %91 dolu. Tüketim yatırımı ve ithalat hızlandırır, ücret artışı yavaşlatır. | 195
+GEÇTİ | V0.11.1: yatırım taksitle ödenir, biter ve getirir; durum yalnız önizlemeyle değişmez | bütçe 2.20 mlr ₽/yıl, taksit 15.8 mn $ | 61
+GEÇTİ | V0.11.1: ücret artışı üç yıl sonra kendiliğinden biter |  | 57
+GEÇTİ | V0.11: toprak el değiştirince iki ülkenin adı yenilenir, geri dönünce ilk yer aynen gelir |  | 99
+GEÇTİ | V0.11: SSCB ve ABD adları ortada ve en çok 10 derece eğik; ad başkentin üstüne gelmez | {"SU":{"ad":"Sovyetler Birliği","egim":5,"lon":83,"lat":58},"USA":{"ad":"ABD","egim":0,"lon":-99,"lat":41}} | 310
+Toplam: 106 geçti, 0 kaldı

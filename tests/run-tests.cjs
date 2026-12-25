@@ -2778,12 +2778,48 @@ T('V0.10.5: bütçe ve döviz dökümü aylıktır ve toplamı tutar; ruble yaz�
   const s = ng(1053); AP.autoDecide(CW, s); run(s, 14); const e = s.econ, B = e.budget, A = CW.Advisor, sum = o => Object.values(o).reduce((a, b) => a + b, 0);
   const tot = Math.abs(sum(B.rev) - B.R) < 1e-6 && Math.abs(sum(B.exp) - B.X) < 1e-6, b = A.breakdown(s, 'bal'), n = Object.keys(B.rev).concat(Object.keys(B.exp)).filter(k => Math.abs(B.rev[k] || B.exp[k] || 0) / 12 >= 0.0005).length;
   const en = A.breakdown(s, 'res').rows.find(r => /Enerji/.test(r[0])), u = [A.rub(-0.1, true), A.rub(1.25, true), A.rub(0.34), A.rub(0), A.rub(0.9999)];
-  return { ok: tot && b.rows.length === n && b.lead.indexOf(A.rub(B.bal / 12, true)) >= 0 && en && en[1].indexOf(CW.fmt(e.trade.energyExp / 12)) === 1 && u[0] === '−100 mn ₽' && u[2] === '340 mn ₽' && u[3] === '0 mn ₽' && u[4] === '1,0 mlr ₽', info: n + ' kalem · ' + u.join(' | ') };
+  return { ok: tot && b.rows.length === n && b.lead.indexOf(A.rub(B.bal / 12, true)) >= 0 && en && en[1].indexOf(CW.fmt(e.trade.energyExp / 12, e.trade.energyExp / 12 < 10 ? 1 : 0)) === 1 && u[0] === '−100 mn ₽' && u[2] === '340 mn ₽' && u[3] === '0 mn ₽' && u[4] === '1,0 mlr ₽', info: n + ' kalem · ' + u.join(' | ') };
 });
 T('V0.10.5: raf dökümü kıtlığın kendi kalemleridir; ilk yıl büyüme için neden yazar', () => {
   const s = ng(1054); AP.autoDecide(CW, s); run(s, 4); const g0 = CW.Advisor.breakdown(s, 'gr').lead; run(s, 14); const g1 = CW.Advisor.breakdown(s, 'gr').lead, B = CW.Advisor.breakdown(s, 'shelf'), P = s.econ.shortParts;
   return { ok: /ilk yıl dolmadı/.test(g0) && /^Son 12 ayın reel büyümesi/.test(g1) && Math.abs(CW.clamp(P.money + P.food + P.goods, 0, 1) - s.econ.shortage) < 1e-9 && B.lead.indexOf('%' + CW.fmt(Math.floor((1 - s.econ.shortage) * 100)) + ' dolu') > 0 && B.rows.length >= 2, info: g0 + ' · ' + B.lead };
 });
+// ---------- V0.11.1: ana döngü ----------
+const lp = (seed, n) => { const s = ng(seed); AP.autoDecide(CW, s); run(s, n || 2); s.econ.reserves = 9000; return s; };
+T('V0.11.1: borç kendiliğinden doğar, fazla önce borcu azaltır', () => {
+  const s = lp(1101), e = s.econ, L = CW.Loop; e.debt = []; e.domDebt = 0; e.treasury = 2; L.pay(s, 5); const a = [e.treasury, e.domDebt, L.net(s)]; e.treasury = 40; const n0 = L.net(s); L.sweep(s);
+  return { ok: a[0] === 0 && Math.abs(a[1] - 3) < 1e-9 && Math.abs(a[2] + 3) < 1e-9 && e.domDebt === 0 && Math.abs(L.net(s) - n0) < 1e-9 && Math.abs(e.treasury - 37) < 1e-9, info: a.join(' / ') + ' → hazine ' + e.treasury };
+});
+T('V0.11.1: döviz → ruble → döviz her fiyat düzeyinde zarar eder; yıllık sınır var', () => {
+  const s = lp(1102), e = s.econ, L = CW.Loop, o = [];
+  [0.8, 1, 2, 4].forEach(P => { const c = CW.deep(s); c.econ.P = P; c.econ.reserves = 20000; const r0 = c.econ.reserves, t0 = c.econ.treasury; L.convert(c, 'rub', 50); L.convert(c, 'fx', c.econ.treasury - t0); o.push(r0 - c.econ.reserves); });
+  const lim = L.fxLeft(s), big = L.convert(s, 'fx', lim * 1.01), one = L.convert(s, 'fx', lim), two = L.convert(s, 'fx', 0.1);
+  return { ok: o.every(x => x > 10) && !big.ok && one.ok && !two.ok, info: '50 mn $ gidiş geliş kaybı: ' + o.map(x => x.toFixed(1)).join(', ') };
+});
+T('V0.11.1: anlaşma gerçek mal getirir; petrol enerjiye, tahıl gıdaya, tüketim malı rafa', () => {
+  const s = lp(1103), L = CW.Loop, res = {}; s.treaties = []; const base = CW.deep(s); CW.Economy.month(base);
+  [['IRN', 'oil', c => c.econ.energyBal], ['CAN', 'grain', c => c.econ.foodBal + c.econ.trade.grainImp * -1e-6], ['IND', 'cons', c => c.econ.consImpR]].forEach(([id, k, f]) => { const c = CW.deep(s); c.treaties.push({ id: 'x', status: 'active', start: c.t - 60, months: 0, parties: ['SU', id], clauses: [{ type: 'trade', from: 'SU', to: id, lvl: 3, live: true }] }); CW.Economy.month(c); res[id] = [L.good(c, id) === k, f(c) - f(base)]; });
+  const dead = CW.deep(s); dead.treaties.push({ id: 'x', status: 'active', start: 0, months: 0, parties: ['SU', 'IRN'], clauses: [{ type: 'trade', from: 'SU', to: 'IRN', lvl: 3, live: false }] });
+  return { ok: Object.values(res).every(v => v[0] && v[1] > 0) && L.flows(dead).tot === 0 && /petrol/.test(L.dealText(s, 'IRN', 1)), info: JSON.stringify(res) };
+});
+T('V0.11.1: yatırım taksitle ödenir, biter ve getirir; durum yalnız önizlemeyle değişmez', () => {
+  const s = lp(1104), L = CW.Loop; s.rel.IND.SU.trust = 40; const h = JSON.stringify(s); L.options(s).forEach(k => L.quote(s, k)); L.options(s, 'IND').forEach(k => { L.quote(s, k, 'IND'); L.check(s, k, 'IND'); }); L.supply(s); const pure = JSON.stringify(s) === h;
+  const a = L.start(s, 'factory'), b = L.start(s, 'light', 'IND'), again = L.start(s, 'factory'), bud = s.econ.budget.exp.projects, r0 = s.econ.reserves; L.month(s); const paid = r0 - s.econ.reserves; const i = L.list(s)[1]; for (let m = 0; m < 90; m++) L.month(s);
+  const k0 = s.econ.sec.consumer.K; return { ok: pure && a.ok && b.ok && !again.ok && bud > 0 && Math.abs(paid - i.perF) < 1e-6 && i.st === 'on' && L.flows(s).g.cons > 0 && L.list(s)[0].st === 'on' && k0 > 0, info: 'bütçe ' + bud.toFixed(2) + ' mlr ₽/yıl, taksit ' + paid.toFixed(1) + ' mn $' };
+});
+T('V0.11.1: müttefik uzaklaşınca dört sonuç; statü tek başına kopuş yaratmaz', () => {
+  const L = CW.Loop, out = {}; [['on', 20], ['terms', -8], ['bought', -30], ['seized', -70]].forEach(([w, tr]) => { const s = lp(1105); s.wars = []; s.rel.IND.SU.trust = 40; s.countries.IND.suStatus = 'none'; L.start(s, 'light', 'IND'); const i = L.list(s)[0]; i.st = 'on'; i.left = 0; s.rel.IND.SU.trust = tr; const r0 = s.econ.reserves; L.review(s, 'IND'); out[w] = [i.st, !!i.terms, Math.round(s.econ.reserves - r0)]; });
+  return { ok: out.on[0] === 'on' && !out.on[1] && out.terms[0] === 'on' && out.terms[1] && out.bought[0] === 'gone' && out.bought[2] > 0 && out.seized[0] === 'gone' && out.seized[2] === 0, info: JSON.stringify(out) };
+});
+T('V0.11.1: Washington bize çok değer katan ülkeyi öne alır; bizim sahalar petrol fiyatını düşürür', () => {
+  const s = lp(1106), L = CW.Loop, W = { IRN: 500, IND: 20 }; const a = L.usScore(s, W); const p0 = CW.World.oilTarget(s); L.init(s).inv.push({ uid: 99, k: 'refinery', id: 'IRN', g: 'oil', st: 'on', t: 0, on: 0, v: 3000, q: 1.2, goods: 300, fx: 100, got: 0, gotG: 0, paidR: 0, paidF: 0 });
+  return { ok: a.IRN > a.IND && CW.World.oilTarget(s) < p0, info: 'puan ' + a.IRN.toFixed(1) + ' / ' + a.IND.toFixed(1) + ', fiyat ' + p0.toFixed(2) + ' → ' + CW.World.oilTarget(s).toFixed(2) };
+});
+T('V0.11.1: eski kayıtta yatırım kaydı yoktur; açılır, 12 ay ilerler, kayıt–yükleme aynı sonucu verir', () => {
+  const s = lp(1107, 6); delete s.loop; const c = CW.deep(s); run(s, 12); run(c, 12); return { ok: s.loop && JSON.stringify(s) === JSON.stringify(c) && !AP.badNumbers(s).length, info: 'ay ' + s.t };
+});
+T('V0.11.1: ücret artışı üç yıl sonra kendiliğinden biter', () => { const s = lp(1108); s.econ.policy.wages = 1; for (let i = 0; i < 35; i++) CW.Economy.month(s); const a = s.econ.policy.wages; CW.Economy.month(s); CW.Economy.month(s); return { ok: a === 1 && s.econ.policy.wages === 0 }; });
+
 // ---------- V0.11: yeni harita (geometri, tıklama, adlar; arayüz dosyaları DOM olmadan yüklenir) ----------
 const mapLoad = () => { const fs = require('fs'), vm = require('vm'), c = { CW, Math, console }; vm.createContext(c); for (const f of ['data/geo.js', 'data/regions.js', 'ui/earcut.js', 'ui/mapcolor.js', 'ui/mapgeo.js', 'ui/maplogic.js']) vm.runInContext(fs.readFileSync(__dirname + '/../src/' + f, 'utf8'), c, { filename: f }); return CW.MapGeo.load(); };
 T('V0.11: 187 toprak ve 94 bölge geometride var; simülasyon harita verisini okumaz', () => {

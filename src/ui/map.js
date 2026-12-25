@@ -101,6 +101,7 @@
     var owner = s.terr[tid];
     if (owner === 'SU') { var r = MC.repOf(s, tid); return r ? CW.UI.side('republic', { id: r.id }) : CW.UI.side('ussr'); }
     if (s.colonies[tid]) return CW.UI.side('colony', { id: tid });
+    if (Mp.mode === 'economic' && owner !== 'USA') CW.UI.tab.dos = 'inv'; else if (CW.UI.tab.dos === 'inv') CW.UI.tab.dos = 'sum'; // V0.11.1: ekonomi haritasında yatırım sekmesi açılır
     CW.UI.side('country', { id: owner });
   };
   Mp.group = function (s, tid) {

@@ -32,6 +32,25 @@
       reformMax: 0.1       // reform zaferi için en yüksek 12 aylık ortalama
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
+    loop: { // V0.11.1: ana döngü (sim/loop.js)
+      trade: [0.006, 0.012, 0.02], // ticaret düzeyi başına yıllık değişim, ülke GSYH'sinin payı
+      tradeMax: 3000,      // tek ülkeyle yıllık değişimin tavanı (milyon $)
+      gain: 0.35,          // alınan malın, verilenin değeri düşüldükten sonra kalan net kazancı
+      tradeFx: 0.1,        // blok dışı ticaretin net döviz getirisi
+      tradeCap: 0.08,      // toplam hacim ekonominin bu payına yaklaştıkça ek anlaşmanın kazancı yarıya iner
+      status: 0.5,         // müttefik ve ortakların statüden gelen dövizinin kalan payı (geri kalanı ticarete taşındı)
+      statusMonths: 60,    // eski kayıtlarda bu sürede kademeli iner
+      machK: 0.6,           // makine kazancının sermayeye dönüşen payı
+      metalOwn: 0.12, metalGap: 0.04, metalMax: 0.03,
+      depWarn: 0.15,       // tek ülkenin tedarik payı bunu aşarsa uyarılır
+      homeK: 1.25, same: 0.82, crowd: 14, crowdKnee: 0.02,
+      size: 0.03, sizeMin: 60, sizeMax: 1800, usdShare: 0.35,
+      badTerms: 0.6, terms: 0, buy: -15, seize: -40, buyout: 0.6,
+      usWeight: 9, usFloor: 25, usInv: 40,
+      oilSupply: 0.6, oilWorld: 9000, // dünya petrol ticareti, 1953 (milyon $)
+      toRub: 0.85, toFx: 0.55, toFxCap: 0.012, till: 0.004, sweepM: 1,
+      wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
+    },
     fx: {
       energyMkt0: 820,     // V0.10.2: dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (taban fiyatla milyon $/ay). Sınır satılan MİKTARDADIR:
                            // satış ölçeğe yaklaştıkça ek satış alıcı bulmaz; fiyat ise geliri bire bir değiştirir. V0.10.1'de sınır gelirdeydi (1800) ve

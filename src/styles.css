@@ -550,3 +550,4 @@ img.pt{display:block;object-fit:cover;object-position:50% 20%;background:#5B5659
 /* Yaklaşanlar */
 .soon{border-top:1px solid var(--line2);padding:6px 0}.soon:first-of-type{border-top:0}
 .soon .sbar,.shelf .sbar{height:6px;background:var(--paper2);border:1px solid var(--line);margin:3px 0}.sbar span{display:block;height:100%;background:var(--bord)}
+#side .tabs .tab{padding-left:7px;padding-right:7px}

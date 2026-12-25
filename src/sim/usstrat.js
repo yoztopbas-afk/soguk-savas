@@ -48,7 +48,7 @@
     cut: { score: function (a, b) { return (a.def - b.def) / 0.02; }, why: function (a, b) { return 'savunma payınız azaldı (%' + CW.fmt(a.def * 100, 1) + ' → %' + CW.fmt(b.def * 100, 1) + ')'; }, name: 'Fırsatı tartıyor', txt: 'Washington bölünmüş durumda: güvercinler karşılıklı indirim, şahinler baskı istiyor. Gerilim düşükse indirim teklifi gelir.',
       month: function (s) { if (s.us.hawk > 0.55 && s.t % 12 === 0) CW.tens(s, 1); } }
   };
-  X.targets = function (s) { return X.circle(s).map(function (k) { return s.countries[k]; }).filter(function (c) { return c.gov !== 'communist'; }).sort(function (a, b) { return s.rel[a.id].SU.trust - s.rel[b.id].SU.trust || (a.id < b.id ? -1 : 1); }).slice(0, 3).map(function (c) { return c.id; }); };
+  X.targets = function (s) { var W = CW.Loop ? CW.Loop.usScore(s, CW.Loop.worthAll(s)) : {}; return X.circle(s).map(function (k) { return s.countries[k]; }).filter(function (c) { return c.gov !== 'communist'; }).sort(function (a, b) { return (W[b.id] || 0) - (W[a.id] || 0) || s.rel[a.id].SU.trust - s.rel[b.id].SU.trust || (a.id < b.id ? -1 : 1); }).slice(0, 3).map(function (c) { return c.id; }); };
   X.read = function (s) {
     return X.rank(s)[0] || null;
   };

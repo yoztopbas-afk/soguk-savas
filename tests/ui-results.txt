@@ -12,6 +12,7 @@ GEÇTİ  1366x768 harita modları farklı veri gösterir — 10 farklı renk (Hi
 GEÇTİ  1366x768 V0.9: harita "Bölgesel ilişkiler" seçili ülkeye göre, "Kutuplar" çok kutuplu nüfuzu gösterir — #3A3F44
 GEÇTİ  1366x768 V0.9: tarih kitabında "Dünyanın dönüşümü"; "Arşivler açıldı" eki yalnız kampanya kapanınca
 GEÇTİ  1366x768 ekonomi seçeneği arayüzden uygulanır
+GEÇTİ  1366x768 V0.10: bütçede gider satırına tıklayınca ilgili ayar açılır — yatırım kaydırıcısı görünür: True, faiz → Borç ve döviz
 GEÇTİ  1366x768 bütçe kaydırıcısı önce önizler, Uygula ile uygular — savunma 0.090 → 0.070
 GEÇTİ  1366x768 ekonomi seçeneklerinde tahmini etki görünür
 GEÇTİ  1366x768 memnuniyet dökümü ve artırma yolları görünür
@@ -28,8 +29,11 @@ GEÇTİ  1366x768 V0.8.7: beş yıllık plan ekranı (taslak, yönelim ve hedef 
 GEÇTİ  1366x768 V0.9.2: borç ödemesi kaynak nedeni ve piyasa kapasitesi görünür
 GEÇTİ  1366x768 V0.9.2: KGB gerçek ortalama ve Birlik toplam kapsamı görünür
 GEÇTİ  1366x768 V0.8.8: Prezidyum kişisel hedefleri, seçenekleri yan yana karşılaştırma, oynanış günlüğü (aç/kapat), sayfa içi onay (Vazgeç) — True True(1) True False True True True
-GEÇTİ  1366x768 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [36023, True, True] True True devam=True
+GEÇTİ  1366x768 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [35695, True, True] True True devam=True
 GEÇTİ  1366x768 tarayıcı yuvasına kayıt/yükleme aynı durumu verir
+GEÇTİ  1366x768 V0.10.4: 13 büyük an sahnesi taşmadan sığar, fotoğraf gömülü
+GEÇTİ  1366x768 V0.10.4: tek tıkla geçilir, resimsiz açılır, dosya üstüne binmez, yılda bir gelir, ertelenen gelecek yıl gelir, ayardan kapanır — [True, True, True, True, True, True, True]
+GEÇTİ  1366x768 V0.10.4: yaklaşan üç başarı ve ekonomi panelinde rafların sade dili — Kuyrukların bitmesi: raflar %91 dolu.Tüketim yatırımı ve ithalat hızlandırır, ücret artışı yavaşlatır. En erken 1958'de sayılır. Kalıcı katkı: memnuniyet +1, parti desteği +1. | Memnun bir halk: memnuniyet 48, hedef 60.Dolu raflar, konut ve sosyal harcama hızlandırır; pahalılık ve kuyruk yavaşlatır.
 GEÇTİ  1366x768 otomatik ilerleme çalışır ve durdurulur — ay 31
 GEÇTİ  1366x768 JavaScript hatası yok
 GEÇTİ  1366x768 V0.8.5: çevrimdışı — dosya dışı ağ isteği yok
@@ -47,6 +51,7 @@ GEÇTİ  1920x1080 harita modları farklı veri gösterir — 10 farklı renk (H
 GEÇTİ  1920x1080 V0.9: harita "Bölgesel ilişkiler" seçili ülkeye göre, "Kutuplar" çok kutuplu nüfuzu gösterir — #3A3F44
 GEÇTİ  1920x1080 V0.9: tarih kitabında "Dünyanın dönüşümü"; "Arşivler açıldı" eki yalnız kampanya kapanınca
 GEÇTİ  1920x1080 ekonomi seçeneği arayüzden uygulanır
+GEÇTİ  1920x1080 V0.10: bütçede gider satırına tıklayınca ilgili ayar açılır — yatırım kaydırıcısı görünür: True, faiz → Borç ve döviz
 GEÇTİ  1920x1080 bütçe kaydırıcısı önce önizler, Uygula ile uygular — savunma 0.090 → 0.070
 GEÇTİ  1920x1080 ekonomi seçeneklerinde tahmini etki görünür
 GEÇTİ  1920x1080 memnuniyet dökümü ve artırma yolları görünür
@@ -63,10 +68,13 @@ GEÇTİ  1920x1080 V0.8.7: beş yıllık plan ekranı (taslak, yönelim ve hedef
 GEÇTİ  1920x1080 V0.9.2: borç ödemesi kaynak nedeni ve piyasa kapasitesi görünür
 GEÇTİ  1920x1080 V0.9.2: KGB gerçek ortalama ve Birlik toplam kapsamı görünür
 GEÇTİ  1920x1080 V0.8.8: Prezidyum kişisel hedefleri, seçenekleri yan yana karşılaştırma, oynanış günlüğü (aç/kapat), sayfa içi onay (Vazgeç) — True True(1) True False True True True
-GEÇTİ  1920x1080 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [36023, True, True] True True devam=True
+GEÇTİ  1920x1080 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [35695, True, True] True True devam=True
 GEÇTİ  1920x1080 tarayıcı yuvasına kayıt/yükleme aynı durumu verir
+GEÇTİ  1920x1080 V0.10.4: 13 büyük an sahnesi taşmadan sığar, fotoğraf gömülü
+GEÇTİ  1920x1080 V0.10.4: tek tıkla geçilir, resimsiz açılır, dosya üstüne binmez, yılda bir gelir, ertelenen gelecek yıl gelir, ayardan kapanır — [True, True, True, True, True, True, True]
+GEÇTİ  1920x1080 V0.10.4: yaklaşan üç başarı ve ekonomi panelinde rafların sade dili — Kuyrukların bitmesi: raflar %91 dolu.Tüketim yatırımı ve ithalat hızlandırır, ücret artışı yavaşlatır. En erken 1958'de sayılır. Kalıcı katkı: memnuniyet +1, parti desteği +1. | Memnun bir halk: memnuniyet 48, hedef 60.Dolu raflar, konut ve sosyal harcama hızlandırır; pahalılık ve kuyruk yavaşlatır.
 GEÇTİ  1920x1080 otomatik ilerleme çalışır ve durdurulur — ay 31
 GEÇTİ  1920x1080 JavaScript hatası yok
 GEÇTİ  1920x1080 V0.8.5: çevrimdışı — dosya dışı ağ isteği yok
 
-Toplam: 70 geçti, 0 kaldı
+Toplam: 78 geçti, 0 kaldı

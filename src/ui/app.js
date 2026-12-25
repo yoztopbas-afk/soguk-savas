@@ -149,7 +149,7 @@
   U.decision = function (id) {
     var s = U.s, d = s.decisions.filter(function (x) { return x.id === id; })[0]; if (!d) return U.closeModal();
     var opts = CW.Events.options(s, d), extra = '';
-    if (d.prop) { extra = '<div class="card"><b>Teklif edilen maddeler</b><ul class="small">' + d.prop.clauses.map(function (c) { return '<li>' + E(CW.Diplomacy.clauseText(s, c)) + '</li>'; }).join('') + '</ul><div class="muted">Dışişleri değerlendirmesi: ' + (d.advice > 3 ? 'çıkarımıza' : d.advice < -3 ? 'maliyetli' : 'dengeli') + ' (' + CW.fmt(d.advice) + ')</div></div>'; }
+    if (d.prop) { extra = '<div class="card"><b>Teklif edilen maddeler</b><ul class="small">' + d.prop.clauses.map(function (c) { return '<li>' + E(CW.Diplomacy.clauseText(s, c)) + '</li>'; }).join('') + '</ul>' + U.dealLines(s, d.prop) + '<div class="muted">Dışişleri değerlendirmesi: ' + (d.advice > 3 ? 'çıkarımıza' : d.advice < -3 ? 'maliyetli' : 'dengeli') + ' (' + CW.fmt(d.advice) + ')</div></div>'; }
     if (d.kind === 'war') { var w = s.wars.filter(function (x) { return x.id === d.war; })[0]; if (w) extra = U.warCard(s, w); }
     $('modal').innerHTML = '<div class="dlg"><header><h2>' + E(d.title) + '</h2>' + (d.critical ? '' : '<button class="x" data-a="closeModal" title="Kapat">' + I('close', 16) + '</button>') + '</header><div class="body">' +
       (d.critical ? '<span class="stamp">KRİTİK DOSYA</span>' : '<span class="stamp calm">KARAR DOSYASI</span>') + '<span class="ddate">' + CW.dayStr(d.t, d.day) + '</span>' +

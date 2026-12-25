@@ -132,7 +132,8 @@
       var r = D.sign(s, o.draft); o.status = r.ok ? 'signed' : 'declined'; if (r.ok) { o.treaty = r.treaty; G.memory(s, c.id, 'USA', 2, 'Washington ile müzakere tamamlandı'); }
     });
     if (s.t % CW.TUNE.geo.reviewMonths !== 0 || b.cash < 1) return;
-    var targets = Object.values(s.countries).map(function (c) { return { c: c, p: G.priority(s, c) + (g.usPlan && g.usPlan.goals.some(function (x) { return x.country === c.id; }) ? CW.TUNE.protocol.planFocus : 0) }; }).filter(function (x) { return x.p > 0 && !(CW.USStrat && CW.USStrat.avoid(s, x.c.id)) /* V0.10.2: karşılık gören teklif yinelenmez */ && (!g.reviewed[x.c.id] || s.t - g.reviewed[x.c.id] >= CW.TUNE.geo.reviewCooldown); }).sort(function (a, b) { return b.p - a.p || (a.c.id < b.c.id ? -1 : a.c.id > b.c.id ? 1 : 0); }).slice(0, CW.TUNE.geo.maxOffers);
+    var usS = CW.Loop ? CW.Loop.usScore(s, CW.Loop.worthAll(s)) : {}; // V0.11.1: bize kattığı değer × koparma ihtimali
+    var targets = Object.values(s.countries).map(function (c) { return { c: c, p: G.priority(s, c) + (usS[c.id] || 0) + (g.usPlan && g.usPlan.goals.some(function (x) { return x.country === c.id; }) ? CW.TUNE.protocol.planFocus : 0) }; }).filter(function (x) { return x.p > 0 && !(CW.USStrat && CW.USStrat.avoid(s, x.c.id)) /* V0.10.2: karşılık gören teklif yinelenmez */ && (!g.reviewed[x.c.id] || s.t - g.reviewed[x.c.id] >= CW.TUNE.geo.reviewCooldown); }).sort(function (a, b) { return b.p - a.p || (a.c.id < b.c.id ? -1 : a.c.id > b.c.id ? 1 : 0); }).slice(0, CW.TUNE.geo.maxOffers);
     targets.forEach(function (x) {
       var c = x.c, amt = Math.floor(Math.min(CW.TUNE.geo.aidMax, b.cash / CW.TUNE.geo.maxOffers, Math.max(20, c.gdp * 2)));
       if (amt < 1) return;
