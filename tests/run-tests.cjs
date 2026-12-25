@@ -2782,7 +2782,7 @@ T('V0.10.5: bütçe ve döviz dökümü aylıktır ve toplamı tutar; ruble yaz�
 });
 T('V0.10.5: raf dökümü kıtlığın kendi kalemleridir; ilk yıl büyüme için neden yazar', () => {
   const s = ng(1054); AP.autoDecide(CW, s); run(s, 4); const g0 = CW.Advisor.breakdown(s, 'gr').lead; run(s, 14); const g1 = CW.Advisor.breakdown(s, 'gr').lead, B = CW.Advisor.breakdown(s, 'shelf'), P = s.econ.shortParts;
-  return { ok: /ilk yıl dolmadı/.test(g0) && /^Son 12 ayın reel büyümesi/.test(g1) && Math.abs(CW.clamp(P.money + P.food + P.goods, 0, 1) - s.econ.shortage) < 1e-9 && B.lead.indexOf('%' + CW.fmt(Math.floor((1 - s.econ.shortage) * 100)) + ' dolu') > 0 && B.rows.length >= 2, info: g0 + ' · ' + B.lead };
+  return { ok: /ilk yıl dolmadı/.test(g0) && /^Son 12 ayın reel büyümesi/.test(g1) && Math.abs(CW.clamp(P.money + P.food + P.goods + P.variety, 0, 1) - s.econ.shortage) < 1e-9 && B.lead.indexOf('%' + CW.fmt(Math.floor((1 - s.econ.shortage) * 100)) + ' dolu') > 0 && B.rows.length >= 2, info: g0 + ' · ' + B.lead };
 });
 // ---------- V0.11.1: ana döngü ----------
 const lp = (seed, n) => { const s = ng(seed); AP.autoDecide(CW, s); run(s, n || 2); s.econ.reserves = 9000; return s; };
@@ -2842,6 +2842,16 @@ T('V0.11.1: hacim ülke büyüklüğüyle orantısız artmaz, kaynak ülkesi ön
   const s = lp(1112), L = CW.Loop, v = id => L.volume(s, id, 1), r = v('IND') / v('IRN'), g = s.countries.IND.gdp / s.countries.IRN.gdp; let last = -99, min = 999, n = 0;
   const c = ng(1113); for (let i = 0; i < 240; i++) { CW.Turn.advanceMonth(c, x => { x.decisions.filter(d => d.ev === 'us_rival').forEach(() => { n++; min = Math.min(min, x.t - last); last = x.t; }); AP.autoDecide(CW, x); }); }
   return { ok: r < g * 0.6 && r > 1 && (n < 2 || min >= 12), info: 'Hindistan/İran hacim ' + r.toFixed(1) + ', ekonomi ' + g.toFixed(1) + '; 20 yılda teklif ' + n };
+});
+
+T('V0.11.1: para darlığı satışı ve vergiyi düşürür; Maliye Bakanı sorar, dağıtınca düzelir', () => {
+  const s = lp(1114), e = s.econ, E = CW.Economy, L = CW.Loop; s.crisis = null; s.flags.winY = null; e.debt = []; e.domDebt = 0; const M0 = e.M; e.treasury = e.gdp * e.P * 0.2; e.M = M0 * 0.6; const c = CW.deep(s); c.econ.M = M0; E.month(s); E.month(c); E.month(s); E.month(c);
+  const dar = [e.overhang, e.gdp / c.econ.gdp, e.budget.rev.turnover / c.econ.budget.rev.turnover], t0 = e.treasury; L.hoardMonth(s); const d = s.decisions.find(x => x.ev === 'hoard_plan'); if (!d) return { ok: false, info: 'dosya gelmedi ' + dar }; const o0 = e.overhang, r = CW.Events.choose(s, d.id, 0); E.month(s);
+  return { ok: dar[0] < -0.1 && dar[1] < 1 && dar[2] < 0.98 && r.ok && e.treasury < t0 && e.overhang > o0, info: dar.map(x => x.toFixed(3)).join(' / ') + ' → ' + e.overhang.toFixed(2) };
+});
+T('V0.11.1: sabit fiyat ve merkezî planla raf en çok ~%89 dolar; reform sınırı kaldırır, kuyruk başarımı yine alınabilir', () => {
+  const s = lp(1115), E = CW.Economy; const v = (p, q) => { const c = CW.deep(s); c.laws.prices = p; c.laws.planning = q; c.econ.stag = 0; return E.variety(c); }; const st = CW.deep(s); st.econ.stag = 0.06;
+  return { ok: Math.abs(v(0, 0) - 0.11) < 1e-9 && v(1, 1) < v(0, 0) && v(2, 3) === 0 && E.variety(st) < 0.15 && s.econ.queue <= s.econ.shortage, info: [v(0, 0), v(1, 1), v(2, 3), E.variety(st)].map(x => (100 - x * 100).toFixed(0)).join(' / ') };
 });
 
 // ---------- V0.11: yeni harita (geometri, tıklama, adlar; arayüz dosyaları DOM olmadan yüklenir) ----------

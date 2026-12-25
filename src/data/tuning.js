@@ -53,6 +53,9 @@
       toRub: 0.85, toFx: 0.55, toFxCap: 0.012, till: 0.004, sweepM: 1,
       debtSteps: [0.4, 0.6, 0.8], debtGap: 48, debtDef: 0.03, // Maliye Bakanı'nın borç dosyası: eşikler, en kısa ara (ay), en az yıllık açık (GSYH payı)
       cutDefense: 0.02, cutAid: 0.65, cutMonths: 60,
+      slackKnee: 0.08, slackMax: 0.7, slackEff: 0.06, slackTfp: 0.012, slackTax: 0.7, // para darlığı: halkın elindeki para malın bu kadar altına inince satışlar, vergi ve verimlilik düşer
+      hoard: 0.08, hoardGap: 60, hoardKeep: 0.03, // hazine ekonominin bu payını aşınca ve para darsa Maliye Bakanı sorar
+      varPrices: [0.06, 0.03, 0], varPlan: [0.05, 0.03, 0.01, 0], varStag: 0.5, // çeşit ve kalite eksiği: sabit fiyat + merkezî plan rafları en çok ~%86–89 doldurur
       wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
     },
     fx: {

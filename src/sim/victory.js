@@ -77,7 +77,7 @@
     ['ms_pc75', 'Kişi başı gelir ABD\'nin dörtte üçünde', 'Batı Avrupa düzeyi: Moskova\'nın vitrinleri artık Paris\'inkilerle kıyaslanıyor.', function (s) { return CW.Economy.catchNow(s) >= 0.75; }],
     ['ms_pc100', 'Kişi başı gelirde ABD geçildi', 'Kruşçev\'in "sizi gömeceğiz" sözü ekonomide gerçek oldu.', function (s) { return CW.Economy.catchNow(s) >= 1; }],
     ['ms_sat60', 'Halk memnun', 'Memnuniyet ilk kez 60\'ı aştı.', function (s) { return s.satisfaction >= 60; }],
-    ['ms_noshort', 'Kuyruklar bitti', 'Kıtlık neredeyse sıfır: raflar dolu.', function (s) { return yr(s) >= 1958 && s.econ.shortage < 0.03; }],
+    ['ms_noshort', 'Kuyruklar bitti', 'Kıtlık neredeyse sıfır: raflar dolu.', function (s) { return yr(s) >= 1958 && (s.econ.queue === undefined ? s.econ.shortage : s.econ.queue) < 0.03; }],
     ['ms_bloc25', 'Dünyanın dörtte biri', 'Moskova\'nın etki alanı dünya ekonomisinin %25\'ini aştı.', function (s) { return V.worldShare(s) >= 0.25; }],
     ['ms_bloc40', 'İki eşit kutup', 'Etki alanı dünya ekonomisinin %40\'ını aştı.', function (s) { return V.worldShare(s) >= 0.4; }],
     ['ms_allies15', 'Genişleyen blok', 'Moskova\'ya bağlı on beş ülke.', function (s) { return allies(s) >= 15; }],

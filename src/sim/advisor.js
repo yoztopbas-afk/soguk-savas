@@ -65,6 +65,7 @@
         if (SP.money > 0.0005) row('Azaltan: halkın elinde mala göre fazla para', pt(SP.money), 'neg');
         if (SP.food > 0.0005) row('Azaltan: gıda eksiği', pt(SP.food), 'neg');
         if (SP.goods > 0.0005) row('Azaltan: enerji kısıntısı', pt(SP.goods), 'neg');
+        if (SP.variety > 0.0005) row('Azaltan: çeşit ve kalite eksiği (sabit fiyat, merkezî plan)', pt(SP.variety), 'neg');
         if (e.policy.wages > 0) row('Azaltan: ücret artışı', 'fazla parayı her ay büyütüyor', 'neg');
         if (e.consImpR > 0.0005) row('Artıran: ithal tüketim malı', '+' + A.rub(e.consImpR / 12) + '/ay', 'pos');
         if (e.cashBack > 0.0005) row('Artıran: ithal malın satışıyla geri çekilen para', '+' + A.rub(e.cashBack / 12) + '/ay', 'pos');
@@ -78,6 +79,7 @@
         row('Sistem verimliliği', CW.fmt(e.sysEff || 1, 2)); row('Yatırım payı', CW.pct(e.policy.invest + 0.2, 0));
         if ((e.shock || 0) > 0.005) row('Reform geçiş şoku', CW.pct(-e.shock), 'neg');
         if (e.energyCon < 1) row('Enerji kısıntısı', CW.pct(e.energyCon - 1), 'neg');
+        if ((e.slackDrag || 0) > 0.002) row('Para darlığı: mal satılamıyor', CW.pct(-e.slackDrag), 'neg');
         if ((e.shortDrag || 0) > 0.002) row('Kıtlık: düşen çalışma isteği' + ((e.shortAcc || 0) > 1 ? ' (' + CW.fmt(e.shortAcc, 1) + ' yıldır kronik)' : ''), CW.pct(-e.shortDrag), 'neg');
         if (e.ceil && e.catchRatio > e.ceil) row('Sistem tavanı aşıldı', 'verimlilik geriliyor', 'neg');
         if (CW.Cap.speed(s) < 1) row('Devlet aygıtı yavaşlığı', CW.pct(CW.Cap.speed(s) - 1), 'neg');

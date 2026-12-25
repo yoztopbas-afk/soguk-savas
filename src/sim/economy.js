@@ -86,7 +86,8 @@
     var aut = (s.inst.economy.autonomy - 1) * 0.01;
     // V0.8.1: kıtlığın gerçek sonuçları — alınacak mal yoksa çalışma isteği düşer; kronik kıtlık bunu kalıcılaştırır
     var TS = CW.TUNE.short; e.shortDrag = Math.min(TS.dragMax, TS.dragSlope * Math.max(0, (e.shortage || 0) - TS.dragKnee) + TS.dragChronic * (e.shortAcc || 0)); // en fazla %6 (kalibrasyon: kıtlık sarmalı yaratmamalı)
-    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag + (CW.Line ? CW.Line.eff(s, 'eff') : 0); // V0.10.3: teknokrat çizginin küçük artısı
+    e.slackDrag = CW.TUNE.loop.slackEff * E.slack(e); // V0.11.1: para darlığında mal satılamaz
+    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag - e.slackDrag + (CW.Line ? CW.Line.eff(s, 'eff') : 0); // V0.10.3: teknokrat çizginin küçük artısı
   };
 
   // V0.9 (§13.4): keşif ile ekonomide kullanım ayrı süreçler. Üretim verimliliği araştırma düzeyinden değil yaygınlaşma
@@ -94,6 +95,10 @@
   // bilgisayar altyapısı, teknoloji ithalatı ve planlama yasalarına bağlıdır. DIFLAG: müdahalesiz oyundaki ortalama gecikme
   // (KALİBRASYON: pasif oyunun üretimi V0.8.8 ile aynı kalsın diye eklenir; oyuncu yaygınlaşmayı hızlandırırsa kazanır).
   E.DIFLAG = 0.45;
+  // V0.11.1: para darlığı (0–0,7). Bütçe fazlası hazinede birikince halkın elindeki para malı almaya yetmez.
+  E.slack = function (e) { var T = CW.TUNE.loop; return CW.clamp(-(e.overhang || 0) - T.slackKnee, 0, T.slackMax); };
+  // Çeşit ve kalite eksiği: kuyruk olmasa da sabit fiyat ve merkezî planla raflar tam dolmaz
+  E.variety = function (s) { var T = CW.TUNE.loop, L = s.laws; return T.varPrices[L.prices] + T.varPlan[L.planning] + T.varStag * (T.varPrices[L.prices] + T.varPlan[L.planning]) / 0.11 * (s.econ.stag || 0); };
   E.difRate = function (s) {
     var e = s.econ, P = e.policy, L = s.laws, dig = e.digital || 0;
     var inv = Math.sqrt(Math.max(0.02, P.invest) / 0.12), soc = 0.85 + 0.15 * Math.sqrt(Math.max(0.01, P.social) / 0.06);
@@ -218,7 +223,7 @@
     // Dış Ticaret Bakanlığı: rezerv hedefin üzerindeyse fazladan Batı malı ve makinesi ithal eder
     var target = 1500 + 6 * (machImp$ + consImp$ + 30);
     // V0.8.3: ithalat politikası kapalı olsa da bakanlık, rezerv hedefin 2 katını aşınca fazlayı yavaşça tüketim malı ve makineye harcar (atıl döviz birikmez)
-    e.shortSm = e.shortSm === undefined ? e.shortage || 0 : e.shortSm + ((e.shortage || 0) - e.shortSm) / TF.shelfMonths; // V0.10.2: ithalat kararı tek ayın değil son ayların raf durumuna bakar
+    e.shortSm = e.shortSm === undefined ? e.shortage || 0 : e.shortSm + ((e.queue === undefined ? e.shortage || 0 : e.queue) - e.shortSm) / TF.shelfMonths; // V0.10.2: ithalat kararı tek ayın değil son ayların raf durumuna bakar
     var fxAuto = !!(s.fx && s.fx.auto); // V0.9.7: bakanlık devredeyse fazlayı yalnız bakanlık harcar (tek mekanizma)
     var autoImp$ = fxAuto ? 0 : P.techImports && e.reserves > target ? (e.reserves - target) * TF.absorbOn * CW.clamp(e.reserves / (3 * target), 1, TF.absorbOnMax) : (e.reserves > target * 2 ? (e.reserves - target * 2) * TF.absorbOff : 0); e.autoImp = autoImp$ * 12;
     if (!fxAuto && autoImp$ > 0) autoImp$ *= 1 + TF.shelfRush * CW.clamp(((e.shortSm || 0) - TF.rushKnee) / 0.4, 0, 1), e.autoImp = autoImp$ * 12; // V0.10.3.1: raflar uzun süredir boşsa fazla döviz daha hızlı mala çevrilir (güvenlik hedefine dokunmaz)
@@ -281,7 +286,9 @@
     e.overhang = e.M / (e.kM * G * e.P) - 1;
     e.inflM = e.P / Pprev - 1;
     e.shortParts = { money: (1 - f) * Math.max(0, e.overhang) * 2.2, food: Math.max(0, 1 - e.foodBal) * 1.5, goods: Math.max(0, 1 - e.energyCon) * 0.5 }; // V0.9.5 (E4)
-    e.shortage = CW.clamp(e.shortParts.money + e.shortParts.food + e.shortParts.goods, 0, 1);
+    e.queue = CW.clamp(e.shortParts.money + e.shortParts.food + e.shortParts.goods, 0, 1); // kuyruk: para, gıda ve enerjiden
+    e.shortParts.variety = Math.max(0, E.variety(s) - e.queue); e.shortage = Math.min(1, e.queue + e.shortParts.variety);
+    e.tfp *= 1 - CW.TUNE.loop.slackTfp * E.slack(e) / 12;
     e.shortAcc = CW.clamp((e.shortAcc || 0) + (e.shortage > 0.4 ? 1 : e.shortage < 0.25 ? -1.5 : -0.5) / 12, 0, 8); // kronik kıtlık (yıl)
     e.blackMkt = 0.35 * Math.max(0, e.shortage - 0.25); // karaborsaya kaçan tüketim malı payı
     // Önce eski tahvillerin taksitleri ödenir; yeni ihraç aynı ay ikinci bir taksit doğurmaz.
@@ -391,7 +398,7 @@
     var food = ctx ? ctx.foodAvail : (e.foodAvail !== undefined ? e.foodAvail : o.agri); // V0.9.5: ekrandaki bütçe aylık hesapla aynı gıda arzını kullanır
     var g = e.gdp * e.P;
     var rev = {
-      turnover: 0.42 * (o.consumer + food) * e.P * (L.prices >= 2 ? 0.7 : 1) * (1 - (e.taxRelief || 0)) * (1 - (e.blackMkt || 0)), // V0.8.1: karaborsa devir vergisini düşürür
+      turnover: 0.42 * (o.consumer + food) * e.P * (L.prices >= 2 ? 0.7 : 1) * (1 - (e.taxRelief || 0)) * (1 - (e.blackMkt || 0)) * (1 - CW.TUNE.loop.slackTax * E.slack(e)), // V0.8.1: karaborsa devir vergisini düşürür
       profit: 0.18 * (o.energy + o.heavy + o.consumer) * e.P * [0.8, 0.6, 0.45, 0.3][L.planning],
       income: 0.075 * g, socialIns: 0.03 * g, private: 0.02 * L.ownership * g,
       trade: (e.trade.exp || 0) * CW.TUNE.fx.trade

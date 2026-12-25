@@ -170,7 +170,7 @@
       if (i.st === 'on' && i.id) { var h = s.countries[i.id]; if (!h || !h.alive) { L.gone(s, i, 'ülke ortadan kalktı', fc); return; } var y = L.yieldOf(s, i); i.got += y.fx / 12; i.gotG += y.goods / 12; }
     });
     if (fc) return;
-    if (s.t % 3 === 0) L.debtMonth(s);
+    if (s.t % 3 === 0) { L.debtMonth(s); L.hoardMonth(s); }
     if (s.t % 6 === 0) L.review(s); if (s.t % 12 === 5) L.usInvest(s);
     if (S.inv.length > 160) S.inv = S.inv.filter(function (i) { return i.st !== 'gone' || s.t - i.end < 120; });
   };
@@ -282,5 +282,24 @@
       { t: 'Savunmayı kıs (ekonominin 2 puanı)', ok: function (s2) { return s2.econ.policy.defense <= 0.035 ? 'Savunma zaten en alt düzeyde' : null; }, now: 'Ordu hoşnutsuz olur, askerî güç zamanla azalır.', later: 'Kesinti siz değiştirene kadar sürer.' + after(x, 'defense'), eff: function (s2) { L.CUTS.defense(s2); CW.Politics.factionShock(s2, { mil: -7, hard: -3, techno: 3 }); E.computeBudget(s2); CW.hist(s2, 'Borç yükü yüzünden savunma harcaması kısıldı.', 2, 'economy'); } },
       { t: 'Müttefik yardımını üçte bir azalt (5 yıl)', ok: function (s2) { return L.aidMult(s2) < 1 ? 'Kesinti zaten yürürlükte' : null; }, now: 'Uydular ve yardım alan ülkeler güven kaybeder.', later: 'Beş yıl sonra yardım eski düzeyine döner.' + after(x, 'aid'), eff: function (s2) { L.CUTS.aid(s2); var ids = {}; E.allyCost(s2).forEach(function (a) { ids[a.id] = 1; }); if (CW.Diplomacy.suAidBy) Object.keys(CW.Diplomacy.suAidBy(s2)).forEach(function (id) { ids[id] = 1; }); Object.keys(ids).forEach(function (id) { if (s2.rel[id]) CW.remember(s2, id, 'SU', 'snub', -6, 'Moskova yardımı kıstı'); }); E.computeBudget(s2); CW.hist(s2, 'Borç yükü yüzünden müttefik yardımı kısıldı.', 2, 'economy'); } },
       { t: 'Böyle devam et', now: 'Hiçbir şey kesilmez.', later: 'Borç büyümeyi sürdürürse bakanlık bir sonraki eşikte yeniden gelir.' + after(x, 'none'), eff: function () { } }
+    ]; } };
+
+  // ---------- Maliye Bakanı: kasada biriken para ----------
+  L.HOARD = {
+    pay: function (s) { var e = s.econ, x = L.hoardFree(s) * 0.6; e.treasury -= x; e.M += x; return x; },
+    build: function (s) { ['factory', 'housing'].forEach(function (k) { if (!L.check(s, k)) L.start(s, k); }); var x = L.hoardFree(s) * 0.25; s.econ.treasury -= x; s.econ.M += x; return x; },
+    none: function () { return 0; }
+  };
+  L.hoardFree = function (s) { return Math.max(0, (s.econ.treasury || 0) - s.econ.gdp * s.econ.P * T().hoardKeep); };
+  L.hoardMonth = function (s) {
+    var S = L.init(s), e = s.econ, g = Math.max(1, e.gdp * e.P); if ((e.treasury || 0) < T().hoard * g || E.slack(e) <= 0 || s.crisis || (S.hT !== undefined && s.t - S.hT < T().hoardGap) || CW.Events.busy(s)) return;
+    S.hT = s.t; CW.Events.queue(s, 'hoard_plan', { r: CW.round(e.treasury / g, 3), lack: CW.round(-e.overhang, 3), pay: CW.round(L.hoardFree(s) * 0.6, 1), build: CW.round(L.hoardFree(s) * 0.25, 1) });
+  };
+  CW.Events.DEFS.hoard_plan = { id: 'hoard_plan', cat: 'economy', critical: false, repeat: true, defIdx: 0, title: 'Maliye Bakanı: kasada para birikti', cond: function () { return false; },
+    text: function (s, x) { return 'Hazinede ekonominin ' + CW.ek('%' + CW.fmt((x.r || 0) * 100), 'si') + ' kadar para birikti. Bu para halkın elinden çekildi: insanların elindeki para, satılacak malın gerektirdiğinden %' + CW.fmt((x.lack || 0) * 100) + ' az. Mallar satılmıyor, fabrikalar yavaşlıyor, vergi geliri düşüyor.'; },
+    opts: function (s, x) { return [
+      { t: 'Ücret ve emekli maaşlarına dağıt (' + CW.fmt(x.pay || 0, 1) + ' milyar ₽)', now: 'Halk memnun olur, satışlar canlanır.', later: 'Bütçe fazlası sürerse para yeniden birikir.', eff: function (s2) { var p = L.HOARD.pay(s2), k = Math.min(3, p / Math.max(1, s2.econ.gdp * s2.econ.P) * 40); Object.values(s2.reps).forEach(function (r) { if (r.status === 'member') r.sat = Math.min(100, r.sat + k); }); E.computeBudget(s2); CW.hist(s2, 'Biriken hazine ücret ve emekli maaşlarına dağıtıldı.', 1, 'economy'); } },
+      { t: 'Yatırıma ayır: fabrika ve konut', now: 'İki yurt içi yatırım başlar, hazırlık için ' + CW.fmt(x.build || 0, 1) + ' milyar ₽ hemen harcanır.', later: 'Raflara mal ve konut gelir; etkisi birkaç yıl alır.', eff: function (s2) { L.HOARD.build(s2); E.computeBudget(s2); CW.hist(s2, 'Biriken hazine fabrika ve konuta ayrıldı.', 1, 'economy'); } },
+      { t: 'Kasada tut', now: 'Zor günler için birikim kalır.', later: 'Satışlar ve büyüme yavaş kalmayı sürdürür.', eff: function () { } }
     ]; } };
 })();
