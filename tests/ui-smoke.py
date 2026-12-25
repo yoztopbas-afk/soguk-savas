@@ -197,7 +197,7 @@ def run(W, H):
         ov = pg.evaluate("document.getElementById('pbody').textContent")
         ok_ov = 'Ayın öncelikleri' in ov and 'Tarihle karşılaştırma' in ov and 'Eğilimler' in ov
         pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
-        pg.locator('#res .rc').nth(3).click(); pg.wait_for_timeout(200)
+        pg.locator('#res .rc[data-k=sat]').hover(); pg.wait_for_timeout(350)  # V0.10.5: döküm üzerine gelince açılır
         ok_why = pg.evaluate("(function(){var p=document.getElementById('whypop');return !!p && !p.hidden && /neden bu değer/.test(p.textContent);})()")
         pg.keyboard.press('Escape'); pg.wait_for_timeout(100)
         pg.locator('.mode[data-v=risk]').click(); pg.wait_for_timeout(200)

@@ -1,6 +1,14 @@
-# Durum (STATUS) — V0.10.4
+# Durum (STATUS) — V0.10.5
 
-## V0.10.4 — 24 Aralık 2026 (main'e birleşti, PR #11; etiket ve Release onay bekliyor)
+## V0.10.5 — 25 Aralık 2026 (`v0.10.5` dalında; birleştirme onay bekliyor)
+
+Arayüz yenileme: konsol renkleri, koyu deniz, on üst gösterge, fareyle açılan dökümler, aylık bütçe ve yaklaşık döviz beklentisi. Simülasyon, denge ve kayıt şeması aynı. Ayrıntı, ölçümler ve bilinen eksikler: [V0.10.5_CHANGELOG.md](V0.10.5_CHANGELOG.md).
+
+**Son koşu (`9f8faed`): 10 işin 10'u geçti, 408/408 birim testi, 21 bant 0 sapma, arayüz 78/78, görünüm denetimi 43/43, V0.10.4 ile simülasyon birebir aynı (3 tohum, 120 ay)** ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51780023449)). 24 kampanya yeniden koşulmadı.
+
+Açık: V0.10.4'ün denge konuları sürüyor (aşağıda).
+
+## V0.10.4 — 24 Aralık 2026 (main'e birleşti, PR #11; Release v0.10.4)
 
 Başarı hissi: 13 büyük anda tam ekran kutlama sahnesi, küçük kalıcı katkılar, Genel bakış'ta en yakın üç başarı, rafların sade dili. Hedef, ceza ve yeni karar penceresi yok. Ayrıntı ve tablolar: [V0.10.4_CHANGELOG.md](V0.10.4_CHANGELOG.md).
 

@@ -16,7 +16,7 @@
     var hatch = function (id, col, w, rot, op) { var p = mk('pattern', { id: id, patternUnits: 'userSpaceOnUse', width: w, height: w, patternTransform: 'rotate(' + rot + ')' }, defs); mk('line', { x1: 0, y1: 0, x2: 0, y2: w, stroke: col, 'stroke-width': w / 3.2, opacity: op }, p); };
     hatch('colh', '#FFFFFF', 6, -45, 0.5); hatch('warh', '#7A1218', 6, 45, 0.7); hatch('occh', '#1E2B3A', 5, 45, 0.45);
     Mp.vp = mk('g', { id: 'vp' }, svg);
-    mk('rect', { x: -3000, y: -1500, width: 8000, height: 4000, fill: '#1B2631' }, Mp.vp);
+    mk('rect', { x: -3000, y: -1500, width: 8000, height: 4000, fill: '#161D27' }, Mp.vp);
     if (md.sphere) mk('path', { d: md.sphere, class: 'sphere' }, Mp.vp);
     if (md.grat) mk('path', { d: md.grat, class: 'grat' }, Mp.vp);
     Mp.gSea = mk('g', { 'pointer-events': 'none' }, Mp.vp);
@@ -137,7 +137,7 @@
   // ---------- Boyama ----------
   Mp.recolor = function () {
     var s = CW.UI.s; if (!s || !Mp.svg) return;
-    Object.keys(Mp.el).forEach(function (t) { Mp.el[t].setAttribute('fill', s.terr[t] ? MC.color(s, t, Mp.mode, Mp.repMetric) : '#ccc'); });
+    Object.keys(Mp.el).forEach(function (t) { var f = s.terr[t] ? MC.color(s, t, Mp.mode, Mp.repMetric) : '#cccccc', el = Mp.el[t]; el.setAttribute('fill', f); el.classList.toggle('dk', MC.dark(f)); }); // V0.10.5: koyu ülke açık sınır alır
     Mp.overlays(); Mp.legend();
     if (s.mapDirty) { s.mapDirty = false; Mp.labelCache = null; }
     Mp.labelCache = null; Mp.labels(); Mp.capitals(); Mp.markers();
@@ -184,7 +184,7 @@
           var px = -uy, py = ux, cx = ux * cut, cy = uy * cut, R = Math.hypot(bb.width, bb.height);
           var c0 = [bb.x + bb.width / 2, bb.y + bb.height / 2], off = (c0[0] * px + c0[1] * py);
           var p1 = [cx + px * (off - R), cy + py * (off - R)], p2 = [cx + px * (off + R), cy + py * (off + R)];
-          mk('path', { d: 'M' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + 'L' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1), class: 'front', 'clip-path': 'url(#' + cid + ')' }, Mp.gF);
+          ['frontc', 'front'].forEach(function (cl) { mk('path', { d: 'M' + p1[0].toFixed(1) + ',' + p1[1].toFixed(1) + 'L' + p2[0].toFixed(1) + ',' + p2[1].toFixed(1), class: cl, 'clip-path': 'url(#' + cid + ')' }, Mp.gF); }); // V0.10.5: açık zemin üstünde kesikli çizgi
           // İlerleme/geri çekilme oku: önceki aya göre kontrol değişimi
           var h = Mp.ctrlTrend(w.id + t.id, t.ctrl, s.t);
           if (Math.abs(h) > 0.004) { var dir = h > 0 ? 1 : -1, proj0 = c0[0] * ux + c0[1] * uy; Mp.arrows.push({ x: c0[0] + (cut - proj0) * ux, y: c0[1] + (cut - proj0) * uy, ux: ux * dir, uy: uy * dir, col: dir > 0 ? colA : '#1E2B3A' }); }
@@ -212,17 +212,17 @@
   Mp.marker = function (pt, kind, title) { (Mp.mkSpecs = Mp.mkSpecs || []).push([pt, kind, title]); };
   Mp.markers = function () {
     clear(Mp.gM); var px = 1 / (Mp.v.k * Mp.rootScale()), sz = 7 * px;
-    (Mp.arrows || []).forEach(function (a) { mk('path', { d: 'M' + (a.x + a.ux * sz).toFixed(2) + ',' + (a.y + a.uy * sz).toFixed(2) + 'L' + (a.x - a.uy * sz * 0.7).toFixed(2) + ',' + (a.y + a.ux * sz * 0.7).toFixed(2) + 'L' + (a.x + a.uy * sz * 0.7).toFixed(2) + ',' + (a.y - a.ux * sz * 0.7).toFixed(2) + 'Z', fill: a.col, stroke: '#F4ECD8', 'stroke-width': (0.8 * px).toFixed(3), class: 'mk' }, Mp.gM); });
+    (Mp.arrows || []).forEach(function (a) { mk('path', { d: 'M' + (a.x + a.ux * sz).toFixed(2) + ',' + (a.y + a.uy * sz).toFixed(2) + 'L' + (a.x - a.uy * sz * 0.7).toFixed(2) + ',' + (a.y + a.ux * sz * 0.7).toFixed(2) + 'L' + (a.x + a.uy * sz * 0.7).toFixed(2) + ',' + (a.y - a.ux * sz * 0.7).toFixed(2) + 'Z', fill: a.col, stroke: '#F4F1EE', 'stroke-width': (0.8 * px).toFixed(3), class: 'mk' }, Mp.gM); });
     (Mp.mkSpecs || []).forEach(function (m) { Mp.drawMarker(m[0], m[1], m[2]); });
   };
   Mp.drawMarker = function (pt, kind, title) {
     var k = Mp.v.k, z = 1 / (k * Mp.rootScale()) * Math.pow(k, 0.15), dy = kind === 'war' ? -10 * z : 0, g = mk('g', { class: 'mk', transform: 'translate(' + pt[0] + ',' + (pt[1] + dy) + ') scale(' + z + ')' }, Mp.gM);
-    if (kind === 'war') { mk('circle', { r: 8, fill: '#7A1218', stroke: '#F4ECD8', 'stroke-width': 1.4 }, g); mk('path', { d: 'M-4,-4L4,4M4,-4L-4,4', stroke: '#fff', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g); }
-    if (kind === 'crisis') { mk('path', { d: 'M0,-11L10,7L-10,7Z', fill: '#E5B23A', stroke: '#3A1A08', 'stroke-width': 1.3 }, g); mk('path', { d: 'M0,-4V2M0,4.2V4.8', stroke: '#3A1A08', 'stroke-width': 2, 'stroke-linecap': 'round' }, g); }
-    if (kind === 'bloc') { mk('circle', { r: 7, fill: '#A32930', stroke: '#F4ECD8', 'stroke-width': 1.3 }, g); mk('path', { d: 'M0,-3.6V1M0,3.2V3.6', stroke: '#fff', 'stroke-width': 1.9, 'stroke-linecap': 'round' }, g); }
-    if (kind === 'chain') mk('circle', { r: 3.6, fill: '#F4ECD8', stroke: '#7A1218', 'stroke-width': 1.6 }, g);
-    if (kind === 'risk') { mk('path', { d: 'M0,-6L6,4L-6,4Z', fill: '#8E1F1F', stroke: '#F4ECD8', 'stroke-width': 1 }, g); }
-    if (kind === 'baseSU' || kind === 'baseUS') mk('path', { d: 'M0,-7L2,-2.2L7,-2.2L3,1L4.5,6L0,3L-4.5,6L-3,1L-7,-2.2L-2,-2.2Z', fill: kind === 'baseSU' ? '#A32930' : '#405D85', stroke: '#F4ECD8', 'stroke-width': 1 }, g);
+    if (kind === 'war') { mk('circle', { r: 8, fill: '#7A1218', stroke: '#F4F1EE', 'stroke-width': 1.4 }, g); mk('path', { d: 'M-4,-4L4,4M4,-4L-4,4', stroke: '#fff', 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g); }
+    if (kind === 'crisis') { mk('path', { d: 'M0,-11L10,7L-10,7Z', fill: '#F4F1EE', stroke: '#8E1F1F', 'stroke-width': 1.8 }, g); mk('path', { d: 'M0,-4V2M0,4.2V4.8', stroke: '#8E1F1F', 'stroke-width': 2, 'stroke-linecap': 'round' }, g); }
+    if (kind === 'bloc') { mk('circle', { r: 7, fill: '#A32930', stroke: '#F4F1EE', 'stroke-width': 1.3 }, g); mk('path', { d: 'M0,-3.6V1M0,3.2V3.6', stroke: '#fff', 'stroke-width': 1.9, 'stroke-linecap': 'round' }, g); }
+    if (kind === 'chain') mk('circle', { r: 3.6, fill: '#F4F1EE', stroke: '#7A1218', 'stroke-width': 1.6 }, g);
+    if (kind === 'risk') { mk('path', { d: 'M0,-6L6,4L-6,4Z', fill: '#8E1F1F', stroke: '#F4F1EE', 'stroke-width': 1 }, g); }
+    if (kind === 'baseSU' || kind === 'baseUS') mk('path', { d: 'M0,-7L2,-2.2L7,-2.2L3,1L4.5,6L0,3L-4.5,6L-3,1L-7,-2.2L-2,-2.2Z', fill: kind === 'baseSU' ? '#A32930' : '#405D85', stroke: '#F4F1EE', 'stroke-width': 1 }, g);
     if (title) { var tt = mk('title', {}, g); tt.textContent = title; }
   };
   // ---------- Etiketler (yakınlaştırmaya göre yoğunluk, çakışma kontrolü) ----------
@@ -266,7 +266,7 @@
       var w = wpx * px, h = hpx * px;
       var b = { x0: L.c[0] - w / 2, x1: L.c[0] + w / 2, y0: L.c[1] - h / 2, y1: L.c[1] + h / 2 };
       if (overlap(b)) return; boxes.push(b);
-      var t = mk('text', { x: L.c[0], y: L.c[1], class: 'lbl' + (big ? ' big' : '') + (su ? (Mp.mode === 'crisis' || Mp.mode === 'internal' ? ' big' : ' su') : ''), 'font-size': (S * px).toFixed(3) }, Mp.gL);
+      var t = mk('text', { x: L.c[0], y: L.c[1], class: 'lbl' + (big ? ' big' : '') + (su ? (Mp.mode === 'crisis' || Mp.mode === 'internal' || Mp.mode === 'risk' ? ' big' : ' su') : ''), 'font-size': (S * px).toFixed(3) }, Mp.gL);
       t.style.strokeWidth = (2.6 * px).toFixed(3);
       if (L.col) t.setAttribute('font-style', 'italic');
       t.textContent = txt;

@@ -10,7 +10,7 @@
     var a = s.stats.slice(-120).map(function (x) { return (x[key] || 0) * (mul || 1); }); if (a.length < 2) return '';
     var mn = Math.min.apply(null, a), mx = Math.max.apply(null, a), rg = mx - mn || 1;
     var pts = a.map(function (v, i) { return (i / (a.length - 1) * 300).toFixed(1) + ',' + (42 - (v - mn) / rg * 38).toFixed(1); }).join(' ');
-    return '<div class="small muted">' + label + ' (son ' + a.length + ' ay: ' + CW.fmt(mn, 1) + ' – ' + CW.fmt(mx, 1) + ')</div><svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="#9e1b1b" stroke-width="1.6"/></svg>';
+    return '<div class="small muted">' + label + ' (son ' + a.length + ' ay: ' + CW.fmt(mn, 1) + ' – ' + CW.fmt(mx, 1) + ')</div><svg class="spark" viewBox="0 0 300 46" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="#8E2A2F" stroke-width="1.6"/></svg>';
   };
   var slider = function (k, label, min, max, step, val, fmt) { return '<label class="f">' + label + ': <b>' + fmt(val) + '</b></label><input type="range" data-c="pol" data-k="' + k + '" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '">'; };
 
@@ -29,7 +29,7 @@
     }).join('');
     if (U.ecoCompare) h += U.ecoCompare(s, opts, prob ? prob.id : 'gen'); // V0.8.8: seçenekleri yan yana karşılaştır
     var others = B.problems.filter(function (p) { return p !== prob; });
-    if (others.length) h += '<h3>Diğer sorunlar</h3>' + others.map(function (p) { return '<div class="row small" style="border-bottom:1px dotted #d8c79f;padding:3px 0"><span class="' + (p.sev >= 3 ? 'neg' : '') + '">' + E(p.text) + '</span><span class="sp"></span>' + btn('Seçenekleri gör', 'ecoProb', { v: p.id }, null, 'sm sec') + '</div>'; }).join('');
+    if (others.length) h += '<h3>Diğer sorunlar</h3>' + others.map(function (p) { return '<div class="row small" style="border-bottom:1px dotted var(--line);padding:3px 0"><span class="' + (p.sev >= 3 ? 'neg' : '') + '">' + E(p.text) + '</span><span class="sp"></span>' + btn('Seçenekleri gör', 'ecoProb', { v: p.id }, null, 'sm sec') + '</div>'; }).join('');
     h += U.fcNote + '<p class="muted small">Seçenekler yalnızca simülasyonun gerçekten uyguladığı politikalardır; tahminler kalibrasyon değerlerine dayanır. Ayrıntılı bütçe, yatırım, borç ve stok tabloları diğer sekmelerde.</p>';
     return h;
   };
@@ -397,7 +397,7 @@
   // ================= KURUMLAR =================
   P.institutions = function (s) {
     var h = '<p class="muted small">Bakanlıklar rutin kararları otomatik verebilir. Geniş yetki verimliliği ve uygulama kapasitesini artırır ama denetimi azaltır; sıkı kontrol sadakati artırır ama kapasiteyi düşürür. Savaş, büyük borçlanma, rejim değişikliği ve ilhak her zaman sizin onayınızı gerektirir. Kısa sürede çok sayıda görevden alma, parti aygıtını huzursuz eder.</p>';
-    h += '<h3>Bakanların gündemi</h3>' + CW.Politics.cabinet(s).map(function (m) { return '<div class="row small" style="padding:3px 0;border-bottom:1px dotted #d8c79f"><b style="min-width:150px">' + m.title + '</b><span style="flex:1">' + E(m.name) + ': ' + E(m.txt) + '</span></div>'; }).join('') + '<h3>Atamalar ve yetki</h3>';
+    h += '<h3>Bakanların gündemi</h3>' + CW.Politics.cabinet(s).map(function (m) { return '<div class="row small" style="padding:3px 0;border-bottom:1px dotted var(--line)"><b style="min-width:150px">' + m.title + '</b><span style="flex:1">' + E(m.name) + ': ' + E(m.txt) + '</span></div>'; }).join('') + '<h3>Atamalar ve yetki</h3>';
     Object.keys(s.inst).forEach(function (k) {
       var I = s.inst[k], c = s.chars[I.head], sk = D.institutions[k].skill;
       h += '<div class="card"><div class="row"><b>' + E(I.name) + '</b><span class="sp"></span>' + (k !== 'party' ? '<label class="small"><input type="checkbox" data-c="instAuto" data-k="' + k + '"' + (I.auto ? ' checked' : '') + '> Rutin otomasyon</label>' : '') + '</div>';
@@ -420,7 +420,7 @@
       var m = /^ABD seçimleri: (.+)$/.exec(n.title || ''); if (m && CW.Portrait.usId) { var pid = (CW.DATA.usPool.filter(function (p) { return p.name === m[1]; })[0] || {}).id; return CW.Portrait.byId(CW.Portrait.usId(null, pid || '', m[1]), 26, 32); }
       return '';
     };
-    h += s.notes.slice(0, 120).map(function (n) { var np = notePt(n); return '<div class="news' + (np ? ' npt' : '') + '" style="' + (n.read ? 'opacity:.65' : '') + '">' + (np ? '<span class="ptin">' + np + '</span>' : '') + '<div class="d">' + CW.dateStr(n.t) + (n.critical ? ' · <b class="neg">KRİTİK</b>' : '') + '</div><div class="h">' + (n.read ? '' : '● ') + E(n.title) + '</div>' + (n.text ? '<div class="small">' + E(n.text) + '</div>' : '') + (n.link ? btn('Aç', 'link', { id: n.id }, null, 'sm sec') : '') + '</div>'; }).join('');
+    h += s.notes.slice(0, 120).map(function (n) { var np = notePt(n); return '<div class="news' + (np ? ' npt' : '') + '" style="' + (n.read ? 'color:var(--ink3)' : '') + '">' + (np ? '<span class="ptin">' + np + '</span>' : '') + '<div class="d">' + CW.dateStr(n.t) + (n.critical ? ' · <b class="neg">KRİTİK</b>' : '') + '</div><div class="h">' + (n.read ? '' : '● ') + E(n.title) + '</div>' + (n.text ? '<div class="small">' + E(n.text) + '</div>' : '') + (n.link ? btn('Aç', 'link', { id: n.id }, null, 'sm sec') : '') + '</div>'; }).join('');
     return { title: 'Bildirim Merkezi', html: h };
   };
   // V0.4: seçenekler doğrudan dosyanın altında (teklif ve savaş dosyaları ayrıntı ister)
@@ -458,6 +458,7 @@
     var T = U.tabs('ov', [['state', 'Devletin durumu'], ['room', 'Durum odası'], ['review', 'Aylık değerlendirme']]), h = T.html, e = s.econ, L = CW.leader(s);
     if (T.cur === 'state') {
       // V0.8.3: üstte rehber, öncelikler ve temel göstergeler; geri kalan bölümler açılır-kapanır (açık/kapalı durumu oturum boyunca hatırlanır)
+      if (U.topRow) h += U.topRow(s); // V0.10.5
       if (U.guideBlock) h += U.guideBlock(s);
       if (U.prioBlock) h += U.prioBlock(s);
       if (U.wantLine) h += U.wantLine(s); // V0.10.2

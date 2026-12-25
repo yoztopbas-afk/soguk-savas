@@ -32,12 +32,14 @@
       });
     });
   };
-  F.step = function (c) {
+  // fxOnly (V0.10.5): yalnız döviz gerekiyorsa siyaset ve memnuniyet adımları atlanır
+  F.step = function (c, fxOnly) {
     c.t++;
     F.world(c);
     CW.Economy.month(c);
     if (CW.FX && c.fx && c.fx.auto && c.countries) CW.FX.month(c, true); // V0.9.7.1: tahmin bakanlığın döviz harcamalarını da içerir
     if (CW.FX && c.fx && (c.fx.projects || []).length && c.countries) CW.FX.projectsMonth(c, true); // V0.10.2: süren büyük projelerin taksiti ve bitişi
+    if (fxOnly) return;
     CW.Politics.tickLaws(c);
     CW.Politics.expectStep(c);
     var ctx = CW.Politics.satCtx(c), ps = 0, ss = 0;
@@ -78,7 +80,31 @@
     var k = keyOf(s); if (cache.key === k) return cache.val;
     var v = F.run(F.clone(s)); cache.key = k; cache.val = v; return v;
   };
-  F.reset = function () { cache.key = null; cache.val = null; };
+  F.reset = function () { cache.key = null; cache.val = null; next.key = null; };
+  // V0.10.5: üst çubuk için gelecek ay beklenen rezerv değişimi (milyon $, yaklaşık). Bir kez hesaplanır ve saklanır; ay, politika,
+  // rezerv ya da etkin anlaşma maddeleri değişince yenilenir. Oyun durumuna, RNG'ye ve kimlik sayacına dokunmaz (erken uyarının hafif kopyası üzerinde çalışır).
+  var next = { key: null, d: 0 };
+  // Süren KGB programlarının ve istasyonlarının aylık dövizi (ortak tahmin adımı bunu içermez; KGB.month ay sonunda düşer)
+  F.covert = function (s) {
+    var g = s.kgb, sum = 0; if (!g || !g.prog || !CW.KGB) return 0;
+    var G = CW.KGB, st = g.st || {};
+    Object.keys(st).forEach(function (id) { var x = st[id], c = s.countries[id]; if (!c || !c.alive) return; if (x.build) sum += G.STBUILD[x.build.to][0] / 24; if (c.suStatus !== 'satellite' && c.suStatus !== 'soviet') sum += G.STLVL[x.lvl] || 0; });
+    Object.keys(g.prog).forEach(function (id) { Object.keys(g.prog[id] || {}).forEach(function (k) { var c = CW.KGB.costOf(s, id, k, g.prog[id][k].lvl); if (sum + c <= s.econ.reserves) sum += c; }); });
+    return sum;
+  };
+  // Etkin anlaşma maddelerinin tahmine giren alanları: sayı aynı kalsa da tür, düzey, tutar ya da yön değişirse anahtar değişir
+  F.clauseKey = function (s) {
+    return (s.treaties || []).filter(function (t) { return t.status === 'active'; }).map(function (t) {
+      return t.clauses.filter(function (c) { return c.live && !c.broken; }).map(function (c) { return [c.type, c.lvl, c.amt, c.from, c.to].join(':'); }).join(',');
+    }).join(';');
+  };
+  F.nextRes = function (s) {
+    var W = CW.Warn, f = s.fx || {}, k = [s.seed, s.t, W.fcKey(s), f.auto, f.min, f.strat, (f.projects || []).length, s.econ.reserves, F.clauseKey(s), s.flags.importFreeze, (s.econ.debt || []).length, F.covert(s)].join('|');
+    if (next.key === k) return next.d;
+    var c = W.leanClone(s), r0 = c.econ.reserves;
+    c.rng = CW.hashStr('nx|' + s.seed + '|' + s.t) >>> 0; F.step(c, true); F.nextRuns = (F.nextRuns || 0) + 1;
+    next.key = k; next.d = c.econ.reserves - r0 - F.covert(s); return next.d;
+  };
 
   // apply(c) kopyaya kararı uygular ve CW.ok/fail döndürür (ya da hiçbir şey).
   F.compare = function (s, apply) {
