@@ -2826,6 +2826,18 @@ T('V0.11.1: Maliye Bakanı dosyası eşikte bir kez gelir, sonucu önceden yazar
   return { ok: a === 1 && b === 1 && same && r.ok && e.budget.exp.allies < al0 * 0.75 && v.defense[0] < v.none[0] && v.aid[0] < v.none[0] && o.every(x => /Beş yıl sonra tahmin/.test(x.later)) && CW.Events.DEFS.debt_plan.defIdx === 2, info: JSON.stringify(v) + ' ' + o[0].later };
 });
 
+T('V0.11.1: malı tek anlaşma sağlar, ötekiler yedektir; yurt içi yatırımın gerçekleşeni ölçülür; çevirme gerçek borcu azaltır', () => {
+  const s = lp(1110), L = CW.Loop, e = s.econ, tr = (id, lv, st) => ({ id, name: id, status: 'active', start: st, months: 60, parties: ['SU', 'IND'], clauses: [{ type: 'trade', from: 'SU', to: 'IND', lvl: lv, live: true }] });
+  s.treaties = [tr('A', 1, -60), tr('B', 2, -50)]; const D = L.deals(s).IND, two = L.volume(s, 'IND', D.lv, D.ripe); s.treaties.shift(); const D1 = L.deals(s).IND, one = L.volume(s, 'IND', D1.lv, D1.ripe);
+  L.start(s, 'factory'); const i = L.list(s)[0]; i.left = 0.5; L.month(s); const real = i.real; for (let k = 0; k < 12; k++) L.month(s);
+  CW.Economy.addDomestic(s, 20, 'Deneme', 120); e.domDebt = e.debt.filter(d => d.kind === 'dom').reduce((a, d) => a + d.principal, 0); e.treasury = 5; const d0 = e.domDebt; L.convert(s, 'rub', 100);
+  return { ok: D.src.id === 'B' && D.all.length === 2 && Math.abs(one - two) < 1e-9 && real >= i.est[0] * 0.8 && real <= i.est[1] * 1.2 && i.got > 0 && e.domDebt < d0, info: 'beklenen ' + i.est.map(x => x.toFixed(2)).join('–') + ', gerçekleşen ' + real.toFixed(2) + ' · borç ' + d0.toFixed(1) + ' → ' + e.domDebt.toFixed(1) };
+});
+T('V0.11.1: Polonya ve Prag olaylarının adı çıktığı aya uyar', () => {
+  const D = CW.Events.DEFS, s = lp(1111), t = (id, m) => { const o = s.t; s.t = 34 - 2 - 22 + m + 14; while (CW.monthOf(s.t) !== m) s.t++; const r = D[id].titleFn(s); s.t = o; return r; };
+  const a = [t('poland_october', 0), t('poland_october', 9), t('prague', 3), t('prague', 7), t('prague', 11)]; return { ok: a.join('|') === 'Polonya\'da Ocak krizi|Polonya\'da Ekim krizi|Prag Baharı|Prag Yazı|Prag Kışı', info: a.join(', ') };
+});
+
 // ---------- V0.11: yeni harita (geometri, tıklama, adlar; arayüz dosyaları DOM olmadan yüklenir) ----------
 const mapLoad = () => { const fs = require('fs'), vm = require('vm'), c = { CW, Math, console }; vm.createContext(c); for (const f of ['data/geo.js', 'data/regions.js', 'ui/earcut.js', 'ui/mapcolor.js', 'ui/mapgeo.js', 'ui/maplogic.js']) vm.runInContext(fs.readFileSync(__dirname + '/../src/' + f, 'utf8'), c, { filename: f }); return CW.MapGeo.load(); };
 T('V0.11: 187 toprak ve 94 bölge geometride var; simülasyon harita verisini okumaz', () => {

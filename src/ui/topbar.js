@@ -26,7 +26,7 @@
     var nx = s.phase === 'play' ? CW.Forecast.nextRes(s) : null, cur = '<span class="cur"> ₽</span>';
     var net = CW.Loop.net(s); // V0.11.1: büyük sayı hazine ya da borç, küçük sayı aylık değişim
     return [
-      { k: 'bal', ic: 'ruble', l: net < 0 ? 'Borç' : 'Hazine', v: A.rub(Math.abs(net)).replace(' ₽', cur), vc: net >= 0 ? 'up' : 'dn', n: note(A.rub(bal, true).replace(' ₽', '') + '/ay', bal >= 0 ? 'up' : 'dn') },
+      { k: 'bal', ic: 'ruble', l: net < 0 ? 'Net borç' : 'Hazine', v: A.rub(Math.abs(net)).replace(' ₽', cur), vc: net >= 0 ? 'up' : 'dn', n: note(A.rub(bal, true).replace(' ₽', '') + '/ay', bal >= 0 ? 'up' : 'dn') },
       { k: 'res', ic: 'dollar', l: 'Döviz', v: CW.fmt(e.reserves) + ' mn $', n: nx === null ? '' : note(Math.abs(nx) < 0.5 ? '≈ 0/ay' : '≈ ' + CW.sgn(nx) + '/ay', Math.abs(nx) < 0.5 ? '' : nx > 0 ? 'up' : 'dn'), w: e.reserves < 400 },
       { k: 'gr', ic: 'gauge', l: 'Büyüme', v: young ? '—' : CW.pct(e.growth), n: young || p.gr === undefined ? '' : chg(e.growth * 100, p.gr * 100), w: !young && e.growth < 0.02 },
       { k: 'shelf', ic: 'economy', l: 'Raf doluluğu', v: '%' + CW.fmt(Math.floor(CW.Moments.shelf(s).full * 100)), n: p.sh === undefined ? '' : chg(full(e.shortage), full(p.sh)), w: e.shortage > 0.35 },

@@ -33,7 +33,7 @@
       t.clauses.forEach(function (c) {
         if (!c.live || c.broken || (c.type !== 'trade' && c.type !== 'clearing') || (c.from !== 'SU' && c.to !== 'SU')) return;
         var id = c.from === 'SU' ? c.to : c.from, lv = c.lvl || 1; if (!s.countries[id] || !s.countries[id].alive) return;
-        if (!o[id]) o[id] = { lv: lv, ripe: ripe }; else { o[id].lv = Math.max(o[id].lv, lv); o[id].ripe = Math.max(o[id].ripe, ripe); }
+        var d = o[id] || (o[id] = { lv: 0, ripe: 0, src: null, all: [] }); if (lv > d.lv) { d.lv = lv; d.src = t; } d.ripe = Math.max(d.ripe, ripe); if (d.all.indexOf(t) < 0) d.all.push(t); // malı en yüksek düzeyli (eşitse en eski) anlaşma sağlar
       });
     });
     return o;
@@ -59,6 +59,8 @@
     return 'Makine ve sanayi malı veririz, yılda yaklaşık ' + L.usd(v) + ' değerinde ' + L.GOODS[k] + ' alırız: ' + L.USE[k] + '. ' + (blok ? 'Blok içi takas, döviz getirmez.' : 'Döviz kazancı yılda ' + L.usd(v * T().tradeFx) + '.') + ' İki yılda tam hacme ulaşır.' + (cur ? ' Bugünkü anlaşmanın hacmi ' + L.usd(old) + '; yalnız düzeyi yüksek olan sayılır.' : '');
   };
   L.usd = function (v) { return Math.abs(v) >= 1000 ? CW.fmt(v / 1000, 1) + ' milyar $' : CW.fmt(v, Math.abs(v) < 10 ? 1 : 0) + ' milyon $'; };
+  // Aralık: birim bir kez yazılır (1,7–7,4 milyar ₽)
+  L.range = function (f, a, b) { var A = f(a), B = f(b), u = B.replace(/^[^ ]+/, ''); return A.slice(-u.length) === u ? A.slice(0, -u.length) + '–' + B : A + '–' + B; };
   L.rub = function (v) { return CW.fmt(v, Math.abs(v) < 10 ? 2 : 1) + ' milyar ₽'; };
 
   // ---------- Tedarik ----------
@@ -109,12 +111,12 @@
     var d = id ? L.FOR[k] : L.HOME[k], e = s.econ, t = T(); if (!d) return null; var cr = L.crowd(s), n = L.same(s, k, id), dim = Math.pow(t.same, n), o = { k: k, id: id || null, name: d.name + (id ? ' (' + CW.cname(s, id) + ')' : ''), crowd: cr, dim: dim, months: Math.round(d.months * Math.sqrt(cr)) };
     if (!id) {
       var real = d.base * e.gdp / e.gdp0; o.rub = real * e.P * cr; o.usd = 0; o.dK = real * t.homeK * (d.kK || 1) * dim; o.risk = d.risk; o.q = d.q;
-      var per = function (x) { return CW.ALPHA * o.dK * e.sec[x].out / Math.max(1, e.sec[x].K); }, gain = per(d.sec) * (1 - (d.cons || 0)) + per('consumer') * (d.cons || 0); o.gain = gain;
-      o.gives = d.gives + ': yılda yaklaşık ' + L.rub(gain * d.q[0]) + ' ile ' + L.rub(gain * d.q[1]) + ' arası ek üretim'; o.takes = d.takes; return o;
+      var per = function (x) { return CW.ALPHA * o.dK * e.sec[x].out / Math.max(1, e.sec[x].K); }, gain = per(d.sec) * (1 - (d.cons || 0)) + per('consumer') * (d.cons || 0), top = real * t.homeMax * dim * 2 / (d.q[0] + d.q[1]); if (gain > top) { o.dK *= top / gain; gain = top; } o.gain = gain;
+      o.gives = d.gives + ': yılda yaklaşık ' + L.range(L.rub, gain * d.q[0], gain * d.q[1]) + ' ek üretim'; o.takes = d.takes; return o;
     }
     var c = s.countries[id], v = CW.clamp(c.gdp * 1000 * t.size, t.sizeMin, t.sizeMax) * d.size, rk = L.hostRisk(s, id, d);
     o.v = v; o.usd = v * t.usdShare * cr; o.rub = v * (1 - t.usdShare) * cr / 1000 / E.RUB_USD * e.P; o.riskV = rk; o.risk = L.riskName(rk); o.q = [CW.round(Math.max(0.2, 0.9 - rk * 0.9), 2), 1.3]; o.goods = v * d.ret * dim; o.fx = v * d.fx * dim;
-    o.gives = (d.g ? 'yılda ' + L.usd(o.goods * o.q[0]) + '–' + L.usd(o.goods * o.q[1]) + ' değerinde ' + L.GOODS[d.g] + ' ve ' : 'yılda ') + L.usd(o.fx * o.q[0]) + '–' + L.usd(o.fx * o.q[1]) + ' döviz; ' + c.name + ' büyür, Moskova\'ya bağı artar' + (d.bond ? ' (barajda daha çok)' : '');
+    o.gives = (d.g ? 'yılda ' + L.range(L.usd, o.goods * o.q[0], o.goods * o.q[1]) + ' değerinde ' + L.GOODS[d.g] + ' ve ' : 'yılda ') + L.range(L.usd, o.fx * o.q[0], o.fx * o.q[1]) + ' döviz; ' + c.name + ' büyür, Moskova\'ya bağı artar' + (d.bond ? ' (barajda daha çok)' : '');
     o.takes = 'Zenginleşen ülke daha çok şey ister; Washington\'un ilgisi artar.'; return o;
   };
   L.options = function (s, id) {
@@ -134,6 +136,7 @@
   L.start = function (s, k, id) {
     var w = L.check(s, k, id); if (w) return CW.fail(w); var S = L.init(s), q = L.quote(s, k, id), d = id ? L.FOR[k] : L.HOME[k], u = CW.rng(s);
     var i = { uid: ++S.n, k: k, id: id || null, g: id ? d.g : null, t: s.t, left: q.months, months: q.months, perR: q.rub / q.months, perF: q.usd / q.months, q: CW.round(q.q[0] + (q.q[1] - q.q[0]) * u, 3), st: 'build', paidR: 0, paidF: 0, got: 0, gotG: 0 };
+    i.est = id ? [(q.goods + q.fx) * q.q[0], (q.goods + q.fx) * q.q[1]] : [q.gain * q.q[0], q.gain * q.q[1]]; // başlarken yazan tahmin (dış: milyon $/yıl, iç: milyar ₽/yıl)
     if (id) { i.v = q.v; i.goods = q.goods; i.fx = q.fx; CW.remember(s, id, 'SU', 'aid', 3, 'Sovyet yatırımı: ' + d.name.toLocaleLowerCase('tr')); } else i.dK = q.dK;
     S.inv.push(i); E.computeBudget(s); CW.hist(s, L.name(s, i) + ' yatırımı başladı.', 1, 'economy');
     return CW.ok(L.name(s, i) + ': inşaat başladı. Bitiş: ' + CW.dateStr(s.t + q.months) + '.');
@@ -144,6 +147,8 @@
   };
   // Yıllık bütçe yükü (milyar ₽)
   L.budget = function (s) { return CW.sum(L.running(s), function (i) { return i.hold ? 0 : i.perR * 12; }); };
+  // Yurt içi tesisin bugünkü yıllık ek üretimi (milyar ₽): kattığı sermayenin aşınmadan kalan kısmı × o sektörün bugünkü verimi
+  L.homeNow = function (s, i) { var d = L.def(i), e = s.econ, K = i.dK * i.q * Math.exp(-0.045 * (s.t - i.on) / 12), per = function (x) { return CW.ALPHA * K * e.sec[x].out / Math.max(1, e.sec[x].K); }; return i.st !== 'on' ? 0 : per(d.sec) * (1 - (d.cons || 0)) + per('consumer') * (d.cons || 0); };
   // Çalışan dış tesisin yıllık getirisi (milyon $)
   L.yieldOf = function (s, i) { var m = i.q * (i.terms ? T().badTerms : 1); return { goods: (i.goods || 0) * m, fx: (i.fx || 0) * m }; };
 
@@ -160,6 +165,7 @@
         if (c && !fc) CW.FX.invest(s, c, i.v / i.months, 0.5);
         if (i.left <= 0) L.done(s, i, fc); return;
       }
+      if (i.st === 'on' && !i.id) { i.got += L.homeNow(s, i) / 12; return; }
       if (i.st === 'on' && i.id) { var h = s.countries[i.id]; if (!h || !h.alive) { L.gone(s, i, 'ülke ortadan kalktı', fc); return; } var y = L.yieldOf(s, i); i.got += y.fx / 12; i.gotG += y.goods / 12; }
     });
     if (fc) return;
@@ -172,10 +178,10 @@
     i.st = 'on'; i.on = s.t; i.left = 0; var e = s.econ, d = L.def(i), good = i.q >= 1.1 ? 'Beklenenden iyi çalışıyor.' : i.q >= 0.75 ? 'Beklendiği gibi çalışıyor.' : i.q >= 0.5 ? 'Beklenenin altında kaldı.' : 'Hayal kırıklığı: tesis kapasitesinin çok altında çalışıyor.', tx;
     if (!i.id) {
       e.sec[d.sec].K += i.dK * i.q * (1 - (d.cons || 0)); if (d.cons) e.sec.consumer.K += i.dK * i.q * d.cons; if (i.k === 'rail') e.tfp *= 1 + 0.002 * i.q; if (i.k === 'elec' && s.sci.dif) ['industry', 'computing'].forEach(function (f) { if (s.sci.dif[f] !== undefined) s.sci.dif[f] = Math.min(s.sci.lvl[f], s.sci.dif[f] + 0.08 * i.q); });
-      tx = 'Kazandırdığı: ' + d.gives + '.';
+      i.real = L.homeNow(s, i); tx = 'Yılda ' + L.rub(i.real) + ' ek üretim' + (i.est ? ' (beklenen ' + L.range(L.rub, i.est[0], i.est[1]) + ')' : '') + ': ' + d.gives + '.';
     } else {
       var c = s.countries[i.id], y = L.yieldOf(s, i); if (!fc) { c.dep = CW.clamp((c.dep || 0) + 4 * (d.bond || 1), 0, 100); s.rel[i.id].SU.econ = Math.min(100, s.rel[i.id].SU.econ + 5 * (d.bond || 1)); CW.remember(s, i.id, 'SU', 'aid', CW.round(4 * (d.bond || 1), 1), d.name + ' açıldı'); }
-      tx = 'Yılda ' + (i.g ? L.usd(y.goods) + ' değerinde ' + L.GOODS[i.g] + ' ve ' : '') + L.usd(y.fx) + ' döviz getirecek.';
+      i.real = y.goods + y.fx; tx = 'Yılda ' + (i.g ? L.usd(y.goods) + ' değerinde ' + L.GOODS[i.g] + ' ve ' : '') + L.usd(y.fx) + ' döviz getirecek.';
     }
     if (fc) return; CW.note(s, 'economy', L.name(s, i) + ' çalışmaya başladı', good + ' ' + tx, 'economy'); CW.hist(s, L.name(s, i) + ' çalışmaya başladı.', 1, 'economy');
   };
@@ -234,7 +240,7 @@
   };
   L.convert = function (s, dir, amt) {
     var q = L.convQuote(s, dir, amt), e = s.econ, S = L.init(s); if (q.why) return CW.fail(q.why); amt = +amt;
-    if (dir === 'rub') { e.reserves -= amt; e.treasury = (e.treasury || 0) + q.r; e.M = Math.max(10, e.M - q.r); S.goods = (S.goods || 0) + amt / 1000 / E.RUB_USD; }
+    if (dir === 'rub') { e.reserves -= amt; e.treasury = (e.treasury || 0) + q.r; e.M = Math.max(10, e.M - q.r); L.sweep(s); S.goods = (S.goods || 0) + amt / 1000 / E.RUB_USD; }
     else { var y = CW.year(s.t); S.cv = (S.cy === y ? S.cv || 0 : 0) + amt; S.cy = y; L.pay(s, amt); e.M += amt; e.reserves += q.d; S.goods = (S.goods || 0) - amt / e.P; }
     E.computeBudget(s); return CW.ok(q.give + ' karşılığında ' + q.get + ' alındı.');
   };

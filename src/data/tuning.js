@@ -43,7 +43,7 @@
       machK: 0.6,           // makine kazancının sermayeye dönüşen payı
       metalOwn: 0.12, metalGap: 0.04, metalMax: 0.03,
       depWarn: 0.15,       // tek ülkenin tedarik payı bunu aşarsa uyarılır
-      homeK: 2.2, same: 0.82, crowd: 14, crowdKnee: 0.02,
+      homeK: 2.2, homeMax: 0.22, /* yurt içi yatırımın ortalama yıllık getirisi bedelin bu payını aşamaz */ same: 0.82, crowd: 14, crowdKnee: 0.02,
       size: 0.03, sizeMin: 60, sizeMax: 1800, usdShare: 0.35,
       badTerms: 0.6, terms: 0, buy: -15, seize: -40, buyout: 0.6,
       usWeight: 9, usFloor: 25, usInv: 40,

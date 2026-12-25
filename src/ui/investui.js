@@ -17,21 +17,34 @@
     if (i.st === 'build') st = 'inşaat, bitiş ' + date(s.t + Math.ceil(i.left)) + (i.hold ? ' <b class="neg">durdu: ' + E(i.hold) + '</b>' : '');
     else if (i.st === 'gone') st = '<span class="neg">' + E(i.why) + '</span> (' + date(i.end) + ')' + (i.sold ? ', ödenen ' + E(L.usd(i.sold)) : '');
     else st = (i.q >= 1.1 ? 'beklenenden iyi' : i.q >= 0.75 ? 'beklendiği gibi' : i.q >= 0.5 ? 'beklenenin altında' : 'verimsiz') + (i.terms ? ' · <b class="neg">şartlar ağırlaştı</b>' : '');
-    var y = i.id ? L.yieldOf(s, i) : null, got = i.id ? (i.gotG + i.got > 0 ? E(L.usd(i.gotG + i.got)) + (i.st === 'on' ? ' <span class="muted">(yılda ' + E(L.usd(y.goods + y.fx)) + ')</span>' : '') : '—') : i.st === 'on' ? E(d.gives) : '—';
-    return '<tr><td><b>' + E(d.name) + '</b>' + (i.id ? '<br><span class="muted">' + E(CW.cname(s, i.id)) + '</span>' : '') + '</td><td>' + st + '</td><td class="r">' + E(L.rub(i.paidR)) + (i.paidF ? '<br>' + E(L.usd(i.paidF)) : '') + '</td><td>' + got + '</td><td>' + (i.st === 'build' ? U.btn('Durdur', 'invStop', { v: i.uid }, null, 'sm sec') : '') + '</td></tr>';
+    var y = i.id ? L.yieldOf(s, i) : null, F = i.id ? L.usd : L.rub, now = i.st !== 'on' ? null : i.id ? y.goods + y.fx : L.homeNow(s, i), tot = i.id ? i.gotG + i.got : i.got;
+    var est = i.est ? E(L.range(F, i.est[0], i.est[1])) : '—', got = (now === null ? '—' : '<b>' + E(F(now)) + '</b>') + (tot > 0 ? '<br><span class="muted">toplam ' + E(F(tot)) + '</span>' : '');
+    return '<tr><td><b>' + E(d.name) + '</b>' + (i.id ? '<br><span class="muted">' + E(CW.cname(s, i.id)) + '</span>' : '') + '</td><td>' + st + '</td><td class="r" style="white-space:nowrap">' + E(L.rub(i.paidR)) + (i.paidF ? '<br>' + E(L.usd(i.paidF)) : '') + '</td><td>' + est + '</td><td>' + got + '</td><td>' + (i.st === 'build' ? U.btn('Durdur', 'invStop', { v: i.uid }, null, 'sm sec') : '') + '</td></tr>';
   };
-  var table = function (s, A) { return '<table class="small"><tr><th>Yatırım</th><th>Durum</th><th class="r">Ödenen</th><th>Getiri</th><th></th></tr>' + A.map(function (i) { return line(s, i); }).join('') + '</table>'; };
+  var table = function (s, A) { return '<table class="small"><tr><th>Yatırım</th><th>Durum</th><th class="r">Ödenen</th><th>Beklenen / yıl</th><th>Gerçekleşen / yıl</th><th></th></tr>' + A.map(function (i) { return line(s, i); }).join('') + '</table>'; };
   // Ülke dosyasının Yatırım sekmesi
   U.investCountry = function (s, c) {
     var A = L.list(s).filter(function (i) { return i.id === c.id; }).slice().reverse(), W = L.worthAll(s)[c.id] || 0, us = ((s.loop && s.loop.us) || []).filter(function (u) { return u.id === c.id; }), h = '';
     var kinds = ['oil', 'metal', 'grain'].filter(function (k) { return L.RES[k][c.id] && L.RES[k][c.id] <= CW.year(s.t); });
     h += '<div class="small"><span class="muted">Öne çıkan kaynağı:</span> ' + (kinds.length ? kinds.map(function (k) { return L.GOODS[k]; }).join(', ') : 'yok') + ' · <span class="muted">bize kattığı değer:</span> yılda ' + E(L.usd(W)) + '</div>';
-    var D = L.deals(s)[c.id]; h += '<div class="small"><span class="muted">Ticaret:</span> ' + (D ? E(D.lv) + '. düzey, yılda ' + E(L.usd(L.volume(s, c.id, D.lv, D.ripe))) + ' değerinde ' + E(L.GOODS[L.good(s, c.id)]) + ' alıyoruz.' : 'anlaşma yok. ' + E(L.dealText(s, c.id, 1))) + '</div>';
+h += U.tradeCountry(s, c);
     if (A.length) h += '<h3>Tesislerimiz</h3>' + table(s, A);
     if (us.length) h += '<h3>Amerikan yatırımları</h3>' + us.map(function (u) { return '<div class="small">' + date(u.t) + ': ' + E(L.usd(u.v)) + ', ' + (u.ok ? 'tuttu' : 'tutmadı') + '</div>'; }).join('');
     h += '<h3>Seçenekler</h3>' + note(s) + L.options(s, c.id).map(function (k) { return opt(s, k, c.id); }).join('');
     return h + '<div class="muted small">Ülke Moskova\'dan uzaklaşırsa tesis kendiliğinden kaybolmaz: güvene göre ortaklık sürer, şartlar ağırlaşır, ülke tesisi satın alır ya da kamulaştırır.</div>';
   };
+  // Bir ülkeyle ticaretin tek özeti: malı hangi anlaşma sağlıyor, ötekiler ne yapıyor
+  U.tradeCountry = function (s, c) {
+    var D = L.deals(s)[c.id]; if (!D) return '<div class="small"><span class="muted">Ticaret:</span> anlaşma yok. ' + E(L.dealText(s, c.id, 1)) + '</div>';
+    var full = L.volume(s, c.id, D.lv), v = L.volume(s, c.id, D.lv, D.ripe), rest = D.all.filter(function (t) { return t !== D.src; });
+    return '<div class="card small"><b>Ticaret özeti</b><div>Yılda <b>' + E(L.usd(v)) + '</b> değerinde ' + E(L.GOODS[L.good(s, c.id)]) + ' alıyoruz' + (v < full * 0.99 ? ' (tam hacim ' + E(L.usd(full)) + ')' : '') + '. ' + (CW.inBloc(s, c.id) > 0 ? 'Blok içi takas.' : 'Net döviz: yılda ' + E(L.usd(v * CW.TUNE.loop.tradeFx)) + '.') + '</div><div><span class="muted">Malı sağlayan:</span> ' + E(D.src.name || 'ticaret anlaşması') + ', ' + D.lv + '. düzey' + (D.src.months ? ', bitiş ' + date(D.src.start + D.src.months) : '') + '</div>' + (rest.length ? '<div class="muted">Ek hacim getirmeyen: ' + rest.map(function (t) { return E(t.name || 'anlaşma'); }).join(', ') + '. Hacimler toplanmaz; asıl anlaşma biterse bunlar devreye girer.</div>' : '') + '</div>';
+  };
+  U.tradeTable = function (s) {
+    var D = L.deals(s), A = Object.keys(D).map(function (id) { return { id: id, v: L.volume(s, id, D[id].lv, D[id].ripe), d: D[id] }; }).sort(function (a, b) { return b.v - a.v || (a.id < b.id ? -1 : 1); }); if (!A.length) return '';
+    var row = function (x) { return '<tr><td><a href="#" data-a="tradeGo" data-id="' + x.id + '">' + E(CW.cname(s, x.id)) + '</a></td><td>' + E(L.GOODS[L.good(s, x.id)]) + '</td><td class="r">' + E(L.usd(x.v)) + '</td><td>' + x.d.lv + '. düzey' + (x.d.src.months ? ', ' + date(x.d.src.start + x.d.src.months) : ', süresiz') + (x.d.all.length > 1 ? ' <span class="muted">+' + (x.d.all.length - 1) + ' yedek anlaşma</span>' : '') + '</td></tr>'; }, hd = '<tr><th>Ülke</th><th>Aldığımız</th><th class="r">Yılda</th><th>Sağlayan anlaşma</th></tr>';
+    return '<h3>Ticaret özeti (' + A.length + ' ülke)</h3><table class="small">' + hd + A.slice(0, 8).map(row).join('') + '</table>' + (A.length > 8 ? '<details><summary>Öteki ' + (A.length - 8) + ' ülke</summary><table class="small">' + hd + A.slice(8).map(row).join('') + '</table></details>' : '');
+  };
+  H.tradeGo = function (el) { U.tab.dos = 'inv'; U.side('country', { id: el.dataset.id }); };
   // Tedarik payları
   U.supplyBlock = function (s) {
     var S = L.supply(s), P = L.oilWhy(s), h = '<h3>Kaynaklar nereden geliyor?</h3><table class="small">';
@@ -43,7 +56,7 @@
   };
   // Ekonomi ekranının Yatırımlar sekmesi
   U.investTab = function (s) {
-    var A = L.list(s), run = L.running(s), on = A.filter(function (i) { return i.st === 'on'; }), gone = A.filter(function (i) { return i.st === 'gone'; }).slice(-8).reverse(), h = U.supplyBlock(s);
+    var A = L.list(s), run = L.running(s), on = A.filter(function (i) { return i.st === 'on'; }), gone = A.filter(function (i) { return i.st === 'gone'; }).slice(-8).reverse(), h = U.supplyBlock(s) + U.tradeTable(s);
     if (run.length) h += '<h3>Süren inşaatlar</h3>' + table(s, run);
     h += '<h3>Yurt içi yatırım seçenekleri</h3>' + note(s) + L.options(s).map(function (k) { return opt(s, k); }).join('');
     h += '<p class="small muted">Yurt dışı yatırım için haritada ülkeye tıklayıp Yatırım sekmesini açın. Ekonomik bağlar haritasında bu sekme doğrudan gelir.</p>';
@@ -53,9 +66,9 @@
   };
   // Hazine sekmesinin üstü: tek gösterge ve çevirme
   U.moneyBlock = function (s) {
-    var n = L.net(s), e = s.econ, g = e.gdp * e.P, B = e.budget, r = CW.Economy.domRate(s), d = n < 0 ? -n / g : 0;
-    var h = '<div class="card"><div class="grid3">' + U.kpi(n < 0 ? 'Borç' : 'Hazine', L.rub(Math.abs(n)), n < 0 ? 'neg' : 'pos', n < 0 ? 'ekonominin ' + CW.ek(CW.pct(d, 0), 'i') : '') + U.kpi('Aylık değişim', CW.sgn(B.bal / 12, 2) + ' milyar ₽', B.bal < 0 ? 'neg' : 'pos') + U.kpi('Yıllık faiz gideri', L.rub(B.exp.interest || 0), '', 'yeni borcun faizi ' + CW.pct(r)) + '</div>';
-    h += '<div class="small">Hazine bitince harcamalar kendiliğinden borçla sürer; fazla önce borcu azaltır. ' + (d > 0.8 ? '<b class="neg">Borç piyasanın sınırında: karşılanamayan kısım para basılarak kapanıyor ve raflar boşalıyor.</b>' : d > 0.5 ? '<b class="neg">Faiz hızla büyüyor. Ekonominin %80\'inden sonra yeni borç alıcı bulmakta zorlanır ve raflar boşalır.</b>' : d > 0.25 ? 'Borç ekonominin %25\'ini geçti: yeni borç giderek pahalılaşıyor.' : 'Borç %25\'in altında: faizi artırmıyor.') + ' Dış borç ayrıdır: ' + L.usd(e.extDebt || 0) + '.</div></div>';
+    var n = L.net(s), e = s.econ, g = e.gdp * e.P, B = e.budget, r = CW.Economy.domRate(s), d = (e.domDebt || 0) / g;
+    var h = '<div class="card"><div class="grid3">' + U.kpi(n < 0 ? 'Net borç' : 'Hazine', L.rub(Math.abs(n)), n < 0 ? 'neg' : 'pos', 'borç ' + L.rub(e.domDebt || 0) + ' − kasa ' + L.rub(Math.max(0, e.treasury || 0))) + U.kpi('Aylık değişim', CW.sgn(B.bal / 12, 2) + ' milyar ₽', B.bal < 0 ? 'neg' : 'pos') + U.kpi('Yıllık faiz gideri', L.rub(B.exp.interest || 0), '', 'yeni borcun faizi ' + CW.pct(r)) + '</div>';
+    h += '<div class="small">İç borç ekonominin ' + CW.ek(CW.pct(d, 0), 'i') + '. Hazine bitince harcamalar kendiliğinden borçla sürer; fazla önce borcu azaltır. ' + (d > 0.8 ? '<b class="neg">Borç piyasanın sınırında: karşılanamayan kısım para basılarak kapanıyor ve raflar boşalıyor.</b>' : d > 0.5 ? '<b class="neg">Faiz hızla büyüyor. Ekonominin %80\'inden sonra yeni borç alıcı bulmakta zorlanır ve raflar boşalır.</b>' : d > 0.25 ? 'Borç ekonominin %25\'ini geçti: yeni borç giderek pahalılaşıyor.' : 'Borç %25\'in altında: faizi artırmıyor.') + ' Dış borç ayrıdır: ' + L.usd(e.extDebt || 0) + '.</div></div>';
     var V = U.convAmt || (U.convAmt = { rub: 100, fx: 0.5 }), a = L.convQuote(s, 'rub', V.rub), b = L.convQuote(s, 'fx', V.fx);
     var row = function (k, t, q, unit) { return '<div class="row small"><b style="min-width:110px">' + t + '</b><input type="number" min="0.1" step="0.1" value="' + V[k] + '" data-c="convAmt" data-k="' + k + '" style="width:90px"> ' + unit + '<span class="sp"></span>' + (q.get ? '<span>karşılığı <b>' + E(q.get) + '</b></span>' : '') + U.btn('Çevir', 'conv', { k: k }, q.why, 'sm') + '</div>' + (q.txt ? '<div class="small muted">' + E(q.txt) + '</div>' : ''); };
     return h + '<div class="card"><h3>Ruble ve döviz</h3>' + row('rub', 'Döviz → ruble', a, 'milyon $') + row('fx', 'Ruble → döviz', b, 'milyar ₽') + '<div class="small muted">Gidip gelmek her zaman zarardır.</div></div>';
