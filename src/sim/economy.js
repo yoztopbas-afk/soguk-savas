@@ -407,7 +407,7 @@
       invest: P.invest * g, defense: P.defense * g + warCost, social: P.social * g * (1 + 0.15 * L.rights),
       science: P.science * g + projCost, subsidy: [0, 1.5, 3.5][P.foodSub] * e.P + 0.8 * L.agri * e.P,
       admin: 0.012 * g * (1 + 0.04 * E.satellites(s) + (L.federal === 0 ? 0.1 : 0)) + regional,
-      allies: CW.sum(E.allyCost(s), function (a) { return a.v; }) + aidCost + orgCost + (CW.Powers ? CW.Powers.extCost(s) : 0),
+      allies: (CW.sum(E.allyCost(s), function (a) { return a.v; }) + aidCost + orgCost) * (CW.Loop ? CW.Loop.aidMult(s) : 1) + (CW.Powers ? CW.Powers.extCost(s) : 0),
       culture: P.culture * g + (s.culture.exchange ? 0.15 : 0) + (s.culture.fairs ? 0.1 : 0) + 0.12 * s.culture.sports + (s.flags.festivalCost || 0) * 12,
       intel: P.intel * g, interest: CW.sum(e.debt.filter(function (d) { return d.kind === 'dom'; }), function (d) { return d.principal * d.rate; }),
       programs: CW.sum(e.programs, function (p) { return p.cost; }), projects: CW.Loop ? CW.Loop.budget(s) : 0,

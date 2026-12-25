@@ -2820,6 +2820,12 @@ T('V0.11.1: eski kayıtta yatırım kaydı yoktur; açılır, 12 ay ilerler, kay
 });
 T('V0.11.1: ücret artışı üç yıl sonra kendiliğinden biter', () => { const s = lp(1108); s.econ.policy.wages = 1; for (let i = 0; i < 35; i++) CW.Economy.month(s); const a = s.econ.policy.wages; CW.Economy.month(s); CW.Economy.month(s); return { ok: a === 1 && s.econ.policy.wages === 0 }; });
 
+T('V0.11.1: Maliye Bakanı dosyası eşikte bir kez gelir, sonucu önceden yazar, kendiliğinden kesmez', () => {
+  const s = lp(1109), L = CW.Loop, e = s.econ, g = () => e.gdp * e.P; s.crisis = null; s.flags.winY = null; e.debt = []; CW.Economy.addDomestic(s, g() * 0.45, 'Deneme', 120); e.domDebt = g() * 0.45; e.policy.invest = 0.24; CW.Economy.computeBudget(s); const d0 = e.policy.defense, n = () => s.decisions.filter(d => d.ev === 'debt_plan').length;
+  L.debtMonth(s); const a = n(); L.debtMonth(s); const b = n(), d = s.decisions.find(x => x.ev === 'debt_plan'); if (!d) return { ok: false, info: 'dosya gelmedi' }; const o = CW.Events.options(s, d), v = d.ctx.v, same = e.policy.defense === d0 && L.aidMult(s) === 1, al0 = e.budget.exp.allies, r = CW.Events.choose(s, d.id, 1);
+  return { ok: a === 1 && b === 1 && same && r.ok && e.budget.exp.allies < al0 * 0.75 && v.defense[0] < v.none[0] && v.aid[0] < v.none[0] && o.every(x => /Beş yıl sonra tahmin/.test(x.later)) && CW.Events.DEFS.debt_plan.defIdx === 2, info: JSON.stringify(v) + ' ' + o[0].later };
+});
+
 // ---------- V0.11: yeni harita (geometri, tıklama, adlar; arayüz dosyaları DOM olmadan yüklenir) ----------
 const mapLoad = () => { const fs = require('fs'), vm = require('vm'), c = { CW, Math, console }; vm.createContext(c); for (const f of ['data/geo.js', 'data/regions.js', 'ui/earcut.js', 'ui/mapcolor.js', 'ui/mapgeo.js', 'ui/maplogic.js']) vm.runInContext(fs.readFileSync(__dirname + '/../src/' + f, 'utf8'), c, { filename: f }); return CW.MapGeo.load(); };
 T('V0.11: 187 toprak ve 94 bölge geometride var; simülasyon harita verisini okumaz', () => {

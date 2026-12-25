@@ -49,6 +49,8 @@
       usWeight: 9, usFloor: 25, usInv: 40,
       oilSupply: 0.6, oilWorld: 9000, // dünya petrol ticareti, 1953 (milyon $)
       toRub: 0.85, toFx: 0.55, toFxCap: 0.012, till: 0.004, sweepM: 1,
+      debtSteps: [0.4, 0.6, 0.8], debtGap: 48, debtDef: 0.03, // Maliye Bakanı'nın borç dosyası: eşikler, en kısa ara (ay), en az yıllık açık (GSYH payı)
+      cutDefense: 0.02, cutAid: 0.65, cutMonths: 60,
       wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
     },
     fx: {

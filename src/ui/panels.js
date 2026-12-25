@@ -105,7 +105,7 @@
     var ext = CW.Powers ? CW.Powers.extCost(s) : 0, org = Math.max(0, (B.exp.allies || 0) - sat - aid - ext), P = s.econ.P;
     var top = Object.keys(by).map(function (k) { return [k, by[k] * P]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
     var row = function (t, v) { return '<tr><td>' + t + '</td><td class="r">' + CW.fmt(v, 1) + '</td><td class="r muted">' + CW.fmt(v / 12, 2) + '</td></tr>'; };
-    var h = '<h4>Müttefikler ve dış yardım: ayrıntı</h4><table>' + row('Uydu ve bağımlı müttefiklerin giderleri (enerji, istikrar, savaş hasarı)', sat) + row('Anlaşmalardaki yardım, kredi ve askerî yardım maddeleri', aid * P) + row('Kuruluşlar (kalkınma fonları)', org) + (ext > 0.05 ? row('Dış müdahaleler', ext) : '') + '</table>';
+    var h = '<h4>Müttefikler ve dış yardım: ayrıntı</h4><table>' + row('Uydu ve bağımlı müttefiklerin giderleri (enerji, istikrar, savaş hasarı)', sat) + row('Anlaşmalardaki yardım, kredi ve askerî yardım maddeleri', aid * P) + row('Kuruluşlar (kalkınma fonları)', org) + (ext > 0.05 ? row('Dış müdahaleler', ext) : '') + (CW.Loop.aidMult(s) < 1 ? row('Tasarruf kararı (' + CW.ek(CW.dateStr(s.flags.aidCut), 'e') + ' kadar)', -(sat + aid * P) * (1 - CW.Loop.aidMult(s))) : '') + '</table>';
     if (top.length) h += '<div class="small muted">En çok yardım ve kredi giden ülkeler: ' + top.map(function (x) { var c = s.countries[x[0]]; return E(c ? c.name : x[0]) + ' ' + CW.fmt(x[1], 1); }).join(' · ') + ' (milyar ₽/yıl). Süresi biten yardım anlaşmalarını yenilemeyip ticaret ya da takas maddeleri koymak bu yükü azaltır.</div>';
     return h;
   };

@@ -163,6 +163,7 @@
       if (i.st === 'on' && i.id) { var h = s.countries[i.id]; if (!h || !h.alive) { L.gone(s, i, 'ülke ortadan kalktı', fc); return; } var y = L.yieldOf(s, i); i.got += y.fx / 12; i.gotG += y.goods / 12; }
     });
     if (fc) return;
+    if (s.t % 3 === 0) L.debtMonth(s);
     if (s.t % 6 === 0) L.review(s); if (s.t % 12 === 5) L.usInvest(s);
     if (S.inv.length > 160) S.inv = S.inv.filter(function (i) { return i.st !== 'gone' || s.t - i.end < 120; });
   };
@@ -247,4 +248,30 @@
     e.debt.filter(function (d) { return d.kind === 'dom' && d.auto && d.principal > 0; }).sort(function (a, b) { return b.rate - a.rate || (String(a.id) < String(b.id) ? -1 : 1); }).forEach(function (d) { var p = Math.min(left, d.principal); d.principal -= p; left -= p; if (d.principal < 1e-9) { d.principal = 0; d.left = 0; } });
     x -= left; e.treasury -= x; e.M += x * T().sweepM; e.debt = e.debt.filter(function (d) { return d.left > 0 && d.principal > 0; }); e.domDebt = CW.sum(e.debt, function (d) { return d.kind === 'dom' ? d.principal : 0; }); return x;
   };
+
+  // ---------- Maliye Bakanı'nın borç dosyası ----------
+  // Borç eşikleri geçilirken ve açık sürerken gelir (0,4 / 0,6 / 0,8; her eşik bir kez, borç eşiğin altına inerse yeniden). Kendiliğinden kesinti yapılmaz.
+  L.aidMult = function (s) { return s.flags.aidCut !== undefined && s.t < s.flags.aidCut ? T().cutAid : 1; };
+  L.debtRatio = function (s) { return (s.econ.domDebt || 0) / Math.max(1, s.econ.gdp * s.econ.P); };
+  L.CUTS = {
+    defense: function (s) { var P = s.econ.policy; P.defense = Math.max(0.03, P.defense - T().cutDefense); },
+    aid: function (s) { s.flags.aidCut = s.t + T().cutMonths; },
+    none: function () { }
+  };
+  // Seçeneğin beş yıl sonraki sonucu: rastgelelik yok, durum değişmez
+  L.debtView = function (s, k) { var F = CW.Forecast, c = F.clone(s); c.decisions = []; L.CUTS[k](c); E.computeBudget(c); for (var m = 0; m < 60; m++) F.step(c); return [CW.round(L.debtRatio(c), 3), CW.round(1 - c.econ.shortage, 3)]; };
+  L.debtMonth = function (s) {
+    var S = L.init(s), e = s.econ, g = Math.max(1, e.gdp * e.P), r = L.debtRatio(s), st = T().debtSteps, n = st.filter(function (x) { return r >= x; }).length;
+    if (S.dStep === undefined) S.dStep = 0; if (n < S.dStep && r < st[S.dStep - 1] - 0.05) S.dStep = n;
+    if (n <= S.dStep || !e.budget || e.budget.bal > -T().debtDef * g || s.crisis || (S.dT !== undefined && s.t - S.dT < T().debtGap) || !CW.Forecast || CW.Events.busy(s)) return;
+    S.dStep = n; S.dT = s.t; CW.Events.queue(s, 'debt_plan', { r: CW.round(r, 3), gap: CW.round(-e.budget.bal / g, 3), v: { defense: L.debtView(s, 'defense'), aid: L.debtView(s, 'aid'), none: L.debtView(s, 'none') } });
+  };
+  var after = function (x, k) { var v = x && x.v && x.v[k]; return v ? ' Beş yıl sonra tahmin: borç ekonominin ' + CW.ek('%' + CW.fmt(v[0] * 100), 'si') + ', raflar %' + CW.fmt(Math.floor(v[1] * 100)) + ' dolu.' : ''; };
+  CW.Events.DEFS.debt_plan = { id: 'debt_plan', cat: 'economy', critical: false, repeat: true, defIdx: 2, title: 'Maliye Bakanı: borç büyüyor', cond: function () { return false; },
+    text: function (s, x) { return 'İç borç ekonominin ' + CW.ek('%' + CW.fmt((x.r || 0) * 100), 'sine') + ' ulaştı ve bütçe her yıl ekonominin ' + CW.ek('%' + CW.fmt((x.gap || 0) * 100, 1), 'si') + ' kadar açık veriyor. Borç ekonominin %80\'ini aşınca yeni tahvile alıcı bulmak zorlaşır, açık para basılarak kapanır ve raflar boşalır. Bakanlık iki tasarruf yolu öneriyor.'; },
+    opts: function (s, x) { return [
+      { t: 'Savunmayı kıs (ekonominin 2 puanı)', ok: function (s2) { return s2.econ.policy.defense <= 0.035 ? 'Savunma zaten en alt düzeyde' : null; }, now: 'Ordu hoşnutsuz olur, askerî güç zamanla azalır.', later: 'Kesinti siz değiştirene kadar sürer.' + after(x, 'defense'), eff: function (s2) { L.CUTS.defense(s2); CW.Politics.factionShock(s2, { mil: -7, hard: -3, techno: 3 }); E.computeBudget(s2); CW.hist(s2, 'Borç yükü yüzünden savunma harcaması kısıldı.', 2, 'economy'); } },
+      { t: 'Müttefik yardımını üçte bir azalt (5 yıl)', ok: function (s2) { return L.aidMult(s2) < 1 ? 'Kesinti zaten yürürlükte' : null; }, now: 'Uydular ve yardım alan ülkeler güven kaybeder.', later: 'Beş yıl sonra yardım eski düzeyine döner.' + after(x, 'aid'), eff: function (s2) { L.CUTS.aid(s2); var ids = {}; E.allyCost(s2).forEach(function (a) { ids[a.id] = 1; }); if (CW.Diplomacy.suAidBy) Object.keys(CW.Diplomacy.suAidBy(s2)).forEach(function (id) { ids[id] = 1; }); Object.keys(ids).forEach(function (id) { if (s2.rel[id]) CW.remember(s2, id, 'SU', 'snub', -6, 'Moskova yardımı kıstı'); }); E.computeBudget(s2); CW.hist(s2, 'Borç yükü yüzünden müttefik yardımı kısıldı.', 2, 'economy'); } },
+      { t: 'Böyle devam et', now: 'Hiçbir şey kesilmez.', later: 'Borç büyümeyi sürdürürse bakanlık bir sonraki eşikte yeniden gelir.' + after(x, 'none'), eff: function () { } }
+    ]; } };
 })();
