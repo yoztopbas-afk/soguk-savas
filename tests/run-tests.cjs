@@ -2762,6 +2762,16 @@ T('V0.10.5: döviz tahmini saklanır; ay ya da politika değişince bir kez yeni
   for (let i = 0; i < 5; i++) F.nextRes(s); L.push(F.nextRuns - n); CW.Economy.setPolicy(s, 'wages', 1); F.nextRes(s); F.nextRes(s); L.push(F.nextRuns - n); run(s, 1); F.nextRes(s); L.push(F.nextRuns - n);
   return { ok: L.join() === '1,2,3', info: L.join(' → ') };
 });
+T('V0.10.5: aynı ay içinde rezerv ya da anlaşma maddesi değişince döviz tahmini yenilenir', () => {
+  const s = ng(1055), F = CW.Forecast; AP.autoDecide(CW, s); run(s, 14); const t0 = s.t, L = [], D = []; let taze = true;
+  const oku = () => { const n = F.nextRuns || 0, d = F.nextRes(s); F.nextRes(s); L.push((F.nextRuns || 0) - n); F.reset(); if (F.nextRes(s) !== d) taze = false; D.push(d); };
+  F.reset(); oku(); oku(); // değişiklik yok: ikinci okuma yeni hesap istemez
+  s.econ.reserves = 20; oku(); // döviz bitmek üzere: ithalat kısılır, tahmin de değişmeli
+  s.econ.reserves = 5000; oku();
+  const tr = { type: 'trade', from: 'SU', to: 'IND', lvl: 1, live: true }; s.treaties.push({ id: 'tk', status: 'active', start: s.t, months: 60, parties: ['SU', 'IND'], clauses: [tr] }); oku();
+  tr.lvl = 2; oku(); tr.type = 'aid'; tr.from = 'IND'; tr.to = 'SU'; tr.amt = 240; oku(); tr.amt = 480; oku(); // anlaşma sayısı hep aynı
+  return { ok: L.join() === '1,0,1,1,1,1,1,1' && taze && s.t === t0 && D[2] !== D[1] && D[7] > D[6] + 10, info: L.join(' ') + ' · ' + D.map(x => CW.fmt(x, 1)).join(' → ') };
+});
 T('V0.10.5: bütçe ve döviz dökümü aylıktır ve toplamı tutar; ruble yazımı', () => {
   const s = ng(1053); AP.autoDecide(CW, s); run(s, 14); const e = s.econ, B = e.budget, A = CW.Advisor, sum = o => Object.values(o).reduce((a, b) => a + b, 0);
   const tot = Math.abs(sum(B.rev) - B.R) < 1e-6 && Math.abs(sum(B.exp) - B.X) < 1e-6, b = A.breakdown(s, 'bal'), n = Object.keys(B.rev).concat(Object.keys(B.exp)).filter(k => Math.abs(B.rev[k] || B.exp[k] || 0) / 12 >= 0.0005).length;
