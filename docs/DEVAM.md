@@ -1,6 +1,6 @@
 # Başka bilgisayarda devam etme
 
-Bu dosya, projeyi yeni bir bilgisayarda sürdürecek Claude oturumu ve kullanıcı içindir. Son güncelleme: 24 Aralık 2026, dal `v0.10.4`.
+Bu dosya, projeyi yeni bir bilgisayarda sürdürecek Claude oturumu ve kullanıcı içindir. Son güncelleme: 25 Aralık 2026, dal `v0.10.5`.
 
 Dosya bir durum notudur, onay yerine geçmez: göndermek, PR açmak, birleştirmek, etiket ve Release için kullanıcının o oturumda onayı gerekir.
 
@@ -39,7 +39,7 @@ Oyun kayıtları tarayıcıda durur ve depoyla taşınmaz. Kullanıcı eski bilg
 
 1. `AGENTS.md`: geliştirme kuralları
 2. `docs/STATUS.md`: sürüm, son testler, bilinen sorunlar
-3. `docs/V0.10.4_CHANGELOG.md` (son sürüm), `docs/V0.10.3.1_CHANGELOG.md`, `docs/V0.10.3_CHANGELOG.md`, `docs/V0.10.2_CHANGELOG.md`, `docs/V0.10.1_CHANGELOG.md` ve `docs/V0.10_CHANGELOG.md` (V0.10'da yapılanlar, strateji ölçümü)
+3. `docs/V0.10.5_CHANGELOG.md` (son sürüm), `docs/V0.10.4_CHANGELOG.md`, `docs/V0.10.3.1_CHANGELOG.md`, `docs/V0.10.3_CHANGELOG.md`, `docs/V0.10.2_CHANGELOG.md`, `docs/V0.10.1_CHANGELOG.md` ve `docs/V0.10_CHANGELOG.md` (V0.10'da yapılanlar, strateji ölçümü)
 4. `docs/TASARIM_0.10.md` ve `docs/TASARIM_0.10.3.md`: tasarım
 
 ## 3. Kullanıcının tercihleri
@@ -53,15 +53,18 @@ Oyun kayıtları tarayıcıda durur ve depoyla taşınmaz. Kullanıcı eski bilg
 
 ## 4. Testler
 
-`.github/workflows/v010.yml`, `v0.10`, `v0.10.1`, `v0.10.2`, `v0.10.3`, `v0.10.3.1` ve `v0.10.4` dallarına her gönderimde 7 işi paralel çalıştırır: unit, history, scenarios, fuzz, hedefli, ui-smoke, ui-ek. Yaklaşık 4,5 dakika sürer.
+`.github/workflows/v010.yml`, `v0.10`, `v0.10.1`, `v0.10.2`, `v0.10.3`, `v0.10.3.1`, `v0.10.4` ve `v0.10.5` dallarına her gönderimde 7 işi paralel çalıştırır: unit, history, scenarios, fuzz, hedefli, ui-smoke, ui-ek. Yaklaşık 4,5 dakika sürer.
 
 - Commit mesajında `[kampanya]` varsa 24 strateji kampanyası da çalışır (8 oynayış × 3 tohum). Yalnız denge değişikliğinde gerekir.
 - `[katki]`: yalnız büyük anların katkısını (24 şans, açık/kapalı) ve uzay oynayışını ölçer.
+- `[arayuz]`: önceki etiketle aynı simülasyon mu, döviz tahmini, süre, eski kayıtlar ve üç çözünürlükte öncesi/sonrası görüntüler. Yeni sürümde iş akışındaki `v0.10.4` son etikete çevrilir.
 - Yalnız belge değiştiyse commit mesajına `[skip ci]` yazılabilir.
-- Sonuç: `gh run list --branch v0.10.4`, sonra `gh run view <numara>`.
+- Sonuç: `gh run list --branch v0.10.5`, sonra `gh run view <numara>`.
 - Kayıt uyumluluk testi (`tests/v0941-compat.cjs`) bu iş akışında yoktur; kayıt biçimine dokunulursa ayrıca çalıştırılır.
 
-Son koşu, `dfa715c` (çizgi hesabı düzeltmesi; son oyun kodu): 15 işin 15'i geçti, unit 389/389, 21 bant 0 sapma, 24 kampanya: https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51538205009
+V0.10.5'in son koşusu, `a8f8251`: 10 işin 10'u geçti, unit 407/407: https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51758683781
+
+V0.10.3'ün koşusu, `dfa715c` (çizgi hesabı düzeltmesi): 15 işin 15'i geçti, unit 389/389, 21 bant 0 sapma, 24 kampanya: https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51538205009
 
 Önceki iki koşu:
 
@@ -72,11 +75,15 @@ Son koşu, `dfa715c` (çizgi hesabı düzeltmesi; son oyun kodu): 15 işin 15'i 
 
 ## 5. Nerede kaldık
 
+### V0.10.5 (25 Aralık 2026)
+
+`v0.10.5` dalında bitti ve gönderildi: konsol renkleri, koyu deniz, yeni üst göstergeler. **Kaldı:** kullanıcının onayıyla `main`'e birleştirme, sonra ayrı onayla etiket ve Release.
+
 ### V0.10.4 (24 Aralık 2026)
 
 `v0.10.4` dalında bitti ve gönderildi: kutlama sahneleri, kalıcı katkılar, Yaklaşanlar, sade kıtlık dili. Sonuçlar `STATUS.md` ve `V0.10.4_CHANGELOG.md` içinde. Bu sürümde birim testi 403, arayüz kontrolü 78.
 
-**Kaldı:** kullanıcının onayıyla etiket ve Release (`main`'e birleşti, PR #11). V0.10.3.1'in etiketi ve Release'i var.
+`main`'e birleşti (PR #11), etiketi ve Release'i var. V0.10.3.1'in de var.
 
 **Fotoğraflar:** `src/img/` içinde yalnız WebP var. Orijinal PNG'ler depoya konmaz (kullanıcı isteği).
 
@@ -110,7 +117,7 @@ V0.10'un sekiz aşaması ve kullanıcı incelemesinden sonraki düzeltmeler bitt
 
 ### V0.10.3.1
 
-Beş düzeltme `v0.10.3.1` dalında bitti ve gönderildi: [V0.10.3.1_CHANGELOG.md](V0.10.3.1_CHANGELOG.md). PR #10 ile `main`'e birleşti; etiket ve Release kullanıcının onayını bekliyor.
+Beş düzeltme `v0.10.3.1` dalında bitti ve gönderildi: [V0.10.3.1_CHANGELOG.md](V0.10.3.1_CHANGELOG.md). PR #10 ile `main`'e birleşti; etiketi ve Release'i var.
 
 ### Önceki incelemenin durumu
 
@@ -124,9 +131,9 @@ Beş düzeltme `v0.10.3.1` dalında bitti ve gönderildi: [V0.10.3.1_CHANGELOG.m
 
 ## 6. Sıradaki işler
 
-**İlk yapılacak iş:** `git fetch`, `git switch main`, `git pull`. Kullanıcı onaylarsa `v0.10.3.1` etiketi ve Release yapılır.
+**İlk yapılacak iş:** `git fetch`, `git switch v0.10.5`, `git pull`. Kullanıcı onaylarsa V0.10.5 `main`'e birleştirilir.
 
-1. V0.10.3.1 yayımlandıktan sonra sıradaki sürümün konusu kullanıcıyla kararlaştırılır; yeni dal `main`'den açılır. Aşağıdaki maddeler açık konulardır.
+1. V0.10.5 yayımlandıktan sonra sıradaki sürümün konusu kullanıcıyla kararlaştırılır; yeni dal `main`'den açılır. Aşağıdaki maddeler açık konulardır.
 2. Blok krizlerinde Romanya hâlâ ilk sırada (%39); revizyonizm suçlaması çok seyrek.
 3. Sert Stalinist ve askerî botlar altı kampanyanın dördünde çöküyor (1982–1992). Değiştirmeden önce kullanıcının oynayıp görüş vermesi beklenir.
 4. Reformist ve uzlaşmacı oyunlarda yalnız 2 zincir çıkıyor.
