@@ -1,0 +1,77 @@
+# V0.11: yeni harita denetimi ve ekran görüntüleri.
+#   python3 tests/ui-harita.py [html]
+# GitHub'da ekran kartı yok; WebGL 2 yazılımla (SwiftShader) çalışır. Bu yüzden kare hızı burada ÖLÇÜLMEZ (oyundaki "Harita hız testi").
+import sys, os, json
+from pathlib import Path
+from playwright.sync_api import sync_playwright
+root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+html = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(root, 'dist', 'soguk-savas.html')
+out = os.path.join(root, 'validation'); os.makedirs(out, exist_ok=True)
+res = []
+def check(n, ok, info=''): res.append(ok); print(('GEÇTİ ' if ok else 'KALDI ') + n + (' — ' + str(info) if info != '' else ''), flush=True)
+MODES = ['political', 'influence', 'diplomatic', 'economic', 'military', 'crisis', 'internal', 'risk', 'regional', 'poles']
+START = "(function(){CW.UI.newGame('malenkov',1953);CW.UI.closeModal();})()"
+SEE = "(function(lon,lat,R){var v=CW.MapGL.view(),r=Math.PI/180;['now','to'].forEach(function(k){v[k].lon=lon*r;v[k].lat=lat*r;v[k].R=R;});})"
+# Her toprağın içinden bir nokta: önce o noktaya bakılır, sonra ekranın o noktası tıklanır
+CLICK = """(function(){var G=CW.MapGL,M=CW.MapGeo,bad=[],n=0,see=%s,seen={};M.PC.forEach(function(p,i){if(p.t==='x')return;var q=M.inside(i);if(!q)return;seen[p.t]=1;n++;
+ see(q[0],q[1],1500);var a=G.prj(q[0],q[1]),j=G.pick(a[0]+0,a[1]);if(j<0||M.PC[j].t!==p.t)bad.push(p.t+(p.r?'/'+p.r:'')+'→'+(j<0?'deniz':M.PC[j].t));});return {n:n,t:Object.keys(seen).length,bad:bad};})()""" % SEE
+NAMES = """(function(){var G=CW.MapGL,M=CW.MapGeo,N=G.names(),K=G.keys(),o=[],n=0;Object.keys(N).forEach(function(k){var l=N[k].l;if(!l)return;n++;var out=0,tot=0;N[k].g.forEach(function(c){if(c.c===' ')return;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(d){var q=M.unrot(l,c.x+d[0]*c.w/2,l.y+d[1]*l.s*0.33),i=M.at(q[0],q[1]);tot++;if(i<0||K[i]!==k)out++;});});if(out)o.push([N[k].nm,out,tot]);});return {n:n,out:o.sort(function(a,b){return b[1]/b[2]-a[1]/a[2]})};})()"""
+SNAP = "(function(){var N=CW.MapGL.names();return JSON.stringify(['POL','CSK','HUN'].map(function(k){return N[k]&&N[k].l}))+CW.MapGL.keys().join()+CW.Map.fillOf('SVK')})()"
+def fresh(b, W, H, init=None):
+    pg = b.new_page(viewport={'width': W, 'height': H}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    if init: pg.add_init_script(init)
+    pg.goto(Path(html).as_uri()); pg.wait_for_timeout(300); pg.evaluate(START); pg.wait_for_timeout(400); return pg, errs
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--enable-unsafe-swiftshader']); pg, errs = fresh(b, 1366, 768)
+    check('WebGL 2 harita açılır', pg.evaluate("CW.Map.gl&&CW.MapGL.on&&!document.getElementById('mapgl').hidden"))
+    pg.wait_for_function("CW.MapGL.relief", timeout=60000); check('kabartma yüklendi', True)
+    pg.evaluate("CW.MapGL.jump()"); pg.wait_for_timeout(1500)
+    f = pg.evaluate("CW.MapGL.frames"); pg.wait_for_timeout(1500); check('hareket yokken çizim yapılmaz', pg.evaluate("CW.MapGL.frames") == f, pg.evaluate("CW.MapGL.frames") - f)
+    for T, ad in [(0, 'düz'), (1, 'küre')]:
+        pg.evaluate("CW.MapGL.setT(%d);CW.MapGL.jump()" % T); r = pg.evaluate(CLICK); check('her toprağın içi doğru ülkeyi seçer (%s)' % ad, not r['bad'], '%d parça, %d toprak %s' % (r['n'], r['t'], r['bad'][:20]))
+        t = pg.evaluate(SEE + "(-175,66,600)||(function(){var a=CW.MapGL.prj(-175,66),i=CW.MapGL.pick(a[0],a[1]);return i<0?'deniz':CW.MapGeo.PC[i].t})()"); check('Çukotka (180° ötesi) %s haritada SSCB' % ad, t == 'R_FEA', t)
+    pg.evaluate("CW.MapGL.setT(0);CW.MapGL.fit();CW.MapGL.jump()")
+    q = pg.evaluate("(function(){CW.Map.focus('TUR',5);CW.MapGL.jump();var a=CW.MapGL.prj(34,39),r=document.getElementById('mapgl').getBoundingClientRect();return [r.left+a[0],r.top+a[1]]})()"); pg.mouse.click(*q); pg.wait_for_timeout(200)
+    check('fareyle tıklanan ülkenin dosyası açılır', 'Türkiye' in pg.locator('#side').inner_text()[:200])
+    r = pg.evaluate("(function(){var v=CW.MapGL.view(),a=v.now.lon;return a})()"); pg.mouse.move(q[0], q[1]); pg.mouse.down(); pg.mouse.move(q[0] - 60, q[1], steps=4); pg.mouse.up(); pg.wait_for_timeout(200); check('sürükleyince harita kayar', pg.evaluate("CW.MapGL.view().now.lon") > r + 0.01)
+    k0 = pg.evaluate("CW.MapGL.k()"); pg.mouse.wheel(0, -300); pg.wait_for_timeout(1200); check('tekerlek yakınlaştırır', pg.evaluate("CW.MapGL.k()") > k0 * 1.1)
+    # Adlar
+    r = pg.evaluate(NAMES); check('ülke adları yerleşti', r['n'] >= 140, r['n']); print('BİLGİ harfi sınırdan taşan adlar: %d / %d — %s' % (len(r['out']), r['n'], ', '.join('%s %d/%d' % tuple(x) for x in r['out'])), flush=True)
+    check('adların en az %95\'i tamamen kendi sınırında', len(r['out']) <= r['n'] * 0.05, len(r['out']))
+    a = pg.evaluate(SNAP); pg.evaluate("CW.UI.s.terr.SVK='POL';CW.Map.recolor();CW.MapGL.jump()"); c = pg.evaluate(SNAP); pg.evaluate("CW.UI.s.terr.SVK='CSK';CW.Map.recolor();CW.MapGL.jump()"); d = pg.evaluate(SNAP)
+    check('toprak el değiştirince ad, renk ve sınır yenilenir; geri dönünce aynısı gelir', a != c and a == d)
+    # Talep çerçevesi, savaş, hatlar
+    n0 = pg.evaluate("(CW.Map.setMode('political'),CW.MapGL.claimed)"); pg.evaluate("CW.UI.s.wars.push({id:'tw',name:'Deneme',active:true,a:['IRQ'],b:['IRN'],terr:[{id:'IRN',ctrl:0.4}],suLevel:0});CW.Map.recolor()"); n1 = pg.evaluate("CW.MapGL.claimed"); z = pg.evaluate("CW.MapGL.fronts")
+    n2 = pg.evaluate("(CW.Map.setMode('influence'),CW.MapGL.claimed)"); pg.evaluate("CW.Map.setMode('political');CW.Map.focus('IRQ',5);CW.MapGL.jump()"); pg.wait_for_timeout(200); pg.screenshot(path=os.path.join(out, 'harita-talep.png')); n3 = pg.evaluate("(CW.UI.s.wars.pop(),CW.Map.recolor(),CW.MapGL.claimed)")
+    check('talep çerçevesi yalnız savaş sürerken ve Siyasi/Krizler sekmesinde', [n0, n1, n2, n3] == [0, 1, 0, 0], [n0, n1, n2, n3]); check('cephe çizgisi kontrol oranından çizilir', z >= 1, z)
+    f0 = pg.evaluate("(CW.Map.setMode('economic'),CW.MapGL.flowCount())"); f1 = pg.evaluate("(function(){var s=CW.UI.s;s.treaties.push({id:'t1',status:'active',parties:['SU','IND'],clauses:[{type:'trade'}]});CW.Map.recolor();var a=CW.MapGL.flowCount();CW.UI.H.ecoShow({dataset:{v:'trade'}});var b=CW.MapGL.flowCount();CW.UI.H.ecoShow({dataset:{v:'trade'}});s.treaties.pop();CW.Map.recolor();return [a,b,CW.MapGL.flowCount()]})()")
+    check('ticaret hatları yalnız yürürlükteki anlaşmadan gelir, düğmeyle gizlenir', f1 == [f0 + 1, 0, f0], [f0, f1])
+    r = pg.evaluate("(function(){var s=CW.UI.s,a=CW.MapLogic.sites(s).length,t=s.t;s.t=t+12*40;var b=CW.MapLogic.sites(s).length;s.t=t;return [a,b,CW.MapLogic.sites(s).some(function(p){return p.yil>1953})]})()"); check('üretim merkezleri kendi yılından önce görünmez', r[0] < r[1] and not r[2], r)
+    pg.evaluate("CW.Map.click('TUR','TUR_S')"); check('tıklanan bölge yan panelde tek satır', pg.locator('#regLine').count() == 1, pg.evaluate("document.getElementById('regLine')&&document.getElementById('regLine').textContent"))
+    # Bağlam kaybı
+    pg.evaluate("CW.MapGL.lose.loseContext()"); pg.wait_for_timeout(500); x = pg.evaluate("[CW.Map.gl,document.querySelectorAll('#map path.t').length]"); pg.evaluate("CW.UI.advanceCore&&CW.UI.advanceCore();CW.UI.closeModal();CW.Map.setMode('political')"); pg.evaluate("CW.MapGL.lose.restoreContext()"); pg.wait_for_timeout(2500)
+    check('ekran kartı bağlantısı kopunca yedek harita, dönünce yeni harita', x[0] is False and x[1] >= 187 and pg.evaluate("CW.Map.gl&&CW.MapGL.on"), x)
+    # Seçim hatırlanır
+    pg.evaluate("CW.MapGL.setT(1)"); pg.reload(); pg.wait_for_timeout(300); pg.evaluate(START); check('küre seçimi yeniden açılışta hatırlanır', pg.evaluate("CW.MapGL.view().to.T") == 1 and 'harita' not in pg.evaluate("Object.keys(CW.UI.s).join()"))
+    check('JavaScript hatası yok (WebGL)', not errs, errs[:3]); pg.close()
+    # WebGL kapalı
+    pg, errs = fresh(b, 1366, 768, "(function(){var g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t){return t==='webgl2'?null:g.apply(this,arguments)}})()")
+    x = pg.evaluate("[CW.Map.gl,document.querySelectorAll('#map path.t').length,document.getElementById('proj').hidden]"); check('WebGL yoksa yedek SVG harita açılır, Düz/Küre gizlenir', x[0] is False and x[1] >= 187 and x[2], x)
+    F = set()
+    for m in MODES: pg.evaluate("CW.Map.setMode('%s')" % m); F.add(pg.evaluate("CW.Map.el.IND.getAttribute('fill')")); pg.wait_for_timeout(40)
+    check('yedek haritada bütün sekmeler çalışır', len(F) >= 5, len(F)); pg.evaluate("CW.Map.setMode('influence');CW.Map.click('IND');CW.Map.focus('IND',4)"); pg.wait_for_timeout(300); check('yedek haritada seçim', 'Hindistan' in pg.locator('#side').inner_text()[:200]); pg.screenshot(path=os.path.join(out, 'harita-yedek.png'))
+    pg.evaluate("(function(){for(var i=0;i<3;i++){CW.UI.advanceCore();CW.UI.closeModal();}})()"); check('JavaScript hatası yok (yedek)', not errs, errs[:3]); pg.close()
+    # Görüntüler ve ölçüler
+    for W, H in [(1366, 768), (1537, 864), (1920, 1080)]:
+        pg, errs = fresh(b, W, H); tag = '%dx%d' % (W, H); pg.wait_for_function("CW.MapGL.relief", timeout=60000)
+        r = pg.evaluate("""(function(){CW.UI.side('ussr');var B=function(e){return e.getBoundingClientRect()},m=document.querySelectorAll('.mode'),bar=B(document.getElementById('modebar')),z=B(document.getElementById('zoom')),l=B(m[m.length-1]),N=document.querySelector('#bNews .blist'),nb=B(N),bn=[].filter.call(N.querySelectorAll('.bn'),function(x){return B(x).left<nb.right-2});
+          return {n:m.length,last:l.right<=bar.right+1&&bar.right<=z.left,rows:Math.round((bar.height)/ (B(m[0]).height)),cut:bn.filter(function(x){return B(x).right>nb.right+1}).length,see:bn.length}})()""")
+        check(tag + ' bütün harita sekmeleri görünür, düğmelerle çakışmaz', r['n'] == 10 and r['last'], r); check(tag + ' haberlerde yarım sütun yok', r['cut'] == 0, r['see'])
+        pg.evaluate("CW.UI.s.treaties.push({id:'t1',status:'active',parties:['SU','IND'],clauses:[{type:'trade'}]},{id:'t2',status:'active',parties:['SU','POL'],clauses:[{type:'credit'}]},{id:'t3',status:'active',parties:['USA','JPN'],clauses:[{type:'trade'}]})"); pg.wait_for_timeout(2500)
+        for T, ad in [(0, 'duz'), (1, 'kure')]:
+            for m in MODES:
+                pg.evaluate("CW.MapGL.setT(%d,true);CW.Map.setMode('%s');CW.MapGL.fit();CW.MapGL.jump()" % (T, m)); pg.wait_for_timeout(600 if m == 'economic' else 150); pg.screenshot(path=os.path.join(out, 'harita-%s-%s-%s.png' % (ad, m, tag)))
+        pg.evaluate("CW.MapGL.setT(0,true);CW.Map.setMode('political');CW.Map.focus('AUT',9);CW.MapGL.jump()"); pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(out, 'harita-yakin-%s.png' % tag)); check(tag + ' JavaScript hatası yok', not errs, errs[:2]); pg.close()
+    b.close()
+print('Toplam: %d geçti, %d kaldı' % (sum(res), len(res) - sum(res)))
+sys.exit(0 if all(res) else 1)

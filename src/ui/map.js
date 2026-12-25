@@ -109,7 +109,7 @@
     return Object.keys(s.terr).filter(function (t) { return s.terr[t] === owner && !s.colonies[t]; });
   };
   Mp.select = function (tid) {
-    var s = CW.UI.s; if (!Mp.keepR && tid !== Mp.sel) Mp.rsel = ''; Mp.sel = tid;
+    var s = CW.UI.s; if (Mp.gl && !Mp.keepR) Mp.rsel = ''; Mp.sel = tid;
     if (Mp.gl) { CW.MapGL.update(); if (tid && s && CW.UI.runHooks) CW.UI.runHooks('mapSelect', tid); return; }
     Object.keys(Mp.el).forEach(function (k) { Mp.el[k].classList.remove('sel'); });
     clear(Mp.gS); if (!tid || !s) return;

@@ -1,7 +1,7 @@
 name: V0.10 dogrulama
 on:
   push:
-    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5']
+    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5', 'v0.11']
 permissions:
   contents: read
 concurrency:
@@ -24,6 +24,7 @@ jobs:
           - { ad: fuzz, komut: "node tests/fuzz.cjs 3 420" }
           - { ad: hedefli, komut: "for t in comment-lint statesmanship treaty-integrity diplomatic-protocols v0941-treaties v0941-treasury; do echo \"== $t\"; node tests/$t.cjs || exit 1; done" }
           - { ad: ui-smoke, ui: true, komut: "python3 tests/ui-smoke.py" }
+          - { ad: ui-harita, ui: true, komut: "python3 tests/ui-harita.py" }
           - { ad: ui-ek, ui: true, komut: "for t in ui-v093 ui-v094 ui-v0941; do echo \"== $t\"; python3 tests/$t.py || exit 1; done" }
     steps:
       - uses: actions/checkout@v4
@@ -56,7 +57,7 @@ jobs:
             validation/
             tests/*results.txt
           retention-days: 14
-  # V0.10.5: [arayuz] ya da [kampanya] — V0.10.4 ile aynı oyun: simülasyon özeti, süre, döviz tahmini, eski kayıtlar ve öncesi/sonrası görüntüler.
+  # V0.11: [arayuz] ya da [kampanya] — V0.10.5 ile aynı oyun: simülasyon özeti, süre, döviz tahmini, eski kayıtlar ve öncesi/sonrası görüntüler.
   karsilastir:
     if: contains(github.event.head_commit.message, '[arayuz]') || contains(github.event.head_commit.message, '[kampanya]')
     name: karsilastir-${{ matrix.ad }}
@@ -66,9 +67,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ad: sim, komut: "node tools/compare-sim.cjs ../v0.10.4 . 120 7,101,303 && node tools/compare-saves.cjs . ../v0.9.7.1 ../v0.10.1 ../v0.10.4" }
-          - { ad: once, ui: true, komut: "node ../v0.10.4/tools/build.cjs && python3 tests/ui-tema.py ../v0.10.4/dist/soguk-savas.html once --yalniz-goruntu" }
-          - { ad: sonra, ui: true, komut: "node ../v0.10.4/tools/build.cjs && node tools/build.cjs && python3 tests/ui-tema.py dist/soguk-savas.html sonra --hiz ../v0.10.4/dist/soguk-savas.html" }
+          - { ad: sim, komut: "node tools/compare-sim.cjs ../v0.10.5 . 120 7,101,303 && node tools/compare-saves.cjs . ../v0.9.7.1 ../v0.10.1 ../v0.10.4 ../v0.10.5" }
+          - { ad: once, ui: true, komut: "node ../v0.10.5/tools/build.cjs && python3 tests/ui-tema.py ../v0.10.5/dist/soguk-savas.html once --yalniz-goruntu" }
+          - { ad: sonra, ui: true, komut: "node ../v0.10.5/tools/build.cjs && node tools/build.cjs && python3 tests/ui-tema.py dist/soguk-savas.html sonra --hiz ../v0.10.5/dist/soguk-savas.html" }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -77,7 +78,7 @@ jobs:
         with:
           node-version: '22'
       - name: Eski surumler
-        run: for v in v0.9.7.1 v0.10.1 v0.10.4; do git worktree add ../$v refs/tags/$v; done
+        run: for v in v0.9.7.1 v0.10.1 v0.10.4 v0.10.5; do git worktree add ../$v refs/tags/$v; done
       - name: Tarayici
         if: matrix.ui
         run: python3 -m pip install playwright && python3 -m playwright install --with-deps chromium

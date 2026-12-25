@@ -12,7 +12,7 @@ def check(name, ok, info=''):
 
 def run(W, H):
     with sync_playwright() as p:
-        b = p.chromium.launch(); pg = b.new_page(viewport={'width': W, 'height': H})
+        b = p.chromium.launch(args=["--enable-unsafe-swiftshader"]); pg = b.new_page(viewport={'width': W, 'height': H})
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
@@ -87,11 +87,11 @@ def run(W, H):
         # Harita modları
         modes = pg.locator('.mode'); fills = set()
         for i in range(modes.count()):
-            modes.nth(i).click(); pg.wait_for_timeout(80); fills.add(pg.evaluate("CW.Map.el.IND.getAttribute('fill')"))
+            modes.nth(i).click(); pg.wait_for_timeout(80); fills.add(pg.evaluate("CW.Map.fillOf('IND')"))
         check(tag + ' harita modları farklı veri gösterir', len(fills) >= 5, '%d farklı renk (Hindistan)' % len(fills))
         # V0.9: bölgesel ilişkiler ve kutuplar katmanları
         pg.evaluate("CW.Map.setMode('regional'); CW.Map.click('TUR')"); pg.wait_for_timeout(120)
-        lg = pg.evaluate("document.getElementById('legend').textContent"); f_tur = pg.evaluate("CW.Map.el.TUR.getAttribute('fill')")
+        lg = pg.evaluate("document.getElementById('legend').textContent"); f_tur = pg.evaluate("CW.Map.fillOf('TUR')")
         pg.evaluate("CW.Map.setMode('poles')"); pg.wait_for_timeout(80); lg2 = pg.evaluate("document.getElementById('legend').textContent")
         check(tag + ' V0.9: harita "Bölgesel ilişkiler" seçili ülkeye göre, "Kutuplar" çok kutuplu nüfuzu gösterir', 'Türkiye için' in lg and f_tur == '#3A3F44' and 'Batı ittifakları' in lg2, f_tur)
         bk = pg.evaluate("(()=>{const U=CW.UI;const ids=U.bookChapters(U.s).map(x=>x[0]);const live=ids.indexOf('arsiv')<0&&ids.indexOf('dunya')>=0;const keep=U.s.over;U.s.over={title:'t',text:'t'};const ids2=U.bookChapters(U.s).map(x=>x[0]);const a=U.archBook(U.s);U.s.over=keep;return live&&ids2.indexOf('arsiv')>=0&&a.indexOf('arşivler açıldı')>=0;})()")

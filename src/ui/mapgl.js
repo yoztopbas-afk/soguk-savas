@@ -24,7 +24,7 @@
       'float cub(vec2 u){vec2 z=vec2(textureSize(H,0)),p=u*z-.5,f=fract(p);p-=f;vec2 a=1./6.*(1.-f)*(1.-f)*(1.-f),b=2./3.-.5*f*f*(2.-f),d=1./6.*f*f*f,c=1.-a-b-d,s=a+b,t=c+d,m=(p-.5+b/s)/z,n=(p+1.5+d/t)/z;' +
       'return mix(mix(textureLod(H,n,0.).r,textureLod(H,vec2(m.x,n.y),0.).r,s.x),mix(textureLod(H,vec2(n.x,m.y),0.).r,textureLod(H,m,0.).r,s.x),s.y);}\n' +
       'float band(float x,float w){float t=fract(x/D/w);return smoothstep(0.,.12,t)*(1.-smoothstep(.36,.48,t));}\n' +
-      'void main(){' + HID + 'vec4 pc=texelFetch(P,ivec2(id,0),0),w1=texelFetch(P,ivec2(id,1),0),w2=texelFetch(P,ivec2(id,2),0);vec3 c=pc.rgb;' +
+      'void main(){' + HID + 'vec4 pc=texelFetch(P,ivec2(id,0),0),w1=texelFetch(P,ivec2(id,1),0),w2=texelFetch(P,ivec2(id,2),0);vec3 c=pc.rgb;c=.93*mix(vec3(dot(c,vec3(.299,.587,.114))),c,1.1);' +
       'if(pc.a>1.5)c=mix(c,vec3(.10,.14,.19),.5*band(gl_FragCoord.x+gl_FragCoord.y,7.));else if(pc.a>.5)c=mix(c,vec3(1.,.98,.94),.34*band(gl_FragCoord.x-gl_FragCoord.y,9.));' + // işgal koyu, sömürge açık tarama
       'float sd=dot(g,w1.xy)-w1.z,px=sd/max(fwidth(sd),1e-9);' +
       'if(w1.w>.5){c=mix(c,vec3(.48,.07,.09),.42*band(gl_FragCoord.x+gl_FragCoord.y,8.));c=mix(c,w2.rgb,.66*(1.-smoothstep(-.7,.7,px)));}' +
@@ -57,7 +57,7 @@
   // Örneklenmiş çizgi tamponu: alanlar 4'er sayılık (çizgi: 1, hat: 2)
   var inst = function (name, parts) { V[name] = vao(function () { att(0, 2, QUAD); B[name] = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, B[name]); for (var i = 1; i <= parts; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, 4, gl.FLOAT, false, parts * 16, (i - 1) * 16); gl.vertexAttribDivisor(i, 1); } }); };
   var fill = function (name, data) { gl.bindBuffer(gl.ARRAY_BUFFER, B[name]); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW); };
-  var N = { coast: 0, state: 0, terr: 0, region: 0, sel: 0 };
+  var N = { coast: 0, state: 0, terr: 0, region: 0, sel: 0, rsel: 0 };
 
   var setup = function () {
     Object.keys(SRC).forEach(function (k) { P[k] = prog(SRC[k]); });
@@ -135,11 +135,11 @@
     var s = CW.UI.s; if (!s || !G.on) return; owners(s);
     var PC = Gm.PC, mode = Mp.mode, col = mode === 'political' || mode === 'influence', occ = Lg.occ(s), z = {}, ct = {}, sel = Mp.sel ? Mp.group(s, Mp.sel) : [];
     selSet = {}; sel.forEach(function (t) { selSet[t] = 1; });
-    arrows = [];
+    arrows = []; G.fronts = 0;
     Lg.zones(s).forEach(function (q) {
       var a = Gm.anc[q.t]; if (!a) return; var f = q.from && Gm.anc[q.from], b = Gm.anc[q.to] || a, k = Math.cos(a.lat * RAD), ux = 0, uy = -1;
       if (f) { var dx = wrap((b.lon - f.lon) * RAD) / RAD * k, dy = b.lat - f.lat, L = Math.hypot(dx, dy); if (L > 0.5) { ux = dx / L; uy = dy / L; } }
-      var bb = Gm.box(q.t), pr = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]].map(function (p) { return p[0] * k * ux + p[1] * uy; }), mn = Math.min.apply(null, pr), mx = Math.max.apply(null, pr), cut = mn + (mx - mn) * q.ctrl, front = q.ctrl > 0.03 && q.ctrl < 0.97;
+      var bb = Gm.box(q.t), pr = [[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]].map(function (p) { return p[0] * k * ux + p[1] * uy; }), mn = Math.min.apply(null, pr), mx = Math.max.apply(null, pr), cut = mn + (mx - mn) * q.ctrl, front = q.ctrl > 0.03 && q.ctrl < 0.97; if (front) G.fronts++;
       z[q.t] = [ux * k, uy, (q.ctrl > 0.02 ? cut : mn - 9) * RAD, front ? 2 : 1].concat(rgb(q.col), [k]);
       if (front && Math.abs(q.trend) > 0.004) { var dir = q.trend > 0 ? 1 : -1, cx0 = (bb[0] + bb[2]) / 2, cy0 = (bb[1] + bb[3]) / 2, m = cut - (cx0 * k * ux + cy0 * uy); arrows.push({ lon: cx0 + m * ux / k, lat: cy0 + m * uy, dx: ux * dir / k, dy: uy * dir, col: dir > 0 ? q.col : '#1E2B3A' }); }
     });
@@ -155,6 +155,7 @@
     if (!G.first) { G.first = true; for (var i = 0; i < PC.length; i++) for (var j = 0; j < 3; j++) tex[i * 4 + j] = goal[i * 3 + j]; }
     marks = Lg.marks(s, mode);
     put('sel', function (l) { var a = !!selSet[PC[l.a].t], b = l.b >= 0 && !!selSet[PC[l.b].t]; return a !== b; });
+    var ri = Mp.rsel && selSet[(Lg.region(Mp.rsel) || {}).t] ? Gm.RP[Mp.rsel] : -1; put('rsel', function (l) { return ri >= 0 && (l.a === ri) !== (l.b === ri); });
     claims(s); if (mode === 'economic') economy(s); redraw();
   };
   // Seçili toprak (ve seçili bölge daha çok) ile üzerine gelinen toprak aydınlanır; yalnız renk hedefi değişir
@@ -198,10 +199,10 @@
     line('coast', clamp(R / 42, 3, 14), 0.36, 0.5, 0.55, 0.22);
     off.forEach(function (o) { use(P.land, o); gl.uniform1i(P.land.u.P, 0); gl.uniform1i(P.land.u.H, 1); gl.uniform1f(P.land.u.D, dpr); gl.bindVertexArray(V.land); gl.drawArrays(gl.TRIANGLES, 0, tri.id.length); });
     var inner = Mp.mode === 'internal' || (Mp.mode === 'risk' && Mp.riskMetric === 'secession'); // cumhuriyet sınırı bu sekmelerde uzaktan da görünür
-    line('region', clamp(R / 900, 0.6, 1.1), 0.1, 0.09, 0.08, 0.3 * clamp((R - 330) / 250, 0, 1)); line('terr', clamp(R / 600, 0.7, 1.4), 0.1, 0.09, 0.08, inner ? 0.6 : 0.42 * clamp((R - 230) / 200, 0, 1));
+    line('region', clamp(R / 900, 0.8, 1.2), 0.1, 0.09, 0.08, 0.42 * clamp((R - 330) / 250, 0, 1)); line('terr', clamp(R / 600, 0.7, 1.4), 0.1, 0.09, 0.08, inner ? 0.6 : 0.42 * clamp((R - 230) / 200, 0, 1));
     line('state', clamp(R / 420, 0.8, 2), 0.1, 0.09, 0.08, 0.62); line('coast', clamp(R / 480, 0.7, 1.5), 0.06, 0.08, 0.1, 0.75);
+    line('sel', 4.2, 0.1, 0.09, 0.08, 0.85); line('sel', 2, 1, 1, 1, 1); line('rsel', 1.4, 1, 1, 1, 0.8);
     if (nC) flow('claim', nC, 1, 0, off, 2.6);
-    line('sel', 4.2, 0.1, 0.09, 0.08, 0.85); line('sel', 2, 1, 1, 1, 1);
     if (eco > 0.01 && nF) flow('flow', nF, eco, phase * 26, off, 3.4);
   };
   var flow = function (v, n, a, m, off, w) { gl.bindVertexArray(V[v]); off.forEach(function (o) { use(P.flow, o); gl.uniform1f(P.flow.u.W, w); gl.uniform1f(P.flow.u.A, a); gl.uniform1f(P.flow.u.M, m); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }); };
@@ -323,8 +324,8 @@
   };
   var benchStep = function (t, dt) {
     var b = bench; if (!b.t0) { b.t0 = b.p = t; return; } b.d.push(t - b.p); b.p = t; var e = (t - b.t0) / 1000; to.T = e > 4 ? 1 : 0; now.lon += dt * 0.0006; to.lon = now.lon; to.lat = 0.45 + Math.sin(e) * 0.25; to.R = 420 + Math.sin(e * 1.6) * 220; fix(to); if (e < 8) return;
-    var d = b.d.slice(20).sort(function (x, y) { return x - y; }), avg = d.reduce(function (x, y) { return x + y; }, 0) / d.length, p = d[Math.floor(d.length * 0.95)], x = gl.getExtension('WEBGL_debug_renderer_info'), g = x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'ekran kartı okunamadı';
-    bench = null; ['lon', 'lat', 'R', 'T'].forEach(function (n) { to[n] = b.keep[n]; }); G.bar(); Mp.setMode(b.mode);
+    var d = b.d.slice(Math.min(20, b.d.length >> 1)).sort(function (x, y) { return x - y; }), avg = d.reduce(function (x, y) { return x + y; }, 0) / d.length, p = d[Math.floor(d.length * 0.95)], x = gl.getExtension('WEBGL_debug_renderer_info'), g = x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : 'ekran kartı okunamadı';
+    bench = null; if (!d.length) d = [e * 1000]; ['lon', 'lat', 'R', 'T'].forEach(function (n) { to[n] = b.keep[n]; }); G.bar(); Mp.setMode(b.mode);
     b.done('Harita hız testi (V' + (CW.VERSION || '0.11') + '): ortalama ' + Math.round(1000 / avg) + ', en yavaş anlarda ' + Math.round(1000 / p) + ' kare/sn; ' + cv.width + '×' + cv.height + '; ' + g, 1000 / avg);
   };
 

@@ -21,7 +21,7 @@ AUDIT = r"""(function(){var lum=function(c){var v=c.slice(0,3).map(function(x){x
  var wide=[];['res','pbody','sbody','modal','bAgenda','bCabinet','legend'].forEach(function(i){var e=document.getElementById(i);if(e&&e.getClientRects().length&&e.scrollWidth>e.clientWidth+1){var R=e.getBoundingClientRect().left+e.clientWidth,q=[].filter.call(e.querySelectorAll('*'),function(x){return x.getBoundingClientRect().right>R+1}).pop();wide.push(i+' '+e.scrollWidth+'>'+e.clientWidth+' '+(q?q.tagName+' '+q.textContent.slice(0,30):''));}});if(document.documentElement.scrollWidth>innerWidth)wide.push('sayfa');
  return {low:Object.keys(low),cream:Object.keys(cream),wide:wide};})()"""
 def run(p, W, H):
-    b = p.chromium.launch(); pg = b.new_page(viewport={'width': W, 'height': H}); tag = '%dx%d' % (W, H); errs = []
+    b = p.chromium.launch(args=["--enable-unsafe-swiftshader"]); pg = b.new_page(viewport={'width': W, 'height': H}); tag = '%dx%d' % (W, H); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     def shot(n, **k): pg.wait_for_timeout(120); pg.screenshot(path=os.path.join(out, '%s-%s-%s.png' % (pre, n, tag)), **k)
     agg = {'low': set(), 'cream': set(), 'wide': set()}
@@ -65,7 +65,7 @@ def run(p, W, H):
     pg.evaluate("CW.UI.side('ussr')")
     for md in ['political', 'diplomatic', 'economic', 'military', 'crisis', 'internal', 'regional', 'poles', 'risk']: pg.evaluate("CW.Map.fitWorld();CW.Map.setMode('%s')" % md); shot('harita-' + md); audit('harita ' + md)
     pg.evaluate("CW.Map.setMode('influence')")
-    w = pg.evaluate("(function(){var s=CW.UI.s;s.wars.push({id:'tw',name:'Deneme savaşı',active:true,a:['IND'],b:['PAK'],terr:[{id:CW.UI.s.countries.PAK.terr[0],ctrl:0.45}],suLevel:0});CW.Map.recolor();CW.Map.focus(s.countries.PAK.terr[0],4);return document.querySelectorAll('#map .front').length;})()"); shot('cephe'); pg.evaluate("CW.UI.s.wars.pop();CW.Map.fitWorld();CW.Map.recolor()")
+    w = pg.evaluate("(function(){var s=CW.UI.s;s.wars.push({id:'tw',name:'Deneme savaşı',active:true,a:['IND'],b:['PAK'],terr:[{id:CW.UI.s.countries.PAK.terr[0],ctrl:0.45}],suLevel:0});CW.Map.recolor();CW.Map.focus(s.countries.PAK.terr[0],4);if(CW.Map.gl)CW.MapGL.jump();return CW.Map.gl===undefined?document.querySelectorAll('#map .front').length:CW.Map.gl?CW.MapGL.fronts:document.querySelectorAll('#map .front').length;})()"); shot('cephe'); pg.evaluate("CW.UI.s.wars.pop();CW.Map.fitWorld();CW.Map.recolor()")
     if not only: check(tag + ' cephe çizgisi koyu haritada açık zeminli çizilir', w >= 1 and w == pg.evaluate("1") * w, w)
     pg.evaluate("CW.UI.book&&CW.UI.book()"); pg.wait_for_timeout(100); shot('kitap'); audit('kitap'); pg.keyboard.press('Escape')
     pg.evaluate("CW.UI.manual&&CW.UI.manual()"); pg.wait_for_timeout(100); shot('kilavuz'); audit('kılavuz'); pg.keyboard.press('Escape')
@@ -76,13 +76,13 @@ def run(p, W, H):
         check(tag + ' JavaScript hatası yok', not errs, errs[:2])
     b.close()
 def speed(p):  # aynı makinede sırayla eski ve yeni: 3 tur, 60'ar ay; yerleşim dahil
-    b = p.chromium.launch(); L = {'eski': [], 'yeni': []}
+    b = p.chromium.launch(args=["--enable-unsafe-swiftshader"]); L = {'eski': [], 'yeni': []}
     for _ in range(3):
         for k, f in [('eski', os.path.abspath(hiz)), ('yeni', html)]:
             pg = b.new_page(viewport={'width': 1366, 'height': 768}); pg.goto(Path(f).as_uri()); pg.locator('#seedIn').fill('1953'); pg.locator('button', has_text='Yönetimi devral').click(); pg.wait_for_timeout(300); pg.evaluate("CW.UI.closeModal()"); pg.evaluate(PLAY % 12); L[k].append(pg.evaluate(PLAY % 60)); pg.close()
     b.close(); o = {k: sorted(v)[1] for k, v in L.items()}; print('Hız, ay başına (ortanca): eski %.1f ms → yeni %.1f ms · turlar %s' % (o['eski'], o['yeni'], {k: [round(x, 1) for x in v] for k, v in L.items()}), flush=True)
 with sync_playwright() as p:
     if hiz: speed(p)
-    for W, H in [(1366, 768), (1600, 900), (1920, 1080)]: run(p, W, H)
+    for W, H in [(1366, 768), (1537, 864), (1920, 1080)]: run(p, W, H)
 if not only: print('Toplam: %d geçti, %d kaldı' % (sum(res), len(res) - sum(res)))
 sys.exit(0 if all(res) else 1)

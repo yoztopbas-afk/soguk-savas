@@ -112,7 +112,7 @@ CW.PRODUCTION = [
   {"k":"petrol","n":"Hassi Mesud","lon":6.1,"lat":31.7,"yil":1958,"buyuk":1,"terr":"DZA","bolge":"DZA_S"},
   {"k":"petrol","n":"Nijer Deltası","lon":6.3,"lat":4.95,"yil":1958,"buyuk":1,"terr":"NGA","bolge":"NGA_B"},
   {"k":"petrol","n":"Kabinda","lon":12.35,"lat":-5.2,"yil":1968,"buyuk":0,"terr":"AGO","bolge":"AGO_C"},
-  {"k":"petrol","n":"Kuzey Denizi","lon":1.5,"lat":57.7,"yil":1975,"buyuk":1,"terr":"GBR"},
+  {"k":"petrol","n":"Kuzey Denizi","deniz":1,"lon":1.5,"lat":57.7,"yil":1975,"buyuk":1,"terr":"GBR"},
   {"k":"petrol","n":"Ploieşti","lon":26,"lat":44.95,"yil":1857,"buyuk":0,"terr":"ROU"},
   {"k":"petrol","n":"Daçin","lon":125,"lat":46.6,"yil":1960,"buyuk":1,"terr":"CHN","bolge":"CHN_M"},
   {"k":"petrol","n":"Sumatra (Minas)","lon":101.4,"lat":0.8,"yil":1952,"buyuk":0,"terr":"IDN","bolge":"IDN_S"},

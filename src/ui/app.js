@@ -60,7 +60,7 @@
       '<h3>İktidar geçişi: kimi destekliyorsunuz?</h3><div class="leaders">' + D.leaderChoices.map(function (l) { var c = D.characters.filter(function (x) { return x.id === l.id; })[0]; return '<div class="lc' + (pick === l.id ? ' on' : '') + '" data-a="pickLeader" data-v="' + l.id + '"><div class="lcpt">' + CW.Portrait.char(null, c, 54, 66) + '</div><h4>' + c.name + '</h4><div class="muted">' + c.note + ' · ' + (1953 - c.born) + ' yaşında</div><p class="small">' + l.pitch + '</p><div class="small">Başlangıç gücü: <b>' + l.power + '</b></div></div>'; }).join('') + '</div>' +
       '<div class="row" style="margin-top:14px"><label class="small">Dünya tohumu <input type="number" id="seedIn" value="' + seed + '" style="width:110px"></label><span class="sp"></span><button class="tbtn primary" data-a="newGame" style="height:36px;padding:0 18px">Yönetimi devral</button></div>' +
       '<h3>Kayıtlı oyunlar</h3><div class="row">' + (slots || '<span class="muted">Kayıt yok.</span>') + '<label class="btn sec">Dosyadan yükle<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label></div>' +
-      '<p class="muted small" style="margin-top:18px">Kısayollar: Boşluk = ayı ilerlet · Esc = paneli kapat · fare tekerleği = yakınlaştır · çift tıklama = yakınlaştır. Portreler yapay zekâ ile üretilmiş temsili illüstrasyonlardır, arşiv fotoğrafı değildir (Portre Paketi V2.0). Harita: Natural Earth 1:110m (kamu malı) üzerinden world-atlas (ISC); 1953 sınırları şematik olarak uyarlanmıştır.</p></div></div>';
+      '<p class="muted small" style="margin-top:18px">Kısayollar: Boşluk = ayı ilerlet · Esc = paneli kapat · fare tekerleği = yakınlaştır · çift tıklama = yakınlaştır. Portreler yapay zekâ ile üretilmiş temsili illüstrasyonlardır, arşiv fotoğrafı değildir (Portre Paketi V2.0). Harita: Natural Earth 1:10m sınırları ve gölgeli kabartması (kamu malı); üçgenleme earcut (ISC). 1953 sınırları şematik olarak uyarlanmıştır.</p></div></div>';
     $('start').classList.add('open');
     U.runHooks('start');
   };
@@ -256,7 +256,7 @@
     var a = el.dataset.c; if (a && U.H[a]) U.H[a](el, e);
   };
   // V0.8.8: günlüğe yazılmayan (yalnızca gezinme/önizleme) eylemler
-  U.LOG_SKIP = ['nav', 'proj', 'ecoShow', 'tab', 'goLink', 'budGo', 'planO', 'planA', 'warnImp', 'book', 'bookSec', 'bookClose', 'plogCopy', 'plogSave', 'plogSend', 'plogToggle'];
+  U.LOG_SKIP = ['nav', 'proj', 'ecoShow', 'mapBench', 'mapBenchCopy', 'tab', 'goLink', 'budGo', 'planO', 'planA', 'warnImp', 'book', 'bookSec', 'bookClose', 'plogCopy', 'plogSave', 'plogSend', 'plogToggle'];
   // V0.8.8: sayfa içi onay penceresi. window.confirm yayınlanan sayfada (sandbox) çalışmaz.
   // Kullanım: if (!U.conf('…')) return;  İlk çağrı pencereyi açar ve false döner; "Evet" denince aynı eylem yeniden çalışır ve bu kez true döner.
   U.conf = function (msg) {

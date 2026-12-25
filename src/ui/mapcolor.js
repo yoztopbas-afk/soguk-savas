@@ -9,12 +9,12 @@
   var scale3 = MC.scale3 = function (a, m, b, t) { return t < 0.5 ? mix(a, m, t * 2) : mix(m, b, (t - 0.5) * 2); };
   MC.C = {
     su: '#A32930', sat: '#C85B5F', ally: '#D78080', partner: '#E3AAA3', redOther: '#C99A86',
-    us: '#405D85', west: '#7894B2', westLean: '#A7B6C6', china: '#C98B2E', chinaLean: '#E2C38A',
+    us: '#405D85', west: '#7894B2', westLean: '#A7B6C6', china: '#A8794F', chinaLean: '#D3BBA0',
     sea: '#1F2937', land0: '#D9CBA6', none: '#CFC6B4', colonyMix: '#F2EBDD'
   };
   // Siyasi haritada ülkelerin kendi kimlik renkleri (dönem atlası tonları)
   var ATLAS = ['#C9B27C', '#A9B48A', '#C7A08A', '#B4A3B8', '#9FB0A2', '#D1B990', '#B9A27A', '#A6AFC0', '#C4AE9C', '#B8BE94', '#CDB0A2', '#AEB7A0'];
-  var IDENT = { SU: '#A32930', USA: '#405D85', GBR: '#B07A66', FRA: '#6F86A6', BRD: '#8E937C', DDR: '#B98C8C', CHN: '#D2A24E', JPN: '#D6BF97', IND: '#BFA463', ITA: '#9DAF83', ESP: '#D0B36D', TUR: '#B0907A', POL: '#C49AA6', YUG: '#9A8FB0', CAN: '#B26E6E', BRA: '#9CB07C', AUS: '#C7A46E', EGY: '#D5BE87', IRN: '#A6B48C', SWE: '#88A0B8', PRT: '#94A37A', BEL: '#B9A55F', NLD: '#C99A5E', ARG: '#8FB0C2', MEX: '#B39C78', IDN: '#C49F80', PAK: '#8EA88A', SAU: '#C5B079', CSK: '#A79BC0', HUN: '#B39A80', ROU: '#C2A275', BGR: '#9EB08E' };
+  var IDENT = { SU: '#A32930', USA: '#405D85', GBR: '#B07A66', FRA: '#6F86A6', BRD: '#8E937C', DDR: '#B98C8C', CHN: '#C0A07E', JPN: '#D6BF97', IND: '#BFA463', ITA: '#9DAF83', ESP: '#D0B36D', TUR: '#B0907A', POL: '#C49AA6', YUG: '#9A8FB0', CAN: '#B26E6E', BRA: '#9CB07C', AUS: '#C7A46E', EGY: '#D5BE87', IRN: '#A6B48C', SWE: '#88A0B8', PRT: '#94A37A', BEL: '#B9A55F', NLD: '#C99A5E', ARG: '#8FB0C2', MEX: '#B39C78', IDN: '#C49F80', PAK: '#8EA88A', SAU: '#C5B079', CSK: '#A79BC0', HUN: '#B39A80', ROU: '#C2A275', BGR: '#9EB08E' };
   MC.ident = function (id) { if (IDENT[id]) return IDENT[id]; return ATLAS[CW.hashStr(id) % ATLAS.length]; };
 
   MC.repOf = function (s, tid) { return Object.values(s.reps).filter(function (r) { return (r.terrs || [r.terr]).indexOf(tid) >= 0; })[0] || null; };

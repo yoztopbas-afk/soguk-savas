@@ -100,9 +100,14 @@ h4{font-size:13px;margin:10px 0 4px}
 #map .frontc{stroke:#F4F1EE;stroke-width:4.4;stroke-opacity:.9;vector-effect:non-scaling-stroke;fill:none;pointer-events:none}
 #map .front{stroke:#5A0C10;stroke-width:2.2;stroke-dasharray:5 3;vector-effect:non-scaling-stroke;fill:none;pointer-events:none}
 #map .warmark,#map .mk{pointer-events:none}
-#modebar{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:0;background:#4A1D22;border:1px solid var(--rule);max-width:calc(100% - 140px);overflow-x:auto;scrollbar-width:none}
+#modebar{position:absolute;left:8px;top:8px;display:flex;align-items:center;gap:0;background:#4A1D22;border:1px solid var(--rule);max-width:calc(100% - 122px)}
 #modebar .mlabel{font-size:11px;text-transform:uppercase;letter-spacing:.07em;color:var(--bone);padding:0 10px;white-space:nowrap}
-#modes{display:flex}
+#modes{display:flex;flex-wrap:wrap}
+/* V0.11: sekmelerin hepsi görünür; dar haritada önce aralık daralır, sığmazsa ikinci satıra geçer */
+#mapwrap{container:harita/inline-size}
+@container harita (max-width:1180px){ #modebar .mlabel{display:none} #modes .mode{padding:6px 7px;font-size:12px} }
+@container harita (max-width:1040px){ #modes .mode{padding:6px 4.5px;font-size:11.5px} }
+
 .mode{background:none;border:0;border-left:1px solid var(--rule);padding:6px 10px;cursor:pointer;font-size:12.5px;color:var(--bone);white-space:nowrap}
 .mode:hover{background:var(--bord)}
 .mode.on{background:#B8373E;color:#fff}
@@ -167,6 +172,8 @@ svg.flag.fi{display:inline-block;vertical-align:-2px;margin-right:5px;border:1px
 .topic .st{font-size:10.5px;padding:0 5px;border-radius:2px;white-space:nowrap;font-weight:600}
 .st.open{background:#D3E0C8;color:#2C461C}.st.cond{background:#EAD8C8;color:#6B3D0C}.st.closed{background:#EBCBC6;color:#7A1A1A}
 .topic .tt{flex:1}
+
+.regl{font-size:12.5px;line-height:1.4;background:var(--paper2);border-left:3px solid var(--red);padding:6px 9px;margin:0 0 9px}
 
 /* ---------- Alt şerit ---------- */
 #bottom{grid-column:2/4;grid-row:3;display:grid;grid-template-columns:1.75fr 1.15fr 1fr;background:var(--paper);border-top:1px solid var(--line);position:relative;min-height:0;overflow:hidden;z-index:13}
@@ -380,8 +387,13 @@ table.facts td{padding:5px 0;border-bottom:1px solid var(--line2)}
 .lpt svg,.pframe svg,.ptin svg{display:block;border:1px solid rgba(0,0,0,.4)}
 .ptin{display:inline-block;vertical-align:middle;margin-right:7px;line-height:0}
 .pframe{flex:none;line-height:0}
-#bNews .blist{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(170px,1fr);overflow-x:auto;overflow-y:hidden;gap:0}
-#bNews .bn{flex-direction:column-reverse;justify-content:flex-end;gap:3px;border-bottom:0;border-left:1px solid var(--line);padding:2px 12px;font-family:var(--serif);font-size:13.5px;line-height:1.25}
+/* V0.11: yalnız tam sığan haberler görünür (kenarda yarım sütun kalmaz), devamı kaydırılır */
+#bNews{container:haber/inline-size}
+#bNews .blist{display:grid;grid-auto-flow:column;grid-auto-columns:50%;overflow-x:auto;overflow-y:hidden;gap:0;scroll-snap-type:x mandatory}
+#bNews .bn{scroll-snap-align:start}
+@container haber (min-width:400px){ #bNews .blist{grid-auto-columns:calc(100%/3)} }
+@container haber (min-width:540px){ #bNews .blist{grid-auto-columns:25%} }
+#bNews .bn{flex-direction:column-reverse;justify-content:flex-end;gap:3px;border-bottom:0;border-left:1px solid var(--line);padding:2px 9px;font-family:var(--serif);font-size:13px;line-height:1.25}
 #bNews .bn:first-child{border-left:0;padding-left:2px}
 #bNews .bn .bd{width:auto;font-family:var(--sans);font-size:11.5px}
 .bcol>h3{font-size:14px;color:var(--ink);font-family:var(--serif);text-transform:none;letter-spacing:.01em}
