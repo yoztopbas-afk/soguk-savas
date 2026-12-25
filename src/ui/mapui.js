@@ -11,7 +11,7 @@
     if (!U.cur || U.cur.id !== 'save') return;
     $('pbody').insertAdjacentHTML('beforeend', '<h3>Harita hız testi</h3>' + (Mp.gl
       ? '<p class="small">Yaklaşık 8 saniye sürer: haritayı 200 ek hatla sürekli oynatır. Bitince sonuç tek satır olarak burada yazar. Oyununuzu değiştirmez.</p><div class="row">' + U.btn('Hız testini başlat', 'mapBench', {}, null, 'sm sec') + (RES ? U.btn('Sonucu kopyala', 'mapBenchCopy', {}, null, 'sm sec') : '') + '</div><div class="small" id="benchOut">' + E(RES) + '</div>'
-      : '<p class="small">Bu tarayıcıda WebGL 2 açık değil; yedek düz harita kullanılıyor. Hız testi yalnız yeni haritada çalışır.</p>'));
+      : '<p class="small">Bu tarayıcıda WebGL 2 ya da ekran kartı hızlandırması açık değil; yedek düz harita kullanılıyor. Hız testi yalnız yeni haritada çalışır.</p>'));
   });
   H.mapBench = function () { U.close(); U.stopAuto(); CW.MapGL.bench(function (txt) { RES = txt; U.open('save'); var o = $('benchOut'); if (o && o.scrollIntoView) o.scrollIntoView(); }); };
   H.mapBenchCopy = function () { U.copyText(RES, 'Sonuç'); };

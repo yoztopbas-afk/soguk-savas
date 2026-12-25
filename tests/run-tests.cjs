@@ -5,7 +5,9 @@ const results = []; let pass = 0, fail = 0;
 // V0.8.1: --quick (ya da QUICK=1) ile son ölçümde 1,5 saniyeden uzun süren testler atlanır (hızlı denetim seti)
 const QUICK = !!process.env.QUICK || process.argv.includes('--quick'); let skipped = 0; const SLOW = new Set();
 if (QUICK) { try { require('fs').readFileSync(__dirname + '/test-results.txt', 'utf8').split('\n').forEach(l => { const p = l.split(' | '); if (p.length >= 4 && +p[p.length - 1] > 1500) SLOW.add(p[1]); }); } catch (e) { } }
-function T(name, fn) { if (QUICK && SLOW.has(name)) { skipped++; return; } const t0 = Date.now(); try { const r = fn(); const ok = r === true || (r && r.ok); results.push([ok ? 'GEÇTİ' : 'KALDI', name, (r && r.info) || '', Date.now() - t0]); ok ? pass++ : fail++; } catch (e) { results.push(['HATA', name, e.message.split('\n')[0], Date.now() - t0]); fail++; } }
+// --parca 2/4: her dördüncü testten ikincisi (GitHub'da parçalar aynı anda çalışır; dördü birlikte bütün testlerdir)
+const PARCA = (process.argv.join(' ').match(/--parca (\d+)\/(\d+)/) || []).slice(1).map(Number); let sira = 0;
+function T(name, fn) { if (PARCA.length && sira++ % PARCA[1] !== PARCA[0] - 1) return; if (QUICK && SLOW.has(name)) { skipped++; return; } const t0 = Date.now(); try { const r = fn(); const ok = r === true || (r && r.ok); results.push([ok ? 'GEÇTİ' : 'KALDI', name, (r && r.info) || '', Date.now() - t0]); ok ? pass++ : fail++; } catch (e) { results.push(['HATA', name, e.message.split('\n')[0], Date.now() - t0]); fail++; } }
 const ng = (seed, leader) => CW.newGame({ seed: seed || 42, leader: leader || 'malenkov' });
 // V0.2: ay içi kritik olaylarda advance ayı yarıda durdurur; run() tam ay sayısı kadar ilerler.
 const run = (s, n, first) => { for (let i = 0; i < n && s.phase === 'play'; i++) CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x, first)); return s; };
@@ -2810,5 +2812,5 @@ T('V0.11: bölge satırı yalnız doğrulanmış bilgiyi ve başlamış talebi y
 });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
-if (!QUICK) require('fs').writeFileSync(__dirname + '/test-results.txt', results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
+if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
 process.exitCode = fail ? 1 : 0; // process.exit boruya yazılan uzun çıktıyı 64 KB'de kesiyordu; toplam satırı GitHub günlüğünde görünmüyordu

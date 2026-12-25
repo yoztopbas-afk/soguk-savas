@@ -334,7 +334,8 @@
   G.init = function (el) {
     if (typeof Path2D === 'undefined' || typeof ResizeObserver === 'undefined' || !CW.GEO) return false;
     wrapEl = el; cv = document.createElement('canvas'); cv.id = 'mapgl'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Dünya haritası');
-    try { gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
+    // Ekran kartı hızlandırması yoksa tarayıcı WebGL'i işlemciyle taklit eder ve oyun donar: o durumda yedek harita açılır (CW_HARITA_ZORLA yalnız testler içindir)
+    try { gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !window.CW_HARITA_ZORLA }); } catch (e) { gl = null; }
     if (!gl) return false;
     try { calm = matchMedia('(prefers-reduced-motion:reduce)').matches; Gm.load(); setup(); } catch (e) { console.error('WebGL harita kurulamadı; yedek harita açılıyor', e); return false; }
     ov = document.createElement('canvas'); ov.id = 'mapov'; ov.setAttribute('aria-hidden', 'true'); cx = ov.getContext('2d'); el.insertBefore(ov, el.firstChild); el.insertBefore(cv, ov);

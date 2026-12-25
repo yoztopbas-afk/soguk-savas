@@ -1,10 +1,10 @@
 # V0.10.5: görünüm denetimi ve ekran görüntüleri.
-#   python3 tests/ui-tema.py <html> <önek> [--yalniz-goruntu]
+#   python3 tests/ui-tema.py <html> <önek> [--yalniz-goruntu] [--boy 1366x768] [--hiz <eski html> [--yalniz-hiz]]
 # Üç çözünürlükte aynı oyunu açar; yatay taşma, ölçüler, metin kontrastı (en az 4,5), kalan sarımsı zemin, göstergeler ve ipuçları.
 import sys, os, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-html = os.path.abspath(sys.argv[1]); pre = sys.argv[2]; only = '--yalniz-goruntu' in sys.argv; hiz = sys.argv[sys.argv.index('--hiz') + 1] if '--hiz' in sys.argv else None
+html = os.path.abspath(sys.argv[1]); pre = sys.argv[2]; only = '--yalniz-goruntu' in sys.argv; hiz = sys.argv[sys.argv.index('--hiz') + 1] if '--hiz' in sys.argv else None; boy = sys.argv[sys.argv.index('--boy') + 1] if '--boy' in sys.argv else ''; ZORLA = 'window.CW_HARITA_ZORLA=true;'  # V0.11: görüntüler WebGL haritayla alınır
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'validation'); os.makedirs(out, exist_ok=True)
 res = []
 def check(n, ok, info=''): res.append(ok); print(('GEÇTİ ' if ok else 'KALDI ') + n + (' — ' + str(info) if info else ''), flush=True)
@@ -21,7 +21,7 @@ AUDIT = r"""(function(){var lum=function(c){var v=c.slice(0,3).map(function(x){x
  var wide=[];['res','pbody','sbody','modal','bAgenda','bCabinet','legend'].forEach(function(i){var e=document.getElementById(i);if(e&&e.getClientRects().length&&e.scrollWidth>e.clientWidth+1){var R=e.getBoundingClientRect().left+e.clientWidth,q=[].filter.call(e.querySelectorAll('*'),function(x){return x.getBoundingClientRect().right>R+1}).pop();wide.push(i+' '+e.scrollWidth+'>'+e.clientWidth+' '+(q?q.tagName+' '+q.textContent.slice(0,30):''));}});if(document.documentElement.scrollWidth>innerWidth)wide.push('sayfa');
  return {low:Object.keys(low),cream:Object.keys(cream),wide:wide};})()"""
 def run(p, W, H):
-    b = p.chromium.launch(args=["--enable-unsafe-swiftshader"]); pg = b.new_page(viewport={'width': W, 'height': H}); tag = '%dx%d' % (W, H); errs = []
+    b = p.chromium.launch(args=["--enable-unsafe-swiftshader"]); pg = b.new_page(viewport={'width': W, 'height': H}); tag = '%dx%d' % (W, H); errs = []; pg.add_init_script(ZORLA)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     def shot(n, **k): pg.wait_for_timeout(120); pg.screenshot(path=os.path.join(out, '%s-%s-%s.png' % (pre, n, tag)), **k)
     agg = {'low': set(), 'cream': set(), 'wide': set()}
@@ -79,10 +79,11 @@ def speed(p):  # aynı makinede sırayla eski ve yeni: 3 tur, 60'ar ay; yerleşi
     b = p.chromium.launch(args=["--enable-unsafe-swiftshader"]); L = {'eski': [], 'yeni': []}
     for _ in range(3):
         for k, f in [('eski', os.path.abspath(hiz)), ('yeni', html)]:
-            pg = b.new_page(viewport={'width': 1366, 'height': 768}); pg.goto(Path(f).as_uri()); pg.locator('#seedIn').fill('1953'); pg.locator('button', has_text='Yönetimi devral').click(); pg.wait_for_timeout(300); pg.evaluate("CW.UI.closeModal()"); pg.evaluate(PLAY % 12); L[k].append(pg.evaluate(PLAY % 60)); pg.close()
+            pg = b.new_page(viewport={'width': 1366, 'height': 768}); pg.add_init_script(ZORLA); pg.goto(Path(f).as_uri()); pg.locator('#seedIn').fill('1953'); pg.locator('button', has_text='Yönetimi devral').click(); pg.wait_for_timeout(300); pg.evaluate("CW.UI.closeModal()"); pg.evaluate(PLAY % 12); L[k].append(pg.evaluate(PLAY % 60)); pg.close()
     b.close(); o = {k: sorted(v)[1] for k, v in L.items()}; print('Hız, ay başına (ortanca): eski %.1f ms → yeni %.1f ms · turlar %s' % (o['eski'], o['yeni'], {k: [round(x, 1) for x in v] for k, v in L.items()}), flush=True)
 with sync_playwright() as p:
     if hiz: speed(p)
-    for W, H in [(1366, 768), (1537, 864), (1920, 1080)]: run(p, W, H)
+    for W, H in [(1366, 768), (1537, 864), (1920, 1080)]:
+        if '--yalniz-hiz' not in sys.argv and boy in ('', '%dx%d' % (W, H)): run(p, W, H)
 if not only: print('Toplam: %d geçti, %d kaldı' % (sum(res), len(res) - sum(res)))
 sys.exit(0 if all(res) else 1)

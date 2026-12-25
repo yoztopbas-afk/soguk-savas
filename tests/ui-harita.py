@@ -5,7 +5,9 @@ import sys, os, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-html = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(root, 'dist', 'soguk-savas.html')
+BOY = [(1366, 768), (1537, 864), (1920, 1080)]; arg = [a for a in sys.argv[1:] if not a.startswith('--')]; kisim = [a[2:] for a in sys.argv[1:] if a.startswith('--')]  # --islev, --1366x768 gibi parçalar GitHub'da aynı anda çalışır; parça yazılmazsa hepsi
+html = os.path.abspath(arg[0]) if arg else os.path.join(root, 'dist', 'soguk-savas.html')
+ZORLA = 'window.CW_HARITA_ZORLA=true;'  # yazılımla çizimde oyun normalde yedek haritayı açar; WebGL denetimi için zorlanır
 out = os.path.join(root, 'validation'); os.makedirs(out, exist_ok=True)
 res = []
 def check(n, ok, info=''): res.append(ok); print(('GEÇTİ ' if ok else 'KALDI ') + n + (' — ' + str(info) if info != '' else ''), flush=True)
@@ -17,12 +19,12 @@ CLICK = """(function(){var G=CW.MapGL,M=CW.MapGeo,bad=[],n=0,see=%s,seen={};M.PC
  see(q[0],q[1],1500);var a=G.prj(q[0],q[1]),j=G.pick(a[0]+0,a[1]);if(j<0||M.PC[j].t!==p.t)bad.push(p.t+(p.r?'/'+p.r:'')+'→'+(j<0?'deniz':M.PC[j].t));});return {n:n,t:Object.keys(seen).length,bad:bad};})()""" % SEE
 NAMES = """(function(){var G=CW.MapGL,M=CW.MapGeo,N=G.names(),K=G.keys(),o=[],n=0;Object.keys(N).forEach(function(k){var l=N[k].l;if(!l)return;n++;var out=0,tot=0;N[k].g.forEach(function(c){if(c.c===' ')return;[[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(d){var q=M.unrot(l,c.x+d[0]*c.w/2,l.y+d[1]*l.s*0.33),i=M.at(q[0],q[1]);tot++;if(i<0||K[i]!==k)out++;});});if(out)o.push([N[k].nm,out,tot]);});return {n:n,out:o.sort(function(a,b){return b[1]/b[2]-a[1]/a[2]})};})()"""
 SNAP = "(function(){var N=CW.MapGL.names();return JSON.stringify(['POL','CSK','HUN'].map(function(k){return N[k]&&N[k].l}))+CW.MapGL.keys().join()+CW.Map.fillOf('SVK')})()"
-def fresh(b, W, H, init=None):
+def fresh(b, W, H, init=ZORLA):
     pg = b.new_page(viewport={'width': W, 'height': H}); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     if init: pg.add_init_script(init)
     pg.goto(Path(html).as_uri()); pg.wait_for_timeout(300); pg.evaluate(START); pg.wait_for_timeout(400); return pg, errs
-with sync_playwright() as p:
-    b = p.chromium.launch(args=['--enable-unsafe-swiftshader']); pg, errs = fresh(b, 1366, 768)
+def islev(b):
+    pg, errs = fresh(b, 1366, 768)
     check('WebGL 2 harita açılır', pg.evaluate("CW.Map.gl&&CW.MapGL.on&&!document.getElementById('mapgl').hidden"))
     pg.wait_for_function("CW.MapGL.relief", timeout=60000); check('kabartma yüklendi', True)
     pg.evaluate("CW.MapGL.jump()"); pg.wait_for_timeout(1500)
@@ -61,8 +63,10 @@ with sync_playwright() as p:
     for m in MODES: pg.evaluate("CW.Map.setMode('%s')" % m); F.add(pg.evaluate("CW.Map.el.IND.getAttribute('fill')")); pg.wait_for_timeout(40)
     check('yedek haritada bütün sekmeler çalışır', len(F) >= 5, len(F)); pg.evaluate("CW.Map.setMode('influence');CW.Map.click('IND');CW.Map.focus('IND',4)"); pg.wait_for_timeout(300); check('yedek haritada seçim', 'Hindistan' in pg.locator('#side').inner_text()[:200]); pg.screenshot(path=os.path.join(out, 'harita-yedek.png'))
     pg.evaluate("(function(){for(var i=0;i<3;i++){CW.UI.advanceCore();CW.UI.closeModal();}})()"); check('JavaScript hatası yok (yedek)', not errs, errs[:3]); pg.close()
-    # Görüntüler ve ölçüler
-    for W, H in [(1366, 768), (1537, 864), (1920, 1080)]:
+    # Yazılımla taklit edilen WebGL'de oyun donmasın diye yedek harita açılır
+    pg, errs = fresh(b, 1366, 768, ''); check('ekran kartı hızlandırması yoksa yedek harita açılır', pg.evaluate("CW.Map.gl===false&&document.querySelectorAll('#map path.t').length>=187") and not errs, errs[:2]); pg.close()
+def goruntu(b, boy):
+    for W, H in boy:
         pg, errs = fresh(b, W, H); tag = '%dx%d' % (W, H); pg.wait_for_function("CW.MapGL.relief", timeout=60000)
         r = pg.evaluate("""(function(){CW.UI.side('ussr');var B=function(e){return e.getBoundingClientRect()},m=document.querySelectorAll('.mode'),bar=B(document.getElementById('modebar')),z=B(document.getElementById('zoom')),l=B(m[m.length-1]),N=document.querySelector('#bNews .blist'),nb=B(N),bn=[].filter.call(N.querySelectorAll('.bn'),function(x){return B(x).left<nb.right-2});
           return {n:m.length,last:l.right<=bar.right+1&&bar.right<=z.left,rows:Math.round((bar.height)/ (B(m[0]).height)),cut:bn.filter(function(x){return B(x).right>nb.right+1}).length,see:bn.length}})()""")
@@ -72,6 +76,10 @@ with sync_playwright() as p:
             for m in MODES:
                 pg.evaluate("CW.MapGL.setT(%d,true);CW.Map.setMode('%s');CW.MapGL.fit();CW.MapGL.jump()" % (T, m)); pg.wait_for_timeout(600 if m == 'economic' else 150); pg.screenshot(path=os.path.join(out, 'harita-%s-%s-%s.png' % (ad, m, tag)))
         pg.evaluate("CW.MapGL.setT(0,true);CW.Map.setMode('political');CW.Map.focus('AUT',9);CW.MapGL.jump()"); pg.wait_for_timeout(300); pg.screenshot(path=os.path.join(out, 'harita-yakin-%s.png' % tag)); check(tag + ' JavaScript hatası yok', not errs, errs[:2]); pg.close()
+with sync_playwright() as p:
+    b = p.chromium.launch(args=['--enable-unsafe-swiftshader']); boy = [x for x in BOY if not kisim or '%dx%d' % x in kisim]
+    if not kisim or 'islev' in kisim: islev(b)
+    if boy: goruntu(b, boy)
     b.close()
 print('Toplam: %d geçti, %d kaldı' % (sum(res), len(res) - sum(res)))
 sys.exit(0 if all(res) else 1)
