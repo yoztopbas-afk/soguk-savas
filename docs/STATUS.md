@@ -4,7 +4,7 @@
 
 Arayüz yenileme: konsol renkleri, koyu deniz, on üst gösterge, fareyle açılan dökümler, aylık bütçe ve yaklaşık döviz beklentisi. Simülasyon, denge ve kayıt şeması aynı. Ayrıntı, ölçümler ve bilinen eksikler: [V0.10.5_CHANGELOG.md](V0.10.5_CHANGELOG.md).
 
-**Son koşu (`a8f8251`): 10 işin 10'u geçti, 407/407 birim testi, 21 bant 0 sapma, arayüz 78/78, görünüm denetimi 43/43, V0.10.4 ile simülasyon birebir aynı (3 tohum, 120 ay)** ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51758683781)). 24 kampanya yeniden koşulmadı.
+**Son koşu (`9f8faed`): 10 işin 10'u geçti, 408/408 birim testi, 21 bant 0 sapma, arayüz 78/78, görünüm denetimi 43/43, V0.10.4 ile simülasyon birebir aynı (3 tohum, 120 ay)** ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51780023449)). 24 kampanya yeniden koşulmadı.
 
 Açık: V0.10.4'ün denge konuları sürüyor (aşağıda).
 
