@@ -331,11 +331,14 @@
 
   // ---------- Kurulum ----------
   G.size = function () { var r = wrapEl.getBoundingClientRect(); if (!r.width || !r.height || (r.width === vw && r.height === vh && dpr === Math.min(window.devicePixelRatio || 1, 2))) return; var first = !vw, wasMin = !first && to.R <= minR(to.T) * 1.05; vw = r.width; vh = r.height; dpr = Math.min(window.devicePixelRatio || 1, 2); [cv, ov].forEach(function (c) { c.width = Math.round(vw * dpr); c.height = Math.round(vh * dpr); }); if (first || wasMin) to.R = minR(to.T); fix(to); fix(now); if (first) { now.R = to.R; now.lat = to.lat; } if (G.on) { G.drawNow(); redraw(); } };
+  // Tarayıcı yazılım çizimini her zaman "yavaş" diye bildirmez; çizicinin adına da bakılır
+  G.soft = function (g) { var x = g.getExtension('WEBGL_debug_renderer_info'); return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER))); };
   G.init = function (el) {
     if (typeof Path2D === 'undefined' || typeof ResizeObserver === 'undefined' || !CW.GEO) return false;
     wrapEl = el; cv = document.createElement('canvas'); cv.id = 'mapgl'; cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Dünya haritası');
     // Ekran kartı hızlandırması yoksa tarayıcı WebGL'i işlemciyle taklit eder ve oyun donar: o durumda yedek harita açılır (CW_HARITA_ZORLA yalnız testler içindir)
     try { gl = cv.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: !window.CW_HARITA_ZORLA }); } catch (e) { gl = null; }
+    if (gl && !window.CW_HARITA_ZORLA && G.soft(gl)) { var lc = gl.getExtension('WEBGL_lose_context'); if (lc) lc.loseContext(); gl = null; }
     if (!gl) return false;
     try { calm = matchMedia('(prefers-reduced-motion:reduce)').matches; Gm.load(); setup(); } catch (e) { console.error('WebGL harita kurulamadı; yedek harita açılıyor', e); return false; }
     ov = document.createElement('canvas'); ov.id = 'mapov'; ov.setAttribute('aria-hidden', 'true'); cx = ov.getContext('2d'); el.insertBefore(ov, el.firstChild); el.insertBefore(cv, ov);
