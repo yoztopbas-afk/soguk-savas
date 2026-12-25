@@ -43,9 +43,9 @@
     // Ülke adları: her harf haritaya bağlı bir dörtgen (s: köşeler, derece, yazı ekseninde; d: dokudaki yeri; n: adın sırası). Adın eğimi, boyu, ortası ve rengi P'nin 4. ve 5. satırında.
     name: [PRJ + 'uniform highp sampler2D P;uniform float Z;layout(location=0)in vec2 e;layout(location=1)in vec4 s;layout(location=2)in vec4 d;layout(location=3)in vec4 n;out vec2 q,u;flat out vec3 k;void main(){int i=int(n.x);vec4 a=texelFetch(P,ivec2(i,3),0),b=texelFetch(P,ivec2(i,4),0);' +
       'float x=a.w*R*.017453293;vec2 w=vec2(e.x,e.y+.5),g=mix(s.xy,s.zw,w);vec4 m=prj(b.xy),p=prj(vec2((g.x*a.x-g.y*a.y)/a.z,g.x*a.y+g.y*a.x)*.017453293);gl_Position=x<8.||(T>.5&&m.z<.1)?vec4(2.,2.,0.,1.):vec4(p.xy*R/V*2.,0.,1.);' +
-      'q=p.zw;u=mix(d.xy,d.zw,w);k=vec3(b.z,b.w,clamp((x-7.)/2.5,0.,1.)*(x>90.?clamp(1.6-x/150.,.35,1.):1.)*(b.w>.5?.96:b.z>.5?.84:.78)*Z);}',
+      'q=p.zw;u=mix(d.xy,d.zw,w);k=vec3(b.z,b.w,clamp((x-7.)/2.5,0.,1.)*(x>90.?clamp(1.6-x/150.,.35,1.):1.)*(b.w>.5?.96:.93)*Z);}',
       FR + 'uniform sampler2D A;in vec2 q,u;flat in vec3 k;void main(){' + HID + 'float S=float(textureSize(A,0).x),r=length(vec2(length(dFdx(u)),length(dFdy(u))))*S*.7071;float d=(texture(A,u).r-.5)*2.*' + Gy.PAD + '.,f=mix(clamp(d/r+.5,0.,1.),texture(A,u,-.5).g,smoothstep(.8,1.5,r));' +
-      'float s=k.y>.5?clamp((d+' + (Gy.E / 16) + '.)/r+.5,0.,1.)*.565*(1.-f):0.,a=f+s;if(a<.004)discard;vec3 c=k.x>.5?vec3(.984,.965,.937):vec3(.141,.114,.102);o=vec4(mix(vec3(.078,.094,.11),c,f/a),a*k.z*mix(1.,clamp((q.x-.06)*5.,0.,1.),T));}'],
+      'float s=k.y>.5?clamp((d+' + (Gy.E / 16) + '.)/r+.5,0.,1.)*.565*(1.-f):smoothstep(-min(r*2.4,'+(Gy.PAD-1)+'.),0.,d)*.5*(1.-f),a=f+s;if(a<.004)discard;vec3 c=k.x>.5?vec3(.984,.965,.937):vec3(.141,.114,.102);o=vec4(mix(k.y<.5&&k.x<.5?vec3(.96,.93,.88):vec3(.078,.094,.11),c,f/a),a*k.z*mix(1.,clamp((q.x-.06)*5.,0.,1.),T));}'],
     glow: [HEAD + 'in vec2 l;out vec2 p;void main(){p=l;gl_Position=vec4(l,0,1);}',
       FR + 'uniform vec2 V;uniform float R;in vec2 p;void main(){float d=length(p*V*.5)/R;vec3 b=vec3(.055,.082,.106);b+=vec3(.16,.24,.3)*exp(-max(d-1.,0.)*9.)*T*step(.9,d);o=vec4(b,1);}']
   };
@@ -238,7 +238,7 @@
     line('sel', 4.2, 0.1, 0.09, 0.08, 0.85); line('sel', 2, 1, 1, 1, 1); line('rsel', 1.4, 1, 1, 1, 0.8);
     if (nC) flow('claim', nC, 1, 0, off, 2.6);
     nF = ends.length ? ends[G.flowShown()] : 0; if (eco > 0.01 && nF) flow('flow', nF, eco, phase * 26, off, 3.4);
-    if (nB && !G.noNames) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, TX.A); gl.bindVertexArray(V.name); off.forEach(function (o) { use(P.name, o); gl.uniform1i(P.name.u.P, 0); gl.uniform1i(P.name.u.A, 2); gl.uniform1f(P.name.u.Z, 1 - 0.32 * eco); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nB); }); }
+    if (nB && !G.noNames) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, TX.A); gl.bindVertexArray(V.name); off.forEach(function (o) { use(P.name, o); gl.uniform1i(P.name.u.P, 0); gl.uniform1i(P.name.u.A, 2); gl.uniform1f(P.name.u.Z, 1 - 0.15 * eco); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, nB); }); }
   };
   var flow = function (v, n, a, m, off, w) { gl.bindVertexArray(V[v]); off.forEach(function (o) { use(P.flow, o); gl.uniform1f(P.flow.u.W, w); gl.uniform1f(P.flow.u.A, a); gl.uniform1f(P.flow.u.M, m); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); }); };
 
@@ -266,14 +266,25 @@
       var h = px * 0.42, a = null, i, p; for (i = 1; i < n.q.length; i++) { p = prj(n.q[i][0], n.q[i][1], m[3]); if (a && a[2] > 0.02 && p[2] > 0.02) box.push([Math.min(a[0], p[0]) - 1, Math.min(a[1], p[1]) - h, Math.max(a[0], p[0]) + 1, Math.max(a[1], p[1]) + h]); a = p; }
     });
   };
+  // Kayan simgenin denediği yerler: yakından uzağa on altı yön
+  var SHIFT = [], hitIn = function (B, x, y, h) { return B.some(function (q) { return x - h < q[2] && x + h > q[0] && y - h < q[3] && y + h > q[1]; }); };
+  for (var sd = 10; sd <= 60; sd += 5) for (var sa = 0; sa < 16; sa++) SHIFT.push([Math.cos(sa * PI / 8) * sd, Math.sin(sa * PI / 8) * sd]);
   var drawOv = function () {
     var s = CW.UI.s, k = G.k(), box = [], hit = function (a, b, c, d) { return box.some(function (q) { return a < q[2] && c > q[0] && b < q[3] && d > q[1]; }); };
     cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, vw, vh); dots = []; if (!s || (now.T > 0.02 && now.T < 0.98)) return;
     cx.textBaseline = 'middle'; cx.lineJoin = 'round';
     if (k <= 4) { cx.textAlign = 'center'; cx.font = 'italic ' + (12.5 * Math.pow(k, 0.25)).toFixed(1) + 'px ' + FONT; cx.fillStyle = '#93A3B1'; if ('letterSpacing' in cx) cx.letterSpacing = '3px'; Object.keys(CW.MAPLL.sea).forEach(function (id) { var q = CW.MAPLL.sea[id], p = prj(q[0], q[1]); if (p[2] < 0.35) return; cx.globalAlpha = clamp((p[2] - 0.35) * 5, 0, 1); cx.fillText(q[2], p[0], p[1]); }); if ('letterSpacing' in cx) cx.letterSpacing = '0px'; cx.globalAlpha = 1; }
     if (!G.noNames) nameBoxes(box); G.nameBox = box.slice(); G.capAt = []; var see = function (p, m) { return p[2] > 0.12 && p[0] > -m && p[0] < vw + m && p[1] > -m && p[1] < vh + m; }, on = function (x, y, h) { return hit(x - h, y - h, x + h, y + h); };
-    // Üretim merkezleri: uzaktan yalnız büyükler
-    if (eco > 0.01 && G.res) { cx.globalAlpha = eco; var r = clamp(now.R / 34, 7, 13); Lg.sites(s).forEach(function (q) { if (!q.buyuk && now.R < 430) return; var p = prj(q.lon, q.lat); if (!see(p, 20)) return; glyph(q.k, p[0], p[1], r); box.push([p[0] - r - 2, p[1] - r - 2, p[0] + r + 2, p[1] + r + 2]); }); cx.globalAlpha = 1; }
+    // Üretim merkezleri: uzaktan yalnız büyükler. Ülke adına binen simge en yakın boş yere kayar, asıl yerini ince bir çizgi gösterir.
+    G.siteAt = []; if (eco > 0.01 && G.res) {
+      cx.globalAlpha = eco; var r = clamp(now.R / 34, 7, 13), h = r + 1, S = Lg.sites(s).filter(function (q) { return q.buyuk || now.R >= 430; }).map(function (q) { return { q: q, p: prj(q.lon, q.lat) }; }).filter(function (o) { return see(o.p, 20); }), add = function (o, x, y, m) { glyph(o.q.k, x, y, r); box.push([x - h, y - h, x + h, y + h]); G.siteAt.push([x - h, y - h, x + h, y + h, m]); };
+      S = S.filter(function (o) { if (hitIn(G.nameBox, o.p[0], o.p[1], h)) return true; add(o, o.p[0], o.p[1], 0); return false; }); // yerinde duranlar önce, kayanlar kalan boşluğa
+      S.forEach(function (o) {
+        var p = o.p, m = SHIFT.filter(function (d) { return !on(p[0] + d[0], p[1] + d[1], h); })[0]; if (!m) { add(o, p[0], p[1], 2); return; } var x = p[0] + m[0], y = p[1] + m[1];
+        cx.beginPath(); cx.moveTo(p[0], p[1]); cx.lineTo(x, y); cx.strokeStyle = 'rgba(25,22,22,.8)'; cx.lineWidth = 1; cx.stroke(); cx.beginPath(); cx.arc(p[0], p[1], 1.8, 0, TAU); cx.fillStyle = '#ECE7E1'; cx.fill(); cx.stroke(); add(o, x, y, 1);
+      });
+      cx.globalAlpha = 1;
+    }
     // Çok küçük bölgeler: tıklanabilir nokta
     (CW.REGIONS || []).forEach(function (q) { if (!q.nokta) return; var i = Gm.RP[q.id], pc = Gm.PC[i], sz = Math.sqrt(pc.a) * RAD * now.R; if (sz > 16) return; var p = prj(pc.lon, pc.lat); if (!see(p, 5) || on(p[0], p[1], 3) || dots.some(function (d) { return Math.hypot(d[0] - p[0], d[1] - p[1]) < 9; })) return; dots.push([p[0], p[1], i]); cx.beginPath(); cx.arc(p[0], p[1], 2.3, 0, TAU); cx.fillStyle = Mp.rsel === q.id ? '#FFFFFF' : 'rgba(240,235,228,.85)'; cx.strokeStyle = 'rgba(25,22,22,.85)'; cx.lineWidth = 1; cx.fill(); cx.stroke(); });
     // Başkentler
