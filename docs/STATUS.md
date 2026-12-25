@@ -1,6 +1,14 @@
-# Durum (STATUS) — V0.10.5
+# Durum (STATUS) — V0.11
 
-## V0.10.5 — 25 Aralık 2026 (`v0.10.5` dalında; birleştirme onay bekliyor)
+## V0.11 — 25 Aralık 2026 (`v0.11` dalında; birleştirme onay bekliyor)
+
+Yeni harita: kabartmalı WebGL çizimi, düz ve küre, gömülü ülke adları, 94 bölge, ekonomi haritası (65 üretim merkezi, ticaret hatları) ve yedek SVG harita. Simülasyon, denge ve kayıt şeması aynı. Ayrıntı, tablolar ve bilinen eksikler: [V0.11_CHANGELOG.md](V0.11_CHANGELOG.md); bölge kaynakları: [BOLGE_DOGRULAMA_0.11.md](BOLGE_DOGRULAMA_0.11.md).
+
+**Son koşu (`abb7aaa`): 23 işin 23'ü geçti, 413/413 birim testi, 21 bant 0 sapma, arayüz 78/78, harita 35/35, görünüm denetimi 43/43, V0.10.5 ile simülasyon birebir aynı (3 tohum, 120 ay)** ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51794666608)). 24 kampanya yeniden koşulmadı.
+
+Açık: kare hızı kullanıcının bilgisayarında "Harita hız testi" ile ölçülecek (hedef en az 50). V0.10.4'ün denge konuları sürüyor.
+
+## V0.10.5 — 25 Aralık 2026 (main'e birleşti, PR #12; Release v0.10.5)
 
 Arayüz yenileme: konsol renkleri, koyu deniz, on üst gösterge, fareyle açılan dökümler, aylık bütçe ve yaklaşık döviz beklentisi. Simülasyon, denge ve kayıt şeması aynı. Ayrıntı, ölçümler ve bilinen eksikler: [V0.10.5_CHANGELOG.md](V0.10.5_CHANGELOG.md).
 
