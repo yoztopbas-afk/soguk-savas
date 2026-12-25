@@ -2802,6 +2802,12 @@ T('V0.11: toprak el değiştirince iki ülkenin adı yenilenir, geri dönünce i
   const a = [lab('POL'), lab('CSK')], old = s.terr.SVK; s.terr.SVK = 'POL'; const b = [lab('POL'), lab('CSK')]; s.terr.SVK = old; const c = [lab('POL'), lab('CSK')];
   return a[0] !== b[0] && a[1] !== b[1] && a[0] === c[0] && a[1] === c[1];
 });
+T('V0.11: bölge satırı yalnız doğrulanmış bilgiyi ve başlamış talebi yazar; çerçeve yalnız savaşta', () => {
+  mapLoad(); const L = CW.MapLogic, s = ng(), a = L.regionLine(s, 'MYS_B').txt, t0 = s.t, b0 = L.regionLine(s, 'IRQ_K') !== null; s.t = t0 + 12 * 12; const b = L.regionLine(s, 'MYS_B').txt; s.t = t0;
+  const r = L.region('IRN_K'), ok = r.ok; r.ok = 0; const h = L.regionLine(s, 'IRN_K'); r.ok = ok;
+  const c0 = L.claims(s).length; s.wars.push({ id: 'tw', name: 'x', active: true, a: ['IRQ'], b: ['IRN'], terr: [{ id: 'IRN', ctrl: 0.3 }] }); const c1 = L.claims(s).join(), w = L.regionLine(s, 'IRN_K').txt; s.wars.pop();
+  return { ok: !/istiyor/.test(a) && /istiyor/.test(b) && b0 && h === null && c0 === 0 && c1 === 'IRN_K' && /Irak.*istiyor/.test(w) && L.claims(s).length === 0, info: a + ' → ' + b };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + '/test-results.txt', results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

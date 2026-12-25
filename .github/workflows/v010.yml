@@ -22,10 +22,13 @@ jobs:
           - { ad: history, komut: "node tests/history.cjs" }
           - { ad: scenarios, komut: "node tests/scenarios.cjs" }
           - { ad: fuzz, komut: "node tests/fuzz.cjs 3 420" }
-          - { ad: hedefli, komut: "for t in comment-lint statesmanship treaty-integrity diplomatic-protocols v0941-treaties v0941-treasury; do echo \"== $t\"; node tests/$t.cjs || exit 1; done" }
+          - { ad: hedefli-1, komut: "for t in comment-lint statesmanship treaty-integrity; do echo \"== $t\"; node tests/$t.cjs || exit 1; done" }
+          - { ad: hedefli-2, komut: "for t in diplomatic-protocols v0941-treaties v0941-treasury; do echo \"== $t\"; node tests/$t.cjs || exit 1; done" }
           - { ad: ui-smoke, ui: true, komut: "python3 tests/ui-smoke.py" }
           - { ad: ui-harita, ui: true, komut: "python3 tests/ui-harita.py" }
-          - { ad: ui-ek, ui: true, komut: "for t in ui-v093 ui-v094 ui-v0941; do echo \"== $t\"; python3 tests/$t.py || exit 1; done" }
+          - { ad: ui-v093, ui: true, komut: "python3 tests/ui-v093.py" }
+          - { ad: ui-v094, ui: true, komut: "python3 tests/ui-v094.py" }
+          - { ad: ui-v0941, ui: true, komut: "python3 tests/ui-v0941.py" }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

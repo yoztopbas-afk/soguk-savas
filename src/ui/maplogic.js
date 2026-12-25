@@ -69,11 +69,12 @@
   // ---------- Bölge satırı ----------
   L.regionLine = function (s, id) {
     var r = region(id); if (!r || !r.ok) return null; var o = s.terr[r.t], kim = r.kid && s.countries[r.kid], out = [];
-    if (r.k) out.push('Kaynağı: ' + L.RES[r.k][0].toLocaleLowerCase('tr') + '.');
-    if (r.tur === 'talep' && kim && live(s, r.kid) && r.kid !== o) out.push((r.kid === 'SU' ? 'SSCB' : CW.UI && CW.UI.shortName ? CW.UI.shortName(s, r.kid) : CW.cname(s, r.kid)) + ' bu bölgeyi istiyor.');
-    else if (r.tur === 'ilgi' && r.kid !== o) out.push(r.kim + ' için stratejik önemi var; toprak talebi değil.');
+    var when = !r.bas || CW.year(s.t) >= r.bas || (r.kid && L.inConflict(s, o, r.kid)); // talep ya da ilgi o yıl başlamadıysa yazılmaz
+    if (r.kad || r.k) out.push('Kaynağı: ' + (r.kad || L.RES[r.k][0]).toLocaleLowerCase('tr') + '.');
+    if (r.tur === 'talep' && when && kim && live(s, r.kid) && r.kid !== o) out.push((r.kid === 'SU' ? 'SSCB' : CW.UI && CW.UI.shortName ? CW.UI.shortName(s, r.kid) : CW.cname(s, r.kid)) + ' bu bölgeyi istiyor.');
+    else if (r.tur === 'ilgi' && when && r.kid !== o) out.push(r.kim + ' için stratejik önemi var; toprak talebi değil.');
     else if (r.tur === 'eski' && r.kid !== o) out.push(r.kim + ' ile eski bağı var; bugün talep yok.');
-    else if (r.tur === 'ayrilik') out.push('Ayrılıkçılığa açık bir bölge.');
+    else if (r.tur === 'ayrilik') out.push('İç gerilime ve ayrılıkçılığa açık bir bölge.');
     return { ad: r.ad, txt: out.join(' ') || 'Öne çıkan kaynağı ya da talebi yok.' };
   };
 })();
