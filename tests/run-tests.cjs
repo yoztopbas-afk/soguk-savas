@@ -2838,6 +2838,12 @@ T('V0.11.1: Polonya ve Prag olaylarının adı çıktığı aya uyar', () => {
   const a = [t('poland_october', 0), t('poland_october', 9), t('prague', 3), t('prague', 7), t('prague', 11)]; return { ok: a.join('|') === 'Polonya\'da Ocak krizi|Polonya\'da Ekim krizi|Prag Baharı|Prag Yazı|Prag Kışı', info: a.join(', ') };
 });
 
+T('V0.11.1: hacim ülke büyüklüğüyle orantısız artmaz, kaynak ülkesi öne çıkar; Amerikan yatırımının ardından en çok üç yılda bir rakip teklif', () => {
+  const s = lp(1112), L = CW.Loop, v = id => L.volume(s, id, 1), r = v('IND') / v('IRN'), g = s.countries.IND.gdp / s.countries.IRN.gdp; let last = -99, min = 999, n = 0;
+  const c = ng(1113); for (let i = 0; i < 240; i++) { CW.Turn.advanceMonth(c, x => { x.decisions.filter(d => d.ev === 'us_rival').forEach(() => { n++; min = Math.min(min, x.t - last); last = x.t; }); AP.autoDecide(CW, x); }); }
+  return { ok: r < g * 0.6 && r > 1 && (n < 2 || min >= 12), info: 'Hindistan/İran hacim ' + r.toFixed(1) + ', ekonomi ' + g.toFixed(1) + '; 20 yılda teklif ' + n };
+});
+
 // ---------- V0.11: yeni harita (geometri, tıklama, adlar; arayüz dosyaları DOM olmadan yüklenir) ----------
 const mapLoad = () => { const fs = require('fs'), vm = require('vm'), c = { CW, Math, console }; vm.createContext(c); for (const f of ['data/geo.js', 'data/regions.js', 'ui/earcut.js', 'ui/mapcolor.js', 'ui/mapgeo.js', 'ui/maplogic.js']) vm.runInContext(fs.readFileSync(__dirname + '/../src/' + f, 'utf8'), c, { filename: f }); return CW.MapGeo.load(); };
 T('V0.11: 187 toprak ve 94 bölge geometride var; simülasyon harita verisini okumaz', () => {

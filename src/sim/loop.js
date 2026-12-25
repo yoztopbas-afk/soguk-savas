@@ -42,7 +42,8 @@
   L.volume = function (s, id, lv, ripe) {
     var c = s.countries[id], r = s.rel[id]; if (!c) return 0; var t = T();
     var term = r ? (NEAR[c.suStatus] ? 1 : 0.8) * (r.SU.trust < -20 ? 0.6 : 1) : 1;
-    return Math.min(t.tradeMax, c.gdp * 1000 * t.trade[CW.clamp(lv, 1, 3) - 1]) * (ripe === undefined ? 1 : ripe) * term * (CW.inBloc(s, id) > 0 ? 0.5 : 1);
+    var k = L.good(s, id), size = t.tradeRef * Math.pow(c.gdp / t.tradeRef, t.tradePow) * (k === 'oil' || k === 'metal' || k === 'grain' ? t.tradeRes : 1); // büyük ülke daha çok satar ama orantılı değil; kaynak ülkesi kaynağını daha çok satar
+    return size * 1000 * t.trade[CW.clamp(lv, 1, 3) - 1] * (ripe === undefined ? 1 : ripe) * term * (CW.inBloc(s, id) > 0 ? 0.5 : 1);
   };
   // Bütün akışlar: ortak başına { id, k, v }, kalem toplamı (milyar ₽/yıl net kazanç) ve döviz (milyon $/yıl)
   L.flows = function (s) {
@@ -65,7 +66,7 @@
 
   // ---------- Tedarik ----------
   L.supply = function (s) {
-    var e = s.econ, F = L.flows(s), own = { oil: e.sec.energy.out, metal: e.sec.heavy.out * T().metalOwn, grain: e.sec.agri.out }, out = {};
+    var e = s.econ, F = L.flows(s), own = { oil: e.sec.energy.out * T().oilOwn, metal: e.sec.heavy.out * T().metalOwn, grain: e.sec.agri.out }, out = {};
     var bal = { oil: e.energyBal || 1, grain: (e.sec.agri.out * 0.98 + F.g.grain) / Math.max(1, E.foodNeed ? E.foodNeed(s) : e.sec.agri.out), metal: 1 + F.g.metal / Math.max(1, own.metal) - T().metalGap };
     ['oil', 'metal', 'grain'].forEach(function (k) {
       var by = {}; F.rows.forEach(function (r) { if (r.k === k) by[r.id] = (by[r.id] || 0) + r.v * F.k / 1000 / E.RUB_USD; });
@@ -192,7 +193,7 @@
     Object.keys(by).forEach(function (id) {
       var f = L.fate(s, id), A = by[id], c = s.countries[id], nm = A.map(function (i) { return L.def(i).name.toLocaleLowerCase('tr'); }).join(', '); if (!c || !c.alive) return;
       if (f === 'on') { var b = A.filter(function (i) { return i.terms; }); if (b.length && s.rel[id].SU.trust > T().terms + 12) { b.forEach(function (i) { i.terms = 0; }); CW.note(s, 'economy', c.name + ' ortaklık şartlarını düzeltti', 'Tesisler: ' + nm + '. Getiri eski düzeyine döndü.', 'country:' + id); } else if (only) CW.note(s, 'economy', c.name + ' ortaklığı sürdürüyor', 'Siyasi yakınlık azaldı, ama tesislerimiz çalışmaya devam ediyor: ' + nm + '.', 'country:' + id); return; }
-      if (f === 'terms') { var n = A.filter(function (i) { return !i.terms; }); if (!n.length) return; n.forEach(function (i) { i.terms = 1; }); CW.note(s, 'economy', c.name + ' ortaklık şartlarını ağırlaştırdı', 'Tesisler: ' + nm + '. Getiri ' + CW.ek('%' + CW.fmt((1 - T().badTerms) * 100), 'si') + ' kadar azaldı. Güven toparlanırsa eski şartlar döner.', 'country:' + id, true); return; }
+      if (f === 'terms') { var n = A.filter(function (i) { return !i.terms; }); if (!n.length) return; n.forEach(function (i) { i.terms = 1; }); CW.note(s, 'economy', c.name + ' ortaklık şartlarını ağırlaştırdı', 'Tesisler: ' + nm + '. Getiri %' + CW.fmt((1 - T().badTerms) * 100) + ' azaldı. Güven toparlanırsa eski şartlar döner.', 'country:' + id, true); return; }
       var paid = 0; A.forEach(function (i) { if (f === 'bought' && i.st === 'on') paid += i.v * i.q * T().buyout; i.st = 'gone'; i.end = s.t; i.why = f === 'bought' ? 'ülke satın aldı' : 'kamulaştırıldı'; });
       if (f === 'bought') { paid = Math.min(paid, c.gdp * 1000 * 0.03); s.econ.reserves += paid; A[0].sold = paid; CW.note(s, 'economy', c.name + ' Sovyet tesislerini satın aldı', 'Tesisler: ' + nm + '. Karşılığında ' + L.usd(paid) + ' ödendi.', 'country:' + id, true); CW.hist(s, c.name + ' Sovyet tesislerini satın aldı.', 2, 'economy'); }
       else { CW.remember(s, 'SU', id, 'violation', -12, c.name + ' Sovyet tesislerini kamulaştırdı'); s.culture.prestige -= 2; CW.tens(s, 1); CW.note(s, 'economy', c.name + ' Sovyet tesislerini kamulaştırdı', 'Tesisler: ' + nm + '. Karşılık ödenmedi. Güven onarılmadan yeni yatırım yapılamaz.', 'country:' + id, true); CW.hist(s, c.name + ' Sovyet tesislerini kamulaştırdı.', 2, 'economy'); }
@@ -216,6 +217,8 @@
     b.cash -= v; b.spent += v;
     S.us.push({ id: c.id, t: s.t, v: CW.round(v, 1), ok: ok ? 1 : 0 }); if (S.us.length > 40) S.us.shift();
     if (ok) { c.gdp *= 1 + v / 1000 / Math.max(1, c.gdp) * 0.6; s.rel[c.id].USA.trust = Math.min(100, s.rel[c.id].USA.trust + 4); } else s.rel[c.id].USA.trust = Math.max(-100, s.rel[c.id].USA.trust - 2);
+    // Tutan yatırım bize değer katan bir ülkedeyse ardından rakip teklif gelir: karşıla, pazarı aç ya da bırak
+    var U = s.uss; if (ok && U && (W[c.id] || 0) >= T().rivalFloor && (S.rvT === undefined || s.t - S.rvT >= T().rivalGap) && !(U.rv && U.rv[c.id] !== undefined && s.t - U.rv[c.id] < 96) && c.suStatus !== 'satellite' && s.rel[c.id].SU.trust > -20 && s.rel[c.id].USA.trust < 45 && !s.crisis && !CW.Events.busy(s)) { S.rvT = U.evT = s.t; U.rv = U.rv || {}; U.rv[c.id] = s.t; CW.Events.queue(s, 'us_rival', { cid: c.id, why: c.name + ' ile ticaret ve tesisler bize yılda ' + L.usd(W[c.id]) + ' kazandırıyor' }); return; }
     if ((W[c.id] || 0) >= T().usFloor) CW.note(s, 'intel', 'Washington ' + CW.ek(c.name, 'e') + ' yatırım yapıyor', 'Bu ülke bize yılda ' + L.usd(W[c.id]) + ' değer katıyor. ' + (ok ? 'Amerikan sermayesi iyi karşılandı.' : 'Yatırım yerel tepkiyle karşılaştı ve tutmadı.'), 'country:' + c.id);
   };
 

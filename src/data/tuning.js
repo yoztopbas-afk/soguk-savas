@@ -34,7 +34,9 @@
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     loop: { // V0.11.1: ana döngü (sim/loop.js)
       trade: [0.006, 0.012, 0.02], // ticaret düzeyi başına yıllık değişim, ülke GSYH'sinin payı
-      tradeMax: 3000,      // tek ülkeyle yıllık değişimin tavanı (milyon $)
+      tradeRef: 25, tradePow: 0.65, tradeRes: 1.8, // hacim: 25 milyar $'lık ülkeye göre, GSYH'nin 0,65. kuvvetiyle artar; petrol, metal, tahıl satan ülke 1,8 kat
+      oilOwn: 0.4,         // enerji üretiminin petrol ve gaz payı (geri kalanı kömür ve elektrik)
+      rivalFloor: 60, rivalGap: 36, // Washington'un rakip teklifi: ülkenin bize kattığı en az değer (milyon $/yıl), iki teklif arası (ay)
       gain: 0.35,          // alınan malın, verilenin değeri düşüldükten sonra kalan net kazancı
       tradeFx: 0.1,        // blok dışı ticaretin net döviz getirisi
       tradeCap: 0.08,      // toplam hacim ekonominin bu payına yaklaştıkça ek anlaşmanın kazancı yarıya iner
