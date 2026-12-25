@@ -1,4 +1,8 @@
-# Durum (STATUS) — V0.11
+# Durum (STATUS) — V0.11.1
+
+## V0.11.1 — 25 Aralık 2026 (yerel; GitHub'a gönderilmedi)
+
+Ana döngü: hazine/borç, gerçek ticaret, yatırımlar, ABD'nin değer hedefi, müttefik kaybında dört sonuç, petrol fiyatı. Simülasyon değişti; kayıt şeması aynı. Ayrıntı: [V0.11.1_CHANGELOG.md](V0.11.1_CHANGELOG.md).
 
 ## V0.11 — 25 Aralık 2026 (`v0.11` dalında; birleştirme onay bekliyor)
 

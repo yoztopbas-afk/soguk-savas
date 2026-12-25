@@ -3,7 +3,7 @@
 // - Yatırımlar (s.loop.inv): yurt içi beş, yurt dışı altı tür. Ruble payı bütçeden, döviz payı rezervden ay ay ödenir; hazine yetmezse borç kendiliğinden doğar.
 // - Müttefik kaybı yatırım kaybı değildir: ortaklık sürer, şartlar değişir, ülke tesisi satın alır ya da kamulaştırır.
 // - Washington hedefini ülkenin bize kattığı değere göre seçer (worth) ve kendi yatırımlarını yapar.
-// Sonucu belirsiz olan tek şey tesisin verimidir (q); başlarken çekilir, bitince görünür. Katsayılar KALİBRASYON değerleridir (CW.TUNE.loop).
+// Belirsiz olan tesisin verimidir (q); başlarken çekilir, bitince görünür. Amerikan yatırımının tutması da ülkenin durumuna bağlı bir olasılıktır. Katsayılar KALİBRASYON değerleridir (CW.TUNE.loop).
 (function () {
   'use strict';
   var L = CW.Loop = {}, E = CW.Economy;
@@ -79,17 +79,17 @@
   L.HOME = {
     oilfield: { name: 'Petrol ve gaz sahası', sec: 'energy', base: 2.4, months: 42, q: [0.4, 1.7], risk: 'riskli', gives: 'enerji üretimi ve ihracat', takes: 'Çok saha açılırsa dünya petrol fiyatı düşer.' },
     factory: { name: 'Tüketim malı fabrikaları', sec: 'consumer', base: 2, months: 30, q: [0.8, 1.25], risk: 'güvenli', gives: 'raflara mal', takes: 'Enerji ve metal ihtiyacı artar.' },
-    housing: { name: 'Konut programı', sec: 'housing', base: 2.2, months: 36, q: [0.85, 1.15], risk: 'güvenli', gives: 'yaşam standardı ve memnuniyet', takes: 'Para kazandırmaz.' },
-    rail: { name: 'Demiryolu hattı', sec: 'infra', base: 2.4, months: 48, q: [0.6, 1.3], risk: 'riskli', gives: 'taşıma ve kalıcı verimlilik', takes: 'Getirisi yavaş gelir.' },
-    elec: { name: 'Elektronik kombinası', sec: 'heavy', base: 3, months: 48, q: [0.2, 1.9], yr: 1956, risk: 'büyük kumar', gives: 'sanayi ve bilgisayar teknolojisinin yayılması', takes: 'Teknoloji geriyse fabrika atıl kalabilir.' }
+    housing: { name: 'Konut programı', sec: 'housing', kK: 2.5, base: 2.2, months: 36, q: [0.85, 1.15], risk: 'güvenli', gives: 'yaşam standardı ve memnuniyet', takes: 'Para kazandırmaz.' },
+    rail: { name: 'Demiryolu hattı', sec: 'infra', cons: 0.3, base: 2.4, months: 48, q: [0.6, 1.3], risk: 'riskli', gives: 'taşıma, kalıcı verimlilik ve malın dükkâna ulaşması', takes: 'Getirisi yavaş gelir.' },
+    elec: { name: 'Elektronik kombinası', sec: 'heavy', cons: 0.4, base: 3, months: 48, q: [0.2, 1.9], yr: 1956, risk: 'büyük kumar', gives: 'teknolojinin yayılması ve raflara radyo, televizyon', takes: 'Teknoloji geriyse fabrika atıl kalabilir.' }
   };
   L.FOR = {
-    refinery: { name: 'Rafineri ve petrol sahası', g: 'oil', need: 'oil', size: 1, months: 36, ret: 0.13, fx: 0.05, risk: 0 },
-    mine: { name: 'Maden ve izabe tesisi', g: 'metal', need: 'metal', size: 0.9, months: 36, ret: 0.13, fx: 0.04, risk: 0 },
-    agro: { name: 'Tahıl siloları ve liman', g: 'grain', need: 'grain', size: 0.6, months: 24, ret: 0.12, fx: 0.02, risk: -0.05 },
-    steel: { name: 'Çelik fabrikası', g: 'metal', size: 1.2, months: 48, ret: 0.1, fx: 0.03, risk: 0.08, minGdp: 8 },
+    refinery: { name: 'Rafineri ve petrol sahası', g: 'oil', need: 'oil', size: 1, months: 36, ret: 0.17, fx: 0.06, risk: 0 },
+    mine: { name: 'Maden ve izabe tesisi', g: 'metal', need: 'metal', size: 0.9, months: 36, ret: 0.17, fx: 0.04, risk: 0 },
+    agro: { name: 'Tahıl siloları ve liman', g: 'grain', need: 'grain', size: 0.6, months: 24, ret: 0.16, fx: 0.02, risk: -0.05 },
+    steel: { name: 'Çelik fabrikası', g: 'metal', size: 1.2, months: 48, ret: 0.14, fx: 0.03, risk: 0.08, minGdp: 8 },
     dam: { name: 'Baraj ve elektrik santrali', g: null, size: 1.1, months: 60, ret: 0, fx: 0.03, risk: -0.05, bond: 1.6 },
-    light: { name: 'Dokuma ve gıda fabrikaları', g: 'cons', size: 0.6, months: 24, ret: 0.13, fx: 0.02, risk: -0.03 }
+    light: { name: 'Dokuma ve gıda fabrikaları', g: 'cons', size: 0.6, months: 24, ret: 0.17, fx: 0.02, risk: -0.03 }
   };
   L.def = function (i) { return i.id ? L.FOR[i.k] : L.HOME[i.k]; };
   L.name = function (s, i) { return L.def(i).name + (i.id ? ' (' + CW.cname(s, i.id) + ')' : ''); };
@@ -108,8 +108,8 @@
   L.quote = function (s, k, id) {
     var d = id ? L.FOR[k] : L.HOME[k], e = s.econ, t = T(); if (!d) return null; var cr = L.crowd(s), n = L.same(s, k, id), dim = Math.pow(t.same, n), o = { k: k, id: id || null, name: d.name + (id ? ' (' + CW.cname(s, id) + ')' : ''), crowd: cr, dim: dim, months: Math.round(d.months * Math.sqrt(cr)) };
     if (!id) {
-      var real = d.base * e.gdp / e.gdp0; o.rub = real * e.P * cr; o.usd = 0; o.dK = real * t.homeK * dim; o.risk = d.risk; o.q = d.q;
-      var sec = e.sec[d.sec], gain = CW.ALPHA * o.dK * sec.out / Math.max(1, sec.K); o.gain = gain;
+      var real = d.base * e.gdp / e.gdp0; o.rub = real * e.P * cr; o.usd = 0; o.dK = real * t.homeK * (d.kK || 1) * dim; o.risk = d.risk; o.q = d.q;
+      var per = function (x) { return CW.ALPHA * o.dK * e.sec[x].out / Math.max(1, e.sec[x].K); }, gain = per(d.sec) * (1 - (d.cons || 0)) + per('consumer') * (d.cons || 0); o.gain = gain;
       o.gives = d.gives + ': yılda yaklaşık ' + L.rub(gain * d.q[0]) + ' ile ' + L.rub(gain * d.q[1]) + ' arası ek üretim'; o.takes = d.takes; return o;
     }
     var c = s.countries[id], v = CW.clamp(c.gdp * 1000 * t.size, t.sizeMin, t.sizeMax) * d.size, rk = L.hostRisk(s, id, d);
@@ -170,7 +170,7 @@
   L.done = function (s, i, fc) {
     i.st = 'on'; i.on = s.t; i.left = 0; var e = s.econ, d = L.def(i), good = i.q >= 1.1 ? 'Beklenenden iyi çalışıyor.' : i.q >= 0.75 ? 'Beklendiği gibi çalışıyor.' : i.q >= 0.5 ? 'Beklenenin altında kaldı.' : 'Hayal kırıklığı: tesis kapasitesinin çok altında çalışıyor.', tx;
     if (!i.id) {
-      e.sec[d.sec].K += i.dK * i.q; if (i.k === 'rail') e.tfp *= 1 + 0.002 * i.q; if (i.k === 'elec' && s.sci.dif) ['industry', 'computing'].forEach(function (f) { if (s.sci.dif[f] !== undefined) s.sci.dif[f] = Math.min(s.sci.lvl[f], s.sci.dif[f] + 0.08 * i.q); });
+      e.sec[d.sec].K += i.dK * i.q * (1 - (d.cons || 0)); if (d.cons) e.sec.consumer.K += i.dK * i.q * d.cons; if (i.k === 'rail') e.tfp *= 1 + 0.002 * i.q; if (i.k === 'elec' && s.sci.dif) ['industry', 'computing'].forEach(function (f) { if (s.sci.dif[f] !== undefined) s.sci.dif[f] = Math.min(s.sci.lvl[f], s.sci.dif[f] + 0.08 * i.q); });
       tx = 'Kazandırdığı: ' + d.gives + '.';
     } else {
       var c = s.countries[i.id], y = L.yieldOf(s, i); if (!fc) { c.dep = CW.clamp((c.dep || 0) + 4 * (d.bond || 1), 0, 100); s.rel[i.id].SU.econ = Math.min(100, s.rel[i.id].SU.econ + 5 * (d.bond || 1)); CW.remember(s, i.id, 'SU', 'aid', CW.round(4 * (d.bond || 1), 1), d.name + ' açıldı'); }
@@ -205,7 +205,8 @@
     var S = L.init(s), b = CW.Statesmanship && CW.Statesmanship.usBudget ? CW.Statesmanship.usBudget(s) : null; if (!b || b.cash < T().usInv) return;
     var W = L.worthAll(s), sc = L.usScore(s, W), c = Object.values(s.countries).filter(function (x) { return x.alive && x.id !== 'USA' && x.id !== 'SU' && s.rel[x.id] && x.gov !== 'communist' && s.rel[x.id].USA.trust > -20 && !CW.World.atWar(s, x.id) && !(CW.USStrat && CW.USStrat.avoid(s, x.id)) && !S.us.some(function (u) { return u.id === x.id && s.t - u.t < 96; }) && !(x.region === 'europe' && s.rel[x.id].USA.trust > 40); })
       .map(function (x) { return { c: x, p: (sc[x.id] || 0) + (L.good(s, x.id) === 'oil' ? 0.8 : 0) + Math.log(1 + x.gdp) * 0.3 }; }).sort(function (p, q) { return q.p - p.p || (p.c.id < q.c.id ? -1 : 1); })[0]; if (!c) return;
-    c = c.c; var v = Math.min(b.cash * 0.5, CW.clamp(c.gdp * 12, 20, 600)), ok = c.stab + s.rel[c.id].USA.trust / 250 - s.rel[c.id].SU.trust / 250 > 0.5; b.cash -= v; b.spent += v;
+    c = c.c; var v = Math.min(b.cash * 0.5, CW.clamp(c.gdp * 12, 20, 600)), ok = !CW.chance(s, CW.clamp(0.15 + (0.75 - c.stab) * 0.6 + s.rel[c.id].SU.trust / 300, 0.1, 0.7)); // istikrarsız ya da bize yakın ülkede Amerikan yatırımı daha sık tutmaz
+    b.cash -= v; b.spent += v;
     S.us.push({ id: c.id, t: s.t, v: CW.round(v, 1), ok: ok ? 1 : 0 }); if (S.us.length > 40) S.us.shift();
     if (ok) { c.gdp *= 1 + v / 1000 / Math.max(1, c.gdp) * 0.6; s.rel[c.id].USA.trust = Math.min(100, s.rel[c.id].USA.trust + 4); } else s.rel[c.id].USA.trust = Math.max(-100, s.rel[c.id].USA.trust - 2);
     if ((W[c.id] || 0) >= T().usFloor) CW.note(s, 'intel', 'Washington ' + CW.ek(c.name, 'e') + ' yatırım yapıyor', 'Bu ülke bize yılda ' + L.usd(W[c.id]) + ' değer katıyor. ' + (ok ? 'Amerikan sermayesi iyi karşılandı.' : 'Yatırım yerel tepkiyle karşılaştı ve tutmadı.'), 'country:' + c.id);

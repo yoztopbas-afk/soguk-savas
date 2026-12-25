@@ -133,7 +133,7 @@
   E.financing = function (e, B) {
     var bal = B.bal / 12, due = (B.principalDue || 0) / 12, cash = Math.max(0, e.treasury || 0);
     var gap = Math.max(0, due - bal), draw = Math.min(cash, gap), deposit = Math.max(0, bal - due);
-    var emission = Math.max(0, -bal - draw) * e.policy.emission;
+    var emission = Math.max(0, -bal - draw - (B.exp && B.exp.projects || 0) / 12) * e.policy.emission; // V0.11.1: yatırım taksiti para basılarak değil borçla ödenir
     var wanted = Math.max(0, gap - draw - emission), terms = E.creditTerms(e, B), bonds = Math.min(wanted, terms.monthly);
     var forced = wanted - bonds;
     return { due: due, draw: draw, deposit: deposit, emission: emission + forced, policyEmission: emission, forcedEmission: forced, bonds: bonds, capacity: terms.monthly, confidence: terms.confidence, cash: cash + deposit - draw };
