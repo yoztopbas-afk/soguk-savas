@@ -1,0 +1,22 @@
+const fs=require('fs');const R=JSON.parse(fs.readFileSync('reg.json')),P=JSON.parse(fs.readFileSync('prod.json'));const by=Object.fromEntries(R.map(r=>[r.id,r]));
+const S53={YEM_S:'İngiltere',IDN_P:'Hollanda',ITA_R:'müttefik yönetimi (A) ve Yugoslavya (B), Ekim 1954\'e kadar',JPN_O:'ABD (1972\'ye kadar)',HKG:'İngiltere',GIB:'İngiltere',MYS_B:'İngiltere',IND_G:'Portekiz (1961\'e kadar)',PAN_K:'ABD yönetimi',PNG_B:'Avustralya',EGY_K:'Mısır; İngiliz üssü 1956\'ya kadar'};
+const NOKTA=['ITA_R','SYR_G','TUR_H','EGY_K','HKG','GIB','IND_G','PAN_K','CHN_A','AZE_K','MDA_T','GEO_O','GEO_A','AGO_C','SU_P'];
+const G=[['Avrupa','TUR_S NOR_F POL_W ROU_T ITA_S ITA_R ESP_C ESP_B FRA_C GBR_N GBR_S GRC_M BEL_W GIB'],['Ortadoğu ve Orta Asya','TUR_E TUR_H IRN_K IRN_A IRQ_K IRQ_B SYR_G EGY_S EGY_K SAU_E YEM_S OMN_D AFG_N'],['Güney ve Doğu Asya','PAK_B PAK_N PAK_K IND_K IND_P IND_E IND_G LKA_N MMR_S CHN_X CHN_A CHN_M CHN_T CHN_I CHN_S HKG JPN_H JPN_O IDN_A IDN_S IDN_C IDN_P MYS_B PHL_M PNG_B'],['Sovyetler Birliği','SU_K SU_S SU_P SU_C SU_T UKR_W KAZ_N MDA_T GEO_A GEO_O AZE_K'],['Afrika','ETH_O ETH_T SDN_D COD_K COD_S COD_E NGA_B NGA_N AGO_C AGO_S LBY_C TCD_N DZA_S DZA_T ZAF_N KEN_N MLI_A NER_A'],['Amerika','CAN_Q CAN_A USA_A USA_T MEX_C PAN_K VEN_Z GUY_E BOL_S CHL_A ARG_P BRA_A CUB_O']];
+const all=G.flatMap(g=>g[1].split(' '));if(all.length!==R.length||new Set(all).size!==R.length||all.some(i=>!by[i]))throw 'liste '+all.length+' '+R.filter(r=>!all.includes(r.id)).map(r=>r.id);
+const N={'':'—',petrol:'petrol ve gaz',demir:'kömür ve demir',metal:'metaller',uran:'uranyum',tahil:'tahıl'};
+const w=r=>{const m=r.w.match(/^(ilgi|eski):(.*)/);return m?(m[1]==='ilgi'?'stratejik ilgi: ':'eski bağ: ')+m[2]:r.w==='kendi'?'ayrılıkçılık':r.w==='yok'?'yok':r.w==='nadir'?'ayrılıkçılık, yalnızca olağanüstü':'**talep:** '+r.w};
+let m=`# V0.11 bölge ve üretim merkezi listesi
+
+**Durum:** 25 Aralık 2026, kullanıcı onayladı. Liste kapandı: ${R.length} bölge, ${P.length} üretim merkezi. Yeni öneriler V0.11.1 oynandıktan sonra.
+
+- Bölge ayrı yönetilmez. Sahibi, kaynağı ve bütünleşme aşaması vardır.
+- "Kim istiyor" üçe ayrılır: **talep** (etkin toprak talebi; haritada yalnızca savaş ya da kriz sırasında görünür), **stratejik ilgi** (üs, geçiş, etki; toprak talebi doğurmaz), **eski bağ** (kendiliğinden talep doğurmaz). Ayrıca bölgenin kendi ayrılıkçılığı.
+- "Nokta": bölge haritada çok küçüktür, tıklanabilir işaretle gösterilir.
+- Kaynak, tarih ve sahiplik bilgileri genel bilgiden yazıldı; oyuna girerken **tek tek kaynaktan doğrulanacak**.
+- Sınırlar Natural Earth il sınırlarından üretildi. Yaklaşık olanlar elle çizildi: Aksay Çin, Güney Osetya, Panama Kanalı Bölgesi.
+- Haritada zaten ayrı: Yugoslavya'nın yedi parçası, Slovakya, Eritre, Doğu Pakistan, Batı Şeria, Güney Sudan, Batı Sahra, Kuzey Kıbrıs, Kuzey Somali, Kuzey ve Güney Vietnam, Porto Riko, Falkland, Doğu Timor, Karelya, Kırım.
+`;let no=0;for(const[g,l]of G){const a=l.split(' ');m+=`\n## ${g} (${a.length})\n\n| No | Kod | Ülke | Bölge | Kaynak | Kim istiyor | Dayanağı |\n|---|---|---|---|---|---|---|\n`;a.forEach(i=>{const r=by[i];r.no=++no;m+=`| ${r.no} | ${i} | ${r.c} | **${r.ad}**${NOKTA.includes(i)?' (nokta)':''} | ${N[r.k]} | ${w(r)} | ${r.d} |\n`})}
+m+=`\n## 1953 başlangıç sahipliği farklı olanlar\n\nOyunda bugün bir bölümü yanlış sahipte. V0.11'de yalnızca veri olarak yazılır, V0.11.3'te devreye girer (oyunun hesabını değiştirir).\n\n| Bölge | 1953'te yöneten |\n|---|---|\n`+Object.keys(S53).map(k=>`| ${by[k].ad} | ${S53[k]} |`).join('\n')+`\n\n## Üretim merkezleri (${P.length})\n\nSiyasi bölge değildir; ekonomi haritasında noktadır. Yılı gelmeden görünmez. Yerler ve yıllar yaklaşıktır.\n\n| Kaynak | Merkez | Oyundaki toprak | Bölge | Açılış | Büyük |\n|---|---|---|---|---|---|\n`+P.map(p=>`| ${N[p.k]} | ${p.n} | ${p.terr} | ${p.bolge||''} | ${p.yil<=1953?'baştan':p.yil} | ${p.buyuk?'evet':''} |`).join('\n')+'\n';
+fs.writeFileSync('/home/claude/BOLGE_LISTESI_0.11.md',m);
+fs.writeFileSync('bolgeler.json','[\n'+all.map(i=>{const r=by[i],q=r.w.match(/^(ilgi|eski):(.*)/);return JSON.stringify({id:i,no:r.no,ulke:r.c,ad:r.ad,kaynak:r.k||null,tur:q?q[1]:({kendi:'ayrilik',nadir:'ayrilik_nadir',yok:'yok'})[r.w]||'talep',kim:q?q[2]:/^(kendi|nadir|yok)$/.test(r.w)?null:r.w,dayanak:r.d,sahip1953:S53[i]||null,nokta:NOKTA.includes(i),iller:r.pn})}).join(',\n')+'\n]\n');
+fs.writeFileSync('uretim.json','[\n'+P.map(p=>JSON.stringify(p)).join(',\n')+'\n]\n');console.log(R.length,P.length);

@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Soğuk Savaş harita denemesi</title>
+<meta name="claude:search" content="Soğuk Savaş strateji oyunu için harita denemesi. Dünya haritası düz ya da dönen küre olarak görülür, ana harita ile ekonomi haritası arasında geçilir. Ülkeye tıklayınca yatırım seçenekleri bedel, süre, getiri ve riskiyle açılır. Hız testi vardır. Bordo ve koyu mavi, kabartmalı strateji oyunu haritası.">
+<style>
+:root{--red:#A32930;--bord:#6E1A1F;--b2:#4c1216;--anth:#1d2124;--paper:#EFE7D5;--p2:#E0D5BC;--ink:#24211D;--ink2:#5A544B;--blue:#405D85}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#0e151b;color:var(--paper);font:16px/1.45 "Segoe UI",system-ui,Roboto,Arial,sans-serif;overflow:hidden;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) 340px}
+h1,h2{font-family:Georgia,"Times New Roman",serif;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-height:44px;padding:0 16px}
+button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+header{grid-column:1/3;background:var(--bord);border-bottom:2px solid var(--b2);display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:8px 16px}
+h1{font-size:21px;margin-right:auto}
+.sw{display:flex;background:var(--b2);border-radius:4px;overflow:hidden}.sw button[aria-pressed=true]{background:var(--paper);color:var(--bord);font-weight:600}
+#fps{font-size:14px;min-width:92px;text-align:right;font-variant-numeric:tabular-nums}
+#st{position:relative;overflow:hidden;touch-action:none;cursor:grab}#st.d{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}#ov{pointer-events:none}
+#z{position:absolute;right:12px;top:12px;display:grid;background:var(--paper);color:var(--ink);border-radius:4px;box-shadow:0 2px 8px #0007}#z button{width:44px;padding:0;font-size:22px}#z button+button{border-top:1px solid #CBBD9B}
+#lg{position:absolute;left:12px;bottom:12px;background:#11181ed9;padding:10px 14px;border-radius:4px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 16px;max-width:calc(100% - 24px);pointer-events:none}
+#lg span{display:flex;align-items:center;gap:7px}#lg i{width:14px;height:14px;border-radius:2px}
+#ms{position:absolute;left:12px;top:12px;max-width:min(440px,calc(100% - 84px));background:var(--anth);border-radius:4px;padding:10px 14px;box-shadow:0 3px 12px #0008;font-size:15px}#ms:empty{display:none}
+aside{background:var(--paper);color:var(--ink);overflow:auto;padding:18px 18px 24px}
+aside h2{font-size:22px;color:var(--bord);margin-bottom:8px}aside p{margin:0 0 12px}
+aside .n{font-size:14px;color:var(--ink2)}
+.a{display:block;width:100%;background:var(--red);color:#fff;border-radius:4px;margin-bottom:8px;font-weight:600;text-align:left;padding:10px 14px}.a.s{background:var(--p2);color:var(--ink)}.a:disabled{opacity:.55;cursor:default}
+.b{margin:0 0 10px}.b div{display:flex;justify-content:space-between;font-size:15px}.b u{display:block;height:9px;background:#d2c6aa;margin-top:3px;text-decoration:none}.b u i{display:block;height:100%;background:var(--red)}.b em{font-style:normal;color:var(--ink2)}
+h3{font:600 16px Georgia,serif;margin:18px 0 8px;padding-top:12px;border-top:1px solid #CBBD9B}
+.a small{display:block;font-weight:400;font-size:14px}.c{border-top:1px solid #CBBD9B;padding:12px 0 6px}.c b{font-size:16px}.c p{margin:4px 0 8px;font-size:15px}.c.w{background:#e4c9bd;border:0;border-radius:4px;padding:12px;margin-bottom:12px}.c.u b{color:var(--blue)}
+.c dl{display:grid;grid-template-columns:64px 1fr;gap:2px 10px;margin:6px 0;font-size:15px}.c dt{color:var(--ink2)}.c dd{margin:0}.c .g::before{content:'Kazandırır: ';font-weight:600;color:#3f5f2e}.c .l::before{content:'Götürür: ';font-weight:600;color:var(--red)}.c .g{margin-bottom:2px}
+.mo{position:sticky;top:-18px;z-index:1;margin:-18px -18px 14px;padding:10px 18px;background:var(--anth);color:var(--paper);display:flex;flex-wrap:wrap;gap:2px 16px;font-size:15px}.mo span{margin-left:auto}
+.tb{display:flex;margin:4px 0 2px;background:var(--p2);border-radius:4px;overflow:hidden}.tb button{flex:1;padding:0 6px}.tb button[aria-pressed=true]{background:var(--bord);color:#fff;font-weight:600}.bk{padding:0;color:var(--red);text-decoration:underline;font-size:15px}
+@media(max-width:820px){body{grid-template:auto minmax(0,1fr) 38%/minmax(0,1fr)}header{grid-column:1;padding:6px 10px;gap:6px}h1{font-size:17px;width:100%}.sw button{padding:0 11px;font-size:15px}#fps{margin-left:auto;min-width:0}#lg{display:none}}
+</style></head><body>
+<header><h1>Harita denemesi</h1>
+<div class="sw" id="vw"><button data-v="0" aria-pressed="true">Düz</button><button data-v="1" aria-pressed="false">Küre</button></div>
+<div class="sw" id="md"><button data-v="main" aria-pressed="true">Ana harita</button><button data-v="eco" aria-pressed="false">Ekonomi</button></div>
+<div id="fps"></div></header>
+<div id="st"><canvas id="gl"></canvas><canvas id="ov"></canvas><div id="ms" role="status"></div><div id="z"><button id="zi" aria-label="Yakınlaş">+</button><button id="zo" aria-label="Uzaklaş">−</button></div><div id="lg"></div></div>
+<aside id="sd"></aside>
+<script>/*EARCUT*/</script>
+<script>const GEO=/*GEO*/,REG=/*REG*/,PROD=/*PROD*/,NAMES=/*NAMES*/;const RELIEF="/*RELIEF*/";</script>
+<script>{
+const $=i=>document.getElementById(i),PI=Math.PI,RAD=PI/180,TAU=2*PI,cv=$('gl'),ov=$('ov'),st=$('st'),cx=ov.getContext('2d');
+const gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(!gl){$('ms').textContent='Bu tarayıcıda harita açılamadı: WebGL 2 desteği yok ya da kapalı.'}
+else{
+const b16=s=>new Int16Array(Uint8Array.from(atob(s),c=>c.charCodeAt(0)).buffer);
+// parça = oyunun bugünkü toprak kodu + varsa bölge. Ülke, parçaların sahibidir (burada yaklaşık 1970 örneği)
+const OWN={};'KRM UKR BLR EST LVA LTU MDA GEO ARM AZE KAZ UZB TKM KGZ TJK'.split(' ').forEach(k=>OWN[k]='SU');'SVN HRV BIH SRB MNE MKD XKX'.split(' ').forEach(k=>OWN[k]='YUG');Object.assign(OWN,{CZE:'CSK',SVK:'CSK',ERI:'ETH',SSD:'SDN',BGD:'PAK',NCY:'CYP',SML:'SOM',PSE:'JOR',PRI:'USA',PNG:'AUS',NAM:'ZAF',GNB:'PRT',GRL:'DNK',ESH:'ESP'});
+const ROWN={HKG:'GBR',GIB:'GBR'},RG={};REG.forEach(r=>RG[r.id]=r);
+const own=(t,r)=>ROWN[r]||(/^R_/.test(t)?'SU':OWN[t]||t);
+const PC=GEO.m.map((m,i)=>({t:m[0],r:m[1],lon:m[2],lat:m[3],a:m[4],o:m[0]==='x'?'x'+i:own(m[0],m[1]),polys:[]}));
+const C=[],IX={};PC.forEach(p=>{if(IX[p.o]===undefined){IX[p.o]=C.length;C.push({id:p.o,nm:NAMES[p.o]||'',a:0,m:-1,lon:0,lat:0})}const c=C[IX[p.o]];c.a+=p.a;if(p.a>c.m){c.m=p.a;c.lon=p.lon;c.lat=p.lat}p.c=IX[p.o]});C.forEach(c=>c.nm=c.nm.replace(/ \(.*\)/,''));
+Object.assign(C[IX.SU],{lon:92,lat:61});Object.assign(C[IX.USA],{nm:'ABD'});C[IX.GBR].nm='İngiltere';C[IX.CHN].nm='Çin';C[IX.TWN].nm='Tayvan';
+const EXTRA={DZA:'Cezayir',NGA:'Nijerya',COD:'Kongo',SDN:'Sudan',MAR:'Fas',TUN:'Tunus',KEN:'Kenya',AGO:'Angola',MOZ:'Mozambik',MDG:'Madagaskar',VNN:'Kuzey Vietnam',VNS:'Güney Vietnam',LAO:'Laos',KHM:'Kamboçya',MYS:'Malezya',GRL:'Grönland',MLI:'Mali',NER:'Nijer',TCD:'Çad',ZMB:'Zambiya',TZA:'Tanzanya',GIN:'Gine',GHA:'Gana',CIV:'Fildişi Sahili',SEN:'Senegal',CMR:'Kamerun',NAM:'Namibya',BWA:'Botsvana',ZWE:'Rodezya',SOM:'Somali',UGA:'Uganda',YEM:'Yemen',AUT:'Avusturya',LKA:'Seylan'};
+for(const k in EXTRA)if(IX[k]!==undefined)C[IX[k]].nm=EXTRA[k];
+// ---- üçgenleme: uzun kenarlar bölünür ki kürede düz kesik oluşmasın
+const pos=[],cid=[];
+{const D=b16(GEO.p);let p=0;const sub=(a,b,c,i)=>{const L=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1]),x=L(a,b),y=L(b,c),z=L(c,a),m=Math.max(x,y,z),M=(u,v)=>[(u[0]+v[0])/2,(u[1]+v[1])/2];
+ if(m<6){for(const q of[a,b,c]){pos.push(q[0]*RAD,q[1]*RAD);cid.push(i)}return}
+ if(m===x){const k=M(a,b);sub(a,k,c,i);sub(k,b,c,i)}else if(m===y){const k=M(b,c);sub(a,b,k,i);sub(a,k,c,i)}else{const k=M(c,a);sub(a,b,k,i);sub(k,b,c,i)}};
+ PC.forEach((co,i)=>{let n=D[p++];while(n--){let r=D[p++],fl=[],h=[],rings=[];while(r--){let k=D[p++];if(rings.length)h.push(fl.length/2);const ring=[];while(k--){const x=D[p++]/GEO.q,y=D[p++]/GEO.q;fl.push(x,y);ring.push(x,y)}rings.push(ring)}
+  const R=rings[0];let a=999,b=999,c=-999,d=-999;for(let q=0;q<R.length;q+=2){a=Math.min(a,R[q]);c=Math.max(c,R[q]);b=Math.min(b,R[q+1]);d=Math.max(d,R[q+1])}co.polys.push({b:[a,b,c,d],r:rings});
+  const T=earcut(fl,h);for(let q=0;q<T.length;q+=3){const g=j=>[fl[T[q+j]*2],fl[T[q+j]*2+1]];sub(g(0),g(1),g(2),i)}}})}
+const seg=[[],[],[]];{const D=b16(GEO.l);let p=0;while(p<D.length){const A=D[p++],B=D[p++],n=D[p++],k=B<0?0:PC[A].c!==PC[B].c?1:2;let a=null;for(let i=0;i<n;i++){const q=[D[p++]/GEO.q*RAD,D[p++]/GEO.q*RAD];if(a&&!(Math.abs(Math.abs(a[0])-PI)<.001&&Math.abs(Math.abs(q[0])-PI)<.001)&&Math.abs(a[0]-q[0])<PI)seg[k].push(...a,...q);a=q}}}
+const sea=[];for(let i=0;i<120;i++)for(let j=0;j<60;j++){const a=-PI+i*3*RAD,b=a+3*RAD,c=-PI/2+j*3*RAD,d=c+3*RAD;sea.push(a,c,b,c,b,d,a,c,b,d,a,d)}
+// ---- gölgelendiriciler. Tek formül: T=0 düz (Miller), T=1 küre, arası kıvrılma
+const PRJ=`#version 300 es
+precision highp float;uniform vec2 C,V;uniform float R,T,O;
+float mil(float f){return 1.25*asinh(tan(.8*f));}
+vec4 prj(vec2 l){float a=l.x-C.x+O,w=mix(1.,cos(l.y),T),x=T<.002?a:w*sin(a*T)/T,z=(T<.002?0.:w*(cos(a*T)-1.)/T)+w*T,y=mix(mil(l.y),sin(l.y),T),r=C.y*T,
+y0=mix(mil(C.y),sin(C.y),T),z0=mix(1.,cos(C.y),T)*T;return vec4(x,y*cos(r)-z*sin(r)-(y0*cos(r)-z0*sin(r)),y*sin(r)+z*cos(r),a);}`;
+const HID=`if(T>.002&&T<.998&&abs(q.y)>3.14160)discard;if(q.x<mix(-9.,0.,smoothstep(.35,1.,T)))discard;`;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+const prog=(v,f)=>{const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,v));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw gl.getProgramInfoLog(p);const u={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){const n=gl.getActiveUniform(p,i).name;u[n]=gl.getUniformLocation(p,n)}return{p,u}};
+const F0=`#version 300 es
+precision highp float;uniform float T;out vec4 o;`;
+const land=prog(PRJ+`layout(location=0)in vec2 l;layout(location=1)in float i;flat out int id;out vec2 q,g;void main(){vec4 p=prj(l);gl_Position=vec4(p.xy*R/V*2.,0,1);id=int(i);q=p.zw;g=l;}`,
+F0+`uniform sampler2D P,H;uniform float D;uniform float R;flat in int id;in vec2 q,g;
+float cub(vec2 u){vec2 z=vec2(textureSize(H,0)),p=u*z-.5,f=fract(p);p-=f;vec2 a=1./6.*(1.-f)*(1.-f)*(1.-f),b=2./3.-.5*f*f*(2.-f),d=1./6.*f*f*f,c=1.-a-b-d,s=a+b,t=c+d,m=(p-.5+b/s)/z,n=(p+1.5+d/t)/z;
+return mix(mix(textureLod(H,n,0.).r,textureLod(H,vec2(m.x,n.y),0.).r,s.x),mix(textureLod(H,vec2(n.x,m.y),0.).r,textureLod(H,m,0.).r,s.x),s.y);}
+void main(){${HID}vec4 pc=texelFetch(P,ivec2(id,0),0);vec3 c=pc.rgb;if(pc.a<.5){float t=fract((gl_FragCoord.x+gl_FragCoord.y)/D/9.);c=mix(c,vec3(.97,.94,.86),.55*smoothstep(.0,.12,t)*(1.-smoothstep(.36,.48,t)));}vec2 uv=vec2(g.x/6.2831853+.5,.5-g.y/3.14159265);float k=float(textureSize(H,0).x)/6.2831853,hb=R>k*.8?cub(uv):texture(H,uv).r,h=hb*2.-1.;c*=1.+h*mix(.78,.5,smoothstep(k,k*3.,R));c*=mix(1.,.42+.62*sqrt(max(q.x,0.)),T);o=vec4(c,1);}`);
+const ocean=prog(PRJ+`layout(location=0)in vec2 l;out vec2 q,g;void main(){vec4 p=prj(l);gl_Position=vec4(p.xy*R/V*2.,0,1);q=p.zw;g=l;}`,
+F0+`in vec2 q,g;void main(){${HID}vec2 d=g*57.29578/15.,w=fwidth(d),k=abs(fract(d-.5)-.5)/w;float n=1.-min(min(k.x,k.y),1.);vec3 c=mix(vec3(.105,.17,.21),vec3(.15,.235,.275),cos(g.y));c+=n*.035;c*=mix(1.,.35+.75*sqrt(max(q.x,0.)),T);o=vec4(c,1);}`);
+const line=prog(PRJ+`layout(location=0)in vec2 e;layout(location=1)in vec4 s;uniform float W;out vec2 q;void main(){vec4 a=prj(s.xy),b=prj(s.zw);vec2 d=b.xy-a.xy;d=length(d)>0.?normalize(d):vec2(1,0);vec4 p=e.x<.5?a:b;vec2 x=p.xy*R+(vec2(-d.y,d.x)*e.y+d*(e.x*2.-1.)*.5)*W;gl_Position=vec4(x/V*2.,0,1);q=p.zw;}`,
+F0+`uniform vec4 K;in vec2 q;void main(){${HID}o=K;o.a*=mix(1.,smoothstep(0.,.25,q.x),T);}`);
+const flw=prog(PRJ+`layout(location=0)in vec2 e;layout(location=1)in vec4 s;layout(location=2)in vec4 d;uniform float W;out vec2 q,v;out float n;flat out vec2 k;void main(){vec4 a=prj(s.xy),b=prj(s.zw);vec2 r=b.xy-a.xy;r=length(r)>0.?normalize(r):vec2(1,0);vec4 p=e.x<.5?a:b;vec2 x=p.xy*R+vec2(-r.y,r.x)*e.y*(W+1.5);gl_Position=vec4(x/V*2.,0,1);q=p.zw;n=e.y*2.;v=vec2(mix(d.x,d.y,e.x)*R,0);k=d.zw;}`,
+F0+`uniform float A,M;in vec2 q,v;in float n;flat in vec2 k;void main(){${HID}float x=abs(n),e=1.-smoothstep(.72,1.,x),f=fract((v.x-M)/17.),b=smoothstep(.0,.07,f)*(1.-smoothstep(.42,.5,f))*(1.-smoothstep(.3,.5,x));vec3 u=k.x>.5?vec3(.11,.18,.29):vec3(.36,.06,.09),w=k.x>.5?vec3(.7,.8,.93):vec3(1.,.8,.73);o=vec4(mix(u,w,b),e*A*k.y);o.a*=mix(1.,smoothstep(0.,.2,q.x),T);}`);
+const glow=prog(`#version 300 es
+in vec2 l;out vec2 p;void main(){p=l;gl_Position=vec4(l,0,1);}`,F0+`uniform vec2 V;uniform float R;in vec2 p;void main(){float d=length(p*V*.5)/R;vec3 b=vec3(.055,.082,.106);b+=vec3(.16,.24,.3)*exp(-max(d-1.,0.)*9.)*T*step(.9,d);o=vec4(b,1);}`);
+const buf=(d,T=gl.ARRAY_BUFFER)=>{const b=gl.createBuffer();gl.bindBuffer(T,b);gl.bufferData(T,d,gl.STATIC_DRAW);return b};
+const vao=f=>{const v=gl.createVertexArray();gl.bindVertexArray(v);f();return v},att=(i,n,d)=>{buf(new Float32Array(d));gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,0,0)};
+const vL=vao(()=>{att(0,2,pos);att(1,1,cid)}),vS=vao(()=>att(0,2,sea)),vG=vao(()=>att(0,2,[-1,-1,3,-1,-1,3]));
+const vN=seg.map(s=>vao(()=>{att(0,2,[0,-.5,1,-.5,0,.5,1,.5]);att(1,4,s);gl.vertexAttribDivisor(1,1)}));
+const vF=gl.createVertexArray(),bF=gl.createBuffer();let nF=0,sig='';gl.bindVertexArray(vF);att(0,2,[0,-.5,1,-.5,0,.5,1,.5]);gl.bindBuffer(gl.ARRAY_BUFFER,bF);for(const i of[1,2]){gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,4,gl.FLOAT,false,32,(i-1)*16);gl.vertexAttribDivisor(i,1)}
+const pal=new Float32Array(512*3),goal=new Float32Array(512*3),pb=new Uint8Array(512*4),tP=gl.createTexture(),tH=gl.createTexture();
+gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tH);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([128,128,128,255]));
+const im=new Image();im.onload=()=>{let src=im;const mx=gl.getParameter(gl.MAX_TEXTURE_SIZE);if(im.width>mx){src=document.createElement('canvas');src.width=mx;src.height=mx/2;src.getContext('2d').drawImage(im,0,0,mx,mx/2)}gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tH);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,src);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);dirty=true};im.src=RELIEF;
+// ---- örnek dünya, yaklaşık 1970
+const SIDE={};'POL DDR CSK HUN BGR ROU MNG CUB VNN PRK'.split(' ').forEach(k=>SIDE[k]='s');'IND EGY SYR IRQ DZA SDN SOM'.split(' ').forEach(k=>SIDE[k]='f');
+'GBR FRA BRD ITA CAN NOR DNK BEL NLD LUX PRT ISL TUR GRC JPN KOR TWN AUS NZL VNS PHL ESP'.split(' ').forEach(k=>SIDE[k]='u');'IRN SAU PAK THA BRA MEX COL VEN ARG CHL PER ISR JOR ZAF COD BOL'.split(' ').forEach(k=>SIDE[k]='w');SIDE.SU='S';SIDE.USA='U';SIDE.CHN=SIDE.ALB='c';
+const COL={S:[.55,.105,.13],s:[.69,.27,.26],f:[.78,.52,.46],U:[.19,.29,.44],u:[.33,.44,.6],w:[.52,.59,.68],c:[.55,.38,.44],n:[.76,.71,.6]};
+const TXT={S:'Bizim ülkemiz',s:'Doğu bloku',f:'Bize yakın',U:'Karşı blokun merkezi',u:'Batı bloku',w:'Batıya yakın',c:'Pekin çizgisi',n:'Tarafsız'};
+const RES={petrol:['Petrol ve gaz','#20262b'],demir:['Kömür ve demir','#6b5a4e'],metal:['Metaller','#1f6f8b'],uran:['Uranyum','#5d7a3e'],tahil:['Tahıl','#7d7340']};
+const SITE=PROD.map(c=>[c.k,c.lon,c.lat,c.buyuk,own(c.terr,''),c.n,c.yil]);const SHOW={kaynak:1,ticaret:1,yatirim:1};
+const M=[37.6,55.7],W=[-77,38.9],clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const CAP={POL:[21,52.2],DDR:[13.4,52.5],CSK:[14.4,50.1],IND:[77.2,28.6],EGY:[31.2,30],CUB:[-82.4,23.1],MNG:[106.9,47.9],GBR:[-.1,51.5],BRD:[7.1,50.7],JPN:[139.7,35.7],BRA:[-43.2,-22.9],SAU:[49,25.5],VEN:[-66.9,10.5],IRN:[49.5,31.2]};
+// örnek yatırım türleri. rub: milyar ₽, usd: milyon $, ay: süre, get: milyon $/yıl, ef: göstergelere etki
+const TY={petrol:{n:'Petrol sahası ve rafineri',r:1.1,d:140,ay:10,g:62,k:'Riskli',ef:{e:22},v:'Enerjiyi rahatlatır, fabrikalar hızlanır',y:'Dünya petrol fiyatına bağlanırsın'},
+demir:{n:'Çelik kombinası',r:1.6,d:60,ay:14,g:34,k:'Güvenli',ef:{s:13},v:'Ağır sanayi ve inşaat için çelik',y:'Çok enerji yer',mi:{e:-3}},
+metal:{n:'Maden ve izabe tesisi',r:.9,d:90,ay:12,g:48,k:'Riskli',ef:{s:8},v:'Elektrik, uçak ve uzay için metal',y:'Fiyatı dalgalı, bazı yıllar kazandırmaz'},
+uran:{n:'Uranyum madeni',r:.7,d:40,ay:10,g:12,k:'Güvenli',ef:{e:9},v:'Nükleer santrallere yakıt',y:'Para getirisi düşük, ABD yakından izler'},
+tahil:{n:'Sulama ve tahıl silosu',r:.8,d:25,ay:8,g:10,k:'Riskli',ef:{r:12},v:'Rafları doğrudan doldurur',y:'Kurak yıl verimi yarıya indirir'},
+baraj:{n:'Baraj ve elektrik santrali',r:1.4,d:30,ay:18,g:14,k:'Güvenli',ef:{},bag:16,v:'Ülkeyi zenginleştirir, bize bağını artırır',y:'Kazancı az ve geç gelir'},
+sanayi:{n:'Sanayi bölgesi',r:1.2,d:80,ay:12,g:42,k:'Büyük kumar',ef:{s:6,r:4},bag:8,v:'Ucuz mal, yeni pazar',y:'Ülke karışırsa hepsi gidebilir'},
+konut:{n:'Konut programı',r:2.4,d:0,ay:12,g:0,k:'Güvenli',ef:{h:12},v:'Halkın yaşamı iyileşir',y:'Kasaya para getirmez'},
+elek:{n:'Elektronik fabrikası',r:1.5,d:170,ay:14,g:38,k:'Riskli',ef:{s:10,r:3},v:'Verimlilik ve teknoloji',y:'Makineler Batı\'dan, ambargoya açık'}};
+const USI={SAU:'Petrol sahaları',VEN:'Petrol sahaları',BRA:'Demir madeni ve çelik',GBR:'Otomotiv fabrikaları',BRD:'Sanayi ortaklıkları',JPN:'Elektronik ortaklıkları'};
+const FLOW=[];
+const slerp=(A,B)=>{const v=p=>{const a=p[0]*RAD,b=p[1]*RAD;return[Math.cos(b)*Math.cos(a),Math.cos(b)*Math.sin(a),Math.sin(b)]},a=v(A),b=v(B),w=Math.acos(a[0]*b[0]+a[1]*b[1]+a[2]*b[2])||1e-6,n=Math.max(12,Math.ceil(w*30)),r=[];for(let i=0;i<=n;i++){const t=i/n,k=Math.sin((1-t)*w)/Math.sin(w),m=Math.sin(t*w)/Math.sin(w),x=a.map((q,j)=>q*k+b[j]*m);r.push([Math.atan2(x[1],x[0]),Math.asin(Math.max(-1,Math.min(1,x[2])))])}return r};
+const mkF=(id,b,c,a=c?W:M)=>{const p=slerp(a,b),q=[a,b].map(v=>v.map(x=>x*RAD)),len=Math.acos(clamp(Math.sin(q[0][1])*Math.sin(q[1][1])+Math.cos(q[0][1])*Math.cos(q[1][1])*Math.cos(q[0][0]-q[1][0]),-1,1));return{id,c,w:1,p:c||id==='IRN'?p:p,len}};
+// ---- görünüm
+let vw=0,vh=0,dpr=1,mode='main',eco=0,sel=-1,rsel='',dirty=true,phase=0;
+const now={lon:.55,lat:.6,R:200,T:0},to={...now},spin={x:0,y:0};
+const mil=f=>1.25*Math.asinh(Math.tan(.8*f)),lim=1.35,wrap=x=>x-TAU*Math.round(x/TAU);
+const imil=y=>Math.atan(Math.sinh(y/1.25))/.8;
+const minR=T=>T>.5?Math.min(vw,vh)*.42:Math.max(vw/TAU,vh/3.35);
+const fix=o=>{o.R=clamp(o.R,minR(to.T),4200);if(to.T<.5){const h=vh/2/o.R,hi=Math.max(mil(1.44)-h,-.2),lo=Math.min(-1.25+h,hi);o.lat=imil(clamp(mil(clamp(o.lat,-1.4,1.44)),lo,hi))}else o.lat=clamp(o.lat,-lim,lim)};
+const prj=(lon,lat,ref)=>{let a=ref===undefined?wrap(lon-now.lon):ref+wrap(lon-now.lon-ref);const T=now.T,w=1+(Math.cos(lat)-1)*T,x=T<.002?a:w*Math.sin(a*T)/T,z=(T<.002?0:w*(Math.cos(a*T)-1)/T)+w*T,y=mil(lat)*(1-T)+Math.sin(lat)*T,r=now.lat*T,c=Math.cos(r),s=Math.sin(r),y0=mil(now.lat)*(1-T)+Math.sin(now.lat)*T,z0=(1+(Math.cos(now.lat)-1)*T)*T;
+ const zz=y*s+z*c;return[vw/2+x*now.R,vh/2-(y*c-z*s-(y0*c-z0*s))*now.R,T<.5?1:zz,a]};
+const inv=(px,py)=>{const x=(px-vw/2)/now.R,y=(vh/2-py)/now.R;if(now.T<.5)return[wrap(now.lon+x),imil(mil(now.lat)+y)];const r=x*x+y*y;if(r>1)return null;const z=Math.sqrt(1-r),s=Math.sin(now.lat),c=Math.cos(now.lat),Y=y*c+z*s,Z=z*c-y*s;return[wrap(now.lon+Math.atan2(x,Z)),Math.asin(clamp(Y,-1,1))]};
+const pick=(px,py)=>{const q=inv(px,py);if(!q)return-1;const a=at(q[0]/RAD,q[1]/RAD);return a<0&&q[0]<0?at(q[0]/RAD+360,q[1]/RAD):a};
+const at=(x,y)=>{const ins=r=>{let k=false;for(let i=0,j=r.length-2;i<r.length;j=i,i+=2)if((r[i+1]>y)!==(r[j+1]>y)&&x<(r[j]-r[i])*(y-r[i+1])/(r[j+1]-r[i+1])+r[i])k=!k;return k};
+ return PC.findIndex(c=>c.polys.some(p=>x>=p.b[0]&&x<=p.b[2]&&y>=p.b[1]&&y<=p.b[3]&&ins(p.r[0])&&!p.r.slice(1).some(ins)))};
+PC.forEach(p=>{const r=RG[p.r];p.hatch=false});
+const paint=()=>{PC.forEach((p,i)=>{const c=C[p.c];let k=COL[SIDE[c.id]||'n'];if(mode==='eco'){const g=[.6,.57,.49],m=c.id==='SU'||c.id==='USA'?.6:SIDE[c.id]&&SIDE[c.id]!=='w'?.25:.06;k=k.map((v,j)=>g[j]+(v-g[j])*m)}if(p.c===sel)k=k.map(v=>v+(1-v)*(p.r&&p.r===rsel?.42:.2));goal.set(k,i*3)});dirty=true};
+paint();pal.set(goal);
+const size=()=>{const r=st.getBoundingClientRect();vw=r.width;vh=r.height;dpr=Math.min(devicePixelRatio||1,2);for(const c of[cv,ov]){c.width=Math.round(vw*dpr);c.height=Math.round(vh*dpr)}fix(to);fix(now);dirty=true};
+const ro=new ResizeObserver(size);ro.observe(st);
+const use=(P,O)=>{gl.useProgram(P.p);const u=P.u;if(u.C)gl.uniform2f(u.C,now.lon,now.lat);if(u.V)gl.uniform2f(u.V,vw,vh);gl.uniform1f(u.R,now.R);gl.uniform1f(u.T,now.T);if(u.O)gl.uniform1f(u.O,O)};
+const drawGL=()=>{gl.viewport(0,0,cv.width,cv.height);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tP);for(let i=0;i<512;i++){for(let j=0;j<3;j++)pb[i*4+j]=pal[i*3+j]*255;pb[i*4+3]=PC[i]&&PC[i].hatch&&mode==='main'?0:255}gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,512,1,0,gl.RGBA,gl.UNSIGNED_BYTE,pb);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+ gl.disable(gl.BLEND);use(glow,0);gl.bindVertexArray(vG);gl.drawArrays(gl.TRIANGLES,0,3);
+ const hw=vw/2/now.R,off=now.T>.998?[0]:[-TAU,0,TAU].filter(o=>-PI-now.lon+o<hw&&PI+.4-now.lon+o>-hw);
+ const N=(k,w,c)=>{gl.useProgram(line.p);gl.uniform1f(line.u.W,w);gl.uniform4f(line.u.K,...c);gl.bindVertexArray(vN[k]);for(const o of off){use(line,o);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,seg[k].length/4)}};
+ for(const o of off){use(ocean,o);gl.bindVertexArray(vS);gl.drawArrays(gl.TRIANGLES,0,sea.length/2)}
+ gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE);
+ N(1^1,clamp(now.R/42,3,14),[.36,.5,.55,.22]);
+ for(const o of off){use(land,o);gl.uniform1i(land.u.P,0);gl.uniform1i(land.u.H,1);gl.uniform1f(land.u.D,dpr);gl.bindVertexArray(vL);gl.drawArrays(gl.TRIANGLES,0,cid.length)}
+ N(2,clamp(now.R/900,.6,1.1),[.1,.09,.08,(mode==='main'?.3:.18)*clamp((now.R-330)/250,0,1)]);N(1,clamp(now.R/420,.8,2),[.1,.09,.08,.62]);N(0,clamp(now.R/480,.7,1.5),[.06,.08,.1,.75]);if(eco>.01&&SHOW.ticaret)drawF()};
+const glyph=(k,x,y,r)=>{cx.fillStyle='#EFE7D5';cx.strokeStyle=RES[k][1];cx.lineWidth=1.6;cx.beginPath();cx.arc(x,y,r,0,TAU);cx.fill();cx.stroke();cx.fillStyle=RES[k][1];const u=r/10;cx.beginPath();
+ if(k==='petrol'){cx.moveTo(x,y-7*u);cx.bezierCurveTo(x+7*u,y+1*u,x+5*u,y+6*u,x,y+6*u);cx.bezierCurveTo(x-5*u,y+6*u,x-7*u,y+1*u,x,y-7*u)}
+ if(k==='demir'){cx.moveTo(x-6*u,y+4*u);cx.lineTo(x-3.5*u,y-4*u);cx.lineTo(x+3.5*u,y-4*u);cx.lineTo(x+6*u,y+4*u)}
+ if(k==='metal')for(let i=0;i<6;i++)cx.lineTo(x+Math.cos(i*PI/3)*6*u,y+Math.sin(i*PI/3)*6*u);
+ if(k==='uran')for(let i=0;i<3;i++){const a=i*TAU/3-PI/2;cx.moveTo(x,y);cx.arc(x,y,6.5*u,a-.5,a+.5);cx.lineTo(x,y)}
+ if(k==='tahil')for(let i=-1;i<2;i++){cx.moveTo(x+2.6*u,y+i*4*u);cx.ellipse(x-1.6*u,y+i*4*u,3*u,1.6*u,.6,0,TAU);cx.moveTo(x+5*u,y+i*4*u);cx.ellipse(x+1.8*u,y+i*4*u,3*u,1.6*u,-.6,0,TAU)}cx.fill()};
+let extra=[];const LAB=C.filter(c=>c.nm).sort((a,b)=>b.a-a.a);
+const drawF=()=>{const L=FLOW.concat(extra),id=sel>=0?C[sel].id:'',own=L.some(f=>f.id===id),g=L.map(f=>f.w>.02?f.w+'':'').join()+id;if(g!==sig){sig=g;const o=[];for(const f of L){if(f.w<.02)continue;const al=own&&f.id!==id?.22:.95;let d=0,A=f.p[0];for(let i=1;i<f.p.length;i++){let x=f.p[i][0];x=A[0]+wrap(x-A[0]);const B=[x,f.p[i][1]],D=d+f.len/(f.p.length-1);o.push(...A,...B,d,D,f.c,al);d=D;A=B}}nF=o.length/8;gl.bindBuffer(gl.ARRAY_BUFFER,bF);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(o),gl.DYNAMIC_DRAW)}
+ if(!nF)return;gl.bindVertexArray(vF);for(const o of now.T>.998?[0]:[-TAU,0,TAU]){use(flw,o);gl.uniform1f(flw.u.W,3.4);gl.uniform1f(flw.u.A,eco);gl.uniform1f(flw.u.M,phase*26);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,nF)}};
+const drawOv=()=>{cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,vw,vh);const box=[],hit=(a,b,c,d)=>box.some(q=>a<q[2]&&c>q[0]&&b<q[3]&&d>q[1]),turn=now.T>.02&&now.T<.98;if(turn)return;
+ if(eco>.01){cx.globalAlpha=eco;const r=clamp(now.R/34,7,13);
+  for(const s of SHOW.kaynak?SITE:[]){if(!s[3]&&now.R<430||s[6]>1970+D.t/12)continue;const p=prj(s[1]*RAD,s[2]*RAD);if(p[2]<.12||p[0]<-20||p[0]>vw+20)continue;glyph(s[0],p[0],p[1],r);box.push([p[0]-r-2,p[1]-r-2,p[0]+r+2,p[1]+r+2])}
+  const seen={};for(const i of SHOW.yatirim?D.inv:[]){const n=seen[i.id]=(seen[i.id]||0)+1;if(n>3)continue;const c=C[IX[i.id]],g=CAP[i.id]||[c.lon,c.lat],p=prj((i.id==='SU'?60:g[0])*RAD,(i.id==='SU'?56:g[1])*RAD);if(p[2]<.12)continue;const u=r/10,x=p[0]+r*(1.7+(n-1)*2.1),y=p[1]+r*1.9;cx.fillStyle=!i.on?'#7d766a':i.hit===1?'#405D85':'#A32930';cx.strokeStyle='#EFE7D5';cx.lineWidth=1.3;cx.beginPath();cx.rect(x-9*u,y-3*u,18*u,10*u);cx.rect(x-6*u,y-12*u,3.5*u,9*u);cx.rect(x+1*u,y-9*u,3.5*u,6*u);cx.fill();cx.stroke();box.push([x-r-3,y-r-4,x+r+3,y+r])}cx.globalAlpha=1}
+ cx.textAlign='center';cx.textBaseline='middle';cx.lineJoin='round';
+ for(const c of LAB){const big=c.id==='SU'||c.id==='USA',px=Math.sqrt(c.a)*RAD*now.R,nm=c.nm;if(px<34&&c!==C[sel])continue;const p=prj(c.lon*RAD,c.lat*RAD);if(p[2]<.2||p[0]<-80||p[0]>vw+80||p[1]<-20||p[1]>vh+20)continue;const fs=clamp(px/6.5,12,big?26:19);cx.font=(big?'600 ':'')+fs+'px Georgia,"Times New Roman",serif';const w=cx.measureText(nm).width;if(w>px*1.9)continue;
+  if(hit(p[0]-w/2-3,p[1]-fs/2-1,p[0]+w/2+3,p[1]+fs/2+1))continue;box.push([p[0]-w/2-3,p[1]-fs/2-1,p[0]+w/2+3,p[1]+fs/2+1]);const dark=mode==='main'&&'SsUuc'.includes(SIDE[c.id]||'n')||mode==='eco'&&big;cx.globalAlpha=clamp((p[2]-.2)*4,0,1);cx.lineWidth=3;cx.strokeStyle=dark?'#14181cb0':'#f2ead8c0';cx.strokeText(nm,p[0],p[1]);cx.fillStyle=dark?'#fbf5e6':'#231f1a';cx.fillText(nm,p[0],p[1]);cx.globalAlpha=1}
+ for(const[q,n]of[[M,'Moskova'],[W,'Washington'],...(now.R>420?[[[51.4,35.7],'Tahran'],[[116.4,39.9],'Pekin'],[[-.1,51.5],'Londra'],[[2.35,48.9],'Paris'],[[32.9,39.9],'Ankara'],[[77.2,28.6],'Yeni Delhi'],[[31.2,30],'Kahire'],[[139.7,35.7],'Tokyo']]:[])]){const p=prj(q[0]*RAD,q[1]*RAD);if(p[2]<.15)continue;cx.font='13px "Segoe UI",system-ui,sans-serif';const w=cx.measureText(n).width;cx.beginPath();cx.arc(p[0],p[1],3.4,0,TAU);cx.fillStyle='#fbf5e6';cx.strokeStyle='#1b1b1b';cx.lineWidth=1.6;cx.fill();cx.stroke();
+  if(hit(p[0]+6,p[1]-8,p[0]+w+10,p[1]+8))continue;box.push([p[0]+6,p[1]-8,p[0]+w+10,p[1]+8]);cx.textAlign='left';cx.lineWidth=3;cx.strokeStyle='#14181cc0';cx.strokeText(n,p[0]+8,p[1]);cx.fillText(n,p[0]+8,p[1]);cx.textAlign='center'}};
+// ---- yatırımlar
+for(const k of['POL','DDR','IND','EGY','CUB','MNG'])FLOW.push(mkF(k,CAP[k],0));for(const k in USI)FLOW.push(mkF(k,CAP[k],1));
+const V0={e:46,s:50,r:44,h:48},NM={e:'Enerji',s:'Sanayi',r:'Raflar',h:'Halkın memnuniyeti'};
+const D={t:0,rub:3.2,usd:620,inv:[],ev:null,next:0,v:{...V0},bag:{}};
+const AY='Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split(' '),date=t=>AY[t%12]+' '+(1970+Math.floor(t/12));
+const nf=(x,d=0)=>x.toLocaleString('tr-TR',{minimumFractionDigits:d,maximumFractionDigits:d}),rub=x=>nf(x,1)+' mlr ₽',usd=x=>nf(x)+' mn $';
+const opts=c=>{const id=c.id,S=SIDE[id]||'n';if(id==='SU')return['konut','elek','petrol','demir','tahil'];if('Uu'.includes(S))return[];const r=[...new Set(SITE.filter(s=>s[4]===id&&s[6]<=1970+D.t/12).map(s=>s[0]))];return[...r,'baraj','sanayi',...(id==='CSK'||id==='DDR'?['elek']:[])]};
+// aynı ülkede aynı türün tekrarı daha az getirir; çok inşaat bir arada pahalıya gelir
+const quote=(id,k)=>{const T=TY[k],n=D.inv.filter(i=>i.id===id&&i.k===k).length,b=D.inv.filter(i=>!i.on).length,m=1+Math.max(0,b-1)*.09;return{r:T.r*m,d:T.d*m,ay:Math.round(T.ay*(1+Math.max(0,b-1)*.07)),g:Math.round(T.g*Math.pow(.6,n)),n,b,m}};
+const done=()=>D.inv.filter(i=>i.on);
+const syncF=()=>{for(const i of D.inv){if(i.id==='SU'||!i.on)continue;if(!FLOW.some(f=>f.id===i.id&&!f.c)){const c=C[IX[i.id]],f=mkF(i.id,CAP[i.id]||[c.lon,c.lat],0);FLOW.push(f)}}sig='';dirty=true};
+const tick=()=>{if(!D.inv.length)return;D.t++;const v=D.v,E={e:0,s:0,r:0,h:0};let G=0;for(const i of done()){const T=TY[i.k],m=i.g/Math.max(1,T.g||1),q=T.g?m:1;for(const k in T.ef)E[k]+=T.ef[k]*q;for(const k in T.mi||{})E[k]+=T.mi[k];G+=i.g;i.sum+=i.g/12;if(i.id!=='SU')D.bag[i.id]=clamp((D.bag[i.id]||0)+(T.bag||6)/24*(i.hit===2?-2:1),-30,40)}
+ D.usd+=G/12;if(D.rub<0)D.rub*=1+.045/12;const g=(k,x)=>v[k]=clamp(v[k]+(x-v[k])*.2,0,100);g('e',46+E.e);g('s',50+E.s+(v.e-46)*.75);g('r',44+E.r+(v.s-50)*.8);g('h',48+E.h+(v.r-44)*.75);
+ let re=false;for(const i of D.inv)if(!i.on&&D.t>=i.due){i.on=1;if(!D.next)D.next=D.t+7;say(C[IX[i.id]].nm+': '+TY[i.k].n+' tamamlandı.');syncF();re=true}
+ if(!D.ev&&D.next&&D.t>=D.next){const z=done().filter(i=>i.id!=='SU'&&!i.hit).sort((a,b)=>b.g-a.g)[0];if(z){z.hit=1;z.g0=z.g;z.g=Math.round(z.g*.4);D.ev=z;say('Washington, '+C[IX[z.id]].nm+' için daha iyi bir teklif yaptı. Yatırımının getirisi düştü.');re=true}D.next=D.t+14}
+ re?side():bars()};
+let mt;const say=t=>{$('ms').textContent=t;clearTimeout(mt);mt=setTimeout(()=>$('ms').textContent='',6500)};
+const money=()=>`<b>${D.rub<0?'Borç '+rub(-D.rub):'Hazine '+rub(D.rub)}</b><b>Döviz ${usd(D.usd)}</b><span>${date(D.t)}</span>`;
+const bars=()=>{if($('mo'))$('mo').innerHTML=money();for(const k in NM){const n=$('b_'+k);if(!n)break;n.style.width=D.v[k]+'%';const d=Math.round(D.v[k]-V0[k]);$('t_'+k).textContent=Math.round(D.v[k])+(d?' ('+(d>0?'+':'−')+Math.abs(d)+')':'')}
+ document.querySelectorAll('[data-sum]').forEach(e=>{const i=D.inv[e.dataset.sum];if(i)e.textContent=usd(i.sum)})};
+const bar=k=>`<div class="b"><div><span>${NM[k]}</span><em id="t_${k}"></em></div><u><i id="b_${k}"></i></u></div>`;
+const card=(i,w)=>`<div class="c"><b>${w?C[IX[i.id]].nm+': ':''}${TY[i.k].n}</b><p>${i.on?`Yılda ${usd(i.g)} · bugüne kadar <span data-sum="${D.inv.indexOf(i)}">${usd(i.sum)}</span> / konulan ${usd(i.d)}${i.r?' + '+rub(i.r):''}`:'İnşaat sürüyor, bitiş '+date(i.due)}${i.hit===1?'<br><strong>ABD baskısı altında</strong>':i.hit===2?'<br>ABD\'ye kaptırıldı, getirisi düşük':''}</p></div>`;
+const evq=()=>{const z=D.ev;return z?`<div class="c w"><b>ABD araya girdi: ${C[IX[z.id]].nm}</b><p>En çok kazandıran yatırımını hedef aldı. Getiri ${usd(z.g0)} iken ${usd(z.g)} oldu.</p><button class="a" data-a="fiyat">Daha iyi fiyat ver<small>Getiri ${usd(Math.round(z.g0*.8))} olur</small></button><button class="a" data-a="guv">Güvenlik güvencesi ver<small>0,6 mlr ₽, getiri eskisine döner</small></button><button class="a s" data-a="yok">Karşılık verme<small>Getiri düşük kalır, ülke uzaklaşır</small></button></div>`:''};
+let tab='opt',res='';
+const regI=()=>{const r=RG[rsel];if(!r)return'';const w=r.w,m=w.match(/^(ilgi|eski):(.*)/);return`<div class="c"><b>Bölge: ${r.ad}</b><dl><dt>Kaynak</dt><dd>${r.k?RES[r.k][0]:'önemli değil'}</dd><dt>${m?m[1]==='ilgi'?'İlgi':'Eski bağ':'Talep'}</dt><dd>${m?m[2]:w==='kendi'?'kendi ayrılığı':w==='yok'?'yok':w==='nadir'?'yalnızca olağanüstü koşulda ayrılık':w}</dd></dl><p>${r.d}</p></div>`};
+const side=()=>{const c=C[sel],test='<h3>Bilgisayarını yoruyor mu?</h3><p class="n" id="tr">'+(res||'Test yaklaşık 8 saniye sürer. Ekonomi haritasına 200 ek hat koyup haritayı sürekli oynatır.')+'</p><button class="a s" id="ts">Hız testini başlat</button>';let h='';
+ if(mode==='main')h=(c?`<h2>${c.nm||'Adı yok'}</h2><p>${TXT[SIDE[c.id]||'n']}</p>${regI()}${c.nm?'<button class="a" data-a="eco">Yatırımlarını aç</button>':''}`:'<h2>Ana harita</h2><p>Sürükle, tekerlekle yakınlaş, bir ülkeye tıkla. Küre düğmesi haritayı kıvırıp küreye çevirir.</p>')+'<p class="n">Bir bölgeye tıklayınca kaynağı ve kimin istediği yazar. Bloklar yaklaşık 1970 için örnektir.</p>'+test;
+ else if(c&&c.nm){const mine=D.inv.filter(i=>i.id===c.id),us=USI[c.id],O=opts(c),R=[...new Set(SITE.filter(s=>s[4]===c.id&&s[6]<=1970+D.t/12).map(s=>RES[s[0]][0]))],b=Math.round(D.bag[c.id]||0);
+  h=`<div class="mo" id="mo"></div><button class="bk" data-a="geri">Bütün yatırımlar</button><h2>${c.nm}</h2><p>${TXT[SIDE[c.id]||'n']}. ${R.length?'Kaynak: '+R.join(', ').toLocaleLowerCase('tr')+'.':'Önemli kaynağı yok.'}${b?` Bize bağı ${b>0?'+':'−'}${Math.abs(b)}.`:''}</p>${D.ev&&D.ev.id===c.id?evq():''}
+<div class="tb"><button data-t="opt" aria-pressed="${tab==='opt'}">Seçenekler (${O.length})</button><button data-t="cur" aria-pressed="${tab==='cur'}">Mevcut (${mine.length+(us?1:0)})</button></div>`+
+  (tab==='cur'?(mine.map(i=>card(i)).join('')+(us?`<div class="c u"><b>ABD: ${us}</b><p>Çalışıyor</p></div>`:'')||'<p>Burada henüz yatırım yok.</p>')
+  :O.length?O.map(k=>{const T=TY[k],q=quote(c.id,k),no=D.usd<q.d;return`<div class="c"><b>${T.n}</b><dl><dt>Bedel</dt><dd>${rub(q.r)}${q.d?' + '+usd(q.d):''}</dd><dt>Süre</dt><dd>${q.ay} ay</dd><dt>Getiri</dt><dd>${q.g?'yılda '+usd(q.g)+', '+(q.d?'dövizi '+nf(q.d/q.g,1)+' yılda döner':''):'para getirmez'}</dd><dt>Risk</dt><dd>${T.k}</dd></dl><p class="g">${T.v}</p><p class="l">${T.y}${q.n?'. Aynısından var, getirisi düştü':''}</p><button class="a" data-i="${k}"${no?' disabled':''}>${no?'Döviz yetmiyor':D.rub<q.r?'Borçlanarak yatır':'Yatır'}</button></div>`}).join(''):'<p>Karşı bloktaki bu ülkede yatırım yapamazsın. Önce ilişkilerin düzelmesi gerekir.</p>')}
+ else h=`<div class="mo" id="mo"></div><div class="tb">${[['kaynak','Kaynaklar'],['ticaret','Ticaret'],['yatirim','Yatırımlar']].map(k=>`<button data-s="${k[0]}" aria-pressed="${!!SHOW[k[0]]}">${k[1]}</button>`).join('')}</div><h2>Bütün yatırımlar</h2>${evq()}${D.inv.length?D.inv.map(i=>card(i,1)).join(''):'<p>Henüz yatırımın yok. Haritada bir ülkeye tıkla: orada neler yapabileceğin, bedeli ve getirisi açılır.</p><button class="a" data-a="iran">İran ile dene</button>'}<h3>Ülkemize etkisi</h3>${Object.keys(NM).map(bar).join('')}`+(D.inv.length?'<button class="a s" data-a="bas">Baştan başla</button>':'')+test;
+ $('sd').innerHTML=h+(mode==='eco'?'<p class="n">Rakamlar örnektir, oyunun hesabı değildir.</p>':'');if($('ts'))$('ts').onclick=bench;const q=(s,f)=>$('sd').querySelectorAll(s).forEach(f);
+ q('[data-a]',b=>b.onclick=()=>act(b.dataset.a));q('[data-s]',b=>b.onclick=()=>{SHOW[b.dataset.s]^=1;dirty=true;side()});q('[data-t]',b=>b.onclick=()=>{tab=b.dataset.t;side()});q('[data-i]',b=>b.onclick=()=>buy(C[sel].id,b.dataset.i));bars()};
+const buy=(id,k)=>{const q=quote(id,k);if(D.usd<q.d)return;D.rub-=q.r;D.usd-=q.d;D.inv.push({id,k,r:q.r,d:q.d,g:q.g,due:D.t+q.ay,on:0,sum:0});tab='cur';say(C[IX[id]].nm+': '+TY[k].n+' başladı. Arkada sürecek, bitince haber gelir.');side()};
+const act=a=>{const z=D.ev;if(a==='eco'){tab='opt';return setM('eco')}if(a==='geri'){sel=-1;paint()}if(a==='iran'){sel=IX.IRN;rsel='';paint();tab='opt';go(50,38,480)}
+ if(a==='fiyat'){z.g=Math.round(z.g0*.8);z.hit=3;D.ev=null}if(a==='guv'){D.rub-=.6;z.g=z.g0;z.hit=3;D.ev=null}if(a==='yok'){z.hit=2;D.ev=null}
+ if(a==='bas'){for(let i=FLOW.length;i--;)if(!FLOW[i].c&&!'POL DDR IND EGY CUB MNG'.includes(FLOW[i].id))FLOW.splice(i,1);Object.assign(D,{t:0,rub:3.2,usd:620,inv:[],ev:null,next:0,v:{...V0},bag:{}})}sig='';dirty=true;side()};
+const go=(x,y,R)=>{to.lon=now.lon+wrap(x*RAD-now.lon);to.lat=y*RAD;to.R=R;spin.x=spin.y=0;fix(to);dirty=true};
+const legend=()=>$('lg').innerHTML=mode==='main'?['S','s','f','n','w','u','U','c'].map(k=>`<span><i style="background:rgb(${COL[k].map(v=>v*255|0)})"></i>${k==='S'?'SSCB':k==='U'?'ABD':TXT[k]}</span>`).join(''):Object.values(RES).map(r=>`<span><i style="background:${r[1]};border-radius:9px;border:1px solid #EFE7D5"></i>${r[0]}</span>`).join('')+'<span><i style="background:#f0b3a4;height:4px"></i>Bizim ticaret</span><span><i style="background:#9fb6d6;height:4px"></i>ABD ticareti</span>';
+const press=(id,v)=>$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===String(v)));
+const setT=v=>{const far=now.R<minR(v?0:1)*1.35||to.R<minR(to.T)*1.2;to.T=v;if(far)to.R=v?minR(1)*1.04:minR(0);fix(to);press('vw',v);dirty=true};
+const setM=m=>{mode=m;press('md',m);paint();legend();side()};
+$('vw').onclick=e=>e.target.dataset.v&&setT(+e.target.dataset.v);$('md').onclick=e=>e.target.dataset.v&&setM(e.target.dataset.v);
+// ---- girdi
+const pt=new Map();let mv=0,pd=0,last=0;const XY=e=>{const r=st.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+const pan=(dx,dy)=>{const k=1/now.R;to.lon=now.lon=now.lon-dx*k/(now.T>.5?Math.max(.35,Math.cos(now.lat)):1);const n=now.T>.5?now.lat+dy*k:imil(mil(now.lat)+dy*k);now.lat=to.lat=n;to.R=now.R;fix(now);to.lat=now.lat;dirty=true};
+const zoom=(f,x,y)=>{const a=inv(x,y),R=to.R;to.R*=f;fix(to);if(a&&f>1){const g=1-R/to.R;to.lon=to.lon+wrap(a[0]-to.lon)*g;to.lat+=(a[1]-to.lat)*g;fix(to)}dirty=true};
+st.addEventListener('pointerdown',e=>{if(e.target.closest('#z'))return;st.setPointerCapture(e.pointerId);pt.set(e.pointerId,XY(e));mv=0;spin.x=spin.y=0;st.classList.add('d')});
+st.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const n=XY(e);if(pt.size===1){const dx=n[0]-o[0],dy=n[1]-o[1];mv+=Math.abs(dx)+Math.abs(dy);pan(dx,dy);const t=performance.now(),h=Math.max(8,t-last);last=t;spin.x=spin.x*.6+dx/h*16*.4;spin.y=spin.y*.6+dy/h*16*.4}pt.set(e.pointerId,n);if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(d/pd,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;mv=99}});
+const up=e=>{if(!pt.delete(e.pointerId))return;pd=0;st.classList.remove('d');if(performance.now()-last>70||calm)spin.x=spin.y=0;if(mv<6&&e.type==='pointerup'){spin.x=spin.y=0;const q=pick(...XY(e));sel=q<0?-1:PC[q].c;rsel=q<0?'':PC[q].r;paint();if(mode==='eco')tab='opt';dirty=true;side()}};
+st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+st.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.pow(1.0016,-e.deltaY*(e.deltaMode?30:1)),...XY(e))},{passive:false});
+$('zi').onclick=()=>zoom(1.6,vw/2,vh/2);$('zo').onclick=()=>zoom(1/1.6,vw/2,vh/2);
+// ---- hız testi
+let bt=null;const bench=()=>{if(bt)return;sel=-1;rsel='';setM('eco');$('ts').disabled=true;extra=[];for(let i=0;i<200;i++){const a=C[(i*37)%C.length],b=C[(i*71+13)%C.length];if(a===b)continue;extra.push(mkF('t'+i,[b.lon,b.lat],i%2,[a.lon,a.lat]))}bt={t0:performance.now(),d:[],keep:{...to}};dirty=true};
+const endB=()=>{const s=bt.d.slice(20).sort((a,b)=>a-b),avg=s.reduce((a,b)=>a+b,0)/s.length,p=s[Math.floor(s.length*.95)];extra=[];sig='';Object.assign(to,bt.keep);press('vw',to.T);bt=null;const x=gl.getExtension('WEBGL_debug_renderer_info'),g=x?String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)):'';const f=1000/avg;res=`Sonuç: saniyede ortalama ${Math.round(f)} kare, en yavaş anlarda ${Math.round(1000/p)}. ${f>=50?'Akıcı.':f>=30?'Oynanır, ama sadeleştirmek iyi olur.':'Ağır geldi, bu hâliyle olmaz.'} ${Math.round(vw*dpr)}×${Math.round(vh*dpr)}. ${g.replace(/[<&]/g,'')}`;side()};
+// ---- döngü: hareket yoksa çizmez
+let skip=false,pt0=0,acc=0,fr=0,ft=0;const loop=t=>{requestAnimationFrame(loop);const dt=Math.min(100,t-pt0||16);pt0=t;
+ if(D.inv.length&&!bt){acc+=dt;if(acc>1100){acc=0;tick()}}
+ if(bt){bt.d.push(t-(bt.p||t-16));bt.p=t;const e=(t-bt.t0)/1000;to.T=e>4?1:0;now.lon+=dt*.0006;to.lon=now.lon;to.lat=.45+Math.sin(e)*.25;to.R=420+Math.sin(e*1.6)*220;fix(to);if(e>8)endB();dirty=true}
+ const k=1-Math.pow(calm?0:.86,dt/16.7);let m=0;
+ if(!pt.size&&(Math.abs(spin.x)+Math.abs(spin.y)>.08)){const f=dt/16.7;pan(spin.x*f,spin.y*f);const q=Math.pow(.94,f);spin.x*=q;spin.y*=q;m=1}
+ for(const q of['lon','lat','R']){const d=to[q]-now[q];if(Math.abs(d)>(q==='R'?.05:1e-5)){now[q]+=d*k;m=1}else now[q]=to[q]}
+ if(now.T!==to.T){const s=calm?1:dt/900;now.T=to.T>now.T?Math.min(1,now.T+s):Math.max(0,now.T-s);m=1}
+ if(Math.abs(now.lon)>PI){const w=wrap(now.lon)-now.lon;now.lon+=w;to.lon+=w}
+ const eg=mode==='eco'?1:0;if(eco!==eg){eco=calm?eg:clamp(eco+Math.sign(eg-eco)*dt/350,0,1);m=1}
+ let pc=0;for(let i=0;i<PC.length*3;i++){const d=goal[i]-pal[i];if(Math.abs(d)>.002){pal[i]+=d*k*.8;pc=1}else pal[i]=goal[i]}
+ let flowing=eco>0&&!calm;if(flowing){phase+=dt/1000;skip=!skip;if(skip&&!m&&!pc&&!dirty&&!bt)flowing=false}
+ if(m||pc||dirty||flowing){dirty=false;const T=now.T;now.T=T*T*(3-2*T);if(m||pc||bt||!flowing||true)drawGL();drawOv();now.T=T;fr++}
+ if(t-ft>1000){$('fps').textContent=fr>3?Math.round(fr*1000/(t-ft))+' kare/sn':'boşta';fr=0;ft=t}};
+const rel=gl.getExtension('EXT_texture_filter_anisotropic');if(rel){gl.activeTexture(gl.TEXTURE1);gl.texParameterf(gl.TEXTURE_2D,rel.TEXTURE_MAX_ANISOTROPY_EXT,4)}
+size();now.R=to.R=minR(0);fix(now);fix(to);legend();side();requestAnimationFrame(loop);
+window.HD={now,to,D,setT,setM,go,act,bench,pick,C,tick,buy,side,PC,sel:k=>{sel=IX[k];paint();tab='opt';side()}};
+}}</script></body></html>

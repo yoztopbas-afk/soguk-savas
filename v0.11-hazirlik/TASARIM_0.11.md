@@ -1,0 +1,211 @@
+# V0.11 tasarımı: birbirine bağlı dünya
+
+Durum: taslak, 25 Aralık 2026 (7. sürüm, tasarım donduruldu). V0.10.5 yayınlandı.
+**Karar** = kullanıcı istedi ya da onayladı. **Öneri** = henüz onaylanmadı.
+
+## 1. Ne istiyoruz
+Oyun temelde gerçekçi hissettirsin, ayrıntıda boğmasın. (Karar)
+
+Bugünkü eksik: oyuncu karar veriyor, sonucu çoğunlukla kasada bir sayı olarak görüyor. Hedef: **her ekonomik karar başka şeyleri gerçekten değiştirsin ve oyuncu bunu ilgili yerde görsün.** Petrol anlaşması fabrikayı, fabrika rafı, raf halkı, halk siyaseti etkiler.
+
+**Kural (öneri):** yalnızca kasayı değiştiren yeni bir ekonomik karar eklenmez.
+
+### Ana döngü (öneri), İran örneği
+1. **İhtiyaç:** sanayi büyür, petrol yetmemeye başlar. İran'da petrol var, o da fabrika istiyor.
+2. **Anlaşma:** biz makine veririz, İran petrol verir.
+3. **Yatırım:** orada rafineri kurulur. Petrol artar, İran zenginleşir.
+4. **Rakip:** ABD, İran'ın bize ne kattığını görür; daha iyi fiyat ya da silah önerir.
+5. **Seçim:** fiyatı artırırız, güvence veririz ya da başka kaynak ararız.
+6. **Değişim:** zenginleşen İran daha çok şey ister, belki kendi yoluna gider. Yeni bir ihtiyaç doğar.
+
+## 2. Para
+- **Karar:** hazine bitince kendiliğinden eksiye düşer; eksi hazine borçtur. Oyuncuya "borç mu, emisyon mu" diye sorulmaz. Borçlu yaşamak tek başına ceza değildir.
+- Gösterge artıda "Hazine: 12 mlr ₽", ekside "Borç: 143 mlr ₽". Fazla önce borcu azaltır, sonra birikir.
+- Borç ekonomiye göre büyüdükçe pahalılaşır: önce faiz, sonra daha pahalı borç, en sonda boşalan raflar. Eşikler görünür.
+- **Karar:** ruble iç borcu ile döviz dış borcu ayrı tutulur ve ayrı gösterilir.
+- **Karar:** borç otomatik ceza değildir. Borç arttıkça faiz gideri ve yeni projenin finansman maliyeti büyür; verimli yatırım ekonomiyi büyütüp borç yükünü hafifletebilir.
+- Üst çubukta büyük sayı hazine (ya da borç), küçük sayı aylık değişim olur. V0.10.5'te tersidir; burada düzeltilir. Nakit varken iç borç gizlenmez.
+- Emisyon ve faiz ayarı "Gelişmiş" bölümüne iner; varsayılan olarak bakanlık yönetir.
+- **Karar:** ruble ve döviz birbirine çevrilebilir. Döviz → ruble kolaydır (mal alınıp içeride satılır, raflar da dolar). Ruble → döviz pahalı ve sınırlıdır (ihracata mal ayrılır, altın satılır). Oran işlemden önce görünür; gidip gelerek kazanç olmaz.
+
+## 3. Kaynaklar
+**Karar:** 5 kaynak, bütün ülkelerde.
+
+| Kaynak | Örnek yerler | Eksikliği neyi vurur |
+|---|---|---|
+| Petrol ve gaz | Bakü, Batı Sibirya, Ortadoğu, Venezuela, ABD | enerji maliyeti ve üretim |
+| Kömür ve demir | Donbas, Kursk, Polonya, Ruhr, Avustralya | ağır sanayi ve altyapı |
+| Metaller (bakır, boksit, krom, nikel) | Kazakistan, Norilsk, Şili, Zambiya, Gine, Türkiye | elektronik, savunma, ileri teknoloji |
+| Uranyum | Kazakistan, Doğu Almanya, Çekoslovakya, Kanada, Kongo | nükleer enerji ve araştırma |
+| Tahıl | Ukrayna, Kazakistan, ABD, Kanada, Arjantin | gıda ve memnuniyet |
+
+- Altın ayrı kaynak değildir; bugünkü altın rezervi olarak kalır.
+- Her ülkede yalnızca önemli olanlar yazılır; kaynağı olmayan ülke de olur. Ülke dosyasında tek satır.
+- **Karar:** oyuncu yalnızca fazla / yeterli / eksik durumunu ve tedarik paylarını görür. Arz-talep hesabı arkada sayısaldır; küçük bir anlaşma bütün ülkenin eksiğini kapatamaz.
+- **Karar:** kaynağın ülkede bulunması yetmez; çıkarmak ve satmak için yatırım (üretim kapasitesi) gerekir.
+- **Karar, tedarik payları:** her kaynak için nereden geldiği görünür. Örnek: petrol yerli %55, İran %25, Irak %15, diğer %5. Tek ülkeye bağımlılık önceden uyarılır. Çözümü oyuncu seçer: yerli üretime yatırım, ilişkiyi korumak ya da yeni tedarikçi.
+- **Karar:** eksik kaynak yatırımı durdurmaz, yalnızca yavaşlatır.
+- **Karar, üretim merkezleri:** 65 merkez (Bakü, Batı Sibirya, Norilsk, Ruhr...) siyasi bölgeden bağımsız noktalardır; bazıları tarihî yılında açılır. Bölge "kim alabilir", merkez "ne nereden geliyor" sorusuna cevap verir.
+- Yerler ve tarihler yazılmadan önce kaynaktan doğrulanır.
+
+### Dünya pazarı (karar)
+Bugün petrol fiyatını olaylar (şok, savaş, OPEC) belirler, tahıl fiyatı rastgele oynar; üretimin etkisi yoktur.
+- Beş kaynağın her birinin dünya arzı, talebi ve fiyatı arkada hesaplanır. Bütün ülkelerin üretimi ve yatırımı sayılır. Olaylar arz ya da talebi değiştirerek etki eder.
+- Çok üretim fiyatı düşürür: her yere petrol yatırımı yapan oyuncu kendi gelirini azaltır. Elektronik talebi metali, kötü hasat tahılı pahalılaştırır.
+- Ekranı yoktur: fiyatın yanında ok ve tek cümlelik sebep.
+
+## 4. Ticaret
+Bugünkü durum (V0.10.4 kodundan ölçüldü): İran'la 1. düzey anlaşma 1953'te yılda net 0,75 mn $ getirir. Alınan mal hiçbir yere yaramaz. 1980 kaydında bütün anlaşmaların net getirisi yaklaşık 20 mn $, statüden gelen döviz ise 4,5 milyar $.
+
+Öneri:
+- Anlaşma gerçek mal değişimi olur: ne sattığımız, ne aldığımız bellidir. Alınan mal enerjiye, sanayiye ya da raflara yarar.
+- Sonuç imzadan önce tek satırda yazar. Miktar ve sevkiyatla uğraşılmaz.
+- **Karar:** müttefiklik kasaya otomatik para yağdırmaz. Yeni pazar, kolay hammadde, ucuz ticaret ve yatırım kapısı açar. Bugünkü statü geliri (`influence.js`, `STW`) kademeli azaltılıp ticarete taşınır; aynı gelir iki kez sayılmaz, geçiş ekonomiyi bir anda çökertmez.
+- **Karar:** ülke ABD'ye geçince ticaret kendiliğinden kesilmez; şartlar kötüleşebilir, pay azalabilir. Kesilme ancak ambargo, savaş ya da kamulaştırmayla olur.
+
+## 5. Yatırımlar
+- **Karar:** sayı sınırı yoktur; borçla da yapılır.
+- **Karar:** getiri kesin değildir, bazı yatırımlar zarar eder. Aynı alana yığılınca getiri düşer. Aynı anda çok inşaat maliyeti ve süreyi artırır; oran başlatmadan önce yazar.
+- **Karar:** her yatırım para kazandırmaz. İran'da rafineri petrol ve döviz, içeride konut programı halkın memnuniyetini, Çekoslovakya'da elektronik fabrikası teknoloji ve verim getirir.
+- **Karar, yatırım sekmesi:** ekonomi haritasında ülkeye tıklayınca açılır. *Seçenekler*: bedel, süre, getiri, risk, ne kazandırır, ne götürür. *Mevcut*: bizim ve ABD'nin yatırımları, konulan para, bugüne kadarki getiri.
+- Risk önceden yazar: güvenli / riskli / büyük kumar.
+- Yurt içi: petrol sahası, fabrika, konut, demiryolu, elektronik. Yurt dışı: baraj, çelik fabrikası, rafineri, maden, sanayi bölgesi.
+- Yabancı ülkedeki yatırım o ülkeyi de değiştirir: zenginleşir, bağı artar, istekleri büyür.
+- **Karar:** ekranda geri sayım olmaz. İnşaat arkada sürer, tarihi yalnızca yatırım listesinde yazar, bitince kısa haber gelir.
+- **Karar, müttefik kaybı yatırım kaybı değildir.** Ülke uzaklaşırsa ilişkinin ne kadar bozulduğuna göre: ortaklık sürer, şartlar değişir, ülke tesisi satın alır ya da kamulaştırır (diplomatik kriz). Statü değişimi kendiliğinden ekonomik kopuş yaratmaz.
+- **Karar, eskime:** bakım gideri getiriden kendiliğinden düşer. Tesis 20-25 yılda eskir, getirisi azalır. Küçük tesisleri bakanlık yeniler. Büyük tesiste oyuncuya tek karar gelir ve **her seçeneğin bedeli ile sonucu önceden yazar**. Örnek (rakamlar temsilî), Abadan rafinerisi, bugün yılda 38 mn $, 5 yıl sonra 20:
+
+| Seçenek | Bedel | Sonuç |
+|---|---|---|
+| Yenile | 0,7 mlr ₽ + 90 mn $, 8 ay düşük üretim | 20 yıl daha yılda 66 mn $ |
+| Yerli makineyle yenile | 1,2 mlr ₽, 16 ay düşük üretim | 15 yıl yılda 50 mn $ |
+| Olduğu gibi bırak | yok | getiri her yıl düşer, kaza riski artar |
+| Ülkeye sat | yok | bir kez 140 mn $, bağ artar, petrol payı azalır |
+
+- Liste: koyulan para, bugüne kadarki getiri, durum. Mevcut programlar, `FX.BIG` projeleri ve sanayi bölgeleri bu listede birleşir.
+
+## 6. ABD ve diğer ülkeler
+**Karar:** ABD bir oyuncu gibi oynar: sürekli hamle yapar, bazısı tutar bazısı tutmaz. Kendi çevresiyle ticaretini büyütür, bizim eksenimizdeki ülkeleri çıkarmaya çalışır, bize en çok destek vereni hedefler.
+
+| Kim | Nasıl oynar (karar) |
+|---|---|
+| ABD | Bütçesi, hedefleri ve sürekli hamleleri var |
+| 10-12 orta güç (Çin, Hindistan, Fransa, Japonya, Brezilya, Mısır...) | Kendi büyük hedefi var: sanayileşmek, bölgesinde lider olmak, bağımsız kalmak |
+| Diğerleri | Tek isteği var: zenginleşmek, güvenlik ya da kaynağını iyi satmak |
+
+- Zenginleşen ülke üst kademeye çıkabilir: "çevreden merkeze".
+- **Karar:** başarı şansa değil, duruma bağlıdır. Sağlam ülkede darbe tutmaz, çürük ülkede büyük olasılıkla tutar; şans yalnızca arada konuşur.
+- Öneri: girişim tek zar değil süreçtir (para ve adam → gerginlik → darbe); her aşamada fark edip karşılık verilebilir. Başarısız girişim de iz bırakır.
+- Öneri: ABD hedefi seçerken ülkenin bize değeriyle koparma ihtimalini birlikte tartar. Sağlam ülkeye ticaret ve krediyle yavaş yaklaşır, zayıf olana sert girer. Bazen zor ama değerli bir hedefi de dener.
+- Tutmayan yöntemi yinelemez, değiştirir.
+- Öneri: aynı başarı kuralı KGB için de geçerlidir. ABD'ye doğrudan büyüme bonusu verilmez.
+- **Karar:** hamle gerçek bir yatırımı ya da müttefiki kaybettirebilir; önceden uyarı gelir, savunma şansı vardır.
+- **Karar:** sürekli hamle sürekli pencere demek değildir. Çoğu haber ve istihbarat olarak akar; pencere yalnızca karar gerektiğinde açılır.
+
+- **Karar:** ABD'nin de bütçesi sınırlıdır; başarısız yatırımları ve iç siyasi sorunları olur. Oyuncunun her başarısına otomatik karşılık vermez.
+- Hedef seçiminde bize kattığı değer sayılır: petrolümüzün dörtte birini veren İran, bize katkısı olmayan aynı büyüklükte bir ülkeden değerlidir.
+
+### Güçlenen müttefik (karar)
+Gelişmek Moskova'dan uzaklaşmak demek değildir. Güçlenen müttefik sadık kalabilir, eşit ortaklık isteyebilir, bölgesinde nüfuz kurabilir ya da bağımsız ticaret yapabilir. Sonucu ilişkiler, Moskova çizgisi (`CW.Line`) ve ülkenin mevcut hedefleri belirler; yeni bir sadakat sistemi kurulmaz.
+
+### Orta güçlerin rekabeti (karar)
+Üç rekabetle başlanır: Hindistan-Pakistan, Mısır-İsrail, İran-Irak. Mevcut `CW.Ties` ve `Region.AGENDA` genişletilir. İşe yararsa sayı artar.
+
+## 7. Toprak
+**Karar:** savaş derinleşmez: birlik yönetimi, cephe planlama ya da yeni savaş ekranı yok. Değişen, savaşın dünyada bıraktığı izdir. Kural bütün ülkeler için aynıdır.
+
+**Bugünkü durum (V0.10.5 kodu):** bölge kontrol yüzdesi, cephe hattı ve toprak devri var. Ama çoğu ülke haritada tek parça olduğundan sınır savaşı toprak değiştirmez (`Mi.endWar` ana bölgeyi korur). İç savaş ateşkesinde ülke bölünmez: kontrolü yarıyı geçen taraf hepsini alır.
+
+### Bölgeler (karar)
+- Eyalet sistemi kurulmaz. Büyük ve orta ülkelerde kopabilecek 1-3 bölge ayrılır; dünyada 94. Çin gibi çok büyüklerde fazlası olabilir. Küçük ülke bölünmez, bütün olarak el değiştirir.
+- Bölge yalnızca üç şey bilir: sahibi, kaynağı, bütünleşme aşaması. Yatırım ülke düzeyinde kalır; tesisin hangi bölgede olduğu yazar, bölgeyle birlikte el değiştirir.
+- Haritadaki bu parçaları iç savaş, ülkeler arası savaş ve barış masası ortak kullanır.
+- Sakin bölge oyuncunun önüne gelmez ve aylık hesaba girmez.
+- Sınırlar gerçek il sınırlarından üretilir. Onaylı liste: `BOLGE_LISTESI_0.11.md`.
+- **Karar:** talep, stratejik ilgi, eski bağ ve ayrılıkçılık ayrı tutulur. Tarihî önem kendiliğinden toprak talebi doğurmaz (örnek: SSCB'nin Boğazlar isteği üs ve geçiştir; Alaska eski bağdır).
+- **Karar:** 1953 başlangıç sahiplikleri (Güney Yemen, Batı Yeni Gine, Trieste, Okinava...) V0.11'de veri olarak yazılır, V0.11.3'te devreye girer.
+
+- **Karar:** bölge devrinde nüfus, iş gücü, üretim, kaynak ve oradaki yatırımlar da geçer; eski sahibin ekonomisi o kadar küçülür. Hiçbir şey iki ülkede birden sayılmaz. Bölgenin eski bağlılığı bütünleşene kadar sürer. (Bugün `Mi.transfer` yalnızca haritadaki sahibi değiştirir; GSYH ve nüfus yerinde kalır.)
+
+### İç savaşın sonu (karar)
+Zafer ya da yenilgi dışında beraberlik üç biçimde biter:
+
+| Sonuç | Ne zaman |
+|---|---|
+| Bölünme | İki taraf da kendi bölgesini sağlam tutuyor ve arkalarında birer destekçi var. Her bölge elinde tutanın olur |
+| Ortak hükümet | İkisi de yorgun, dış destek zayıf (Laos 1962) |
+| Donmuş çatışma | Anlaşma yok, savaşacak güç de yok; sonra alevlenebilir |
+
+Bölünemeyen küçük ülkede yalnızca son ikisi olur. Bölünen ülkenin kaynakları da bölünür. İki parça sonradan savaşla ya da masada birleşebilir. Dünya küçük devletlere dağılmasın diye bölünme seyrek kalır.
+
+### Ülkeler arası savaş (karar, seyrek)
+Savaş sürerken bütün bölgeler işgal edilebilir. Sonuç hedefe ve elde tutulana bağlıdır:
+
+| Hedef | Kazanınca |
+|---|---|
+| Sınır bölgesi | Elde tutulan bölgeler alınır, ana ülke yaşar |
+| Rejim değişikliği | Toprak alınmaz, ülke bütün olarak uydu olur |
+| Tam ilhak | Hepsi; en uzun direniş ve en sert ABD tepkisi |
+
+- Ateşkeste herkes elindekini tutar.
+- Örnek, NATO'dan ayrılmış Türkiye: Kars, Ardahan ve Artvin riskli, Boğazlar ve Trakya kumar, tam ilhak oyunu bitirebilecek bir hamledir. NATO dışında olmak ABD'yi tamamen durdurmaz.
+- Toprak masada (satın alma, takas, barış) ya da bölgenin kendi isteğiyle de el değiştirir. Aynısı SSCB'ye de olur (örnek: Kuril Adaları).
+- Tarihî iddia, zayıflamış ülke ya da kaybedilmiş savaş gerekir. `empire.js`'teki iddia listesi genişletilir.
+
+### Bütünleşme (karar)
+İşgal (taralı, az kaynak, direniş) → ilhak (resmî, huzursuz, eski sahibi geri ister) → bütünleşmiş (tam verim). Hızını halkın yakınlığı, yatırım ve istikrar belirler; baskı ve yoksullukta durur, isyana dönebilir. Arkada ilerler, aşama değişince kısa haber gelir. Yeni cumhuriyetlerin mevcut sistemi genişletilir. Toprak toplamak barışçıl yakınlaşmadan çoğunlukla daha kârlı olmamalıdır.
+
+### Cumhuriyetleri Rusya'ya katmak (karar)
+Tarihî karşılığı: Karelo-Fin SSC 1956'da RSFSC'ye özerk cumhuriyet olarak bağlandı.
+- Moskova çizgisine bağlı kilit yoktur. Federal yapı yasasına, cumhuriyetin güvenine ve milliyetçiliğine, cumhuriyet kadrolarının gücüne bakar. Konfederal birlikte kapalıdır; sebebi üstünde yazar.
+- **İkna:** yavaş, yatırım ve güven ister, kalıcıdır. **Dayatma:** hızlı, direniş ve milliyetçilik biriktirir. Çizgi bunun nedeni değil sonucudur: dayatma Stalinist yöne iter.
+- Karelya kolay, Belarus orta, Ukrayna, Gürcistan ve Baltıklar çok zordur.
+- Kazancı ayrılma hakkının kalkması ve güçlü merkez; bedeli birikip sonradan patlayabilen milliyetçiliktir.
+- Statünün kalkması ulusal kimliği ve ayrılıkçı hareketi silmez; cumhuriyet arkada izlenmeye devam eder. İknayla katılanda milliyetçilik zamanla azalır, dayatılanda gizlice birikir.
+
+## 8. Harita
+- **Karar:** düz harita ile dönen küre arasında tek düğmeyle geçilir. İkisi aynı ülke verisini kullanır; aynı anda yalnızca biri çizilir.
+- **Karar:** ana harita sade kalır: ülkeler, nüfuz, savaş, kriz. Yatırım, kaynak ve ticaret hatları **ayrı ekonomi haritasındadır**; açılmadıkça çizilmez.
+- **Karar:** ekonomi haritası tektir; kaynaklar, ticaret ve yatırımlar gizle/göster düğmeleriyle açılıp kapanır. Uzaktan yalnızca büyük kaynaklar, yaklaştıkça hepsi görünür.
+- **Karar:** bölge sınırları uzaktan görünmez, yakınlaşınca silik belirir; numara yalnızca geliştirmede görünür. Talepler normalde haritada gösterilmez, yalnızca bölgeye tıklayınca yan panelde yazar; sahibi ile isteyen arasında savaş ya da kriz varken bölge kesik çizgili çerçeveyle işaretlenir. Tarama, sömürge ve işgale ayrılmıştır. Kaynağı olmayan bölge nötr renktedir. Çok küçük bölgeler tıklanabilir noktadır.
+- **Karar:** çizgiler akar ve hepsi aynı kalınlıktadır. Ülkeye tıklayınca onun çizgileri öne çıkar.
+- **Karar:** çizim SVG yerine WebGL 2 ile yapılır; çizgileri de ekran kartı çizer. Yazı ve simgeler üstteki canvas'tadır.
+- Ölçüm (deneme sayfası, 25 Aralık, kullanıcının bilgisayarı, AMD Radeon tümleşik, 1537×809, 200 ek hat): ortalama 60, en yavaş anlarda 59 kare/sn. Bu yalnızca haritanın hızıdır; V0.11'de oyunun içinde yeniden ölçülür. Çizgileri canvas çizerken 798×451'de 51 ve 30'du.
+- Kabartma: Natural Earth kaynaklı, 8192×4096, WebP yaklaşık 1,4 MB. Bütün deneme sayfası 2,6 MB.
+- WebGL 2 açılmazsa bugünkü SVG harita yedek kalır (karar).
+
+## 9. Sınırlar
+- "Neden?" açıklamaları bugünkü hâliyle yeterlidir. (Karar)
+- Kademeli Comecon üyeliği, diplomatik kapasite, bekleme süresi ve cezalı hedef eklenmez. (Karar)
+- Yıllık pencere sayısı artmaz (`Events.busy`, `TUNE.pace`).
+- Tek çevrimdışı HTML, deterministik RNG, emoji yok, arayüzde altın renk yok.
+
+## 10. Aşamalar (öneri)
+Sistemler ayrı ayrı değil, birlikte çalışan küçük bir bütün olarak kurulur.
+1. **V0.10.5:** arayüz yenileme.
+2. **V0.11:** yeni harita: düz, küre ve boş ekonomi haritası; bölge sınırları ve bölge verisi de burada kurulur. Oyunun hesabı değişmez.
+3. **V0.11.1:** ana döngü, az sayıda ülke ve 2-3 kaynakla baştan sona: hazine ve borç, ticaret, yatırım, ABD'nin karşılığı, müttefik kaybında yatırımın dört sonucu, basit petrol fiyatı. **Burada durup oynanır.**
+4. **V0.11.2:** beğenilirse bütün ülkelere ve 5 kaynağa ve dünya pazarının tamamına yayılır; orta güçler kendi hedefleriyle oynar.
+5. **V0.11.3:** toprak: önce iç savaşta bölünme ve bütünleşme, sonra ülkeler arası toprak değişimi, en son cumhuriyetleri katma.
+6. **V0.11.4:** tesis eskimesi, yeni lider için devir özeti, denge.
+
+**Devir özeti (karar):** borç ve yatırımlar yeni lidere zaten geçer. Geçişte tek özet gösterilir (borç, büyük yatırımlar, bağımlılıklar) ve liderin görüşüne uygun bir tepki gelir. Ayrı sistem kurulmaz; `CW.Heritage` kullanılır.
+
+**Tasarım burada dondurulur.** Yeni fikirler "Sonra bakılacaklar"a yazılır ve V0.11.1 oynandıktan sonra değerlendirilir.
+
+## 11. Ölçüm
+- Pasif oyun tarih bantlarında kalır; bantlar gevşetilmez.
+- Her şeye borçla yatıran oyuncu ne kesin kazanır ne kesin batar.
+- Döviz → ruble → döviz her koşulda zarar eder.
+- ABD girişimlerinin sayısı, türü, hedefi ve başarı oranı öncesi/sonrası yazılır; tek tür ya da tek hedef baskın olmaz.
+- Harita: kullanıcının bilgisayarında tam ekranda en az 50 kare/sn.
+- Ay ilerletme süresi izlenir (V0.10.5'te arayüzle 23,7 ms).
+- Kaynak çeşitlendiren oyuncu dış krizden daha az, tek kaynağa bağlı olan belirgin etkilenir.
+- Aşırı borç faiz ve raf sorunu doğurur; verimli yatırımla toparlanabilir.
+- Müttefiki kalkındırmak hem ekonomik hem siyasi sonuç üretir.
+- Detant karşılıklı fırsat, sert rekabet iki tarafa da bedel getirir.
+- Stalinist yönetim doğru oynanırsa ayakta kalabilir, reformcu yönetim kendiliğinden en iyi yol olmaz. **Açık sorun:** Stalinist ölçüm oyunlarının üçü de çöküyor (V0.10.3.1); yeni ekonomi bunu kötüleştirmemeli.
+- Toprak: 1953-1991 arası bölünen ve toprak değiştiren ülke sayısı yazılır; dünya dağılmaz. Yalnızca toprak toplayan oyuncu barışçıl oyuncudan belirgin üstün olmaz.
+
+## 12. Sonra bakılacaklar
+- Henüz yok.
