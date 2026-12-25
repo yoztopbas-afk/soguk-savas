@@ -3,6 +3,8 @@
 // Yeni ağaçta her ay üst çubuğun tahmini ve bütün dökümler de çağrılır: durumu ya da rastgeleliği bozsalar özet ayrılır.
 // Ayrıca döviz tahminini gerçekleşenle ve ay ilerletme süresini karşılaştırır. Fark varsa çıkış kodu 1.
 const path = require('path'), { execFileSync } = require('child_process');
+// Alan sırası değil içerik karşılaştırılır: bazı alanlar (ör. cumhuriyet anlaşmazlıkları) ilk okunduklarında aynı değerle oluşur
+const sirali = v => JSON.stringify(v, (k, x) => k === '_rep' ? undefined : x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, q) => (o[q] = x[q], o), {}) : x);
 if (process.argv[2] === '--iz') {
   const [root, seed, months, top] = [process.argv[3], +process.argv[4], +process.argv[5], process.argv[6] === '1'];
   const CW = require(path.resolve(root, 'tests/load.cjs'))(), AP = require(path.resolve(root, 'tests/autoplay.cjs'));
@@ -16,7 +18,7 @@ if (process.argv[2] === '--iz') {
     let p = null; if (top) { const t = process.hrtime.bigint(); p = CW.Forecast.nextRes(s); out.nx += Number(process.hrtime.bigint() - t) / 1e6; KEYS.forEach(k => CW.Advisor.breakdown(s, k)); CW.Forecast.nextRes(s); }
     const r0 = s.econ.reserves, t0 = process.hrtime.bigint(); CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x)); out.ms += Number(process.hrtime.bigint() - t0) / 1e6;
     if (p !== null) out.fx.push([p, s.econ.reserves - r0, r0]);
-    out.h.push(CW.Save.hash(s) + ':' + s.rng);
+    out.h.push(CW.hashStr(sirali(s)) + ':' + s.rng);
   }
   out.runs = CW.Forecast.nextRuns; console.log(JSON.stringify(out)); return;
 }

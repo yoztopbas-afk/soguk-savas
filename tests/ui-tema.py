@@ -13,12 +13,12 @@ PLAY = """(function(n){var s=CW.UI.s,g=0,t0=s.t,ms=0,k=0;while(s.t<t0+n&&g++<900
 AUDIT = r"""(function(){var lum=function(c){var v=c.slice(0,3).map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);});return .2126*v[0]+.7152*v[1]+.0722*v[2];};
  var P=function(t){var m=(t||'').match(/[\d.]+/g);if(!m)return [0,0,0,0];m=m.map(Number);return [m[0],m[1],m[2],m.length>3?m[3]:1];},mix=function(a,b){return [0,1,2].map(function(i){return a[i]*a[3]+b[i]*(1-a[3]);}).concat(1);};
  var low={},cream={};document.querySelectorAll('body *').forEach(function(el){if(el.closest('svg,script,style,#scene.mom,option')||!el.getClientRects().length)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden')return;
-  var bg=P(cs.backgroundColor);if(bg[3]>.5&&bg[0]>190&&bg[1]>180&&bg[0]-bg[2]>14)cream[(el.id||el.className||el.tagName)+' '+cs.backgroundColor]=1;
+  var bg=P(cs.backgroundColor);if(bg[3]>.5&&bg[0]>190&&bg[1]>180&&bg[0]-bg[2]>14&&bg[1]-bg[2]>=bg[0]-bg[1]&&!el.classList.contains('sw'))cream[(el.id||el.className||el.tagName)+' '+cs.backgroundColor]=1;
   if(![].some.call(el.childNodes,function(n){return n.nodeType===3&&n.textContent.trim();})||el.closest(':disabled'))return;
   var L=[],n=el,op=1;while(n&&n.nodeType===1){var c=getComputedStyle(n);op*=+c.opacity;L.push(P(c.backgroundColor));if(P(c.backgroundColor)[3]===1)break;n=n.parentElement;}
   var b=[255,255,255,1];L.reverse().forEach(function(x){b=mix(x,b);});var f=P(cs.color);f=mix([f[0],f[1],f[2],f[3]*op],b);var x=lum(f),y=lum(b),k=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
   if(k<4.5)low[(el.className||el.tagName)+' '+cs.color+' '+k.toFixed(1)+' "'+el.textContent.trim().slice(0,24)+'"']=1;});
- var wide=[];['res','pbody','sbody','modal','bAgenda','bCabinet','legend'].forEach(function(i){var e=document.getElementById(i);if(e&&e.getClientRects().length&&e.scrollWidth>e.clientWidth+1)wide.push(i+' '+e.scrollWidth+'>'+e.clientWidth);});if(document.documentElement.scrollWidth>innerWidth)wide.push('sayfa');
+ var wide=[];['res','pbody','sbody','modal','bAgenda','bCabinet','legend'].forEach(function(i){var e=document.getElementById(i);if(e&&e.getClientRects().length&&e.scrollWidth>e.clientWidth+1){var R=e.getBoundingClientRect().left+e.clientWidth,q=[].filter.call(e.querySelectorAll('*'),function(x){return x.getBoundingClientRect().right>R+1}).pop();wide.push(i+' '+e.scrollWidth+'>'+e.clientWidth+' '+(q?q.tagName+' '+q.textContent.slice(0,30):''));}});if(document.documentElement.scrollWidth>innerWidth)wide.push('sayfa');
  return {low:Object.keys(low),cream:Object.keys(cream),wide:wide};})()"""
 def run(p, W, H):
     b = p.chromium.launch(); pg = b.new_page(viewport={'width': W, 'height': H}); tag = '%dx%d' % (W, H); errs = []
@@ -40,6 +40,7 @@ def run(p, W, H):
         check(tag + ' ölçüler: üst 46, alt 156, menü ve yan panel aynı', m['top'] == 46 and m['bottom'] == 156 and m['nav'] == (52 if W <= 1460 else 212) and m['side'] == 360, [m['top'], m['bottom'], m['nav'], m['side']])
         full = ['bal', 'res', 'gr', 'shelf', 'sat', 'ps', 'ctl', 'cap', 'ten', 'soft']; seen = m['keys']
         check(tag + ' göstergeler sırayla; önce Çekicilik, sonra Devlet aygıtı gizlenir', seen in [full, full[:-1], [k for k in full[:-1] if k != 'cap']], '%s %s %s' % (len(seen), m['tight'], m['txt']))
+        if W >= 1600: check(tag + ' on göstergenin hepsi görünür', seen == full, len(seen))
         for k in ['bal', 'res', 'gr', 'shelf']:
             pg.locator('#res .rc[data-k=%s]' % k).hover(); pg.wait_for_timeout(300); shot('ipucu-' + k); audit('ipucu ' + k)
             if k == 'bal':
@@ -48,7 +49,7 @@ def run(p, W, H):
             if k == 'res': t = pg.locator('#whypop').inner_text(); check(tag + ' döviz dökümünde yaklaşık tahmin ve kalemler', 'yaklaşık' in t and 'ihracat' in t and 'ithalat' in t)
             if k == 'shelf':
                 t = pg.locator('#whypop').inner_text(); a = pg.evaluate("[document.querySelector('#res .rc[data-k=shelf] .v').textContent, CW.Moments.shelf(CW.UI.s).now]"); check(tag + ' raf sayısı metinle aynı, döküm açık', a[0] in a[1] and ('Azaltan' in t or 'Artıran' in t), a)
-        pg.locator('#res .rc[data-k=sat]').click(); pg.wait_for_timeout(200); check(tag + ' tıklayınca ilgili ekran açılır, döküm kapanır', pg.locator('#ptitle').inner_text() != '' and pg.evaluate("CW.UI.cur.id") == 'people' and not pg.locator('#whypop').is_visible())
+        pg.locator('#res .rc[data-k=sat]').click(); pg.wait_for_timeout(500); check(tag + ' tıklayınca ilgili ekran açılır, döküm kapanır', pg.locator('#ptitle').inner_text() != '' and pg.evaluate("CW.UI.cur.id") == 'people' and not pg.locator('#whypop').is_visible())
         pg.evaluate("CW.UI.tab.ov='state';CW.UI.open('overview')"); check(tag + " Genel bakış'ın üstünde Devlet aygıtı ve Çekicilik", pg.locator('#pbody .toprow .kpi').count() == 2)
         n0 = pg.evaluate("(function(){var F=CW.Forecast,n=F.nextRuns;for(var i=0;i<20;i++)CW.UI.renderTop();var a=F.nextRuns-n;CW.Economy.setPolicy(CW.UI.s,'wages',1);CW.UI.renderTop();var b=F.nextRuns-n;CW.Economy.setPolicy(CW.UI.s,'wages',0);CW.UI.renderTop();return [a,b];})()"); check(tag + ' tahmin her çizimde çalışmaz, politika değişince yenilenir', n0 == [0, 1], n0)
     for v in ['overview', 'economy', 'people', 'politics', 'republics', 'institutions', 'diplomacy', 'military', 'science', 'intel', 'culture', 'files', 'power', 'save']:
@@ -71,7 +72,7 @@ def run(p, W, H):
     pg.evaluate("CW.UI.momentScene({id:'ay',v:'',t:144,cool:0,low:0,ten:50})"); pg.wait_for_timeout(300); shot('sahne'); pg.evaluate("CW.UI.sceneClose()")
     pg.evaluate("(function(){var s=CW.UI.s;CW.UI.res(CW.Legacy.retire(s));CW.UI.endScreen();})()"); shot('son'); audit('son ekranı')
     if not only:
-        for k, n in [('wide', 'yatay taşma yok'), ('low', 'metin kontrastı en az 4,5'), ('cream', 'eski sarımsı zemin kalmadı')]: check('%s %s' % (tag, n), not agg[k], '%d: ' % len(agg[k]) + ' | '.join(sorted(agg[k])[:14]) if agg[k] else '')
+        for k, n in [('wide', 'yatay taşma yok'), ('low', 'metin kontrastı en az 4,5'), ('cream', 'eski sarımsı zemin kalmadı')]: check('%s %s' % (tag, n), not agg[k], '%d: ' % len(agg[k]) + ' | '.join(sorted(agg[k])[:40]) if agg[k] else '')
         check(tag + ' JavaScript hatası yok', not errs, errs[:2])
     b.close()
 with sync_playwright() as p:

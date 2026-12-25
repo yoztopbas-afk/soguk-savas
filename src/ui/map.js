@@ -266,7 +266,7 @@
       var w = wpx * px, h = hpx * px;
       var b = { x0: L.c[0] - w / 2, x1: L.c[0] + w / 2, y0: L.c[1] - h / 2, y1: L.c[1] + h / 2 };
       if (overlap(b)) return; boxes.push(b);
-      var t = mk('text', { x: L.c[0], y: L.c[1], class: 'lbl' + (big ? ' big' : '') + (su ? (Mp.mode === 'crisis' || Mp.mode === 'internal' ? ' big' : ' su') : ''), 'font-size': (S * px).toFixed(3) }, Mp.gL);
+      var t = mk('text', { x: L.c[0], y: L.c[1], class: 'lbl' + (big ? ' big' : '') + (su ? (Mp.mode === 'crisis' || Mp.mode === 'internal' || Mp.mode === 'risk' ? ' big' : ' su') : ''), 'font-size': (S * px).toFixed(3) }, Mp.gL);
       t.style.strokeWidth = (2.6 * px).toFixed(3);
       if (L.col) t.setAttribute('font-style', 'italic');
       t.textContent = txt;

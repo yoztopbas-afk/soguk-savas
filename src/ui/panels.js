@@ -420,7 +420,7 @@
       var m = /^ABD seçimleri: (.+)$/.exec(n.title || ''); if (m && CW.Portrait.usId) { var pid = (CW.DATA.usPool.filter(function (p) { return p.name === m[1]; })[0] || {}).id; return CW.Portrait.byId(CW.Portrait.usId(null, pid || '', m[1]), 26, 32); }
       return '';
     };
-    h += s.notes.slice(0, 120).map(function (n) { var np = notePt(n); return '<div class="news' + (np ? ' npt' : '') + '" style="' + (n.read ? 'opacity:.65' : '') + '">' + (np ? '<span class="ptin">' + np + '</span>' : '') + '<div class="d">' + CW.dateStr(n.t) + (n.critical ? ' · <b class="neg">KRİTİK</b>' : '') + '</div><div class="h">' + (n.read ? '' : '● ') + E(n.title) + '</div>' + (n.text ? '<div class="small">' + E(n.text) + '</div>' : '') + (n.link ? btn('Aç', 'link', { id: n.id }, null, 'sm sec') : '') + '</div>'; }).join('');
+    h += s.notes.slice(0, 120).map(function (n) { var np = notePt(n); return '<div class="news' + (np ? ' npt' : '') + '" style="' + (n.read ? 'color:var(--ink3)' : '') + '">' + (np ? '<span class="ptin">' + np + '</span>' : '') + '<div class="d">' + CW.dateStr(n.t) + (n.critical ? ' · <b class="neg">KRİTİK</b>' : '') + '</div><div class="h">' + (n.read ? '' : '● ') + E(n.title) + '</div>' + (n.text ? '<div class="small">' + E(n.text) + '</div>' : '') + (n.link ? btn('Aç', 'link', { id: n.id }, null, 'sm sec') : '') + '</div>'; }).join('');
     return { title: 'Bildirim Merkezi', html: h };
   };
   // V0.4: seçenekler doğrudan dosyanın altında (teklif ve savaş dosyaları ayrıntı ister)

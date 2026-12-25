@@ -43,19 +43,21 @@
       return '<button class="rc' + (c.w ? ' warn' : '') + '" data-a="topGo" data-k="' + c.k + '" aria-label="' + E(c.l + ': ' + (c.v + ' ' + c.n).replace(/<[^>]*>/g, '')) + '">' + CW.ICON(c.ic, 16) + '<span><span class="t">' + c.l + '</span><span class="vl"><span class="v ' + (c.vc || '') + '">' + c.v + '</span>' + c.n + '</span></span></button>';
     }).join('');
   };
-  // Sığmazsa önce Çekicilik, sonra Devlet aygıtı gizlenir; hâlâ sığmıyorsa aralıklar daralır ve ₽ işareti düşer
+  // Sığmazsa önce aralıklar daralır, sonra Çekicilik, sonra Devlet aygıtı gizlenir; hâlâ sığmıyorsa ₽ işareti düşer
   U.topFit = function () {
     var r = $('res'); if (!r) return; var cell = function (k) { return r.querySelector('.rc[data-k=' + k + ']'); }, over = function () { return r.scrollWidth > r.clientWidth + 1; };
-    r.classList.remove('tight'); ['soft', 'cap'].forEach(function (k) { var c = cell(k); if (c) c.hidden = false; });
-    ['soft', 'cap'].forEach(function (k) { var c = cell(k); if (c && over()) c.hidden = true; });
+    r.classList.remove('tight', 'tight2'); ['soft', 'cap'].forEach(function (k) { var c = cell(k); if (c) c.hidden = false; });
     if (over()) r.classList.add('tight');
+    ['soft', 'cap'].forEach(function (k) { var c = cell(k); if (c && over()) c.hidden = true; });
+    if (over()) r.classList.add('tight2');
   };
   // Genel bakış'ın üstünde: dar ekranda çubuktan düşen iki gösterge her zaman burada
   U.topRow = function (s) {
     return '<div class="grid2 toprow">' + U.topCells(s).filter(function (c) { return c.k === 'cap' || c.k === 'soft'; }).map(function (c) { return '<button class="kpi" data-a="topGo" data-k="' + c.k + '"><span class="l">' + c.l + '</span><span class="v">' + c.v + '</span>' + c.n + '</button>'; }).join('') + '</div>';
   };
   var GO = { bal: 'economy', res: 'economy', gr: 'economy', shelf: 'economy', sat: 'people', ps: 'politics', ctl: 'politics', cap: 'institutions', ten: 'military', soft: 'culture' };
-  H.topGo = function (el) { U.whyHide(); U.stack = []; U.open(GO[el.dataset.k]); };
+  var mute = null; // tıklanan göstergenin dökümü, fare başka göstergeye geçene kadar açılan ekranı örtmez
+  H.topGo = function (el) { U.whyHide(); mute = el.closest('#res') ? el.dataset.k : null; U.stack = []; U.open(GO[el.dataset.k]); };
 
   // ---------- "Neden bu değer?" dökümü (üzerine gelince) ----------
   U.whyPop = function (key, el) {
@@ -72,8 +74,8 @@
   var timer = null;
   U.whyHide = function () { clearTimeout(timer); var p = $('whypop'); if (p) p.hidden = true; };
   U.hook('init', function () {
-    var box = $('res'), over = function (e) { var c = e.target.closest && e.target.closest('.rc'); if (!c || !U.s) return; var p = $('whypop'); if (p && !p.hidden && p.dataset.k === c.dataset.k) return; clearTimeout(timer); timer = setTimeout(function () { if (c.isConnected) U.whyPop(c.dataset.k, c); }, 120); };
-    box.addEventListener('mouseover', over); box.addEventListener('mouseleave', U.whyHide);
+    var box = $('res'), over = function (e) { var c = e.target.closest && e.target.closest('.rc'); if (!c || !U.s || c.dataset.k === mute) return; mute = null; var p = $('whypop'); if (p && !p.hidden && p.dataset.k === c.dataset.k) return; clearTimeout(timer); timer = setTimeout(function () { if (c.isConnected) U.whyPop(c.dataset.k, c); }, 120); };
+    box.addEventListener('mouseover', over); box.addEventListener('mouseleave', function () { mute = null; U.whyHide(); });
     box.addEventListener('focusin', function (e) { if (e.target.matches(':focus-visible')) over(e); }); box.addEventListener('focusout', U.whyHide);
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') U.whyHide(); });
     window.addEventListener('resize', U.topFit);

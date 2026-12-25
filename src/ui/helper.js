@@ -101,14 +101,14 @@
   MC.risk = function (s, tid) {
     var owner = s.terr[tid], m = Mp.riskMetric;
     if (owner === 'SU') { if (m !== 'secession') return '#C9B7A6'; var r = MC.repOf(s, tid); if (!r || /^R_/.test(r.id)) return '#D2CBBB'; return MC.scale3 ? MC.scale3('#E7DFCB', '#D9A05B', '#8E1F1F', A.secRisk(r)) : '#ccc'; }
-    if (m === 'secession') return '#D8D2C4';
-    var v = A.risk(s, owner, m); if (v === null || v === undefined) return '#D8D2C4';
+    if (m === 'secession') return '#D3CFCB';
+    var v = A.risk(s, owner, m); if (v === null || v === undefined) return '#D3CFCB';
     return MC.scale3('#E7DFCB', '#D9A05B', '#8E1F1F', v);
   };
   U.hook('legend', function () {
     if (Mp.mode !== 'risk') return;
     var el = $('legend');
-    el.insertAdjacentHTML('beforeend', '<div class="row">' + Object.keys(A.RISK).map(function (k) { return '<button class="btn sm ' + (Mp.riskMetric === k ? '' : 'sec') + '" data-a="riskMetric" data-v="' + k + '">' + A.RISK[k].replace(/ riski$/, '') + '</button>'; }).join('') + '</div>' +
+    el.insertAdjacentHTML('beforeend', '<div class="row wrap">' + Object.keys(A.RISK).map(function (k) { return '<button class="btn sm ' + (Mp.riskMetric === k ? '' : 'sec') + '" data-a="riskMetric" data-v="' + k + '">' + A.RISK[k].replace(/ riski$/, '') + '</button>'; }).join('') + '</div>' +
       '<div class="grad" style="background:linear-gradient(90deg,#E7DFCB,#D9A05B,#8E1F1F)"></div><div class="row small"><span>Düşük</span><span class="sp"></span><span>Yüksek</span></div>' +
       '<div class="muted small">' + { coup: 'İstikrarsızlık, yıkıcı faaliyet ve savaştan gelen darbe ve devrim riski.', sat: 'Uydu ülkelerde halk havasının düşüklüğü (36 altında kriz çıkabilir).', secession: 'Sovyet cumhuriyetlerinde ulusal hareket ve güven düşüklüğü.', us: 'ABD\'nin gizli operasyon ya da müdahale ihtimali: Moskova\'ya yakın ve istikrarsız ülkeler.' }[Mp.riskMetric] + ' Gri: bu ölçü uygulanmaz.</div>');
   });
