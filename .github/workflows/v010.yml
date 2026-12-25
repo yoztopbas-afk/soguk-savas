@@ -68,7 +68,7 @@ jobs:
         include:
           - { ad: sim, komut: "node tools/compare-sim.cjs ../v0.10.4 . 120 7,101,303 && node tools/compare-saves.cjs . ../v0.9.7.1 ../v0.10.1 ../v0.10.4" }
           - { ad: once, ui: true, komut: "node ../v0.10.4/tools/build.cjs && python3 tests/ui-tema.py ../v0.10.4/dist/soguk-savas.html once --yalniz-goruntu" }
-          - { ad: sonra, ui: true, komut: "node tools/build.cjs && python3 tests/ui-tema.py dist/soguk-savas.html sonra" }
+          - { ad: sonra, ui: true, komut: "node ../v0.10.4/tools/build.cjs && node tools/build.cjs && python3 tests/ui-tema.py dist/soguk-savas.html sonra --hiz ../v0.10.4/dist/soguk-savas.html" }
     steps:
       - uses: actions/checkout@v4
         with:

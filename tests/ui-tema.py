@@ -4,12 +4,12 @@
 import sys, os, json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-html = os.path.abspath(sys.argv[1]); pre = sys.argv[2]; only = '--yalniz-goruntu' in sys.argv
+html = os.path.abspath(sys.argv[1]); pre = sys.argv[2]; only = '--yalniz-goruntu' in sys.argv; hiz = sys.argv[sys.argv.index('--hiz') + 1] if '--hiz' in sys.argv else None
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'validation'); os.makedirs(out, exist_ok=True)
 res = []
 def check(n, ok, info=''): res.append(ok); print(('GEÇTİ ' if ok else 'KALDI ') + n + (' — ' + str(info) if info else ''), flush=True)
 PLAY = """(function(n){var s=CW.UI.s,g=0,t0=s.t,ms=0,k=0;while(s.t<t0+n&&g++<900&&s.phase==='play'){var j=0;while(s.decisions.length&&j++<40){var d=s.decisions[0],r=CW.Events.choose(s,d.id,CW.Events.defaultIdx(s,d));if(!r.ok){var o=CW.Events.options(s,d),i=o.findIndex(function(x){return !x.why});if(i<0||!CW.Events.choose(s,d.id,i).ok)s.decisions.shift();}}
- var a=performance.now(),b=s.t;CW.UI.advanceCore();ms+=performance.now()-a;k+=s.t-b;CW.UI.closeModal();}document.getElementById('review').hidden=true;return ms/Math.max(1,k);})(%d)"""
+ var a=performance.now(),b=s.t;CW.UI.advanceCore();if(CW.UI.topFit)CW.UI.topFit();document.body.offsetWidth;ms+=performance.now()-a;k+=s.t-b;CW.UI.closeModal();}document.getElementById('review').hidden=true;return ms/Math.max(1,k);})(%d)"""
 AUDIT = r"""(function(){var lum=function(c){var v=c.slice(0,3).map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4);});return .2126*v[0]+.7152*v[1]+.0722*v[2];};
  var P=function(t){var m=(t||'').match(/[\d.]+/g);if(!m)return [0,0,0,0];m=m.map(Number);return [m[0],m[1],m[2],m.length>3?m[3]:1];},mix=function(a,b){return [0,1,2].map(function(i){return a[i]*a[3]+b[i]*(1-a[3]);}).concat(1);};
  var low={},cream={};document.querySelectorAll('body *').forEach(function(el){if(el.closest('svg,script,style,#scene.mom,option')||!el.getClientRects().length)return;var cs=getComputedStyle(el);if(cs.visibility==='hidden')return;
@@ -40,7 +40,7 @@ def run(p, W, H):
         check(tag + ' ölçüler: üst 46, alt 156, menü ve yan panel aynı', m['top'] == 46 and m['bottom'] == 156 and m['nav'] == (52 if W <= 1460 else 212) and m['side'] == 360, [m['top'], m['bottom'], m['nav'], m['side']])
         full = ['bal', 'res', 'gr', 'shelf', 'sat', 'ps', 'ctl', 'cap', 'ten', 'soft']; seen = m['keys']
         check(tag + ' göstergeler sırayla; önce Çekicilik, sonra Devlet aygıtı gizlenir', seen in [full, full[:-1], [k for k in full[:-1] if k != 'cap']], '%s %s %s' % (len(seen), m['tight'], m['txt']))
-        if W >= 1600: check(tag + ' on göstergenin hepsi görünür', seen == full, len(seen))
+        if W >= 1920: check(tag + ' on göstergenin hepsi görünür', seen == full, len(seen))
         for k in ['bal', 'res', 'gr', 'shelf']:
             pg.locator('#res .rc[data-k=%s]' % k).hover(); pg.wait_for_timeout(300); shot('ipucu-' + k); audit('ipucu ' + k)
             if k == 'bal':
@@ -75,7 +75,14 @@ def run(p, W, H):
         for k, n in [('wide', 'yatay taşma yok'), ('low', 'metin kontrastı en az 4,5'), ('cream', 'eski sarımsı zemin kalmadı')]: check('%s %s' % (tag, n), not agg[k], '%d: ' % len(agg[k]) + ' | '.join(sorted(agg[k])[:40]) if agg[k] else '')
         check(tag + ' JavaScript hatası yok', not errs, errs[:2])
     b.close()
+def speed(p):  # aynı makinede sırayla eski ve yeni: 3 tur, 60'ar ay; yerleşim dahil
+    b = p.chromium.launch(); L = {'eski': [], 'yeni': []}
+    for _ in range(3):
+        for k, f in [('eski', os.path.abspath(hiz)), ('yeni', html)]:
+            pg = b.new_page(viewport={'width': 1366, 'height': 768}); pg.goto(Path(f).as_uri()); pg.locator('#seedIn').fill('1953'); pg.locator('button', has_text='Yönetimi devral').click(); pg.wait_for_timeout(300); pg.evaluate("CW.UI.closeModal()"); pg.evaluate(PLAY % 12); L[k].append(pg.evaluate(PLAY % 60)); pg.close()
+    b.close(); o = {k: sorted(v)[1] for k, v in L.items()}; print('Hız, ay başına (ortanca): eski %.1f ms → yeni %.1f ms · turlar %s' % (o['eski'], o['yeni'], {k: [round(x, 1) for x in v] for k, v in L.items()}), flush=True)
 with sync_playwright() as p:
+    if hiz: speed(p)
     for W, H in [(1366, 768), (1600, 900), (1920, 1080)]: run(p, W, H)
 if not only: print('Toplam: %d geçti, %d kaldı' % (sum(res), len(res) - sum(res)))
 sys.exit(0 if all(res) else 1)

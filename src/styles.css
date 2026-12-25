@@ -212,7 +212,7 @@ svg.flag.fi{display:inline-block;vertical-align:-2px;margin-right:5px;border:1px
 table{width:100%;border-collapse:collapse;font-size:12px}
 th,td{padding:3px 5px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
 th{font-weight:600;color:var(--bord);background:var(--paper2);position:sticky;top:0;font-size:11.5px}
-#whypop td.r{white-space:nowrap}#sbody td.muted{overflow-wrap:anywhere}
+#whypop td.r{white-space:nowrap}#sbody td.muted{overflow-wrap:anywhere}#sbody table.small th,#sbody table.small td{padding-left:2px;padding-right:2px}#sbody table.small th{font-size:10.5px}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
 tr.click{cursor:pointer}tr.click:hover{background:var(--paper3)}
 .btn{background:var(--bord);color:#fff;border:1px solid var(--bord2);border-radius:2px;padding:5px 10px;cursor:pointer;font-size:12px;margin:2px 3px 2px 0}
@@ -384,7 +384,7 @@ table.facts td{padding:5px 0;border-bottom:1px solid var(--line2)}
 .toprow .kpi{background:none;border-width:0 0 0 2px;cursor:pointer;text-align:left}.toprow .kpi:hover{background:var(--paper3)}.toprow .kpi .l{display:block}.toprow .kpi .v{margin-right:6px}.toprow .d{font-size:11.5px}.toprow .up{color:var(--ok)}.toprow .dn{color:var(--bad)}
 @media (max-width:2200px){ .rc .ic{display:none} }
 @media (max-width:1900px){ #top .bsub{display:none} }
-@media (max-width:1700px){ .rc{padding:0 8px} .tdate{max-width:200px;padding:0 10px} #top .bname{font-size:16px} #top .bcountry{display:none} }
+@media (max-width:1700px){ .rc{padding:0 8px} .tdate{max-width:165px;padding:0 8px} #top .brand{padding:0 10px;gap:8px} .tactions{padding:0 8px} #top .bname{font-size:16px} #top .bcountry{display:none} }
 @media (max-width:1460px){ #top .bname{font-size:13.5px;letter-spacing:.02em} #top .brand{padding:0 8px;gap:6px} #top .bstar svg{width:22px;height:22px} .tdate{max-width:134px;padding:0 8px} .tactions{padding:0 7px;gap:5px} .tbtn{padding:0 9px} }
 @media (max-width:1100px){ #top .btxt{display:none} }
 @media (max-width:820px){ #bNews .blist{grid-auto-flow:row;grid-auto-columns:auto} }

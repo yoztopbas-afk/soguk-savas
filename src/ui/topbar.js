@@ -71,7 +71,7 @@
     pop.dataset.k = key; pop.hidden = false;
     var r = el.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left)) + 'px'; pop.style.top = (r.bottom + 4) + 'px';
   };
-  var timer = null;
+  var timer = null, fitting = false;
   U.whyHide = function () { clearTimeout(timer); var p = $('whypop'); if (p) p.hidden = true; };
   U.hook('init', function () {
     var box = $('res'), over = function (e) { var c = e.target.closest && e.target.closest('.rc'); if (!c || !U.s || c.dataset.k === mute) return; mute = null; var p = $('whypop'); if (p && !p.hidden && p.dataset.k === c.dataset.k) return; clearTimeout(timer); timer = setTimeout(function () { if (c.isConnected) U.whyPop(c.dataset.k, c); }, 120); };
@@ -82,6 +82,8 @@
   });
   U.hook('setState', function () { capMem = null; U.whyHide(); });
   U.hook('top', function () { // çubuk yeniden çizilince açık döküm güncellenir
-    U.topFit(); var p = $('whypop'); if (!p || p.hidden) return; var c = document.querySelector('#res .rc[data-k=' + p.dataset.k + ']'); if (c && !c.hidden) U.whyPop(p.dataset.k, c); else U.whyHide();
+    // Ölçüm çizim karesine bırakılır: ay ilerletirken sayfa fazladan yerleştirilmez
+    if (!fitting) { fitting = true; requestAnimationFrame(function () { fitting = false; U.topFit(); }); }
+    var p = $('whypop'); if (!p || p.hidden) return; var c = document.querySelector('#res .rc[data-k=' + p.dataset.k + ']'); if (c && !c.hidden) U.whyPop(p.dataset.k, c); else U.whyHide();
   });
 })();
