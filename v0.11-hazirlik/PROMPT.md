@@ -12,6 +12,13 @@ Bu sürüm **yalnızca haritadır**. Oyunun hesabı, dengesi ve kayıt şeması 
 - Hareket yoksa çizim yapma. "Hareketi azalt" ayarında geçiş ve akış durur.
 - WebGL 2 yoksa ya da bağlam kaybolursa bugünkü SVG haritaya dön; SVG kodunu silme, ikisi aynı arayüzü paylaşsın. Bağlam geri gelirse çökmesin.
 
+### 1b. Ülke adları
+Denemedeki "Gömülü ad" görünümünü uygula (kaynak: `place`, `names4`, `drawEmb`, `give`); "Üstte ad" seçeneği ve denemedeki düğmeler oyuna girmez.
+- Ad ülkenin içine yatar, harf harf yüzeye oturur, kürede yüzeyle kıvrılır. SSCB ve ABD kalın beyaz, ötekiler ülkenin rengine göre açık ya da koyu ve daha soluk; ekonomi haritasında biraz daha soluk.
+- Yer elle yazılmaz. Önce ülkenin ortası, sonra büyüklük, sonra yataylık gözetilir. Ad bugünkü sahiplikten hesaplanır: toprak el değiştirince, ülke bölününce, birleşince, bağımsız olunca ya da adı değişince yalnızca ilgili ülkeler yeniden hesaplanır. Oyunun o andaki kısa adı kullanılır.
+- Küçük ülkenin adı uzaktan görünmez, yakınlaşınca belirir. Başkent adı ülke adının üstüne binmez, çevresinde boş yer arar.
+- Uzaktaki parça (Alaska, Grönland, sömürge) ana ülkenin adını çekmez; sömürgeler bugünkü gibi kendi adıyla yazılır.
+
 ### 2. Bugünkü işlevlerin hiçbiri kaybolmaz
 Bütün harita sekmeleri (Siyasi, Nüfuz alanları, Diplomatik ilişkiler, Ekonomik bağlar, Askerî durum, Krizler, SSCB iç yönetimi, Riskler ve diğerleri), lejantlar, ipuçları, ülke ve cumhuriyet seçimi, `Map.focus`, savaş, kriz, üs ve blok işaretleri, sömürge taraması, işgal, kontrol yüzdesine göre cephe hattı ve yönü, küçük ülkeleri tıklama, başkentler, deniz adları. İşe başlamadan `map.js`, `mapcolor.js`, `worldui.js` ve haritayı çağıran yerlerden bir işlev listesi çıkar ve sonunda her birini işaretle.
 
@@ -43,6 +50,7 @@ Tek çevrimdışı HTML; deterministik RNG; emoji yok; arayüzde altın renk yok
 - Simülasyon V0.10.5 ile birebir aynı: 3 tohum, 120 ay, içerik ve RNG. Birim, tarih bandı, senaryo, arayüz ve görünüm testleri geçer. `v0.11` dalını iş akışı listesine ekle.
 - V0.9.7.1, V0.10.1, V0.10.4 ve V0.10.5 kayıtları açılır ve 12 ay ilerler.
 - Yeni testler: 187 toprak ve 94 bölge geometride var; her üretim merkezi doğru toprağın içinde (denizdekiler belirtilmiş); her toprağın içinden bir noktaya tıklamak düz ve kürede doğru ülkeyi seçer (180 derece çizgisi ve Çukotka dahil); WebGL kapalıyken SVG harita açılır ve sekmeler çalışır.
+- Her ülke adının harf köşeleri kendi sınırının içinde mi, ölç; taşanları raporla (denemede 112 adın 111'i içerideydi, Portekiz'de tek köşe değiyordu). Bir toprağın sahibi değişince iki ülkenin de adı, rengi ve sınırı yenilenir; eski hâline dönünce ilk yerleşim aynen gelir.
 - Görüntü al ve gözle bak: her sekme, düz ve küre, 1366x768, 1537x864, 1920x1080.
 - Hız: oyunun içinde ölç. Ay ilerletme süresi (V0.10.5'te arayüzle 23,7 ms) belirgin artmasın. GitHub'da ekran kartı yok; kare hızını kullanıcı ölçecek. Ayarlara küçük bir "Harita hız testi" koy; sonucu kopyalanabilir tek satır olsun. Hedef, kullanıcının bilgisayarında tam ekranda en az 50 kare/sn.
 

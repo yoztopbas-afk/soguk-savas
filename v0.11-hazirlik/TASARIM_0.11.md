@@ -168,6 +168,7 @@ Tarihî karşılığı: Karelo-Fin SSC 1956'da RSFSC'ye özerk cumhuriyet olarak
 - **Karar:** ana harita sade kalır: ülkeler, nüfuz, savaş, kriz. Yatırım, kaynak ve ticaret hatları **ayrı ekonomi haritasındadır**; açılmadıkça çizilmez.
 - **Karar:** ekonomi haritası tektir; kaynaklar, ticaret ve yatırımlar gizle/göster düğmeleriyle açılıp kapanır. Uzaktan yalnızca büyük kaynaklar, yaklaştıkça hepsi görünür.
 - **Karar:** bölge sınırları uzaktan görünmez, yakınlaşınca silik belirir; numara yalnızca geliştirmede görünür. Talepler normalde haritada gösterilmez, yalnızca bölgeye tıklayınca yan panelde yazar; sahibi ile isteyen arasında savaş ya da kriz varken bölge kesik çizgili çerçeveyle işaretlenir. Tarama, sömürge ve işgale ayrılmıştır. Kaynağı olmayan bölge nötr renktedir. Çok küçük bölgeler tıklanabilir noktadır.
+- **Karar:** ülke adları toprağın içine gömülüdür, ülkenin biçimine ve o andaki sınırına kendiliğinden uyar; SSCB ve ABD kalın beyazdır.
 - **Karar:** çizgiler akar ve hepsi aynı kalınlıktadır. Ülkeye tıklayınca onun çizgileri öne çıkar.
 - **Karar:** çizim SVG yerine WebGL 2 ile yapılır; çizgileri de ekran kartı çizer. Yazı ve simgeler üstteki canvas'tadır.
 - Ölçüm (deneme sayfası, 25 Aralık, kullanıcının bilgisayarı, AMD Radeon tümleşik, 1537×809, 200 ek hat): ortalama 60, en yavaş anlarda 59 kare/sn. Bu yalnızca haritanın hızıdır; V0.11'de oyunun içinde yeniden ölçülür. Çizgileri canvas çizerken 798×451'de 51 ve 30'du.
