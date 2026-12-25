@@ -13,7 +13,7 @@
       '<b>Tarihin hükmü (V0.8.6):</b> her on yılda bir yönetiminiz altı ölçüte göre puanlanır: ekonomi, halk, güç, nüfuz, devlet ve bedel. 50 puan gerçek tarihe yakın bir gidişattır. Genel bakışta güncel karneyi, sol menüdeki "Tarih kitabı" düğmesiyle de her liderin dönemini anlatan alternatif tarih kitabını görürsünüz. Kayıt ve ayarlar ekranından kampanyayı istediğiniz an bitirip hükmü alabilir, sonra devam edebilirsiniz.'
     ]],
     ['ekran', 'Ekran düzeni', [
-      '<b>Üst çubuk:</b> bütçe, döviz, büyüme, memnuniyet, parti desteği, kontrol, devlet aygıtı, gerilim ve çekicilik. Oklar son 3 ayın eğilimini gösterir. Bir göstergeye tıklayın: "neden bu değer?" penceresi kalem kalem açıklar.',
+      '<b>Üst çubuk:</b> aylık bütçe, döviz, büyüme, raf doluluğu, memnuniyet, parti desteği, kontrol, devlet aygıtı, gerilim ve çekicilik. Yandaki küçük sayı geçen aya göre değişimdir; dövizde gelecek ay beklenen yaklaşık değişim. Fareyi göstergenin üstüne getirin: "neden bu değer?" dökümü açılır. Tıklayınca ilgili ekran açılır. Dar ekranda çubuğa sığmayan çekicilik ve devlet aygıtı Genel bakışın üstünde durur.',
       '<b>Sol menü:</b> bütün ekranlar. Genel bakış her ayın başlangıç noktasıdır.',
       '<b>Harita:</b> bir ülkeye tıklayınca sağda ülke dosyası açılır. Üstteki modlar haritayı farklı bilgilerle boyar: nüfuz alanları, diplomatik ilişkiler, ekonomik bağlar, askerî durum, krizler, SSCB iç yönetimi ve riskler.',
       '<b>Sağ panel (ülke dosyası):</b> ilişkiler, ülkenin ne istediği, gündemi, müzakere konuları, eylemler ve istihbarat.',
