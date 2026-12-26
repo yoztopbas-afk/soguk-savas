@@ -6,7 +6,7 @@
 
 ## V0.11.2, dördüncü parça — 27 Aralık 2026 (`v0.11.2-devam`)
 
-ABD tarafında ihtiyaç, on yıllık yenileme, ret hafızası, güçlü ordu, Kuzey Vietnam düzeltmesi. main'e birleştirilmedi.
+ABD tarafında ihtiyaç, on yıllık yenileme, ret hafızası, güçlü ordu, Kuzey Vietnam düzeltmesi. Koşu [52017920527](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52017920527) temiz. main'e birleştirilmedi.
 
 ## V0.11.2, ikinci parça — 26 Aralık 2026 (`v0.11.2` dalında, onay bekliyor)
 
