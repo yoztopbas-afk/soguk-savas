@@ -135,6 +135,6 @@
     el.hidden = false;
   };
   H.until = function () { U.runUntil(); };
-  U.hook('top', function () { var b = $('runBtn'); if (!b) return; var on = !!U.until; b.innerHTML = CW.ICON(on ? 'pause' : 'forward') + '<span class="lbl">' + (on ? 'Durdur' : 'Önemliye kadar') + '</span>'; b.disabled = U.s.phase !== 'play' || (!!U.auto && !on); $('autoBtn').disabled = on; if (on) $('autoBtn').innerHTML = CW.ICON('play') + '<span class="lbl">Otomatik</span>'; });
+  U.hook('top', function () { var b = $('runBtn'); if (!b) return; var on = !!U.until; b.innerHTML = CW.ICON(on ? 'pause' : 'forward') + '<span class="lbl">' + (on ? 'Durdur' : 'Önemliye<span class="lk"> kadar</span>') + '</span>'; b.disabled = U.s.phase !== 'play' || (!!U.auto && !on); $('autoBtn').disabled = on; if (on) $('autoBtn').innerHTML = CW.ICON('play') + '<span class="lbl">Otomatik</span>'; });
   U.LOG_SKIP.push('goLink', 'until', 'ordGoal', 'ordSel', 'packSel', 'packPick', 'orgToggle', 'orgPick', 'topic', 'dosDesk', 'dosClear');
 })();

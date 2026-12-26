@@ -163,7 +163,7 @@ def run(W, H):
         # Diplomasi: müzakere maddesi ekle, değerlendir, sun
         pg.evaluate("CW.Map.click('FIN')"); pg.wait_for_timeout(150)
         pg.locator('#sbody .tab', has_text='Müzakere').click(); pg.wait_for_timeout(100)
-        pg.locator('#sbody .topic .btn').first.click(); pg.wait_for_timeout(200)
+        pg.locator('#sbody .topic .btn').first.click(); pg.wait_for_timeout(200); pg.locator('#sbody [data-a=dosDesk]').click(); pg.wait_for_timeout(150)
         pg.locator('#pbody .btn', has_text='Tarafların görüşünü al').click(); pg.wait_for_timeout(150)
         ev = pg.locator('#pbody .card.good, #pbody .card.bad').count()
         n0 = pg.evaluate("CW.UI.s.treaties.length")

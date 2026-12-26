@@ -559,4 +559,5 @@ img.pt{display:block;object-fit:cover;object-position:50% 20%;background:#5B5659
 .pick input[type=checkbox]{margin:0;vertical-align:middle}
 .pick a,#pbody .card table a,#review a{color:var(--bord)}
 .pick .btn,.pick .nw{white-space:nowrap}
-@media (max-width:1460px){ #autoBtn .lbl{display:none} }
+@media (max-width:1930px){ #autoBtn .lbl{display:none} } /* yeni düğme göstergeleri itmesin */
+@media (max-width:1560px){ #runBtn .lk{display:none} #runBtn{padding:0 7px} }

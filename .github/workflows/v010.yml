@@ -76,7 +76,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { ad: sim, komut: "node tools/compare-sim.cjs ../v0.10.5 . 120 7,101,303 && node tools/compare-saves.cjs . ../v0.9.7.1 ../v0.10.1 ../v0.10.4 ../v0.10.5" }
+          - { ad: sim, komut: "node tools/compare-sim.cjs ../onceki . 120 7,101,303; A=$?; node tools/compare-saves.cjs . ../v0.9.7.1 ../v0.10.1 ../v0.10.4 ../v0.10.5 && exit $A" }
           - { ad: once, ui: true, komut: "node ../v0.10.5/tools/build.cjs && python3 tests/ui-tema.py ../v0.10.5/dist/soguk-savas.html once --yalniz-goruntu" }
           - { ad: sonra-1366x768, ui: true, komut: "node tools/build.cjs && python3 tests/ui-tema.py dist/soguk-savas.html sonra --boy 1366x768" }
           - { ad: sonra-1537x864, ui: true, komut: "node tools/build.cjs && python3 tests/ui-tema.py dist/soguk-savas.html sonra --boy 1537x864" }
@@ -90,7 +90,7 @@ jobs:
         with:
           node-version: '22'
       - name: Eski surumler
-        run: for v in v0.9.7.1 v0.10.1 v0.10.4 v0.10.5; do git worktree add ../$v refs/tags/$v; done
+        run: for v in v0.9.7.1 v0.10.1 v0.10.4 v0.10.5; do git worktree add ../$v refs/tags/$v; done; git worktree add ../onceki 5ab449f # V0.11.1 (A): emir verilmezse oyun A bölümünden önceki hâliyle aynı olmalı
       - name: Tarayici
         if: matrix.ui
         run: python3 -m pip install playwright && python3 -m playwright install --with-deps chromium
