@@ -32,7 +32,8 @@
       reformMax: 0.1       // reform zaferi için en yüksek 12 aylık ortalama
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
-    rules: { rep: 1, state: 0.5, req: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
+    aidCut: 18, // V0.11.1: tek taraflı feshin hafıza bedeli (Diplomacy.cancel); süren yardımı küçülten imza bunun azalan paya düşen kadarını öder
+    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
     order: { // V0.11.1: yakınlaşma emri (sim/orders.js) — KALİBRASYON
       visitMin: 2, gap: 6, // ziyaret bu kadar güven getirecekse yapılır; aynı ülkeyle anlaşmalar arası ay
       aidMax: 200, rival: 2, // yardım tavanı (mn $); yakın bir ülkenin bu kadar güven kaybı oyuncuya sorulur

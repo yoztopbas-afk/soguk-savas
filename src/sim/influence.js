@@ -279,6 +279,8 @@
   I.atRisk = function (s, c) { var r = s.rel[c.id]; return !!r && I.margin(s, c) < CW.TUNE.rival.riskMargin && r.USA.trust > r.SU.trust; };
   // Bakanlığa önerilen yıllık yetki: rutin ortakların karşı teklif bedellerine göre
   I.faCap = function (s, all) { var tot = CW.sum(Object.values(s.countries).filter(function (c) { return c.alive && s.rel[c.id] && ['econ', 'strategic', 'ally', 'dependent'].indexOf(c.suStatus) >= 0 && (all || !I.strategic(s, c)); }), I.counterCost); return Math.max(300, Math.round(tot * CW.TUNE.rival.capShare / 100) * 100); };
+  // V0.11.1: önerilen yıllık sınır, döviz rezervinin dörtte birini de aşmaz
+  I.faDef = function (s) { return Math.min(I.faCap(s, true), Math.max(0, Math.floor(s.econ.reserves * CW.TUNE.rules.rivalRes / 10) * 10)); };
   I.counter = function (s, c, by) {
     var cost = I.counterCost(c); if (s.econ.reserves < cost) return false;
     var k = I.ctrMult(s, c);
@@ -365,7 +367,7 @@
       var ids = (x.ids || []).filter(function (id) { return s.countries[id] && s.countries[id].alive; });
       var st = ids.filter(function (id) { return I.strategic(s, s.countries[id]); }), ro = ids.filter(function (id) { return st.indexOf(id) < 0; });
       var tot = ids.reduce(function (a, id) { return a + I.counterCost(s.countries[id]); }, 0);
-      var cap = I.faCap(s, true), sum = function (L) { return CW.sum(L, function (id) { return I.counterCost(s.countries[id]); }); }, rk = ids.filter(function (id) { return I.atRisk(s, s.countries[id]); }), rkC = sum(rk), stC = sum(st);
+      var cap = I.faDef(s), sum = function (L) { return CW.sum(L, function (id) { return I.counterCost(s.countries[id]); }); }, rk = ids.filter(function (id) { return I.atRisk(s, s.countries[id]); }), rkC = sum(rk), stC = sum(st);
       var o = [], after = 'Karşılık gören Washington aynı teklifi yinelemez, başka bir yöntem dener. Aynı ülkeye yeni teklifin etkisi birkaç yıl azalır.';
       if (rk.length && rk.length < ids.length) o.push({ t: 'Yalnız kaybedilme riski olanlara karşı teklif (' + rk.length + ' ülke, ' + CW.fmt(rkC) + ' milyon $)', now: names(s, rk).join(', ') + ': güven ve bağımlılık artar. Ötekilerde güven biraz azalır.', later: after, ok: function (s2) { return s2.econ.reserves >= rkC ? null : 'Yetersiz döviz'; }, eff: function (s2) { ids.forEach(function (id) { if (rk.indexOf(id) >= 0) I.counter(s2, s2.countries[id], false); else I.letGo(s2, s2.countries[id]); }); } });
       o.push({ t: 'Hepsine karşı teklif (' + CW.fmt(tot) + ' milyon $)', now: 'Hepsinde güven ve bağımlılık artar.', later: after, ok: function (s2) { return s2.econ.reserves >= tot ? null : 'Yetersiz döviz'; }, eff: function (s2) { ids.forEach(function (id) { I.counter(s2, s2.countries[id], false); }); } });

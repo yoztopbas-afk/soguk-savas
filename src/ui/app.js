@@ -317,11 +317,11 @@
   H.reviewClose = function () { $('review').hidden = true; };
   H.reviewPref = function (el) { U.showReview = el.checked; try { localStorage.setItem('sogukSavas.review', el.checked ? '1' : '0'); } catch (e) { } };
   H.choose = function (el) {
-    var dc = U.s.decisions.filter(function (x) { return x.id === el.dataset.id; })[0], tick = dc && U.ruleTick && U.ruleTick[dc.id], rk = tick ? CW.Rules.learn(U.s, dc, +el.dataset.v) : null;
+    var dc = U.s.decisions.filter(function (x) { return x.id === el.dataset.id; })[0], tick = dc && U.ruleTick && U.ruleTick[dc.id], rk = tick ? CW.Rules.learn(U.s, dc, +el.dataset.v) : null, ri = rk ? CW.Rules.pickOf(U.s, dc, +el.dataset.v) : 0;
     var r = CW.Events.choose(U.s, el.dataset.id, +el.dataset.v);
     if (!r.ok) return U.toast(r.msg, 'bad');
     U.closeModal();
-    if (tick) { delete U.ruleTick[dc.id]; var rr = rk ? CW.Rules.set(U.s, rk, true, rk === 'renew' || rk === 'rival' ? 0 : +el.dataset.v) : CW.fail('Bu cevap kalıcı kural olamaz; yalnız bu dosya kapandı.'); if (rk) CW.Rules.month(U.s); U.toast(rr.msg, rr.ok ? 'good' : 'bad'); }
+    if (tick) { delete U.ruleTick[dc.id]; var rr = rk ? CW.Rules.set(U.s, rk, true, ri) : CW.fail('Bu cevap kalıcı kural olamaz; yalnız bu dosya kapandı.'); if (rk) CW.Rules.month(U.s); U.toast(rr.msg, rr.ok ? 'good' : 'bad'); }
     if (r.draft) { U.draft = CW.deep(r.draft); U.draft.name = U.draft.name || ''; U.tab.dip = 'editor'; U.open('diplomacy'); }
     U.res(r);
     if (U.s.phase === 'over') return;

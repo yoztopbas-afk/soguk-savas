@@ -22,8 +22,15 @@
   // ---------- Bütçe: kalıcı denge ve geçici yük ----------
   U.splitBlock = function (s) {
     var S = L.split(s), n = S.rows.length;
-    return '<div class="card split"><div class="grid3">' + U.kpi('Kalıcı denge', CW.sgn(S.perm, 1) + ' milyar ₽/yıl', S.perm < 0 ? 'neg' : 'pos', 'projeler bitince kalan') + U.kpi('Projelerin geçici yükü', n ? '−' + mlr(S.temp) + '/yıl' : 'yok', '', n ? n + ' proje sürüyor' : 'süren proje yok') + U.kpi('Bugünkü denge', CW.sgn(S.bal, 1) + ' milyar ₽/yıl', S.bal < 0 ? 'neg' : 'pos') + '</div>' +
+    return '<div class="card split"><div class="grid3">' + U.kpi('Kalıcı denge', CW.sgn(S.perm, 1) + ' milyar ₽/yıl', S.perm < 0 ? 'neg' : 'pos', 'projeler bitince kalan') + U.kpi('Projelerin geçici yükü', n ? '−' + mlr(S.temp) + '/yıl' : 'yok', '', n ? n + ' proje sürüyor' : 'süren proje yok') + U.kpi('Bugünkü denge', CW.sgn(S.bal, 1) + ' milyar ₽/yıl', S.bal < 0 ? 'neg' : 'pos') + '</div>' + U.endingLine(s) +
       (S.last ? '<div class="small">Son proje <b>' + E(CW.dateStr(S.last.end)) + '</b> tarihinde bitiyor: ' + E(S.last.name) + '.</div>' + (n > 1 ? '<details><summary class="small">Süren projeler (' + n + ')</summary><table class="small">' + S.rows.map(function (r) { return '<tr><td>' + E(r.name) + '</td><td class="r">' + mlr(r.v, 2) + '</td><td>bitiş ' + E(CW.dateStr(r.end)) + '</td></tr>'; }).join('') + '</table></details>' : '') : '') + '</div>';
+  };
+
+  // Bitecek yardımlar: önümüzdeki 12 ay. Uzatılabilecek olan ayrıca yazılır
+  U.endingLine = function (s) {
+    var A = Dp.aidEnding(s, 12); if (!A.length) return '<div class="small ending"><b>Bitecek yardımlar:</b> önümüzdeki 12 ayda biten yok.</div>';
+    var by = {}, sum = function (l) { return CW.sum(l, function (r) { return r.v; }); }, open = A.filter(function (r) { return !r.sure; }); A.forEach(function (r) { (by[r.end] = by[r.end] || []).push(r); });
+    return '<div class="small ending"><b>Bitecek yardımlar (12 ay):</b> yıllık gider ' + mlr(sum(A), 2) + ' azalır' + (open.length === A.length ? '; anlaşma yardımla uzatılmazsa' : open.length ? '; bunun ' + CW.ek(CW.fmt(sum(open), 2), 'si') + ' anlaşma yardımla uzatılmazsa' : '') + '.<ul>' + Object.keys(by).sort(function (a, b) { return a - b; }).map(function (e) { return '<li>' + E(CW.dateStr(+e)) + ': ' + by[e].map(function (r) { return E(CW.cname(s, r.id)) + ' ' + (r.type === 'mil_aid' ? 'askerî ' : '') + CW.fmt(r.v, 2) + (r.sure ? '' : '*'); }).join(', ') + '</li>'; }).join('') + '</ul>' + (open.length ? '<span class="muted">* Anlaşma yardımla uzatılırsa bitmez.</span>' : '') + '</div>';
   };
 
   // ---------- Dış yardım: ülke ve madde türü ----------
@@ -40,8 +47,9 @@
   U.costLine = function (s, d) {
     var C = Dp.costOf(s, d), now = Dp.suAidCost(s); if (!C.rows.length) return '';
     var many = d.parties.length > 2, cr = C.rows.some(function (r) { return r.type === 'credit'; });
-    return '<div class="small costline"><b>Bütçe bedeli yılda ' + mlr(C.gross, 2) + ':</b> ' + C.rows.map(function (r) { return E(low(Dp.TYPES[r.type]) + (many ? ' (' + CW.cname(s, r.to) + ')' : '')) + ' ' + CW.fmt(r.v, 2); }).join(', ') + '.' + (C.old > 0 ? ' Eski anlaşmadaki aynı yardımın yerini alır (−' + CW.fmt(C.old, 2) + ').' : '') + ' Toplam yardım yükümüz ' + CW.fmt(now, 1) + ' → <b>' + mlr(now + C.net) + '</b>.' + (cr ? ' <span class="muted">Kredinin yükü yalnız ilk yıldır.</span>' : '') + '</div>';
+    return '<div class="small costline"><b>Bütçe bedeli yılda ' + mlr(C.gross, 2) + ':</b> ' + C.rows.map(function (r) { return E(low(Dp.TYPES[r.type]) + (many ? ' (' + CW.cname(s, r.to) + ')' : '')) + ' ' + CW.fmt(r.v, 2); }).join(', ') + '.' + (C.old > 0 ? ' Eski anlaşmadaki aynı yardımın yerini alır (−' + CW.fmt(C.old, 2) + ').' : '') + ' Toplam yardım yükümüz ' + CW.fmt(now, 1) + ' → <b>' + mlr(now + C.net) + '</b>.' + (cr ? ' <span class="muted">Kredinin yükü yalnız ilk yıldır.</span>' : '') + U.cutLine(s, d) + '</div>';
   };
+  U.cutLine = function (s, d) { return Dp.cuts(s, d).map(function (k) { return '<div class="warnline"><b>Yardım kesintisi:</b> ' + E(Dp.cutTxt(s, k)) + '</div>'; }).join(''); };
   U.aidTotal = function (s) { var v = Dp.suAidCost(s); return v > 0.005 ? '<div class="small">Yardım, askerî yardım ve kredi maddelerinin bütçe bedeli yılda <b>' + mlr(v) + '</b>. Dökümü: Ekonomi, Bütçe ve politika.</div>' : ''; };
   U.treatyCost = function (s, t) { var v = t.status === 'active' ? CW.sum(t.clauses, Dp.clauseCost) * s.econ.P : 0; return v > 0.005 ? '<div class="small">Bize bedeli yılda <b>' + mlr(v, 2) + '</b></div>' : ''; };
 

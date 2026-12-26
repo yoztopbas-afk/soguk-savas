@@ -10,14 +10,14 @@
   var T = function () { return CW.TUNE.rules; }, rub = function (v) { return CW.fmt(v, 1) + ' milyar ₽'; };
   // unit: yıllık sınırın birimi; not: ekranda kuralın altına yazılan açıklama
   R.K = {
-    renew: { name: 'Biten anlaşmaları uzat', done: 'anlaşma dosyası', note: 'Biten anlaşma ve üç aylık anlaşma raporu. Karşı taraf razıysa ve yıllık bedel artmıyorsa anlaşma aynı maddelerle uzar. Ek karşılık isteyen ülke size sorulur.' },
-    rival: { name: 'Washington\'un ortaklara teklifini karşıla', unit: 'milyon $', done: 'Washington teklifi', note: 'Sınıra kadar karşı teklif verilir, sınırı aşan ülke size sorulur. Dosyadaki "Bakanlığa yetki ver" seçeneği bu kuralı açar.' },
+    renew: { name: 'Biten anlaşmaları uzat', done: 'anlaşma dosyası', note: 'Biten anlaşma ve üç aylık anlaşma raporu. Yıllık bedel hiçbir zaman artmaz. Yardımsız uzatmada para ve silah yardımı kendi süresinde biter, öteki maddeler sürer; yardım olmadan uzatmayan ya da ek karşılık isteyen ülke size sorulur.' },
+    rival: { name: 'Washington\'un ortaklara teklifini karşıla', unit: 'milyon $', done: 'Washington teklifi', note: 'Sınıra kadar karşı teklif verilir, sınırı aşan ülke size sorulur. Önerilen sınır döviz rezervinin dörtte birini aşmaz. Dosyadaki "Bakanlığa yetki ver" seçeneği bu kuralı açar.' },
     rep: { name: 'Cumhuriyet taleplerini karşıla', unit: 'milyar ₽', done: 'cumhuriyet talebi', note: 'Bölgesel yatırım istekleri kabul edilir. Prezidyum\'da temsil isteği siyasi olduğu için yine size gelir.' },
     state: { name: 'Yeni bağımsız devletin başvurusunu kabul et', unit: 'milyar ₽', done: 'yeni devlet başvurusu', note: 'Beş yıllık kalkınma yardımı verilir.' },
     wait: { name: 'Acil olmayan dosyalar birlikte gelsin', done: 'dosya', pace: 1, note: '"Önemliye kadar" ilerlerken acil olmayan dosya son tarihine bir ay kala durdurur; o ana kadar gelenler birlikte sunulur. Hiçbir dosya sizin yerinize cevaplanmaz. Kritik dosya, kriz ve müttefikinizin savaşı yine hemen durdurur.' },
     req: { name: 'Kredi, silah ve yardım isteklerini kabul et', unit: 'milyar ₽', done: 'ülke isteği', note: 'Para istemeyen ticaret teklifleri de imzalanır. Savaşta müttefikimizin düşmanı olan ülke yine size sorulur.' }
   };
-  var REQ = { aid: 1, credit: 1, arms: 1, tradeW: 1 }, OPT = { rep: { 0: 'yatırım programı', 1: 'özerklik', 2: 'dil ve kültür hakları', 3: 'reddet' }, state: { 0: 'kalkınma yardımı', 1: 'burs ve kültür', 2: 'silah ve danışman', 3: 'ilişki kurma' } };
+  var REQ = { aid: 1, credit: 1, arms: 1, tradeW: 1 }, OPT = { renew: { 0: 'yardım da sürsün', 1: 'yardımsız uzat' }, rep: { 0: 'yatırım programı', 1: 'özerklik', 2: 'dil ve kültür hakları', 3: 'reddet' }, state: { 0: 'kalkınma yardımı', 1: 'burs ve kültür', 2: 'silah ve danışman', 3: 'ilişki kurma' } };
   // Bu dosya hangi kurala girer?
   R.of = function (d) {
     if (!d || d.critical) return null;
@@ -27,7 +27,7 @@
   var on = function (s) { return (s.rules && s.rules.on) || {}; };
   R.get = function (s, k) { if (k === 'rival') { var f = s.fa && s.fa.rival; return f && f.mode === 'auto' && f.all ? { i: 0, cap: f.cap } : null; } return on(s)[k] || null; };
   R.any = function (s) { return Object.keys(R.K).some(function (k) { return !!R.get(s, k); }); };
-  R.def = function (s, k) { return k === 'rival' ? I.faCap(s, true) : T()[k] || 0; };
+  R.def = function (s, k) { return k === 'rival' ? I.faDef(s) : T()[k] || 0; };
   var st = function (s) { if (!s.rules) s.rules = { on: {}, y: null, log: [] }; if (!s.rules.y) s.rules.y = { year: CW.year(s.t), n: {}, v: {} }; return s.rules; };
   // Bu yıl kuralla kapanan dosya sayısı ve harcanan (okur, değiştirmez)
   R.used = function (s, k) { var y = s.rules && s.rules.y, now = y && y.year === CW.year(s.t); return { n: now && y.n[k] || 0, v: k === 'rival' ? (s.fa && s.fa.rival && s.fa.rival.year === CW.year(s.t) ? s.fa.rival.spent : 0) || 0 : now && y.v[k] || 0 }; };
@@ -35,19 +35,21 @@
     var K = R.K[k]; if (!K) return CW.fail('Bilinmeyen kural'); var z = st(s), old = R.get(s, k), f;
     if (v === false || v === null) { if (k === 'rival') { f = I.fa(s).rival; f.mode = 'ask'; delete f.all; } delete z.on[k]; return CW.ok('Kural kapandı: ' + K.name + '. Bu dosyalar yeniden size gelecek.'); }
     var cap = v === true || v === undefined ? (old ? old.cap : R.def(s, k)) : +v; if (!isFinite(cap) || cap < 0) return CW.fail('Yıllık sınır sıfır ya da daha büyük olmalı');
-    if (k === 'rival') { f = I.fa(s).rival; f.mode = 'auto'; f.all = 1; f.cap = cap; } else z.on[k] = { i: i === undefined ? (old ? old.i : 0) : i, cap: cap };
-    return CW.ok('Kural açık: ' + K.name + (K.unit ? ', yılda en çok ' + CW.fmt(cap, k === 'rival' ? 0 : 1) + ' ' + K.unit : '') + '.');
+    if (k === 'rival') { f = I.fa(s).rival; f.mode = 'auto'; f.all = 1; f.cap = cap; } else z.on[k] = { i: i === undefined ? (old ? old.i : k === 'renew' ? 1 : 0) : i, cap: cap }; // uzatmada hazır seçim yardımsızdır
+    return CW.ok('Kural açık: ' + K.name + (k === 'renew' ? ' (' + R.optName(s, k) + ')' : '') + (K.unit ? ', yılda en çok ' + CW.fmt(cap, k === 'rival' ? 0 : 1) + ' ' + K.unit : '') + '.');
   };
   R.optName = function (s, k) { var o = R.get(s, k); return o && OPT[k] ? OPT[k][o.i] : k === 'req' && o && o.i === 1 ? 'reddet' : ''; };
   // Dosya kartındaki "Bundan sonra hep böyle yap": verilen cevabı kurala çevirir. Uygun değilse null.
   R.learn = function (s, d, idx) {
     var k = R.of(d); if (!k) return null; idx = +idx;
-    if (k === 'renew') { var o = Ev.options(s, d)[idx]; return o && /^(Uzat|Hepsini uzat)/.test(o.t) ? k : null; }
+    if (k === 'renew') { var o = Ev.options(s, d)[idx]; return o && /^(Uzat|Hepsini uzat|Yardımsız uzat)/.test(o.t) ? k : null; }
     if (k === 'rival') { var p = Ev.options(s, d)[idx]; return p && /karşı teklif|karşıla|yetki ver/i.test(p.t) ? k : null; }
     if (k === 'req') return idx <= 1 ? k : null;
     return OPT[k][idx] ? k : null;
   };
-  R.teach = function (s, d, idx) { var k = R.learn(s, d, idx); if (!k) return CW.fail('Bu cevap kural olamaz: yalnız bu dosya kapandı.'); return R.set(s, k, true, k === 'renew' || k === 'rival' ? 0 : +idx); };
+  // Verilen cevabın kuraldaki karşılığı (dosya kapanmadan önce okunur)
+  R.pickOf = function (s, d, idx) { var k = R.of(d), o; if (k === 'renew') { o = Ev.options(s, d)[+idx]; return o && /^Yardımsız/.test(o.t) ? 1 : 0; } return k === 'rival' ? 0 : +idx; };
+  R.teach = function (s, d, idx) { var k = R.learn(s, d, idx); if (!k) return CW.fail('Bu cevap kural olamaz: yalnız bu dosya kapandı.'); return R.set(s, k, true, R.pickOf(s, d, idx)); };
 
   // ---------- Dosyayı kuralla kapatma ----------
   var count = R.count = function (s, k, n, v) { var y = st(s).y; if (y.year !== CW.year(s.t)) R.close(s); y = s.rules.y; y.n[k] = (y.n[k] || 0) + n; if (v) y.v[k] = CW.round((y.v[k] || 0) + v, 3); };
@@ -58,17 +60,21 @@
   var foe = function (s, id) { return CW.Orders && CW.Orders.foe(s, id); };
   var FREE = { trade: 1, clearing: 1, cultural: 1, nonaggression: 1 };
   var DO = {
-    renew: function (s, d) {
-      var left = [], n = 0, names = [];
+    renew: function (s, d, o) {
+      var left = [], n = 0, names = [], cut = [], ends = [];
       N.items(s, d.ctx).forEach(function (i) {
         var p = i.t.parties.filter(function (x) { return x !== 'SU'; });
         if (p.some(function (id) { return foe(s, id); })) { left.push(i.t.id); return; }
         var v = i.can.full ? 'full' : i.can.sweet && FREE[i.sw.c.type] ? 'sweet' : i.can.lean ? 'lean' : i.can.sweet ? null : 'end';
+        if (o.i === 1 && i.hasAid) v = i.can.lean ? 'lean' : !i.L ? 'end' : i.can.full || i.can.sweet ? null : 'end'; // yalnız yardımdan oluşan anlaşma süresinde biter
         if (v === null) { left.push(i.t.id); return; }
+        if (v === 'end' && o.i === 1 && i.hasAid && !i.L) { N.act(s, i, v); cut.push(i); ends.push(i.who); }
+        if (v === 'lean') cut.push(i);
         if (v !== 'end' && N.act(s, i, v)) { n++; names.push(i.who); }
       });
-      if (left.length) { if (left.length < d.ctx.tids.length) { d.ctx.tids = left; d.ctx.c = s.treaties.filter(function (t) { return t.id === left[0]; })[0].parties.filter(function (x) { return x !== 'SU'; })[0]; delete d.ctx.by; rewrite(s, d); } if (n) { count(s, 'renew', 0); log(s, n + ' anlaşma uzadı: ' + names.join(', ')); s.rules.y.ext = (s.rules.y.ext || 0) + n; } return; }
-      gone(s, d); count(s, 'renew', 1); s.rules.y.ext = (s.rules.y.ext || 0) + n; log(s, d.title + ': ' + (n ? n + ' anlaşma uzadı (' + names.join(', ') + ')' : 'uzatmak isteyen yok, süresinde biter'));
+      var lt = cut.length ? '. ' + N.leanTxt(s, cut) : '';
+      if (left.length) { if (left.length < d.ctx.tids.length) { d.ctx.tids = left; d.ctx.c = s.treaties.filter(function (t) { return t.id === left[0]; })[0].parties.filter(function (x) { return x !== 'SU'; })[0]; delete d.ctx.by; rewrite(s, d); } if (n) { count(s, 'renew', 0); log(s, n + ' anlaşma uzadı: ' + names.join(', ') + lt); s.rules.y.ext = (s.rules.y.ext || 0) + n; } return; }
+      gone(s, d); count(s, 'renew', 1); s.rules.y.ext = (s.rules.y.ext || 0) + n; log(s, d.title + ': ' + (n ? n + ' anlaşma uzadı (' + names.join(', ') + ')' : ends.length ? 'yalnız yardımdan oluşan anlaşma süresinde biter (' + ends.join(', ') + ')' : 'uzatmak isteyen yok, süresinde biter') + lt);
     },
     rival: function (s, d) {
       var r = I.fa(s).rival;
@@ -85,7 +91,7 @@
       gone(s, d); count(s, 'state', 1, v); log(s, CW.cname(s, id) + ' başvurusu: ' + OPT.state[o.i] + (v ? ', yılda ' + rub(v) : ''));
     },
     req: function (s, d, o, u) {
-      var v = o.i === 0 ? Dp.draftCost(s, d.prop) : 0, dead = Dp.validate(s, d.prop); if (!dead && o.i === 0 && (u + v > o.cap + 1e-9 || foe(s, d.prop.from))) return;
+      var v = o.i === 0 ? Dp.draftCost(s, d.prop) : 0, dead = Dp.validate(s, d.prop); if (!dead && o.i === 0 && (u + v > o.cap + 1e-9 || foe(s, d.prop.from) || Dp.cuts(s, d.prop).length)) return; // yardımı küçülten istek oyuncuya sorulur
       if (!Dp.answer(s, d.id, !dead && o.i === 0).ok) return; gone(s, d); count(s, 'req', 1, v); log(s, d.title + ': ' + (dead ? 'teklif düştü' : o.i === 0 ? 'kabul edildi' + (v ? ', yılda ' + rub(v) : '') : 'reddedildi'));
     }
   };
@@ -100,5 +106,5 @@
     if (!R.any(s)) return;
     s.decisions.slice().forEach(function (d) { var k = R.of(d), o = k && DO[k] && R.get(s, k); if (o) DO[k](s, d, o, R.used(s, k).v); });
   };
-  R.view = function (s) { return Object.keys(R.K).map(function (k) { var o = R.get(s, k), u = R.used(s, k); return { k: k, name: R.K[k].name, note: R.K[k].note, unit: R.K[k].unit || null, on: !!o, cap: o ? o.cap : R.def(s, k), opt: R.optName(s, k), n: u.n, v: u.v }; }); };
+  R.view = function (s) { return Object.keys(R.K).map(function (k) { var o = R.get(s, k), u = R.used(s, k); return { k: k, i: o ? o.i : null, name: R.K[k].name, note: R.K[k].note, unit: R.K[k].unit || null, on: !!o, cap: o ? o.cap : R.def(s, k), opt: R.optName(s, k), n: u.n, v: u.v }; }); };
 })();

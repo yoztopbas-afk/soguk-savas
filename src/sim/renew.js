@@ -85,7 +85,7 @@
     return live(s, x).map(function (t) {
       var V = N.view(s, [t]), ha = hasAid(t), L = ha && N.clauses(s, t, true).length ? N.view(s, [t], null, true) : null, sw = V.ok ? null : N.sweet(s, [t], V), def = N.byDefault(s, [t], V) || 'end';
       var can = { full: V.ok, lean: !!(L && L.ok), sweet: !!sw, end: true }, p = (x.pick || {})[t.id];
-      return { t: t, who: who(s, t), V: V, L: L, sw: sw, hasAid: ha, aid: N.aid(s, [t]), can: can, def: def, sel: p && can[p] ? p : def, why: N.why(s, V) };
+      return { t: t, end: N.end(t), who: who(s, t), V: V, L: L, sw: sw, hasAid: ha, aid: N.aid(s, [t]), can: can, def: def, sel: p && can[p] ? p : def, why: N.why(s, V) };
     });
   };
   N.ACT = { full: 'uzat', lean: 'yardımsız uzat', sweet: 'ek teklifle uzat', end: 'bitsin' };
@@ -93,7 +93,7 @@
     var t = i.t;
     if (v === 'end') { if (i.can.full || i.can.lean || i.can.sweet) t.rn = { t: s.t, no: 1 }; return false; } // karşı taraf istemiyorsa, tutumu değişirse son raporda yeniden sorulur
     if (!i.can[v]) return false;
-    if (v === 'sweet' && !D.sign(s, { parties: ['SU', i.sw.p], clauses: [i.sw.c], months: N.term(t), name: t.name + ' — uzatma ek maddesi' }, null).ok) return false;
+    if (v === 'sweet' && !D.sign(s, { parties: ['SU', i.sw.p], clauses: [i.sw.c], months: N.term(t), name: t.name + ' — uzatma ek maddesi' }, null, 1).ok) return false;
     return N.extend(s, t, false, v === 'lean');
   };
   // Oyuncunun listede tek bir anlaşma için yaptığı seçim
@@ -104,6 +104,12 @@
     if (!d.ctx.pick) d.ctx.pick = {}; d.ctx.pick[tid] = v; return CW.ok(i.t.name + ': ' + N.ACT[v]);
   };
   var tally = function (l) { return ['full', 'lean', 'sweet', 'end'].map(function (k) { var n = l.filter(function (i) { return i.sel === k; }).length; return n ? n + ' ' + N.ACT[k] : ''; }).filter(Boolean).join(', '); };
+  // Yardımsız uzayan anlaşmalar: yardım hangi ayda biter, yıllık gider ne kadar azalır
+  N.leanTxt = function (s, l) {
+    var by = {}, tot = 0; l = l.filter(function (i) { return i.hasAid; }); if (!l.length) return '';
+    l.forEach(function (i) { (by[i.end] = by[i.end] || []).push(i.who); tot += i.aid; });
+    return 'Yardım şu aylarda biter: ' + Object.keys(by).sort(function (a, b) { return a - b; }).map(function (e) { var n = uniq(by[e]); return CW.dateStr(+e) + ' (' + n.slice(0, 5).join(', ') + (n.length > 5 ? ' ve ' + (n.length - 5) + ' ülke' : '') + ')'; }).join(', ') + '. Yıllık gider ' + CW.fmt(tot, tot < 1 ? 2 : 1) + ' milyar ₽ azalır.';
+  };
   var defTxt = function (l) { return [['full', 'uzar: '], ['lean', 'yardımsız uzar: '], ['end', 'süresi dolunca biter: ']].map(function (k) { var m = l.filter(function (i) { return i.def === k[0]; }); return m.length ? k[1] + names(m) : ''; }).filter(Boolean).join('; '); };
 
   CW.Events.DEFS.treaty_renew = { id: 'treaty_renew', cat: 'diplomacy', critical: false, repeat: true, title: 'Süresi dolan anlaşmaların uzatılması', cond: function () { return false; }, p: function () { return 0; },
@@ -131,15 +137,15 @@
       if (l.length === 1) {
         var i = l[0], m = N.term(i.t), cost = i.hasAid ? 'Para ve silah yardımı sürer: ' + bn(i.aid) + '.' : 'Yeni bir ödeme getirmez.';
         var o = [{ t: 'Uzat (' + m + ' ay)', now: 'Süren maddeler aynen devam eder. ' + cost, later: 'Bitişe yakın yeniden sorulur.', ok: function () { return i.can.full ? null : i.why; }, eff: each('full') }];
-        if (i.L) o.push({ t: 'Yardımsız uzat (' + m + ' ay)', now: 'Para ve silah yardımı (' + bn(i.aid) + ') kendi süresinde biter, öteki maddeler sürer.', later: 'Yardımın ülke üzerindeki etkisi zamanla azalır.', ok: function () { return i.can.lean ? null : N.why(s, i.L); }, eff: each('lean') });
-        if (i.sw) o.push({ t: 'Ek teklifle uzat: ' + D.clauseText(s, i.sw.c), now: CW.cname(s, i.sw.p) + ' bu karşılıkla uzatmayı kabul ediyor. ' + cost, later: 'Ek madde ayrı bir anlaşma olarak imzalanır.', eff: each('sweet') });
+        if (i.L) o.push({ t: 'Yardımsız uzat (' + m + ' ay)', now: 'Öteki maddeler sürer. ' + N.leanTxt(s, [i]), done: N.leanTxt(s, [i]), later: 'Yardımın ülke üzerindeki etkisi zamanla azalır.', ok: function () { return i.can.lean ? null : N.why(s, i.L); }, eff: each('lean') });
+        if (i.sw) o.push({ t: 'Ek teklifle uzat: ' + D.clauseText(s, i.sw.c), now: CW.cname(s, i.sw.p) + ' bu karşılıkla uzatmayı kabul ediyor. ' + cost + D.cuts(s, { clauses: [i.sw.c] }).map(function (k) { return ' ' + D.cutTxt(s, k); }).join(''), later: 'Ek madde ayrı bir anlaşma olarak imzalanır.', eff: each('sweet') });
         return o.concat([stop]);
       }
-      var yes = l.filter(function (i) { return i.can.full; }), lv = function (i) { return i.L ? 'lean' : i.hasAid ? 'end' : 'full'; }, lean = l.filter(function (i) { return lv(i) !== 'end' && i.can[lv(i)]; });
+      var yes = l.filter(function (i) { return i.can.full; }), lv = function (i) { return i.L ? 'lean' : i.hasAid ? 'end' : 'full'; }, lean = l.filter(function (i) { return lv(i) !== 'end' && i.can[lv(i)]; }), aidOnly = l.filter(function (i) { return lv(i) === 'end'; }), picked = l.filter(function (i) { return i.sel === 'lean'; });
       var skip = function (k) { var r = l.filter(function (i) { return k.indexOf(i) < 0; }); return r.length ? ' Uzamayanlar: ' + names(r) + '.' : ''; }, aid = CW.sum(yes, function (i) { return i.aid; }), none = 'Karşı tarafların hiçbiri istemiyor';
       var all = [{ t: 'Hepsini uzat (' + yes.length + ' anlaşma)', now: (aid ? 'Para ve silah yardımı da sürer: ' + bn(aid) + '.' : 'Yeni bir ödeme getirmez.') + skip(yes), later: 'Bitişe yakın yeniden sorulur.', ok: function () { return yes.length ? null : none; }, eff: each('full') }];
-      if (l.some(function (i) { return i.hasAid; })) all.push({ t: 'Yardımsız uzat (' + lean.length + ' anlaşma)', now: 'Para ve silah yardımı kendi süresinde biter, öteki maddeler sürer.' + skip(lean), later: 'Yardımın ülkeler üzerindeki etkisi zamanla azalır.', ok: function () { return lean.length ? null : none; }, eff: each(lv) });
-      all.push({ t: 'Listedeki seçimi uygula (' + tally(l) + ')', now: 'Her anlaşma için listedeki seçim uygulanır. Değiştirmediğiniz satırda bakanlığın önerisi geçerlidir: isteyen ülkeyle uzat, yardımı kendiliğinden sürdürme.', later: 'Uzayan anlaşmalar bitişe yakın yeniden sorulur.', eff: each(function (i) { return i.sel; }) });
+      if (l.some(function (i) { return i.hasAid; })) all.push({ t: 'Yardımsız uzat (' + lean.length + ' anlaşma)', now: 'Öteki maddeler sürer. ' + N.leanTxt(s, lean.concat(aidOnly)) + skip(lean), done: N.leanTxt(s, lean.concat(aidOnly)), later: 'Yardımın ülkeler üzerindeki etkisi zamanla azalır.', ok: function () { return lean.length ? null : none; }, eff: each(lv) });
+      all.push({ t: 'Listedeki seçimi uygula (' + tally(l) + ')', now: 'Her anlaşma için listedeki seçim uygulanır. Değiştirmediğiniz satırda bakanlığın önerisi geçerlidir: isteyen ülkeyle uzat, yardımı kendiliğinden sürdürme.' + (picked.length ? ' ' + N.leanTxt(s, picked) : ''), done: N.leanTxt(s, picked), later: 'Uzayan anlaşmalar bitişe yakın yeniden sorulur.', eff: each(function (i) { return i.sel; }) });
       return all.concat([stop]);
     },
     defIdx: function (s, x) {
@@ -156,7 +162,7 @@
       (d.ctx.tids || []).forEach(function (id) {
         var t = byId(s, id); if (!t || t.status !== 'active' || N.left(s, t) !== 0) return;
         var i = N.items(Object.assign({}, s, { t: s.t - 1 }), { tids: [id], pick: d.ctx.pick })[0]; if (!i || i.sel === 'end') return;
-        if (act(s, i, i.sel)) CW.note(s, 'diplomacy', 'Cevap beklerken uzatıldı: ' + t.name, 'Süresi dolduğu için bakanlık anlaşma üzerinde önerdiği kararı uyguladı: ' + N.ACT[i.sel] + '.', 'treaties');
+        var lt = i.sel === 'lean' ? ' ' + N.leanTxt(s, [i]) : ''; if (act(s, i, i.sel)) CW.note(s, 'diplomacy', 'Cevap beklerken uzatıldı: ' + t.name, 'Süresi dolduğu için bakanlık anlaşma üzerinde önerdiği kararı uyguladı: ' + N.ACT[i.sel] + '.' + lt, 'treaties');
       });
     });
   };

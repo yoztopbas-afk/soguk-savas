@@ -512,7 +512,7 @@
       o.eff(s, dec.ctx);
       CW.hist(s, dec.title + ' — karar: ' + o.t, d.critical ? 2 : 1, d.cat || 'politics');
       if (CW.Routine) CW.Routine.seen(s, dec, o.t); // V0.10
-      res.msg = 'Karar uygulandı: ' + o.t;
+      res.msg = 'Karar uygulandı: ' + o.t + (o.done ? '. ' + o.done : '');
     } else if (dec.kind === 'proposal') {
       if (idx === 2) { s.decisions = s.decisions.filter(function (x) { return x !== dec; }); return CW.ok('Teklif müzakere masasına alındı.', { draft: dec.prop }); }
       return CW.Diplomacy.answer(s, decId, idx === 0);

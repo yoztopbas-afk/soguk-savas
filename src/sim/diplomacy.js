@@ -282,19 +282,20 @@
     var ev = Dp.evaluate(s, draft);
     var all = Object.keys(ev).every(function (k) { return ev[k].accept; });
     if (!all) return { ok: false, msg: 'Bazı taraflar anlaşmayı bu hâliyle kabul etmiyor.', eval: ev };
-    return Dp.sign(s, draft, ev);
+    return Dp.sign(s, draft, ev, 1);
   };
   // V0.4: bir kez verilebilen tavizler
   Dp.concKey = function (cl) { return 'conc_' + cl.kind + (cl.kind === 'berlin' || cl.kind === 'austriaNeutral' ? '' : '_' + (cl.to || '') + '_' + (cl.from || '')); };
   Dp.concDone = function (s, cl) { if (cl.kind === 'berlin' && s.flags.berlinOpen) return true; if (cl.kind === 'austriaNeutral' && s.flags.austriaFree !== undefined) return true; if (cl.kind === 'leftLegal' && cl.from && s.countries[cl.from]) return !!s.countries[cl.from].flags.leftLegal; /* V0.10: parti yeniden yasaklanırsa taviz yeniden istenebilir */ return s.flags[Dp.concKey(cl)] !== undefined; };
   Dp.recent = function (s, xid, months) { return s.treaties.filter(function (t) { return t.parties.indexOf(xid) >= 0 && t.parties.indexOf('SU') >= 0 && s.t - t.start < months; }).length; };
-  Dp.freshClause = function(c){var x=CW.deep(c);['live','executed','delivered','disb','broken','breachT','suspended','state','reason','responses','waivedUntil','appliedT','appliedMonths','failedT','timingRepair','newCoverageRatio','maintenanceIncident','breachShared','missedT','arrears','noticeT','suppliedT','geoCap','until'].forEach(function(k){delete x[k];});return x;};
-  Dp.sign = function (s, draft, ev) {
+  Dp.freshClause = function(c){var x=CW.deep(c);['live','executed','delivered','disb','broken','breachT','suspended','state','reason','responses','waivedUntil','appliedT','appliedMonths','failedT','timingRepair','newCoverageRatio','maintenanceIncident','breachShared','missedT','arrears','noticeT','suppliedT','geoCap','until','waitT','replaced'].forEach(function(k){delete x[k];});return x;};
+  // own: oyuncu bedelini görerek imzaladı; süren yardımı küçültüyorsa kesinti uygulanır (Dp.supersede)
+  Dp.sign = function (s, draft, ev, own) {
     var validation = Dp.validate(s, draft, true); if (validation) return CW.fail(validation);
     var invalid = draft.clauses.map(function (c) { return c.type === 'status' ? Dp.statusVeto(s, c.to, c.status) : c.type === 'org_join' ? Dp.orgRule(s, c.org, c.from) || Dp.joinVeto(s, c.org, c.from) : null; }).filter(Boolean)[0];
     if (invalid) return CW.fail(invalid);
     var extension = draft.clauses.every(function(c){return Dp.rightCoverage&&Dp.rightCoverage(s,c,draft)>=0;});
-    var t = { id: CW.uid(s, 't'), name: draft.name || Dp.autoName(s, draft), parties: draft.parties.slice(), clauses: draft.clauses.map(Dp.freshClause), start: s.t, months: +draft.months || 0, status: 'active', proposer: draft.proposer || 'SU', geo: !!draft.geo, secret: !!draft.secret };
+    var t = { id: CW.uid(s, 't'), name: draft.name || Dp.autoName(s, draft), parties: draft.parties.slice(), clauses: draft.clauses.map(Dp.freshClause), start: s.t, months: +draft.months || 0, status: 'active', proposer: draft.proposer || 'SU', geo: !!draft.geo, secret: !!draft.secret }; if (own) t.own = 1;
     if (CW.Statesmanship && CW.Statesmanship.fund) CW.Statesmanship.fund(s, t);
     t.clauses.forEach(function (c) { c.live = false; c.phase = +c.phase || 0; if(c.type==='org_maintain')c.newCoverageRatio=Dp.maintenanceDelta(s,c,draft).ratio; });
     s.treaties.push(t);
@@ -439,7 +440,31 @@
   };
   Dp.supersede = function (s, t, c) {
     var A = Dp.rivals(s, t, c); if (A.some(function (x) { return x.t.start > t.start; })) { c.executed = true; Dp.retire(s, t, c); return true; }
+    var k = A.length && Dp.cut(s, A, t.clauses, c);
+    if (k && !t.own) { // olaydan ya da bakanlıktan gelen küçük yardım, süren büyük yardımı kesmez: onun bitmesini bekler
+      if (!c.waitT) { c.waitT = s.t; if (!t.secret) CW.note(s, 'diplomacy', 'Yeni yardım sırada: ' + t.name, CW.cname(s, c.to) + ' için daha büyük bir yardım sürüyor (yılda ' + CW.fmt(k.old) + ' milyon $). Yenisi (' + CW.fmt(k.now) + ' milyon $) o bitince başlar.', 'treaties'); } return true;
+    }
+    if (k) { // küçülen yardım: erken feshin bedeli, azalan pay kadar
+      A.forEach(function (x) { if (x.t.geo) CW.Statesmanship.promise(s, 'SU', c.to, false, 'Yardım kısıldı: ' + x.t.name, k.share); });
+      CW.remember(s, c.to, 'SU', 'violation', -CW.TUNE.aidCut * k.share, 'SSCB süren yardımını yılda ' + CW.fmt(k.old) + ' milyon dolardan ' + CW.fmt(k.now) + ' milyon dolara indirdi');
+    }
     A.forEach(function (x) { Dp.retire(s, x.t, x.c); }); return false;
+  };
+  // A: süren aynı tür yardımlar, cl: yeni anlaşmanın maddeleri. Yenisi küçükse { old, now, share: azalan pay, v: ülkenin hafızasına yazılacak puan }, değilse null
+  Dp.cut = function (s, A, cl, c) {
+    if (c.type !== 'aid') return null; // askerî yardımın tutarı yoktur: yenisi eskisine eşittir
+    var old = CW.sum(A, function (x) { return +x.c.amt || 0; }), now = CW.sum(cl.filter(function (y) { return y.type === 'aid' && y.from === 'SU' && y.to === c.to && (y.phase || 0) <= (c.phase || 0); }), function (y) { return +y.amt || 0; }); if (!(old > now)) return null;
+    var X = s.countries[c.to], sh = (old - now) / old, m = CW.TUNE.aidCut * (X && X.sov !== undefined ? 0.6 + 0.8 * X.sov : 1); return { to: c.to, old: old, now: now, share: sh, v: m * sh, full: m, geo: A.some(function (x) { return x.t.geo; }) };
+  };
+  // Taslaktaki kesintiler (imzadan önce yazılır; okur, değiştirmez)
+  Dp.cuts = function (s, d) { var seen = {}, out = []; (d.clauses || []).slice().sort(function (a, b) { return (a.phase || 0) - (b.phase || 0); }).forEach(function (c) { if (c.type !== 'aid' || c.from !== 'SU' || seen[c.to]) return; seen[c.to] = 1; var A = Dp.rivals(s, null, c), k = A.length && Dp.cut(s, A, d.clauses, c); if (k) out.push(k); }); return out; };
+  Dp.cutTxt = function (s, k) { return CW.cname(s, k.to) + ' için süren yardım yılda ' + CW.fmt(k.old) + ' milyon dolardan ' + CW.fmt(k.now) + ' milyon dolara iner. Ülke bunu söz ihlali sayar: güven hafızasında −' + CW.fmt(k.v, 1) + ' puan (yardımın tamamını kesmek −' + CW.fmt(k.full, 1) + ')' + (k.geo ? '; Moskova\'nın sözüne güven de azalır' : '') + '.'; };
+  // Önümüzdeki n ayda bitecek yardım ve askerî yardım: [{ id, type, end, v, sure: uzatılsa da biter }], yakından uzağa
+  Dp.aidEnding = function (s, n) {
+    var out = []; s.treaties.forEach(function (t) { if (t.status !== 'active') return; t.clauses.forEach(function (c) {
+      if (!Dp.ONCE[c.type] || c.from !== 'SU' || !c.live || c.broken) return; var m = Math.min(c.until || Infinity, t.months || Infinity), end = t.start + m; if (!(end - s.t <= n)) return;
+      out.push({ id: c.to, type: c.type, end: end, v: Dp.clauseCost(c) * s.econ.P, sure: !!c.until || !!(t.rn && t.rn.no) }); }); });
+    return out.sort(function (a, b) { return a.end - b.end || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0); });
   };
   // Eski kayıtlardaki çift ödemeler: en yeni anlaşma kalır
   Dp.dedupeAid = function (s) {
@@ -460,7 +485,7 @@
   Dp.draftCost = function (s, d) { return Dp.costOf(s, d).net; };
   // V0.11.1: taslağın yıllık bedeli madde madde. rows: [{ type, to, amt, v }]; old: yerini aldığı eski maddelerin bugünkü bedeli; net: yük ne kadar değişir (milyar ₽/yıl)
   Dp.costOf = function (s, d) {
-    var P = s.econ.P, old = 0, rows = []; (d.clauses || []).forEach(function (c) { var v = Dp.clauseYear(c) * P; if (!(v > 0)) return; rows.push({ type: c.type, to: c.to, amt: c.amt, v: v }); Dp.rivals(s, null, c).forEach(function (x) { old += Dp.clauseCost(x.c) * P; }); });
+    var P = s.econ.P, old = 0, rows = [], seen = {}; (d.clauses || []).forEach(function (c) { var v = Dp.clauseYear(c) * P; if (!(v > 0)) return; rows.push({ type: c.type, to: c.to, amt: c.amt, v: v }); if (seen[c.type + c.to]) return; seen[c.type + c.to] = 1; Dp.rivals(s, null, c).forEach(function (x) { old += Dp.clauseCost(x.c) * P; }); });
     var g = CW.sum(rows, function (r) { return r.v; }); return { rows: rows, gross: g, old: old, net: g - old };
   };
   // Ülke ve madde türüne göre dış yardım: [{ id, v, by: { tür: tutar }, n: { tür: adet } }], pahalıdan ucuza
@@ -508,7 +533,7 @@
     Dp.endTreaty(s, t, 'cancelled');
     var early = !t.months || s.t - t.start < t.months;
     if (early && t.geo) t.parties.forEach(function (p) { if (p !== 'SU') CW.Statesmanship.promise(s, 'SU', p, false, 'Erken fesih: ' + t.name); });
-    t.parties.forEach(function (p) { if (p !== 'SU' && s.countries[p] && early) CW.remember(s, p, 'SU', 'violation', -18, 'SSCB "' + t.name + '" anlaşmasını tek taraflı feshetti'); });
+    t.parties.forEach(function (p) { if (p !== 'SU' && s.countries[p] && early) CW.remember(s, p, 'SU', 'violation', -CW.TUNE.aidCut, 'SSCB "' + t.name + '" anlaşmasını tek taraflı feshetti'); });
     CW.hist(s, 'SSCB ' + t.name + ' anlaşmasını feshetti.', 2, 'diplomacy');
     CW.Economy.computeBudget(s);
     return CW.ok('Anlaşma feshedildi' + (early ? '; erken fesih ortakların hafızasına söz ihlali olarak kaydedildi.' : '.'));
@@ -580,7 +605,7 @@
     var p = d.prop;
     if (accept) {
       var err = Dp.validate(s, p); if (err) return CW.fail(err);
-      var signed = Dp.sign(s, p, null); if (!signed.ok) return signed;
+      var signed = Dp.sign(s, p, null, 1); if (!signed.ok) return signed;
       s.decisions = s.decisions.filter(function (x) { return x !== d; }); return signed;
     }
     var dead = Dp.validate(s, p); // V0.10: artık imzalanamayan teklifi geri çevirmek kırgınlık doğurmaz
@@ -642,7 +667,7 @@
     var nato = CW.isMember(s, 'NATO', cid) || cid === 'USA', proUS = CW.orient(s, cid) < -0.2;
     switch (kind) {
       case 'visit': var vf = Dp.visitFx(s, c); out.push(vf.gain ? 'Güven +' + CW.fmt(vf.gain, 2) + (vf.n ? ' (son 6 ayda ' + vf.n + ' ziyaret yapıldı)' : '') : 'Etkisi yok: son 6 ayda ' + vf.n + ' ziyaret yapıldı'); if (cid === 'USA' && vf.gain) out.push('Gerilim −' + CW.fmt(2 * vf.k, 1)); break;
-      case 'aid': var d = { parties: ['SU', cid], clauses: [{ type: 'aid', from: 'SU', to: cid, amt: 100 }], months: 36 }, ev = Dp.evaluate(s, d); out.push(ev[cid] && ev[cid].accept ? 'Kabul eder' : 'Şu an kabul etmez (siyasi maliyet)'); out.push('Maliyet: 3 yıl boyunca yılda 100 milyon $ (rezerv ' + CW.fmt(s.econ.reserves) + ')'); out.push('Güven ve Moskova\'ya bağımlılık artar'); if (proUS) out.push('Washington tepki gösterebilir'); break;
+      case 'aid': var d = { parties: ['SU', cid], clauses: [{ type: 'aid', from: 'SU', to: cid, amt: 100 }], months: 36 }, bigger = Dp.cuts(s, d)[0], ev = Dp.evaluate(s, d); if (bigger) { out.push('Yapılamaz: yılda ' + CW.fmt(bigger.old) + ' milyon $ tutarında daha büyük bir yardım sürüyor'); break; } out.push(ev[cid] && ev[cid].accept ? 'Kabul eder' : 'Şu an kabul etmez (siyasi maliyet)'); out.push('Maliyet: 3 yıl boyunca yılda 100 milyon $ (rezerv ' + CW.fmt(s.econ.reserves) + ')'); out.push('Güven ve Moskova\'ya bağımlılık artar'); if (proUS) out.push('Washington tepki gösterebilir'); break;
       case 'arms': var rev = Math.round(40 + c.gdp * 1.5), foes = nb.filter(function (n) { return s.pairs[Dp.pk(n, cid)] > 40; }); out.push('Döviz geliri +' + rev + ' milyon $'); out.push('Güven +4, askerî bağımlılık artar'); if (foes.length) out.push('Düşman komşular kızar (güven −6): ' + foes.map(function (n) { return CW.cname(s, n); }).join(', ')); if (proUS) out.push('Gerilim +1'); out.push('Bekleme 12 ay'); break;
       case 'threaten': out.push('Güven −15 (kalıcı hafıza)'); if (nb.length) out.push(nb.length + ' komşu ülkede güven −4'); out.push('Gerilim +' + (nato ? '4,5' : '0,5')); out.push('Kısa vadede taviz olasılığı artar'); break;
       case 'fundLeft': var ex = CW.clamp(0.25 - (s.intel.q || 0.3) * 0.15, 0, 1); out.push('Maliyet 5 milyon $; sol örgütlenme güçlenir'); out.push('İfşa riski %' + CW.fmt(ex * 100) + ' (ifşa olursa güven −15)'); out.push('Bekleme 6 ay'); break;
@@ -678,6 +703,7 @@
       case 'aid':
         if (cid === 'USA') return CW.fail('Geçersiz');
         var d = { parties: ['SU', cid], clauses: [{ type: 'aid', from: 'SU', to: cid, amt: 100 }], months: 36 };
+        if (Dp.cuts(s, d).length) return CW.fail(c.name + ' için zaten daha büyük bir yardım sürüyor; tutarı Müzakere sekmesinden değiştirebilirsiniz');
         var ev = Dp.evaluate(s, d); if (!ev[cid].accept) return CW.fail(c.name + ' Sovyet yardımını kabul etmiyor (siyasi maliyet).');
         // V0.10: bekleme süresi yok; bu ay söz verilen paketlerin ilk yılı da rezervden karşılanabilmeli (aynı para iki kez vaat edilmez)
         var need = 100 * (1 + s.treaties.filter(function (t) { return t.quickAid && t.start === s.t && t.status === 'active'; }).length);
