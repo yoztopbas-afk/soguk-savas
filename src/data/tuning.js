@@ -71,8 +71,8 @@
       heavy: 0.04, defense: 0.03, elec: 0.0055, thrift: 0.014, // metal: ağır sanayi, savunma, elektronik (tüketim sanayisi × bilgisayar düzeyi) payı; yıllık tasarruf
       metalOwn: 2.1, kaz: 0.25, deplete: 0.02, metalTrade: 0.5, machPay: 0.8, // yerli metal, 1953 (ağır sanayi sermayesiyle büyür); Kazakistan payı; yatakların yıllık fakirleşmesi; ticaretle gelen malın metal payı; karşılığında ağır sanayiden eksilen makine
       plant: 0.06, plantGrow: 0.08, plantMax: 4, arms: 0.04, uranOwn: 0.05, uranSeen: 0.02, uranTrade: 0.04, uranBloc: { DDR: 0.04, CSK: 0.015 }, uranEnergy: 0.5,
-      buy: 0.08, price: 1.2, // bakanlığın olağan alımı: ihtiyacın payı; dünya fiyatı çarpanı
-      months: 12, slack: 0.01, slowK: 3, slowMax: 0.4, // eksiğin yumuşatma süresi; yatırım verimine etkisi ve tavanı
+      buy: 0.11, price: 1.2, // bakanlığın olağan alımı: ihtiyacın payı; dünya fiyatı çarpanı
+      months: 12, slack: 0.01, slowK: 2, slowMax: 0.3, elecSlow: 0.5, // eksiğin yumuşatma süresi; yatırım verimine etkisi ve tavanı; otomasyona yansıyan payı
       big: { metal: 0.04, grain: 0.06, uran: 0.08 }, lost: 0.03 // kartın açıldığı eksik; tedarikçi kaybı sayılan pay
     },
     fx: {

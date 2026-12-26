@@ -1,0 +1,6 @@
+// V0.11.2: pasif oyunda ABD ve SSCB ekonomisinin 1989 değeri (tarih bantlarındaki ölçüyle aynı otomatik oyuncu)
+// node tools/measure-us.cjs <kaynak klasörü> <tohum>
+const path = require('path'), dir = process.argv[2], seed = +process.argv[3];
+const CW = require(path.resolve(dir, 'tests/load.cjs'))(), AP = require(path.resolve(dir, 'tests/autoplay.cjs')), s = CW.newGame({ seed });
+for (let i = 0; i < 12 * 37 && s.phase === 'play' && !(CW.year(s.t) === 1989 && CW.monthOf(s.t) === 11); i++) CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x));
+const z = (s.econ.res || {}).metal; console.log(JSON.stringify({ seed, yil: CW.year(s.t), us: +(s.us.gdp / 1600).toFixed(3), ratio: +(s.econ.gdp * 3.8 / s.us.gdp).toFixed(3), su: +s.econ.gdp.toFixed(1), eksik: z ? +(z.g * 100).toFixed(1) : null }));

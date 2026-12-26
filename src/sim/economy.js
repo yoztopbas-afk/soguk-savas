@@ -167,7 +167,7 @@
     var usPc = s.us.gdp / (160 * Math.pow(1.012, s.t / 12)), suPc = e.gdp * 3.8 / Math.max(50, pop);
     e.catchRatio = suPc / usPc;
     // V0.5.3: dijital birikim gecikmeyle yerleşir; sistem tavanını aşan gelir sürdürülemez (karışık strateji testi: tavansız SSCB 2003'te ABD'nin 2,4 katıydı)
-    var dT = E.digitalTarget(s); e.digital = (e.digital || 0) + (dT - (e.digital || 0)) * (dT > (e.digital || 0) ? 0.0115 * (CW.Supply ? CW.Supply.slow(s, 'metal') : 1) : 0.004);
+    var dT = E.digitalTarget(s); e.digital = (e.digital || 0) + (dT - (e.digital || 0)) * (dT > (e.digital || 0) ? 0.0115 * (CW.Supply ? CW.Supply.secMult(s, 'digital') : 1) : 0.004);
     e.ceil = E.ceiling(s);
     if (e.catchRatio > e.ceil) e.tfp *= 1 - Math.min(0.005, 0.024 * (e.catchRatio / e.ceil - 1)); // ayda en fazla %0,5
     var eff = E.sysEff(s) - 0.3 * Math.max(0, e.catchRatio - Math.max(0.55, 0.75 * e.ceil)); e.sysEff = eff;

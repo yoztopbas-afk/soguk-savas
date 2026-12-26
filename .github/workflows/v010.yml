@@ -153,6 +153,7 @@ jobs:
           mkdir -p validation; git worktree add --detach ../once refs/tags/v0.11.1
           T=${{ matrix.tohum }}
           (for m in pasif sanayi; do echo "../once $m once"; done; for m in pasif sanayi yerli dis ticaret hepsi tek cesit deney; do echo ". $m sonra"; done) | xargs -P 4 -L 1 bash -c 'node tools/measure-supply.cjs $0 '$T' $1 > validation/mal_'$T'_$2_$1.json'
+          (for i in 1 2 3 4; do echo "../once $T$i once"; echo ". $T$i sonra"; done) | xargs -P 4 -L 1 bash -c 'node tools/measure-us.cjs $0 $1 > validation/abd_$2_$1.json'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

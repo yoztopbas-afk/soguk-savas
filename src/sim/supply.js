@@ -69,7 +69,7 @@
   };
   R.slow = function (s, k) { var z = s.econ.res && s.econ.res[k]; return z && k !== 'grain' ? 1 - Math.min(T().slowMax, T().slowK * Math.max(0, z.g - T().slack)) : 1; };
   // Sektörün yatırım verimi: metal ağır sanayi ve savunmayı, uranyum enerjiyi yavaşlatır
-  R.secMult = function (s, sec) { return sec === 'heavy' || sec === 'defense' ? R.slow(s, 'metal') : sec === 'energy' ? 1 - (1 - R.slow(s, 'uran')) * T().uranEnergy : 1; };
+  R.secMult = function (s, sec) { return sec === 'heavy' || sec === 'defense' ? R.slow(s, 'metal') : sec === 'digital' ? 1 - (1 - R.slow(s, 'metal')) * T().elecSlow : sec === 'energy' ? 1 - (1 - R.slow(s, 'uran')) * T().uranEnergy : 1; };
   // Üretime prim yalnız ihtiyaçtan artan metalden gelir: eksiği kapatan mal ikinci kez kazanç yazmaz
   R.spare = function (s) { var z = s.econ.res && s.econ.res.metal; return !z || !(z.im > 0) ? 1 : CW.clamp((z.own + z.im - z.need) / z.im, 0, 1); };
   // Eksiği ticaretle kapatmanın bedeli: karşılığında verilen makine ağır sanayinin yatırımından eksilir (milyar ₽/yıl)
