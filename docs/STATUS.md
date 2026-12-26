@@ -4,6 +4,10 @@
 
 Ana döngü: hazine/borç, gerçek ticaret, yatırımlar, ABD'nin değer hedefi, müttefik kaybında dört sonuç, petrol fiyatı. Simülasyon değişti; kayıt şeması aynı. Ayrıntı: [V0.11.1_CHANGELOG.md](V0.11.1_CHANGELOG.md).
 
+**A bölümü (tekrarı azaltan araçlar) tamam, onay bekliyor (26 Aralık 2026).** Yakınlaş emri, önemliye kadar ilerleme, hazır paketler, kuruluşlar ekranı, Müzakere'de taslak satırı. Koşu [51944833943](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51944833943): bütün işler geçti; 438/438 birim testi, 21 bant 0 sapma, arayüz 88/88, emir verilmezse simülasyon A öncesiyle birebir aynı (3 tohum, 120 ay).
+
+Açık: B (sonucu göster), C (kurallar), D (ekran) bölümleri; ikinci tohum takımıyla (3, 21, 33) tarih bantları bütün bölümler bitince koşulacak.
+
 ## V0.11 — 25 Aralık 2026 (`v0.11` dalında; birleştirme onay bekliyor)
 
 Yeni harita: kabartmalı WebGL çizimi, düz ve küre, gömülü ülke adları, 94 bölge, ekonomi haritası (65 üretim merkezi, ticaret hatları) ve yedek SVG harita. Simülasyon, denge ve kayıt şeması aynı. Ayrıntı, tablolar ve bilinen eksikler: [V0.11_CHANGELOG.md](V0.11_CHANGELOG.md); bölge kaynakları: [BOLGE_DOGRULAMA_0.11.md](BOLGE_DOGRULAMA_0.11.md).
