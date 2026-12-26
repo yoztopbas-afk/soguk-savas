@@ -1,0 +1,35 @@
+const fs=require('fs'),ts=require('topojson-server'),tc=require('topojson-client'),tsi=require('topojson-simplify'),pc=require('polygon-clipping');
+global.CW={};require('/home/claude/v0105/src/data/mapdata.js');const ids=CW.MAPDATA.t.map(t=>t.id);
+const A=JSON.parse(fs.readFileSync('/tmp/adm1.json')).features,R=JSON.parse(fs.readFileSync('reg.json'));
+const mpOf=g=>g.type==='Polygon'?[g.coordinates]:g.coordinates;
+const box=(a,b,c,d)=>[[[a,b],[c,b],[c,d],[a,d],[a,b]]];
+const cen=g=>{let a=0,x=0,y=0;mpOf(g).forEach(p=>{const r=p[0];for(let i=0;i<r.length-1;i++){const k=r[i][0]*r[i+1][1]-r[i+1][0]*r[i][1];a+=k;x+=(r[i][0]+r[i+1][0])*k;y+=(r[i][1]+r[i+1][1])*k}});return[x/3/a,y/3/a]};
+const FIX={SAH:'ESH',ESB:'CYP',WSB:'CYP',CNM:'CYP',CYN:'NCY',PSX:'PSE',SOL:'SML',KOS:'XKX',SDS:'SSD',KAB:'KAZ',USG:'CUB',KAS:'IND',HKG:'CHN',GIB:'GBR'};
+const DDR=/Brandenburg|Berlin|Mecklenburg|Sachsen|Th.ringen/,RB=[['R_KFS',29,60.8,37.5,66.8],['R_SOU',30,40,48.5,51.3],['R_MOS',30,50,44,57.5],['R_LEN',19,54,44,82],['R_VOL',44,44,56,58.5],['R_NOR',44,58.5,66,82],['R_URA',56,44,66,58.5],['R_WSB',66,40,90,82],['R_ESB',90,40,120,82]];
+const regOf={};R.forEach(r=>r.ids.forEach(i=>{if(!['SU_K','SU_S','CHN_A','GEO_O','PAN_K'].includes(r.id))regOf[i]=r.id}));
+let U=[];A.forEach((f,i)=>{const p=f.properties,a=p.adm0_a3;if(a==='ATA'||!f.geometry)return;let mp=mpOf(f.geometry);
+ if(a==='RUS'||a==='FJI')mp=mp.map(q=>q.map(r=>r.map(v=>[v[0]<-100?v[0]+360:v[0],v[1]])));if(a==='USA')mp=mp.map(q=>q[0][0][0]>100?q.map(r=>r.map(v=>[v[0]-360,v[1]])):q);
+ let t=FIX[a]||a;const c=cen({type:'MultiPolygon',coordinates:mp});
+ if(a==='DEU')t=DDR.test(p.name)?'DDR':'BRD';if(a==='VNM')t=c[1]>17.2?'VNN':'VNS';
+ if(a==='RUS'){const b=/Karel/.test(p.name)?['R_KFS']:RB.slice(1).find(b=>c[0]>=b[1]&&c[1]>=b[2]&&c[0]<b[3]&&c[1]<b[4]);t=/Crimea|Sevastopol/.test(p.name)?'KRM':b?b[0]:'R_FEA'}
+ if(a==='UKR'&&/Crimea|Sevastopol/.test(p.name)||a==='RUS'&&/Crimea|Sevastopol/.test(p.name))t='KRM';
+ if(!ids.includes(t))t='x';
+ const push=(m,r)=>m.length&&U.push({type:'Feature',properties:{t,r:r||''},geometry:{type:'MultiPolygon',coordinates:m}});
+ const split=(b,r)=>{push(pc.intersection(mp,b),r);mp=pc.difference(mp,b)};
+ if(a==='RUS'&&p.name==='Sakhalin'){push(mp.filter(q=>q[0][0][0]>145.2),'SU_K');push(mp.filter(q=>q[0][0][0]<=145.2),'SU_S');return}
+ if(a==='CHN'&&/Xinjiang|Xizang/.test(p.name))split([[[78,34.2],[79.2,33.9],[80.4,34.6],[80.4,35.4],[79.6,36],[78,35.9],[78,34.2]]],'CHN_A');
+ if(a==='GEO'&&p.name==='Shida Kartli')split(box(43,42.12,45,43.2),'GEO_O');
+ if(a==='PAN')split([[[-80.05,9.45],[-79.8,9.45],[-79.42,8.95],[-79.62,8.8],[-80.05,9.2],[-80.05,9.45]]],'PAN_K');
+ push(mp,regOf[i])});
+let t0=ts.topology({a:{type:'FeatureCollection',features:U}},1e6);const G={};t0.objects.a.geometries.forEach(g=>{const k=g.properties.t+'|'+g.properties.r;(G[k]=G[k]||[]).push(g)});
+const keys=Object.keys(G);let F=keys.map(k=>({type:'Feature',properties:{k},geometry:tc.merge(t0,G[k])}));
+const ar=r=>Math.abs(r.reduce((s,q,i)=>{const n=r[(i+1)%r.length];return s+q[0]*n[1]-n[0]*q[1]},0)/2);
+F.forEach(f=>{const mp=mpOf(f.geometry),mx=Math.max(...mp.map(p=>ar(p[0])));f.geometry={type:'MultiPolygon',coordinates:mp.filter(p=>ar(p[0])>Math.min(.03,mx*.5)).map(p=>[p[0],...p.slice(1).filter(h=>ar(h)>.02)])}});
+let T=ts.topology({c:{type:'FeatureCollection',features:F}},3e5);T=tsi.presimplify(T);const W=+process.argv[2]||.0025;T=tsi.simplify(T,W);
+const own={};T.objects.c.geometries.forEach((g,gi)=>{const w=a=>Array.isArray(a)?a.forEach(w):((own[a<0?~a:a]=own[a<0?~a:a]||new Set()).add(gi));w(g.arcs)});
+const Q=170,out=[],lin=[];let pts=0,seg=0;const P=tc.feature(T,T.objects.c).features.map(f=>{const mp=mpOf(f.geometry).filter(p=>p[0].length>3);let b=null,m=-1;mp.forEach(p=>{const a=ar(p[0]);if(a>m){m=a;b=p}});out.push(mp.length);mp.forEach(p=>{out.push(p.length);p.forEach(r=>{out.push(r.length-1);r.slice(0,-1).forEach(v=>{out.push(Math.round(v[0]*Q),Math.round(v[1]*Q));pts++})})});const c=b?cen({type:'Polygon',coordinates:b}):[0,0];const [t,r]=f.properties.k.split('|');return[t,r,+c[0].toFixed(2),+c[1].toFixed(2),+m.toFixed(3)]});
+T.arcs.forEach((a,i)=>{if(!own[i])return;const l=tc.feature(T,{type:'LineString',arcs:[i]}).geometry.coordinates;const o=[...own[i]];lin.push(o[0],o.length>1?o[1]:-1,l.length);l.forEach(v=>lin.push(Math.round(v[0]*Q),Math.round(v[1]*Q)));seg+=l.length-1});
+if(out.some(v=>Math.abs(v)>32767)||lin.some(v=>Math.abs(v)>32767))throw 'taşma';
+const b=a=>Buffer.from(Int16Array.from(a).buffer).toString('base64');fs.writeFileSync('geo.json',JSON.stringify({q:Q,m:P,p:b(out),l:b(lin)}));
+console.log('parça',P.length,'nokta',pts,'çizgi',seg,'KB',fs.statSync('geo.json').size>>10);
+console.log('eksik oyun parçası',ids.filter(i=>!P.some(p=>p[0]===i)).join(' ')||'yok','| eksik bölge',R.filter(r=>!P.some(p=>p[1]===r.id)).map(r=>r.id).join(' ')||'yok','| bölge',R.length,'| boş geometri',P.filter(p=>p[4]<=0).map(p=>p[0]+p[1]).join(' ')||'yok');

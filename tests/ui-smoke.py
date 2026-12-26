@@ -12,7 +12,7 @@ def check(name, ok, info=''):
 
 def run(W, H):
     with sync_playwright() as p:
-        b = p.chromium.launch(); pg = b.new_page(viewport={'width': W, 'height': H})
+        b = p.chromium.launch(args=["--enable-unsafe-swiftshader"]); pg = b.new_page(viewport={'width': W, 'height': H})
         errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.on('console', lambda m: errs.append('console: ' + m.text) if m.type == 'error' else None)
@@ -87,11 +87,11 @@ def run(W, H):
         # Harita modları
         modes = pg.locator('.mode'); fills = set()
         for i in range(modes.count()):
-            modes.nth(i).click(); pg.wait_for_timeout(80); fills.add(pg.evaluate("CW.Map.el.IND.getAttribute('fill')"))
+            modes.nth(i).click(); pg.wait_for_timeout(80); fills.add(pg.evaluate("CW.Map.fillOf('IND')"))
         check(tag + ' harita modları farklı veri gösterir', len(fills) >= 5, '%d farklı renk (Hindistan)' % len(fills))
         # V0.9: bölgesel ilişkiler ve kutuplar katmanları
         pg.evaluate("CW.Map.setMode('regional'); CW.Map.click('TUR')"); pg.wait_for_timeout(120)
-        lg = pg.evaluate("document.getElementById('legend').textContent"); f_tur = pg.evaluate("CW.Map.el.TUR.getAttribute('fill')")
+        lg = pg.evaluate("document.getElementById('legend').textContent"); f_tur = pg.evaluate("CW.Map.fillOf('TUR')")
         pg.evaluate("CW.Map.setMode('poles')"); pg.wait_for_timeout(80); lg2 = pg.evaluate("document.getElementById('legend').textContent")
         check(tag + ' V0.9: harita "Bölgesel ilişkiler" seçili ülkeye göre, "Kutuplar" çok kutuplu nüfuzu gösterir', 'Türkiye için' in lg and f_tur == '#3A3F44' and 'Batı ittifakları' in lg2, f_tur)
         bk = pg.evaluate("(()=>{const U=CW.UI;const ids=U.bookChapters(U.s).map(x=>x[0]);const live=ids.indexOf('arsiv')<0&&ids.indexOf('dunya')>=0;const keep=U.s.over;U.s.over={title:'t',text:'t'};const ids2=U.bookChapters(U.s).map(x=>x[0]);const a=U.archBook(U.s);U.s.over=keep;return live&&ids2.indexOf('arsiv')>=0&&a.indexOf('arşivler açıldı')>=0;})()")
@@ -163,7 +163,7 @@ def run(W, H):
         # Diplomasi: müzakere maddesi ekle, değerlendir, sun
         pg.evaluate("CW.Map.click('FIN')"); pg.wait_for_timeout(150)
         pg.locator('#sbody .tab', has_text='Müzakere').click(); pg.wait_for_timeout(100)
-        pg.locator('#sbody .topic .btn').first.click(); pg.wait_for_timeout(200)
+        pg.locator('#sbody .topic .btn').first.click(); pg.wait_for_timeout(200); pg.locator('#sbody [data-a=dosDesk]').click(); pg.wait_for_timeout(150)
         pg.locator('#pbody .btn', has_text='Tarafların görüşünü al').click(); pg.wait_for_timeout(150)
         ev = pg.locator('#pbody .card.good, #pbody .card.bad').count()
         n0 = pg.evaluate("CW.UI.s.treaties.length")
@@ -374,6 +374,39 @@ def run(W, H):
         ec = pg.evaluate("CW.UI.welfareBlock(CW.UI.s)")
         check(tag + ' V0.10.4: yaklaşan üç başarı ve ekonomi panelinde rafların sade dili', len(so) == 3 and 'Raflar %' in ec and 'dolu' in ec, ' | '.join(so)[:300])
         pg.evaluate("CW.UI.close()")
+        # V0.11.1 (A): emir, paket, kuruluş, taslak satırı, önemliye kadar
+        pg.evaluate("(function(){var U=CW.UI;U.closeModal();U.tab.dip='orders';U.ordF.ids={};U.open('diplomacy');})()"); pg.wait_for_timeout(120)
+        pg.locator('#pbody [data-c=ordSel]').first.check(); pg.locator('[data-a=ordStart]').click(); pg.wait_for_timeout(150)
+        n_o = pg.evaluate("CW.Orders.list(CW.UI.s).length"); has_o = 'Süren emirler' in pg.evaluate("document.getElementById('pbody').textContent")
+        pg.screenshot(path=os.path.join(shot_dir, 'emirler-%s.png' % tag))
+        check(tag + ' V0.11.1: yakınlaşma emri listeden verilir ve listelenir', n_o == 1 and has_o, str(n_o))
+        pg.locator('#pbody .tab', has_text='Paketler').click(); pg.wait_for_timeout(120); pg.locator('[data-a=packAll]').click(); pg.wait_for_timeout(100); n_t = pg.evaluate("CW.UI.s.treaties.length")
+        pg.screenshot(path=os.path.join(shot_dir, 'paketler-%s.png' % tag)); pg.locator('[data-a=packOffer]').click(); pg.wait_for_timeout(200)
+        if pg.locator('#askYes').count(): pg.locator('#askYes').click(); pg.wait_for_timeout(200) # açık %3'ü aşıyorsa onay ister
+        check(tag + ' V0.11.1: paket kabul edecek ülkelere tek tuşla imzalanır', pg.evaluate("CW.UI.s.treaties.length") > n_t + 1)
+        pg.locator('#pbody .tab', has_text='Kuruluşlar').click(); pg.wait_for_timeout(120); pg.locator('[data-a=orgToggle]').first.click(); pg.wait_for_timeout(100)
+        pg.screenshot(path=os.path.join(shot_dir, 'kuruluslar-%s.png' % tag)); check(tag + ' V0.11.1: kuruluş ekranı davet cevabını ve sebebini gösterir', pg.locator('#pbody .pick tr').count() > 3 and 'Sebebi' in pg.evaluate("document.querySelector('#pbody .pick').textContent"))
+        pg.evaluate("(function(){var U=CW.UI;U.draft=null;U.draftBy={};U.tab.dos='neg';U.side('country',{id:'IND'});})()"); pg.wait_for_timeout(150); tp_ = pg.locator('#sbody [data-a=topic]:not([disabled])')
+        tp_.first.click(); pg.wait_for_timeout(100); bir = pg.locator('#sbody [data-a=topic]', has_text='Eklendi').count(); bar = pg.evaluate("(function(){var b=document.querySelector('#sbody .dtray'),r=b.getBoundingClientRect(),k=[].slice.call(b.querySelectorAll('button')).pop().getBoundingClientRect();return [b.textContent,k.bottom<=r.bottom+1,r.bottom<=innerHeight];})()"); acik = pg.locator('#panel.open').count()
+        pg.screenshot(path=os.path.join(shot_dir, 'taslak-%s.png' % tag)); pg.locator('#sbody [data-a=topic]', has_text='Eklendi').first.click(); pg.wait_for_timeout(100)
+        check(tag + ' V0.11.1: Ekle ekranı değiştirmez, taslak satırı görünür, ikinci tıklama çıkarır', bir == 1 and acik == 0 and '1 madde' in bar[0] and ('Bütçe bedeli' in bar[0] or 'yükü yok' in bar[0]) and bar[1] and bar[2] and pg.locator('#sbody [data-a=topic]', has_text='Eklendi').count() == 0, str(bar))
+        t0 = pg.evaluate("CW.UI.s.t"); pg.locator('#runBtn').click(); pg.wait_for_timeout(6000); un = pg.evaluate("[!!CW.UI.until, CW.UI.s.t, document.getElementById('modal').classList.contains('open') || !document.getElementById('review').hidden || document.getElementById('scene').classList.contains('open')]")
+        if un[0]: pg.locator('#runBtn').click()
+        check(tag + ' V0.11.1: önemliye kadar ilerler, durunca sebebini gösterir', un[0] or (un[2] and un[1] >= t0), str([t0] + un)); pg.evaluate("CW.UI.sceneClose()"); answer(); pg.evaluate("CW.UI.closeModal()")
+        # V0.11.1 (B-D): yatırım kartı, bütçe ayrımı, yardım dökümü, bedel satırı, derinlik, açık kaydırıcılar, boş seçimler
+        pg.evaluate("(function(){var U=CW.UI,s=U.s,L=CW.Loop;U.stopAuto&&U.stopAuto();L.start(s,'factory');L.start(s,'oilfield');CW.Economy.computeBudget(s);U.draft=null;U.side('country',{id:'SU'});U.tab.eco='bud';U.open('economy');})()"); pg.wait_for_timeout(150)
+        bt = pg.evaluate("[(document.querySelector('#pbody .split')||{}).textContent||'', !!document.querySelector('#pbody details.aidt'), ['emission','rate'].every(function(k){var e=document.querySelector('#pbody input[type=range][data-k='+k+']')||[].slice.call(document.querySelectorAll('#pbody input[type=range]')).filter(function(x){return Object.keys(x.dataset).some(function(d){return x.dataset[d]===k})})[0];return !!e&&e.offsetParent!==null&&!e.closest('details:not([open])')})]")
+        by = pg.evaluate("(function(){var U=CW.UI,s=U.s,D=CW.Diplomacy,K=s.countries.IND,e=(document.querySelector('#pbody .ending')||{}).textContent||'';D.sign(s,{parties:['SU','IND'],clauses:[{type:'aid',from:'SU',to:'IND',amt:4000}],months:10,name:'k1'},null,1);U.close();U.open('economy');var e2=(document.querySelector('#pbody .ending')||{}).textContent||'';CW.Events.addDecision(s,{kind:'proposal',title:'k2',text:'',prop:{parties:['SU','IND'],clauses:[{type:'aid',from:'SU',to:'IND',amt:1000}],months:60,proposer:'IND',from:'IND',kind:'aid',name:'k2'},deadline:s.t+3,critical:false,cat:'diplomacy'});var d=s.decisions[s.decisions.length-1];U.decision(d.id);var w=(document.querySelector('#modal .warnline')||{}).textContent||'';s.decisions.pop();s.treaties.pop();U.closeModal();U.tab.files='dec';U.open('files');var q=document.querySelector('#pbody select[data-c=ruleOpt]'),v=q&&q.value,c=document.querySelector('#pbody input[data-c=ruleSet][data-v=renew]');if(c){c.checked=true;c.dispatchEvent(new Event('change',{bubbles:true}))}var i1=(CW.Rules.get(s,'renew')||{}).i;q=document.querySelector('#pbody select[data-c=ruleOpt]');if(q){q.value='0';q.dispatchEvent(new Event('change',{bubbles:true}))}var i0=(CW.Rules.get(s,'renew')||{}).i;CW.Rules.set(s,'renew',false);U.tab.eco='bud';U.open('economy');return [e,e2,w,v,i1,i0]})()")
+        check(tag + ' V0.11.1: bitecek yardımlar, kesinti uyarısı ve uzatma kuralının seçimi', 'Bitecek yardımlar' in by[0] and 'Hindistan' in by[1] and 'Yardım kesintisi' in by[2] and '−' in by[2] and by[3] == '1' and by[4] == 1 and by[5] == 0, str(by)[:600])
+        pg.screenshot(path=os.path.join(shot_dir, 'butce-%s.png' % tag)); check(tag + ' V0.11.1: bütçede kalıcı denge, geçici yük ve son bitiş ayrı; para basma ve faiz açıkta', 'Kalıcı denge' in bt[0] and 'geçici yük' in bt[0].lower() and 'bitiyor' in bt[0] and bt[2], str(bt)[:300])
+        dp = pg.evaluate("(function(){var U=CW.UI,D=CW.Diplomacy,s=U.s,d={parties:['SU','IND'],clauses:[{type:'aid',from:'SU',to:'IND',amt:100}]};return [U.costLine(s,d),U.depthBlock(s,s.countries.IND),U.aidTable(s)]})()")
+        check(tag + ' V0.11.1: imzadan önce yıllık bedel, ilişkinin derinliği ve eksikleri yazar', '₽' in dp[0] and 'yıl' in dp[0] and 'Anlaşmalar' in dp[1] and 'Eksik' in dp[1], str(dp)[:300])
+        pg.evaluate("(function(){var U=CW.UI;U.close();U.s.decisions=[];U.s.loop.inv.forEach(function(i){if(i.st!=='on')i.left=0.01});U.until=null;U.advance();U.closeModal();U.sceneClose&&U.sceneClose();})()"); pg.wait_for_timeout(300)
+        yk = pg.evaluate("[document.getElementById('review').hidden,document.getElementById('review').textContent]"); pg.screenshot(path=os.path.join(shot_dir, 'yatirim-karti-%s.png' % tag))
+        check(tag + ' V0.11.1: biten yatırımlar tek kartta, getiri ve işe yaraması yazar', not yk[0] and ('yatırım bitti' in yk[1] or 'Biten yatırımlar' in yk[1]) and yk[1].count('Neye yaradı') >= 2, str(yk)[:900])
+        pg.evaluate("(function(){var U=CW.UI;document.getElementById('review').hidden=true;U.closeModal();U.ordF.ids={IND:1};U.tab.dip='orders';U.open('diplomacy');})()"); pg.wait_for_timeout(150)
+        bos = pg.evaluate("document.querySelectorAll('#pbody [data-c=ordSel]:checked').length"); pg.locator('#pbody .tab', has_text='Paketler').click(); pg.wait_for_timeout(120); bos2 = pg.evaluate("document.querySelectorAll('#pbody input[type=checkbox]:checked').length")
+        check(tag + ' V0.11.1: emir ve paket ekranı seçimsiz başlar', bos == 0 and bos2 == 0, '%s %s' % (bos, bos2)); pg.evaluate("CW.UI.close()")
         # Otomatik oynatma birkaç ay
         pg.locator('#autoBtn').click(); pg.wait_for_timeout(4500); answer(); pg.locator('#autoBtn').click()
         t = pg.evaluate("CW.UI.s.t")

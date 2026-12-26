@@ -149,9 +149,9 @@
   // ---------- Yaklaşanlar: henüz ulaşılmamış en yakın üç başarı (yalnız bilgi, yalnız okur) ----------
   // Rafların sade dili: Genel bakış, ekonomi paneli ve sorun metni aynı cümleyi kullanır.
   M.shelf = function (s) {
-    var e = s.econ, P = e.shortParts || { money: 0, food: 0, goods: 0 }, full = CW.clamp(1 - e.shortage, 0, 1), low = e.shortage >= 0.03;
+    var e = s.econ, P = e.shortParts || { money: 0, food: 0, goods: 0 }, full = CW.clamp(1 - e.shortage, 0, 1), low = (e.shortage - (P.variety || 0)) >= 0.03;
     var top = P.food > P.money && P.food >= P.goods ? 'food' : P.goods > P.money && P.goods > P.food ? 'goods' : 'money';
-    var how = !low ? 'Kuyruk yok; ücretleri maldan hızlı artırmamak bunu korur.'
+    var how = !low && (P.variety || 0) > 0.02 ? 'Kuyruk yok ama çeşit ve kalite eksik: fiyat ve planlama reformu rafları tam doldurur.' : !low ? 'Kuyruk yok; ücretleri maldan hızlı artırmamak bunu korur.'
       : top === 'food' ? 'Asıl eksik gıda: tahıl ithalatı ve tarım yatırımı rafları doldurur.'
       : top === 'goods' ? 'Fabrikalara enerji yetmiyor: enerji yatırımı rafları doldurur.'
       : 'Tüketim yatırımı ve ithalat hızlandırır, ücret artışı yavaşlatır.';

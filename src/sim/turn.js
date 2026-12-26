@@ -48,7 +48,9 @@
     if (s.phase === 'play') {
       if (CW.Routine) CW.Routine.month(s); // V0.10: devredilen rutin dosyalar
       CW.Economy.computeBudget(s);
-      if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); } // V0.9.7: rapor ve istatistik bakanlık harcamasından sonra
+      if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); }
+      if (CW.Loop) CW.Loop.month(s); // V0.11.1 // V0.9.7: rapor ve istatistik bakanlık harcamasından sonra
+      if (CW.Orders) CW.Orders.month(s); // V0.11.1: yakınlaşma emirleri
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
       if (s.phase === 'play') T.review(s, prevT);
       if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)
@@ -60,6 +62,7 @@
       if (CW.USStrat) CW.USStrat.month(s); // V0.10
       if (CW.Diplomacy.initiativeMonth) CW.Diplomacy.initiativeMonth(s);
       if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)
+      if (CW.Rules) CW.Rules.month(s); // V0.11.1: oyuncunun kalıcı dosya kuralları
       if (CW.Guard) CW.Guard.month(s); // V0.9: ay sonu kenetleme ve tanılama kaydı
       // V0.8.6: on yıllık değerlendirme (yalnızca kayıt)
     }
@@ -488,7 +491,8 @@
       Object.keys(P.deal).forEach(function (k) { if (/^(give|cond)$/.test(P.deal[k].res)) delete P.press[k]; });
       if (P.cur && P.deal[P.cur.k + '|' + P.cur.cid]) { var D = P.deal[P.cur.k + '|' + P.cur.cid]; P.cur.prev = { res: D.res, t: D.t, n: D.n || 0, y: null }; }
       if (Object.keys(P.deal).length) fixed.push('Blok içi uzlaşmalar kayda işlendi: ' + Object.keys(P.deal).length);
-    } }
+    } },
+    { id: 18, ver: '0.11.1', why: 'Aynı ülkeye iki anlaşmayla ödenen aynı tür yardım', fn: function (s, fixed) { var A = CW.Diplomacy.dedupeAid(s); if (A.length) { CW.Economy.computeBudget(s); fixed.push('Çift ödenen yardım kaldırıldı, en yeni anlaşma geçerli: ' + A.join(', ')); } } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

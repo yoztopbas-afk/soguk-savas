@@ -48,7 +48,7 @@
     cut: { score: function (a, b) { return (a.def - b.def) / 0.02; }, why: function (a, b) { return 'savunma payınız azaldı (%' + CW.fmt(a.def * 100, 1) + ' → %' + CW.fmt(b.def * 100, 1) + ')'; }, name: 'Fırsatı tartıyor', txt: 'Washington bölünmüş durumda: güvercinler karşılıklı indirim, şahinler baskı istiyor. Gerilim düşükse indirim teklifi gelir.',
       month: function (s) { if (s.us.hawk > 0.55 && s.t % 12 === 0) CW.tens(s, 1); } }
   };
-  X.targets = function (s) { return X.circle(s).map(function (k) { return s.countries[k]; }).filter(function (c) { return c.gov !== 'communist'; }).sort(function (a, b) { return s.rel[a.id].SU.trust - s.rel[b.id].SU.trust || (a.id < b.id ? -1 : 1); }).slice(0, 3).map(function (c) { return c.id; }); };
+  X.targets = function (s) { var W = CW.Loop ? CW.Loop.usScore(s, CW.Loop.worthAll(s)) : {}; return X.circle(s).map(function (k) { return s.countries[k]; }).filter(function (c) { return c.gov !== 'communist'; }).sort(function (a, b) { return (W[b.id] || 0) - (W[a.id] || 0) || s.rel[a.id].SU.trust - s.rel[b.id].SU.trust || (a.id < b.id ? -1 : 1); }).slice(0, 3).map(function (c) { return c.id; }); };
   X.read = function (s) {
     return X.rank(s)[0] || null;
   };
@@ -149,10 +149,11 @@
       { t: 'Reddet: uzay yarışı sürüyor', now: 'Sertlik yanlıları memnun; bilim çevreleri hayal kırıklığı yaşar.', later: 'Yarış her iki tarafın bütçesinde sürer.', eff: function (s) { rem(s, -2, 'Ortak uçuş reddedildi'); CW.Politics.factionShock(s, { hard: 2, techno: -3 }); } }
     ] });
   var tr = function (s, id, k, d) { if (ok(s, id)) s.rel[id][k].trust = CW.clamp(s.rel[id][k].trust + d, -100, 100); }, su = function (s, id, m, t) { if (ok(s, id)) CW.remember(s, id, 'SU', m > 0 ? 'aid' : 'snub', m, t); };
+  X.rivalCost = function (c) { return Math.round(CW.clamp(c.gdp * 12, 80, 900) / 10) * 10; };
   def({ id: 'us_rival', defIdx: 2, title: 'Washington ortağınıza rakip teklif götürdü',
     text: function (s, x) { var c = s.countries[x.cid]; return 'Amerikan heyeti ' + (c ? c.name : 'ortağınıza') + ' için düşük faizli kredi ve Amerikan pazarına giriş önerdi. Teklifin nedeni: ' + x.why + '. Ülkenin yönetimi iki teklifi yan yana koydu ve Moskova\'nın cevabını bekliyor.'; },
     opts: function (s, x) {
-      var c = s.countries[x.cid] || { gdp: 10, name: 'ülke' }, cost = Math.round(CW.clamp(c.gdp * 12, 80, 900) / 10) * 10;
+      var c = s.countries[x.cid] || { gdp: 10, name: 'ülke' }, cost = X.rivalCost(c);
       return [
         { t: 'Teklifi karşıla: Sovyet kredisi (' + cost + ' milyon $)', ok: cash(cost), now: 'Ülke yanınızda kalır; güven ve bağımlılık artar.', later: 'Washington çizgisini sürdürürse yıllar sonra daha pahalı bir teklifle dönebilir.', eff: function (s2) { s2.econ.reserves -= cost; var k = c.id ? CW.Influence.ctrMult(s2, c) : 1; su(s2, x.cid, CW.round(7 * k, 1), 'Moskova Amerikan teklifine karşılık verdi'); if (c.dep !== undefined || c.id) c.dep = Math.min(100, (c.dep || 0) + 4 * k); if (c.id) CW.Influence.ctrHit(s2, c); CW.hist(s2, 'Moskova, ' + c.name + ' için Washington\'ın kredi teklifini karşıladı.', 1, 'diplomacy'); } },
         { t: 'Pazarı aç: ortağın mallarına ayrıcalıklı alım', now: 'Döviz çıkmaz; ülkeyle ticaret derinleşir, teknokratlar memnun olur, sertlik yanlıları yakınır.', later: 'Öteki ortaklar da aynı ayrıcalığı bekler: her birinin güveni biraz azalır.', eff: function (s2) { if (ok(s2, x.cid)) s2.rel[x.cid].SU.econ = Math.min(100, s2.rel[x.cid].SU.econ + 5); su(s2, x.cid, 4, 'Moskova pazarını açtı'); X.circle(s2).forEach(function (k) { if (k !== x.cid) tr(s2, k, 'SU', -1); }); CW.Politics.factionShock(s2, { techno: 2, hard: -2 }); } },

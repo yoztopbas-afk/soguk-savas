@@ -125,12 +125,14 @@
       { t: 'Kişi kültünü genel ifadelerle eleştir', eff: function (s) { s.flags.destalinPartial = s.t; shock(s, { hard: -6, reform: 5 }); if (CW.Heritage) CW.Heritage.onX20(s, 1); } },
       { t: 'Stalin\'in mirasını savun', eff: function (s) { shock(s, { hard: 12, reform: -12 }); CW.remember(s, 'CHN', 'SU', 'treaty', 6, 'İdeolojik süreklilik'); if (CW.Heritage) CW.Heritage.onX20(s, 2); } }
     ] });
-  def({ id: 'poland_october', defIdx: 0, cat: 'diplomacy', critical: true, once: true, title: 'Polonya\'da Ekim krizi',
+  // V0.11.1: olay tarihteki ayında çıkmayabilir; ad çıktığı aya ve mevsime uyar
+  var polT = function (s) { return 'Polonya\'da ' + CW.MONTHS[CW.monthOf(s.t)] + ' krizi'; }, pragT = function (s) { return 'Prag ' + ['Kışı', 'Baharı', 'Yazı', 'Sonbaharı'][Math.floor((CW.monthOf(s.t) + 1) % 12 / 3)]; };
+  def({ id: 'poland_october', defIdx: 0, cat: 'diplomacy', critical: true, once: true, title: 'Polonya\'da Ekim krizi', titleFn: function (s) { return polT(s); },
     cond: function (s) { return alive(s, 'POL') && C(s, 'POL').suStatus === 'satellite' && C(s, 'POL').stab < (yr(s) <= 1958 ? 0.5 : 0.42) && yr(s) >= 1955; }, p: function () { return 0.12; },
     text: 'Poznań\'daki işçi protestolarının ardından Polonya Birleşik İşçi Partisi, hapisten çıkmış ulusal komünist bir lideri yeniden göreve getirmek istiyor. Sovyet birlikleri Varşova\'ya doğru hareket ediyor; Polonya ordusu direnmeye hazır.',
     opts: [
       { t: 'Ulusal komünist liderliği kabul et; ittifak sadakati şartıyla', eff: function (s) { var c = C(s, 'POL'); c.stab += 0.25; c.flags.national = true; CW.Powers.setLine(s, 'POL', 'national'); c.leader = 'Ulusal komünist parti yönetimi'; CW.remember(s, 'POL', 'SU', 'treaty', 15, 'Moskova Polonya yolunu kabul etti'); shock(s, { hard: -6, reform: 4 }); } },
-      { t: 'Askerî müdahale', later: 'Halk unutmaz: korku dağılınca hareket daha büyük dönebilir.', eff: function (s) { CW.Military.intervene(s, 'POL', 'Ekim krizi'); s.counters.casHist.push(3); } },
+      { t: 'Askerî müdahale', later: 'Halk unutmaz: korku dağılınca hareket daha büyük dönebilir.', eff: function (s) { CW.Military.intervene(s, 'POL', polT(s).replace(/^.*?'da /, '')); s.counters.casHist.push(3); } },
       { t: 'Ekonomik yardım ve tavizlerle krizi yatıştır', later: 'Reform ertelenir: ileride daha büyük bir yardım talebi doğabilir.', eff: function (s) { var c = C(s, 'POL'); c.aidSU += 5; c.stab += 0.12; s.econ.reserves -= 150; CW.Conseq.add(s, 'satAid', 'POL'); } }
     ] });
   def({ id: 'hungary_crisis', cat: 'diplomacy', critical: true, once: true, title: 'Macaristan\'da devrim',
@@ -206,11 +208,11 @@
       { t: 'Konfederasyon ve tarafsız Almanya müzakereleri öner', eff: function (s) { s.flags.germanNeutral = s.t; CW.remember(s, 'BRD', 'SU', 'visit', 10, 'Alman sorununda müzakere önerisi'); CW.remember(s, 'DDR', 'SU', 'abandon', -12, 'Moskova Doğu Almanya\'yı pazarlık konusu yaptı'); s.culture.soft += 3; } },
       { t: 'Bir şey yapma', eff: function (s) { C(s, 'DDR').stab = Math.max(0, C(s, 'DDR').stab - 0.1); C(s, 'DDR').gdp *= 0.98; } }
     ] });
-  def({ id: 'prague', defIdx: 1, cat: 'diplomacy', critical: true, once: true, title: 'Prag Baharı',
+  def({ id: 'prague', defIdx: 1, cat: 'diplomacy', critical: true, once: true, title: 'Prag Baharı', titleFn: function (s) { return pragT(s); },
     cond: function (s) { var c = C(s, 'CSK'); return c && c.alive && c.suStatus === 'satellite' && yr(s) >= 1963 && s.rel.CSK.SU.trust < 45 && c.stab < 0.55 && s.laws.press <= 2; }, p: function () { return 0.05; },
     text: 'Çekoslovak Komünist Partisi "insan yüzlü sosyalizm" programı ilan etti: sansür kaldırılıyor, ekonomik reformlar hızlanıyor. Varşova Paktı\'ndan ayrılık söz konusu değil, ama Doğu Berlin ve Varşova kaygılı.',
     opts: [
-      { t: 'Müdahale et', later: 'Halk unutmaz: korku dağılınca hareket daha büyük dönebilir.', eff: function (s) { CW.Military.intervene(s, 'CSK', 'Prag Baharı'); CW.remember(s, 'ROU', 'SU', 'intervention', -10, 'Çekoslovakya müdahalesi'); } },
+      { t: 'Müdahale et', later: 'Halk unutmaz: korku dağılınca hareket daha büyük dönebilir.', eff: function (s) { CW.Military.intervene(s, 'CSK', pragT(s)); CW.remember(s, 'ROU', 'SU', 'intervention', -10, 'Çekoslovakya müdahalesi'); } },
       { t: 'Reformları kabul et ve izle', eff: function (s) { var c = C(s, 'CSK'); c.flags.reformed = s.t; CW.Powers.setLine(s, 'CSK', 'reform'); c.stab += 0.15; CW.remember(s, 'CSK', 'SU', 'treaty', 20, 'Moskova reformlara saygı gösterdi'); shock(s, { hard: -10, reform: 6, sec: -5 }); s.culture.soft += 4; s.econ.expect += 0.02; } },
       { t: 'Ekonomik yardım karşılığında reformların sınırlandırılması', later: 'Reform ertelenir: ileride daha büyük bir yardım talebi doğabilir.', eff: function (s) { var c = C(s, 'CSK'); c.aidSU += 4; s.econ.reserves -= 120; if (CW.chance(s, 0.6)) { c.stab += 0.15; CW.Conseq.add(s, 'satAid', 'CSK'); } else CW.Military.intervene(s, 'CSK', 'reform süreci kontrolden çıktı'); } }
     ] });
@@ -341,7 +343,7 @@
 
   // ---------------- Kriz, bilim, kültür ----------------
   def({ id: 'crisis_turn', defIdx: 0, cat: 'military', critical: true, repeat: true, title: 'Nükleer kriz: karar anı',
-    text: function (s) { var k = s.crisis; if (!k) return 'Kriz sona erdi.'; return k.name + ' — seviye ' + k.level + '/5: ' + CW.Military.CRISIS_LVL[k.level] + '. ' + (k.log.length ? 'Son gelişme: ' + k.log[k.log.length - 1] + '. ' : '') + 'KGB tahmini: Washington\'ın kararlılığı %' + CW.fmt((k.est !== undefined ? k.est : 0.5) * 100) + ' (±' + CW.fmt((k.err || 0.2) * 100) + ').' + (CW.Military.accidentRisk(k) ? ' Bu alarm düzeyinde her ay kaza riski %' + CW.fmt(CW.Military.accidentRisk(k) * 100) + (k.level >= 5 ? ' — kaza nükleer savaşa dönüşebilir.' : '.') : '') + ' ' + CW.Military.crisisAdvice(s).map(function (a) { return a.inst + ' (' + a.who + '): ' + a.txt; }).join(' '); },
+    text: function (s) { var k = s.crisis; if (!k) return 'Kriz sona erdi.'; return k.name + ' — seviye ' + k.level + '/5: ' + CW.Military.CRISIS_LVL[k.level] + '. ' + (k.log.length ? 'Son gelişme: ' + k.log[k.log.length - 1] + '. ' : '') + 'KGB tahmini: Washington\'ın kararlılığı %' + CW.fmt((k.est !== undefined ? k.est : 0.5) * 100) + ' (±' + CW.fmt((k.err || 0.2) * 100) + ').' + ((s.prot || 0) > 0.05 ? ' Savunma harcamamız yıllardır düşük olduğu için pazarlık şansımız ' + CW.fmt(CW.TUNE.prot.crisis * s.prot * 100) + ' puan daha az.' : '') + (CW.Military.accidentRisk(k) ? ' Bu alarm düzeyinde her ay kaza riski %' + CW.fmt(CW.Military.accidentRisk(k) * 100) + (k.level >= 5 ? ' — kaza nükleer savaşa dönüşebilir.' : '.') : '') + ' ' + CW.Military.crisisAdvice(s).map(function (a) { return a.inst + ' (' + a.who + '): ' + a.txt; }).join(' '); },
     opts: function (s) {
       var k = s.crisis; if (!k) return [{ t: 'Tamam', eff: function () { } }];
       var o = [
@@ -510,7 +512,7 @@
       o.eff(s, dec.ctx);
       CW.hist(s, dec.title + ' — karar: ' + o.t, d.critical ? 2 : 1, d.cat || 'politics');
       if (CW.Routine) CW.Routine.seen(s, dec, o.t); // V0.10
-      res.msg = 'Karar uygulandı: ' + o.t;
+      res.msg = 'Karar uygulandı: ' + o.t + (o.done ? '. ' + o.done : '');
     } else if (dec.kind === 'proposal') {
       if (idx === 2) { s.decisions = s.decisions.filter(function (x) { return x !== dec; }); return CW.ok('Teklif müzakere masasına alındı.', { draft: dec.prop }); }
       return CW.Diplomacy.answer(s, decId, idx === 0);

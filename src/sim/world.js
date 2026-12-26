@@ -165,7 +165,7 @@
     var oilT = (s.flags.oilShock ? 1 + 2.2 * Math.exp(-(s.t - s.flags.oilShock) / 150) : 1) * (CW.isMember(s, 'OPEC', 'SAU') ? 1.15 : 1)
       * (s.flags.oilWar !== undefined ? 1 - 0.5 * Math.exp(-(s.t - s.flags.oilWar) / 90) : 1) * (s.flags.oilShock2 !== undefined ? 1 + 1.2 * Math.exp(-(s.t - s.flags.oilShock2) / 60) : 1) * (s.flags.oilBoom !== undefined ? 1 + 0.12 * Math.min(8, (s.t - s.flags.oilBoom) / 12) : 1); // V0.6: petrol savaşı, ikinci şok, 2000'ler patlaması
     if (s.orgs.OPEC && s.orgs.OPEC.active && s.orgs.OPEC.pricePol) oilT *= 1 + s.orgs.OPEC.pricePol; // V0.9: OPEC'in fiyat politikası (kuruluş gündemi)
-    return oilT;
+    return oilT * (CW.Loop ? CW.Loop.oilMult(s) : 1);
   };
 
   // ---------- Hafif ülke modelleri ----------
@@ -484,7 +484,7 @@
     // 2) Gizli operasyonlar
     if (u.posture !== 'detente' && CW.chance(s, (0.03 + u.hawk * 0.03) * (CW.Rivals ? CW.Rivals.mult(s, 'covert') : 1))) {
       var tg = Object.values(s.countries).filter(function (c) { return c.alive && c.id !== 'SU' && c.suStatus !== 'satellite' && c.suStatus !== 'soviet' && (c.gov === 'communist' || c.eco > 0.15) && c.stab < 0.62 && ['americas', 'mideast', 'asia', 'africa'].indexOf(c.region) >= 0; });
-      if (tg.length) { var c = CW.pick(s, tg); if (CW.KGB) CW.KGB.ciaOpen(s, c); } // V0.9.3: kaynak kontrolü ortak CIA açılış yolunda
+      if (tg.length) { var c = CW.pick(s, tg); if (CW.Loop) { var lw = CW.Loop.usScore(s, CW.Loop.worthAll(s)), lb = tg.slice().sort(function (a, b) { return (lw[b.id] || 0) - (lw[a.id] || 0) || (a.id < b.id ? -1 : 1); })[0]; if ((lw[lb.id] || 0) > 1.5 && s.t % 2) c = lb; } /* V0.11.1: bize en çok değer katan zayıf ülke */ if (CW.KGB) CW.KGB.ciaOpen(s, c); } // V0.9.3: kaynak kontrolü ortak CIA açılış yolunda
     }
     // 3) Bölgesel ittifaklar
     var yr = CW.year(s.t);

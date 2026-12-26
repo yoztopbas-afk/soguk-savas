@@ -1,6 +1,24 @@
-# Durum (STATUS) — V0.10.5
+# Durum (STATUS) — V0.11.1
 
-## V0.10.5 — 25 Aralık 2026 (`v0.10.5` dalında; birleştirme onay bekliyor)
+## V0.11.1 — 25 Aralık 2026 (`main`'de; 26 Aralık 2026'da yayımlandı, [Release v0.11.1](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.1))
+
+Ana döngü: hazine/borç, gerçek ticaret, yatırımlar, ABD'nin değer hedefi, müttefik kaybında dört sonuç, petrol fiyatı. Simülasyon değişti; kayıt şeması aynı. Ayrıntı: [V0.11.1_CHANGELOG.md](V0.11.1_CHANGELOG.md).
+
+**A–D bölümleri tamam, birleştirme onaylandı (26 Aralık 2026).** Tekrarı azaltan araçlar ve kalıcı kurallar, sonuç ekranları, ticaret/yardım/savunma kuralları, küçük ülkelerin haritada ayrılması. Birleştirme öncesi dört düzeltme eklendi (uzatmada yardım seçimi, küçülen yardımın bedeli, Washington sınırı, bitecek yardımlar). Koşu [51950911436](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51950911436): çalışan bütün işler geçti; birim testleri 459/459, tarih bantları 5,7,11 ve 3,21,33 tohumlarında 21/21 bant (0 sapma), arayüz 98/98, harita 32/32 ve üç çözünürlük, V0.9.7.1–V0.10.5 kayıtları açıldı.
+
+1961 kaydında 60 ayda durma: kurallar kapalı 38, dosya kuralları açık 25, "birlikte gelsin" de açık 14 (hedef en çok 15). 228 ayın sonunda yıllık yardım: kurallar kapalı 3,9, "Yardımsız uzat" 4,2, "Yardım da sürsün" 21,9 milyar ₽. Pasif oyun A öncesinden ayrılıyor: 7 tohumunda ilk fark blok üyesiyle ticaretin artık yarılanmaması (Arnavutluk, 2. ay).
+
+Harita hızı kullanıcının bilgisayarında ölçüldü: adlar açık ortalama 60, en yavaş 59; adlar kapalı 60 ve 60 kare/sn (1140×788, AMD Radeon Graphics, D3D11). Hedef (ortalama 55, en yavaş 45) tuttu; madde kapandı.
+
+## V0.11 — 25 Aralık 2026 (ayrı yayımlanmadı; V0.11.1'in içinde `main`'e geldi)
+
+Yeni harita: kabartmalı WebGL çizimi, düz ve küre, gömülü ülke adları, 94 bölge, ekonomi haritası (65 üretim merkezi, ticaret hatları) ve yedek SVG harita. Simülasyon, denge ve kayıt şeması aynı. Ayrıntı, tablolar ve bilinen eksikler: [V0.11_CHANGELOG.md](V0.11_CHANGELOG.md); bölge kaynakları: [BOLGE_DOGRULAMA_0.11.md](BOLGE_DOGRULAMA_0.11.md).
+
+**Son koşu (`0693657`): 23 işin 23'ü geçti, 417/417 birim testi, 21 bant 0 sapma, arayüz 78/78, harita 39/39, görünüm denetimi 43/43, V0.10.5 ile simülasyon birebir aynı (3 tohum, 120 ay)** ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51799902936)). 24 kampanya yeniden koşulmadı.
+
+Kare hızı V0.11.1'de kullanıcının bilgisayarında ölçüldü ve hedef tuttu: 60 ve 59 (adlar ekran kartına taşınmadan önce 43 ve 20). V0.10.4'ün denge konuları sürüyor.
+
+## V0.10.5 — 25 Aralık 2026 (main'e birleşti, PR #12; Release v0.10.5)
 
 Arayüz yenileme: konsol renkleri, koyu deniz, on üst gösterge, fareyle açılan dökümler, aylık bütçe ve yaklaşık döviz beklentisi. Simülasyon, denge ve kayıt şeması aynı. Ayrıntı, ölçümler ve bilinen eksikler: [V0.10.5_CHANGELOG.md](V0.10.5_CHANGELOG.md).
 

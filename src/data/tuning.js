@@ -32,6 +32,41 @@
       reformMax: 0.1       // reform zaferi için en yüksek 12 aylık ortalama
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
+    aidCut: 18, // V0.11.1: tek taraflı feshin hafıza bedeli (Diplomacy.cancel); süren yardımı küçülten imza bunun azalan paya düşen kadarını öder
+    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
+    order: { // V0.11.1: yakınlaşma emri (sim/orders.js) — KALİBRASYON
+      visitMin: 2, gap: 6, // ziyaret bu kadar güven getirecekse yapılır; aynı ülkeyle anlaşmalar arası ay
+      aidMax: 200, rival: 2, // yardım tavanı (mn $); yakın bir ülkenin bu kadar güven kaybı oyuncuya sorulur
+      gapAsk: 0.03, // paket seçimi bütçe açığını ekonominin bu payının üstüne çıkarıyorsa onay istenir
+      patience: 12, minGain: 2 // bu kadar ay belirgin ilerleme yoksa emir sebebiyle biter
+    },
+    prot: { need: 0.055, usShare: 0.6, up: 72, down: 36, trust: 0.06, status: 12, crisis: 0.12, notes: [0.2, 0.5] }, // V0.11.1: çok düşük savunma (Influence.prot): savunma payı eşiği, ABD payına göre üst sınırı, güvensizliğin birikme ve toparlanma süresi (ay), aylık güven kaybı, statü ve kriz etkisi — KALİBRASYON
+    loop: { // V0.11.1: ana döngü (sim/loop.js)
+      trade: [0.006, 0.012, 0.02], // ticaret düzeyi başına yıllık değişim, ülke GSYH'sinin payı
+      tradeRef: 25, tradePow: 0.65, tradeRes: 1.8, // hacim: 25 milyar $'lık ülkeye göre, GSYH'nin 0,65. kuvvetiyle artar; petrol, metal, tahıl satan ülke 1,8 kat
+      oilOwn: 0.4,         // enerji üretiminin petrol ve gaz payı (geri kalanı kömür ve elektrik)
+      rivalFloor: 60, rivalGap: 36, // Washington'un rakip teklifi: ülkenin bize kattığı en az değer (milyon $/yıl), iki teklif arası (ay)
+      gain: 0.35,          // alınan malın, verilenin değeri düşüldükten sonra kalan net kazancı
+      tradeFx: 0.1,        // blok dışı ticaretin net döviz getirisi
+      tradeCap: 0.08,      // toplam hacim ekonominin bu payına yaklaştıkça ek anlaşmanın kazancı yarıya iner
+      status: 0.5,         // müttefik ve ortakların statüden gelen dövizinin kalan payı (geri kalanı ticarete taşındı)
+      statusMonths: 60,    // eski kayıtlarda bu sürede kademeli iner
+      machK: 0.6,           // makine kazancının sermayeye dönüşen payı
+      metalOwn: 0.12, metalGap: 0.04, metalMax: 0.03,
+      depWarn: 0.15,       // tek ülkenin tedarik payı bunu aşarsa uyarılır
+      homeK: 2.2, homeMax: 0.22, /* yurt içi yatırımın ortalama yıllık getirisi bedelin bu payını aşamaz */ same: 0.82, crowd: 14, crowdKnee: 0.02,
+      size: 0.03, sizeMin: 60, sizeMax: 1800, usdShare: 0.35,
+      badTerms: 0.6, terms: 0, buy: -15, seize: -40, buyout: 0.6,
+      usWeight: 9, usFloor: 25, usInv: 40,
+      oilSupply: 0.6, oilWorld: 9000, // dünya petrol ticareti, 1953 (milyon $)
+      toRub: 0.85, toFx: 0.55, toFxCap: 0.012, till: 0.004, sweepM: 1,
+      debtSteps: [0.4, 0.6, 0.8], debtGap: 48, debtDef: 0.03, // Maliye Bakanı'nın borç dosyası: eşikler, en kısa ara (ay), en az yıllık açık (GSYH payı)
+      cutDefense: 0.02, cutAid: 0.65, cutMonths: 60,
+      slackKnee: 0.08, slackMax: 0.7, slackEff: 0.06, slackTfp: 0.012, slackTax: 0.7, // para darlığı: halkın elindeki para malın bu kadar altına inince satışlar, vergi ve verimlilik düşer
+      hoard: 0.08, hoardGap: 60, hoardKeep: 0.03, // hazine ekonominin bu payını aşınca ve para darsa Maliye Bakanı sorar
+      varPrices: [0.06, 0.03, 0], varPlan: [0.05, 0.03, 0.01, 0], varStag: 0.5, // çeşit ve kalite eksiği: sabit fiyat + merkezî plan rafları en çok ~%86–89 doldurur
+      wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
+    },
     fx: {
       energyMkt0: 820,     // V0.10.2: dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (taban fiyatla milyon $/ay). Sınır satılan MİKTARDADIR:
                            // satış ölçeğe yaklaştıkça ek satış alıcı bulmaz; fiyat ise geliri bire bir değiştirir. V0.10.1'de sınır gelirdeydi (1800) ve

@@ -40,11 +40,12 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 408 test (V0.10.5), tamamı geçmeli; tests/test-results.txt'i günceller (~3–4 dk)
-node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
+node tests/run-tests.cjs          # 459 test (V0.11.1), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/history.cjs            # 21 tarih bandı (GitHub'da 5,7,11 ve 3,21,33); herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (78 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (98 kontrol), JS hatası olmamalı
+python3 tests/ui-harita.py        # V0.11 harita: tıklama, küre, adlar, talep çerçevesi, yedek harita, görüntüler (41 kontrol)
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
 
@@ -104,6 +105,18 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10.5 görünüm: renkler yalnız `styles.css` başındaki değişkenlerden gelir; üstüne ikinci tema katmanı yazılmaz. Metin kontrastı en az 4,5; sarımsı zemin, altın renk, gölge yok. Büyük an sahnesi eski gazete renklerini `#scene.mom` içinde saklar. Görünüm değişince `tests/ui-tema.py` üç çözünürlükte koşulur (commit mesajında `[arayuz]`).
 - V0.10.5 üst çubuk `ui/topbar.js`: yalnız okur; ek bilgi değerin yanında, işaret her zaman yazılır. Döviz tahmini `Forecast.nextRes` (ortak `F.step` çekirdeği ve KGB gideri), ay, politika, rezerv ya da etkin anlaşma maddesi değişince hesaplanır; çizimde yeni tahmin çalıştırılmaz. Dökümler `Advisor.breakdown` içindedir.
 - V0.10.5 simülasyona dokunmaması gereken güncelleme `tools/compare-sim.cjs` ile önceki etikete karşı denetlenir.
+- V0.11 harita: ortak mantık `ui/maplogic.js` (renk, yazı, bölge satırı, talep, cephe), WebGL çizimi `ui/mapgl.js`, yedek SVG `ui/map.js`; yeni bilgi önce `maplogic`'e yazılır, iki çizim de onu okur. WebGL açılmazsa, ekran kartı hızlandırması yoksa ya da bağlam kaybolursa SVG devreye girer. GitHub testleri WebGL için `window.CW_HARITA_ZORLA` kullanır.
+- V0.11 harita verisi (`data/geo.js`, `data/regions.js`) yalnız çizim içindir: simülasyon okumaz, kayda yazılmaz (testi var). Bölge ve merkez kaydı yalnız `ok: 1` ise gösterilir; `ok` ancak `docs/BOLGE_DOGRULAMA_0.11.md`'ye kaynak yazılınca konur. `bas` yılından önce talep yazılmaz.
+- V0.11 ülke adları ekran kartında çizilir (`ui/mapglyph.js` harf dokusu, `mapgl.js` harf tamponu): 2D canvas'a harf harf yazı eklenmez, tampon yalnız sahiplik ya da ad değişince kurulur. Ticaret hattı yalnız `live` ve bozulmamış maddeden, from/to arasında (`MapLogic.flows`); uzaktan en çok 12.
+- V0.11 harita boştayken çizim yapmaz; ay geçişinde yalnız renk ve gerekiyorsa el değiştiren toprağın adı yenilenir. Harita değişince `tests/ui-harita.py` koşulur; kare hızı GitHub'da ölçülmez. V0.11.1'de kullanıcının bilgisayarında "Harita hız testi" ile ölçüldü: adlar açık ortalama 60, en yavaş 59; adlar kapalı 60 ve 60 kare/sn (1140×788, AMD Radeon Graphics, D3D11); hedef 55/45. Harita çizimi değişirse bu değerlerle karşılaştırılır.
+- V0.11.1 tekrarı azaltan araçlar (`sim/orders.js`, `ui/ordersui.js`): `CW.Orders` yeni kural koymaz; yalnız `Dp.act`, `Dp.propose`, `Dp.proposeStatus` ile, aynı bedelle çalışır, rastgelelik kullanmaz. Yetki dışı adımlar `O.askFor` içindedir. `CW.Pace` yalnız okur: yeni önemli gelişme türü `Pace.why` içine eklenir. Kuruluş gerekçesi `Dp.orgWhy`, karar hesabı `Dp.orgUtility` ile aynı kalmalı (testi var). Hamle sınırı ya da bekleme eklenmez.
+- V0.11.1 kalıcı kurallar `CW.Rules` (`sim/rules.js`, `ui/rulesui.js`): kapalı başlar, kapalıyken oyun değişmez; kritik dosya hiçbir kurala girmez. Yeni rutin dosya türü `Rules.K` içine eklenir.
+- V0.11.1 yardım: `Dp.ONCE` türleri (aid, mil_aid) aynı ülkeye iki kez ödenmez (`Dp.supersede`). İmzadan önceki bedel yalnız `Dp.costOf`, döküm `Dp.aidRows` ile yazılır. Derinlik dökümü `Dp.depthView`; aynı taslağın maddeleri yalnız stratejik ortaklıkta sayılır.
+- V0.11.1 yardım kesintisi: süren yardımı küçülten imzanın bedeli yalnız `Dp.cut` ile hesaplanır, `Dp.cuts` ile önceden yazılır; `Dp.sign`'ın `own` parametresi yalnız oyuncunun bedelini gördüğü imzada verilir, ötekiler sırada bekler. Bitecek yardımlar `Dp.aidEnding`, uzatma metni `Renew.leanTxt`.
+- V0.11.1 Washington kuralının önerilen sınırı `Influence.faDef`; uzatma kuralında hazır seçim yardımsızdır (`i: 1`), eski kayıttaki `i: 0` yardımlı kalır.
+- V0.11.1 ticaret: blok üyeliği hacmi ya da dövizi azaltmaz; yakınlaşma toplam kazancı düşürmez (testi var).
+- V0.11.1 düşük savunma `Influence.prot` (`s.prot`, `TUNE.prot`): alan yalnız eşiğin altında oluşur; varsayılan oyunda hiç oluşmaz (testi var).
+- V0.11.1 sonuç ekranları `ui/resultui.js` yalnız okur: `Loop.finished`, `Loop.split`. Komşu tonları ve küçük ülke kuralı `MapLogic.shades/small/nameUp`; ton farkı lejanta yazılmaz.
 - V0.10.4 fotoğraflar `src/img/*.webp` (960 px, gömülü toplam en çok 1,2 MB); resimde yazı olmaz, orijinal PNG depoya konmaz.
 - V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.

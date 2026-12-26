@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..', 'src'), bad = [];
 // Gerekçeli istisnalar: açıklama düzyazıdır, yutulmuş kod değildir (dosya + açıklamanın başı)
 const ALLOW = [['sim/diplomacy.js', 'V0.8.1: tahmini evet oranı'], ['sim/plan.js', 'V0.9 (§14.2): init=true'], ['sim/warn.js', 'Eşiğe kalan süre'], ['ui/app.js', 'Kullanım: if (!U.conf']];
-const walk = d => fs.readdirSync(d).forEach(f => { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.js$/.test(f) && !/portrait-assets/.test(f)) scan(p); });
+const walk = d => fs.readdirSync(d).forEach(f => { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.js$/.test(f) && !/portrait-assets|earcut/.test(f)) scan(p); });
 function commentStart(line) { // dize ve düzenli ifade dışındaki ilk '//'
   let q = null;
   for (let i = 0; i < line.length - 1; i++) {

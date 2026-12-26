@@ -40,21 +40,21 @@
   A.trend = function (s, key, n) { var st = s.stats; n = n || 3; if (st.length < 2) return 0; var a = st[Math.max(0, st.length - 1 - n)], b = st[st.length - 1]; return (b[key] || 0) - (a[key] || 0); };
   // Ruble yazımı: 1 milyarın altı milyonla
   A.rub = function (v, sg) { var a = Math.abs(v), z = a < 0.0005; return (z ? '' : v < 0 ? '−' : sg ? '+' : '') + (a < 0.9995 ? CW.fmt(a * 1000) + ' mn ₽' : CW.fmt(a, 1) + ' mlr ₽'); };
-  A.KEYS = { res: 'Döviz', gr: 'Büyüme', sat: 'Memnuniyet', ps: 'Parti desteği', ctl: 'Devlet kontrolü', ten: 'Gerilim', soft: 'Çekicilik', bal: 'Bütçe (aylık)', shelf: 'Raf doluluğu', cap: 'Devlet aygıtı' };
+  A.KEYS = { res: 'Döviz', gr: 'Büyüme', sat: 'Memnuniyet', ps: 'Parti desteği', ctl: 'Devlet kontrolü', ten: 'Gerilim', soft: 'Çekicilik', bal: 'Hazine ve bütçe (aylık)', shelf: 'Raf doluluğu', cap: 'Devlet aygıtı' };
   A.breakdown = function (s, key) {
     var e = s.econ, B = e.budget, rows = [], note = '', lead = '', link = 'economy';
     var row = function (l, v, cls) { rows.push([l, v, cls || '']); };
     switch (key) {
       case 'bal': // V0.10.5: aylık, bütün kalemler
         var RN = { turnover: 'Dolaylı vergiler (devir vergisi)', profit: 'İşletme kârları', income: 'Gelir vergisi', socialIns: 'Sosyal sigorta', private: 'Özel sektör', trade: 'Dış ticaret', republics: 'Yeni cumhuriyetler' };
-        var XN = { invest: 'Devlet yatırımı', defense: 'Savunma', social: 'Eğitim, sağlık, emeklilik', science: 'Bilim', subsidy: 'Gıda/tarım sübvansiyonu', admin: 'Yönetim', allies: 'Müttefikler ve dış yardım', culture: 'Kültür', intel: 'İstihbarat', interest: 'İç borç faizi', programs: 'Devlet programları', jamming: 'Radyo karıştırma', unionAdmin: 'Birlik yönetimi', insurgency: 'İsyanla mücadele', autoProg: 'Fazla gelirden konut ve tüketim', repTransfer: 'Yeni cumhuriyetlere aktarım', repSec: 'Yeni cumhuriyetlerde güvenlik' };
+        var XN = { invest: 'Devlet yatırımı', defense: 'Savunma', social: 'Eğitim, sağlık, emeklilik', science: 'Bilim', subsidy: 'Gıda/tarım sübvansiyonu', admin: 'Yönetim', allies: 'Müttefikler ve dış yardım', culture: 'Kültür', intel: 'İstihbarat', interest: 'İç borç faizi', programs: 'Devlet programları', projects: 'Yatırım projeleri', jamming: 'Radyo karıştırma', unionAdmin: 'Birlik yönetimi', insurgency: 'İsyanla mücadele', autoProg: 'Fazla gelirden konut ve tüketim', repTransfer: 'Yeni cumhuriyetlere aktarım', repSec: 'Yeni cumhuriyetlerde güvenlik' };
         var list = function (o, N, pre, sg) { Object.keys(o).filter(function (k) { return Math.abs(o[k]) / 12 >= 0.0005; }).sort(function (a, b) { return o[b] - o[a]; }).forEach(function (k) { var v = o[k] * sg; row(pre + (N[k] || k), A.rub(v / 12, true), v >= 0 ? 'pos' : 'neg'); }); };
         list(B.rev, RN, 'Gelir: ', 1); list(B.exp, XN, 'Gider: ', -1);
         lead = 'Aylık net denge ' + A.rub(B.bal / 12, true) + ': gelir ' + A.rub(B.R / 12) + ', gider ' + A.rub(B.X / 12) + '. ' + (e.treasury > 0.0005 ? 'Hazinede ' + A.rub(e.treasury) + ' var.' : 'Biriken iç borç ' + A.rub(e.domDebt || 0) + '.');
         note = 'Kalemler aylıktır. Açık para basarak ya da borçla kapanır; ikisi de enflasyon veya faiz yükü getirir.' + ((e.blackMkt || 0) > 0.01 ? ' Karaborsa devir vergisinin %' + CW.ek(CW.fmt(e.blackMkt * 100), 'sini') + ' yutuyor.' : ''); break;
       case 'res': // V0.10.5: aylık
         var T = e.trade || {}, usd = function (v) { return CW.sgn(v, Math.abs(v) < 10 ? 1 : 0) + ' mn $'; };
-        [['Enerji ihracatı', T.energyExp, 1], ['Hammadde ihracatı', T.rawExp, 1], ['Makine ve işlenmiş mal ihracatı', T.mfgExp, 1], ['Silah ihracatı', T.armsExp, 1], ['Büyük projelerin getirisi', T.projExp, 1], ['Anlaşmalardan ihracat', T.treatyExp, 1], ['Etki alanından döviz', e.blocFx || 0, 1], ['Anlaşmalardan ithalat', T.treatyImp, -1], ['Tahıl ithalatı', T.grainImp, -1], ['Makine ithalatı', T.machImp, -1], ['Tüketim malı ithalatı', T.consImp, -1], ['Gizli programlar (KGB)', T.covert, -1], ['Dış borç servisi', T.debtServ, -1]].forEach(function (x) { if (x[1] && Math.abs(x[1]) >= 1) { var v = x[1] / 12 * x[2]; row(x[0], usd(v), v > 0 ? 'pos' : 'neg'); } });
+        [['Enerji ihracatı', T.energyExp, 1], ['Hammadde ihracatı', T.rawExp, 1], ['Makine ve işlenmiş mal ihracatı', T.mfgExp, 1], ['Silah ihracatı', T.armsExp, 1], ['Büyük projelerin getirisi', T.projExp, 1], ['Yurt dışı tesislerin getirisi', T.invExp, 1], ['Anlaşmalardan ihracat', T.treatyExp, 1], ['Etki alanından döviz', e.blocFx || 0, 1], ['Anlaşmalardan ithalat', T.treatyImp, -1], ['Tahıl ithalatı', T.grainImp, -1], ['Makine ithalatı', T.machImp, -1], ['Tüketim malı ithalatı', T.consImp, -1], ['Gizli programlar (KGB)', T.covert, -1], ['Dış borç servisi', T.debtServ, -1]].forEach(function (x) { if (x[1] && Math.abs(x[1]) >= 1) { var v = x[1] / 12 * x[2]; row(x[0], usd(v), v > 0 ? 'pos' : 'neg'); } });
         if ((e.energyMkt || 1) < 0.95) row('Dünya enerji pazarının doygunluğu', 'satışın %' + CW.ek(CW.fmt((1 - e.energyMkt) * 100), 'si') + ' alıcı bulamıyor', 'neg');
         if (e.autoImp > 0) row('İthalatın içinde bakanlığın fazladan alımı', CW.fmt(e.autoImp / 12) + ' mn $');
         if (s.flags.importFreeze !== undefined && s.t < s.flags.importFreeze) row('İthalat kısıntısı', CW.ek(CW.dateStr(s.flags.importFreeze), 'e') + ' kadar', 'neg');
@@ -65,6 +65,7 @@
         if (SP.money > 0.0005) row('Azaltan: halkın elinde mala göre fazla para', pt(SP.money), 'neg');
         if (SP.food > 0.0005) row('Azaltan: gıda eksiği', pt(SP.food), 'neg');
         if (SP.goods > 0.0005) row('Azaltan: enerji kısıntısı', pt(SP.goods), 'neg');
+        if (SP.variety > 0.0005) row('Azaltan: çeşit ve kalite eksiği (sabit fiyat, merkezî plan)', pt(SP.variety), 'neg');
         if (e.policy.wages > 0) row('Azaltan: ücret artışı', 'fazla parayı her ay büyütüyor', 'neg');
         if (e.consImpR > 0.0005) row('Artıran: ithal tüketim malı', '+' + A.rub(e.consImpR / 12) + '/ay', 'pos');
         if (e.cashBack > 0.0005) row('Artıran: ithal malın satışıyla geri çekilen para', '+' + A.rub(e.cashBack / 12) + '/ay', 'pos');
@@ -78,6 +79,7 @@
         row('Sistem verimliliği', CW.fmt(e.sysEff || 1, 2)); row('Yatırım payı', CW.pct(e.policy.invest + 0.2, 0));
         if ((e.shock || 0) > 0.005) row('Reform geçiş şoku', CW.pct(-e.shock), 'neg');
         if (e.energyCon < 1) row('Enerji kısıntısı', CW.pct(e.energyCon - 1), 'neg');
+        if ((e.slackDrag || 0) > 0.002) row('Para darlığı: mal satılamıyor', CW.pct(-e.slackDrag), 'neg');
         if ((e.shortDrag || 0) > 0.002) row('Kıtlık: düşen çalışma isteği' + ((e.shortAcc || 0) > 1 ? ' (' + CW.fmt(e.shortAcc, 1) + ' yıldır kronik)' : ''), CW.pct(-e.shortDrag), 'neg');
         if (e.ceil && e.catchRatio > e.ceil) row('Sistem tavanı aşıldı', 'verimlilik geriliyor', 'neg');
         if (CW.Cap.speed(s) < 1) row('Devlet aygıtı yavaşlığı', CW.pct(CW.Cap.speed(s) - 1), 'neg');

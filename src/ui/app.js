@@ -60,7 +60,7 @@
       '<h3>İktidar geçişi: kimi destekliyorsunuz?</h3><div class="leaders">' + D.leaderChoices.map(function (l) { var c = D.characters.filter(function (x) { return x.id === l.id; })[0]; return '<div class="lc' + (pick === l.id ? ' on' : '') + '" data-a="pickLeader" data-v="' + l.id + '"><div class="lcpt">' + CW.Portrait.char(null, c, 54, 66) + '</div><h4>' + c.name + '</h4><div class="muted">' + c.note + ' · ' + (1953 - c.born) + ' yaşında</div><p class="small">' + l.pitch + '</p><div class="small">Başlangıç gücü: <b>' + l.power + '</b></div></div>'; }).join('') + '</div>' +
       '<div class="row" style="margin-top:14px"><label class="small">Dünya tohumu <input type="number" id="seedIn" value="' + seed + '" style="width:110px"></label><span class="sp"></span><button class="tbtn primary" data-a="newGame" style="height:36px;padding:0 18px">Yönetimi devral</button></div>' +
       '<h3>Kayıtlı oyunlar</h3><div class="row">' + (slots || '<span class="muted">Kayıt yok.</span>') + '<label class="btn sec">Dosyadan yükle<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label></div>' +
-      '<p class="muted small" style="margin-top:18px">Kısayollar: Boşluk = ayı ilerlet · Esc = paneli kapat · fare tekerleği = yakınlaştır · çift tıklama = yakınlaştır. Portreler yapay zekâ ile üretilmiş temsili illüstrasyonlardır, arşiv fotoğrafı değildir (Portre Paketi V2.0). Harita: Natural Earth 1:110m (kamu malı) üzerinden world-atlas (ISC); 1953 sınırları şematik olarak uyarlanmıştır.</p></div></div>';
+      '<p class="muted small" style="margin-top:18px">Kısayollar: Boşluk = ayı ilerlet · Esc = paneli kapat · fare tekerleği = yakınlaştır · çift tıklama = yakınlaştır. Portreler yapay zekâ ile üretilmiş temsili illüstrasyonlardır, arşiv fotoğrafı değildir (Portre Paketi V2.0). Harita: Natural Earth 1:10m sınırları ve gölgeli kabartması (kamu malı); üçgenleme earcut (ISC). 1953 sınırları şematik olarak uyarlanmıştır.</p></div></div>';
     $('start').classList.add('open');
     U.runHooks('start');
   };
@@ -129,7 +129,7 @@
     U.auto = setInterval(function () { if ($('modal').classList.contains('open') || (U.s && U.s.decisions.some(function (d) { return d.critical; }))) return; U.advance(); }, 1400);
     U.renderTop();
   };
-  U.stopAuto = function () { if (U.auto) { clearInterval(U.auto); U.auto = null; } U.renderTop(); };
+  U.stopAuto = function () { U.until = null; if (U.auto) { clearInterval(U.auto); U.auto = null; } U.renderTop(); };
   // Aylık değerlendirme: engellemeyen kart (sıradan ayları pencereyle kesmez)
   U.reviewCard = function () {
     var s = U.s, R = s.review; if (!R) return;
@@ -149,14 +149,15 @@
   U.decision = function (id) {
     var s = U.s, d = s.decisions.filter(function (x) { return x.id === id; })[0]; if (!d) return U.closeModal();
     var opts = CW.Events.options(s, d), extra = '';
-    if (d.prop) { extra = '<div class="card"><b>Teklif edilen maddeler</b><ul class="small">' + d.prop.clauses.map(function (c) { return '<li>' + E(CW.Diplomacy.clauseText(s, c)) + '</li>'; }).join('') + '</ul><div class="muted">Dışişleri değerlendirmesi: ' + (d.advice > 3 ? 'çıkarımıza' : d.advice < -3 ? 'maliyetli' : 'dengeli') + ' (' + CW.fmt(d.advice) + ')</div></div>'; }
+    if (d.prop) { extra = '<div class="card"><b>Teklif edilen maddeler</b><ul class="small">' + d.prop.clauses.map(function (c) { return '<li>' + E(CW.Diplomacy.clauseText(s, c)) + '</li>'; }).join('') + '</ul>' + U.dealLines(s, d.prop) + U.costLine(s, d.prop) + '<div class="muted">Dışişleri değerlendirmesi: ' + (d.advice > 3 ? 'çıkarımıza' : d.advice < -3 ? 'maliyetli' : 'dengeli') + ' (' + CW.fmt(d.advice) + ')</div></div>'; }
     if (d.kind === 'war') { var w = s.wars.filter(function (x) { return x.id === d.war; })[0]; if (w) extra = U.warCard(s, w); }
     $('modal').innerHTML = '<div class="dlg"><header><h2>' + E(d.title) + '</h2>' + (d.critical ? '' : '<button class="x" data-a="closeModal" title="Kapat">' + I('close', 16) + '</button>') + '</header><div class="body">' +
       (d.critical ? '<span class="stamp">KRİTİK DOSYA</span>' : '<span class="stamp calm">KARAR DOSYASI</span>') + '<span class="ddate">' + CW.dayStr(d.t, d.day) + '</span>' +
       U.figStrip(s, d) + '<p class="lead">' + E(d.text) + '</p>' + extra + '<div class="muted small">' + (d.critical ? 'Zaman bu dosya karara bağlanana kadar durdu.' : 'Son tarih: ' + CW.dateStr(d.deadline) + ' — süre dolarsa bakanlığın varsayılan önerisi uygulanır.') + '</div>' +
       (U.meetBtn && CW.Alliance && CW.Alliance.OPT[d.ev] ? '<div class="row">' + U.meetBtn('dec:' + d.id + ':' + Object.keys(CW.Alliance.OPT[d.ev])[0], 'Prezidyum\'u topla') + '</div>' : '') +
       opts.map(function (o, i) { return '<button class="opt' + (o.danger ? ' danger' : '') + '" data-a="choose" data-id="' + d.id + '" data-v="' + i + '"' + (o.why ? ' disabled' : '') + '>' + E(o.t) + (o.now ? '<small>Şimdi: ' + E(o.now) + '</small>' : '') + (o.later ? '<small>Uzun vadede: ' + E(o.later) + '</small>' : '') + (o.who ? '<small>Prezidyum\'da: ' + E(o.who) + '</small>' : '') + (o.why ? '<small>' + E(o.why) + '</small>' : '') + '</button>'; }).join('') + '</div></div>';
-    var rt = CW.Routine && CW.Routine.offer(s, d); // V0.10: rutin dosyayı devret
+    var rb = U.ruleBox ? U.ruleBox(s, d) : ''; if (rb) $('modal').querySelector('.opt').insertAdjacentHTML('beforebegin', rb); // V0.11.1: kalıcı kural
+    var rt = !rb && !(CW.Rules && CW.Rules.of(d)) && CW.Routine && CW.Routine.offer(s, d); // V0.10: rutin dosyayı devret
     if (rt) $('modal').querySelector('.body').insertAdjacentHTML('beforeend', '<div class="card small">Bu dosyaya son ' + rt.n + ' kez aynı cevabı verdiniz: <b>' + E(rt.a) + '</b>. ' + U.btn('Bundan sonra ' + rt.who + ' böyle yanıtlasın', 'routOn', { v: d.ev, id: d.id }, null, 'sm sec') + '</div>');
     $('modal').classList.add('open');
     s.notes.forEach(function (n) { if (n.link === 'decision:' + id) n.read = true; });
@@ -238,6 +239,8 @@
     if (p[0] === 'war') return U.open('war', { id: p[1] });
     if (p[0] === 'warn' && U.openWarn) return U.openWarn(link.slice(5));
     if (p[0] === 'treaties') { U.tab.dip = 'treaties'; return U.open('diplomacy'); }
+    if (p[0] === 'orders') { U.tab.dip = 'orders'; return U.open('diplomacy'); } // V0.11.1
+    if (p[0] === 'invest') { U.tab.eco = 'proj'; return U.open('economy'); }
     if (p[0] === 'orgs') { U.tab.dip = 'orgs'; return U.open('diplomacy'); }
     if (p[0] === 'chronicle') { U.tab.power = 'leaders'; return U.open('power'); }
     if (p[0] === 'book' && U.book) return U.book(p[1]);
@@ -256,7 +259,7 @@
     var a = el.dataset.c; if (a && U.H[a]) U.H[a](el, e);
   };
   // V0.8.8: günlüğe yazılmayan (yalnızca gezinme/önizleme) eylemler
-  U.LOG_SKIP = ['nav', 'tab', 'goLink', 'budGo', 'planO', 'planA', 'warnImp', 'book', 'bookSec', 'bookClose', 'plogCopy', 'plogSave', 'plogSend', 'plogToggle'];
+  U.LOG_SKIP = ['nav', 'proj', 'ecoShow', 'mapBench', 'mapBenchCopy', 'tab', 'goLink', 'budGo', 'planO', 'planA', 'warnImp', 'book', 'bookSec', 'bookClose', 'plogCopy', 'plogSave', 'plogSend', 'plogToggle'];
   // V0.8.8: sayfa içi onay penceresi. window.confirm yayınlanan sayfada (sandbox) çalışmaz.
   // Kullanım: if (!U.conf('…')) return;  İlk çağrı pencereyi açar ve false döner; "Evet" denince aynı eylem yeniden çalışır ve bu kez true döner.
   U.conf = function (msg) {
@@ -301,8 +304,10 @@
   H.mode = function (el) { CW.Map.setMode(el.dataset.v); };
   H.legendToggle = function () { CW.Map.legendMin = !CW.Map.legendMin; CW.Map.legend(); };
   H.repMetric = function (el) { CW.Map.repMetric = el.dataset.v; CW.Map.recolor(); };
-  H.zoomIn = function () { var r = $('map').getBoundingClientRect(); CW.Map.zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1.5); };
-  H.zoomOut = function () { var r = $('map').getBoundingClientRect(); CW.Map.zoomAt(r.left + r.width / 2, r.top + r.height / 2, 1 / 1.5); };
+  H.zoomIn = function () { CW.Map.zoom(1.5); };
+  H.proj = function (el) { CW.MapGL.setT(+el.dataset.v); };
+  H.ecoShow = function (el) { CW.MapGL.toggle(el.dataset.v); CW.Map.legend(); };
+  H.zoomOut = function () { CW.Map.zoom(1 / 1.5); };
   H.zoomFit = function () { CW.Map.fitWorld(); };
   H.advance = function () { U.advance(); };
   H.auto = function () { U.toggleAuto(); };
@@ -312,9 +317,11 @@
   H.reviewClose = function () { $('review').hidden = true; };
   H.reviewPref = function (el) { U.showReview = el.checked; try { localStorage.setItem('sogukSavas.review', el.checked ? '1' : '0'); } catch (e) { } };
   H.choose = function (el) {
+    var dc = U.s.decisions.filter(function (x) { return x.id === el.dataset.id; })[0], tick = dc && U.ruleTick && U.ruleTick[dc.id], rk = tick ? CW.Rules.learn(U.s, dc, +el.dataset.v) : null, ri = rk ? CW.Rules.pickOf(U.s, dc, +el.dataset.v) : 0;
     var r = CW.Events.choose(U.s, el.dataset.id, +el.dataset.v);
     if (!r.ok) return U.toast(r.msg, 'bad');
     U.closeModal();
+    if (tick) { delete U.ruleTick[dc.id]; var rr = rk ? CW.Rules.set(U.s, rk, true, ri) : CW.fail('Bu cevap kalıcı kural olamaz; yalnız bu dosya kapandı.'); if (rk) CW.Rules.month(U.s); U.toast(rr.msg, rr.ok ? 'good' : 'bad'); }
     if (r.draft) { U.draft = CW.deep(r.draft); U.draft.name = U.draft.name || ''; U.tab.dip = 'editor'; U.open('diplomacy'); }
     U.res(r);
     if (U.s.phase === 'over') return;
@@ -326,7 +333,7 @@
   H.routOn = function (el) { var r = CW.Routine.delegate(U.s, el.dataset.v); if (r.ok) { U.closeModal(); CW.Routine.month(U.s); } U.res(r); };
   H.routOff = function (el) { U.res(CW.Routine.recall(U.s, el.dataset.v)); };
   U.routBlock = function (s) {
-    if (!CW.Routine) return ''; var v = CW.Routine.view(s), h = '<h3>Bakanlığa devredilen dosyalar</h3>';
+    if (!CW.Routine) return ''; var v = CW.Routine.view(s), h = '<h3>Bakanlığa devredilen dosyalar</h3>'; if (!v.list.length && !v.log.length) return ''; // V0.11.1: yerini kalıcı kurallar aldı
     h += v.list.length ? v.list.map(function (x) { return '<div class="card small"><b>' + E(x.title) + '</b> · ' + E(x.who) + '<br>Cevap: ' + E(x.a) + ' <span class="muted">(' + x.n + ' dosya kapatıldı)</span> ' + U.btn('Yeniden bana sor', 'routOff', { v: x.ev }, null, 'sm sec') + '</div>'; }).join('') : '<p class="muted small">Devredilen dosya yok. Aynı rutin dosyaya iki kez üst üste aynı cevabı verirseniz karar penceresinde devretme düğmesi çıkar.</p>';
     if (v.log.length) h += '<details><summary class="small">Bakanlıkların kapattığı dosyalar</summary>' + v.log.map(function (l) { return '<div class="small"><span class="muted">' + CW.dateStr(l.t) + '</span> ' + E(l.txt) + '</div>'; }).join('') + '</details>';
     return h;

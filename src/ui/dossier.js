@@ -55,7 +55,7 @@
     var c = s.countries[a.id]; if (!c) return { title: 'Ülke', html: 'Bulunamadı' };
     if (!c.alive) return { title: c.name, html: '<p class="muted">Bu devlet artık mevcut değil.</p>' };
     if (c.id === 'SU') return S.ussr(s);
-    var T = U.tabs('dos', [['sum', 'Özet'], ['neg', 'Müzakere'], ['act', 'Eylemler'], ['int', 'İstihbarat']]), h = T.html, pf = CW.World.profile(s, c.id), R = s.rel[c.id];
+    var T = U.tabs('dos', [['sum', 'Özet'], ['neg', 'Müzakere'], ['act', 'Eylemler']].concat(c.id === 'USA' ? [] : [['inv', 'Yatırım']]).concat([['int', 'İstihbarat']])), h = T.html, pf = CW.World.profile(s, c.id), R = s.rel[c.id];
     var lname = c.id === 'USA' && s.us && s.us.presName ? s.us.presName : c.leader; // V0.8.5: ABD için ad ve portre aynı kaynaktan (s.us)
     var head = '<div class="dhead">' + ((c.gov !== 'democracy' || (CW.Portrait.leaderId && CW.Portrait.leaderId(s, c.id))) && c.leader ? '<div class="lpt">' + CW.Portrait.leader(s, c.id, 40, 48) + '</div>' : '') + '<div class="dmeta"><b>' + E(U.govName(c.gov)) + '</b>' + (c.leader ? ' · ' + E(lname) : '') + '<br>Moskova ile: <b>' + CW.World.statusName(c.suStatus) + '</b> · ' + E(MC.BLOC_NAMES[MC.bloc(s, c.id)]) + '</div></div>';
     if (T.cur === 'sum') {
@@ -84,15 +84,17 @@
       h += '<h3>Ticaret ve anlaşmalar</h3>' + (pf.treaties.length ? pf.treaties.map(function (t) { return '<div class="small">' + E(t.name) + ' <span class="muted">(' + CW.dateStr(t.start) + ')</span></div>'; }).join('') : '<div class="small muted">SSCB ile yürürlükte anlaşma yok.</div>') + (pf.orgs.length ? '<div class="small"><span class="muted">Kuruluşlar:</span> ' + pf.orgs.map(E).join(', ') + '</div>' : '');
       h += '<div class="row" style="margin-top:8px">' + btn('Müzakereye aç', 'tab', { k: 'dos', v: 'neg' }, null, 'sm') + btn('Anlaşma masası', 'treatyWith', { id: c.id }, null, 'sm sec') + btn('Haritada göster', 'focus', { v: c.terr[0] || '' }, c.terr.length ? null : 'Toprağı yok', 'sm sec') + '</div>';
     }
+    if (T.cur === 'inv') h += U.investCountry(s, c);
     if (T.cur === 'neg') {
-      h += '<p class="small">Her madde bu ülkenin gözünden değerlendirilir (çıkar profili, güven, geçmiş). Maddeleri seçip anlaşma masasında birleştirebilir, başka ülkeleri de ekleyebilirsiniz.</p>';
-      h += pf.topics.map(function (tp, i) { return '<div class="topic"><span class="st ' + tp.st + '">' + { open: 'açık', cond: 'koşullu', closed: 'kapalı' }[tp.st] + '</span><span class="tt">' + E(tp.text) + (tp.st === 'closed' && !tp.reason && tp.why ? '<small class="muted"><br>' + E(tp.why) + '</small>' : '') + '</span><span class="muted small">' + CW.sgn(tp.v) + '</span>' + btn('Ekle', 'topic', { id: c.id, v: i }, tp.reason || null, 'sm sec') + '</div>'; }).join('');
+      h += '<p class="small">Her madde bu ülkenin gözünden değerlendirilir (çıkar profili, güven, geçmiş). Seçtiğiniz maddeler alttaki taslakta birikir; başka ülke eklemek için masayı açın.</p>' + U.orderLine(s, c);
+      h += pf.topics.map(function (tp, i) { return '<div class="topic"><span class="st ' + tp.st + '">' + { open: 'açık', cond: 'koşullu', closed: 'kapalı' }[tp.st] + '</span><span class="tt">' + E(tp.text) + (tp.st === 'closed' && !tp.reason && tp.why ? '<small class="muted"><br>' + E(tp.why) + '</small>' : '') + '</span><span class="muted small">' + CW.sgn(tp.v) + '</span>' + (U.inDraft(c.id, tp.cl) >= 0 ? btn('Eklendi', 'topic', { id: c.id, v: i }, null, 'sm') : btn('Ekle', 'topic', { id: c.id, v: i }, tp.reason || null, 'sm sec')) + '</div>'; }).join('');
       h += '<div class="muted small" style="margin-top:4px">Açık: kendi başına kabul edilebilir. Koşullu: karşılığında bir şey ister. Kapalı: karşılığında ne verirseniz verin şu an reddeder; önce koşul değişmeli.</div>';
       if (c.id !== 'USA') {
-        h += U.statusBlock(s, c);
+        h += U.depthBlock(s, c) + U.statusBlock(s, c);
         var my = Object.values(s.orgs).filter(function (o) { return o.active && o.leader === 'SU'; });
         if (my.length) h += '<h3>Kuruluşa davet</h3>' + my.map(function (o) { var m = Dp.membership(s, o.id, c.id); return '<div class="small">' + btn(E(o.name) + ' (fayda ' + CW.fmt(Dp.orgUtility(s, c.id, o)) + ')', 'orgInv2', { k: o.id, v: c.id }, m.canJoin ? null : m.reason, 'sm sec') + ' ' + E(m.reason) + '</div>'; }).join('');
       }
+      h += U.draftBar(s, c.id);
     }
     if (T.cur === 'act') {
       h += '<p class="small">Aynı ay içinde istediğiniz kadar eylem yapabilirsiniz. Maliyetler gerçektir: döviz, güven, komşuların ve Washington\'ın tepkisi.</p>';
@@ -118,12 +120,7 @@
     }
     return { title: c.name, html: h };
   };
-  H.topic = function (el) {
-    var s = U.s, id = el.dataset.id, pf = CW.World.profile(s, id), tp = pf.topics[+el.dataset.v]; if (!tp) return;
-    if (!U.draft || U.draft.parties.indexOf(id) < 0) U.draft = { parties: ['SU', id], clauses: [], months: 60, name: '' };
-    var cl = CW.deep(tp.cl); delete cl.special; cl.phase = 0; U.draft.clauses.push(cl); U.dEval = Dp.evaluate(s, U.draft);
-    U.tab.dip = 'editor'; U.open('diplomacy'); U.toast('Madde anlaşma taslağına eklendi', 'good');
-  };
+  // V0.11.1: maddeyi ekleme/çıkarma ve taslak satırı ui/ordersui.js'te; ekran değişmez
 
   // ---------- Sömürge ----------
   S.colony = function (s, a) {

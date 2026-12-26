@@ -13,7 +13,9 @@ const imgDir = path.join(src, 'img'), img = {};
 for (const f of fs.readdirSync(imgDir).filter(f => f.endsWith('.webp')).sort()) img[f.slice(0, -5)] = 'data:image/webp;base64,' + fs.readFileSync(path.join(imgDir, f)).toString('base64');
 const imgJs = '/* ---- img ---- */\nCW.MOMENT_IMG = ' + JSON.stringify(img) + ';';
 if (imgJs.length > 1.2e6) throw new Error('Büyük an fotoğrafları 1,2 MB sınırını aşıyor: ' + imgJs.length);
-html = html.replace(block, () => '<script>\n' + js + '\n' + imgJs + '\n</script>');
+// V0.11: harita kabartması (Natural Earth, kamu malı) gömülür
+const relief = '/* ---- map ---- */\nCW.RELIEF = "data:image/webp;base64,' + fs.readFileSync(path.join(src, 'map', 'kabartma.webp')).toString('base64') + '";';
+html = html.replace(block, () => '<script>\n' + js + '\n' + imgJs + '\n' + relief + '\n</script>');
 fs.mkdirSync(path.join(__dirname, '..', 'dist'), { recursive: true });
 const out = path.join(__dirname, '..', 'dist', 'soguk-savas.html');
 fs.writeFileSync(out, html);
