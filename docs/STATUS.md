@@ -1,4 +1,10 @@
-# Durum (STATUS) — V0.11.1
+# Durum (STATUS) — V0.11.2 (geliştiriliyor)
+
+## V0.11.2, birinci parça — 26 Aralık 2026 (`v0.11.2` dalında, onay bekliyor)
+
+Büyüyen sanayi mal ister: metal, tahıl ve uranyum ihtiyacı, eksik kartı ve üç çözüm. Ayrıntı ve ölçüm: [V0.11.2_CHANGELOG.md](V0.11.2_CHANGELOG.md).
+
+Birim 468/468, arayüz 102/102. Tarih bantları: 3, 21, 33 takımı 21/21; **5, 7, 11 takımı 19/21** (1989 ABD endeksi 2,43, alt sınır 2,58). 96 oyunluk karşılaştırmada iki sürüm arasında anlamlı fark bulunmadı; açık madde olarak duruyor.
 
 ## V0.11.1 — 25 Aralık 2026 (`main`'de; 26 Aralık 2026'da yayımlandı, [Release v0.11.1](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.1))
 
