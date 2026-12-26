@@ -234,8 +234,8 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 - İhtiyaç = üretimin payları × yıllık malzeme tasarrufu. Elektronik payı tüketim sanayisi ile bilgisayar düzeyinin çarpımıdır.
 - Yerli metal, ağır sanayi sermayesiyle ve oyuncunun açtığı madenlerle büyür. Madenler yıllar içinde fakirleşir.
 - Ticaretle gelen malın yalnız yarısı metal sayılır. Karşılığında verilen makine ağır sanayinin yatırımından eksilir. Eksiği kapatan metal ayrıca üretim primi vermez.
-- Bakanlık ihtiyacın en çok %8'ini dünya pazarından alır; Amerikan baskısı bu payı daraltır.
-- Kalan eksik 12 aylık ortalamayla ilgili sektörün yatırım verimini düşürür (en çok yarıya). Üretim düşmez, büyümesi yavaşlar.
+- Bakanlık ihtiyacın en çok %11'ini dünya pazarından alır; Amerikan baskısı bu payı daraltır.
+- Kalan eksik 12 aylık ortalamayla ilgili sektörün yatırım verimini düşürür (en çok %30; otomasyonda bunun yarısı). Üretim düşmez, büyümesi yavaşlar.
 - Tahılı bakanlık önceden olduğu gibi dövizle alır. Tahıl eksiği büyümeyi değil kasayı, döviz bitince de rafları etkiler; kart bunu açıkça yazar.
 - Uranyumda Kazakistan 1956'dan, Doğu Almanya ve Çekoslovakya savaş sonrası ortak madenlerden katkı verir; uydu olmaktan çıkarlarsa bu mal kesilir.
 
