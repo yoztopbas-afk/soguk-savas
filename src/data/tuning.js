@@ -52,7 +52,7 @@
       status: 0.5,         // müttefik ve ortakların statüden gelen dövizinin kalan payı (geri kalanı ticarete taşındı)
       statusMonths: 60,    // eski kayıtlarda bu sürede kademeli iner
       machK: 0.6,           // makine kazancının sermayeye dönüşen payı
-      metalOwn: 0.12, metalGap: 0.04, metalMax: 0.03,
+      metalOwn: 0.12, metalMax: 0.03,
       depWarn: 0.15,       // tek ülkenin tedarik payı bunu aşarsa uyarılır
       homeK: 2.2, homeMax: 0.22, /* yurt içi yatırımın ortalama yıllık getirisi bedelin bu payını aşamaz */ same: 0.82, crowd: 14, crowdKnee: 0.02,
       size: 0.03, sizeMin: 60, sizeMax: 1800, usdShare: 0.35,
@@ -66,6 +66,14 @@
       hoard: 0.08, hoardGap: 60, hoardKeep: 0.03, // hazine ekonominin bu payını aşınca ve para darsa Maliye Bakanı sorar
       varPrices: [0.06, 0.03, 0], varPlan: [0.05, 0.03, 0.01, 0], varStag: 0.5, // çeşit ve kalite eksiği: sabit fiyat + merkezî plan rafları en çok ~%86–89 doldurur
       wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
+    },
+    supply: { // V0.11.2: büyüyen sanayi mal ister (sim/supply.js), milyar ₽/yıl — KALİBRASYON
+      heavy: 0.04, defense: 0.03, elec: 0.0055, thrift: 0.014, // metal: ağır sanayi, savunma, elektronik (tüketim sanayisi × bilgisayar düzeyi) payı; yıllık tasarruf
+      metalOwn: 2.1, kaz: 0.25, deplete: 0.02, metalTrade: 0.5, machPay: 0.8, // yerli metal, 1953 (ağır sanayi sermayesiyle büyür); Kazakistan payı; yatakların yıllık fakirleşmesi; ticaretle gelen malın metal payı; karşılığında ağır sanayiden eksilen makine
+      plant: 0.06, plantGrow: 0.08, plantMax: 4, arms: 0.04, uranOwn: 0.05, uranSeen: 0.02, uranTrade: 0.04, uranBloc: { DDR: 0.04, CSK: 0.015 }, uranEnergy: 0.5,
+      buy: 0.08, price: 1.2, // bakanlığın olağan alımı: ihtiyacın payı; dünya fiyatı çarpanı
+      months: 12, slack: 0.01, slowK: 3, slowMax: 0.4, // eksiğin yumuşatma süresi; yatırım verimine etkisi ve tavanı
+      big: { metal: 0.04, grain: 0.06, uran: 0.08 }, lost: 0.03 // kartın açıldığı eksik; tedarikçi kaybı sayılan pay
     },
     fx: {
       energyMkt0: 820,     // V0.10.2: dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (taban fiyatla milyon $/ay). Sınır satılan MİKTARDADIR:

@@ -51,7 +51,8 @@
   Sc.cancel = function (s, id) { var n = s.sci.active.length; s.sci.active = s.sci.active.filter(function (p) { return p.id !== id; }); if (n === s.sci.active.length) return CW.fail('Proje yok'); CW.Economy.computeBudget(s); return CW.ok('Proje durduruldu; harcanan kaynak geri gelmez.'); };
   Sc.setPrio = function (s, f, v) { if (!(f in s.sci.prio)) return CW.fail('Alan yok'); v = +v; if (!(v >= 0 && v <= 5)) return CW.fail('0–5 arası'); s.sci.prio[f] = v; return CW.ok(); };
   Sc.complete = function (s, id) {
-    var d = Sc.def(id); s.sci.done.push(id);
+    var d = Sc.def(id); s.sci.done.push(id); if (id === 'npp') s.flags.nppT = s.t; // V0.11.2: uranyum ihtiyacı santralle başlar
+   
     var c = s.culture, su = s.countries.SU;
     switch (id) {
       case 'icbm': su.mil += 8; CW.tens(s, 4); break;

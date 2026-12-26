@@ -565,4 +565,4 @@ img.pt{display:block;object-fit:cover;object-position:50% 20%;background:#5B5659
 .pick .btn,.pick .nw{white-space:nowrap}
 @media (max-width:1930px){ #autoBtn .lbl{display:none} } /* yeni düğme göstergeleri itmesin */
 @media (max-width:1560px){ #runBtn .lk{display:none} #runBtn{padding:0 7px} }
-.invres{margin:6px 0}.costline{margin:3px 0}
+.invres{margin:6px 0}.needrow{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.needfix{align-items:center;gap:10px;margin-top:6px}.costline{margin:3px 0}

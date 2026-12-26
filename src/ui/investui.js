@@ -48,12 +48,25 @@ h += U.tradeCountry(s, c);
   // Tedarik payları
   U.supplyBlock = function (s) {
     var S = L.supply(s), P = L.oilWhy(s), h = '<h3>Kaynaklar nereden geliyor?</h3><table class="small">';
-    [['oil', 'Petrol ve gaz'], ['metal', 'Metaller'], ['grain', 'Tahıl']].forEach(function (k) {
+    [['oil', 'Petrol ve gaz'], ['metal', 'Metaller'], ['grain', 'Tahıl'], ['uran', 'Uranyum']].filter(function (k) { return S[k[0]]; }).forEach(function (k) {
       var x = S[k[0]], top = x.from.slice(0, 3).filter(function (p) { return p.sh >= 0.0005; }), rest = CW.sum(x.from.slice(3), function (p) { return p.sh; }), pc = function (v) { return '%' + CW.fmt(v * 100, v < 0.1 || v > 0.99 && v < 1 ? 1 : 0); };
       h += '<tr><td><b>' + k[1] + '</b></td><td class="' + (x.st === 'eksik' ? 'neg' : x.st === 'fazla' ? 'pos' : '') + '">' + x.st + '</td><td>yerli ' + pc(x.own) + top.map(function (p) { return ', ' + (p.id === 'pazar' ? 'dünya pazarı' : E(CW.cname(s, p.id))) + ' ' + pc(p.sh); }).join('') + (rest > 0.0005 ? ', diğer ' + pc(rest) : '') + (x.dep ? '<br><span class="neg">Bağımlılık: ' + E(CW.cname(s, x.dep)) + ' uzaklaşırsa açık doğar.</span>' : '') + '</td></tr>';
     });
     return h + '</table><div class="small">Dünya petrol fiyatı: <b>' + CW.fmt(P.p, 2) + '</b> (1953 = 1), ' + (P.dir > 0 ? 'yükseliyor' : P.dir < 0 ? 'düşüyor' : 'yerinde') + '. <span class="muted">Sebep: ' + E(P.why) + (P.ours > 0.02 ? '. Bizim sahaların etkisi −%' + CW.fmt(P.ours * 100) : '') + '.</span></div>';
   };
+  // V0.11.2: kalıcı ve büyük mal eksiği (Durum ve kararlar). Tek kart; eksik yoksa hiç çizilmez
+  U.needBlock = function (s) {
+    var N = CW.Supply, V = N.view(s); if (!V.length) return ''; var pc = function (v) { return '%' + CW.fmt(v * 100); };
+    var cov = function (c) { var a = Math.min(1, c[0]), b = Math.min(1, c[1]), f = function (v) { return v < 0.095 ? CW.fmt(v * 100, 1) : CW.fmt(v * 100); }; return a >= 0.995 ? 'eksiğin tamamını kapatır' : 'eksiğin ' + (f(a) === f(b) ? CW.ek('%' + f(b), 'sini') : '%' + f(a) + '–' + CW.ek(f(b), 'sini')) + ' kapatır'; };
+    return '<div class="card needcard"><b>Yetmeyen mal: ' + V.map(function (v) { return E(tr(v.name)); }).join(', ') + '</b>' + V.map(function (v) {
+      var P = N.pending(s, v.k), ps = CW.sum(P, function (p) { return p.v; }) / v.miss;
+      return '<div class="needrow"><div><b>' + E(v.name) + ':</b> ihtiyacın ' + CW.ek(pc(v.g), 'si') + ' karşılanamıyor. ' + E(v.why) + '</div><div class="small"><span class="muted">Etkisi:</span> ' +
+        (v.k === 'grain' ? 'Büyümeyi doğrudan yavaşlatmaz; bakanlık açığı yılda ' + E(L.usd(v.usd)) + ' ödeyerek kapatıyor' + (s.econ.foodBal < 0.98 ? ', kalan açık rafları boşaltıyor' : '') + '.' : N.SECT[v.k] + ' yavaşlıyor, büyüme yılda <b class="neg">−' + CW.fmt(v.hit * 100, 2) + ' puan</b>. Bakanlığın olağan alımı ihtiyacın ' + CW.ek(pc(v.buy / v.need), 'sini') + ' karşılıyor (yılda ' + E(L.usd(v.usd)) + ').') + '</div>' +
+        (P.length ? '<div class="small"><span class="muted">Yolda:</span> ' + P.map(function (p) { return E(p.name) + ' (' + date(p.end) + ')'; }).join(', ') + '; ' + cov([ps, ps]) + '.</div>' : '') +
+        N.fixes(s, v.k).map(function (f) { return '<div class="row needfix"><div style="flex:1"><b>' + E(f.name) + '</b> <span class="small">' + cov(f.cov) + '<br><span class="muted">Bedel:</span> ' + (f.kind === 'trade' ? 'yılda ' + E(L.usd(f.give)) + ' değerinde makine ve sanayi malı veririz' : E(L.rub(f.rub)) + (f.usd ? ' + ' + E(L.usd(f.usd)) : '') + ', taksitle') + ' · <span class="muted">Süre:</span> ' + (f.kind === 'trade' ? 'hemen başlar, 2 yılda tam hacim' : date(s.t + f.months)) + '<br>' + E(f.risk) + '</span></div>' + U.btn(f.kind === 'trade' ? 'İmzala' : 'Başlat', 'needFix', { v: v.k + ':' + f.kind }, f.why, 'sm') + '</div>'; }).join('') + '</div>';
+    }).join('') + '</div>';
+  };
+  H.needFix = function (el) { var a = el.dataset.v.split(':'); U.res(CW.Supply.apply(U.s, a[0], a[1])); };
   // Ekonomi ekranının Yatırımlar sekmesi
   U.investTab = function (s) {
     var A = L.list(s), run = L.running(s), on = A.filter(function (i) { return i.st === 'on'; }), gone = A.filter(function (i) { return i.st === 'gone'; }).slice(-8).reverse(), h = (s.loop && s.loop.last ? '<div class="card small"><b>Tesislerimiz ' + s.loop.last.y + ' yılında kazandırdı:</b> ' + E(L.yearTxt(s.loop.last)) + '.</div>' : '') + U.supplyBlock(s) + U.tradeTable(s);

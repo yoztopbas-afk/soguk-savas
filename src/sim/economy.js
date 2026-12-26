@@ -167,13 +167,13 @@
     var usPc = s.us.gdp / (160 * Math.pow(1.012, s.t / 12)), suPc = e.gdp * 3.8 / Math.max(50, pop);
     e.catchRatio = suPc / usPc;
     // V0.5.3: dijital birikim gecikmeyle yerleşir; sistem tavanını aşan gelir sürdürülemez (karışık strateji testi: tavansız SSCB 2003'te ABD'nin 2,4 katıydı)
-    var dT = E.digitalTarget(s); e.digital = (e.digital || 0) + (dT - (e.digital || 0)) * (dT > (e.digital || 0) ? 0.0115 : 0.004);
+    var dT = E.digitalTarget(s); e.digital = (e.digital || 0) + (dT - (e.digital || 0)) * (dT > (e.digital || 0) ? 0.0115 * (CW.Supply ? CW.Supply.slow(s, 'metal') : 1) : 0.004);
     e.ceil = E.ceiling(s);
     if (e.catchRatio > e.ceil) e.tfp *= 1 - Math.min(0.005, 0.024 * (e.catchRatio / e.ceil - 1)); // ayda en fazla %0,5
     var eff = E.sysEff(s) - 0.3 * Math.max(0, e.catchRatio - Math.max(0.55, 0.75 * e.ceil)); e.sysEff = eff;
     e.tfp = (e.tfp || 1) * (1 + ((-0.006 + 0.03 * Math.exp(-s.t / 200)) * CW.clamp(1.3 - (e.catchRatio || 0.3), -0.3, 1) + 0.004 * (P.techImports && !s.us.cocom ? 1 : P.techImports ? 0.4 : 0) + 0.002 * L.foreigntrade + 0.005 * (e.digital || 0)) / 12);
     var ec = e.energyCon || 1;
-    var LF = CW.Loop ? CW.Loop.flows(s) : null, LG = LF ? LF.g : { oil: 0, metal: 0, grain: 0, mach: 0, cons: 0 }, metalM = 1 + Math.min(CW.TUNE.loop.metalMax, LG.metal / Math.max(1, e.sec.heavy.out + e.sec.consumer.out)); e.loopG = LG; // V0.11.1: ticaretten ve dış tesislerden gelen mal
+    var LF = CW.Loop ? CW.Loop.flows(s) : null, LG = LF ? LF.g : { oil: 0, metal: 0, grain: 0, mach: 0, cons: 0 }, metalM = 1 + Math.min(CW.TUNE.loop.metalMax, LG.metal * (CW.Supply ? CW.Supply.spare(s) : 1) / Math.max(1, e.sec.heavy.out + e.sec.consumer.out)); e.loopG = LG; // V0.11.1: ticaretten ve dış tesislerden gelen mal
     var out = {};
     S.forEach(function (k) {
       var sec = e.sec[k];
@@ -203,6 +203,7 @@
       var buy = Math.min(cost$, afford);
       importedFood = deficit * (cost$ > 0 ? buy / cost$ : 0); imp$ += buy; e.grainImport = buy * 12;
     } else e.grainImport = 0;
+    var res$ = CW.Supply && s.loop && LF ? CW.Supply.month(s, LF) : 0; imp$ += res$; // V0.11.2: metal ve uranyum ihtiyacı, bakanlığın olağan alımı
     var foodAvail = foodSup + importedFood;
     e.foodBal = foodAvail / foodNeed;
     var grainExp$ = e.foodBal > 1.06 ? (foodAvail - foodNeed * 1.04) * 1000 * E.RUB_USD * 0.8 * e.grainPrice / 12 : 0;
@@ -240,7 +241,7 @@
     imp$ += machImp$ + consImp$ + tradeT.imp;
     // Dış borç servisi
     var fserv = 0; e.debt.forEach(function (d) { if (d.kind !== 'ext' || d.left <= 0) return; var pay = d.principal * d.rate / 12 + d.principal / d.left; d.pay = pay; fserv += pay; });
-    e.trade = { exp: exp$ * 12, imp: imp$ * 12, energyExp: energyExp$ * 12, grainImp: e.grainImport, machImp: machImp$ * 12, consImp: consImp$ * 12, rawExp: rawExp$ * 12, mfgExp: mfgExp$ * 12, armsExp: e.armsExp || 0, projExp: big.exp, invExp: LF ? LF.invFx : 0, treatyExp: tradeT.exp * 12, treatyImp: tradeT.imp * 12, debtServ: fserv * 12 };
+    e.trade = { exp: exp$ * 12, imp: imp$ * 12, energyExp: energyExp$ * 12, grainImp: e.grainImport, resImp: res$ * 12, machImp: machImp$ * 12, consImp: consImp$ * 12, rawExp: rawExp$ * 12, mfgExp: mfgExp$ * 12, armsExp: e.armsExp || 0, projExp: big.exp, invExp: LF ? LF.invFx : 0, treatyExp: tradeT.exp * 12, treatyImp: tradeT.imp * 12, debtServ: fserv * 12 };
     e.impSm = e.impSm === undefined ? imp$ * 12 : e.impSm + (imp$ * 12 - e.impSm) / 12; // V0.10.2: güvenlik hedefi tek ayın değil son yılın ithalatına bakar
     e.reserves += exp$ - imp$;
     if (e.reserves >= fserv) {
@@ -306,11 +307,12 @@
     var ieff = CW.clamp(0.85 + 0.1 * eff - 0.05 * (L.planning === 0 ? 1 : 0), 0.6, 1.1);
     var wsh = CW.sum(S, function (k) { return e.inv[k]; });
     var apInv = (e.apPaid !== undefined ? e.apPaid : (e.autoProg || 0)) * e.gdp, AP = { housing: 0.5, consumer: 0.3, social: 0.2 };
-    S.forEach(function (k) {
+    e.invK = {}; S.forEach(function (k) {
       var inv = totInv * e.inv[k] / wsh;
       if(funded&&funded[k])inv+=funded[k];
-      if (AP[k]) inv += apInv * AP[k]; if (k === 'heavy') inv += LG.mach * CW.TUNE.loop.machK;
+      if (AP[k]) inv += apInv * AP[k]; if (k === 'heavy') inv += LG.mach * CW.TUNE.loop.machK - (CW.Supply ? CW.Supply.machPay(s) : 0);
       e.programs.forEach(function (p) { if (p.sec === k) inv += p.inv; });
+      e.invK[k] = inv * ieff; if (CW.Supply) inv *= CW.Supply.secMult(s, k); // V0.11.2: eksik mal sektörün büyümesini yavaşlatır
       e.sec[k].K += (inv * ieff - 0.045 * e.sec[k].K) / 12;
     });
     // Programlar

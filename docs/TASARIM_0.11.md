@@ -210,3 +210,33 @@ Sistemler ayrı ayrı değil, birlikte çalışan küçük bir bütün olarak ku
 
 ## 12. Sonra bakılacaklar
 - Henüz yok.
+
+## 13. V0.11.2
+
+Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar bulunur; ortaklık ihtiyacı ve savunma sonra eklenecek.
+
+### 13.2 Büyüyen sanayi mal ister (karar, 26 Aralık 2026)
+
+**Önceki durum:** metal eksiği sabit bir sayıydı (0,04). Sanayi büyüse de değişmiyor, üretime de dokunmuyordu. Uranyum hesabı yoktu.
+
+**Kurallar**
+1. Metal ihtiyacı ağır sanayi, savunma ve elektronikle büyür. Yerli üretim yalnız yatırımla ve Norilsk gibi merkezlerle artar. Tahıl ihtiyacı nüfus ve gelirle büyür, kötü hasatta açılır. Uranyum ihtiyacı nükleer santral ve silah programıyla başlar; öncesinde hiç görünmez. Petrol SSCB'de bol kalır. SSCB hammadde zengini bir ülkedir, her mal birden eksik olmaz.
+2. Eksik mal ilgili sektörün büyümesini yavaşlatır, durdurmaz. Fazlası sınırsız kazanç vermez.
+3. Bakanlık olağan ihtiyacı dövizle kendiliğinden alır. Oyuncuya yalnız kalıcı ve büyük eksik gelir. Hiçbir şey yapmayan oyuncu tarih bantlarında kalır; bantlar gevşetilmez.
+4. Tedarikçi kaybı, ambargo ya da kötü hasat eksiği gerçekten açar. Sebebi yazar.
+
+**Ekran**
+
+5. Ekonomi → Durum ve kararlar'da tek kart: hangi mal eksik, neden, büyümeye etkisi. En çok üç çözüm: yerli yatırım, dış yatırım, ticaret. Her birinde bedel, süre, eksiğin ne kadarını kapattığı ve tek tuş. Ülkeyi oyun önerir (güveni yeten, o malı satan). `Loop.start` ve `Diplomacy.propose` kullanılır.
+6. Yeni pencere ya da elle takip ekranı yoktur. Eksik yoksa kart da yoktur. Uyarı mal başına yılda en çok bir kez. "Önemliye kadar" durma sayısı artmaz.
+
+**Nasıl çalışır** (`sim/supply.js`, katsayılar `TUNE.supply`)
+- İhtiyaç = üretimin payları × yıllık malzeme tasarrufu. Elektronik payı tüketim sanayisi ile bilgisayar düzeyinin çarpımıdır.
+- Yerli metal, ağır sanayi sermayesiyle ve oyuncunun açtığı madenlerle büyür. Madenler yıllar içinde fakirleşir.
+- Ticaretle gelen malın yalnız yarısı metal sayılır. Karşılığında verilen makine ağır sanayinin yatırımından eksilir. Eksiği kapatan metal ayrıca üretim primi vermez.
+- Bakanlık ihtiyacın en çok %8'ini dünya pazarından alır; Amerikan baskısı bu payı daraltır.
+- Kalan eksik 12 aylık ortalamayla ilgili sektörün yatırım verimini düşürür (en çok yarıya). Üretim düşmez, büyümesi yavaşlar.
+- Tahılı bakanlık önceden olduğu gibi dövizle alır. Tahıl eksiği büyümeyi değil kasayı, döviz bitince de rafları etkiler; kart bunu açıkça yazar.
+- Uranyumda Kazakistan 1956'dan, Doğu Almanya ve Çekoslovakya savaş sonrası ortak madenlerden katkı verir; uydu olmaktan çıkarlarsa bu mal kesilir.
+
+**Ölçüm:** en az 3 tohum ve 1961 kaydı, öncesi/sonrası. Eksiği kapatan ve kapatmayan oyuncu, tek ülkeye bağımlı ve çeşitli oyuncu, 1980'de biriken net para. Biriken paraya tavan konmaz, yalnız ölçülür. Bir çözüm her durumda en iyisiyse hata sayılır.

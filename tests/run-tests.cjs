@@ -3064,6 +3064,41 @@ T('V0.11.1 biten yardım: "Yardımsız uzat" ayı ve tasarrufu yazar, bildirim a
   const y = D.suAidCost(s), E0 = D.aidEnding(s, 12), u = s.treaties[0].start + 60, w = u + 2; CW.Events.fire(s, 'treaty_renew', { c: 'IND', tids: s.treaties.slice(0, 2).map(t => t.id) }); const d = s.decisions[0], O = CW.Events.options(s, d), k = O.findIndex(o => /^Yardımsız/.test(o.t)), tx = O[k].now, r = CW.Events.choose(s, d.id, k), E1 = D.aidEnding(s, 12);
   const var2 = t => t.indexOf(CW.dateStr(u)) > 0 && t.indexOf(CW.dateStr(w)) > 0 && t.indexOf('Yıllık gider ' + CW.fmt(y * 2 / 3, 2) + ' milyar ₽ azalır') > 0; return { ok: var2(tx) && r.ok && var2(r.msg) && E0.length === 2 && E0.every(x => !x.sure) && E1.length === 2 && E1.every(x => x.sure) && E1[0].end === u && E1[1].end === w && s.treaties[0].months > 60, info: r.msg };
 });
+const mal = (s, h, ay = 24) => { const z = s.econ, K = CW.Supply; s.treaties = []; z.reserves = 5000; CW.Loop.init(s); z.sec.heavy.out *= h; for (let i = 0; i < ay; i++) { s.t++; K.month(s, CW.Loop.flows(s)); } return z.res; };
+T('V0.11.2 mal: metal ihtiyacı ağır sanayi, savunma ve elektronikle büyür; yerli üretim yalnız yatırımla artar', () => {
+  const s = oz(), K = CW.Supply, x = s.econ.sec, n = K.need(s, 'metal'), o = K.own(s, 'metal'), dene = f => { const c = CW.deep(s); f(c); return [K.need(c, 'metal') - n, K.own(c, 'metal') - o]; };
+  const a = dene(c => { c.econ.sec.heavy.out *= 1.5; }), b = dene(c => { c.econ.sec.defense.out *= 1.5; }), e = dene(c => { c.sci.dif.computing += 3; }), k = dene(c => { c.econ.sec.heavy.K *= 1.5; }), m = dene(c => { CW.Loop.init(c).inv.push({ uid: 99, k: 'mining', id: null, st: 'on', on: c.t, t: c.t, q: 1, cap: 0.4, dK: 1 }); });
+  return { ok: [a, b, e].every(v => v[0] > 0 && v[1] === 0) && k[0] === 0 && k[1] > 0 && Math.abs(m[1] - 0.4) < 1e-9 && n > 1 && o >= n * 0.95, info: 'ihtiyaç ' + n.toFixed(2) + ', yerli ' + o.toFixed(2) };
+});
+T('V0.11.2 mal: olağan açığı bakanlık dövizle alır, büyük açık kart açar ve büyümeyi yavaşlatır ama durdurmaz', () => {
+  const K = CW.Supply, a = oz(), Za = mal(a, 1.2), b = oz(), Zb = mal(b, 2), c = oz(); mal(c, 20);
+  return { ok: Za.metal.buy > 0 && Za.metal.g < 0.01 && !K.view(a).length && K.slow(a, 'metal') === 1 && K.view(b).length === 1 && K.slow(b, 'metal') < 1 && K.slow(c, 'metal') >= 1 - CW.TUNE.supply.slowMax && K.secMult(b, 'heavy') < 1 && K.secMult(b, 'consumer') === 1 && Zb.metal.buy <= Zb.metal.need * CW.TUNE.supply.buy + 1e-9, info: 'küçük ' + Za.metal.g.toFixed(3) + ', büyük ' + Zb.metal.g.toFixed(3) + ', verim ' + K.slow(b, 'metal').toFixed(2) };
+});
+T('V0.11.2 mal: fazla metal sınırsız kazanç vermez, eksiği kapatan metal ikinci kez prim yazmaz', () => {
+  const s = oz(), K = CW.Supply; s.econ.res = { metal: { need: 5, own: 4, im: 1, g: 0 } }; const a = K.spare(s); s.econ.res.metal.im = 3; const b = K.spare(s); s.econ.res.metal.own = 50; return { ok: a === 0 && b > 0 && b < 1 && K.spare(s) === 1 && K.slow(s, 'metal') === 1 };
+});
+T('V0.11.2 mal: uranyum santral ya da silah programından önce hiçbir yerde görünmez, sonra ihtiyaç başlar', () => {
+  const s = oz(), K = CW.Supply, L = CW.Loop; s.nuke.su = 100; s.sci.done = s.sci.done.filter(x => x !== 'npp'); mal(s, 1); const yok = !s.econ.res.uran && !L.supply(s).uran && L.options(s).indexOf('umine') < 0 && L.options(s, 'DDR').indexOf('umine') < 0 && !Object.keys(K.from(s, 'uran')).length;
+  s.sci.done.push('npp'); mal(s, 1); const n1 = K.need(s, 'uran'); const var1 = !!s.econ.res.uran && !!L.supply(s).uran && L.options(s).indexOf('umine') >= 0; mal(s, 1, 60); const t = oz(); t.sci.done = t.sci.done.filter(x => x !== 'npp'); t.nuke.su = 20000; return { ok: yok && var1 && K.need(s, 'uran') > n1 && K.seen(t, 'uran') };
+});
+T('V0.11.2 mal: tahıl ihtiyacı nüfus ve gelirle büyür; kötü hasat açığı ve sebebi yazar, bakanlık dövizle alır', () => {
+  const s = oz(), K = CW.Supply, n = K.need(s, 'grain'), c = CW.deep(s); c.econ.ls *= 1.4; const d = CW.deep(s); Object.values(d.reps).forEach(r => { r.pop *= 1.2; });
+  s.econ.reserves = 9000; CW.Loop.init(s); for (let i = 0; i < 20; i++) { s.t++; Object.values(s.reps).forEach(r => { r.harvest = 0.75; }); CW.Economy.month(s); } const z = s.econ.res.grain, v = K.view(s).filter(x => x.k === 'grain')[0]; return { ok: K.need(c, 'grain') > n && K.need(d, 'grain') > n && z.buy > 0 && v && /hasat/.test(v.why) && v.hit === 0 && v.usd > 0, info: v && v.why };
+});
+T('V0.11.2 mal: tedarikçi kaybı ve ambargo eksiği gerçekten açar, sebebi ülke adıyla yazar', () => {
+  const s = oz(), K = CW.Supply, D = CW.Diplomacy; mal(s, 1); s.rel.TUR.SU.trust = 60; D.sign(s, { parties: ['SU', 'TUR'], clauses: [{ type: 'trade', from: 'SU', to: 'TUR', lvl: 3 }], months: 240, name: 'k' }, null); s.treaties[0].clauses[0].live = true; s.treaties[0].start = s.t - 30; s.econ.sec.heavy.out *= 1.7; const ay = n => { for (let i = 0; i < n; i++) { s.t++; K.month(s, CW.Loop.flows(s)); } }; ay(24); const g0 = s.econ.res.metal.g, pay = K.machPay(s); s.countries.TUR.flags.embargo_SU = true; ay(18); const g1 = s.econ.res.metal.g, w = K.why(s, 'metal'); s.countries.TUR.flags.embargo_SU = false; ay(18);
+  return { ok: g1 > g0 + 0.05 && /Türkiye/.test(w) && /ambargo/.test(w) && s.econ.res.metal.g < g1 / 2 && !s.econ.res.metal.lost && pay > 0, info: g0.toFixed(3) + ' → ' + g1.toFixed(3) + ' → ' + s.econ.res.metal.g.toFixed(3) + '; ' + w };
+});
+T('V0.11.2 kart: en çok üç çözüm; bedel, süre ve kapatma payı gerçek motorla aynı; tek tuş çalışır; okuma durumu değiştirmez', () => {
+  const s = oz(), K = CW.Supply, L = CW.Loop; mal(s, 2); s.rel.TUR.SU.trust = 90; s.rel.TUR.USA.trust = -40; ['NATO'].forEach(o => { if (s.orgs[o]) s.orgs[o].members = s.orgs[o].members.filter(x => x !== 'TUR'); }); const j = JSON.stringify(s), v = K.view(s)[0], f = K.fixes(s, 'metal'); K.pending(s, 'metal'); const saf = JSON.stringify(s) === j, h = f.filter(x => x.kind === 'home')[0], q = L.quote(s, 'mining'), tr = f.filter(x => x.kind === 'trade')[0];
+  const r = K.apply(s, 'metal', 'home'), i = L.running(s)[0], p = K.pending(s, 'metal'), n = s.treaties.length, r2 = tr ? K.apply(s, 'metal', 'trade') : { ok: false }; return { ok: saf && v.k === 'metal' && f.length <= 3 && h.rub === q.rub && h.months === q.months && Math.abs(h.cov[0] * v.miss - q.cap * q.q[0]) < 1e-9 && r.ok && i.k === 'mining' && i.cap > 0 && p.length === 1 && tr && tr.cov[0] > 0 && r2.ok && s.treaties.length === n + 1 && !K.apply(s, 'metal', 'home').ok, info: f.map(x => x.name + ' %' + (x.cov[1] * 100).toFixed(0)).join(', ') };
+});
+T('V0.11.2 kart: uyarı mal başına yılda en çok bir kez, ilerlemeyi durdurmaz; tahmin kopyası bildirim yazmaz', () => {
+  const s = oz(), K = CW.Supply; s.notes = []; const m = CW.Pace.mark(s); mal(s, 2, 60); const N = s.notes.filter(n => /yetmiyor/.test(n.title)), sik = N.some((n, i) => N.some((o, k) => k !== i && Math.abs(o.t - n.t) < 12)), c = CW.Forecast.clone(s), say = c.notes.length; c.econ.res.metal.nT = undefined; K.month(c, CW.Loop.flows(c)); return { ok: N.length >= 1 && N.length <= 5 && !sik && N.every(n => !n.critical) && !CW.Pace.why(s, m).some(x => x.k !== 'dec') && c.notes.length === say, info: N.length + ' uyarı: ' + (N[0] || {}).title };
+});
+T('V0.11.2 mal: eski kayıtta alan yoksa ilk ayda kurulur; hesap rastgelelik kullanmaz; pasif oyunda büyük eksik doğmaz', () => {
+  const s = oz(), K = CW.Supply; delete s.econ.res; const j = JSON.stringify(s), bos = K.view(s).length === 0 && K.slow(s, 'metal') === 1 && !!CW.Loop.supply(s).metal && j === JSON.stringify(s); const g = JSON.stringify(s.rng); mal(s, 1, 12); const r = CW.Save.deserialize(CW.Save.serialize(s)); return { ok: bos && g === JSON.stringify(s.rng) && r.ok && JSON.stringify(r.state.econ.res) === JSON.stringify(s.econ.res) && s.econ.res.metal.g < 0.02 };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

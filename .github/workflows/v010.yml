@@ -1,7 +1,7 @@
 name: V0.10 dogrulama
 on:
   push:
-    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5', 'v0.11', 'v0.11.1']
+    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5', 'v0.11', 'v0.11.1', 'v0.11.2']
 permissions:
   contents: read
 concurrency:
@@ -129,6 +129,34 @@ jobs:
         if: always()
         with:
           name: v010-raf-${{ matrix.oynayis }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
+  # V0.11.2: [mal] yazan commit testlerle birlikte mal eksiğini ölçer: önce v0.11.1, sonra bu dal
+  mal:
+    if: contains(github.event.head_commit.message, '[mal]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        tohum: [3, 7, 11, 22, 33, 101]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Mal eksigi olcumu
+        shell: bash
+        run: |
+          mkdir -p validation; git worktree add --detach ../once refs/tags/v0.11.1
+          T=${{ matrix.tohum }}
+          (for m in pasif sanayi; do echo "../once $m once"; done; for m in pasif sanayi yerli dis ticaret hepsi tek cesit deney; do echo ". $m sonra"; done) | xargs -P 4 -L 1 bash -c 'node tools/measure-supply.cjs $0 '$T' $1 > validation/mal_'$T'_$2_$1.json'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v010-mal-${{ matrix.tohum }}-${{ github.sha }}
           path: validation/
           retention-days: 14
   # V0.10.4: [katki] yazan commit yalnız büyük anların katkısını ölçer (açık/kapalı, 24 tohum) ve uzay oynayışını koşturur.
