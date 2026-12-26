@@ -248,6 +248,6 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 - Yatırımcı oyuncu kartı 1960'larda görür; pasif oyuncu tarih bantlarında kalır.
 - Yerli tesis (maden kombinası, sulama, uranyum madeni) eksiğe göre büyür: yolda olan çözümler düşüldükten sonra kalan eksiğin %75'ini hedefler. En çok olağanın 3 katı olur. Bedel aynı oranda, süre en çok 1,5 kat artar.
 - Bedel, kasadaki para ve bugünkü bütçeyle karşılanamıyorsa kart borçla ödenecek kısmı yazar.
-- Kart bütün kaynakları tek ülkeye bağlamaz: ihtiyaçtaki payı %15'i aşacak ülke yerine, eksiğin en az dörtte birini kapatan başka ülke varsa o önerilir. Ticarette güveni −20'nin altındaki ülke önerilmez; anlaşmayı ülke yine kendisi kabul eder.
+- Kart bütün kaynakları tek ülkeye bağlamaz: ihtiyaçtaki payı %15'i aşacak ülke yerine, eksiğin en az dörtte birini kapatan başka ülke varsa o önerilir. Zaten mal aldığımız ülke sınırı aşacaksa hiç önerilmez (oyuncu ülke ekranından yine yapabilir); ilk kez alınacak ülke bağımlılık uyarısıyla önerilebilir. Ticarette güveni −20'nin altındaki ülke önerilmez; anlaşmayı ülke yine kendisi kabul eder.
 
 **Ölçüm:** en az 3 tohum ve 1961 kaydı, öncesi/sonrası. Eksiği kapatan ve kapatmayan oyuncu, tek ülkeye bağımlı ve çeşitli oyuncu, 1980'de biriken net para. Biriken paraya tavan konmaz, yalnız ölçülür. Bir çözüm her durumda en iyisiyse hata sayılır.

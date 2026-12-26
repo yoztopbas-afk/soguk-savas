@@ -3146,10 +3146,10 @@ T('V0.11.2 kart: bedel kasayı aşıyorsa borçla ödenecek kısım yazılır; k
   const K = CW.Supply, s = eksikli(oz(), 0.2), f = (kasa, bal) => { s.econ.treasury = kasa; s.econ.budget.bal = bal; const j = JSON.stringify(s), x = K.fixes(s, 'metal')[0]; return { d: x.debt, rub: x.rub, saf: JSON.stringify(s) === j }; }; const a = f(1000, 0), b = f(0, -5), c = f(0, 0), y = f(c.rub / 2, 0);
   return { ok: a.d === 0 && Math.abs(b.d - b.rub) < 1e-9 && Math.abs(c.d - c.rub) < 1e-9 && Math.abs(y.d - c.rub / 2) < 1e-9 && a.saf && b.saf, info: 'bedel ' + c.rub.toFixed(2) + ', yarım kasada borç ' + y.d.toFixed(2) };
 });
-T('V0.11.2 çeşitlilik: payı uyarı sınırını aşan ülke yerine başka ülke önerilir; güveni çok düşük ülke önerilmez; seçenek yoksa bağımlılık yazılır', () => {
+T('V0.11.2 çeşitlilik: payı uyarı sınırını aşan ülke yerine başka ülke önerilir; güveni çok düşük ülke önerilmez; mal aldığımız ülke sınırı aşacaksa hiç önerilmez, ilk kez alınacaksa bağımlılık yazılır', () => {
   const K = CW.Supply, L = CW.Loop, s = eksikli(oz(), 0.2); const ids = Object.keys(L.RES.metal).filter(id => s.rel[id]); ids.forEach(id => { s.rel[id].SU.trust = 40; s.rel[id].USA.trust = -30; }); const z = s.econ.res.metal; z.need = 4; z.own = 3.2; const tr = () => K.fixes(s, 'metal').filter(f => f.kind === 'trade')[0];
-  const a = tr(); if (!a) return { ok: false, info: 'öneri yok' }; z.by = { [a.id]: 0.14 * z.need }; const b = tr(); s.rel[b.id].SU.trust = -21; const c = tr(); ids.forEach(id => { if (id !== a.id) s.rel[id].SU.trust = -90; }); const d = tr();
-  return { ok: b && b.id !== a.id && (!c || c.id !== b.id) && d && d.id === a.id && /Bağımlılık/.test(d.risk), info: [a, b, c, d].map(x => x ? x.id + ' ' + x.lv : 'yok').join(' → ') };
+  const a = tr(); if (!a) return { ok: false, info: 'öneri yok' }; z.by = { [a.id]: 0.14 * z.need }; const b = tr(); s.rel[b.id].SU.trust = -21; const c = tr(); ids.forEach(id => { if (id !== a.id) s.rel[id].SU.trust = -90; }); const d = tr(); z.by = {}; z.need = 1.2; z.own = 0.4; const dis = K.fixes(s, 'metal').filter(f => f.kind !== 'home'), e = dis[0];
+  return { ok: b && b.id !== a.id && (!c || c.id !== b.id) && !d && dis.length === 1 && e.id === a.id && /Bağımlılık/.test(e.risk), info: [a, b, c, d, e].map(x => x ? x.id + ' ' + (x.lv || 'maden') : 'yok').join(' → ') };
 });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
