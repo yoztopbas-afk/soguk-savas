@@ -151,7 +151,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p validation; git worktree add --detach ../once refs/tags/v0.11.1
-          (for t in 5 7 11 3 21 33; do echo "../once $t once"; echo ". $t sonra"; done) | xargs -P 4 -L 1 bash -c 'node tools/measure-us.cjs $0 $1 ${{ matrix.kura }} > validation/bant_${{ matrix.kura }}_$1_$2.json'
+          (for t in 5 7 11 3 21 33 22 42 55 66 77 101; do echo "../once $t once"; echo ". $t sonra"; done) | xargs -P 4 -L 1 bash -c 'node tools/measure-us.cjs $0 $1 ${{ matrix.kura }} > validation/bant_${{ matrix.kura }}_$1_$2.json'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
