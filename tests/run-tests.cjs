@@ -2374,12 +2374,12 @@ T('V0.10.1 anlaşma raporu: üç ayda bir tek dosya; toplu ve tek tek seçim; st
 });
 T('V0.10.1 yardım: başka bir anlaşmanın kapsadığı yardım da sorulmadan uzamaz; rutin anlaşma yeniden imzalanmaz, yerinde uzar', () => {
   const R = CW.Renew, s = trBase(['IND']), cl = [{ type: 'trade', from: 'SU', to: 'IND', lvl: 1 }, { type: 'aid', from: 'SU', to: 'IND', amt: 100 }]; CW.Orgs.fa(s).pol.renew = true;
-  const a = trSign(s, 'IND', cl, 24), b = trSign(s, 'IND', [{ type: 'aid', from: 'SU', to: 'IND', amt: 100 }], 120); const covered = R.clauses(s, a).length === 1 && !R.routine(s, a) && R.aid(s, [a]) > 0;
+  const a = trSign(s, 'IND', cl, 24), b = trSign(s, 'IND', [{ type: 'aid', from: 'SU', to: 'IND', amt: 100 }], 120), eski = a.clauses[1], bitti = !eski.live && eski.replaced === 1; eski.live = true; delete eski.replaced; delete eski.until; /* V0.11.1: yeni yardım eskisini bitirir; kural, elle kurulan çift yardımda da sınanır */ const covered = R.clauses(s, a).length === 1 && !R.routine(s, a) && R.aid(s, [a]) > 0;
   s.t = 60 + 18; R.month(s); const d = tyFile(s)[0], asks = !!d && d.ctx.tids.join() === a.id && CW.Events.options(s, d)[CW.Events.defaultIdx(s, d)].t.indexOf('Yardımsız uzat') === 0; s.t = R.end(a) - 1; CW.Orgs.faMonth(s); const held = !a.ext;
   s.t = R.end(a); Dp.monthTreaties(s); const lean = a.ext === 1 && a.clauses[0].live && !a.clauses[1].live && b.clauses[0].live;
   const q = trBase(['FIN']), f = trSign(q, 'FIN', [{ type: 'trade', from: 'SU', to: 'FIN', lvl: 1 }], 24), n0 = q.treaties.length, end0 = R.end(f); CW.Orgs.fa(q).pol.renew = true; q.t = end0 - 1; const tr0 = q.rel.FIN.SU.trust, m0 = q.memory.length; CW.Orgs.faMonth(q);
   const inPlace = q.treaties.length === n0 && f.ext === 1 && R.end(f) === end0 + 24 && f.status === 'active' && q.rel.FIN.SU.trust === tr0 && q.memory.length === m0 && /yenilendi/.test(q.fa.log[0].txt); q.t = end0; Dp.monthTreaties(q); CW.Orgs.faMonth(q); const still = q.treaties.length === n0 && f.clauses[0].live;
-  const l = [covered, asks, held, lean, inPlace, still]; return { ok: l.every(Boolean), info: l.join() };
+  const l = [bitti, covered, asks, held, lean, inPlace, still]; return { ok: l.every(Boolean), info: l.join() };
 });
 T('V0.10.1 ilişki derinliği: aynı tür madde bir kez, en yüksek düzeyiyle sayılır; eşikler aynı, mevcut statü düşmez', () => {
   const s = trBase(['IND']); s.countries.IND.suStatus = 'econ'; const at = () => Dp.depth(s, 'IND').parts[0][1], tr = l => [{ type: 'trade', from: 'SU', to: 'IND', lvl: l }], v = [at()];
