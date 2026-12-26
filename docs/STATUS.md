@@ -8,7 +8,11 @@ Büyüyen sanayi mal ister: metal, tahıl ve uranyum ihtiyacı, eksik kartı ve 
 
 Koşu [51962694880](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51962694880): çalışan bütün işler geçti; birim 476/476, arayüz 104/104, tarih bantları iki takımda da 21/21. 1961 kaydı, kurallar açık, 60 ay: 13 durma.
 
-**Bilinen zayıflık:** 1961 kaydında metal eksiği 1980'e kadar kapatılmazsa hiçbir ülke dörtte bir şartını taşıyamadığı için dış maden önerilmez; yerli madenler tek tek kurulur ve 1990'da hâlâ yaklaşık %19 eksik kalır.
+Üçüncü tur: yerli maden, sulama ve uranyum madeni eksiğe göre büyür (en çok 3 kat); kart kasa uyarısı yazar ve bütün kaynakları tek ülkeye bağlamaz.
+
+Son koşu [51968171240](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51968171240): çalışan bütün işler geçti; birim 480/480, arayüz 106/106, tarih bantları iki takımda da 21/21. 1961 kaydı, 60 ay: 13 durma. 1961 kaydında 1980'e kadar bekleyen oyuncuda on yıl sonra kalan eksik %19'dan %0,2'ye indi.
+
+**Bilinen zayıflık:** tedarikçi kaybında 3 numaralı tohumda çok kaynaklı oyuncu, eşit başlatıldığında hâlâ biraz daha kötü (%8,9'a karşı %5,3).
 
 ## V0.11.1 — 25 Aralık 2026 (`main`'de; 26 Aralık 2026'da yayımlandı, [Release v0.11.1](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.1))
 
