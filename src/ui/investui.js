@@ -37,7 +37,7 @@ h += U.tradeCountry(s, c);
   U.tradeCountry = function (s, c) {
     var D = L.deals(s)[c.id]; if (!D) return '<div class="small"><span class="muted">Ticaret:</span> anlaşma yok. ' + E(L.dealText(s, c.id, 1)) + '</div>';
     var full = L.volume(s, c.id, D.lv), v = L.volume(s, c.id, D.lv, D.ripe), rest = D.all.filter(function (t) { return t !== D.src; });
-    return '<div class="card small"><b>Ticaret özeti</b><div>Yılda <b>' + E(L.usd(v)) + '</b> değerinde ' + E(L.GOODS[L.good(s, c.id)]) + ' alıyoruz' + (v < full * 0.99 ? ' (tam hacim ' + E(L.usd(full)) + ')' : '') + '. ' + (CW.inBloc(s, c.id) > 0 ? 'Blok içi takas.' : 'Net döviz: yılda ' + E(L.usd(v * CW.TUNE.loop.tradeFx)) + '.') + '</div><div><span class="muted">Malı sağlayan:</span> ' + E(D.src.name || 'ticaret anlaşması') + ', ' + D.lv + '. düzey' + (D.src.months ? ', bitiş ' + date(D.src.start + D.src.months) : '') + '</div>' + (rest.length ? '<div class="muted">Ek hacim getirmeyen: ' + rest.map(function (t) { return E(t.name || 'anlaşma'); }).join(', ') + '. Hacimler toplanmaz; asıl anlaşma biterse bunlar devreye girer.</div>' : '') + '</div>';
+    return '<div class="card small"><b>Ticaret özeti</b><div>Yılda <b>' + E(L.usd(v)) + '</b> değerinde ' + E(L.GOODS[L.good(s, c.id)]) + ' alıyoruz' + (v < full * 0.99 ? ' (tam hacim ' + E(L.usd(full)) + ')' : '') + '. ' + 'Net döviz: yılda ' + E(L.usd(v * CW.TUNE.loop.tradeFx)) + '.' + '</div><div><span class="muted">Malı sağlayan:</span> ' + E(D.src.name || 'ticaret anlaşması') + ', ' + D.lv + '. düzey' + (D.src.months ? ', bitiş ' + date(D.src.start + D.src.months) : '') + '</div>' + (rest.length ? '<div class="muted">Ek hacim getirmeyen: ' + rest.map(function (t) { return E(t.name || 'anlaşma'); }).join(', ') + '. Hacimler toplanmaz; asıl anlaşma biterse bunlar devreye girer.</div>' : '') + '</div>';
   };
   U.tradeTable = function (s) {
     var D = L.deals(s), A = Object.keys(D).map(function (id) { return { id: id, v: L.volume(s, id, D[id].lv, D[id].ripe), d: D[id] }; }).sort(function (a, b) { return b.v - a.v || (a.id < b.id ? -1 : 1); }); if (!A.length) return '';
@@ -56,7 +56,7 @@ h += U.tradeCountry(s, c);
   };
   // Ekonomi ekranının Yatırımlar sekmesi
   U.investTab = function (s) {
-    var A = L.list(s), run = L.running(s), on = A.filter(function (i) { return i.st === 'on'; }), gone = A.filter(function (i) { return i.st === 'gone'; }).slice(-8).reverse(), h = U.supplyBlock(s) + U.tradeTable(s);
+    var A = L.list(s), run = L.running(s), on = A.filter(function (i) { return i.st === 'on'; }), gone = A.filter(function (i) { return i.st === 'gone'; }).slice(-8).reverse(), h = (s.loop && s.loop.last ? '<div class="card small"><b>Tesislerimiz ' + s.loop.last.y + ' yılında kazandırdı:</b> ' + E(L.yearTxt(s.loop.last)) + '.</div>' : '') + U.supplyBlock(s) + U.tradeTable(s);
     if (run.length) h += '<h3>Süren inşaatlar</h3>' + table(s, run);
     h += '<h3>Yurt içi yatırım seçenekleri</h3>' + note(s) + L.options(s).map(function (k) { return opt(s, k); }).join('');
     h += '<p class="small muted">Yurt dışı yatırım için haritada ülkeye tıklayıp Yatırım sekmesini açın. Ekonomik bağlar haritasında bu sekme doğrudan gelir.</p>';

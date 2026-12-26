@@ -65,6 +65,8 @@ def islev(b):
     check('ekran kartı bağlantısı kopunca yedek harita, dönünce yeni harita', x[0] is False and x[1] >= 187 and pg.evaluate("CW.Map.gl&&CW.MapGL.on"), x)
     # Seçim hatırlanır
     pg.evaluate("CW.MapGL.setT(1)"); pg.reload(); pg.wait_for_timeout(300); pg.evaluate(START); check('küre seçimi yeniden açılışta hatırlanır', pg.evaluate("CW.MapGL.view().to.T") == 1 and 'harita' not in pg.evaluate("Object.keys(CW.UI.s).join()"))
+    r = pg.evaluate("""(function(){var G=CW.MapGL,s=CW.UI.s;CW.Map.setMode('influence');var a=Object.keys(G.shades),L=CW.MapLogic;G.setT(0,true);CW.Map.focus('LAO',6);G.jump();return [a.length,a.every(function(k){return Math.abs(G.shades[k])<=0.08}),!!G.shades.SU,G.nameBox.length]})()"""); check('aynı renkteki komşular hafif tonla ayrılır, SSCB rengi değişmez', r[0] > 10 and r[1] and not r[2], r)
+    pg.wait_for_timeout(200); pg.screenshot(path=os.path.join(out, 'harita-kucuk-ulkeler.png'))
     check('JavaScript hatası yok (WebGL)', not errs, errs[:3]); pg.close()
     # WebGL kapalı
     pg, errs = fresh(b, 1366, 768, "(function(){var g=HTMLCanvasElement.prototype.getContext;HTMLCanvasElement.prototype.getContext=function(t){return t==='webgl2'?null:g.apply(this,arguments)}})()")

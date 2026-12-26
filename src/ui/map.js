@@ -152,11 +152,17 @@
   };
   // ---------- Boyama ----------
   Mp.fillOf = function (t) { var s = CW.UI.s; return s && s.terr[t] ? MC.color(s, t, Mp.mode, Mp.repMetric) : '#cccccc'; };
+  // V0.11.1: aynı renkteki komşu ülkelere hafif ton farkı (kural ui/maplogic.js'te)
+  var tones = function (s) {
+    var adj = {}, col = {}, h = function (c) { return [1, 3, 5].map(function (i) { return parseInt(c.slice(i, i + 2), 16) / 255; }); };
+    Object.keys(s.terr).forEach(function (t) { var a = s.terr[t], md = CW.MAPIDX[t]; if (!md || !a) return; if (!col[a]) col[a] = h(Mp.fillOf(t)); md.n.forEach(function (n) { var b = s.terr[n]; if (b && b !== a) { (adj[a] = adj[a] || {})[b] = 1; (adj[b] = adj[b] || {})[a] = 1; } }); });
+    return CW.MapLogic.shades(col, adj);
+  };
   Mp.recolor = function () {
     var s = CW.UI.s; if (!s) return;
     if (Mp.gl) { s.mapDirty = false; CW.MapGL.update(); Mp.legend(); if (Mp.sel && CW.UI.runHooks) CW.UI.runHooks('mapSelect', Mp.sel); return; }
     if (!Mp.svg) return;
-    Object.keys(Mp.el).forEach(function (t) { var f = Mp.fillOf(t), el = Mp.el[t]; el.setAttribute('fill', f); el.classList.toggle('dk', MC.dark(f)); }); // V0.10.5: koyu ülke açık sınır alır
+    var tn = Mp.mode === 'internal' ? {} : tones(s); Object.keys(Mp.el).forEach(function (t) { var f = Mp.fillOf(t), d = tn[s.terr[t]], el = Mp.el[t]; if (d) f = MC.mix(f, d > 0 ? '#FFFFFF' : '#000000', Math.abs(d) * 1.6); el.setAttribute('fill', f); el.classList.toggle('dk', MC.dark(f)); }); // V0.10.5: koyu ülke açık sınır alır
     Mp.overlays(); Mp.legend();
     if (s.mapDirty) { s.mapDirty = false; Mp.labelCache = null; }
     Mp.labelCache = null; Mp.labels(); Mp.capitals(); Mp.markers();

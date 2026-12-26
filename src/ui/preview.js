@@ -84,7 +84,8 @@
     var v = U.ecoDraft.policy.defense, ref = Math.max(s.flags.defRef === undefined ? s.econ.policy.defense : s.flags.defRef, 0); if (v === undefined || !CW.Alliance || ref - v < CW.TUNE.conseq.milCut - 1e-9) return '';
     var S = CW.Alliance.stance(s, 'milCut'); return S && S.against ? '<div class="small neg">Prezidyum\'da: ' + E(S.against) + ' bu kesintiye karşı çıkacak ve hatırlayacak.</div>' : '';
   };
-  U.previewHTML = function (s) {
+  U.previewHTML = function (s) { return previewBody(s) + U.protLine(s); };
+  var previewBody = function (s) {
     var ch = U.draftChanges(s);
     if (!ch.length) {
       var b = CW.Forecast.baseline(s), y1 = b[12], y3 = b[CW.Forecast.MONTHS];

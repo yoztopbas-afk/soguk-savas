@@ -106,7 +106,7 @@
     var top = Object.keys(by).map(function (k) { return [k, by[k] * P]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 6);
     var row = function (t, v) { return '<tr><td>' + t + '</td><td class="r">' + CW.fmt(v, 1) + '</td><td class="r muted">' + CW.fmt(v / 12, 2) + '</td></tr>'; };
     var h = '<h4>Müttefikler ve dış yardım: ayrıntı</h4><table>' + row('Uydu ve bağımlı müttefiklerin giderleri (enerji, istikrar, savaş hasarı)', sat) + row('Anlaşmalardaki yardım, kredi ve askerî yardım maddeleri', aid * P) + row('Kuruluşlar (kalkınma fonları)', org) + (ext > 0.05 ? row('Dış müdahaleler', ext) : '') + (CW.Loop.aidMult(s) < 1 ? row('Tasarruf kararı (' + CW.ek(CW.dateStr(s.flags.aidCut), 'e') + ' kadar)', -(sat + aid * P) * (1 - CW.Loop.aidMult(s))) : '') + '</table>';
-    if (top.length) h += '<div class="small muted">En çok yardım ve kredi giden ülkeler: ' + top.map(function (x) { var c = s.countries[x[0]]; return E(c ? c.name : x[0]) + ' ' + CW.fmt(x[1], 1); }).join(' · ') + ' (milyar ₽/yıl). Süresi biten yardım anlaşmalarını yenilemeyip ticaret ya da takas maddeleri koymak bu yükü azaltır.</div>';
+    if (top.length) h += U.aidTable(s) + '<div class="small muted">Süresi biten yardım anlaşmalarını yenilemeyip ticaret ya da takas maddeleri koymak bu yükü azaltır.</div>';
     return h;
   };
   // V0.10: Washington'ın son on yılımızı okuması ve karşılığı (sim/usstrat.js)
@@ -163,7 +163,7 @@
     var e = s.econ, B = e.budget, T = U.tabs('eco', [['brief', 'Durum ve kararlar'], ['bud', 'Bütçe ve politika'], ['treasury','Hazine'], ['proj', 'Yatırımlar'], ['inv', 'Sektör payları'], ['plan', 'Beş yıllık plan'], ['debt', 'Borç ve döviz'], ['prog', 'Programlar'], ['sum', 'Göstergeler'], ['det', 'Ayrıntılı veri']]);
     var h = T.html;
     if (T.cur === 'brief') h += U.welfareBlock(s) + U.fxBlock(s) + U.ecoBrief(s);
-    if (T.cur === 'treasury' && U.treasuryPanel) h += U.moneyBlock(s) + U.treasuryPanel(s);
+    if (T.cur === 'treasury' && U.treasuryPanel) h += U.moneyBlock(s) + U.splitBlock(s) + U.treasuryPanel(s);
     if (T.cur === 'proj') h += U.investTab(s);
     if (T.cur === 'plan' && U.planTab) h += U.planTab(s); // V0.8.7
     if (T.cur === 'sum') {
@@ -185,16 +185,15 @@
     }
     if (T.cur === 'bud') {
       var P2 = U.draftPolicy(s), g = e.gdp * e.P;
-      h += '<div id="ecoPrev" class="preview">' + U.previewHTML(s) + '</div>';
+      h += '<div id="ecoPrev" class="preview">' + U.previewHTML(s) + '</div>' + U.splitBlock(s);
       h += '<div class="small muted">Tutarlar milyar ruble; ilk sütun yıllık, ikinci sütun aylık. Seçtiğiniz politika değiştirilene kadar her ay yıllık tutarın 1/12\'si olarak uygulanır. Altı noktalı bir gidere tıklayınca onu belirleyen ayara gidersiniz.</div><div class="grid2"><div><h4>Gelirler</h4><table><tr><th></th><th class="r">Yıllık</th><th class="r">Aylık</th></tr>' + Object.keys(B.rev).map(function (k) { return '<tr><td>' + ({ turnover: 'Devir vergisi', profit: 'İşletme kârları', income: 'Gelir vergisi', socialIns: 'Sosyal sigorta', private: 'Kooperatif/özel sektör', trade: 'Dış ticaret', republics: 'Yeni cumhuriyetlerden gelir' }[k]) + '</td><td class="r">' + CW.fmt(B.rev[k], 1) + '</td><td class="r muted">' + CW.fmt(B.rev[k] / 12, 2) + '</td></tr>'; }).join('') + '<tr><th>Toplam</th><th class="r">' + CW.fmt(B.R, 1) + '</th><th class="r">' + CW.fmt(B.R / 12, 2) + '</th></tr></table></div>' +
         '<div><h4>Giderler</h4><table><tr><th></th><th class="r">Yıllık</th><th class="r">Aylık</th></tr>' + Object.keys(B.exp).map(function (k) { return U.budRow(k, { invest: 'Devlet yatırımı', defense: 'Savunma (savaşlar dahil)', social: 'Eğitim, sağlık, emeklilik', science: 'Bilim ve projeler', subsidy: 'Gıda/tarım sübvansiyonu', admin: 'Yönetim ve bölgesel', allies: 'Müttefikler ve dış yardım', culture: 'Kültür ve propaganda', intel: 'İstihbarat', interest: 'İç borç faizi', programs: 'Devlet programları', projects: 'Yatırım projeleri', repTransfer: 'Yeni cumhuriyetlere kalkınma aktarımı', repSec: 'Yeni cumhuriyetlerde güvenlik ve yönetim', unionAdmin: 'Genişlemiş Birliğin yönetim ve koordinasyonu', insurgency: 'İsyanla mücadele', jamming: 'Batı radyolarını karıştırma', autoProg: 'Fazla gelirden konut ve tüketim programı' }[k]) + '<td class="r">' + CW.fmt(B.exp[k], 1) + '</td><td class="r muted">' + CW.fmt(B.exp[k] / 12, 2) + '</td></tr>'; }).join('') + '<tr><th>Toplam</th><th class="r">' + CW.fmt(B.X, 1) + '</th><th class="r">' + CW.fmt(B.X / 12, 2) + '</th></tr></table></div></div>';
       h += U.alliesDetail(s, B);
       h += '<div class="card ' + (B.bal < 0 ? 'warn' : 'good') + '">Şu anki denge: <b>' + CW.fmt(B.bal, 1) + ' milyar ruble/yıl</b> (ayda ' + CW.fmt(B.bal / 12, 2) + '). Kaydırıcıyla değiştirdiğiniz açık ya da fazla tek bir aya değil, politika değişene kadar her aya uygulanır. Hazine ruble bakiyesi: <b>' + CW.fmt(e.treasury || 0, 1) + ' mlr ₽</b>. Fazla önce vadesi gelen anaparayı karşılar, kalanı hazinede birikir. Açıkta önce hazine kullanılır; kalan açık emisyon ve iç piyasada satılabilen tahvillerle finanse edilir. Tasarruf ve kredi güveni yetersizse satılamayan bölüm zorunlu emisyona dönüşür; para/kıtlık ve siyasi baskı yaratır.</div>';
       if (e.finance) h += '<div class="small">Son aylık finansman (mlr ₽): anapara ' + CW.fmt(e.finance.due, 2) + ' · hazine kullanımı ' + CW.fmt(e.finance.draw, 2) + ' · tahvil ' + CW.fmt(e.finance.bonds, 2) + ' / piyasa kapasitesi ' + CW.fmt(e.finance.capacity, 2) + ' · politika emisyonu ' + CW.fmt(e.finance.policyEmission, 2) + ' · zorunlu emisyon ' + CW.fmt(e.finance.forcedEmission, 2) + '.</div>';
       h += '<h3>Bütçe ve para politikası</h3><p class="muted small">Kaydırıcıları oynatın: etkisi yukarıdaki önizlemede hemen görünür. Değişiklik siz <b>Uygula</b>\'ya basana kadar geçerli olmaz.</p>';
-      ['invest', 'defense', 'social', 'science', 'culture', 'intel'].forEach(function (k) { h += U.dSlider(s, k, P2[k]); });
+      ['invest', 'defense', 'social', 'science', 'culture', 'intel', 'emission', 'rate'].forEach(function (k) { h += U.dSlider(s, k, P2[k]); }); // V0.11.1: para basma ve faiz yine açıkta
       h += U.dSelect(s, 'foodSub', P2.foodSub) + U.dSelect(s, 'wages', P2.wages) + U.dSelect(s, 'consumerImports', P2.consumerImports);
-      h += '<details' + (U.advPol ? ' open' : '') + '><summary data-a="advPol">Gelişmiş: para basma ve faiz</summary>' + U.dSlider(s, 'emission', P2.emission) + U.dSlider(s, 'rate', P2.rate) + '</details>';
       h += '<div class="row" style="margin-top:8px"><label><input type="checkbox" data-c="polD" data-k="grainAuto"' + (P2.grainAuto ? ' checked' : '') + '> Gıda açığında otomatik tahıl ithalatı</label><label><input type="checkbox" data-c="polD" data-k="techImports"' + (P2.techImports ? ' checked' : '') + '> Batı teknolojisi ve makine ithalatı</label></div>';
     }
     if (T.cur === 'inv') {
@@ -250,7 +249,6 @@
   H.polSel = function (el) { U.res(CW.Economy.setPolicy(U.s, el.dataset.k, +el.value)); };
   H.polChk = function (el) { U.res(CW.Economy.setPolicy(U.s, el.dataset.k, el.checked)); };
   H.share = function () { var sh = {}; document.querySelectorAll('[data-c=share]').forEach(function (x) { sh[x.dataset.k] = +x.value; }); U.res(CW.Economy.setShares(U.s, sh)); };
-  H.advPol = function () { U.advPol = !U.advPol; };
   H.repay = function (el) { var d=U.s.econ.debt.filter(function(x){return x.id===el.dataset.v;})[0];if(d&&d.kind==='dom'){U.treasuryDraft={kind:'repay',target:'consumer',debt:d.id,amount:d.principal};U.treasuryForecast=null;U.treasuryReviewed=null;U.tab.eco='treasury';U.open('economy');return;}U.res(CW.Economy.repay(U.s, el.dataset.v)); };
   H.restructure = function (el) { U.res(CW.Economy.restructure(U.s, el.dataset.v)); };
   H.bonds = function () { U.res(CW.Economy.issueBonds(U.s, document.getElementById('bondAmt').value, document.getElementById('bondTerm').value)); };

@@ -9,6 +9,22 @@
   var live = function (s, id) { var c = s.countries[id]; return !!(c && c.alive !== false && c.terr.length); };
   var firstT = function (s, id) { var c = s.countries[id]; return c && c.terr.length ? c.terr[0] : null; };
 
+  // ---------- Komşuları ayıran ton ----------
+  // Rengi hemen hemen aynı olan komşu ülkelere çok hafif açık ya da koyu ton verilir; lejant değişmez.
+  // col: { ülke: [r, g, b] (0–1) }, adj: { ülke: { komşu: 1 } }. Sıra yalnız sınırlara bağlıdır: renk değişince ton zıplamaz. SSCB ve ABD kendi renginde kalır.
+  L.TONES = [0, 0.04, -0.04, 0.075, -0.07, 0.02];
+  L.near = function (a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < 0.09; };
+  L.shades = function (col, adj) {
+    var cls = { SU: 0, USA: 0 }, out = {}, K = Object.keys(adj).sort();
+    K.forEach(function (k) { if (cls[k] !== undefined) return; var used = {}, i = 0; Object.keys(adj[k]).forEach(function (n) { if (cls[n] !== undefined) used[cls[n]] = 1; }); while (used[i] && i < L.TONES.length - 1) i++; cls[k] = i; });
+    K.forEach(function (k) { if (cls[k] && col[k] && Object.keys(adj[k]).some(function (n) { return col[n] && L.near(col[k], col[n]); })) out[k] = L.TONES[cls[k]]; }); return out;
+  };
+  L.tone = function (c, d) { return c.map(function (x) { return Math.max(0, Math.min(1, x + d)); }); };
+  // Küçük ülke payı (0 büyük, 1 küçük; alan derece kare): kabartma küçük ülkelerde hafifler
+  L.small = function (a) { return Math.max(0, Math.min(1, (160 - a) / 100)); };
+  // Küçük adın büyütme katı: ekranda px boyundaki yazı 11 pikselin altındaysa en çok 1,3 kat büyür
+  L.nameUp = function (px) { return px < 11 ? Math.min(1.3, 11 / px) : 1; };
+
   // ---------- İşaretler ----------
   // {t: toprak ya da cap: başkent, kind, title, ox, oy (küçük ekran kaydırması)}
   L.crisisWhere = function (s) {

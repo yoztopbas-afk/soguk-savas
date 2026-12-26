@@ -124,7 +124,7 @@
       case 'org_join': v = Dp.orgUtility(s, xid, s.orgs[cl.org]); why = 'Kuruluş üyeliğinin faydası'; break;
       case 'org_maintain': var delta=Dp.maintenanceDelta(s,cl,draft);v = (cl.from === xid ? -1 : 1) * CW.TUNE.protocol.maintenanceValue * delta.ratio; why = 'Yalnız yeni üyeliği sürdürme kapsamı (%' + CW.fmt(delta.ratio*100) + ')'; break;
       case 'armscontrol': v = 0; break;
-      case 'status': v = Dp.statusValue(s, xid, cl.status); why = 'Statü değişikliği'; break;
+      case 'status': v = Dp.statusValue(s, xid, cl.status, draft.clauses.filter(function (k) { return k !== cl && k.type !== 'status' && !k.phase && k.requires === undefined && !k.condition; })); why = 'Statü değişikliği'; break; // V0.11.1: stratejik ortaklıkta aynı taslağın hemen başlayan maddeleri derinliğe sayılır
     }
     // V0.2: Batı bloğundaki bir ülke Moskova'dan kredi/yardım/teknoloji alırsa Washington'ın tepkisini hesaba katar
     if (CW.inBloc(s, xid) < 0 && cl.from === 'SU' && cl.to === xid && ['credit', 'aid', 'tech', 'mil_aid', 'nonaggression', 'clearing'].indexOf(cl.type) >= 0) {
@@ -333,6 +333,7 @@
   // "SSCB her anlaşmanın tarafıdır" varsayımı yoktur.
   Dp.startClause = function (s, t, c) {
     var veto = Dp.runtimeVeto && Dp.runtimeVeto(s,t,c); if (veto) { Dp.failClause(s,t,c,veto); return; }
+    if (!c.executed && Dp.supersede(s, t, c)) return;
     c.live = true;
     if (c.executed && ['credit', 'tech', 'concession', 'territory', 'ceasefire', 'neutrality', 'org_join', 'reduce_presence', 'armscontrol', 'cultural', 'status'].indexOf(c.type) >= 0) return;
     c.executed = true;
@@ -426,6 +427,24 @@
     });
 
   };
+  // V0.11.1: aynı ülkeye aynı tür yardım iki kez ödenmez. Yeni imzalanan madde başlayınca eskisi biter; dönen: true ise bu madde başlamaz (daha yeni anlaşma zaten ödüyor)
+  Dp.ONCE = { aid: 1, mil_aid: 1 };
+  Dp.rivals = function (s, t, c) { // aynı alıcıya ödenen aynı tür maddeler: [{ t, c }]
+    var A = []; if (!Dp.ONCE[c.type] || c.from !== 'SU') return A;
+    s.treaties.forEach(function (x) { if (x === t || x.status !== 'active') return; x.clauses.forEach(function (k) { if (k.live && !k.broken && k.type === c.type && k.from === 'SU' && k.to === c.to) A.push({ t: x, c: k }); }); }); return A;
+  };
+  Dp.retire = function (s, t, c) {
+    c.live = false; c.until = Math.max(1, s.t - t.start); c.replaced = 1;
+    if (t.status === 'active' && t.clauses.every(function (k) { return k.broken || k.state === 'failed' || k.replaced; })) Dp.endTreaty(s, t, 'expired');
+  };
+  Dp.supersede = function (s, t, c) {
+    var A = Dp.rivals(s, t, c); if (A.some(function (x) { return x.t.start > t.start; })) { c.executed = true; Dp.retire(s, t, c); return true; }
+    A.forEach(function (x) { Dp.retire(s, x.t, x.c); }); return false;
+  };
+  // Eski kayıtlardaki çift ödemeler: en yeni anlaşma kalır
+  Dp.dedupeAid = function (s) {
+    var out = []; s.treaties.slice().reverse().sort(function (a, b) { return b.start - a.start; }).forEach(function (t) { if (t.status === 'active') t.clauses.forEach(function (c) { if (!c.live || c.broken) return; Dp.rivals(s, t, c).forEach(function (x) { Dp.retire(s, x.t, x.c); out.push(CW.cname(s, c.to) + ' (' + Dp.TYPES[c.type].toLocaleLowerCase('tr') + ')'); }); }); }); return out;
+  };
   // V0.9.7: ülke bazında Sovyet yardım ve kredi yükü (bütçe ayrıntısı için; suAidCost ile aynı kurallar)
   Dp.suAidBy = function (s) {
     var by = {};
@@ -438,7 +457,17 @@
   Dp.clauseCost = function (x) { return !x.live || x.from !== 'SU' ? 0 : x.type === 'aid' ? x.amt * 0.002 : x.type === 'credit' && x.disb > 0 ? x.amt * 0.002 : x.type === 'mil_aid' ? 0.4 : x.type === 'tech' ? 0.05 : 0; };
   // V0.11.1: imzadan önceki bedel (aynı katsayılar; kredi yalnız ilk yıl yük getirir)
   Dp.clauseYear = function (x) { return x.from !== 'SU' ? 0 : x.type === 'aid' || x.type === 'credit' ? (+x.amt || 0) * 0.002 : x.type === 'mil_aid' ? 0.4 : x.type === 'tech' ? 0.05 : 0; };
-  Dp.draftCost = function (s, d) { return CW.sum(d.clauses || [], Dp.clauseYear) * s.econ.P; };
+  Dp.draftCost = function (s, d) { return Dp.costOf(s, d).net; };
+  // V0.11.1: taslağın yıllık bedeli madde madde. rows: [{ type, to, amt, v }]; old: yerini aldığı eski maddelerin bugünkü bedeli; net: yük ne kadar değişir (milyar ₽/yıl)
+  Dp.costOf = function (s, d) {
+    var P = s.econ.P, old = 0, rows = []; (d.clauses || []).forEach(function (c) { var v = Dp.clauseYear(c) * P; if (!(v > 0)) return; rows.push({ type: c.type, to: c.to, amt: c.amt, v: v }); Dp.rivals(s, null, c).forEach(function (x) { old += Dp.clauseCost(x.c) * P; }); });
+    var g = CW.sum(rows, function (r) { return r.v; }); return { rows: rows, gross: g, old: old, net: g - old };
+  };
+  // Ülke ve madde türüne göre dış yardım: [{ id, v, by: { tür: tutar }, n: { tür: adet } }], pahalıdan ucuza
+  Dp.aidRows = function (s) {
+    var o = {}; s.treaties.forEach(function (t) { if (t.status === 'active') t.clauses.forEach(function (c) { var v = Dp.clauseCost(c) * s.econ.P; if (!v) return; var r = o[c.to] || (o[c.to] = { id: c.to, v: 0, by: {}, n: {} }); r.v += v; r.by[c.type] = (r.by[c.type] || 0) + v; r.n[c.type] = (r.n[c.type] || 0) + 1; }); });
+    return Object.keys(o).map(function (k) { return o[k]; }).sort(function (a, b) { return b.v - a.v || (a.id < b.id ? -1 : 1); });
+  };
   Dp.suAidCost = function (s) {
     var c = 0;
     s.treaties.forEach(function (t) { if (t.status === 'active') t.clauses.forEach(function (x) { c += Dp.clauseCost(x); }); });
@@ -796,7 +825,15 @@
     var mem = CW.sum(s.memory.filter(function (m) { return m.a === xid && m.b === 'SU' && m.mag > 0; }), function (m) { return m.mag * CW.Memory.weight(s, m); });
     parts.push(['iş birliği hafızası', Math.min(6, mem / 4)]);
     var v = CW.sum(parts, function (p) { return p[1]; }), weak = parts.slice().sort(function (a, b) { return a[1] - b[1]; })[0];
-    return { v: v, parts: parts, top: 'en zayıf bağ: ' + weak[0] };
+    return { v: v, parts: parts, by: best, top: 'en zayıf bağ: ' + weak[0] };
+  };
+  // V0.11.1: derinliğin dökümü. rows: [ad, puan, tavan]; by: [madde, puan]; miss: eksik madde ve getireceği puan
+  Dp.DEPTH_MAX = { 'anlaşmalar': 14, 'ekonomik bağ': 8, 'ortak tehdit': 6, 'iş birliği hafızası': 6 };
+  Dp.depthView = function (s, xid) {
+    var d = Dp.depth(s, xid), c = s.countries[xid], r = Dp.RANK[c.suStatus] || 0, st = r < 2 ? 'strategic' : r < 3 ? 'ally' : null, nm = function (k) { return (Dp.TYPES[k] || k).toLocaleLowerCase('tr'); };
+    var tot = CW.sum(Object.keys(d.by), function (k) { return d.by[k]; }), room = Math.max(0, 14 - tot), lv = Math.round((d.by.trade || 0) / 3), miss = [];
+    if (room > 0) { if (lv < 3) miss.push(['ticaret düzeyi ' + lv + ' yerine 3', 9 - lv * 3]); ['mil_aid', 'tech', 'nonaggression', 'security_guarantee', 'base', 'clearing', 'credit', 'aid', 'cultural'].forEach(function (k) { if (!d.by[k] && !(CW.isMember(s, 'NATO', xid) && ['mil_aid', 'security_guarantee', 'base'].indexOf(k) >= 0)) miss.push([nm(k), Dp.DEPTH_W[k]]); }); }
+    return { v: d.v, st: st, need: st ? Dp.DEPTH_NEED[st] : null, rows: d.parts.map(function (p) { return [p[0], p[1], Dp.DEPTH_MAX[p[0]]]; }), by: Object.keys(d.by).sort(function (a, b) { return d.by[b] - d.by[a]; }).map(function (k) { return [nm(k) + (k === 'trade' ? ' (düzey ' + lv + ')' : ''), d.by[k]]; }), room: room, miss: miss.map(function (m) { return [m[0], Math.min(room, m[1])]; }).sort(function (a, b) { return b[1] - a[1]; }) };
   };
   // V0.9.7: bağları derinleşen ülke üst basamağı kendisi önerir (her ülkeye en çok iki yılda bir bildirim)
   Dp.NEXT = { econ: 'strategic', strategic: 'ally' };
@@ -810,7 +847,8 @@
       CW.note(s, 'diplomacy', c.name + ' daha yakın ilişki istiyor', c.name + ' Moskova ile bağlarının ' + (nx === 'strategic' ? 'stratejik ortaklığa' : 'ittifaka') + ' taşınmasını öneriyor. Ülke dosyasından statü teklif edebilirsiniz; kabul edeceklerini gösteriyor.', 'country:' + c.id);
     });
   };
-  Dp.statusParts = function (s, xid, st, noGlobal) {
+  // extra: aynı taslaktaki maddeler; yalnız stratejik ortaklığın derinliğine sayılır, ittifak kurulmuş bağ ister
+  Dp.statusParts = function (s, xid, st, noGlobal, extra) {
     var X = s.countries[xid], r = s.rel[xid].SU, nato = CW.isMember(s, 'NATO', xid), cur = X.suStatus || 'none', p = [];
     var add = function (t, v) { if (Math.abs(v) >= 0.5) p.push([t, v]); };
     var veto = Dp.statusVeto(s, xid, st); if (veto) return [[veto, -1000]];
@@ -832,7 +870,7 @@
     var up = (Dp.RANK[st] || 0) > (Dp.RANK[cur] || 0);
     // V0.9.7: alt basamaklarda (stratejik ortaklık, müttefiklik) engel takvim değil ilişkinin derinliğidir: somut bağlar kurulmadan
     // ülke yakınlaşmaz, bağlar derinleşince beklemeden yükselir. Bekleme yalnız egemenlik devreden basamaklarda (garnizon, kurumlar).
-    if (up && (st === 'strategic' || st === 'ally')) { var dp = Dp.depth(s, xid), need = Dp.DEPTH_NEED[st]; add('İlişkinin derinliği (' + CW.fmt(dp.v, 1) + '/' + need + '): ' + dp.top, CW.clamp((dp.v - need) * 0.9, -14, 8)); if (dp.v < need) return [['İlişkinin derinliği yetersiz (' + CW.fmt(dp.v, 1) + '/' + need + '; ' + dp.top + '): güven ve diğer koşullar bunu telafi etmez', -1000]]; } // V0.9.7.1: kesin koşul
+    if (up && (st === 'strategic' || st === 'ally')) { var dp = Dp.depth(s, xid, st === 'strategic' ? extra : null), need = Dp.DEPTH_NEED[st]; add('İlişkinin derinliği (' + CW.fmt(dp.v, 1) + '/' + need + '): ' + dp.top, CW.clamp((dp.v - need) * 0.9, -14, 8)); if (dp.v < need) return [['İlişkinin derinliği yetersiz (' + CW.fmt(dp.v, 1) + '/' + need + '; ' + dp.top + '): güven ve diğer koşullar bunu telafi etmez', -1000]]; } // V0.9.7.1: kesin koşul
     var since = X.flags && X.flags.stSince !== undefined ? s.t - X.flags.stSince : 999;
     if (up && Dp.RANK[st] >= 4 && (Dp.RANK[cur] || 0) >= 1 && since < 24) add('Mevcut statü henüz yerleşmedi (' + since + ' ay): garnizon ve kurumlar', -(24 - since));
     if (up && Dp.RANK[st] >= 4) {
@@ -852,7 +890,7 @@
     if (!noGlobal) Dp.globalMod(s, xid).parts.forEach(function (x) { add(x[0], x[1]); });
     return p;
   };
-  Dp.statusValue = function (s, xid, st) { return CW.sum(Dp.statusParts(s, xid, st, true), function (x) { return x[1]; }); };
+  Dp.statusValue = function (s, xid, st, extra) { return CW.sum(Dp.statusParts(s, xid, st, true, extra), function (x) { return x[1]; }); };
   Dp.statusTotal = function (s, xid, st) { return CW.sum(Dp.statusParts(s, xid, st), function (x) { return x[1]; }); };
   // V0.8.1: tahmini evet oranı ≠ kabul olasılığı. Sandıktan çıkan oy = tahmin ± kamuoyu hatası (σ 0,06); geçmesi için oyların yarısından fazlası gerekir.
   Dp.REF_SD = CW.TUNE.dip.refSD;

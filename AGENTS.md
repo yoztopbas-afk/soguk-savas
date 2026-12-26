@@ -110,6 +110,11 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.11 ülke adları ekran kartında çizilir (`ui/mapglyph.js` harf dokusu, `mapgl.js` harf tamponu): 2D canvas'a harf harf yazı eklenmez, tampon yalnız sahiplik ya da ad değişince kurulur. Ticaret hattı yalnız `live` ve bozulmamış maddeden, from/to arasında (`MapLogic.flows`); uzaktan en çok 12.
 - V0.11 harita boştayken çizim yapmaz; ay geçişinde yalnız renk ve gerekiyorsa el değiştiren toprağın adı yenilenir. Harita değişince `tests/ui-harita.py` koşulur; kare hızı GitHub'da ölçülmez, kullanıcı "Harita hız testi" ile ölçer.
 - V0.11.1 tekrarı azaltan araçlar (`sim/orders.js`, `ui/ordersui.js`): `CW.Orders` yeni kural koymaz; yalnız `Dp.act`, `Dp.propose`, `Dp.proposeStatus` ile, aynı bedelle çalışır, rastgelelik kullanmaz. Yetki dışı adımlar `O.askFor` içindedir. `CW.Pace` yalnız okur: yeni önemli gelişme türü `Pace.why` içine eklenir. Kuruluş gerekçesi `Dp.orgWhy`, karar hesabı `Dp.orgUtility` ile aynı kalmalı (testi var). Hamle sınırı ya da bekleme eklenmez.
+- V0.11.1 kalıcı kurallar `CW.Rules` (`sim/rules.js`, `ui/rulesui.js`): kapalı başlar, kapalıyken oyun değişmez; kritik dosya hiçbir kurala girmez. Yeni rutin dosya türü `Rules.K` içine eklenir.
+- V0.11.1 yardım: `Dp.ONCE` türleri (aid, mil_aid) aynı ülkeye iki kez ödenmez (`Dp.supersede`). İmzadan önceki bedel yalnız `Dp.costOf`, döküm `Dp.aidRows` ile yazılır. Derinlik dökümü `Dp.depthView`; aynı taslağın maddeleri yalnız stratejik ortaklıkta sayılır.
+- V0.11.1 ticaret: blok üyeliği hacmi ya da dövizi azaltmaz; yakınlaşma toplam kazancı düşürmez (testi var).
+- V0.11.1 düşük savunma `Influence.prot` (`s.prot`, `TUNE.prot`): alan yalnız eşiğin altında oluşur; varsayılan oyunda hiç oluşmaz (testi var).
+- V0.11.1 sonuç ekranları `ui/resultui.js` yalnız okur: `Loop.finished`, `Loop.split`. Komşu tonları ve küçük ülke kuralı `MapLogic.shades/small/nameUp`; ton farkı lejanta yazılmaz.
 - V0.10.4 fotoğraflar `src/img/*.webp` (960 px, gömülü toplam en çok 1,2 MB); resimde yazı olmaz, orijinal PNG depoya konmaz.
 - V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.

@@ -7,7 +7,7 @@
   var PI = Math.PI, RAD = PI / 180, TAU = 2 * PI, W = 512, clamp = function (x, a, b) { return Math.max(a, Math.min(b, x)); }, wrap = Gm.wrap;
   var wrapEl, cv, ov, cx, gl, P = {}, V = {}, B = {}, TX = {}, calm = false, raf = 0, last = 0, dirty = true;
   var vw = 0, vh = 0, dpr = 1, now = { lon: 0.55, lat: 0.6, R: 200, T: 0 }, to = { lon: 0.55, lat: 0.6, R: 200, T: 0 }, spin = { x: 0, y: 0 };
-  var tex = new Float32Array(W * 5 * 4), goal = new Float32Array(W * 3), base = new Float32Array(W * 3), keys = [], KEY = {}, TONE = {}, NM = {}, queue = [], marks = [], arrows = [], dots = [], flows = [], eco = 0, phase = 0, half = false, nF = 0, nC = 0, bench = null, tri = null, hov = null, selSet = {};
+  var tex = new Float32Array(W * 6 * 4), goal = new Float32Array(W * 3), base = new Float32Array(W * 3), keys = [], KEY = {}, TONE = {}, NM = {}, queue = [], marks = [], arrows = [], dots = [], flows = [], eco = 0, phase = 0, half = false, nF = 0, nC = 0, bench = null, tri = null, hov = null, selSet = {};
   var FONT = 'Georgia,"Times New Roman","Liberation Serif",serif', SANS = '"Segoe UI",system-ui,Roboto,"Noto Sans",Arial,sans-serif';
 
   // ---------- Gölgelendiriciler ----------
@@ -20,7 +20,7 @@
   var HID = 'if(T>.002&&T<.998&&abs(q.y)>3.14160)discard;if(q.x<mix(-9.,0.,smoothstep(.35,1.,T)))discard;';
   var SRC = {
     land: [PRJ + 'layout(location=0)in vec2 l;layout(location=1)in float i;flat out int id;out vec2 q,g;void main(){vec4 p=prj(l);gl_Position=vec4(p.xy*R/V*2.,0,1);id=int(i);q=p.zw;g=l;}',
-      FR + 'uniform sampler2D P,H;uniform float D;uniform float R;flat in int id;in vec2 q,g;\n' +
+      FR + 'uniform sampler2D P,H;uniform float D;uniform float R,Y;flat in int id;in vec2 q,g;\n' +
       'float cub(vec2 u){vec2 z=vec2(textureSize(H,0)),p=u*z-.5,f=fract(p);p-=f;vec2 a=1./6.*(1.-f)*(1.-f)*(1.-f),b=2./3.-.5*f*f*(2.-f),d=1./6.*f*f*f,c=1.-a-b-d,s=a+b,t=c+d,m=(p-.5+b/s)/z,n=(p+1.5+d/t)/z;' +
       'return mix(mix(textureLod(H,n,0.).r,textureLod(H,vec2(m.x,n.y),0.).r,s.x),mix(textureLod(H,vec2(n.x,m.y),0.).r,textureLod(H,m,0.).r,s.x),s.y);}\n' +
       'float band(float x,float w){float t=fract(x/D/w);return smoothstep(0.,.12,t)*(1.-smoothstep(.36,.48,t));}\n' +
@@ -28,7 +28,7 @@
       'if(pc.a>1.5)c=mix(c,vec3(.10,.14,.19),.5*band(gl_FragCoord.x+gl_FragCoord.y,7.));else if(pc.a>.5)c=mix(c,vec3(1.,.98,.94),.34*band(gl_FragCoord.x-gl_FragCoord.y,9.));' + // işgal koyu, sömürge açık tarama
       'float sd=dot(g,w1.xy)-w1.z,px=sd/max(fwidth(sd),1e-9);' +
       'if(w1.w>.5){c=mix(c,vec3(.48,.07,.09),.42*band(gl_FragCoord.x+gl_FragCoord.y,8.));c=mix(c,w2.rgb,.66*(1.-smoothstep(-.7,.7,px)));}' +
-      'vec2 uv=vec2(g.x/6.2831853+.5,.5-g.y/3.14159265);float k=float(textureSize(H,0).x)/6.2831853,hb=R>k*.8?cub(uv):texture(H,uv).r,h=hb*2.-1.;c*=1.+h*mix(.78,.5,smoothstep(k,k*3.,R));' +
+      'vec2 uv=vec2(g.x/6.2831853+.5,.5-g.y/3.14159265);float k=float(textureSize(H,0).x)/6.2831853,hb=R>k*.8?cub(uv):texture(H,uv).r,h=hb*2.-1.;c*=1.+h*mix(.78,.5,smoothstep(k,k*3.,R))*(1.-.6*Y*texelFetch(P,ivec2(id,5),0).x);' + // Y: yakınlık; kabartma küçük ülkelerde yakından hafifler +
       'if(w1.w>1.5){float ax=abs(px)/D,v=(g.x*w2.w*-w1.y+g.y*w1.x/w2.w)*R/9.;c=mix(c,vec3(.96,.945,.93),1.-smoothstep(2.2,3.,ax));c=mix(c,vec3(.35,.05,.06),(1.-smoothstep(1.,1.7,ax))*step(fract(v),.62));}' +
       'c*=mix(1.,.42+.62*sqrt(max(q.x,0.)),T);o=vec4(c,1);}'],
     ocean: [PRJ + 'layout(location=0)in vec2 l;out vec2 q,g;void main(){vec4 p=prj(l);gl_Position=vec4(p.xy*R/V*2.,0,1);q=p.zw;g=l;}',
@@ -42,10 +42,10 @@
       'else{vec3 u=k.x>1.5?vec3(.2,.2,.19):k.x>.5?vec3(.11,.18,.29):vec3(.36,.06,.09),w=k.x>1.5?vec3(.86,.85,.82):k.x>.5?vec3(.7,.8,.93):vec3(1.,.8,.73);o=vec4(mix(u,w,b),e*A*k.y);}o.a*=mix(1.,smoothstep(0.,.2,q.x),T);}'],
     // Ülke adları: her harf haritaya bağlı bir dörtgen (s: köşeler, derece, yazı ekseninde; d: dokudaki yeri; n: adın sırası). Adın eğimi, boyu, ortası ve rengi P'nin 4. ve 5. satırında.
     name: [PRJ + 'uniform highp sampler2D P;uniform float Z;layout(location=0)in vec2 e;layout(location=1)in vec4 s;layout(location=2)in vec4 d;layout(location=3)in vec4 n;out vec2 q,u;flat out vec3 k;void main(){int i=int(n.x);vec4 a=texelFetch(P,ivec2(i,3),0),b=texelFetch(P,ivec2(i,4),0);' +
-      'float x=a.w*R*.017453293;vec2 w=vec2(e.x,e.y+.5),g=mix(s.xy,s.zw,w);vec4 m=prj(b.xy),p=prj(vec2((g.x*a.x-g.y*a.y)/a.z,g.x*a.y+g.y*a.x)*.017453293);gl_Position=x<8.||(T>.5&&m.z<.1)?vec4(2.,2.,0.,1.):vec4(p.xy*R/V*2.,0.,1.);' +
+      'float x=a.w*R*.017453293,U=x<11.?min(1.3,11./max(x,.01)):1.;x*=U;vec2 w=vec2(e.x,e.y+.5),g=mix(s.xy,s.zw,w);vec4 m=prj(b.xy),p=prj(b.xy+(vec2((g.x*a.x-g.y*a.y)/a.z,g.x*a.y+g.y*a.x)*.017453293-b.xy)*U);gl_Position=x<8.||(T>.5&&m.z<.1)?vec4(2.,2.,0.,1.):vec4(p.xy*R/V*2.,0.,1.);' +
       'q=p.zw;u=mix(d.xy,d.zw,w);k=vec3(b.z,b.w,clamp((x-7.)/2.5,0.,1.)*(x>90.?clamp(1.6-x/150.,.35,1.):1.)*(b.w>.5?.96:.93)*Z);}',
       FR + 'uniform sampler2D A;in vec2 q,u;flat in vec3 k;void main(){' + HID + 'float S=float(textureSize(A,0).x),r=length(vec2(length(dFdx(u)),length(dFdy(u))))*S*.7071;float d=(texture(A,u).r-.5)*2.*' + Gy.PAD + '.,f=mix(clamp(d/r+.5,0.,1.),texture(A,u,-.5).g,smoothstep(.8,1.5,r));' +
-      'float s=k.y>.5?clamp((d+' + (Gy.E / 16) + '.)/r+.5,0.,1.)*.565*(1.-f):smoothstep(-min(r*2.4,'+(Gy.PAD-1)+'.),0.,d)*.5*(1.-f),a=f+s;if(a<.004)discard;vec3 c=k.x>.5?vec3(.984,.965,.937):vec3(.141,.114,.102);o=vec4(mix(k.y<.5&&k.x<.5?vec3(.96,.93,.88):vec3(.078,.094,.11),c,f/a),a*k.z*mix(1.,clamp((q.x-.06)*5.,0.,1.),T));}'],
+      'float s=k.y>.5?clamp((d+' + (Gy.E / 16) + '.)/r+.5,0.,1.)*.565*(1.-f):smoothstep(-min(r*2.4,'+(Gy.PAD-1)+'.),0.,d)*mix(.5,.78,smoothstep(1.,1.8,r))*(1.-f),a=f+s;if(a<.004)discard;vec3 c=k.x>.5?vec3(.984,.965,.937):vec3(.141,.114,.102);o=vec4(mix(k.y<.5&&k.x<.5?vec3(.96,.93,.88):vec3(.078,.094,.11),c,f/a),a*k.z*mix(1.,clamp((q.x-.06)*5.,0.,1.),T));}'],
     glow: [HEAD + 'in vec2 l;out vec2 p;void main(){p=l;gl_Position=vec4(l,0,1);}',
       FR + 'uniform vec2 V;uniform float R;in vec2 p;void main(){float d=length(p*V*.5)/R;vec3 b=vec3(.055,.082,.106);b+=vec3(.16,.24,.3)*exp(-max(d-1.,0.)*9.)*T*step(.9,d);o=vec4(b,1);}']
   };
@@ -117,11 +117,13 @@
   var nameOf = function (s, key) { if (key.indexOf('x:') === 0) return ''; if (key.indexOf('col:') === 0) return s.colonies[key.slice(4)].name.replace(/ \(.*\)/, ''); if (key === 'far:GRL') return 'Grönland'; if (key === 'SU') return (s.countries.SU && s.countries.SU.name) || 'Sovyetler Birliği'; return CW.UI.shortName(s, key); };
   var seg = function (out, f) { var n = 0, i, L = Gm.LN; for (i = 0; i < L.length; i++) if (f(L[i])) { out.push(L[i].s); n += L[i].s.length; } var r = new Float32Array(n), p = 0; out.forEach(function (x) { r.set(x, p); p += x.length; }); return r; };
   var put = function (name, f) { var d = seg([], f); N[name] = d.length / 4; fill(name, d); };
-  var owners = function (s) {
+  var ADJ = {}, owners = function (s) {
     var nk = Gm.owners(s), ch = nk.length !== keys.length, touched = {}; nk.forEach(function (k, i) { if (keys[i] !== k) { ch = true; touched[k] = 1; if (keys[i]) touched[keys[i]] = 1; } });
     if (ch) {
       keys = nk; KEY = {}; nk.forEach(function (k, i) { (KEY[k] = KEY[k] || []).push(i); });
       var PC = Gm.PC;
+      ADJ = {}; Gm.LN.forEach(function (l) { var a = nk[l.a], b = l.b >= 0 ? nk[l.b] : a; if (a === b) return; (ADJ[a] = ADJ[a] || {})[b] = 1; (ADJ[b] = ADJ[b] || {})[a] = 1; });
+      PC.forEach(function (p, i) { tex[(5 * W + i) * 4] = Lg.small(area(nk[i])); });
       put('coast', function (l) { return l.b < 0; });
       put('state', function (l) { return l.b >= 0 && nk[l.a] !== nk[l.b]; });
       put('terr', function (l) { return l.b >= 0 && nk[l.a] === nk[l.b] && PC[l.a].t !== PC[l.b].t; });
@@ -172,9 +174,11 @@
       z[q.t] = [ux * k, uy, (q.ctrl > 0.02 ? cut : mn - 9) * RAD, front ? 2 : 1].concat(rgb(q.col), [k]);
       if (front && Math.abs(q.trend) > 0.004) { var dir = q.trend > 0 ? 1 : -1, cx0 = (bb[0] + bb[2]) / 2, cy0 = (bb[1] + bb[3]) / 2, m = cut - (cx0 * k * ux + cy0 * uy); arrows.push({ lon: cx0 + m * ux / k, lat: cy0 + m * uy, dx: ux * dir / k, dy: uy * dir, col: dir > 0 ? q.col : '#1E2B3A' }); }
     });
-    TONE = {};
+    TONE = {}; var kc = {}, big = {}, tn = {};
+    PC.forEach(function (p, i) { var k = keys[i]; if (!ct[p.t]) ct[p.t] = p.t === 'x' ? [0.74, 0.71, 0.66] : rgb(s.terr[p.t] ? MC.color(s, p.t, mode, Mp.repMetric) : '#cccccc'); if (!kc[k] || p.a > big[k]) { kc[k] = ct[p.t]; big[k] = p.a; } });
+    if (mode !== 'internal') tn = G.shades = Lg.shades(kc, ADJ);
     PC.forEach(function (p, i) {
-      var c = ct[p.t], j; if (!c) { c = ct[p.t] = p.t === 'x' ? [0.74, 0.71, 0.66] : rgb(s.terr[p.t] ? MC.color(s, p.t, mode, Mp.repMetric) : '#cccccc'); }
+      var c = ct[p.t], j; if (tn[keys[i]]) c = Lg.tone(c, tn[keys[i]]);
       if (TONE[keys[i]] === undefined || p.a > TONE[keys[i]][1]) TONE[keys[i]] = [lum(c), p.a];
       for (j = 0; j < 3; j++) base[i * 3 + j] = c[j];
       tex[i * 4 + 3] = occ.t[p.t] || occ.r[p.r] ? 2 : col && s.colonies[p.t] ? 1 : 0;
@@ -225,16 +229,17 @@
   var drawGL = function () {
     if (nd) letters();
     var R = now.R, hw = vw / 2 / R, off = now.T > 0.998 ? [0] : [-TAU, 0, TAU].filter(function (o) { return -PI - now.lon + o < hw && PI + 0.4 - now.lon + o > -hw; });
-    gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TX.H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TX.P); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, W, 5, 0, gl.RGBA, gl.FLOAT, tex);
+    gl.viewport(0, 0, cv.width, cv.height); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TX.H); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TX.P); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, W, 6, 0, gl.RGBA, gl.FLOAT, tex);
     gl.disable(gl.BLEND); use(P.glow, 0); gl.bindVertexArray(V.glow); gl.drawArrays(gl.TRIANGLES, 0, 3);
     off.forEach(function (o) { use(P.ocean, o); gl.bindVertexArray(V.ocean); gl.drawArrays(gl.TRIANGLES, 0, 43200); });
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE);
     var line = function (k, w, r, g, b, a) { if (!N[k] || a < 0.004) return; off.forEach(function (o) { use(P.line, o); gl.uniform1f(P.line.u.W, w); gl.uniform4f(P.line.u.K, r, g, b, a); gl.bindVertexArray(V[k]); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N[k]); }); };
     line('coast', clamp(R / 42, 3, 14), 0.36, 0.5, 0.55, 0.22);
-    off.forEach(function (o) { use(P.land, o); gl.uniform1i(P.land.u.P, 0); gl.uniform1i(P.land.u.H, 1); gl.uniform1f(P.land.u.D, dpr); gl.bindVertexArray(V.land); gl.drawArrays(gl.TRIANGLES, 0, tri.id.length); });
+    off.forEach(function (o) { use(P.land, o); gl.uniform1i(P.land.u.P, 0); gl.uniform1i(P.land.u.H, 1); gl.uniform1f(P.land.u.D, dpr); gl.uniform1f(P.land.u.Y, clamp((G.k() - 1.4) / 1.6, 0, 1)); gl.bindVertexArray(V.land); gl.drawArrays(gl.TRIANGLES, 0, tri.id.length); });
     var inner = Mp.mode === 'internal' || (Mp.mode === 'risk' && Mp.riskMetric === 'secession'); // cumhuriyet sınırı bu sekmelerde uzaktan da görünür
     line('region', clamp(R / 900, 0.8, 1.2), 0.1, 0.09, 0.08, 0.42 * clamp((R - 330) / 250, 0, 1)); line('terr', clamp(R / 600, 0.7, 1.4), 0.1, 0.09, 0.08, inner ? 0.6 : 0.42 * clamp((R - 230) / 200, 0, 1));
-    line('state', clamp(R / 420, 0.8, 2), 0.1, 0.09, 0.08, 0.62); line('coast', clamp(R / 480, 0.7, 1.5), 0.06, 0.08, 0.1, 0.75);
+    var zk = G.k(), sw = clamp(R / 420, 0.8, 2); line('state', sw + clamp((zk - 1.2) * 0.7, 0, 2.6), 0.97, 0.95, 0.91, 0.5 * clamp((zk - 1.2) / 0.8, 0, 1)); // V0.11.1: yakından koyu sınırın iki yanında ince açık kenar
+    line('state', sw, 0.1, 0.09, 0.08, 0.62); line('coast', clamp(R / 480, 0.7, 1.5), 0.06, 0.08, 0.1, 0.75);
     line('sel', 4.2, 0.1, 0.09, 0.08, 0.85); line('sel', 2, 1, 1, 1, 1); line('rsel', 1.4, 1, 1, 1, 0.8);
     if (nC) flow('claim', nC, 1, 0, off, 2.6);
     nF = ends.length ? ends[G.flowShown()] : 0; if (eco > 0.01 && nF) flow('flow', nF, eco, phase * 26, off, 3.4);
@@ -261,7 +266,7 @@
   // Adların ekrandaki yeri: ad başına en çok altı kutu (işaret ve etiketler bunların üstüne gelmez). Harfleri ekran kartı çizer.
   var nameBoxes = function (box) {
     NL.forEach(function (key) {
-      var n = NM[key], l = n && n.l; if (!l) return; var px = l.s * RAD * now.R; if (px < 8) return;
+      var n = NM[key], l = n && n.l; if (!l) return; var px = l.s * RAD * now.R; px *= Lg.nameUp(px); if (px < 8) return;
       var m = prj(n.q[0][0], n.q[0][1]); if (m[2] < 0.1 || m[0] < -vw || m[0] > 2 * vw || m[1] < -vh || m[1] > 2 * vh) return;
       var h = px * 0.42, a = null, i, p; for (i = 1; i < n.q.length; i++) { p = prj(n.q[i][0], n.q[i][1], m[3]); if (a && a[2] > 0.02 && p[2] > 0.02) box.push([Math.min(a[0], p[0]) - 1, Math.min(a[1], p[1]) - h, Math.max(a[0], p[0]) + 1, Math.max(a[1], p[1]) + h]); a = p; }
     });
