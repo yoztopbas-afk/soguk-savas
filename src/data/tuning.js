@@ -67,6 +67,7 @@
       varPrices: [0.06, 0.03, 0], varPlan: [0.05, 0.03, 0.01, 0], varStag: 0.5, // çeşit ve kalite eksiği: sabit fiyat + merkezî plan rafları en çok ~%86–89 doldurur
       wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
     },
+    usoil: { share: 0.6, months: 84 }, // V0.11.2: ABD'nin pahalı petrole uyumu: en çok bu payı, ortalama bu sürede (Moskova'nın petrol baskısındaki 0,6 tavanıyla aynı) — KALİBRASYON
     supply: { // V0.11.2: büyüyen sanayi mal ister (sim/supply.js), milyar ₽/yıl — KALİBRASYON
       heavy: 0.04, defense: 0.03, elec: 0.0055, thrift: 0.014, // metal: ağır sanayi, savunma, elektronik (tüketim sanayisi × bilgisayar düzeyi) payı; yıllık tasarruf
       metalOwn: 2.1, kaz: 0.25, deplete: 0.02, metalTrade: 0.5, machPay: 0.8, // yerli metal, 1953 (ağır sanayi sermayesiyle büyür); Kazakistan payı; yatakların yıllık fakirleşmesi; ticaretle gelen malın metal payı; karşılığında ağır sanayiden eksilen makine

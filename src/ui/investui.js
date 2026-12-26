@@ -6,7 +6,7 @@
   var opt = function (s, k, id) {
     var q = L.quote(s, k, id), why = L.check(s, k, id), cls = q.risk === 'güvenli' ? 'pos' : q.risk === 'riskli' ? '' : 'neg';
     return '<div class="card invopt"><div class="row"><b>' + E(id ? L.FOR[k].name : L.HOME[k].name) + '</b><span class="sp"></span><span class="' + cls + '">' + E(q.risk) + '</span></div>' +
-      '<div class="small">Bedel: <b>' + E(L.rub(q.rub)) + (q.usd ? ' + ' + E(L.usd(q.usd)) : '') + '</b>, taksitle · bitiş ' + date(s.t + CW.Supply.eta(s, q.months, !!id)) + (!id && CW.Supply.eta(s, q.months) > q.months ? ' <b class="neg">(' + (CW.Supply.eta(s, q.months) - q.months) + ' ay gecikmeyle: metal yetmiyor)</b>' : '') + '</div>' +
+      '<div class="small">Bedel: <b>' + E(L.rub(q.rub)) + (q.usd ? ' + ' + E(L.usd(q.usd)) : '') + '</b>, taksitle · bitiş ' + date(s.t + CW.Supply.eta(s, q.months, !!id, k)) + (!id && CW.Supply.eta(s, q.months, false, k) > q.months ? ' <b class="neg">(' + (CW.Supply.eta(s, q.months, false, k) - q.months) + ' ay gecikmeyle: metal yetmiyor)</b>' : '') + '</div>' +
       '<div class="small"><span class="muted">Kazandırır:</span> ' + E(q.gives) + '.</div><div class="small"><span class="muted">Bedeli:</span> ' + E(q.takes) + '</div>' +
       (q.dim < 0.99 ? '<div class="small muted">Aynı ' + (id ? 'ülkede' : 'alanda') + ' yakın zamanda yatırım var: getiri %' + CW.fmt((1 - q.dim) * 100) + ' düşük.</div>' : '') +
       '<div class="row">' + U.btn('Yatırımı başlat', 'invStart', { k: k, id: id || '' }, why, 'sm') + '</div></div>';
@@ -14,7 +14,7 @@
   var note = function (s) { var c = L.crowd(s), ld = L.load(s); return '<div class="small muted">Süren inşaatların yükü: ekonominin ' + CW.ek('%' + CW.fmt(ld * 100, 1), 'si') + '. ' + (c > 1.01 ? 'Aynı anda çok inşaat olduğu için yeni yatırım %' + CW.fmt((c - 1) * 100) + ' pahalı ve daha yavaş.' : 'Yeni yatırımın bedelini artırmıyor.') + ' Hazine yetmezse taksit kendiliğinden borçla ödenir.</div>'; };
   var line = function (s, i) {
     var st, d = L.def(i);
-    if (i.st === 'build') st = 'inşaat, bitiş ' + date(s.t + CW.Supply.eta(s, i.left, !!i.id)) + (CW.Supply.lateTxt(i) ? ' <b class="neg">' + E(CW.Supply.lateTxt(i)) + '</b>' : '') + (i.hold ? ' <b class="neg">durdu: ' + E(i.hold) + '</b>' : '');
+    if (i.st === 'build') st = 'inşaat, bitiş ' + date(s.t + CW.Supply.eta(s, i.left, !!i.id, i.k)) + (CW.Supply.lateTxt(i) ? ' <b class="neg">' + E(CW.Supply.lateTxt(i)) + '</b>' : '') + (i.hold ? ' <b class="neg">durdu: ' + E(i.hold) + '</b>' : '');
     else if (i.st === 'gone') st = '<span class="neg">' + E(i.why) + '</span> (' + date(i.end) + ')' + (i.sold ? ', ödenen ' + E(L.usd(i.sold)) : '');
     else st = (i.q >= 1.1 ? 'beklenenden iyi' : i.q >= 0.75 ? 'beklendiği gibi' : i.q >= 0.5 ? 'beklenenin altında' : 'verimsiz') + (i.terms ? ' · <b class="neg">şartlar ağırlaştı</b>' : '');
     var y = i.id ? L.yieldOf(s, i) : null, F = i.id ? L.usd : L.rub, now = i.st !== 'on' ? null : i.id ? y.goods + y.fx : L.homeNow(s, i), tot = i.id ? i.gotG + i.got : i.got;

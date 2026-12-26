@@ -240,7 +240,7 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 - Uranyumda Kazakistan 1956'dan, Doğu Almanya ve Çekoslovakya savaş sonrası ortak madenlerden katkı verir; uydu olmaktan çıkarlarsa bu mal kesilir.
 
 **Ek kurallar (karar, 26 Aralık 2026): etki küçüktü**
-- Metal eksiği yurt içi yatırımları, devlet programlarını ve silah projelerini geciktirir. Eksik büyüdükçe gecikme artar, inşaat hiç durmaz (hız en az %40). Taksit de aynı oranda yavaşlar; toplam bedel artmaz.
+- Metal eksiği yurt içi yatırımları, devlet programlarını ve silah projelerini geciktirir. Eksik büyüdükçe gecikme artar, inşaat hiç durmaz (hız en az %40). Taksit de aynı oranda yavaşlar; toplam bedel artmaz. Metal madeni önceliklidir ve yarı gecikir; yoksa eksik kendi çözümünü boğar.
 - Süren her inşaat metal ihtiyacına eklenir (yıllık gerçek harcamanın %14'ü). Çok yatırım yapan daha çok metal ister.
 - Yatırım listesi "5 ay gecikti: metal yetmiyor" yazar. Yeni yatırımın bitişi, başlatmadan önce bugünkü gecikmeyle gösterilir.
 - Kalıcı eksik elektronik ve ev aletleri üretimini azaltır; rafları en çok 6 puan düşürür. Sebep raf dökümünde ayrı satırdır.

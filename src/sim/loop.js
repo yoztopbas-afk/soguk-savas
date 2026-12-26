@@ -144,14 +144,14 @@
     i.est = id ? [(q.goods + q.fx) * q.q[0], (q.goods + q.fx) * q.q[1]] : [q.gain * q.q[0], q.gain * q.q[1]]; // başlarken yazan tahmin (dış: milyon $/yıl, iç: milyar ₽/yıl)
     if (id) { i.v = q.v; i.goods = q.goods; i.fx = q.fx; CW.remember(s, id, 'SU', 'aid', 3, 'Sovyet yatırımı: ' + d.name.toLocaleLowerCase('tr')); } else { i.dK = q.dK; if (q.cap) i.cap = q.cap; }
     S.inv.push(i); E.computeBudget(s); CW.hist(s, L.name(s, i) + ' yatırımı başladı.', 1, 'economy');
-    return CW.ok(L.name(s, i) + ': inşaat başladı. Bitiş: ' + CW.dateStr(s.t + (CW.Supply ? CW.Supply.eta(s, q.months, !!id) : q.months)) + '.');
+    return CW.ok(L.name(s, i) + ': inşaat başladı. Bitiş: ' + CW.dateStr(s.t + (CW.Supply ? CW.Supply.eta(s, q.months, !!id, k) : q.months)) + '.');
   };
   L.cancel = function (s, uid) {
     var i = L.running(s).filter(function (x) { return x.uid === +uid; })[0]; if (!i) return CW.fail('Süren yatırım bulunamadı'); i.st = 'gone'; i.end = s.t; i.why = 'inşaat durduruldu';
     if (i.id) CW.remember(s, i.id, 'SU', 'snub', -6, 'Moskova yatırımı yarıda bıraktı'); E.computeBudget(s); return CW.ok(L.name(s, i) + ' durduruldu. Ödenen para geri gelmez.');
   };
   // Yıllık bütçe yükü (milyar ₽)
-  L.budget = function (s) { return CW.sum(L.running(s), function (i) { return i.hold ? 0 : i.perR * 12 * (i.id || !CW.Supply ? 1 : CW.Supply.pace(s)); }); };
+  L.budget = function (s) { return CW.sum(L.running(s), function (i) { return i.hold ? 0 : i.perR * 12 * (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k)); }); };
   // Yurt içi tesisin bugünkü yıllık ek üretimi (milyar ₽): kattığı sermayenin aşınmadan kalan kısmı × o sektörün bugünkü verimi
   L.homeNow = function (s, i) { var d = L.def(i), e = s.econ, K = i.dK * i.q * Math.exp(-0.045 * (s.t - i.on) / 12), per = function (x) { return CW.ALPHA * K * e.sec[x].out / Math.max(1, e.sec[x].K); }; return i.st !== 'on' ? 0 : per(d.sec) * (1 - (d.cons || 0)) + per('consumer') * (d.cons || 0); };
   // Çalışan dış tesisin yıllık getirisi (milyon $)
@@ -166,7 +166,7 @@
         var c = i.id && s.countries[i.id];
         if (i.id && (!c || !c.alive)) { L.gone(s, i, 'ülke ortadan kalktı', fc); return; }
         i.hold = i.id && CW.World.atWar(s, i.id) ? 'ülke savaşta' : i.perF > 0 && e.reserves < 300 + i.perF ? 'taksit için döviz yok' : null; if (i.hold) return;
-        var mp = i.id || !CW.Supply ? 1 : CW.Supply.pace(s); if (mp < 1) i.late = CW.round((i.late || 0) + 1 - mp, 3); // V0.11.2: metal eksiği
+        var mp = i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k); if (mp < 1) i.late = CW.round((i.late || 0) + 1 - mp, 3); // V0.11.2: metal eksiği
         e.reserves -= i.perF; i.paidF += i.perF; i.paidR += i.perR * mp; i.left = CW.round(i.left - sp * mp, 2);
         if (c && !fc) CW.FX.invest(s, c, i.v / i.months, 0.5);
         if (i.left <= 0) L.done(s, i, fc); return;
@@ -195,7 +195,7 @@
   // Bütçenin kalıcı dengesi ile süren projelerin geçici yükü (milyar ₽/yıl). end: son projenin tahminî bitişi
   L.split = function (s) {
     var e = s.econ, sp = CW.Cap ? Math.max(0.2, CW.Cap.speed(s)) : 1, mp = CW.Supply ? CW.Supply.pace(s) : 1, A = [], add = function (k, name, v, left) { if (v > 0.0005) A.push({ k: k, name: name, v: v, end: s.t + Math.max(1, Math.ceil(left)) }); };
-    L.running(s).forEach(function (i) { add('inv', L.name(s, i), i.hold ? 0 : i.perR * 12, i.left / sp / (i.id ? 1 : mp)); });
+    L.running(s).forEach(function (i) { add('inv', L.name(s, i), i.hold ? 0 : i.perR * 12, i.left / sp / (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k))); });
     e.programs.forEach(function (p) { add('prog', E.PROG[p.id] ? E.PROG[p.id].name : p.id, p.cost, p.left / sp / mp); });
     s.sci.active.forEach(function (p) { var d = CW.DATA.projects.filter(function (x) { return x.id === p.id; })[0]; if (d) add('sci', d.name, d.cost / d.months * 12, (1 - p.prog) * d.months / sp / (CW.Supply && CW.Supply.arms(d) ? mp : 1)); });
     var temp = CW.sum(A, function (x) { return x.v; }), bal = (e.budget || {}).bal || 0, last = A.slice().sort(function (a, b) { return b.end - a.end; })[0];

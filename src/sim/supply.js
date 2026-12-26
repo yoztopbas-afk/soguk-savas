@@ -81,10 +81,10 @@
   R.spare = function (s) { var z = s.econ.res && s.econ.res.metal; return !z || !(z.im > 0) ? 1 : CW.clamp((z.own + z.im - z.need) / z.im, 0, 1); };
   // Eksiği ticaretle kapatmanın bedeli: karşılığında verilen makine ağır sanayinin yatırımından eksilir (milyar ₽/yıl)
   R.machPay = function (s) { var Z = s.econ.res || {}; return T().machPay * ((Z.metal && Z.metal.used || 0) + (Z.uran && Z.uran.used || 0)); };
-  // İnşaat hızı (0,4–1): metal eksiği büyüdükçe yurt içi inşaat, program ve silah projesi yavaşlar, hiç durmaz. Taksit de aynı oranda yavaşlar; toplam bedel artmaz.
-  R.pace = function (s) { var z = s.econ.res && s.econ.res.metal; return z ? 1 - Math.min(T().paceMax, T().paceK * Math.max(0, z.g - T().slack)) : 1; };
+  // İnşaat hızı (0,4–1): metal eksiği büyüdükçe yurt içi inşaat, program ve silah projesi yavaşlar, hiç durmaz. Metal madeni önceliklidir, yarı gecikir (yoksa eksik kendi çözümünü boğar). Taksit de aynı oranda yavaşlar; toplam bedel artmaz.
+  R.pace = function (s, k) { var z = s.econ.res && s.econ.res.metal; return z ? 1 - Math.min(T().paceMax, T().paceK * Math.max(0, z.g - T().slack)) * (k && L.HOME[k] && L.HOME[k].res === 'metal' ? 0.5 : 1) : 1; };
   // Kalan ayın takvimdeki karşılığı; yeni inşaat için de aynı hesap (dış tesis metal eksiğimizden etkilenmez)
-  R.eta = function (s, left, abroad) { return Math.ceil(left / (abroad ? 1 : R.pace(s))); };
+  R.eta = function (s, left, abroad, k) { return Math.ceil(left / (abroad ? 1 : R.pace(s, k))); };
   R.lateTxt = function (x) { var n = Math.floor(x && x.late || 0); return n >= 1 ? n + ' ay gecikti: metal yetmiyor' : ''; };
   // Metal eksiğinin elektronik ve ev aletleri üretiminden götürdüğü pay (aynı puan raflardan düşer)
   R.goodsCut = function (s) { var z = s.econ.res && s.econ.res.metal; return z && z.raf || 0; };
@@ -118,7 +118,7 @@
   R.fixes = function (s, k) {
     var z = s.econ.res && s.econ.res[k], out = [], t = CW.TUNE.loop; if (!z) return out; var miss = missOf(z), u = L.flows(s).k / 1000 / E.RUB_USD, Dp = CW.Diplomacy, y = CW.year(s.t);
     var hk = { metal: 'mining', grain: 'irrig', uran: 'umine' }[k], fk = { metal: 'mine', grain: 'agro', uran: 'umine' }[k], q = L.quote(s, hk), v = q.cap || q.gain;
-    out.push({ kind: 'home', k: hk, name: q.name, rub: q.rub, usd: 0, months: R.eta(s, q.months), late: R.eta(s, q.months) - q.months, cov: [v * q.q[0] / miss, v * q.q[1] / miss], risk: 'Dışarıya bağımlılık yaratmaz.', why: L.check(s, hk) });
+    out.push({ kind: 'home', k: hk, name: q.name, rub: q.rub, usd: 0, months: R.eta(s, q.months, false, hk), late: R.eta(s, q.months, false, hk) - q.months, cov: [v * q.q[0] / miss, v * q.q[1] / miss], risk: 'Dışarıya bağımlılık yaratmaz.', why: L.check(s, hk) });
     var A = Object.keys(L.RES[k]).filter(function (id) { var c = s.countries[id]; return c && c.alive && s.rel[id] && L.RES[k][id] <= y && !embargo(s, id); });
     var B = A.filter(function (id) { return L.options(s, id).indexOf(fk) >= 0 && !L.check(s, fk, id); }).map(function (id) { var x = L.quote(s, fk, id), c0 = x.goods * x.q[0] * u / miss, big = c0 >= t.minCov ? 1 : t.minCov / Math.max(1e-6, c0) * 1.001; if (big > 1) { if (big > L.maxSize(s, fk, id)) return null; x = L.quote(s, fk, id, big); if (L.check(s, fk, id, big)) return null; } return { id: id, big: big, q: x, p: x.goods * (x.q[0] + x.q[1]) / 2 * (1 - x.riskV * 0.5) }; }).filter(function (x) { return x; }).sort(function (a, b) { return b.p - a.p || (a.id < b.id ? -1 : 1); })[0];
     if (B) out.push({ kind: 'for', k: fk, id: B.id, big: B.big, name: B.q.name, rub: B.q.rub, usd: B.q.usd, months: B.q.months, cov: [B.q.goods * B.q.q[0] * u / miss, B.q.goods * B.q.q[1] * u / miss], risk: 'Ülke riski: ' + B.q.risk + '. Ülke uzaklaşırsa mal kesilebilir.', why: null });

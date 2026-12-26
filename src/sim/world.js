@@ -337,11 +337,13 @@
 
   // ---------- ABD ----------
   var U = CW.US = {};
+  // V0.11.2: pahalı petrolün ABD'ye etkisi. Ekonomi yıllar içinde tasarruf ve yeni kaynakla kısmen uyum sağlar; önceden tek kriz büyümeyi onlarca yıl kısıyordu.
+  U.oilHit = function (s) { var u = s.us, x = Math.max(0, s.econ.oilIdx - 1); return Math.max(0, x - CW.TUNE.usoil.share * Math.max(0, (u.oilSm === undefined ? 1 : u.oilSm) - 1)); };
   U.month = function (s) {
-    var u = s.us, w = s.world, yr = CW.year(s.t);
+    var u = s.us, w = s.world, yr = CW.year(s.t); u.oilSm = u.oilSm === undefined ? s.econ.oilIdx : u.oilSm + (s.econ.oilIdx - u.oilSm) / CW.TUNE.usoil.months;
     var social = 0.06 + Math.min(0.05, Math.max(0, yr - 1960) * 0.0018);
     var own = CW.USPol ? CW.USPol.econ(s) : { rev: 0, mon: 0, drag: 0, appr: 0, unrest: 0, cut: 0 }; // V0.10.1: ABD'nin kendi programlarının bedeli ve kazanımı
-    var gT = 0.033 - own.drag + w.cycle - 0.05 * Math.max(0, u.defense - 0.10) - 0.3 * Math.max(0, u.infl - 0.05) - 0.005 * u.weariness + 0.012 * (u.hegemony - 0.7) - 0.006 * Math.max(0, s.econ.oilIdx - 1) - (u.crisis.recession ? 0.04 : 0) + (u.crisis.stimulus ? 0.01 : 0) - u.unrest * 0.01;
+    var gT = 0.033 - own.drag + w.cycle - 0.05 * Math.max(0, u.defense - 0.10) - 0.3 * Math.max(0, u.infl - 0.05) - 0.005 * u.weariness + 0.012 * (u.hegemony - 0.7) - 0.006 * U.oilHit(s) - (u.crisis.recession ? 0.04 : 0) + (u.crisis.stimulus ? 0.01 : 0) - u.unrest * 0.01;
     if (yr > 1970) gT -= 0.002;
     gT += 0.003 * CW.clamp(s.sci.us.computing - 4, 0, 2) + 0.002 * CW.clamp(u.hegemony - 0.5, 0, 0.5) * 2; // V0.9 (§13.3): ABD'nin kendi verimlilik dinamiği (bilgi teknolojisi, dünya pazarı)
     if (yr < 1961 && u.growth > 0.015) gT -= 0.014;
@@ -349,7 +351,7 @@
     if (yr >= 1983 && yr <= 1989) gT += 0.005; // V0.7: 1980'lerin toparlanması // V0.7: 1954, 1958 ve 1960 durgunlukları (tarih çizgisi testi)
     u.growth += (gT - u.growth) * 0.12;
     u.gdp *= 1 + u.growth / 12;
-    var iT = 0.02 + (0.5 * Math.max(0, u.deficit - 0.025) + (u.flags && u.flags.goldShock ? 0.02 : 0)) * (1 - own.mon) + 0.015 * Math.max(0, s.econ.oilIdx - 1) - (u.crisis.recession ? 0.02 : 0);
+    var iT = 0.02 + (0.5 * Math.max(0, u.deficit - 0.025) + (u.flags && u.flags.goldShock ? 0.02 : 0)) * (1 - own.mon) + 0.015 * U.oilHit(s) - (u.crisis.recession ? 0.02 : 0);
     u.infl += (iT - u.infl) * 0.06;
     var rT = CW.clamp(0.01 + 1.5 * u.infl + 0.5 * (u.growth - 0.03) - 0.01 * (u.hegemony - 0.5) + (u.crisis.volcker ? 0.06 : 0), 0.005, 0.2);
     u.rate += (rT - u.rate) * 0.1;

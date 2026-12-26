@@ -1,25 +1,25 @@
 // V0.11.2 ölçümü: mal eksiğini kapatan ve kapatmayan oyuncu.
 // node tools/measure-supply.cjs <kaynak klasörü> <tohum | kayıt dosyası> <oynayış> [son yıl=1990]
 // deney: sanayi oynayışında kart ilk açıldığı an ve 1980'de durum kopyalanır; her çözüm rastgelelik olmadan on yıl ilerletilir, tedarikçi kaybı beşinci yılda denenir, o yıldan sonra yeni hamle yapılmaz
-// ayrim: "node tools/measure-supply.cjs . <kaynak> ayrim <yıl> [kura sayısı=4]". O yıla kadar yatırımcı oynanır; sonra aynı an üçe ayrılır (pasif, yatirimci, kapatan) ve gerçek motorla on yıl sürer. Her dal birkaç farklı kurayla koşup ortalaması yazılır
+// ayrim: "node tools/measure-supply.cjs . <kaynak> ayrim <yıl> [kura sayısı=4] [ilk kura=0]". O yıla kadar yatırımcı oynanır; sonra aynı an üçe ayrılır (pasif, yatirimci, kapatan) ve gerçek motorla on yıl sürer. Her dal birkaç farklı kurayla koşup ortalaması yazılır
 // Oynayış: pasif | sanayi (yatırımcı, eksiğe bakmaz) | yerli | dis | ticaret (yalnız o çözüm) | hepsi | tek (en büyük tedarikçiyi 1975'te kaybeden ticaret) | cesit (aynı kayıp, bütün çözümler)
 const path = require('path'), fs = require('fs'), [, , dir, src, mode, last] = process.argv;
 const CW = require(path.resolve(dir, 'tests/load.cjs'))(), END = +last || 1990; let s;
 if (/^\d+$/.test(src)) s = CW.newGame({ seed: +src }); else { CW.newGame({ seed: 1 }); s = CW.Save.deserialize(fs.readFileSync(src, 'utf8')).state; }
 if (mode === 'ayrim') {
-  const S = CW.Supply, L = CW.Loop, bas = +last, N = +process.argv[6] || 4, inv = s => { if (s.t % 24 === 6) ['factory', 'elec', 'rail'].forEach(k => { if (L.options(s).includes(k) && !L.check(s, k)) L.start(s, k); }); };
+  const S = CW.Supply, L = CW.Loop, bas = +last, N = +process.argv[6] || 4, K0 = +process.argv[7] || 0, inv = s => { if (s.t % 24 === 6) ['factory', 'elec', 'rail'].forEach(k => { if (L.options(s).includes(k) && !L.check(s, k)) L.start(s, k); }); };
   const step = s => { let g = 0; const a = () => { while (s.decisions.length && g++ < 80) { const d = s.decisions[0]; if (!CW.Events.choose(s, d.id, CW.Events.defaultIdx(s, d)).ok) CW.Events.choose(s, d.id, 0); } }; a(); CW.Turn.advance(s); a(); };
   while (CW.year(s.t) < bas && s.phase === 'play') { inv(s); step(s); }
   const out = { src: /^\d+$/.test(src) ? src : '1961', bas: CW.dateStr(s.t), gdp0: +s.econ.gdp.toFixed(1), net0: +L.net(s).toFixed(1), dal: {} };
   ['pasif', 'yatirimci', 'kapatan'].forEach(m => {
-    const R = []; for (let k = 0; k < N; k++) {
+    const R = []; for (let k = K0; k < K0 + N; k++) {
       const c = CW.deep(s), t0 = c.t; for (let i = 0; i < k; i++) CW.rng(c); let gec = 0, kart = null, raf = 0, n = 0, guard = 0;
       while (c.t < t0 + 120 && c.phase === 'play' && guard++ < 260) {
         if (m !== 'pasif') inv(c); if (m === 'kapatan' && c.t % 6 === 0) S.view(c).forEach(v => { if (CW.sum(S.pending(c, v.k), x => x.v) / v.miss < 1) ['trade', 'for', 'home'].forEach(x => S.apply(c, v.k, x)); });
         const t = c.t, p = S.pace(c), w = L.running(c).filter(i => !i.id && !i.hold).length + c.econ.programs.length + c.sci.active.filter(x => S.arms(CW.Science.def(x.id))).length; step(c); if (c.t === t) continue;
-        gec += (1 - p) * w; if (!kart && S.view(c).length) kart = CW.year(c.t); if (c.t > t0 + 96) { raf += 1 - c.econ.shortage; n++; } }
-      const e = c.econ; R.push({ gdp: e.gdp, raf: raf / Math.max(1, n) * 100, biten: L.list(c).filter(i => i.st === 'on' && i.on > t0).length, suren: L.running(c).length, gec, net: L.net(c), eksik: e.res.metal.g * 100, kart }); }
-    const av = f => +(R.reduce((a, r) => a + r[f], 0) / R.length).toFixed(1); out.dal[m] = { gdp: av('gdp'), raf: av('raf'), biten: av('biten'), suren: av('suren'), gecikme: av('gec'), net: av('net'), eksik: av('eksik'), kart: R.map(r => r.kart).join(',') }; });
+        gec += (1 - p) * w - L.running(c).filter(i => !i.id && !i.hold && i.k === 'mining').length * (1 - p) / 2; if (!kart && S.view(c).length) kart = CW.year(c.t); if (c.t > t0 + 96) { raf += 1 - c.econ.shortage; n++; } }
+      const e = c.econ; R.push({ gdp: e.gdp, abd: c.us.gdp, verim: e.tfp * 100, raf: raf / Math.max(1, n) * 100, biten: L.list(c).filter(i => i.st === 'on' && i.on > t0).length, suren: L.running(c).length, gec, net: L.net(c), eksik: e.res.metal.g * 100, kart }); }
+    const av = f => +(R.reduce((a, r) => a + r[f], 0) / R.length).toFixed(1); out.dal[m] = { gdp: av('gdp'), raf: av('raf'), biten: av('biten'), suren: av('suren'), gecikme: av('gec'), net: av('net'), abd: av('abd'), verim: av('verim'), herbiri: R.map(r => Math.round(r.gdp) + '/' + Math.round(r.abd)).join(' '), eksik: av('eksik'), kart: R.map(r => r.kart).join(',') }; });
   console.log(JSON.stringify(out)); process.exit(0);
 }
 const S = CW.Supply, L = CW.Loop, KIND = { yerli: ['home'], dis: ['for'], ticaret: ['trade'], hepsi: ['trade', 'for', 'home'], tek: ['trade'], cesit: ['trade', 'for', 'home'] }[mode] || [];
