@@ -40,12 +40,12 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 413 test (V0.11), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/run-tests.cjs          # 417 test (V0.11), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
 node tests/history.cjs            # 21 tarih bandı; herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
 python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (78 kontrol), JS hatası olmamalı
-python3 tests/ui-harita.py        # V0.11 harita: tıklama, küre, adlar, talep çerçevesi, yedek harita, görüntüler (35 kontrol)
+python3 tests/ui-harita.py        # V0.11 harita: tıklama, küre, adlar, talep çerçevesi, yedek harita, görüntüler (39 kontrol)
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
 
@@ -107,6 +107,7 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10.5 simülasyona dokunmaması gereken güncelleme `tools/compare-sim.cjs` ile önceki etikete karşı denetlenir.
 - V0.11 harita: ortak mantık `ui/maplogic.js` (renk, yazı, bölge satırı, talep, cephe), WebGL çizimi `ui/mapgl.js`, yedek SVG `ui/map.js`; yeni bilgi önce `maplogic`'e yazılır, iki çizim de onu okur. WebGL açılmazsa, ekran kartı hızlandırması yoksa ya da bağlam kaybolursa SVG devreye girer. GitHub testleri WebGL için `window.CW_HARITA_ZORLA` kullanır.
 - V0.11 harita verisi (`data/geo.js`, `data/regions.js`) yalnız çizim içindir: simülasyon okumaz, kayda yazılmaz (testi var). Bölge ve merkez kaydı yalnız `ok: 1` ise gösterilir; `ok` ancak `docs/BOLGE_DOGRULAMA_0.11.md`'ye kaynak yazılınca konur. `bas` yılından önce talep yazılmaz.
+- V0.11 ülke adları ekran kartında çizilir (`ui/mapglyph.js` harf dokusu, `mapgl.js` harf tamponu): 2D canvas'a harf harf yazı eklenmez, tampon yalnız sahiplik ya da ad değişince kurulur. Ticaret hattı yalnız `live` ve bozulmamış maddeden, from/to arasında (`MapLogic.flows`); uzaktan en çok 12.
 - V0.11 harita boştayken çizim yapmaz; ay geçişinde yalnız renk ve gerekiyorsa el değiştiren toprağın adı yenilenir. Harita değişince `tests/ui-harita.py` koşulur; kare hızı GitHub'da ölçülmez, kullanıcı "Harita hız testi" ile ölçer.
 - V0.10.4 fotoğraflar `src/img/*.webp` (960 px, gömülü toplam en çok 1,2 MB); resimde yazı olmaz, orijinal PNG depoya konmaz.
 - V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.

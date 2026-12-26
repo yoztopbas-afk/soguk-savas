@@ -4,9 +4,9 @@
 
 Yeni harita: kabartmalı WebGL çizimi, düz ve küre, gömülü ülke adları, 94 bölge, ekonomi haritası (65 üretim merkezi, ticaret hatları) ve yedek SVG harita. Simülasyon, denge ve kayıt şeması aynı. Ayrıntı, tablolar ve bilinen eksikler: [V0.11_CHANGELOG.md](V0.11_CHANGELOG.md); bölge kaynakları: [BOLGE_DOGRULAMA_0.11.md](BOLGE_DOGRULAMA_0.11.md).
 
-**Son koşu (`abb7aaa`): 23 işin 23'ü geçti, 413/413 birim testi, 21 bant 0 sapma, arayüz 78/78, harita 35/35, görünüm denetimi 43/43, V0.10.5 ile simülasyon birebir aynı (3 tohum, 120 ay)** ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51794666608)). 24 kampanya yeniden koşulmadı.
+**Son koşu (`0693657`): 23 işin 23'ü geçti, 417/417 birim testi, 21 bant 0 sapma, arayüz 78/78, harita 39/39, görünüm denetimi 43/43, V0.10.5 ile simülasyon birebir aynı (3 tohum, 120 ay)** ([koşu](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51799902936)). 24 kampanya yeniden koşulmadı.
 
-Açık: kare hızı kullanıcının bilgisayarında "Harita hız testi" ile ölçülecek (hedef en az 50). V0.10.4'ün denge konuları sürüyor.
+Açık: kare hızı kullanıcının bilgisayarında "Harita hız testi" ile ölçülecek (hedef ortalama 55, en yavaş 45; adlar ekran kartına taşınmadan önceki ölçüm 43 ve 20). V0.10.4'ün denge konuları sürüyor.
 
 ## V0.10.5 — 25 Aralık 2026 (main'e birleşti, PR #12; Release v0.10.5)
 
