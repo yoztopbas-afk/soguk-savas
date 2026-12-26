@@ -34,6 +34,16 @@
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     aidCut: 18, // V0.11.1: tek taraflı feshin hafıza bedeli (Diplomacy.cancel); süren yardımı küçülten imza bunun azalan paya düşen kadarını öder
     rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
+    needs: { // V0.11.2: kim kime muhtaç (sim/needs.js), 0–100 — KALİBRASYON
+      on: 35, off: 25, up: 5, down: 1.5, gap: 6, // muhtaç sayılma ve ihtiyacın bitme eşiği; aylık artış ve azalış; haberden sonra en az ay
+      embargo: 25, pressMin: 15, press: 0.6, pressMax: 30, war: 30, rivMin: 30, riv: 0.4, rivMax: 24, noArms: 15, noBuy: 10, noLoan: 8, poor: 2.5, usGood: 0.6, pact: 40,
+      armsUS: 10, armsW: 15, altChn: 25, buyUS: 0, buyW: 15, loanW: 20, // başka kapının açık sayıldığı güven
+      good: 20, goodK: 150, goodMax: 45, border: 15, usNear: 12, pactNear: 8, size: 8, sizeMax: 28, // bizim ihtiyacımız
+      tier: { econ: 0.5, strategic: 1, ally: 1.5 }, ourK: 1, bigMin: 0.4, cred: 6, credMax: 1500, credOur: 45, credEnough: 0.6, fxYears: 1, // isteğin büyüklüğü
+      cheap: 1.25, baseK: 0.4, wantTrust: 6, // bizim isteğimiz: ucuz mal, üs; güven bedeli
+      stay: 0.25, stayTrust: 0.003, stayPlant: 0.12, stayKept: 0.08, stayBroken: 0.15, stayAsk: 0.12, toEcon: 20, toUS: 6, refuseUS: 3,
+      status: 0.25, broken: 12, holdMax: 12, appGap: 24, appAgain: 60, appMax: 6, appTrust: 35, askWait: 3, askGap: 12, top: 3, lostShow: 60
+    },
     order: { // V0.11.1: yakınlaşma emri (sim/orders.js) — KALİBRASYON
       visitMin: 2, gap: 6, // ziyaret bu kadar güven getirecekse yapılır; aynı ülkeyle anlaşmalar arası ay
       aidMax: 200, rival: 2, // yardım tavanı (mn $); yakın bir ülkenin bu kadar güven kaybı oyuncuya sorulur

@@ -140,7 +140,7 @@
     text: 'Budapeşte\'de öğrenci gösterileri silahlı ayaklanmaya dönüştü. Reformcu bir başbakan çok partili sisteme dönüşü ve Varşova Paktı\'ndan (ya da Sovyet ittifakından) ayrılarak tarafsızlığı tartışıyor.',
     opts: [
       { t: 'Kapsamlı askerî müdahale', later: 'Halk unutmaz: korku dağılınca hareket daha büyük dönebilir.', eff: function (s) { CW.Military.intervene(s, 'HUN', 'Macar devrimi'); s.counters.casHist.push(2); CW.remember(s, 'YUG', 'SU', 'intervention', -10, 'Macaristan müdahalesi'); } },
-      { t: 'Tarafsız ve çok partili Macaristan\'ı kabul et', eff: function (s) { var c = C(s, 'HUN'); CW.Regime.change(s, c, { gov: 'democracy', lead: 'reform', path: 'revolution' }); c.suStatus = 'none'; c.flags.neutral = s.t; CW.Diplomacy.enforceNeutrality(s, c); c.eco = -0.1; c.stab = 0.5; c.bases = (c.bases || []).filter(function (b) { return b !== 'SU'; }); s.mapDirty = true; ['WARSAW', 'COMECON'].forEach(function (o) { CW.Diplomacy.leaveOrg(s, o, 'HUN'); }); CW.remember(s, 'HUN', 'SU', 'treaty', 20, 'Moskova Macar tarafsızlığını tanıdı'); s.culture.soft += 6; shock(s, { hard: -15, mil: -10, sec: -8, reform: 8 }); ['POL', 'CSK', 'DDR', 'ROU', 'BGR'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.08); }); CW.hist(s, 'Macaristan tarafsız ve çok partili bir devlet oldu.', 3, 'diplomacy'); } },
+      { t: 'Tarafsız ve çok partili Macaristan\'ı kabul et', eff: function (s) { var c = C(s, 'HUN'); CW.Regime.change(s, c, { gov: 'democracy', lead: 'reform', path: 'revolution' }); if (CW.Needs) CW.Needs.mark(s, c, 'tarafsızlığını kabul ettik', 'satellite'); c.suStatus = 'none'; c.flags.neutral = s.t; CW.Diplomacy.enforceNeutrality(s, c); c.eco = -0.1; c.stab = 0.5; c.bases = (c.bases || []).filter(function (b) { return b !== 'SU'; }); s.mapDirty = true; ['WARSAW', 'COMECON'].forEach(function (o) { CW.Diplomacy.leaveOrg(s, o, 'HUN'); }); CW.remember(s, 'HUN', 'SU', 'treaty', 20, 'Moskova Macar tarafsızlığını tanıdı'); s.culture.soft += 6; shock(s, { hard: -15, mil: -10, sec: -8, reform: 8 }); ['POL', 'CSK', 'DDR', 'ROU', 'BGR'].forEach(function (id) { if (alive(s, id)) C(s, id).stab = Math.max(0, C(s, id).stab - 0.08); }); CW.hist(s, 'Macaristan tarafsız ve çok partili bir devlet oldu.', 3, 'diplomacy'); } },
       { t: 'Reformcu komünist hükümeti sınırlı tavizlerle destekle', eff: function (s) { var c = C(s, 'HUN'); if (CW.chance(s, 0.3 + c.stab)) { c.stab += 0.2; c.flags.national = true; CW.Powers.setLine(s, 'HUN', 'reform'); CW.remember(s, 'HUN', 'SU', 'treaty', 10, 'Reformlara Moskova onayı'); } else CW.Military.intervene(s, 'HUN', 'kontrolden çıkan devrim'); } }
     ] });
   def({ id: 'suez', cat: 'diplomacy', critical: true, once: true, title: 'Süveyş Krizi',
@@ -483,7 +483,7 @@
   };
   Ev.addDecision = function (s, dec) {
     dec.id = CW.uid(s, 'd'); dec.t = s.t; dec.day = s.day || 1; s.decisions.push(dec);
-    var W = s.flags.winY, y = CW.year(s.t); if (!W || W.y !== y) W = s.flags.winY = { y: y, n: 0 }; W.n++; // V0.10.2: bu yıl oyuncunun önüne gelen dosya sayısı
+    var W = s.flags.winY, y = CW.year(s.t); if (!W || W.y !== y) W = s.flags.winY = { y: y, n: 0 }; if (!(dec.ev && Ev.DEFS[dec.ev] && Ev.DEFS[dec.ev].calm)) W.n++; // V0.10.2: bu yıl oyuncunun önüne gelen dosya sayısı
     CW.note(s, dec.cat || 'world', (dec.critical ? 'KRİTİK KARAR: ' : 'Karar bekleyen dosya: ') + dec.title, dec.text, 'decision:' + dec.id, dec.critical);
     if (dec.critical) s.pauseReq = true;
     return dec;

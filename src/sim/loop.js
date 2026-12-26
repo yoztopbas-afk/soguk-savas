@@ -43,7 +43,7 @@
     var c = s.countries[id], r = s.rel[id]; if (!c) return 0; var t = T();
     var term = r ? (NEAR[c.suStatus] ? 1 : 0.8) * (r.SU.trust < -20 ? 0.6 : 1) : 1;
     var k = L.good(s, id), size = t.tradeRef * Math.pow(c.gdp / t.tradeRef, t.tradePow) * (k === 'oil' || k === 'metal' || k === 'grain' ? t.tradeRes : 1); // büyük ülke daha çok satar ama orantılı değil; kaynak ülkesi kaynağını daha çok satar
-    return size * 1000 * t.trade[CW.clamp(lv, 1, 3) - 1] * (ripe === undefined ? 1 : ripe) * term; // V0.11.1: ittifak ya da Comecon üyeliği hacmi de dövizi de azaltmaz
+    return size * 1000 * t.trade[CW.clamp(lv, 1, 3) - 1] * (ripe === undefined ? 1 : ripe) * term * (CW.Needs && CW.Needs.cheap(s, id) ? CW.TUNE.needs.cheap : 1); // V0.11.1: ittifak ya da Comecon üyeliği hacmi de dövizi de azaltmaz
   };
   // Bütün akışlar: ortak başına { id, k, v }, kalem toplamı (milyar ₽/yıl net kazanç) ve döviz (milyon $/yıl)
   L.flows = function (s) {

@@ -192,12 +192,13 @@
   };
   // Statü kaybı siyasi nüfuzu azaltır; geçerli anlaşmalar kendi ihlal ve sona erme kurallarını izler.
   I.lost = function (s, c, from) {
+    var y = CW.Needs ? CW.Needs.lostWhy(s, c) : null; if (y && c.flags.lostWhy && c.flags.lostWhy.why === y && s.t - c.flags.lostWhy.t <= 1) c.flags.lostWhy.from = from; else if (y) CW.Needs.mark(s, c, y, from); else if (CW.Needs) { c.flags.lostWhy = { t: s.t, why: 'sebep kaydedilmedi', from: from, bad: 1 }; } // V0.11.2: sebepsiz ayrılık hatadır (testi var)
     c.flags.stLost = s.t; // V0.9 düzeltme: yakın zamanda ortaklığı bitiren ülke hemen geri dönmez
     s.us.hegemony = Math.min(1, s.us.hegemony + c.gdp / 40000);
     CW.remember(s, 'SU', c.id, 'snub', -8, c.name + ' Moskova ile ortaklığı bitirdi');
     if (CW.Loop) CW.Loop.review(s, c.id); // V0.11.1: yatırımların dört sonucu
-    CW.hist(s, c.name + ' Sovyet ' + CW.World.statusName(from).toLowerCase() + ' statüsünden çıktı' + '.', 2, 'diplomacy');
-    CW.note(s, 'diplomacy', c.name + ' Moskova\'dan uzaklaştı', 'Statü: ' + CW.World.statusName(from) + ' → ' + CW.World.statusName(c.suStatus || 'none') + '. ' + 'Geçerli anlaşmalar yürürlükte; siyasi nüfuz payımız küçüldü ve ABD nüfuzunu genişletti.', 'country:' + c.id);
+    CW.hist(s, c.name + ' Sovyet ' + CW.World.statusName(from).toLowerCase() + ' statüsünden çıktı' + (y ? ': ' + y : '') + '.', 2, 'diplomacy');
+    CW.note(s, 'diplomacy', c.name + ' Moskova\'dan uzaklaştı', 'Statü: ' + CW.World.statusName(from) + ' → ' + CW.World.statusName(c.suStatus || 'none') + '. ' + (y ? 'Sebep: ' + y + '. ' : '') + 'Geçerli anlaşmalar yürürlükte; siyasi nüfuz payımız küçüldü ve ABD nüfuzunu genişletti.', 'country:' + c.id);
   };
 
   // ---------- İç muhalefet (aydınlar, gençlik) ----------
@@ -344,7 +345,7 @@
       var c = s.countries[x.cid], cost = Math.round(Math.max(60, c.gdp * 4));
       return [
         { t: 'Karşı teklif: kalkınma yardımı ve kredi (' + cost + ' milyon $)', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz'; }, eff: function (s2) { I.counter(s2, c, false); } },
-        { t: 'Baskı: ticaret ayrıcalıklarını kesmekle tehdit et', eff: function (s2) { if (CW.chance(s2, 0.25 + (c.dep || 0) / 200)) { s2.rel[c.id].SU.trust = CW.clamp(s2.rel[c.id].SU.trust + 4, -100, 100); CW.remember(s2, c.id, 'SU', 'threat', -6, 'Moskova\'nın ticaret baskısı'); } else { c.flags.stDropOk = false; c.suStatus = 'none'; CW.remember(s2, c.id, 'SU', 'threat', -14, 'Moskova\'nın ticaret baskısı'); } } },
+        { t: 'Baskı: ticaret ayrıcalıklarını kesmekle tehdit et', eff: function (s2) { if (CW.chance(s2, 0.25 + (c.dep || 0) / 200)) { s2.rel[c.id].SU.trust = CW.clamp(s2.rel[c.id].SU.trust + 4, -100, 100); CW.remember(s2, c.id, 'SU', 'threat', -6, 'Moskova\'nın ticaret baskısı'); } else { c.flags.stDropOk = false; if (CW.Needs) CW.Needs.mark(s2, c, 'ticareti kesme tehdidimiz'); c.suStatus = 'none'; CW.remember(s2, c.id, 'SU', 'threat', -14, 'Moskova\'nın ticaret baskısı'); } } },
         { t: 'Bırak: zorlamayalım', eff: function (s2) { s2.rel[c.id].SU.trust = CW.clamp(s2.rel[c.id].SU.trust - 4, -100, 100); } }
       ];
     } });

@@ -1462,7 +1462,7 @@ T('V0.9.1 oyun testi: Türkiye NATO\'da kalır; işgal altındaki Avusturya ve F
 });
 T('V0.9.1 oyun testi: ekonomik ortaklık somut ilişki ister; ortaklığı bitiren ülke hemen dönmez; tanıma yalnız tanınmamış devlete', () => {
   const s = ng(77); AP.autoDecide(CW, s); const D = CW.Diplomacy;
-  const fra = D.statusTotal(s, 'FRA', 'econ'), nld = D.proposeStatus(s, 'NLD', 'econ'), ind = D.proposeStatus(s, 'IND', 'econ');
+  const fra = D.statusTotal(s, 'FRA', 'econ'), nld = D.proposeStatus(s, 'NLD', 'econ'), ind = CW.Needs.propose(s, 'IND', 'econ'); // V0.11.2: isteği varsa karşılanır
   const c = s.countries.IND; c.suStatus = 'none'; c.flags.stLost = s.t; c.flags.stRej_econ = undefined; const again = D.statusTotal(s, 'IND', 'econ');
   const r1 = D.act(s, 'recognize', 'TUR'), r2 = D.act(s, 'recognize', 'BRD');
   return { ok: fra < 0 && !nld.ok && ind.ok && again < 0 && !r1.ok && r2.ok, info: 'Fransa ' + fra.toFixed(1) + ', Hollanda: ' + nld.msg + ' · Hindistan kabul, bıraktıktan hemen sonra ' + again.toFixed(1) + ' · tanıma: ' + r1.msg };
@@ -2909,13 +2909,15 @@ T('V0.11: harf dokusu: uzaklık kanalı kenarda yarım, içeride büyük, dışa
 const oz = () => { const s = lp(1201); s.decisions = []; return s; };
 const ozAy = (s, n) => { for (let i = 0; i < n; i++) { AP.autoDecide(CW, s); run(s, 1); } };
 T('V0.11.1 emir: hedefe gider, bütçeyi aşmaz, bedelini öder, tek bildirimle biter; tohum aynıysa sonuç aynı', () => {
-  const a = oz(), ids = ['IND', 'EGY', 'IDN', 'MMR'], r = CW.Orders.start(a, ids, 'strategic', 1.5), b = CW.deep(a), aşım = [];
+  const a = oz(), ids = ['IND', 'EGY', 'IDN', 'MMR']; a.econ.reserves = 5000; const r = CW.Orders.start(a, ids, 'strategic', 3), // V0.11.2: istekler de bu bütçeden
+     b = CW.deep(a), aşım = [];
   for (const s of [a, b]) for (let i = 0; i < 40; i++) { ozAy(s, 1); s.orders.list.forEach(o => { if (CW.Orders.cost(s, o) > o.cap * 1.25) aşım.push(CW.Orders.cost(s, o)); }); } // fiyat artışı eski anlaşmanın ruble yükünü büyütebilir
   const o = a.orders.list[0], K = Object.keys(o.c), imza = a.treaties.filter(t => t.order === o.id), n = a.notes.filter(x => x.link === 'orders').length;
   return { ok: r.ok && imza.length > 0 && K.some(k => o.c[k].st === 'done') && K.every(k => o.c[k].st === 'run' || o.c[k].why) && n === (o.st === 'run' ? 0 : 1) && !aşım.length && JSON.stringify(a.orders) === JSON.stringify(b.orders), info: K.map(k => k + ' ' + o.c[k].st + ': ' + (o.c[k].why || o.c[k].now)).join('; ') + ' · bildirim ' + n };
 });
 T('V0.11.1 emir: ayrıcalık yok — anlaşma ve statü oyuncunun kullandığı kapılardan geçer; bütçe 0 ise bedelli madde imzalanmaz', () => {
   const s = oz(), D = CW.Diplomacy, p0 = D.propose, st0 = D.proposeStatus; let p = 0, q = 0, bedel = 0; D.propose = (x, d) => { p++; bedel += D.draftCost(x, d); return p0(x, d); }; D.proposeStatus = (x, a, b, c) => { q++; return st0(x, a, b, c); };
+  s.countries.EGY.flags.embargo_USA = true; s.rel.EGY.USA.threat = 60; s.rel.EGY.USA.trust = -30; s.rel.EGY.SU.trust = 80; s.needs = { c: {} }; // V0.11.2: muhtaç ülke bedelsiz bütçeyle de gelir
   try { CW.Orders.start(s, ['IND', 'EGY', 'IDN', 'SYR', 'MMR'], 'strategic', 0); ozAy(s, 18); } finally { D.propose = p0; D.proposeStatus = st0; }
   const o = s.orders.list[0], im = s.treaties.filter(t => t.order).length; return { ok: p >= im && im > 0 && q > 0 && bedel === 0 && CW.Orders.cost(s, o) === 0, info: im + ' anlaşma, ' + q + ' statü teklifi, bedel ' + bedel };
 });
@@ -3018,7 +3020,7 @@ T('V0.11.1 yardım: aynı tür yardım iki kez ödenmez, yeni anlaşma eskisinin
   return { ok: e.join() === 'eski50' && y.join() === 'yeni100' && kult && c.old > 0 && Math.abs(c.net - c.gross / 2) < 0.01 && cift === 2 && say === 1 && s2.treaties.some(t => t.name === 'yeni' && t.clauses[0].live), info: [e, y, cift, say].join(' / ') };
 });
 T('V0.11.1 stratejik ortaklık: aynı taslağın hemen başlayan maddeleri derinliğe sayılır, sonraya bırakılan ve ittifak sayılmaz', () => {
-  const s = oz(), D = CW.Diplomacy, id = 'EGY'; s.treaties = s.treaties.filter(t => t.parties.indexOf(id) < 0); s.countries[id].suStatus = 'none'; s.rel[id].SU.trust = 40; s.countries[id].dep = 0; const val = (st, cl) => { const d = { parties: ['SU', id], clauses: cl.concat([{ type: 'status', from: id, to: 'SU', status: st }]), months: 60 }; return D.evaluate(s, d)[id].items.filter(i => i.i === cl.length && !i.goal)[0]; };
+  const s = oz(), D = CW.Diplomacy, id = 'EGY'; s.needs = { c: { EGY: { v: 60, gv: { strategic: { k: 'dam', t: s.t }, ally: { k: 'dam', t: s.t } } } } }; /* V0.11.2: isteği karşılanmış */ s.treaties = s.treaties.filter(t => t.parties.indexOf(id) < 0); s.countries[id].suStatus = 'none'; s.rel[id].SU.trust = 40; s.countries[id].dep = 0; const val = (st, cl) => { const d = { parties: ['SU', id], clauses: cl.concat([{ type: 'status', from: id, to: 'SU', status: st }]), months: 60 }; return D.evaluate(s, d)[id].items.filter(i => i.i === cl.length && !i.goal)[0]; };
   const mad = p => [{ type: 'trade', from: 'SU', to: id, lvl: 3, phase: p }, { type: 'nonaggression', from: 'SU', to: id, phase: p }], v = x => x.v, bos = v(val('strategic', [])), dolu = v(val('strategic', mad(0))), sonra = v(val('strategic', mad(12))); s.countries[id].dep = 40; const der = D.depth(s, id).v, it0 = v(val('ally', [])), it1 = v(val('ally', mad(0))); D.sign(s, { parties: ['SU', id], clauses: mad(0), months: 60, name: 'd' }, null); s.treaties[s.treaties.length - 1].clauses.forEach(c => { c.live = true; }); const it2 = v(val('ally', []));
   return { ok: dolu > bos && Math.abs(sonra - bos) < 1e-9 && Math.abs(it0 - it1) < 1e-9 && der < D.DEPTH_NEED.ally && it2 > it0 + 100, info: 'derinlik ' + der.toFixed(1) + ': ' + [bos, dolu, sonra, it0, it1, it2].map(x => x === undefined ? '?' : (+x).toFixed(1)).join(' ') };
 });
@@ -3150,6 +3152,75 @@ T('V0.11.2 çeşitlilik: payı uyarı sınırını aşan ülke yerine başka ül
   const K = CW.Supply, L = CW.Loop, s = eksikli(oz(), 0.2); const ids = Object.keys(L.RES.metal).filter(id => s.rel[id]); ids.forEach(id => { s.rel[id].SU.trust = 40; s.rel[id].USA.trust = -30; }); const z = s.econ.res.metal; z.need = 4; z.own = 3.2; const tr = () => K.fixes(s, 'metal').filter(f => f.kind === 'trade')[0];
   const a = tr(); if (!a) return { ok: false, info: 'öneri yok' }; z.by = { [a.id]: 0.14 * z.need }; const b = tr(); s.rel[b.id].SU.trust = -21; const c = tr(); ids.forEach(id => { if (id !== a.id) s.rel[id].SU.trust = -90; }); const d = tr(); z.lost = { id: 'CHL', t: s.t, sh: 0.1 }; const kayip = K.fixes(s, 'metal').filter(f => f.kind !== 'home')[0]; delete z.lost; const once = K.fixes(s, 'metal').filter(f => f.kind !== 'home').length; z.by = {}; z.need = 1.2; z.own = 0.4; const dis = K.fixes(s, 'metal').filter(f => f.kind !== 'home'), e = dis[0];
   return { ok: b && b.id !== a.id && (!c || c.id !== b.id) && !d && once === 0 && kayip && kayip.id === a.id && /Bağımlılık/.test(kayip.risk) && dis.length === 1 && e.id === a.id && /Bağımlılık/.test(e.risk), info: [a, b, c, d, e].map(x => x ? x.id + ' ' + (x.lv || 'maden') : 'yok').join(' → ') };
+});
+// ---------- V0.11.2 (13.1): kim kime muhtaç ----------
+const muh = (s, id, st) => { const c = s.countries[id], r = s.rel[id]; c.suStatus = st || 'none'; c.flags.embargo_USA = true; r.USA.trust = -40; r.USA.threat = 60; r.SU.trust = 60; if (s.needs && s.needs.c) delete s.needs.c[id]; return s; };
+const serb = (s, id, st) => { const c = s.countries[id], r = s.rel[id]; c.suStatus = st || 'none'; c.flags.embargo_USA = false; r.USA.trust = 20; r.USA.threat = 5; r.SU.trust = 70; s.wars.forEach(w => { if (w.a.concat(w.b).includes(id)) w.active = false; }); Object.keys(s.pairs).forEach(k => { if (k.includes(id)) s.pairs[k] = 10; }); if (s.needs && s.needs.c) delete s.needs.c[id]; return s; };
+const bagla = (s, id) => { const r = CW.Diplomacy.sign(s, { parties: ['SU', id], months: 120, name: '', clauses: [{ type: 'trade', from: 'SU', to: id, lvl: 3, phase: 0 }, { type: 'nonaggression', from: 'SU', to: id, phase: 0 }, { type: 'clearing', from: 'SU', to: id, phase: 0 }, { type: 'cultural', from: 'SU', to: id, phase: 0 }] }); s.rel[id].SU.trust = 80; s.countries[id].dep = 30; return r; };
+T('V0.11.2 muhtaç: ihtiyaç ambargo ve savaşla artar, ABD ile arası düzelince azalır; her kalemin adı var', () => {
+  const N = CW.Needs, s = oz(); serb(s, 'EGY'); const a = N.target(s, 'EGY'); s.rel.EGY.USA.trust = -10; s.pairs[CW.Diplomacy.pk('EGY', 'ISR')] = 90; const b = N.target(s, 'EGY'); s.countries.EGY.flags.embargo_USA = true; const c = N.target(s, 'EGY'); s.rel.EGY.USA.trust = 40; s.countries.EGY.flags.embargo_USA = false; const d = N.target(s, 'EGY');
+  return { ok: a < b && b < c && d < b && N.parts(s, 'EGY').every(p => p[0] && isFinite(p[1])), info: [a, b, c, d].join(' < ') };
+});
+T('V0.11.2 muhtaç: uydular ve ABD hesaba girmez, okuma durumu değiştirmez', () => {
+  const N = CW.Needs, s = oz(), k = JSON.stringify(s); const u = Object.keys(s.countries).filter(i => s.countries[i].suStatus === 'satellite'); Object.keys(s.countries).forEach(i => { N.line(s, i); N.ourParts(s, i); ['econ', 'strategic', 'ally'].forEach(st => N.ask(s, i, st)); N.wantWhy(s, i, 'cheap'); }); N.cands(s);
+  return { ok: u.length > 3 && u.every(i => N.line(s, i) === null && N.val(s, i) === 0 && N.parts(s, i).length === 0) && N.line(s, 'USA') === null && JSON.stringify(s) === k, info: u.length + ' uydu' };
+});
+T('V0.11.2 muhtaç ülke şart koşmaz, iki tarafa gidebilen tek bir şey ister', () => {
+  const N = CW.Needs, s = oz(); muh(s, 'EGY', 'econ'); const a = N.ask(s, 'EGY', 'strategic'); serb(s, 'EGY', 'econ'); const b = N.ask(s, 'EGY', 'strategic');
+  return { ok: a === null && b && typeof b.name === 'string' && b.months > 0 && /yılda|bedelsiz/.test(b.txt), info: b && b.txt };
+});
+T('V0.11.2 istek ülkenin hedefinden gelir: sanayi baraj ya da fabrika, güvenlik silah, ötekiler kredi ya da ticaret', () => {
+  const N = CW.Needs, s = oz(); serb(s, 'EGY', 'econ'); const g = k => { s.countries.EGY.goals = { sig: 'x', list: [[k, 1]] }; return N.ask(s, 'EGY', 'strategic'); }, i = g('industry'), a = g('security'), o = g('nonal');
+  return { ok: i.kind === 'inv' && ['dam', 'steel', 'light'].includes(i.k) && a.k === 'mil_aid' && ['credit', 'trade'].includes(o.k), info: [i.k, a.k, o.k].join(' ') };
+});
+T('V0.11.2 bizim ihtiyacımız arttıkça istek büyür', () => {
+  const N = CW.Needs, s = oz(); serb(s, 'EGY', 'econ'); s.countries.EGY.goals = { sig: 'x', list: [['nonal', 1]] }; const o = N.our; N.our = () => 0; const a = N.ask(s, 'EGY', 'strategic'); N.our = () => 100; const b = N.ask(s, 'EGY', 'strategic'); N.our = o; return { ok: b.rub > a.rub * 1.5, info: a.txt + ' → ' + b.txt };
+});
+T('V0.11.2 istek karşılanınca ortaklık kurulur; karşılıksız teklif geri çevrilir ve cezası yoktur', () => {
+  const N = CW.Needs, D = CW.Diplomacy, s = oz(); serb(s, 'EGY', 'econ'); bagla(s, 'EGY'); s.countries.EGY.goals = { sig: 'x', list: [['industry', 1]] }; s.econ.reserves = 5000; const tr = s.rel.EGY.SU.trust, mem = s.memory.length, r0 = D.proposeStatus(s, 'EGY', 'strategic'), same = s.rel.EGY.SU.trust === tr && s.memory.length === mem && s.countries.EGY.flags.stRej_strategic === undefined;
+  const n = CW.Loop.list(s).length, r = N.propose(s, 'EGY', 'strategic'); return { ok: !r0.ok && /istiyor/.test(r0.msg) && same && r.ok && s.countries.EGY.suStatus === 'strategic' && CW.Loop.list(s).length === n + 1 && N.promised(s, 'EGY').length === 1, info: r.msg };
+});
+T('V0.11.2 söz: yarıda bırakılan inşaat ve erken feshedilen anlaşma güven kaybettirir, biten iş tutulmuş söz sayılır', () => {
+  const N = CW.Needs, mk = k => { const s = oz(); serb(s, 'EGY', 'econ'); bagla(s, 'EGY'); s.countries.EGY.goals = { sig: 'x', list: [[k, 1]] }; s.econ.reserves = 5000; const r = N.propose(s, 'EGY', 'strategic'); return { s, r, p: N.promised(s, 'EGY')[0], t: s.rel.EGY.SU.trust }; };
+  const a = mk('industry'); CW.Loop.cancel(a.s, a.p.uid); N.month(a.s); const b = mk('nonal'); CW.Diplomacy.cancel(b.s, b.p.tid); const c = mk('industry'); CW.Loop.list(c.s).find(i => i.uid === c.p.uid).st = 'on'; N.month(c.s);
+  const dA = a.t - a.s.rel.EGY.SU.trust, dB = b.t - b.s.rel.EGY.SU.trust, B = CW.TUNE.needs.broken; return { ok: dA >= B && dB >= B && a.s.needs.c.EGY.brk === 1 && b.s.needs.c.EGY.brk === 1 && c.s.needs.c.EGY.kept === 1 && !c.s.needs.c.EGY.brk && a.s.notes.some(n => /sözümüzü tutmadık/.test(n.title)), info: dA + ' / ' + dB };
+});
+T('V0.11.2 bizim isteğimiz yalnız muhtaç ülkeden: ucuz mal hacmi artırır ve güveni düşürür', () => {
+  const N = CW.Needs, s = oz(); serb(s, 'EGY', 'econ'); const no = N.want(s, 'EGY', 'cheap'); muh(s, 'EGY', 'econ'); bagla(s, 'EGY'); const v = CW.Loop.volume(s, 'EGY', 3), t = s.rel.EGY.SU.trust, p0 = N.stay(s, 'EGY'), r = N.want(s, 'EGY', 'cheap'), v2 = CW.Loop.volume(s, 'EGY', 3);
+  return { ok: !no.ok && r.ok && Math.abs(v2 / v - CW.TUNE.needs.cheap) < 1e-9 && s.rel.EGY.SU.trust < t && N.stay(s, 'EGY') < p0 && !N.want(s, 'EGY', 'cheap').ok, info: v.toFixed(1) + ' → ' + v2.toFixed(1) };
+});
+T('V0.11.2 kalma ihtimali: çalışan tesis artırır, bozulan söz azaltır', () => {
+  const N = CW.Needs, s = oz(), S = CW.Loop.init(s); serb(s, 'EGY', 'strategic'); s.needs = { c: { EGY: { v: 40, n: 1 } } }; const a = N.stay(s, 'EGY'); S.inv.push({ uid: 991, k: 'dam', id: 'EGY', st: 'on', t: 0, on: 1, v: 10, q: 1 }); const b = N.stay(s, 'EGY'); s.needs.c.EGY.brk = 1; const c = N.stay(s, 'EGY'); return { ok: b > a && c < b, info: [a, b, c].map(x => x.toFixed(2)).join(' ') };
+});
+T('V0.11.2 ihtiyacı biten ülke: önce bir kez haber, sonra tek karar; ayrılırsa sebebi yazar', () => {
+  const N = CW.Needs, out = { kal: 0, git: 0 }; let bad = '';
+  ['EGY', 'IND', 'IDN', 'BRA', 'CHL', 'ARG', 'SYR', 'FIN'].forEach(id => { const s = oz(); serb(s, id, 'strategic'); s.rel[id].SU.trust = 10; s.needs = { c: {} }; s.needs.c[id] = { v: 45, n: 1 }; const n0 = s.notes.length; let w = 0; for (let i = 0; i < 40; i++) { s.t++; N.month(s); if (i === 0) w = s.t; }
+    const NT = s.notes, warn = NT.filter(n => /ihtiyacı azalıyor/.test(n.title) && n.text.includes(s.countries[id].name + ':')).length, c = s.countries[id], left = c.suStatus !== 'strategic'; out[left ? 'git' : 'kal']++; if (warn !== 1) bad += id + ' haber ' + warn + ' '; if (left && !/ihtiyacı kalmadı/.test((c.flags.lostWhy || {}).why)) bad += id + ' sebepsiz '; if (left && c.flags.lostWhy.t - w < CW.TUNE.needs.gap) bad += id + ' erken '; });
+  return { ok: !bad && out.kal > 0 && out.git > 0, info: bad || JSON.stringify(out) };
+});
+T('V0.11.2 sebepsiz ayrılık yok: güveni çöken ortağın sebebi bildirimde ve ülke ekranında', () => {
+  const s = oz(), c = s.countries.IND; c.suStatus = 'strategic'; c.flags.lastSt = 'strategic'; s.rel.IND.SU.trust = -60; CW.remember(s, 'IND', 'SU', 'violation', -40, 'Deneme olayı'); for (let i = 0; i < 4; i++) { s.t++; s.rel.IND.SU.trust = -60; CW.Diplomacy.countryAI(s); CW.Influence.month(s); }
+  const n = s.notes.find(x => /Hindistan Moskova'dan uzaklaştı/.test(x.title)), l = CW.Needs.line(s, 'IND'); return { ok: c.suStatus === 'none' && n && /Sebep: /.test(n.text) && !c.flags.lostWhy.bad && l && (l.k === 'lost' || l.k === 'needy'), info: n && n.text.slice(0, 160) };
+});
+T('V0.11.2 emir: bütçeye sığan isteği kendisi karşılar, sığmayanları tek dosyada sorar', () => {
+  const O = CW.Orders, mk = cap => { const s = oz(); s.econ.reserves = 9000; ['EGY', 'IND', 'IDN'].forEach(id => { serb(s, id, 'econ'); bagla(s, id); s.countries[id].goals = { sig: 'x', list: [['nonal', 1]] }; }); O.start(s, ['EGY', 'IND', 'IDN'], 'strategic', cap); return s; };
+  const a = mk(50), b = mk(0), A = s => ['EGY', 'IND', 'IDN'].filter(i => s.countries[i].suStatus === 'strategic').length, D = b.decisions.filter(d => d.ev === 'order_need'), wait = A(b); CW.Events.choose(b, D[0] && D[0].id, 0);
+  return { ok: A(a) === 3 && !a.decisions.some(d => d.ev === 'order_need') && D.length === 1 && wait < 3 && A(b) === 3 && O.cost(b, b.orders.list[0]) > 0, info: A(a) + ' / ' + wait + ' → ' + A(b) };
+});
+T('V0.11.2 emir: karşılanmayan isteğin cezası yok', () => {
+  const O = CW.Orders, s = oz(); serb(s, 'EGY', 'econ'); bagla(s, 'EGY'); s.countries.EGY.goals = { sig: 'x', list: [['nonal', 1]] }; O.start(s, ['EGY'], 'strategic', 0); const d = s.decisions.find(x => x.ev === 'order_need'), t = s.rel.EGY.SU.trust, m = s.memory.length; CW.Events.choose(s, d.id, 2);
+  return { ok: s.countries.EGY.suStatus === 'econ' && s.rel.EGY.SU.trust === t && s.memory.filter(x => x.a === 'EGY' && x.mag < 0 && x.t === s.t).length === 0 && s.orders.list[0].c.EGY.st === 'stuck', info: s.orders.list[0].c.EGY.why };
+});
+T('V0.11.2 başvuru: muhtaç ülkeler tek dosyada başvurur, kural açıkken kendiliğinden kabul edilir', () => {
+  const N = CW.Needs, mk = () => { const s = oz(); ['EGY', 'IND', 'IDN'].forEach(id => muh(s, id, 'econ')); s.needs = { c: {} }; s.t = 13; N.month(s); return s; }, s = mk(), D = s.decisions.filter(d => d.ev === 'need_apply'), n = D[0] ? D[0].ctx.items.length : 0; const z = mk(); CW.Rules.set(z, 'req', true); CW.Rules.month(z);
+  return { ok: D.length === 1 && n >= 2 && !z.decisions.some(d => d.ev === 'need_apply') && ['EGY', 'IND', 'IDN'].filter(i => z.countries[i].suStatus === 'strategic').length >= 2, info: n + ' başvuru' };
+});
+T('V0.11.2 istek taslakta da geçerli: statü maddesi karşılıksız değerini yitirir, istenen madde taslakta olunca kazanır', () => {
+  const s = oz(), D = CW.Diplomacy; serb(s, 'EGY', 'econ'); bagla(s, 'EGY'); s.countries.EGY.goals = { sig: 'x', list: [['security', 1]] }; const v = cl => D.evaluate(s, { parties: ['SU', 'EGY'], months: 60, clauses: cl.concat([{ type: 'status', from: 'EGY', to: 'SU', status: 'strategic', phase: 0 }]) }).EGY.accept;
+  const a = v([]), b = v([{ type: 'mil_aid', from: 'SU', to: 'EGY', phase: 0 }]); return { ok: a === false && b === true, info: a + ' → ' + b };
+});
+T('V0.11.2 muhtaç: eski kayıt açılır, hesap kayıt-yükleme döngüsünde değişmez', () => {
+  const s = oz(); delete s.needs; const x = CW.Save.deserialize(CW.Save.serialize(s)); CW.Needs.month(x.state); const y = CW.Save.deserialize(CW.Save.serialize(x.state)); return { ok: x.ok && y.ok && !!x.state.needs && JSON.stringify(x.state.needs) === JSON.stringify(y.state.needs), info: Object.keys(x.state.needs.c).length + ' ülke' };
 });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));

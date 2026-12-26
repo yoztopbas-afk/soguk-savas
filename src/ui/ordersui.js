@@ -15,6 +15,15 @@
   // Savaştaki müttefikimizin ya da desteklediğimiz tarafın düşmanıyla anlaşma uyarısı (elle teklif, paket ve ülke dosyası)
   U.foeLine = function (s, ids) { return ids.map(function (id) { var f = id !== 'SU' && O.foe(s, id); return f ? '<div class="warnline small"><b>Savaş uyarısı:</b> ' + E(f.txt) + '</div>' : ''; }).join(''); };
 
+  // V0.11.2: kim kime muhtaç — ülke ekranında tek satır; long: müzakere sekmesinde bizim ihtiyacımız ve süren sözler
+  U.needLine = function (s, c, long) {
+    var N = CW.Needs, l = N ? N.line(s, c.id) : null; if (!l) return ''; var cls = { needy: 'pos', lost: 'neg', easing: 'neg' }[l.k] || '', h = '<div class="small needline"><b class="' + cls + '">' + E(l.txt) + '</b></div>'; if (!long) return h;
+    var P = N.ourParts(s, c.id), pr = N.promised(s, c.id); h += '<div class="small muted">Bizim ona ihtiyacımız ' + CW.fmt(N.our(s, c.id)) + '/100: ' + P.map(function (p) { return E(p[0]); }).join(', ') + '. İhtiyacımız arttıkça istediği büyür.</div>';
+    if (pr.length) h += '<div class="small">Verdiğimiz söz: ' + pr.map(function (p) { return E(p.name) + ' (' + CW.dateStr(p.t) + ')'; }).join(', ') + '. Yarıda bırakmak güveni ' + CW.TUNE.needs.broken + ' puan düşürür.</div>';
+    if (l.k === 'needy' && (Dp.RANK[c.suStatus] || 0) >= 1) h += '<div class="row">' + Object.keys(N.WANT).map(function (k) { return btn(k === 'cheap' ? 'Ucuz mal iste' : 'Üs iste', 'wantAsk', { v: c.id, w: k }, N.wantWhy(s, c.id, k), 'sm sec'); }).join(' ') + '<span class="muted small">Güveni ' + CW.TUNE.needs.wantTrust + ' puan düşer, ihtiyacı bitince kalma ihtimali azalır.</span></div>';
+    return h;
+  };
+
   // ================= 1. Yakınlaşma emirleri =================
   U.ordF = { goal: 'strategic', cap: 2, ids: {} };
   var ST = { run: 'sürüyor', done: 'hedefe vardı', stuck: 'tıkandı', budget: 'bütçe yetmedi', stop: 'durduruldu' };
@@ -29,7 +38,7 @@
     var rows = list(s).map(function (c) { var bad = O.check(s, c.id, F.goal), n = bad ? null : O.next(s, c.id, F.goal), g = n ? O.gate(s, c.id, n) : null; return { c: c, bad: bad || (g.kind === 'hard' ? g.why : null), n: n, g: g }; });
     var free = rows.filter(function (r) { return !r.bad; }).sort(function (a, b) { return (a.g.kind === 'ok' ? 0 : 1) - (b.g.kind === 'ok' ? 0 : 1) || s.rel[b.c.id].SU.trust - s.rel[a.c.id].SU.trust; }), no = rows.filter(function (r) { return r.bad; });
     var sel = picked(F.ids).filter(function (id) { return free.some(function (r) { return r.c.id === id; }); });
-    h += '<h3>Yeni emir</h3><div class="card"><p class="small">Dışişleri ziyareti, anlaşmayı ve statü teklifini sizin yerinize yapar; bedeller sizin ödediğinizle aynıdır. Müttefikimizin savaştaki düşmanıyla her adım, üs, güvenlik garantisi, savaştaki ülkeye silah ya da ittifak ve yakın bir ülkeyi kızdıracak yardım için size sorar.</p>' +
+    h += '<h3>Yeni emir</h3><div class="card"><p class="small">Dışişleri ziyareti, anlaşmayı ve statü teklifini sizin yerinize yapar; bedeller sizin ödediğinizle aynıdır. Müttefikimizin savaştaki düşmanıyla her adım, üs, güvenlik garantisi, savaştaki ülkeye silah ya da ittifak ve yakın bir ülkeyi kızdıracak yardım için size sorar. Muhtaç ülkeler şartsız gelir; ötekilerin isteği bütçeye sığarsa karşılanır, sığmayanlar tek dosyada sorulur.</p>' +
       '<div class="row"><label class="small">Hedef <select data-c="ordGoal">' + Object.keys(O.GOALS).map(function (k) { return '<option value="' + k + '"' + (F.goal === k ? ' selected' : '') + '>' + O.GOALS[k] + '</option>'; }).join('') + '</select></label><label class="small">Yıllık bütçe, bütün ülkeler için (milyar ₽) <input type="number" id="ordCap" data-c="ordCap" min="0" step="0.5" value="' + F.cap + '" style="width:74px"></label></div>' +
       '<div class="row">' + btn('Emri ver (' + sel.length + ' ülke)', 'ordStart', {}, sel.length ? null : 'En az bir ülke seçin') + btn('Teklifi hemen kabul edecekleri seç', 'ordPick', {}, free.some(function (r) { return r.g.kind === 'ok'; }) ? null : 'Şu an hazır ülke yok', 'sm sec') + btn('Seçimi temizle', 'ordClear', {}, null, 'sm sec') + '</div>' +
       '<table class="small pick"><tr><th></th><th>Ülke</th><th>Bugün</th><th class="r">Güven</th><th>Sıradaki adım</th></tr>' + free.map(function (r) { return '<tr><td>' + box('ordSel', r.c.id, F.ids[r.c.id]) + '</td><td>' + link(r.c) + '</td><td class="nw">' + E(rst(r.c)) + '</td><td class="r">' + CW.fmt(s.rel[r.c.id].SU.trust) + '</td><td class="' + (r.g.kind === 'ok' ? 'pos' : '') + '">' + E(low(CW.World.statusName(r.n))) + ': ' + E(r.g.why) + '</td></tr>'; }).join('') + '</table>' +

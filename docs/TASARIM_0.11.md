@@ -213,7 +213,33 @@ Sistemler ayrı ayrı değil, birlikte çalışan küçük bir bütün olarak ku
 
 ## 13. V0.11.2
 
-Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar bulunur; ortaklık ihtiyacı ve savunma sonra eklenecek.
+Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar bulunur; savunma sonra eklenecek.
+
+### 13.1 Kim kime muhtaç (karar, 26 Aralık 2026)
+
+**Önceki durum:** ülkeler güveni ve ilişkinin derinliği yeterliyse bedelsiz ortak oluyordu (1961 kaydında 26 ülkeden 25'i). Ayrılan ülkenin sebebi çoğu zaman yazmıyordu.
+
+**Hesap (`CW.Needs`, `sim/needs.js`)**
+- Sabit ülke listesi yoktur; hesap yalnız o anki durumdan çıkar ve her kalemin adı vardır.
+- *Onun bize ihtiyacı (0–100):* ABD ambargosu ve baskısı, savaş, düşman komşu, başka silah satıcısı, alıcı ya da kredi kaynağı olmaması. ABD ile iyi ilişki ve Batı paktı üyeliği düşürür.
+- *Bizim ona ihtiyacımız (0–100):* eksik malımızı satması (`CW.Supply`), konumu, ekonomisinin büyüklüğü.
+- İhtiyaç hızlı artar, yavaş azalır. Doğu Avrupa uyduları hesaba girmez.
+
+**Yakınlaşma (ekonomik ortak, stratejik ortak, müttefik)**
+- *Muhtaç ülke* şart koşmaz ve kendisi başvurabilir. İstersek biz bir şey isteriz: üs ya da ucuz mal. İstemenin bedeli vardır: güven düşer, ihtiyacı bitince kalma ihtimali azalır.
+- *İki tarafa da gidebilen ülke* tek ve somut bir şey ister. İstek hedefinden gelir: sanayi → baraj ya da fabrika, güvenlik → silah, ötekiler → kredi ya da ticaret. Zaten verdiğimiz şey yeniden istenmez. Bizim ona ihtiyacımız arttıkça istek büyür. Yeni anlaşma türü yoktur; `Loop` yatırımı ve mevcut `Diplomacy` maddeleri kullanılır.
+- Bedel imzadan önce yazar. Verilen söz izlenir: inşaatı durdurmak, taksiti bir yıl ödememek ya da anlaşmayı erken feshetmek güven kaybettirir.
+- Reddetmenin cezası yoktur. Ülke bugünkü statüsünde kalır; Washington ile arası iyiyse ona biraz yaklaşır.
+- Güven, derinlik ve Batı paktı koşulları aynen sürer; muhtaç olmak bunları kaldırmaz.
+
+**Ayrılma**
+- Muhtaçken ortak olan ülkenin ihtiyacı azalınca bir kez haber verilir: neden, yaklaşık ne zaman biteceği ve kalma ihtimali.
+- İhtiyaç bitince ülke bir kez karar verir. Çalışan tesislerimiz, güven ve tutulan sözler kalma ihtimalini artırır; bozulan söz ve bizim isteklerimiz azaltır. Çekiliş tohuma bağlı sabittir, oyunun rastgele sırasını değiştirmez.
+- Statüsü düşen her ülkenin sebebi bildirimde ve ülke ekranında yazar. Sebepsiz ayrılık hatadır (testi var).
+
+**Tıklama**
+- Ülke ekranında tek satır: kim kime, neden muhtaç.
+- Yakınlaş emri bütçeye sığan isteği kendisi karşılar. Sığmayanlar tek dosyada, toplam bedeliyle sorulur. Muhtaç ülkelerin başvuruları da tek dosyada gelir ve "Kredi, silah ve yardım isteklerini kabul et" kuralına girer.
 
 ### 13.2 Büyüyen sanayi mal ister (karar, 26 Aralık 2026)
 

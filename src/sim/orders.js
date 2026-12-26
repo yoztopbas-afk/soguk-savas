@@ -18,7 +18,7 @@
   var rank = function (c) { return Dp.RANK[c.suStatus] || 0; };
 
   // ---------- Emrin yıllık yükü ----------
-  O.cost = function (s, o) { return CW.sum(s.treaties, function (t) { return t.status === 'active' && t.order === o.id ? CW.sum(t.clauses, Dp.clauseCost) : 0; }) * s.econ.P; };
+  O.cost = function (s, o) { return CW.sum(s.treaties, function (t) { return t.status === 'active' && t.order === o.id ? CW.sum(t.clauses, Dp.clauseCost) : 0; }) * s.econ.P + (CW.Loop ? CW.sum(CW.Loop.running(s), function (i) { return i.order === o.id ? i.perR * 12 : 0; }) : 0); }; // V0.11.2: istek olarak kurulan tesis de sayılır
   O.left = function (s, o) { return Math.max(0, o.cap - O.cost(s, o)); };
 
   // ---------- Sıradaki basamak ve önündeki engel ----------
@@ -30,7 +30,7 @@
     if (f['stRej_' + st] !== undefined && s.t - f['stRej_' + st] < 6) return { kind: 'wait', v: 0, why: 'teklifi yakın zamanda reddetti' };
     var P = Dp.statusParts(s, id, st), v = CW.sum(P, function (p) { return p[1]; });
     if (v <= -900) { var d = Dp.depth(s, id), n = Dp.DEPTH_NEED[st]; return d.v < n ? { kind: 'depth', v: d.v, why: 'ilişkinin derinliği ' + CW.fmt(d.v, 1) + '/' + n } : { kind: st === 'econ' ? 'depth' : 'hard', v: st === 'econ' ? 0 : v, why: P[0][0] }; } // ekonomik ortaklık önce işleyen bir ticaret bağı ister
-    if (v >= 0) return { kind: 'ok', v: v, why: 'teklifi kabul eder' };
+    if (v >= 0) { var nd = CW.Needs, a = nd ? nd.ask(s, id, st) : null, y = nd && nd.needy(s, id); return { kind: 'ok', v: v, ask: a, why: a ? 'kabul eder, karşılığında ' + a.txt + ' ister' : y ? 'şartsız kabul eder: ' + nd.why(s, id) : 'teklifi kabul eder' }; }
     var neg = P.filter(function (p) { return p[1] < 0; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 2).map(function (p) { return p[0] + ' ' + CW.sgn(p[1]); });
     return { kind: 'total', v: v, why: 'değerlendirme ' + CW.sgn(v) + ' (' + neg.join(', ') + ')' };
   };
@@ -79,6 +79,7 @@
     var paid = [{ type: 'tech', from: 'SU', to: id, field: 'industry', phase: 0 }, { type: 'credit', from: 'SU', to: id, amt: Math.max(100, amt), rate: 0.025, term: 120, phase: 0 }, { type: 'aid', from: 'SU', to: id, amt: amt, phase: 0 }];
     if (!CW.isMember(s, 'NATO', id)) paid.push({ type: 'mil_aid', from: 'SU', to: id, phase: 0 });
     if (st === 'ally') paid.push({ type: 'security_guarantee', from: 'SU', to: id, phase: 0 }, { type: 'base', from: id, to: 'SU', phase: 0 });
+    var na = CW.Needs ? CW.Needs.ask(s, id, st) : null; if (na && na.cl) paid.sort(function (x, y) { return (y.type === na.cl.type ? 1 : 0) - (x.type === na.cl.type ? 1 : 0); }); // V0.11.2: ülkenin istediği madde önce
     var n0 = A.length, ask = null;
     for (var i = 0; i < paid.length; i++) {
       var x = paid[i]; if (h[x.type]) continue;
@@ -131,7 +132,13 @@
       if (g.kind === 'ok') {
         var q = st === 'ally' && !fo ? O.askFor(s, id, { type: 'status' }) : null;
         if (q && !x.ok[q.k]) { if (x.ok[q.k] === 0) return O.end(s, o, id, 'stuck', 'ülke savaşta, ittifaka izin vermediniz'); if (asks) asks.push({ id: id, k: q.k, txt: q.txt }); return; }
-        var r = Dp.proposeStatus(s, id, st, true); O.log(s, x, r.ok ? 'statü: ' + CW.World.statusName(st).toLocaleLowerCase('tr') : r.msg); if (!r.ok) break; continue;
+        // V0.11.2: bütçeye sığan istek karşılanır; sığmayan toplu dosyaya yazılır (O.needMonth)
+        var a = g.ask, okA = x.ok['need:' + st];
+        if (a && okA === 0) return O.end(s, o, id, 'stuck', 'istediğini karşılamadınız: ' + a.txt);
+        if (a && !okA && (a.rub > O.left(s, o) + 1e-9 || !CW.Needs.fxOk(s, a))) { x.nw = { st: st, t: x.nw && x.nw.st === st ? x.nw.t : s.t }; x.now = 'bütçeye sığmayan istek: ' + a.txt; x.bt = s.t; return; }
+        delete x.nw; var r = CW.Needs.propose(s, id, st, true, null, o.id); O.log(s, x, r.ok ? 'statü: ' + CW.World.statusName(st).toLocaleLowerCase('tr') + (r.how.k === 'free' ? ' (şartsız, ' + r.how.why + ')' : ' (karşılığında ' + r.how.txt + ')') : r.msg);
+        if (r.ok) { x.how = x.how || {}; x.how[st] = r.how; continue; }
+        if (a && /döviz/i.test(r.msg)) { x.now = 'taksit için döviz bekliyor: ' + a.txt; x.bt = s.t; return; } break;
       }
       if (Dp.unrecognized(s, id)) { var rc = Dp.act(s, 'recognize', id); if (rc.ok) O.log(s, x, 'diplomatik tanıma'); }
       if (Dp.visitFx(s, c).gain >= T().visitMin) { if (Dp.act(s, 'visit', id).ok) O.log(s, x, 'üst düzey ziyaret'); }
@@ -151,10 +158,38 @@
     var asks = [], open = s.decisions.filter(function (d) { return d.ev === 'order_ask' && d.ctx.oid === o.id; }), wait = {}; open.forEach(function (d) { d.ctx.items.forEach(function (i) { wait[i.id] = 1; }); });
     Object.keys(o.c).forEach(function (id) { if (!wait[id]) O.tick(s, o, id, asks); });
     if (asks.length) CW.Events.queue(s, 'order_ask', { oid: o.id, items: asks });
+    O.needMonth(s, o);
     if (Object.keys(o.c).some(function (id) { return o.c[id].st === 'run'; })) return;
     o.st = 'done'; o.end = s.t; var K = Object.keys(o.c), ok = K.filter(function (id) { return o.c[id].st === 'done'; });
     CW.note(s, 'diplomacy', 'Yakınlaşma emri bitti: ' + K.length + ' ülkeden ' + ok.length + ' tanesi hedefe vardı', K.map(function (id) { return CW.cname(s, id) + ': ' + o.c[id].why; }).join('. ') + '. Emrin süren yükü yılda ' + O.rub(O.cost(s, o)) + '.', 'orders');
   };
+  // V0.11.2: bütçeye sığmayan istekler tek dosyada. Öteki ülkelerin işi bitene ya da üç ay dolana kadar toplanır; en çok yılda bir.
+  O.needs = function (s, o) { return Object.keys(o.c).filter(function (id) { var x = o.c[id]; return x.st === 'run' && x.nw && N().ask(s, id, x.nw.st); }).map(function (id) { return { id: id, st: o.c[id].nw.st, a: N().ask(s, id, o.c[id].nw.st) }; }); };
+  var N = function () { return CW.Needs; };
+  O.needMonth = function (s, o) {
+    if (!N() || s.decisions.some(function (d) { return d.ev === 'order_need' && d.ctx.oid === o.id; }) || o.nq !== undefined && s.t - o.nq < CW.TUNE.needs.askGap) return; var W = O.needs(s, o); if (!W.length) return;
+    var move = Object.keys(o.c).some(function (id) { var x = o.c[id]; return x.st === 'run' && !x.nw; }), old = Math.min.apply(null, W.map(function (w) { return o.c[w.id].nw.t; })); if (move && s.t - old < CW.TUNE.needs.askWait) return;
+    o.nq = s.t; CW.Events.queue(s, 'order_need', { oid: o.id });
+  };
+  O.needTop = function (s, W) { return W.slice().sort(function (a, b) { return N().our(s, b.id) - N().our(s, a.id) || (a.id < b.id ? -1 : 1); }).slice(0, CW.TUNE.needs.top); };
+  // İstekler türüne göre: "Baraj ve elektrik santrali: Brezilya 1,06, Peru 0,46." (yılda milyar ₽)
+  O.needTxt = function (s, W) {
+    var G = {}; W.slice().sort(function (a, b) { return b.a.rub - a.a.rub || (a.id < b.id ? -1 : 1); }).forEach(function (w) { var k = w.a.k === 'credit' ? 'kredi' : w.a.name; (G[k] = G[k] || []).push(CW.cname(s, w.id) + ' ' + CW.fmt(w.a.rub, 2)); });
+    return Object.keys(G).map(function (k) { return k.charAt(0).toLocaleUpperCase('tr') + k.slice(1) + ': ' + G[k].join('; ') + '.'; }).join(' ') + ' Tutarlar yılda milyar ₽.';
+  };
+  O.needSum = function (W) { return N().costTxt({ rub: CW.sum(W, function (w) { return w.a.rub; }), usd: CW.sum(W, function (w) { return w.a.usd; }), months: Math.max.apply(null, W.map(function (w) { return w.a.months; }).concat([12])) }); };
+  O.needAnswer = function (s, ctx, v) {
+    var o = O.running(s).filter(function (z) { return z.id === ctx.oid; })[0]; if (!o) return; var W = O.needs(s, o), take = v === 0 ? W : v === 1 ? O.needTop(s, W) : [], no = [];
+    var add = CW.sum(take, function (w) { return w.a.rub; }) - O.left(s, o); if (add > 0) o.cap = CW.round(o.cap + add + 0.005, 2); // oyuncunun onayladığı tutar emrin bütçesine eklenir
+    W.forEach(function (w) { var x = o.c[w.id], y = take.indexOf(w) >= 0; x.ok['need:' + w.st] = y ? 1 : 0; delete x.nw; if (!y) no.push(CW.cname(s, w.id) + ' ' + N().refuse(s, w.id)); });
+    if (no.length) CW.news(s, 'Karşılanmayan istekler: ' + no.join('; '), null, 1, 'diplomacy'); O.run(s, o);
+  };
+  CW.Events.DEFS.order_need = { id: 'order_need', cat: 'diplomacy', critical: false, repeat: true, calm: true, defIdx: 2, title: 'Yakınlaşma emri: bütçeye sığmayan istekler', cond: function () { return false; },
+    text: function (s, x) { var o = O.list(s).filter(function (z) { return z.id === x.oid; })[0]; if (!o) return 'Emir sona erdi.'; return 'Bu ülkeler size muhtaç değil ve ortaklık için birer şey istiyor. ' + O.needTxt(s, O.needs(s, o)) + ' Emrin bütçesinden kalan yılda ' + O.rub(O.left(s, o)) + '.'; },
+    opts: function (s, x) {
+      var o = O.list(s).filter(function (z) { return z.id === x.oid; })[0], W = o ? O.needs(s, o) : [], B = O.needTop(s, W), L = [{ t: 'Hepsini karşıla', W: W }, { t: 'Yalnız en gerekli ' + B.length + ' ülke: ' + B.map(function (w) { return CW.cname(s, w.id); }).join(', '), W: B }];
+      return L.map(function (l, i) { return { t: l.t + ' (' + O.needSum(l.W) + ')', now: 'Tutar emrin bütçesine eklenir. Yıllık bütçe dengesi ' + (function (m) { return CW.sgn(m.from, 1) + ' yerine ' + CW.sgn(m.to, 1) + ' milyar ₽ olur.' + (m.over ? ' Açık büyür: borç alınır.' : ''); })(CW.Packs.impact(s, CW.sum(l.W, function (w) { return w.a.rub; }))), later: 'Yarıda bırakılan söz güven kaybettirir.', eff: function (s2, y) { O.needAnswer(s2, y, i); } }; }).concat([{ t: 'Karşılama', now: 'Cezası yok, ülkeler bugünkü statüsünde kalır.', later: 'Washington ile arası iyi olan ülke ona biraz yaklaşır.', eff: function (s2, y) { O.needAnswer(s2, y, 2); } }]);
+    } };
   O.month = function (s) { O.running(s).forEach(function (o) { O.run(s, o); }); };
 
   // ---------- Oyuncuya sorulan adımlar ----------
@@ -186,7 +221,7 @@
     var wait = !!(CW.Rules && CW.Rules.get(s, 'wait')), late = []; // V0.11.1: kural açıksa acil olmayan dosya son tarihine bir ay kala durdurur
     s.decisions.forEach(function (d) { var last = !d.critical && d.deadline - s.t <= 1; if (last && (m.dec[d.id] ? d.deadline - s.t === 1 : wait)) add('dec', 'Son ay: ' + d.title, 'decision:' + d.id); else if (!m.dec[d.id]) { if (wait && !d.critical) late.push(d); else add('dec', 'Karar istiyor: ' + d.title, 'decision:' + d.id); } });
     s.wars.forEach(function (w) { if (!w.active || m.war[w.id]) return; var A = w.a.concat(w.b), own = A.indexOf('SU') >= 0, al = A.filter(function (id) { return s.countries[id] && rank(s.countries[id]) >= 3 && id !== 'SU'; }); if (own || al.length) add('war', 'Savaş çıktı: ' + w.name, 'war:' + w.id); });
-    Object.keys(m.rank).forEach(function (id) { var c = s.countries[id]; if (c && c.alive ? rank(c) < m.rank[id] : c && c.suStatus !== 'soviet') add('loss', c.alive ? c.name + ' uzaklaştı: artık ' + CW.World.statusName(c.suStatus).toLocaleLowerCase('tr') : c.name + ' ortadan kalktı', c.alive ? 'country:' + id : null); });
+    Object.keys(m.rank).forEach(function (id) { var c = s.countries[id]; if (c && c.alive ? rank(c) < m.rank[id] : c && c.suStatus !== 'soviet') add('loss', c.alive ? c.name + ' uzaklaştı: artık ' + CW.World.statusName(c.suStatus).toLocaleLowerCase('tr') + (c.flags && c.flags.lostWhy && c.flags.lostWhy.t > m.t ? '. Sebep: ' + c.flags.lostWhy.why : '') : c.name + ' ortadan kalktı', c.alive ? 'country:' + id : null); });
     if (CW.Loop) CW.Loop.list(s).forEach(function (i) { if (i.st === 'on' && i.on > m.t) add('inv', 'Yatırım bitti: ' + CW.Loop.name(s, i), i.id ? 'country:' + i.id : 'invest'); else if (i.st === 'gone' && i.end > m.t && i.why !== 'inşaat durduruldu') add('inv', 'Yatırım elden çıktı: ' + CW.Loop.name(s, i) + ' (' + i.why + ')', i.id ? 'country:' + i.id : 'invest'); });
     O.list(s).forEach(function (o) { if (o.st === 'done' && o.end > m.t) add('order', 'Yakınlaşma emri bitti', 'orders'); });
     s.notes.forEach(function (n) { if (n.t > m.t && n.critical && n.kind === 'politics' && !/^decision:/.test(n.link || '')) add('crisis', n.title, n.link); });

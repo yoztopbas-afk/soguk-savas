@@ -80,7 +80,7 @@
     c.leader = inner ? (lead === 'reform' ? 'Reformcu parti yönetimi' : lead === 'nat' || lead === 'reg' ? 'Milliyetçi parti yönetimi' : lead === 'cadre' ? 'Radikal parti yönetimi' : 'Yeni parti yönetimi') : c.suStatus === 'satellite' && gov === 'communist' && old === 'communist' ? 'Reformcu-milliyetçi parti yönetimi' : LEADER[gov] || 'Yeni yönetim';
     if (inner && lead === 'reform' && c.flags && !c.flags.reformed) c.flags.reformed = s.t;
     c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) + T.pole * 35; c.relBase.USA = (c.relBase.USA || 0) - T.pole * 35;
-    if (c.suStatus === 'satellite' && gov !== 'communist') c.suStatus = 'none';
+    if (c.suStatus === 'satellite' && gov !== 'communist') { if (CW.Needs) CW.Needs.mark(s, c, 'sosyalist yönetim devrildi'); c.suStatus = 'none'; }
     if (c.suStatus === 'satellite' && old === 'communist' && gov === 'communist') c.relBase.SU -= 40;
     if (c.usBacked > 0.3 && T.pole < 0) { CW.remember(s, c.id, 'USA', 'coup', 10, 'ABD destekli değişiklik yeni yönetimi iktidara getirdi'); CW.tens(s, 2); }
     if (c.suBacked > 0.3 && T.pole > 0) CW.remember(s, c.id, 'SU', 'aid', 8, 'Sovyet destekli değişiklik yeni yönetimi iktidara getirdi');

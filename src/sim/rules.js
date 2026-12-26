@@ -15,14 +15,14 @@
     rep: { name: 'Cumhuriyet taleplerini karşıla', unit: 'milyar ₽', done: 'cumhuriyet talebi', note: 'Bölgesel yatırım istekleri kabul edilir. Prezidyum\'da temsil isteği siyasi olduğu için yine size gelir.' },
     state: { name: 'Yeni bağımsız devletin başvurusunu kabul et', unit: 'milyar ₽', done: 'yeni devlet başvurusu', note: 'Beş yıllık kalkınma yardımı verilir.' },
     wait: { name: 'Acil olmayan dosyalar birlikte gelsin', done: 'dosya', pace: 1, note: '"Önemliye kadar" ilerlerken acil olmayan dosya son tarihine bir ay kala durdurur; o ana kadar gelenler birlikte sunulur. Hiçbir dosya sizin yerinize cevaplanmaz. Kritik dosya, kriz ve müttefikinizin savaşı yine hemen durdurur.' },
-    req: { name: 'Kredi, silah ve yardım isteklerini kabul et', unit: 'milyar ₽', done: 'ülke isteği', note: 'Para istemeyen ticaret teklifleri de imzalanır. Savaşta müttefikimizin düşmanı olan ülke yine size sorulur.' }
+    req: { name: 'Kredi, silah ve yardım isteklerini kabul et', unit: 'milyar ₽', done: 'ülke isteği', note: 'Para istemeyen ticaret teklifleri de imzalanır; bize muhtaç ülkelerin şartsız yakınlaşma başvuruları kabul edilir. Savaşta müttefikimizin düşmanı olan ülke yine size sorulur.' }
   };
   var REQ = { aid: 1, credit: 1, arms: 1, tradeW: 1 }, OPT = { renew: { 0: 'yardım da sürsün', 1: 'yardımsız uzat' }, rep: { 0: 'yatırım programı', 1: 'özerklik', 2: 'dil ve kültür hakları', 3: 'reddet' }, state: { 0: 'kalkınma yardımı', 1: 'burs ve kültür', 2: 'silah ve danışman', 3: 'ilişki kurma' } };
   // Bu dosya hangi kurala girer?
   R.of = function (d) {
     if (!d || d.critical) return null;
     if (d.kind === 'proposal') return d.prop && REQ[d.prop.kind] ? 'req' : null;
-    return { treaty_renew: 'renew', rival_dossier: 'rival', rival_offer: 'rival', us_rival: 'rival', republic_demand: 'rep', africa_new_state: 'state' }[d.ev] || null;
+    return { treaty_renew: 'renew', rival_dossier: 'rival', rival_offer: 'rival', us_rival: 'rival', republic_demand: 'rep', africa_new_state: 'state', need_apply: 'req' }[d.ev] || null;
   };
   var on = function (s) { return (s.rules && s.rules.on) || {}; };
   R.get = function (s, k) { if (k === 'rival') { var f = s.fa && s.fa.rival; return f && f.mode === 'auto' && f.all ? { i: 0, cap: f.cap } : null; } return on(s)[k] || null; };
@@ -91,6 +91,7 @@
       gone(s, d); count(s, 'state', 1, v); log(s, CW.cname(s, id) + ' başvurusu: ' + OPT.state[o.i] + (v ? ', yılda ' + rub(v) : ''));
     },
     req: function (s, d, o, u) {
+      if (d.ev === 'need_apply') { if (o.i === 0) { var an = CW.Needs.takeAll(s, d.ctx, null); gone(s, d); count(s, 'req', 1); log(s, d.title + ': ' + an + ' ülke şartsız kabul edildi'); } else if (Ev.choose(s, d.id, 3).ok) { gone(s, d); count(s, 'req', 1); log(s, d.title + ': reddedildi'); } return; } // V0.11.2
       var v = o.i === 0 ? Dp.draftCost(s, d.prop) : 0, dead = Dp.validate(s, d.prop); if (!dead && o.i === 0 && (u + v > o.cap + 1e-9 || foe(s, d.prop.from) || Dp.cuts(s, d.prop).length)) return; // yardımı küçülten istek oyuncuya sorulur
       if (!Dp.answer(s, d.id, !dead && o.i === 0).ok) return; gone(s, d); count(s, 'req', 1, v); log(s, d.title + ': ' + (dead ? 'teklif düştü' : o.i === 0 ? 'kabul edildi' + (v ? ', yılda ' + rub(v) : '') : 'reddedildi'));
     }

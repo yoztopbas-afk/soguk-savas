@@ -116,7 +116,7 @@
         }
         break;
       case 'territory': v = cl.from === xid ? -45 : 30; why = 'Toprak'; break;
-      case 'base': v = cl.from === xid ? -15 - (nato ? 35 : 0) + s.rel[xid].USA.threat / 4 + rel.trust / 5 - (nonal ? 10 : 0) : 10; why = 'Egemenlik ve güvenlik'; break;
+      case 'base': v = cl.from === xid ? (cl.to === 'SU' && CW.Needs ? CW.Needs.baseBonus(s, xid) : 0) - 15 - (nato ? 35 : 0) + s.rel[xid].USA.threat / 4 + rel.trust / 5 - (nonal ? 10 : 0) : 10; why = 'Egemenlik ve güvenlik'; break;
       case 'ceasefire': var w3 = s.wars.filter(function (x) { return x.id === cl.war; })[0];
         if (w3) { var sd = Dp.atWarSides(s, cl.war, xid), pos = CW.Military.position(w3); v = sd === 0 ? 5 : (sd > 0 ? (pos < 0.4 ? 22 : pos > 0.65 ? -18 : 6) : (pos > 0.6 ? 22 : pos < 0.35 ? -18 : 6)) + 10 * (w3.months > 24 ? 1 : 0); }
         why = 'Savaşın seyri'; break;
@@ -124,7 +124,7 @@
       case 'org_join': v = Dp.orgUtility(s, xid, s.orgs[cl.org]); why = 'Kuruluş üyeliğinin faydası'; break;
       case 'org_maintain': var delta=Dp.maintenanceDelta(s,cl,draft);v = (cl.from === xid ? -1 : 1) * CW.TUNE.protocol.maintenanceValue * delta.ratio; why = 'Yalnız yeni üyeliği sürdürme kapsamı (%' + CW.fmt(delta.ratio*100) + ')'; break;
       case 'armscontrol': v = 0; break;
-      case 'status': v = Dp.statusValue(s, xid, cl.status, draft.clauses.filter(function (k) { return k !== cl && k.type !== 'status' && !k.phase && k.requires === undefined && !k.condition; })); why = 'Statü değişikliği'; break; // V0.11.1: stratejik ortaklıkta aynı taslağın hemen başlayan maddeleri derinliğe sayılır
+      case 'status': v = Dp.statusValue(s, xid, cl.status, draft.clauses.filter(function (k) { return k !== cl && k.type !== 'status' && !k.phase && k.requires === undefined && !k.condition; })); why = 'Statü değişikliği'; var nw = CW.Needs && CW.Needs.draftWhy(s, xid, cl.status, draft.clauses.filter(function (k) { return k !== cl && !k.phase; })); if (nw && v > -900) { v = -1000; why = nw; } break; // V0.11.1: stratejik ortaklıkta aynı taslağın hemen başlayan maddeleri derinliğe sayılır
     }
     // V0.2: Batı bloğundaki bir ülke Moskova'dan kredi/yardım/teknoloji alırsa Washington'ın tepkisini hesaba katar
     if (CW.inBloc(s, xid) < 0 && cl.from === 'SU' && cl.to === xid && ['credit', 'aid', 'tech', 'mil_aid', 'nonaggression', 'clearing'].indexOf(cl.type) >= 0) {
@@ -530,6 +530,7 @@
   Dp.cancel = function (s, id) {
     var t = s.treaties.filter(function (x) { return x.id === id; })[0]; if (!t || t.status !== 'active') return CW.fail('Aktif anlaşma yok');
     if (!Dp.hasSU(t)) return CW.fail('SSCB taraf olmadığı bir devletler arası anlaşmayı feshedemez');
+    if (CW.Needs) CW.Needs.cancelled(s, t); // V0.11.2: verilen söz
     Dp.endTreaty(s, t, 'cancelled');
     var early = !t.months || s.t - t.start < t.months;
     if (early && t.geo) t.parties.forEach(function (p) { if (p !== 'SU') CW.Statesmanship.promise(s, 'SU', p, false, 'Erken fesih: ' + t.name); });
@@ -814,7 +815,7 @@
   Dp.enforceNeutrality = function (s, c) {
     var changed = false;
     if (!c || !c.alive || !Dp.neutral(c)) return false;
-    if (Dp.RANK[c.suStatus] >= 3 && c.suStatus !== 'soviet') { c.suStatus = 'strategic'; c.flags.stSince = s.t; changed = true; }
+    if (Dp.RANK[c.suStatus] >= 3 && c.suStatus !== 'soviet') { if (CW.Needs) CW.Needs.mark(s, c, 'tarafsızlığını ilan etti'); c.suStatus = 'strategic'; c.flags.stSince = s.t; changed = true; }
     Object.keys(s.orgs).forEach(function (oid) {
       var o = s.orgs[oid]; if (!o.active || o.members.indexOf(c.id) < 0) return;
       if (Dp.milOrg(o) || Dp.orgRule(s, oid, c.id)) { Dp.leaveOrg(s, oid, c.id, true); changed = true; }
@@ -868,9 +869,10 @@
     Object.values(s.countries).forEach(function (c) {
       var nx = Dp.NEXT[c.suStatus]; if (!nx || !c.alive || !s.rel[c.id]) return;
       c.flags = c.flags || {}; if (c.flags.initT !== undefined && s.t - c.flags.initT < 24) return;
-      if (Dp.statusVeto(s, c.id, nx) || Dp.statusTotal(s, c.id, nx) < 8) return;
+      if (Dp.statusVeto(s, c.id, nx) || Dp.statusTotal(s, c.id, nx) < 8 || CW.Needs && CW.Needs.needy(s, c.id)) return; // V0.11.2: muhtaç ülke toplu dosyayla başvurur
+      var na = CW.Needs ? CW.Needs.ask(s, c.id, nx) : null;
       c.flags.initT = s.t;
-      CW.note(s, 'diplomacy', c.name + ' daha yakın ilişki istiyor', c.name + ' Moskova ile bağlarının ' + (nx === 'strategic' ? 'stratejik ortaklığa' : 'ittifaka') + ' taşınmasını öneriyor. Ülke dosyasından statü teklif edebilirsiniz; kabul edeceklerini gösteriyor.', 'country:' + c.id);
+      CW.note(s, 'diplomacy', c.name + ' daha yakın ilişki istiyor', c.name + ' Moskova ile bağlarının ' + (nx === 'strategic' ? 'stratejik ortaklığa' : 'ittifaka') + ' taşınmasını öneriyor. ' + (na ? 'Karşılığında istediği: ' + na.txt + '. ' : '') + 'Ülke dosyasından tek tıkla teklif edebilirsiniz.', 'country:' + c.id);
     });
   };
   // extra: aynı taslaktaki maddeler; yalnız stratejik ortaklığın derinliğine sayılır, ittifak kurulmuş bağ ister
@@ -911,6 +913,7 @@
     if (st === 'dependent' && up) add('Moskova\'ya bağımlılık düzeyi (' + Math.round(X.dep || 0) + '/40)', -Math.max(0, 40 - (X.dep || 0)) * 0.8); // V0.9 düzeltme: bağımlılığı düşük ülke bağımlı müttefik olmaz
     var gs = up && CW.Goals ? CW.Goals.status(s, xid, st) : null; if (gs) add('Kendi hedefleri: ' + CW.Goals.NAMES[gs.k].toLocaleLowerCase('tr'), gs.v); // V0.10
     if (up && (st === 'strategic' || st === 'ally')) add('Tarafsızlık döneminde kurulan bağ', Dp.neutralBond(s, X)); // V0.10
+    if (up && CW.Needs && (st === 'econ' || st === 'strategic' || st === 'ally') && CW.Needs.needy(s, xid)) add('Bize muhtaç: ' + CW.Needs.why(s, xid), CW.Needs.val(s, xid) * CW.TUNE.needs.status); // V0.11.2
     if (CW.Influence) CW.Influence.statusExtra(s, xid, st, add);
     if (CW.Empire && up) CW.Empire.statusExtra(s, xid, st, cur, add);
     if (!noGlobal) Dp.globalMod(s, xid).parts.forEach(function (x) { add(x[0], x[1]); });
@@ -973,6 +976,7 @@
       if (vote <= 0.5) { X.flags.refFail = s.t; X.flags[rk] = s.t; s.rel[cid].SU.trust = CW.clamp(s.rel[cid].SU.trust - 6, -100, 100); X.stab = Math.max(0.05, X.stab - 0.05); CW.remember(s, cid, 'SU', 'snub', -6, 'Birliğe katılım halkoylamasında reddedildi'); CW.hist(s, CW.ek(X.name, 'de') + ' SSCB\'ye katılım halkoylamasında reddedildi (%' + CW.fmt(vote * 100) + ' evet).', 2, 'diplomacy'); return CW.fail('Halkoylaması reddetti (%' + CW.fmt(vote * 100) + ' evet; tahmin %' + CW.fmt(yes * 100) + '). Yeni oylama en erken 3 yıl sonra.'); }
       CW.hist(s, X.name + ' halkoylamasında SSCB\'ye katılımı kabul etti (%' + CW.fmt(vote * 100) + ' evet).', 2, 'diplomacy');
     }
+    var na = CW.Needs ? CW.Needs.ask(s, cid, st) : null; if (na) return CW.fail(X.name + ' karşılığında bir şey istiyor: ' + na.txt); // V0.11.2: cezası yok
     Dp.applyStatus(s, cid, st, 'voluntary', quiet); if (CW.Conseq) CW.Conseq.blocStep(s);
     return CW.ok(X.name + ' ile yeni statü: ' + CW.World.statusName(st));
   };
@@ -1140,6 +1144,7 @@
     if (f.depBad === undefined) f.depBad = s.t;
     if (s.t - f.depBad < 12) return;
     var next = r.trust < -25 ? 'none' : (c.suGuarantee && r.trust >= 10 ? 'ally' : 'strategic');
+    if (CW.Needs) CW.Needs.mark(s, c, 'bir yıldır güven ve bağlılık zayıf: ' + CW.Needs.trustWhy(s, c.id), st);
     c.suStatus = next; f.stSince = s.t; f.stLost = s.t; delete f.depBad;
     // Ticaret işbirliği sürüyorsa bütün ekonomik anlaşmaları otomatik olarak feshetme.
     if (next !== 'none') f.stDropOk = true;
@@ -1170,8 +1175,8 @@
       Dp.reviewDependency(s, c);
       if (CW.isMember(s, 'NATO', c.id) && s.rel[c.id].USA.trust < -20 && s.rel[c.id].SU.trust > 30 && CW.chance(s, 0.1)) Dp.leaveOrg(s, 'NATO', c.id);
       if (CW.isMember(s, 'WARSAW', c.id) && c.suStatus !== 'satellite' && s.rel[c.id].SU.trust < -25 && CW.chance(s, 0.1)) Dp.leaveOrg(s, 'WARSAW', c.id);
-      if (c.suStatus === 'ally' && s.rel[c.id].SU.trust < -10 && CW.chance(s, 0.2)) { c.suStatus = 'none'; CW.note(s, 'diplomacy', c.name + ' Moskova ile ittifakı askıya aldı', '', 'country:' + c.id, true); }
-      if (['econ', 'strategic'].indexOf(c.suStatus) >= 0 && s.rel[c.id].SU.trust < -25) { c.suStatus = 'none'; c.flags.stLost = s.t; }
+      if (c.suStatus === 'ally' && s.rel[c.id].SU.trust < -10 && CW.chance(s, 0.2)) { CW.Needs.mark(s, c, CW.Needs.trustWhy(s, c.id)); c.suStatus = 'none'; CW.note(s, 'diplomacy', c.name + ' Moskova ile ittifakı askıya aldı', 'Sebep: ' + c.flags.lostWhy.why + '.', 'country:' + c.id, true); }
+      if (['econ', 'strategic'].indexOf(c.suStatus) >= 0 && s.rel[c.id].SU.trust < -25) { CW.Needs.mark(s, c, CW.Needs.trustWhy(s, c.id)); c.suStatus = 'none'; c.flags.stLost = s.t; }
     });
   };
   Dp.initPairs = function (s) {

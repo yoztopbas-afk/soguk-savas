@@ -416,6 +416,8 @@ def run(W, H):
         pg.evaluate("(function(){var U=CW.UI;document.getElementById('review').hidden=true;U.closeModal();U.ordF.ids={IND:1};U.tab.dip='orders';U.open('diplomacy');})()"); pg.wait_for_timeout(150)
         bos = pg.evaluate("document.querySelectorAll('#pbody [data-c=ordSel]:checked').length"); pg.locator('#pbody .tab', has_text='Paketler').click(); pg.wait_for_timeout(120); bos2 = pg.evaluate("document.querySelectorAll('#pbody input[type=checkbox]:checked').length")
         check(tag + ' V0.11.1: emir ve paket ekranı seçimsiz başlar', bos == 0 and bos2 == 0, '%s %s' % (bos, bos2)); pg.evaluate("CW.UI.close()")
+        nd = pg.evaluate("(function(){var U=CW.UI,s=U.s;U.side('country',{id:'EGY'});var a=document.querySelectorAll('.needline').length,t=(document.querySelector('.needline')||{}).textContent||'';U.side('country',{id:'POL'});var p=document.querySelectorAll('.needline').length;U.closeSide&&U.closeSide();return [a,t,p];})()")
+        check(tag + ' V0.11.2: ülke ekranında kim kime muhtaç satırı var, uyduda yok', nd[0] == 1 and nd[1].startswith('Mısır') and nd[2] == 0, nd[1][:120])
         # Otomatik oynatma birkaç ay
         pg.locator('#autoBtn').click(); pg.wait_for_timeout(4500); answer(); pg.locator('#autoBtn').click()
         t = pg.evaluate("CW.UI.s.t")

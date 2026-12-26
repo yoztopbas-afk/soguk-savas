@@ -266,7 +266,7 @@
     });
     // Arnavutluk Çin safında (Çin–Sovyet ayrılığı sonrası)
     once('alb_exit', function () { return P.isSat(s, 'ALB') && s.china && ['split', 'rival'].indexOf(s.china.strat) >= 0 && CW.chance(s, 0.05); }, function () {
-      var c = s.countries.ALB; c.suStatus = 'none'; if (CW.isMember(s, 'WARSAW', 'ALB')) CW.Diplomacy.leaveOrg(s, 'WARSAW', 'ALB'); if (CW.isMember(s, 'COMECON', 'ALB')) CW.Diplomacy.leaveOrg(s, 'COMECON', 'ALB');
+      var c = s.countries.ALB; if (CW.Needs) CW.Needs.mark(s, c, 'Moskova\'yı revizyonist bulup Pekin\'in yanında yer aldı'); c.suStatus = 'none'; if (CW.isMember(s, 'WARSAW', 'ALB')) CW.Diplomacy.leaveOrg(s, 'WARSAW', 'ALB'); if (CW.isMember(s, 'COMECON', 'ALB')) CW.Diplomacy.leaveOrg(s, 'COMECON', 'ALB');
       CW.remember(s, 'ALB', 'SU', 'snub', -20, 'Revizyonist Moskova ile kopuş'); s.mapDirty = true;
       CW.hist(s, 'Arnavutluk Çin\'in safına geçti ve Moskova ile bağlarını kopardı.', 2, 'diplomacy');
     });

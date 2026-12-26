@@ -196,7 +196,8 @@
   };
   H.watch = function (el) { U.res(CW.Intel.watch(U.s, el.dataset.v)); };
   H.dipAct = function (el) { var k = el.dataset.k; if ((k === 'coup' || k === 'release') && !U.conf('Bu stratejik bir karar. Emin misiniz?')) return; U.res(Dp.act(U.s, k, el.dataset.v)); };
-  H.status = function (el) { var k = el.dataset.k; if ((k === 'soviet' || k === 'satellite') && !U.conf('Bu egemenlik değişikliği stratejik bir karardır. Teklif edilsin mi?')) return; U.res(Dp.proposeStatus(U.s, el.dataset.v, k)); };
+  H.status = function (el) { var k = el.dataset.k; if ((k === 'soviet' || k === 'satellite') && !U.conf('Bu egemenlik değişikliği stratejik bir karardır. Teklif edilsin mi?')) return; U.res(CW.Needs && ['econ', 'strategic', 'ally'].indexOf(k) >= 0 ? CW.Needs.propose(U.s, el.dataset.v, k, false, el.dataset.w || null) : Dp.proposeStatus(U.s, el.dataset.v, k)); };
+  H.wantAsk = function (el) { U.res(CW.Needs.want(U.s, el.dataset.v, el.dataset.w)); };
   H.orgInv2 = function (el) { U.res(Dp.inviteOrg(U.s, el.dataset.k, el.dataset.v)); };
   H.declare = function (el) { var g = document.getElementById('warGoal').value; if (!U.conf('SAVAŞ İLANI: ' + CW.cname(U.s, el.dataset.v) + '. Bu karar geri alınamaz. Onaylıyor musunuz?')) return; U.res(CW.Military.declareWar(U.s, el.dataset.v, g)); };
 

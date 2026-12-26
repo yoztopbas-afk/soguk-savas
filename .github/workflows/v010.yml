@@ -188,6 +188,28 @@ jobs:
           name: v010-mal-${{ matrix.tohum }}-${{ github.sha }}
           path: validation/
           retention-days: 14
+  # V0.11.2: [muhtac] yazan commit kim kime muhtaç ölçümünü yapar (durum, kalma ihtimali, muhtaç ülke sayısı)
+  muhtac:
+    if: contains(github.event.head_commit.message, '[muhtac]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Kim kime muhtac olcumu
+        shell: bash
+        run: |
+          mkdir -p validation
+          (for t in 3 7 11 22 33 101 5 21; do for m in kalma sayi; do echo "$m $t"; done; done; echo 'durum 3'; echo 'durum 7') | xargs -P 4 -L 1 bash -c 'node tools/measure-needs.cjs $0 $1 > validation/$0_$1.txt'
+          cat validation/*.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v010-muhtac-${{ github.sha }}
+          path: validation/
+          retention-days: 14
   # V0.10.4: [katki] yazan commit yalnız büyük anların katkısını ölçer (açık/kapalı, 24 tohum) ve uzay oynayışını koşturur.
   katki:
     if: contains(github.event.head_commit.message, '[katki]')

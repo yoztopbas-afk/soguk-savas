@@ -14,6 +14,8 @@ Son koşu [51968171240](https://github.com/yoztopbas-afk/soguk-savas/actions/run
 
 **Bilinen zayıflık:** tedarikçi kaybında 3 numaralı tohumda çok kaynaklı oyuncu, eşit başlatıldığında hâlâ biraz daha kötü (%8,9'a karşı %5,3).
 
+**Bilinen zayıflık:** 1961 kaydında çeşitli kaynak kullanan oyuncu Güney Afrika'yı kaybedince tek kaynaklı oyuncudan daha çok etkileniyor (en büyük eksik %15,4'e karşı %7,1; fazla mal silinmezse %7,6'ya karşı %5,5). Şimdi düzeltilmiyor (kullanıcı kararı).
+
 ## V0.11.1 — 25 Aralık 2026 (`main`'de; 26 Aralık 2026'da yayımlandı, [Release v0.11.1](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.1))
 
 Ana döngü: hazine/borç, gerçek ticaret, yatırımlar, ABD'nin değer hedefi, müttefik kaybında dört sonuç, petrol fiyatı. Simülasyon değişti; kayıt şeması aynı. Ayrıntı: [V0.11.1_CHANGELOG.md](V0.11.1_CHANGELOG.md).

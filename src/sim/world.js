@@ -241,7 +241,7 @@
       c.gov = 'military'; c.eco = CW.clamp(c.eco - 0.5, -1, 1); c.leader = 'Askerî cunta';
       c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) - 20; c.relBase.USA = (c.relBase.USA || 0) + 15;
       if (c.usBacked > 0.3) { CW.remember(s, c.id, 'USA', 'coup', 10, 'ABD destekli darbe yeni rejimi iktidara getirdi'); CW.tens(s, 2); }
-      if (c.suStatus === 'satellite') c.suStatus = 'none';
+      if (c.suStatus === 'satellite') { if (CW.Needs) CW.Needs.mark(s, c, 'askerî darbe oldu'); c.suStatus = 'none'; }
     }
     c.stab = 0.45; c.govSince = s.t; c.suBacked = 0; c.usBacked = 0;
     M.leaderChanged(s, c.id);
