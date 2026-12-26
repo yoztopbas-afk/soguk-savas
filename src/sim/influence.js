@@ -91,6 +91,8 @@
   // V0.11.2: zayıflık ancak gerilimle birlikte risktir. Gerilim düşükse ve silah sınırlama anlaşması yürürlükteyse düşük savunma güvenlidir.
   I.heat = function (s) { var t = CW.TUNE.prot, x = CW.clamp((s.tension - t.hot[0]) / (t.hot[1] - t.hot[0]), 0, 1); if (s.crisis) return Math.max(x, 0.8); return s.flags.armsControl && s.tension < t.calm ? x * t.treaty : x; };
   I.protWeak = function (s, def) { var n = I.protNeed(s); return CW.clamp((n - (def === undefined ? s.econ.policy.defense : def)) / (n * 0.6), 0, 1); };
+  // Güçlü ordu (0–1): savunma payı %9'un üstünde ve askerî denge lehimizeyse. Korunmak isteyen ortak güvenir, krizde Washington daha kolay geri adım atar; bedeli para, gerilim ve Batı'nın birbirine sarılmasıdır.
+  I.shield = function (s, def) { var d = def === undefined ? s.econ.policy.defense : def; return CW.round(CW.clamp((d - 0.09) / 0.04, 0, 1) * CW.clamp((I.milRatio(s) - 0.7) / 0.4, 0, 1), 3); };
   I.protTarget = function (s, def) { return I.protWeak(s, def) * I.heat(s); };
   I.protWhy = function (s) { return 'Savunmaya ekonominin yalnız ' + CW.ek('%' + CW.fmt(s.econ.policy.defense * 100, 1), 'si') + ' ayrılıyor (ABD %' + CW.fmt(s.us.defense * 100, 1) + '); en az ' + CW.ek('%' + CW.fmt(I.protNeed(s) * 100, 1), 'si') + ' beklenir'; };
   // Ortak korunmak için mi yanımızda? Savaş, düşman komşu, verdiğimiz güvence ya da (müttefik veya muhtaç ülkede) ABD baskısı. Ticaret, yatırım ve kredi için gelen etkilenmez. Dönen: sebep ya da null
@@ -190,7 +192,7 @@
     // V0.9 (§13.6): zayıflığın bedeli — ordu hizbi hoşnutsuz, müttefikler Sovyet güvencesine güvenmez
     if (mr < 0.7) { CW.Politics.factionShock && s.t % 6 === 0 && CW.Politics.factionShock(s, { mil: -1.5 * (0.7 - mr) * 10 }); Object.keys(s.countries).forEach(function (id) { var c = s.countries[id]; if (!(s.prot > 0) && I.leans(s, id)) s.rel[id].SU.trust = CW.clamp(s.rel[id].SU.trust - (0.7 - mr) * 0.15, -100, 100); }); }
     if (mr < 0.6) { s.us.hawk = Math.min(0.8, s.us.hawk + 0.002); CW.tens(s, 0.04); if (!s.flags.weakNote || s.t - s.flags.weakNote > 36) { s.flags.weakNote = s.t; CW.note(s, 'military', 'Genelkurmay: askerî denge aleyhimize', 'Kızıl Ordu\'nun gücü ABD\'nin gerisinde kaldı (oran ' + CW.fmt(mr * 100) + '%). Washington daha saldırgan davranıyor, müttefiklerimiz Sovyet güvencesinin değerini sorguluyor.', 'military'); } }
-    I.protMonth(s);
+    I.protMonth(s); var sh = I.shield(s); if (sh > 0) CW.tens(s, CW.TUNE.prot.strongTens * sh);
     // İç muhalefet
     I.dissent(s);
     s.culture.soft = CW.clamp(s.culture.soft, 0, 100); // V0.4.1: olay ve projeler sınırı aşamaz

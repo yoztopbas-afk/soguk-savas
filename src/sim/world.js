@@ -32,7 +32,7 @@
     var tr = [], ec = [], mi = [], th = [];
     var spIdeo = su ? CW.Politics.suIdeo(s) : -0.8;
     tr.push(['İdeolojik yakınlık', (1 - Math.abs(c.eco - spIdeo)) * 35 - 8]);
-    var bloc = CW.inBloc(s, cid); if (bloc) tr.push([bloc > 0 ? 'Doğu Bloku üyeliği' : 'Batı ittifakı üyeliği', (bloc > 0) === su ? 20 : -25]);
+    var lz = !!CW.UsNeeds && CW.UsNeeds.loose(s, cid), bloc = CW.inBloc(s, cid); if (bloc) tr.push([bloc > 0 ? 'Doğu Bloku üyeliği' : 'Batı ittifakı üyeliği', (bloc > 0) === su ? (lz ? CW.TUNE.usn.trustLoose : 20) : lz ? -CW.TUNE.usn.trustLoose : -25]);
     var shared = counts ? (counts.shared[pair] || 0) : Object.values(s.orgs).filter(function (o) { return o.active && o.id !== 'UN' && o.members.indexOf(cid) >= 0 && o.members.indexOf(sp) >= 0; }).length;
     if (shared) tr.push(['Ortak kuruluşlar (' + shared + ')', Math.min(18, shared * 6)]);
     var tre = counts ? (counts.treaties[pair] || 0) : s.treaties.filter(function (t) { return t.status === 'active' && t.parties.indexOf(cid) >= 0 && t.parties.indexOf(sp) >= 0; }).length;
@@ -47,6 +47,7 @@
     var base = c.relBase && c.relBase[sp] ? c.relBase[sp] * Math.exp(-s.t / 240) : 0; if (Math.abs(base) > 0.5) tr.push(['Tarihsel arka plan (1953 öncesi)', base]);
     if (su && c.suStatus === 'satellite') tr.push(['Uydu statüsü (dayatılan yakınlık)', 8]);
     if (su && CW.Line) { var lf = CW.Line.trustTerm(s, cid); if (lf) tr.push(['Moskova ile çizgi uyumu', lf]); } // V0.10.3
+    if (su) { var shd = CW.Influence.shield(s); if (shd > 0.05 && CW.Influence.leans(s, cid)) tr.push(['Sovyet korumasına güven', CW.TUNE.prot.strongTrust * shd]); }
     if (su && s.prot > 0.02 && CW.Influence.leans(s, cid)) tr.push(['Sovyet korumasına güvensizlik', -CW.TUNE.prot.trust * s.prot]); // V0.11.2: yalnız korunmak için yanımızda olanlar
     if (su && c.flags.leftLegal) tr.push(['Sol partilere yönelik yasakların gevşemesi', 3]);
     // Ekonomik ilişki
@@ -72,6 +73,7 @@
     // Tehdit algısı
     var nb = W.proximity(s, cid, sp); var ratio = su ? s.countries.SU.mil / Math.max(1, s.us.mil) : s.us.mil / Math.max(1, s.countries.SU.mil);
     if (nb) th.push(['Coğrafi yakınlık ve askerî güç', nb * CW.clamp(ratio, 0.5, 1.5)]);
+    if (su && nb && CW.orient(s, cid) < 0) { var fr = CW.Influence.shield(s); if (fr > 0.05) th.push(['Sovyet silahlanması', CW.TUNE.prot.strongFear * fr]); }
     var rep = (ix ? (ix.rep[sp] || 0) : M.reputation(s, sp)) * 0.25; if (rep > 0.5) th.push(['Saldırganlık sicili (dünya geneli)', Math.min(25, rep)]);
     var direct = -(ix ? (ix.neg[cid + '|' + sp] || 0) : CW.sum(s.memory.filter(function (m) { return m.a === cid && m.b === sp && NEG[m.type]; }), function (m) { return m.mag * M.weight(s, m); })) * 0.5;
     if (direct > 0.5) th.push(['Doğrudan tehdit ve müdahaleler', direct]);

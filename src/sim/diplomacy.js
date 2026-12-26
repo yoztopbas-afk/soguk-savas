@@ -558,6 +558,7 @@
       if (CW.neighbors(s, c.id).indexOf('SU') >= 0 && r.threat > 25 && c.suStatus === 'none') tpl.push(['troops', 1 + r.threat / 30]);
       if (r.trust > 55 && c.suStatus !== 'satellite' && Dp.membership(s, 'COMECON', c.id).canJoin && c.gov === 'communist') tpl.push(['joincomecon', 1.5]);
       if (s.flags['claims_' + c.id]) tpl.push(['claims', 3]);
+      tpl = tpl.filter(function (x) { return !Dp.refused(s, c, x[0]); }); // V0.11.2: reddedilen istek koşullar değişmeden dönmez
       tpl.forEach(function (x) { cands.push({ c: c, kind: x[0], w: x[1] * (0.5 + Math.sqrt(c.gdp) / 15) }); });
     });
     if (!cands.length) return;
@@ -568,6 +569,11 @@
       cands = cands.filter(function (x) { return x.c !== pick.c; });
       Dp.makeRequest(s, pick.c, pick.kind);
     }
+  };
+  // Reddedilen isteğin hafızası: on yıl geçmeden ya da koşullar değişmeden (yönetim, savaş, güvende belirgin artış) aynı istek gelmez. Tahıl satışı ve Comecon başvurusu fırsattır, üç yıl bekler.
+  Dp.refused = function (s, c, kind) {
+    var r = c.refReq && c.refReq[kind]; if (!r) return false; var n = s.t - r.t, w = kind === 'grain' || kind === 'joincomecon' ? 36 : CW.TUNE.dip.refuseGap; if (n >= w) return false;
+    return !(n >= 24 && ((c.govSince || 0) > r.t || CW.World.atWar(s, c.id) && !r.w || s.rel[c.id].SU.trust - r.tr >= 25));
   };
   Dp.makeRequest = function (s, c, kind) {
     var id = c.id, cl = [], text = '', title = '';
@@ -612,6 +618,7 @@
     var dead = Dp.validate(s, p); // V0.10: artık imzalanamayan teklifi geri çevirmek kırgınlık doğurmaz
     s.decisions = s.decisions.filter(function (x) { return x !== d; });
     if (dead) return CW.ok('Teklif düştü: ' + dead + '. Karşı taraf bunu ret saymadı.');
+    if (p.from && s.countries[p.from] && p.kind) { var rc = s.countries[p.from]; rc.refReq = rc.refReq || {}; rc.refReq[p.kind] = { t: s.t, tr: CW.round(s.rel[p.from].SU.trust, 1), w: CW.World.atWar(s, p.from) ? 1 : 0 }; }
     if (p.from && s.countries[p.from]) CW.remember(s, p.from, 'SU', 'snub', -4, 'Moskova talebimizi reddetti: ' + d.title);
     return CW.ok('Teklif reddedildi.');
   };
@@ -887,9 +894,9 @@
       var hasTr = s.treaties.some(function (t) { return t.status === 'active' && t.parties.indexOf('SU') >= 0 && t.parties.indexOf(xid) >= 0 && t.clauses.some(function (k) { return k.live && (k.type === 'trade' || k.type === 'clearing' || k.type === 'credit'); }); });
       if (!hasTr) add('Yürürlükte ticaret, takas ya da kredi anlaşması yok', -6);
       if (r.trust < -10) add('Moskova\'ya güvensizlik', (r.trust + 10) / 3);
-      if (nato) add('NATO üyeliği: Washington\'ın tepkisi', -6);
+      if (nato) add('NATO üyeliği: Washington\'ın tepkisi', CW.UsNeeds && CW.UsNeeds.loose(s, xid) ? -1 : -6);
     }
-    else if (st === 'strategic') { add('Temel çekince', -5); add('Moskova\'ya güven', r.trust / 3); if (nato) add('NATO üyeliği', -25); }
+    else if (st === 'strategic') { add('Temel çekince', -5); add('Moskova\'ya güven', r.trust / 3); if (nato) add('NATO üyeliği', CW.UsNeeds && CW.UsNeeds.loose(s, xid) ? -8 : -25); }
     else if (st === 'ally') { add('İttifakın bedeli', -20); add('Bağımsız dış politika geleneği', -Math.max(0, Dp.sov(X) - 0.5) * 30); add('Moskova\'ya güven', r.trust / 2); add('ABD\'den tehdit algısı', s.rel[xid].USA.threat / 3); if (nato) add('NATO üyeliği', -50); if (X.gov !== 'communist') add('Sosyalist olmayan yönetim', -8); }
     else if (st === 'dependent') { add('Egemenlik kaybı', -(10 + 30 * Dp.sov(X))); add('Moskova\'ya güven', r.trust / 2); if (X.aidSU > 3) add('Sovyet yardımına bağımlılık', 10); add('Ekonomik büyüklük', -X.gdp / 10); }
     else if (st === 'satellite') { add('Egemenlik kaybı', -(30 + 60 * Dp.sov(X))); add('Moskova\'ya güven', r.trust / 2); add(X.gov === 'communist' ? 'Sosyalist yönetim' : 'Sosyalist olmayan yönetim', X.gov === 'communist' ? 10 : -30); if (cur === 'dependent') add('Zaten bağımlı müttefik', 10); }
@@ -1161,7 +1168,7 @@
       // Kuruluşlara katılım
       Object.values(s.orgs).forEach(function (o) {
         if (!o.active || o.members.indexOf(c.id) >= 0 || o.id === 'UN' || o.leader === 'SU') return;
-        if (o.leader === 'USA' && o.type === 'military' && Dp.orgUtility(s, c.id, o) > 18 && CW.chance(s, 0.08)) Dp.joinOrg(s, o.id, c.id);
+        if (o.leader === 'USA' && o.type === 'military' && !(CW.UsNeeds && CW.UsNeeds.away(s, c.id)) && Dp.orgUtility(s, c.id, o) > 18 && CW.chance(s, 0.08)) Dp.joinOrg(s, o.id, c.id);
       });
       if (c.flags.newState && !CW.isMember(s, 'BW', c.id) && CW.orient(s, c.id) < 0.3 && CW.chance(s, 0.2)) Dp.joinOrg(s, 'BW', c.id);
       // Bağımsız ticaret anlaşmaları (oyuncudan bağımsız)

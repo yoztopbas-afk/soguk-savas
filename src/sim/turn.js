@@ -51,6 +51,7 @@
       if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); }
       if (CW.Loop) CW.Loop.month(s); // V0.11.1 // V0.9.7: rapor ve istatistik bakanlık harcamasından sonra
       if (CW.Needs) CW.Needs.month(s); // V0.11.2: kim kime muhtaç
+      if (CW.UsNeeds) CW.UsNeeds.month(s); // V0.11.2: ABD tarafında aynı kural
       if (CW.Orders) CW.Orders.month(s); // V0.11.1: yakınlaşma emirleri
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
       if (s.phase === 'play') T.review(s, prevT);
@@ -493,7 +494,10 @@
       if (P.cur && P.deal[P.cur.k + '|' + P.cur.cid]) { var D = P.deal[P.cur.k + '|' + P.cur.cid]; P.cur.prev = { res: D.res, t: D.t, n: D.n || 0, y: null }; }
       if (Object.keys(P.deal).length) fixed.push('Blok içi uzlaşmalar kayda işlendi: ' + Object.keys(P.deal).length);
     } },
-    { id: 18, ver: '0.11.1', why: 'Aynı ülkeye iki anlaşmayla ödenen aynı tür yardım', fn: function (s, fixed) { var A = CW.Diplomacy.dedupeAid(s); if (A.length) { CW.Economy.computeBudget(s); fixed.push('Çift ödenen yardım kaldırıldı, en yeni anlaşma geçerli: ' + A.join(', ')); } } }
+    { id: 18, ver: '0.11.1', why: 'Aynı ülkeye iki anlaşmayla ödenen aynı tür yardım', fn: function (s, fixed) { var A = CW.Diplomacy.dedupeAid(s); if (A.length) { CW.Economy.computeBudget(s); fixed.push('Çift ödenen yardım kaldırıldı, en yeni anlaşma geçerli: ' + A.join(', ')); } } },
+    { id: 19, ver: '0.11.2', why: 'Toprağı olan ülke yanlışlıkla ortadan kalkmış sayılıyordu (Çinhindi savaşından sonra Kuzey Vietnam)', fn: function (s, fixed) {
+      Object.values(s.countries).forEach(function (c) { if (c.alive || c.id === 'SU' || !s.rel[c.id] || !Object.keys(s.terr).some(function (k) { return s.terr[k] === c.id; })) return; c.alive = true; c.terr = Object.keys(s.terr).filter(function (k) { return s.terr[k] === c.id; }); c.suStatus = c.suStatus === 'soviet' ? 'none' : c.suStatus || 'none'; c.flags = c.flags || {}; if (fixed) fixed.push(c.name + ' yeniden var olan bir devlet.'); });
+    } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

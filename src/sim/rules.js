@@ -15,14 +15,14 @@
     rep: { name: 'Cumhuriyet taleplerini karşıla', unit: 'milyar ₽', done: 'cumhuriyet talebi', note: 'Bölgesel yatırım istekleri kabul edilir. Prezidyum\'da temsil isteği siyasi olduğu için yine size gelir.' },
     state: { name: 'Yeni bağımsız devletin başvurusunu kabul et', unit: 'milyar ₽', done: 'yeni devlet başvurusu', note: 'Beş yıllık kalkınma yardımı verilir.' },
     wait: { name: 'Acil olmayan dosyalar birlikte gelsin', done: 'dosya', pace: 1, note: '"Önemliye kadar" ilerlerken acil olmayan dosya son tarihine bir ay kala durdurur; o ana kadar gelenler birlikte sunulur. Hiçbir dosya sizin yerinize cevaplanmaz. Kritik dosya, kriz ve müttefikinizin savaşı yine hemen durdurur.' },
-    req: { name: 'Kredi, silah ve yardım isteklerini kabul et', unit: 'milyar ₽', done: 'ülke isteği', note: 'Para istemeyen ticaret teklifleri de imzalanır; bize muhtaç ülkelerin şartsız yakınlaşma başvuruları kabul edilir. Savaşta müttefikimizin düşmanı olan ülke yine size sorulur.' }
+    req: { name: 'Kredi, silah ve yardım isteklerini kabul et', unit: 'milyar ₽', done: 'ülke isteği', note: 'Para istemeyen ticaret teklifleri de imzalanır; bize muhtaç ülkelerin şartsız yakınlaşma başvuruları kabul edilir; on yıllık yenileme isteği sınıra ve dövize sığdıkça karşılanır, sığmayan ülke kendi karar verir. Savaşta müttefikimizin düşmanı olan ülke yine size sorulur.' }
   };
   var REQ = { aid: 1, credit: 1, arms: 1, tradeW: 1 }, OPT = { renew: { 0: 'yardım da sürsün', 1: 'yardımsız uzat' }, rep: { 0: 'yatırım programı', 1: 'özerklik', 2: 'dil ve kültür hakları', 3: 'reddet' }, state: { 0: 'kalkınma yardımı', 1: 'burs ve kültür', 2: 'silah ve danışman', 3: 'ilişki kurma' } };
   // Bu dosya hangi kurala girer?
   R.of = function (d) {
     if (!d || d.critical) return null;
     if (d.kind === 'proposal') return d.prop && REQ[d.prop.kind] ? 'req' : null;
-    return { treaty_renew: 'renew', rival_dossier: 'rival', rival_offer: 'rival', us_rival: 'rival', republic_demand: 'rep', africa_new_state: 'state', need_apply: 'req' }[d.ev] || null;
+    return { treaty_renew: 'renew', rival_dossier: 'rival', rival_offer: 'rival', us_rival: 'rival', republic_demand: 'rep', africa_new_state: 'state', need_apply: 'req', need_renew: 'req' }[d.ev] || null;
   };
   var on = function (s) { return (s.rules && s.rules.on) || {}; };
   R.get = function (s, k) { if (k === 'rival') { var f = s.fa && s.fa.rival; return f && f.mode === 'auto' && f.all ? { i: 0, cap: f.cap } : null; } return on(s)[k] || null; };
@@ -92,6 +92,11 @@
     },
     req: function (s, d, o, u) {
       if (d.ev === 'need_apply') { if (o.i === 0) { var an = CW.Needs.takeAll(s, d.ctx, null); gone(s, d); count(s, 'req', 1); log(s, d.title + ': ' + an + ' ülke şartsız kabul edildi'); } else if (Ev.choose(s, d.id, 3).ok) { gone(s, d); count(s, 'req', 1); log(s, d.title + ': reddedildi'); } return; } // V0.11.2
+      if (d.ev === 'need_renew') { // önce en gerekli ülke; sınıra ve dövize sığan karşılanır, ötekiler kendi karar verir
+        var ND = CW.Needs, W = ND.renewList(s, d.ctx).sort(function (a, b) { return ND.our(s, b.id) - ND.our(s, a.id) || (a.id < b.id ? -1 : 1); }), take = [], sum = 0, usd = 0;
+        if (o.i === 0) W.forEach(function (w) { if (u + sum + w.a.rub <= o.cap + 1e-9 && ND.fxOk(s, { usd: usd + w.a.usd }) && !foe(s, w.id)) { take.push(w.id); sum += w.a.rub; usd += w.a.usd; } });
+        var z = ND.renewDo(s, W, take); gone(s, d); count(s, 'req', 1, sum); log(s, d.title + ': ' + z.ok.length + ' istek karşılandı' + (sum ? ', yılda ' + rub(sum) : '') + (z.down.length ? '; ekonomik ortaklığa inen: ' + z.down.map(function (id) { return CW.cname(s, id); }).join(', ') : '')); return;
+      }
       var v = o.i === 0 ? Dp.draftCost(s, d.prop) : 0, dead = Dp.validate(s, d.prop); if (!dead && o.i === 0 && (u + v > o.cap + 1e-9 || foe(s, d.prop.from) || Dp.cuts(s, d.prop).length)) return; // yardımı küçülten istek oyuncuya sorulur
       if (!Dp.answer(s, d.id, !dead && o.i === 0).ok) return; gone(s, d); count(s, 'req', 1, v); log(s, d.title + ': ' + (dead ? 'teklif düştü' : o.i === 0 ? 'kabul edildi' + (v ? ', yılda ' + rub(v) : '') : 'reddedildi'));
     }

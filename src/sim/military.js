@@ -290,7 +290,8 @@
       s.flags.dienbienphu = s.t;
     }
     if (w.type === 'colonial' && w.colTerr) { var col = s.colonies[w.colTerr]; if (col) { col.war = false; col.warDone = true; if (res === 'A' || res === 'ceasefire') CW.World.independence(s, w.colTerr, null, { armed: true, ins: s.countries[w.insurgent], won: res === 'A' }); else col.pr = 0.3; } }
-    if (w.type === 'colonial' && w.insurgent && s.countries[w.insurgent] && s.countries[w.insurgent].alive && (res === 'A' || res === 'ceasefire')) { s.countries[w.insurgent].alive = false; CW.countryGone(s, w.insurgent); }
+    if (w.type === 'colonial' && w.insurgent && s.countries[w.insurgent] && s.countries[w.insurgent].alive && (res === 'A' || res === 'ceasefire') && !Object.keys(s.terr).some(function (k) { return s.terr[k] === w.insurgent; })) { // V0.11.2: toprak kazanan hareket (Viet Minh) devlet olarak yaşar
+      s.countries[w.insurgent].alive = false; CW.countryGone(s, w.insurgent); }
     if (w.insurgent && s.countries[w.insurgent] && !s.countries[w.insurgent].terr.length && res !== 'A') { s.countries[w.insurgent].alive = false; CW.countryGone(s, w.insurgent); }
     losers.forEach(function (id) { var c = s.countries[id]; if (c) { c.stab = Math.max(0.02, c.stab - 0.15); c.recon = 36; } });
     winners.forEach(function (id) { var c = s.countries[id]; if (c) c.recon = 24; });
@@ -368,7 +369,7 @@
     // ABD'nin bu ayki tavrı
     if (k.res === undefined) { k.res = CW.clamp(0.45 + u.hawk * 0.4 + (CW.Nuke ? CW.Nuke.resolveAdj(s) : 0), 0.05, 0.95); k.err = 0.2; k.est = k.res; }
     var resolve = k.res - (s.flags.hotline ? 0.1 : 0);
-    if (CW.rng(s) < (0.25 * (1 - k.res) + 0.05) * (1 - CW.TUNE.prot.stand * (s.prot || 0)) && k.level > 1) { k.level--; k.log.push(CW.dateStr(s.t) + ': Washington geri adım attı'); }
+    if (CW.rng(s) < (0.25 * (1 - k.res) + 0.05) * (1 - CW.TUNE.prot.stand * (s.prot || 0) + 0.5 * CW.Influence.shield(s)) && k.level > 1) { k.level--; k.log.push(CW.dateStr(s.t) + ': Washington geri adım attı'); }
     else if (CW.rng(s) < resolve * 0.3 && k.level < 4) { k.level++; k.log.push(CW.dateStr(s.t) + ': Washington alarm düzeyini yükseltti'); }
     // V0.6: ABD'nin kendi teklifi (Kennedy mektubu gibi)
     if (!k.usOffer && k.level >= 3 && CW.chance(s, 0.35)) { k.usOffer = Mi.usOfferFor(s, k); k.log.push(CW.dateStr(s.t) + ': Washington bir uzlaşma teklifi iletti'); }
@@ -412,7 +413,7 @@
     else if (opt === 'negotiate') p = 0.35 + det * 2.5 - u.hawk * 0.25 + hot * 1.5 + trust;
     else if (opt === 'escalate') p = (1 - r) * 0.35 * CW.clamp(CW.Influence.milRatio(s), 0.5, 1.3) * (CW.Nuke ? CW.Nuke.escMult(s) : 1);
     else if (opt === 'un') p = 0.3 + (s.culture.soft || 0) / 250 + (1 - r) * 0.15;
-    if (p > 0) p -= CW.TUNE.prot.crisis * (s.prot || 0); // V0.11.2: gerilim yüksekken zayıf savunma masadaki eli zayıflatır
+    if (p > 0) p += CW.TUNE.prot.strong * CW.Influence.shield(s) - CW.TUNE.prot.crisis * (s.prot || 0); // V0.11.2: gerilim yüksekken zayıf savunma masadaki eli zayıflatır
     if (CW.Statesmanship && (opt === 'un' || opt === 'negotiate' || opt.indexOf('deal_') === 0)) {
       var votes = CW.Statesmanship.support(s, 'SU', 'crisis') - CW.Statesmanship.support(s, 'USA', 'crisis');
       if (opt === 'un') votes += CW.Statesmanship.support(s, 'SU', 'un') - CW.Statesmanship.support(s, 'USA', 'un');

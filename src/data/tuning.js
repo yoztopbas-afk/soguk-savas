@@ -34,6 +34,10 @@
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     aidCut: 18, // V0.11.1: tek taraflı feshin hafıza bedeli (Diplomacy.cancel); süren yardımı küçülten imza bunun azalan paya düşen kadarını öder
     rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
+    usn: { // V0.11.2: Washington'un ortaklarının ABD'ye ihtiyacı (sim/usneeds.js), 0–100 — KALİBRASYON
+      base: 18, threat: 0.6, thMax: 30, front: 22, war: 25, riv: 0.3, rivMax: 20, samePact: 10, market: 22, marketTo: 0.75, embargo: 25, size: 0.02, sizeMax: 12, auto: 14, sec: 12, near: 14, noteGdp: 80, su: 0.25, pact: 8, weary: 12,
+      on: 34, off: 24, leave: 15, up: 1.5, down: 0.8, wait: 18, stay: 60, leaveP: 0.35, away: 180, pay: 1.2, payMax: 500, payK: 14, payLen: 96, payGap: 144, trustLoose: 8
+    },
     needs: { // V0.11.2: kim kime muhtaç (sim/needs.js), 0–100 — KALİBRASYON
       on: 35, off: 25, up: 5, down: 1.5, gap: 6, // muhtaç sayılma ve ihtiyacın bitme eşiği; aylık artış ve azalış; haberden sonra en az ay
       embargo: 25, pressMin: 15, press: 0.6, pressMax: 30, war: 30, rivMin: 30, riv: 0.4, rivMax: 24, noArms: 15, noBuy: 10, noLoan: 8, poor: 2.5, usGood: 0.6, pact: 40,
@@ -43,7 +47,7 @@
       rich: 0.3, richGdp: 200, richBig: 0.2, deal: { fuel: 0.4, order: 0.6 }, dealMax: 400, // zengin ülke eşiği (ABD kişi başı gelirinin payı) ve mal sözleşmesinin yıllık döviz bedeli (milyon $ / milyar $ GSYH)
       cheap: 1.25, baseK: 0.4, wantTrust: 6, // bizim isteğimiz: ucuz mal, üs; güven bedeli
       stay: 0.25, stayTrust: 0.003, stayPlant: 0.12, stayKept: 0.08, stayBroken: 0.15, stayAsk: 0.12, toEcon: 20, toUS: 6, refuseUS: 3,
-      status: 0.25, broken: 12, holdMax: 12, appGap: 24, appAgain: 60, appMax: 6, appTrust: 35, askWait: 3, askGap: 12, top: 3, lostShow: 60
+      renew: 120, renewMin: 3, status: 0.25, broken: 12, holdMax: 12, appGap: 24, appAgain: 60, appMax: 6, appTrust: 35, askWait: 3, askGap: 12, top: 3, lostShow: 60
     },
     order: { // V0.11.1: yakınlaşma emri (sim/orders.js) — KALİBRASYON
       visitMin: 2, gap: 6, // ziyaret bu kadar güven getirecekse yapılır; aynı ülkeyle anlaşmalar arası ay
@@ -51,7 +55,7 @@
       gapAsk: 0.03, // paket seçimi bütçe açığını ekonominin bu payının üstüne çıkarıyorsa onay istenir
       patience: 12, minGain: 2 // bu kadar ay belirgin ilerleme yoksa emir sebebiyle biter
     },
-    prot: { need: 0.055, usShare: 0.6, up: 60, down: 30, trust: 28, status: 12, crisis: 0.25, stand: 0.6, offer: 0.5, sat: 14, hot: [30, 60], calm: 50, treaty: 0.2, lean: 8, notes: [0.2, 0.5] }, // V0.11.1: çok düşük savunma (Influence.prot): savunma payı eşiği, ABD payına göre üst sınırı, güvensizliğin birikme ve toparlanma süresi (ay), aylık güven kaybı, statü ve kriz etkisi — KALİBRASYON
+    prot: { need: 0.055, usShare: 0.6, up: 60, down: 30, trust: 28, status: 12, crisis: 0.25, stand: 0.6, offer: 0.5, sat: 14, hot: [30, 60], calm: 50, treaty: 0.2, lean: 8, strong: 0.12, strongTrust: 12, strongFear: 10, strongTens: 0.05, notes: [0.2, 0.5] }, // V0.11.1: çok düşük savunma (Influence.prot): savunma payı eşiği, ABD payına göre üst sınırı, güvensizliğin birikme ve toparlanma süresi (ay), aylık güven kaybı, statü ve kriz etkisi — KALİBRASYON
     loop: { // V0.11.1: ana döngü (sim/loop.js)
       trade: [0.006, 0.012, 0.02], // ticaret düzeyi başına yıllık değişim, ülke GSYH'sinin payı
       tradeRef: 25, tradePow: 0.65, tradeRes: 1.8, // hacim: 25 milyar $'lık ülkeye göre, GSYH'nin 0,65. kuvvetiyle artar; petrol, metal, tahıl satan ülke 1,8 kat
@@ -201,7 +205,7 @@
       techCooldown: 60,        // aynı alacaklıdan aynı alanda teknoloji transferi aralığı (ay)
       foreignArmsMonthly: 0.15, // KALİBRASYON: üçüncü tarafın aylık azami teçhizat aktarımı
       foreignArmsRetain: 0.98, // KALİBRASYON: yabancı teçhizatın aylık elde kalma payı
-      armsGap: 48,             // silah sınırlama aşamaları arası en kısa süre (ay)
+      refuseGap: 120, armsGap: 48,             // silah sınırlama aşamaları arası en kısa süre (ay)
       visitGain: 5,            // V0.10: üst düzey ziyaretin güven etkisi
       visitFade: 0.3,          // V0.10: aynı 6 ay içindeki her yeni ziyaretin etki çarpanı
       visitMin: 0.2,           // V0.10: bunun altındaki etki sıfır sayılır
