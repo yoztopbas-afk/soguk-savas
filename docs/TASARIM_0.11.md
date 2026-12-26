@@ -213,7 +213,7 @@ Sistemler ayrı ayrı değil, birlikte çalışan küçük bir bütün olarak ku
 
 ## 13. V0.11.2
 
-Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar bulunur; savunma sonra eklenecek.
+Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar bulunur.
 
 ### 13.1 Kim kime muhtaç (karar, 26 Aralık 2026)
 
@@ -240,6 +240,10 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 **Tıklama**
 - Ülke ekranında tek satır: kim kime, neden muhtaç.
 - Yakınlaş emri bütçeye sığan isteği kendisi karşılar. Sığmayanlar tek dosyada, toplam bedeliyle sorulur. Muhtaç ülkelerin başvuruları da tek dosyada gelir ve "Kredi, silah ve yardım isteklerini kabul et" kuralına girer.
+
+**Düzeltme (karar, 27 Aralık 2026)**
+- Zengin ülke (kişi başı geliri ABD'nin %30'u ve üstü, büyük ekonomide %20) kredi, silah ya da baraj istemez; indirimli petrol-gaz, büyük makine siparişi ya da geniş ticaret ister. Bedel döviz geliri kaybıdır.
+- Kurak ülkede baraj yerine sulama ve liman tesisi kurulur. Olağan seçim "rejimin sürekliliği" hedefini öne çıkarmaz.
 
 ### 13.2 Büyüyen sanayi mal ister (karar, 26 Aralık 2026)
 
@@ -277,3 +281,11 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 - Kart bütün kaynakları tek ülkeye bağlamaz: ihtiyaçtaki payı %15'i aşacak ülke yerine, eksiğin en az dörtte birini kapatan başka ülke varsa o önerilir. Zaten mal aldığımız ülke sınırı aşacaksa önerilmez (oyuncu ülke ekranından yine yapabilir; bir tedarikçi kaybedildiyse uyarıyla önerilir); ilk kez alınacak ülke bağımlılık uyarısıyla önerilebilir. Ticarette güveni −20'nin altındaki ülke önerilmez; anlaşmayı ülke yine kendisi kabul eder.
 
 **Ölçüm:** en az 3 tohum ve 1961 kaydı, öncesi/sonrası. Eksiği kapatan ve kapatmayan oyuncu, tek ülkeye bağımlı ve çeşitli oyuncu, 1980'de biriken net para. Biriken paraya tavan konmaz, yalnız ölçülür. Bir çözüm her durumda en iyisiyse hata sayılır.
+
+### 13.3 Savunma ve gerilim (karar, 27 Aralık 2026)
+
+- Zayıf savunma ancak gerilimle birlikte risktir (`s.prot` = zayıflık × gerilim, yıllar içinde birikir ve silinir). Gerilim 50'nin altında ve ABD ile silah sınırlama anlaşması yürürlükteyse düşük savunma güvenlidir.
+- Güveni düşen, yalnız korunmak için yanımızda olan ortaktır: savaşta, düşman komşusu var, güvence vermişiz ya da (müttefik veya muhtaç ülkede) ABD baskısı altında (`Influence.leans`). Ticaret, yatırım ve kredi için gelen etkilenmez.
+- Doğu Avrupa uydusu bu yüzden ayrılmaz; blok krizinde daha zor geri adım atar.
+- Washington krizde daha zor geri adım atar, pazarlık şansımız azalır; korumamızdan kuşku duyan ortağa daha iyi teklif götürür.
+- Bütçede savunma kaydırıcısının altında tek satır: risk düzeyi, sebebi, yaslanan ortaklar. Kaç ortak gideceğine sayı konmaz.
