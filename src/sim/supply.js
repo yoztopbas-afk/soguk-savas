@@ -108,7 +108,7 @@
   // Yolda olan çözümler: süren maden inşaatları ve olgunlaşan ticaret (milyar ₽/yıl)
   R.pending = function (s, k) {
     var F = L.flows(s), u = F.k / 1000 / E.RUB_USD, A = [];
-    L.running(s).forEach(function (i) { var d = L.def(i), v = i.id ? (d.g === k ? (i.est ? (i.est[0] + i.est[1]) / 2 * i.goods / Math.max(1e-6, i.goods + i.fx) : i.goods) * u : 0) : d.res === k ? (i.cap || i.dK * E_per(s, 'agri')) * (d.q[0] + d.q[1]) / 2 : 0; if (v > 0) A.push({ name: L.name(s, i), v: v, end: s.t + Math.ceil(i.left) }); });
+    L.running(s).forEach(function (i) { var d = L.def(i), v = i.id ? (d.g === k ? (i.est ? (i.est[0] + i.est[1]) / 2 * i.goods / Math.max(1e-6, i.goods + i.fx) : i.goods) * u : 0) : d.res === k ? (i.cap || i.dK * E_per(s, 'agri')) * (d.q[0] + d.q[1]) / 2 : 0; if (v > 0) A.push({ name: L.name(s, i), v: v, end: s.t + R.eta(s, i.left, !!i.id, i.k) }); });
     var D = L.deals(s); Object.keys(D).forEach(function (id) { var x = D[id], on = k === 'uran' ? L.RES.uran[id] <= CW.year(s.t) : L.good(s, id) === k; if (!on || x.ripe >= 0.99) return; var v = (L.volume(s, id, x.lv, 1) - L.volume(s, id, x.lv, x.ripe)) * u * R.tradeK(k); if (v > 0) A.push({ name: CW.cname(s, id) + ' ile ticaret', v: v, end: s.t + Math.ceil((1 - x.ripe) / 0.6 * 24) }); });
     return A;
   };

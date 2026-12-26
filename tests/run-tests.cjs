@@ -3126,6 +3126,9 @@ T('V0.11.2 ABD: petrol krizinin etkisi yıllar içinde azalır ama bitmez; ucuz 
 T('V0.11.2 gecikme: metal madeni önceliklidir, öteki inşaatların yarısı kadar gecikir', () => {
   const s = eksikli(oz(), 0.25), K = CW.Supply; return { ok: Math.abs((1 - K.pace(s, 'mining')) * 2 - (1 - K.pace(s, 'factory'))) < 1e-9 && K.pace(s, 'mining') < 1, info: K.pace(s, 'mining').toFixed(2) + ' / ' + K.pace(s, 'factory').toFixed(2) };
 });
+T('V0.11.2 kart: "Yolda" satırındaki bitiş tarihi gecikmeyi içerir', () => {
+  const s = eksikli(oz(), 0.25), K = CW.Supply, L = CW.Loop; const r = L.start(s, 'mining'), i = L.running(s)[0], p = K.pending(s, 'metal')[0]; return { ok: r.ok && p.end === s.t + K.eta(s, i.left, false, 'mining') && p.end > s.t + Math.ceil(i.left), info: Math.ceil(i.left) + ' ay → ' + (p.end - s.t) + ' ay' };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
