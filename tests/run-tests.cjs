@@ -3090,7 +3090,7 @@ T('V0.11.2 mal: tedarikçi kaybı ve ambargo eksiği gerçekten açar, sebebi ü
   return { ok: g1 > g0 + 0.05 && /Türkiye/.test(w) && /ambargo/.test(w) && s.econ.res.metal.g < g1 / 2 && !s.econ.res.metal.lost && pay > 0, info: g0.toFixed(3) + ' → ' + g1.toFixed(3) + ' → ' + s.econ.res.metal.g.toFixed(3) + '; ' + w };
 });
 T('V0.11.2 kart: en çok üç çözüm; bedel, süre ve kapatma payı gerçek motorla aynı; tek tuş çalışır; okuma durumu değiştirmez', () => {
-  const s = oz(), K = CW.Supply, L = CW.Loop; mal(s, 2); s.rel.TUR.SU.trust = 90; s.rel.TUR.USA.trust = -40; ['NATO'].forEach(o => { if (s.orgs[o]) s.orgs[o].members = s.orgs[o].members.filter(x => x !== 'TUR'); }); const j = JSON.stringify(s), v = K.view(s)[0], f = K.fixes(s, 'metal'); K.pending(s, 'metal'); const saf = JSON.stringify(s) === j, h = f.filter(x => x.kind === 'home')[0], q = L.quote(s, 'mining'), tr = f.filter(x => x.kind === 'trade')[0];
+  const s = oz(), K = CW.Supply, L = CW.Loop; mal(s, 2); s.rel.TUR.SU.trust = 90; s.rel.TUR.USA.trust = -40; ['NATO'].forEach(o => { if (s.orgs[o]) s.orgs[o].members = s.orgs[o].members.filter(x => x !== 'TUR'); }); const j = JSON.stringify(s), v = K.view(s)[0], f = K.fixes(s, 'metal'); K.pending(s, 'metal'); const saf = JSON.stringify(s) === j, h = f.filter(x => x.kind === 'home')[0], q = L.quote(s, 'mining', null, h.big), tr = f.filter(x => x.kind === 'trade')[0];
   const r = K.apply(s, 'metal', 'home'), i = L.running(s)[0], p = K.pending(s, 'metal'), n = s.treaties.length, r2 = tr ? K.apply(s, 'metal', 'trade') : { ok: false }; return { ok: saf && v.k === 'metal' && f.length <= 3 && h.rub === q.rub && h.months === K.eta(s, q.months, false, 'mining') && h.months > q.months && Math.abs(h.cov[0] * v.miss - q.cap * q.q[0]) < 1e-9 && r.ok && i.k === 'mining' && i.cap > 0 && p.length === 1 && tr && tr.cov[0] > 0 && r2.ok && s.treaties.length === n + 1 && !K.apply(s, 'metal', 'home').ok, info: f.map(x => x.name + ' %' + (x.cov[1] * 100).toFixed(0)).join(', ') };
 });
 T('V0.11.2 kart: uyarı mal başına yılda en çok bir kez, ilerlemeyi durdurmaz; tahmin kopyası bildirim yazmaz', () => {
@@ -3128,6 +3128,28 @@ T('V0.11.2 gecikme: metal madeni önceliklidir, öteki inşaatların yarısı ka
 });
 T('V0.11.2 kart: "Yolda" satırındaki bitiş tarihi gecikmeyi içerir', () => {
   const s = eksikli(oz(), 0.25), K = CW.Supply, L = CW.Loop; const r = L.start(s, 'mining'), i = L.running(s)[0], p = K.pending(s, 'metal')[0]; return { ok: r.ok && p.end === s.t + K.eta(s, i.left, false, 'mining') && p.end > s.t + Math.ceil(i.left), info: Math.ceil(i.left) + ' ay → ' + (p.end - s.t) + ' ay' };
+});
+T('V0.11.2 yerli maden: büyüklüğü eksiğe göre belirlenir (yarısı ile tamamı arası), en çok 3 kat; bedel aynı oranda, süre en çok 1,5 kat artar; sulama ve uranyumda da aynı', () => {
+  const K = CW.Supply, L = CW.Loop, S = CW.TUNE.supply, info = []; let ok = true;
+  [['metal', 'mining'], ['grain', 'irrig'], ['uran', 'umine']].forEach(([k, hk]) => {
+    const s = eksikli(oz(), 0.05, 0); s.econ.reserves = 9000; if (k === 'uran') { s.sci.done.push('npp'); s.flags.nppT = s.t; } const q1 = L.quote(s, hk), v = (q1.cap || q1.gain) * (q1.q[0] + q1.q[1]) / 2;
+    const f = m => { s.econ.res[k] = { need: 10 + v * m, own: 10, im: 0, buy: 0, by: {}, g: 0.1, m: 20, raf: 0, h: [[0, 3, 2.9]] }; return K.fixes(s, k).filter(x => x.kind === 'home')[0]; };
+    const a = f(0.5), b = f(2), c = f(3), d = f(40), orta = x => (x.cov[0] + x.cov[1]) / 2, q = L.quote(s, hk, null, c.big);
+    ok = ok && a.big === 1 && b.big > 1 && c.big > b.big && d.big === S.homeMax && Math.abs(orta(b) - S.homeAim) < 0.01 && Math.abs(orta(c) - S.homeAim) < 0.01 && orta(d) < 0.2 && Math.abs(d.rub / a.rub - 3) < 1e-6 && Math.abs(c.rub / a.rub - c.big) < 1e-6 && L.quote(s, hk, null, 99).months <= Math.ceil(q1.months * 1.5) && L.quote(s, hk, null, 99).months > q.months && q.months > q1.months;
+    f(3); const r = K.apply(s, k, 'home'), i = L.running(s)[0]; ok = ok && r.ok && Math.abs(i.perR * i.months - c.rub) < 1e-6 && Math.abs(i.big - c.big) < 0.01 && Math.abs((i.cap || i.dK) - (q.cap || q.dK)) < 1e-9; info.push(k + ' ×' + b.big.toFixed(1) + ' ×' + c.big.toFixed(1) + ' ×' + d.big);
+  }); const y = eksikli(oz(), 0.05, 0); return { ok: ok && L.quote(y, 'factory', null, 3).rub === L.quote(y, 'factory').rub, info: info.join(', ') };
+});
+T('V0.11.2 yerli maden: yolda olan çözümler büyüklükten düşülür', () => {
+  const K = CW.Supply, L = CW.Loop, s = eksikli(oz(), 0.2); s.econ.res.metal.need = 3.5; const a = K.fixes(s, 'metal')[0].big; const q = L.quote(s, 'mine', 'TUR'); L.list(s).push({ uid: 99, k: 'mine', id: 'TUR', g: 'metal', t: s.t, left: 20, months: 30, perR: 0, perF: 0, q: 1, st: 'build', paidR: 0, paidF: 0, goods: 200, fx: 0 }); const b = K.fixes(s, 'metal')[0].big; return { ok: q && a > b && b >= 1, info: a.toFixed(2) + ' → ' + b.toFixed(2) };
+});
+T('V0.11.2 kart: bedel kasayı aşıyorsa borçla ödenecek kısım yazılır; kasa yeterliyse yazılmaz', () => {
+  const K = CW.Supply, s = eksikli(oz(), 0.2), f = (kasa, bal) => { s.econ.treasury = kasa; s.econ.budget.bal = bal; const j = JSON.stringify(s), x = K.fixes(s, 'metal')[0]; return { d: x.debt, rub: x.rub, saf: JSON.stringify(s) === j }; }; const a = f(1000, 0), b = f(0, -5), c = f(0, 0), y = f(c.rub / 2, 0);
+  return { ok: a.d === 0 && Math.abs(b.d - b.rub) < 1e-9 && Math.abs(c.d - c.rub) < 1e-9 && Math.abs(y.d - c.rub / 2) < 1e-9 && a.saf && b.saf, info: 'bedel ' + c.rub.toFixed(2) + ', yarım kasada borç ' + y.d.toFixed(2) };
+});
+T('V0.11.2 çeşitlilik: payı uyarı sınırını aşan ülke yerine başka ülke önerilir; güveni çok düşük ülke önerilmez; seçenek yoksa bağımlılık yazılır', () => {
+  const K = CW.Supply, L = CW.Loop, s = eksikli(oz(), 0.2); const ids = Object.keys(L.RES.metal).filter(id => s.rel[id]); ids.forEach(id => { s.rel[id].SU.trust = 40; s.rel[id].USA.trust = -30; }); const z = s.econ.res.metal; z.need = 4; z.own = 3.2; const tr = () => K.fixes(s, 'metal').filter(f => f.kind === 'trade')[0];
+  const a = tr(); if (!a) return { ok: false, info: 'öneri yok' }; z.by = { [a.id]: 0.14 * z.need }; const b = tr(); s.rel[b.id].SU.trust = -21; const c = tr(); ids.forEach(id => { if (id !== a.id) s.rel[id].SU.trust = -90; }); const d = tr();
+  return { ok: b && b.id !== a.id && (!c || c.id !== b.id) && d && d.id === a.id && /Bağımlılık/.test(d.risk), info: [a, b, c, d].map(x => x ? x.id + ' ' + x.lv : 'yok').join(' → ') };
 });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));

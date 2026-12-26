@@ -74,6 +74,8 @@
       plant: 0.06, plantGrow: 0.08, plantMax: 4, arms: 0.04, uranOwn: 0.05, uranSeen: 0.02, uranTrade: 0.04, uranBloc: { DDR: 0.04, CSK: 0.015 }, uranEnergy: 0.5,
       buy: 0.11, price: 1.2, // bakanlığın olağan alımı: ihtiyacın payı; dünya fiyatı çarpanı
       months: 12, slack: 0.01, slowK: 2, slowMax: 0.3, elecSlow: 0.5, build: 0.14, paceK: 2.2, paceMax: 0.6, shelfK: 0.25, shelfMax: 0.06, // eksiğin yumuşatma süresi; yatırım verimine etkisi ve tavanı; otomasyona yansıyan payı; süren inşaatın metal payı, inşaat gecikmesi ve tavanı, raflara etkisi ve tavanı
+      tradeTrust: -20, // karttaki ticaret önerisi için en az güven (altında şartlar zaten kötüleşir); anlaşmayı ülke kendisi kabul etmelidir
+      homeAim: 0.75, homeMax: 3, homeLate: 0.5, // yerli tesis eksiğin bu payını hedefler (yarısı ile tamamı arası); olağan büyüklüğün en çok katı; en büyük tesiste sürenin uzaması
       big: { metal: 0.04, grain: 0.06, uran: 0.08 }, lost: 0.03 // kartın açıldığı eksik; tedarikçi kaybı sayılan pay
     },
     fx: {
