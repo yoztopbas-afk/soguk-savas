@@ -4,9 +4,9 @@
 
 Ana döngü: hazine/borç, gerçek ticaret, yatırımlar, ABD'nin değer hedefi, müttefik kaybında dört sonuç, petrol fiyatı. Simülasyon değişti; kayıt şeması aynı. Ayrıntı: [V0.11.1_CHANGELOG.md](V0.11.1_CHANGELOG.md).
 
-**A–D bölümleri tamam, birleştirme onay bekliyor (26 Aralık 2026).** Tekrarı azaltan araçlar ve kalıcı kurallar, sonuç ekranları, ticaret/yardım/savunma kuralları, küçük ülkelerin haritada ayrılması. Koşu [51949093030](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51949093030): bütün işler geçti; birim testleri 453/453, tarih bantları 5,7,11 ve 3,21,33 tohumlarında 21/21 bant (0 sapma), arayüz 96/96, harita 32/32 ve üç çözünürlük, V0.9.7.1–V0.10.5 kayıtları açıldı.
+**A–D bölümleri tamam, birleştirme onay bekliyor (26 Aralık 2026).** Tekrarı azaltan araçlar ve kalıcı kurallar, sonuç ekranları, ticaret/yardım/savunma kuralları, küçük ülkelerin haritada ayrılması. Birleştirme öncesi dört düzeltme eklendi (uzatmada yardım seçimi, küçülen yardımın bedeli, Washington sınırı, bitecek yardımlar). Koşu [51950911436](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51950911436): çalışan bütün işler geçti; birim testleri 459/459, tarih bantları 5,7,11 ve 3,21,33 tohumlarında 21/21 bant (0 sapma), arayüz 98/98, harita 32/32 ve üç çözünürlük, V0.9.7.1–V0.10.5 kayıtları açıldı.
 
-1961 kaydında 60 ayda durma: kurallar kapalı 38, dosya kuralları açık 17, "birlikte gelsin" de açık 11 (hedef en çok 15). Pasif oyun A öncesinden ayrılıyor: 7 tohumunda ilk fark blok üyesiyle ticaretin artık yarılanmaması (Arnavutluk, 2. ay).
+1961 kaydında 60 ayda durma: kurallar kapalı 38, dosya kuralları açık 25, "birlikte gelsin" de açık 14 (hedef en çok 15). 228 ayın sonunda yıllık yardım: kurallar kapalı 3,9, "Yardımsız uzat" 4,2, "Yardım da sürsün" 21,9 milyar ₽. Pasif oyun A öncesinden ayrılıyor: 7 tohumunda ilk fark blok üyesiyle ticaretin artık yarılanmaması (Arnavutluk, 2. ay).
 
 Açık: harita hızını kullanıcı ölçecek (hedef 55/45'in altına inmemek).
 
