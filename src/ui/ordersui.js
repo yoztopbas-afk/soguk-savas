@@ -118,7 +118,7 @@
     U.dEval = null; U.renderSide();
   };
   U.draftBar = function (s, id) {
-    var d = U.draftOf(id), n = d ? d.clauses.length : 0; if (!n) return '<div class="dtray small"><b>Taslak boş.</b> <span class="muted">Yukarıdan madde ekleyin.</span></div>';
+    var d = U.draftOf(id), n = d ? d.clauses.length : 0; if (!n) return '<div class="dtray empty small"><b>Taslak boş.</b> <span class="muted">Yukarıdan madde ekleyin.</span></div>';
     var bad = Dp.validate(s, d), ev = bad ? null : Dp.evaluate(s, d), ks = ev ? Object.keys(ev) : [], ok = ev && ks.every(function (k) { return ev[k].accept; }), t = '';
     if (bad) t = '<span class="neg">Sunulamaz: ' + E(bad) + '</span>';
     else t = ks.map(function (k) { var r = ev[k], w = r.items.concat((r.mods || []).map(function (m) { return { why: m[0], v: m[1] }; })).sort(function (a, b) { return a.v - b.v; })[0]; return '<span class="' + (r.accept ? 'pos' : 'neg') + '">' + (ks.length > 1 || k !== id ? E(CW.cname(s, k)) + ' ' : '') + (r.accept ? 'kabul eder' : 'reddeder') + ' (' + CW.sgn(r.total) + ')</span>' + (!r.accept && w && w.v < 0 ? ' <span class="muted">' + E(w.why) + '</span>' : ''); }).join(', ');

@@ -47,6 +47,7 @@
     var base = c.relBase && c.relBase[sp] ? c.relBase[sp] * Math.exp(-s.t / 240) : 0; if (Math.abs(base) > 0.5) tr.push(['Tarihsel arka plan (1953 öncesi)', base]);
     if (su && c.suStatus === 'satellite') tr.push(['Uydu statüsü (dayatılan yakınlık)', 8]);
     if (su && CW.Line) { var lf = CW.Line.trustTerm(s, cid); if (lf) tr.push(['Moskova ile çizgi uyumu', lf]); } // V0.10.3
+    if (su && s.prot > 0.02 && CW.Influence.leans(s, cid)) tr.push(['Sovyet korumasına güvensizlik', -CW.TUNE.prot.trust * s.prot]); // V0.11.2: yalnız korunmak için yanımızda olanlar
     if (su && c.flags.leftLegal) tr.push(['Sol partilere yönelik yasakların gevşemesi', 3]);
     // Ekonomik ilişki
     ec.push(['Temel ticaret', 5]);

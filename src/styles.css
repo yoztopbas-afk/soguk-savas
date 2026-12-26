@@ -555,6 +555,7 @@ img.pt{display:block;object-fit:cover;object-position:50% 20%;background:#5B5659
 /* ---------- V0.11.1: emirler, paketler, kuruluş listesi, taslak satırı ---------- */
 .dtray{flex:none;position:sticky;bottom:-1px;margin:10px -2px 0;padding:7px 8px;background:var(--paper3);border:1px solid var(--line);border-top:2px solid var(--bord);z-index:2}
 .dtray .row{margin-top:5px}
+.dtray.empty{position:static}
 .warnline{margin:4px 0;padding:3px 7px;border-left:3px solid var(--bord);background:var(--paper2)}
 .packsum{margin:6px 0}
 .rulebox{display:block;margin:6px 0}

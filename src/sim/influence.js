@@ -88,14 +88,24 @@
   // V0.11.1: çok düşük savunma harcamasının bedeli. s.prot 0–1: müttefiklerin korumamıza güvensizliği; yıllar içinde birikir, harcama artınca toparlanır.
   // Eşik savunma payıdır ve Washington da silahsızlanıyorsa onunla birlikte iner; varsayılan oyunda (%9) hiç birikmez.
   I.protNeed = function (s) { var t = CW.TUNE.prot; return Math.min(t.need, t.usShare * s.us.defense); };
-  I.protTarget = function (s, def) { var n = I.protNeed(s); return CW.clamp((n - (def === undefined ? s.econ.policy.defense : def)) / (n * 0.6), 0, 1); };
+  // V0.11.2: zayıflık ancak gerilimle birlikte risktir. Gerilim düşükse ve silah sınırlama anlaşması yürürlükteyse düşük savunma güvenlidir.
+  I.heat = function (s) { var t = CW.TUNE.prot, x = CW.clamp((s.tension - t.hot[0]) / (t.hot[1] - t.hot[0]), 0, 1); if (s.crisis) return Math.max(x, 0.8); return s.flags.armsControl && s.tension < t.calm ? x * t.treaty : x; };
+  I.protWeak = function (s, def) { var n = I.protNeed(s); return CW.clamp((n - (def === undefined ? s.econ.policy.defense : def)) / (n * 0.6), 0, 1); };
+  I.protTarget = function (s, def) { return I.protWeak(s, def) * I.heat(s); };
   I.protWhy = function (s) { return 'Savunmaya ekonominin yalnız ' + CW.ek('%' + CW.fmt(s.econ.policy.defense * 100, 1), 'si') + ' ayrılıyor (ABD %' + CW.fmt(s.us.defense * 100, 1) + '); en az ' + CW.ek('%' + CW.fmt(I.protNeed(s) * 100, 1), 'si') + ' beklenir'; };
-  I.protected = function (s) { return Object.values(s.countries).filter(function (c) { return c.alive && s.rel[c.id] && (c.suStatus === 'ally' || c.suStatus === 'dependent' || c.suGuarantee); }); };
+  // Ortak korunmak için mi yanımızda? Savaş, düşman komşu, verdiğimiz güvence ya da (müttefik veya muhtaç ülkede) ABD baskısı. Ticaret, yatırım ve kredi için gelen etkilenmez. Dönen: sebep ya da null
+  I.leans = function (s, id) {
+    var c = s.countries[id], N = CW.Needs; if (!c || !c.alive || !s.rel[id] || !N || N.out(s, id) || !c.suGuarantee && ['econ', 'strategic', 'ally', 'dependent'].indexOf(c.suStatus) < 0) return null;
+    var P = N.parts(s, id).filter(function (p) { return (p[2] === 'sec' || p[2] === 'us' && /baskı/.test(p[0]) && (c.suStatus === 'ally' || c.suStatus === 'dependent' || N.needy(s, id))) && p[1] >= CW.TUNE.prot.lean; }).sort(function (a, b) { return b[1] - a[1]; })[0];
+    return P ? P[0] : c.suGuarantee ? 'güvenlik garantimiz var' : null;
+  };
+  I.protected = function (s) { return Object.values(s.countries).filter(function (c) { return I.leans(s, c.id); }); };
+  I.leanTxt = function (s, n) { var A = I.protected(s), L = A.slice().sort(function (a, b) { return b.gdp - a.gdp || (a.id < b.id ? -1 : 1); }).slice(0, n || 4).map(function (c) { return CW.cname(s, c.id); }); return A.length ? L.join(', ') + (A.length > L.length ? ' ve ' + (A.length - L.length) + ' ülke' : '') : ''; };
+
   I.protMonth = function (s) {
     var t = CW.TUNE.prot, tg = I.protTarget(s), p = s.prot || 0; if (!tg && !p) return;
-    var d = tg - p, q = s.prot = CW.round(CW.clamp(p + CW.clamp(d, -1 / t.down, tg / t.up), 0, 1), 4), A = I.protected(s);
-    A.forEach(function (c) { s.rel[c.id].SU.trust = CW.clamp(s.rel[c.id].SU.trust - t.trust * q, -100, 100); });
-    t.notes.forEach(function (n, i) { if (p < n && q >= n) CW.note(s, 'military', i ? 'Müttefikler korumamıza güvenmiyor' : 'Müttefikler korumamızdan kuşku duymaya başladı', I.protWhy(s) + '. Müttefiklerin güveni yılda ' + CW.fmt(t.trust * q * 12, 1) + ' puan düşüyor, krizlerde pazarlık şansımız ' + CW.fmt(t.crisis * q * 100) + ' puan az. Harcama artarsa üç yıl içinde toparlanır.', 'military'); });
+    var d = tg - p, q = s.prot = CW.round(CW.clamp(p + CW.clamp(d, -1 / t.down, tg / t.up), 0, 1), 4); // güvene etkisi World.explain'de: yalnız korunmak için yanımızda olanlar
+    t.notes.forEach(function (n, i) { if (p < n && q >= n) CW.note(s, 'military', i ? 'Müttefikler korumamıza güvenmiyor' : 'Müttefikler korumamızdan kuşku duymaya başladı', I.protWhy(s) + ', gerilim ' + CW.fmt(s.tension) + '. ' + (I.protected(s).length ? 'Korumamıza yaslananlar: ' + I.leanTxt(s) + '. ' : '') + 'Krizlerde pazarlık şansımız ' + CW.fmt(t.crisis * q * 100) + ' puan az. Harcama artarsa ya da gerilim düşerse toparlanır.', 'military'); });
     if (p > 0 && q === 0) CW.note(s, 'military', 'Müttefiklerin korumamıza güveni yerine geldi', 'Savunma harcaması yeniden yeterli görülüyor.', 'military');
   };
 
@@ -178,7 +188,7 @@
     // Askerî zayıflık: ABD şahinleşir, müttefikler güvencenin değerini sorgular
     var mr = I.milRatio(s);
     // V0.9 (§13.6): zayıflığın bedeli — ordu hizbi hoşnutsuz, müttefikler Sovyet güvencesine güvenmez
-    if (mr < 0.7) { CW.Politics.factionShock && s.t % 6 === 0 && CW.Politics.factionShock(s, { mil: -1.5 * (0.7 - mr) * 10 }); Object.keys(s.countries).forEach(function (id) { var c = s.countries[id]; if (c.alive && (c.suStatus === 'ally' || c.suStatus === 'dependent' || c.suGuarantee) && s.rel[id]) s.rel[id].SU.trust = CW.clamp(s.rel[id].SU.trust - (0.7 - mr) * 0.15, -100, 100); }); }
+    if (mr < 0.7) { CW.Politics.factionShock && s.t % 6 === 0 && CW.Politics.factionShock(s, { mil: -1.5 * (0.7 - mr) * 10 }); Object.keys(s.countries).forEach(function (id) { var c = s.countries[id]; if (!(s.prot > 0) && I.leans(s, id)) s.rel[id].SU.trust = CW.clamp(s.rel[id].SU.trust - (0.7 - mr) * 0.15, -100, 100); }); }
     if (mr < 0.6) { s.us.hawk = Math.min(0.8, s.us.hawk + 0.002); CW.tens(s, 0.04); if (!s.flags.weakNote || s.t - s.flags.weakNote > 36) { s.flags.weakNote = s.t; CW.note(s, 'military', 'Genelkurmay: askerî denge aleyhimize', 'Kızıl Ordu\'nun gücü ABD\'nin gerisinde kaldı (oran ' + CW.fmt(mr * 100) + '%). Washington daha saldırgan davranıyor, müttefiklerimiz Sovyet güvencesinin değerini sorguluyor.', 'military'); } }
     I.protMonth(s);
     // İç muhalefet
@@ -261,7 +271,7 @@
     var rank = CW.Diplomacy.RANK[st] || 0, dep = c.dep || 0, th = I.threat(s, xid), mr = I.milRatio(s), cp = I.cp(s, c);
     if (rank >= 2 && rank <= 5) add('Sovyet yardımına bağımlılık (' + CW.fmt(dep) + ')', dep * (rank >= 4 ? 0.4 : 0.2));
     if (rank >= 3 && rank <= 5) add('Dış tehdit (' + CW.fmt(th) + '): Moskova\'nın korumasına ihtiyaç', th * 0.3);
-    if (rank >= 3 && rank <= 5) { add('Sovyet askerî gücünün güvenilirliği', CW.clamp((mr - 0.8) * 25, -20, 10)); add('Savunma harcamamız yıllardır düşük: korumamıza güven azaldı', -CW.TUNE.prot.status * (s.prot || 0)); }
+    if (rank >= 3 && rank <= 5) { add('Sovyet askerî gücünün güvenilirliği', CW.clamp((mr - 0.8) * 25, -20, 10)); if (s.prot > 0 && I.leans(s, c.id)) add('Savunmamız zayıf: korumamıza güven azaldı', -CW.TUNE.prot.status * s.prot); }
     if (rank >= 4 && c.gov !== 'communist') add('Komünist partinin gücü (%' + CW.fmt(cp.str * 100) + ')', cp.str * 30);
     if (st === 'soviet' && c.region === 'europe') add('Avrupa\'da güçlü ulusal kimlik', -15);
   };

@@ -174,7 +174,7 @@
   O.needTop = function (s, W) { return W.slice().sort(function (a, b) { return N().our(s, b.id) - N().our(s, a.id) || (a.id < b.id ? -1 : 1); }).slice(0, CW.TUNE.needs.top); };
   // İstekler türüne göre: "Baraj ve elektrik santrali: Brezilya 1,06, Peru 0,46." (yılda milyar ₽)
   O.needTxt = function (s, W) {
-    var G = {}; W.slice().sort(function (a, b) { return b.a.rub - a.a.rub || (a.id < b.id ? -1 : 1); }).forEach(function (w) { var k = w.a.k === 'credit' ? 'kredi' : w.a.name; (G[k] = G[k] || []).push(CW.cname(s, w.id) + ' ' + CW.fmt(w.a.rub, 2)); });
+    var G = {}; W.slice().sort(function (a, b) { return b.a.rub - a.a.rub || b.a.usd - a.a.usd || (a.id < b.id ? -1 : 1); }).forEach(function (w) { var k = w.a.k === 'credit' ? 'kredi' : w.a.name; (G[k] = G[k] || []).push(CW.cname(s, w.id) + ' ' + (w.a.rub < 0.005 && w.a.usd > 0 ? CW.fmt(w.a.usd) + ' milyon $' : CW.fmt(w.a.rub, 2))); });
     return Object.keys(G).map(function (k) { return k.charAt(0).toLocaleUpperCase('tr') + k.slice(1) + ': ' + G[k].join('; ') + '.'; }).join(' ') + ' Tutarlar yılda milyar ₽.';
   };
   O.needSum = function (W) { return N().costTxt({ rub: CW.sum(W, function (w) { return w.a.rub; }), usd: CW.sum(W, function (w) { return w.a.usd; }), months: Math.max.apply(null, W.map(function (w) { return w.a.months; }).concat([12])) }); };
@@ -188,7 +188,7 @@
     text: function (s, x) { var o = O.list(s).filter(function (z) { return z.id === x.oid; })[0]; if (!o) return 'Emir sona erdi.'; return 'Bu ülkeler size muhtaç değil ve ortaklık için birer şey istiyor. ' + O.needTxt(s, O.needs(s, o)) + ' Emrin bütçesinden kalan yılda ' + O.rub(O.left(s, o)) + '.'; },
     opts: function (s, x) {
       var o = O.list(s).filter(function (z) { return z.id === x.oid; })[0], W = o ? O.needs(s, o) : [], B = O.needTop(s, W), L = [{ t: 'Hepsini karşıla', W: W }, { t: 'Yalnız en gerekli ' + B.length + ' ülke: ' + B.map(function (w) { return CW.cname(s, w.id); }).join(', '), W: B }];
-      return L.map(function (l, i) { return { t: l.t + ' (' + O.needSum(l.W) + ')', now: 'Tutar emrin bütçesine eklenir. Yıllık bütçe dengesi ' + (function (m) { return CW.sgn(m.from, 1) + ' yerine ' + CW.sgn(m.to, 1) + ' milyar ₽ olur.' + (m.over ? ' Açık büyür: borç alınır.' : ''); })(CW.Packs.impact(s, CW.sum(l.W, function (w) { return w.a.rub; }))), later: 'Yarıda bırakılan söz güven kaybettirir.', eff: function (s2, y) { O.needAnswer(s2, y, i); } }; }).concat([{ t: 'Karşılama', now: 'Cezası yok, ülkeler bugünkü statüsünde kalır.', later: 'Washington ile arası iyi olan ülke ona biraz yaklaşır.', eff: function (s2, y) { O.needAnswer(s2, y, 2); } }]);
+      return L.map(function (l, i) { return { t: l.t + ' (' + O.needSum(l.W) + ')', now: 'Tutar emrin bütçesine eklenir. Yıllık bütçe dengesi ' + (function (m) { return CW.sgn(m.from, 1) + ' yerine ' + CW.sgn(m.to, 1) + ' milyar ₽ olur.' + (m.over ? ' Açık büyür: borç alınır.' : ''); })(CW.Packs.impact(s, CW.sum(l.W, function (w) { return w.a.rub; }))), later: 'Yarıda bırakılan söz güven kaybettirir.', eff: function (s2, y) { O.needAnswer(s2, y, i); } }; }).concat([{ t: 'Hiçbirini karşılama', now: 'Cezası yok, ülkeler bugünkü statüsünde kalır.', later: 'Washington ile arası iyi olan ülke ona biraz yaklaşır.', eff: function (s2, y) { O.needAnswer(s2, y, 2); } }]);
     } };
   O.month = function (s) { O.running(s).forEach(function (o) { O.run(s, o); }); };
 

@@ -84,7 +84,7 @@
     var v = U.ecoDraft.policy.defense, ref = Math.max(s.flags.defRef === undefined ? s.econ.policy.defense : s.flags.defRef, 0); if (v === undefined || !CW.Alliance || ref - v < CW.TUNE.conseq.milCut - 1e-9) return '';
     var S = CW.Alliance.stance(s, 'milCut'); return S && S.against ? '<div class="small neg">Prezidyum\'da: ' + E(S.against) + ' bu kesintiye karşı çıkacak ve hatırlayacak.</div>' : '';
   };
-  U.previewHTML = function (s) { return previewBody(s) + U.protLine(s); };
+  U.previewHTML = function (s) { return previewBody(s); }; // savunma riski kaydırıcının altında (U.protLine)
   var previewBody = function (s) {
     var ch = U.draftChanges(s);
     if (!ch.length) {
@@ -98,7 +98,7 @@
   var timer = null;
   U.previewSoon = function () {
     clearTimeout(timer);
-    timer = setTimeout(function () { var el = $('ecoPrev'); if (el && U.s) { el.innerHTML = U.previewHTML(U.s); } }, 110);
+    timer = setTimeout(function () { var el = $('ecoPrev'); if (el && U.s) { el.innerHTML = U.previewHTML(U.s); } var pr = $('protNow'); if (pr && U.s) pr.innerHTML = U.protLine(U.s); }, 110);
   };
   H.polD = function (el) {
     var s = U.s, k = el.dataset.k, v = el.type === 'checkbox' ? el.checked : +el.value;

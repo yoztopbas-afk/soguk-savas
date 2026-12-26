@@ -50,6 +50,7 @@
     var t = T(), D = L.deals(s), rows = [], out = { rows: rows, g: { oil: 0, metal: 0, grain: 0, mach: 0, cons: 0, uran: 0 }, fx: 0, invFx: 0 };
     Object.keys(D).forEach(function (id) { var v = L.volume(s, id, D[id].lv, D[id].ripe); rows.push({ id: id, k: L.good(s, id), v: v, src: 'trade' }); out.fx += v * t.tradeFx; });
     L.list(s).forEach(function (i) { if (!i.id || i.st !== 'on') return; var y = L.yieldOf(s, i); if (y.goods > 0) rows.push({ id: i.id, k: i.g, v: y.goods, src: 'inv' }); out.invFx += y.fx; });
+    if (CW.Needs) { var K = CW.Needs.contracts(s); Object.keys(K).forEach(function (id) { out.dealFx = (out.dealFx || 0) + K[id].usd; if (K[id].k === 'order') rows.push({ id: id, k: 'mach', v: K[id].usd, src: 'inv' }); }); out.fx -= out.dealFx || 0; } // V0.11.2: zengin ortağın istediği mal sözleşmesi
     var tot = CW.sum(rows, function (r) { return r.v; }), cap = s.econ.gdp * 1000 * E.RUB_USD * t.tradeCap, k = cap > 0 ? 1 / (1 + tot / cap) : 0; // her ülkeyle anlaşan oyuncu sınırsız mal alamaz
     out.tot = tot; out.k = k; rows.forEach(function (r) { r.net = r.v * k * (r.src === 'inv' ? 1 : t.gain) / 1000 / E.RUB_USD; out.g[r.k] += r.net; });
     return out;
@@ -94,8 +95,10 @@
     agro: { name: 'Tahıl siloları ve liman', g: 'grain', need: 'grain', size: 0.6, months: 24, ret: 0.16, fx: 0.02, risk: -0.05 },
     steel: { name: 'Çelik fabrikası', g: 'metal', size: 1.2, months: 48, ret: 0.14, fx: 0.03, risk: 0.08, minGdp: 8 },
     dam: { name: 'Baraj ve elektrik santrali', g: null, size: 1.1, months: 60, ret: 0, fx: 0.03, risk: -0.05, bond: 1.6 },
+    water: { name: 'Sulama ve liman tesisleri', g: null, dry: 1, size: 0.9, months: 48, ret: 0, fx: 0.04, risk: -0.05, bond: 1.4 }, // V0.11.2: kurak ülkede baraj yerine
     light: { name: 'Dokuma ve gıda fabrikaları', g: 'cons', size: 0.6, months: 24, ret: 0.17, fx: 0.02, risk: -0.03 }
   };
+  L.DRY = { OMN: 1, JOR: 1, YEM: 1, SAU: 1, KWT: 1, LBY: 1, ARE: 1, QAT: 1, BHR: 1, PDRY: 1, YAR: 1, DJI: 1 }; // büyük akarsuyu olmayan ülkeler
   L.def = function (i) { return i.id ? L.FOR[i.k] : L.HOME[i.k]; };
   L.name = function (s, i) { return L.def(i).name + (i.id ? ' (' + CW.cname(s, i.id) + ')' : ''); };
   L.running = function (s) { return L.list(s).filter(function (i) { return i.st === 'build'; }); };
@@ -127,7 +130,7 @@
   L.maxSize = function (s, k, id) { var t = T(), g = s.countries[id].gdp * 1000, v = CW.clamp(g * t.size, t.sizeMin, t.sizeMax) * L.FOR[k].size; return Math.max(1, Math.min(g * t.carry, t.sizeMax) / v); };
   L.options = function (s, id) {
     if (!id) return Object.keys(L.HOME).filter(function (k) { return (!L.HOME[k].yr || CW.year(s.t) >= L.HOME[k].yr) && (!L.HOME[k].when || L.HOME[k].when(s)); });
-    var y = CW.year(s.t); return Object.keys(L.FOR).filter(function (k) { var d = L.FOR[k], c = s.countries[id]; return (!d.when || d.when(s)) && (!d.need || L.RES[d.need][id] && L.RES[d.need][id] - 6 <= y) && (!d.minGdp || c.gdp >= d.minGdp) && !(k === 'steel' && L.RES.metal[id]); });
+    var y = CW.year(s.t); return Object.keys(L.FOR).filter(function (k) { var d = L.FOR[k], c = s.countries[id]; return (!d.when || d.when(s)) && (k === 'dam' ? !L.DRY[id] : !d.dry || L.DRY[id]) && (!d.need || L.RES[d.need][id] && L.RES[d.need][id] - 6 <= y) && (!d.minGdp || c.gdp >= d.minGdp) && !(k === 'steel' && L.RES.metal[id]); });
   };
   L.check = function (s, k, id, big) {
     var q = L.quote(s, k, id, big); if (!q) return 'Yatırım yok'; if (L.options(s, id || null).indexOf(k) < 0) return 'Bu yatırım burada yapılamaz';
@@ -190,7 +193,7 @@
   // Biten yatırımın sonucu: { name, uid, real, est, d: beklenenin ortasından farkı (oran), use, txt }
   L.result = function (s, i) {
     var F = i.id ? L.usd : L.rub, d = L.def(i), m = i.est ? (i.est[0] + i.est[1]) / 2 : 0;
-    return { uid: i.uid, id: i.id, name: L.name(s, i), real: i.real, txt: F(i.real), est: i.est ? L.range(F, i.est[0], i.est[1]) : null, d: m > 0 ? i.real / m - 1 : null, use: i.id ? (i.g ? 'Bize ' + L.GOODS[i.g] + ' satar: ' + L.USE[i.g] : 'Ülkeye elektrik verir') + '; ' + CW.cname(s, i.id) + ' ile bağ güçlenir' : d.gives };
+    return { uid: i.uid, id: i.id, name: L.name(s, i), real: i.real, txt: F(i.real), est: i.est ? L.range(F, i.est[0], i.est[1]) : null, d: m > 0 ? i.real / m - 1 : null, use: i.id ? (i.g ? 'Bize ' + L.GOODS[i.g] + ' satar: ' + L.USE[i.g] : i.k === 'water' ? 'Ülkeye su ve liman kazandırır' : 'Ülkeye elektrik verir') + '; ' + CW.cname(s, i.id) + ' ile bağ güçlenir' : d.gives };
   };
   L.finished = function (s, after) { return L.list(s).filter(function (i) { return i.st === 'on' && i.on > after && i.real !== undefined; }).map(function (i) { return L.result(s, i); }); };
   // Bütçenin kalıcı dengesi ile süren projelerin geçici yükü (milyar ₽/yıl). end: son projenin tahminî bitişi
@@ -234,7 +237,7 @@
   L.worthAll = function (s) { var F = L.flows(s), o = {}; F.rows.forEach(function (r) { o[r.id] = (o[r.id] || 0) + r.net * 1000 * E.RUB_USD; }); L.list(s).forEach(function (i) { if (i.id && i.st === 'on') o[i.id] = (o[i.id] || 0) + L.yieldOf(s, i).fx; if (i.id && i.st === 'build') o[i.id] = (o[i.id] || 0) + i.v * 0.05; }); return o; };
   // Hedef puanı: değer × koparma ihtimali. Sağlam ortak zor hedeftir, ama çok değerliyse yine denenir.
   L.usScore = function (s, W) {
-    var tot = CW.sum(Object.values(W)) || 1, o = {}; Object.keys(W).forEach(function (id) { var c = s.countries[id], r = s.rel[id]; if (!c || !r || c.suStatus === 'satellite') return; var pull = CW.clamp(0.5 - r.SU.trust / 140 + r.USA.trust / 200 + (0.5 - c.stab) * 0.5, 0.12, 0.95); o[id] = T().usWeight * Math.sqrt(W[id] / tot) * pull * CW.clamp(W[id] / T().usFloor, 0, 1); }); return o;
+    var tot = CW.sum(Object.values(W)) || 1, o = {}; Object.keys(W).forEach(function (id) { var c = s.countries[id], r = s.rel[id]; if (!c || !r || c.suStatus === 'satellite') return; var pull = CW.clamp(0.5 - r.SU.trust / 140 + r.USA.trust / 200 + (0.5 - c.stab) * 0.5, 0.12, 0.95); o[id] = T().usWeight * Math.sqrt(W[id] / tot) * pull * CW.clamp(W[id] / T().usFloor, 0, 1) * (s.prot > 0.02 && CW.Influence.leans(s, id) ? 1 + CW.TUNE.prot.offer * s.prot : 1); }); return o;
   };
   // Washington'un kendi yatırımları: yılda en çok bir tane, bütçesi kadar; bazısı tutmaz.
   L.usInvest = function (s) {

@@ -77,7 +77,13 @@
 
   // ---------- İstek: tek ve somut ----------
   var KIND = { industry: 'inv', security: 'arms', territory: 'arms' };
-  var INV = { econ: ['light', 'dam', 'steel'], strategic: ['dam', 'steel', 'light'], ally: ['steel', 'dam', 'light'] };
+  // Zengin ülke Moskova'dan kredi, silah ya da baraj istemez: indirimli petrol-gaz, makine siparişi ya da geniş ticaret ister. Eşik ABD'nin kişi başı gelirine göredir.
+  N.rich = function (s, id) { var c = s.countries[id], us = s.us.gdp / Math.max(1, s.countries.USA ? s.countries.USA.pop : 160), pc = c.gdp / Math.max(0.1, c.pop); return pc >= us * T().rich || c.gdp >= T().richGdp && pc >= us * T().richBig; };
+  var RKIND = { industry: 'fuel', autonomy: 'fuel', security: 'fuel', lead: 'order', territory: 'order' };
+  N.DEAL = { fuel: 'indirimli petrol ve gaz', order: 'büyük makine siparişi' };
+  // Süren mal sözleşmeleri: { ülke: { k, usd: yıllık döviz bedeli, end } }
+  N.contracts = function (s) { var o = {}, C = s.needs && s.needs.c || {}; Object.keys(C).forEach(function (id) { var d = C[id].deal; if (d && d.end > s.t && s.countries[id] && s.countries[id].alive) o[id] = d; }); return o; };
+  var INV = { econ: ['light', 'dam', 'water', 'steel'], strategic: ['dam', 'water', 'steel', 'light'], ally: ['steel', 'dam', 'water', 'light'] };
   var has = function (s, id, k) { return L.list(s).some(function (i) { return i.id === id && i.k === k && (i.st === 'on' || i.st === 'build'); }); };
   var credHeld = function (s, id) { var v = 0; s.treaties.forEach(function (t) { if (t.status === 'active' && !(t.months && s.t - t.start >= t.months)) t.clauses.forEach(function (k) { if (k.type === 'credit' && k.from === 'SU' && k.to === id && !k.broken) v += +k.amt || 0; }); }); return v; }; // küçük bir kredi büyük isteği kapatmaz
   N.price = function (s, id, st) { return T().tier[st] * (1 + N.our(s, id) / 100 * T().ourK); };
@@ -89,6 +95,11 @@
       return { k: k, kind: 'inv', big: big, name: low(L.FOR[k].name), rub: q.rub / q.months * 12, usd: q.usd / q.months * 12, months: q.months };
     }
     if (kind === 'arms') { if (h.mil_aid || CW.isMember(s, 'NATO', id)) return null; o = { type: 'mil_aid', from: 'SU', to: id, phase: 0 }; return { k: 'mil_aid', kind: 'cl', cl: o, name: 'silah yardımı', rub: Dp.clauseYear(o) * P, usd: 0, months: Math.max(24, Math.round(60 * m / 12) * 12) }; }
+    if (kind === 'fuel' || kind === 'order') {
+      if (rec(s, id) && rec(s, id).deal && rec(s, id).deal.end > s.t) return null; if (L.good(s, id) === 'oil') kind = 'order'; // petrol satan ülke petrol istemez
+      var y = CW.round(CW.clamp(c.gdp * T().deal[kind] * m, 1, T().dealMax), c.gdp < 40 ? 1 : 0); return { k: kind, kind: 'deal', name: N.DEAL[kind], rub: 0, usd: y, months: 60 };
+    }
+    if (kind === 'wide') return (h.trade || 0) >= 3 ? null : { k: 'trade', kind: 'cl', cl: { type: 'trade', from: 'SU', to: id, lvl: 3, phase: 0 }, name: 'geniş ticaret anlaşması', rub: 0, usd: 0, months: 120 };
     var poor = c.gdp / Math.max(0.1, c.pop) < T().poor || N.our(s, id) >= T().credOur;
     if (st === 'econ' && (h.trade || 0) < 3 && (!poor || h.credit)) return { k: 'trade', kind: 'cl', cl: { type: 'trade', from: 'SU', to: id, lvl: 3, phase: 0 }, name: 'geniş ticaret anlaşması', rub: 0, usd: 0, months: 120 };
     var amt = CW.clamp(Math.round(c.gdp * T().cred * m / 50) * 50, 50, T().credMax); if (credHeld(s, id) >= amt * T().credEnough) return null; o = { type: 'credit', from: 'SU', to: id, amt: amt, rate: 0.025, term: 120, phase: 0 };
@@ -99,16 +110,17 @@
   N.ask = function (s, id, st) {
     if (!RUNGS[st] || N.out(s, id)) return null; var c = s.countries[id], r = rec(s, id); if (Dp.RANK[st] <= rank(c) || N.needy(s, id) || r && r.gv && r.gv[st]) return null;
     var G = CW.Goals ? CW.Goals.of(s, id) : [], seen = {}, o = null, goal = null, tryK = function (kind, g) { if (o || seen[kind]) return; seen[kind] = 1; o = mk(s, id, st, kind); if (o) goal = g; };
-    G.forEach(function (g) { tryK(KIND[g[0]] || 'other', g[0]); }); ['other', 'inv', 'arms'].forEach(function (k) { tryK(k, null); }); if (!o) return null; // istediklerinin hepsini zaten aldı
+    var R = N.rich(s, id); G.forEach(function (g) { tryK(R ? RKIND[g[0]] || 'wide' : KIND[g[0]] || 'other', g[0]); }); (R ? ['wide', 'fuel', 'order'] : ['other', 'inv', 'arms']).forEach(function (k) { tryK(k, null); }); if (!o) return null; // istediklerinin hepsini zaten aldı
     o.goal = goal; o.why = (goal ? 'hedefi: ' + low(CW.Goals.NAMES[goal]) : 'öteki istekleri zaten karşılandı'); o.txt = o.name + ' (' + N.costTxt(o) + ')'; return o;
   };
   // Döviz taksiti: süren taksitler ve bu istek rezervin güvenli payını aşmamalı
-  N.fxOk = function (s, a) { if (!(a.usd > 0)) return true; var run = CW.sum(L.running(s), function (i) { return i.perF * 12; }); return s.econ.reserves - 300 >= (run + a.usd) * T().fxYears; };
+  N.fxOk = function (s, a) { if (!(a.usd > 0)) return true; var D = N.contracts(s), run = CW.sum(L.running(s), function (i) { return i.perF * 12; }) + CW.sum(Object.keys(D), function (k) { return D[k].usd; }); return s.econ.reserves - 300 >= (run + a.usd) * T().fxYears; };
   var promise = function (s, id, st, a, ref) { var r = own(s, id); r.gv = r.gv || {}; r.gv[st] = { k: a.k, txt: a.txt, t: s.t }; r.pr = (r.pr || []).concat([Object.assign({ k: a.k, name: a.name, st: st, t: s.t }, ref)]).slice(-6); };
   // İsteği karşıla: yatırımı başlatır ya da anlaşmayı imzalar; söz kaydedilir
   N.fulfil = function (s, id, st, order) {
     var a = N.ask(s, id, st), r; if (!a) return CW.ok('');
     if (a.kind === 'inv') { r = L.start(s, a.k, id, a.big); if (!r.ok) return r; var i = L.list(s)[L.list(s).length - 1]; if (order) i.order = order; promise(s, id, st, a, { uid: i.uid }); return CW.ok(a.txt, { ask: a }); }
+    if (a.kind === 'deal') { own(s, id).deal = { k: a.k, usd: a.usd, end: s.t + a.months }; promise(s, id, st, a, { deal: s.t + a.months }); return CW.ok(a.txt, { ask: a }); }
     var d = { parties: ['SU', id], clauses: [a.cl], months: a.months, name: '' }, w = Dp.validate(s, d); if (w) return CW.fail(w); r = Dp.propose(s, d); if (!r.ok) return r;
     var t = s.treaties[s.treaties.length - 1]; if (order) t.order = order; promise(s, id, st, a, { tid: t.id }); return CW.ok(a.txt, { ask: a });
   };
@@ -158,7 +170,10 @@
   };
   // "Devlet hafızası" yerine hafızadaki en ağır olay yazılır
   var memTop = function (s, id) { var b = null, v = 0; s.memory.forEach(function (m) { if (m.a !== id || m.b !== 'SU' || !(m.mag < 0)) return; var w = m.mag * CW.Memory.weight(s, m); if (w < v) { v = w; b = m; } }); return b && b.text; };
-  N.trustWhy = function (s, id) { var P = CW.World.explain(s, id, 'SU').trust.filter(function (p) { return p[1] < 0; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 2); return 'Moskova\'ya güveni ' + CW.fmt(s.rel[id].SU.trust) + (P.length ? ' (' + P.map(function (p) { return /^Devlet haf/.test(p[0]) ? memTop(s, id) || 'eski anlaşmazlıklar' : low(p[0]); }).join('; ') + ')' : ''); };
+  // Güveni düşüren kalemin adı: "yakınlık" değil "uzaklık"
+  var NEGN = [[/^ideolojik yakınlık/, 'ideolojik uzaklık'], [/^sovyet modelinin çekiciliği/, 'Sovyet modelinin çekici gelmemesi'], [/^moskova ile çizgi uyumu/, 'Moskova çizgisiyle uyumsuzluk'], [/^dışişleri/, 'zayıf diplomasi']];
+  N.negName = function (t) { t = low(t); NEGN.some(function (x) { if (x[0].test(t)) { t = x[1]; return true; } return false; }); return t.replace(/^(batı|doğu|sovyet|moskova|amerikan)(?=[ '])/, function (x) { return up1(x); }).replace(/^Doğu bloku/, 'Doğu Bloku').replace(/^abd/, 'ABD'); };
+  N.trustWhy = function (s, id) { var P = CW.World.explain(s, id, 'SU').trust.filter(function (p) { return p[1] < 0; }).sort(function (a, b) { return a[1] - b[1]; }).slice(0, 2); return 'Moskova\'ya güveni ' + CW.fmt(s.rel[id].SU.trust) + (P.length ? ' (' + P.map(function (p) { return /^Devlet haf/.test(p[0]) ? memTop(s, id) || 'eski anlaşmazlıklar' : N.negName(p[0]); }).join('; ') + ')' : ''); };
   // İhtiyacın azalma nedeni: kaybolan ya da eksiye çalışan kalemler
   var easeWhy = function (s, id) { var P = N.parts(s, id).filter(function (p) { return p[1] < 0; }).map(function (p) { return p[0]; }), u = s.rel[id].USA; if (P.length) return P.join(', '); var a = N.alt(s, id); return a.arms || a.buy ? 'başka satıcı ve alıcı buldu' : u.threat <= T().pressMin ? 'ABD baskısı azaldı' : 'tehdit azaldı'; };
   N.easeWhy = easeWhy;
@@ -173,6 +188,7 @@
   N.promised = function (s, id) { var r = rec(s, id); return r && r.pr || []; };
   var promMonth = function (s, id, r) {
     r.pr = r.pr.filter(function (p) {
+      if (p.deal !== undefined) { if (s.t < p.deal) return true; r.kept = 1; return false; }
       if (p.uid !== undefined) {
         var i = L.list(s).filter(function (x) { return x.uid === p.uid; })[0]; if (!i) return false; if (i.st === 'on') { r.kept = 1; return false; } if (i.st === 'gone') { if (i.why === 'inşaat durduruldu') broken(s, id, p, 'inşaat yarıda bırakıldı'); return false; }
         if (/döviz/.test(i.hold || '')) { p.h = (p.h || 0) + 1; if (p.h >= T().holdMax) { broken(s, id, p, 'taksitler bir yıldır ödenmiyor'); return false; } } return true;
@@ -187,7 +203,7 @@
     Object.keys(s.needs.c).forEach(function (id) { if (N.out(s, id)) delete s.needs.c[id]; });
     Object.keys(s.countries).sort().forEach(function (id) {
       if (N.out(s, id)) return; var c = s.countries[id], g = N.target(s, id), r = rec(s, id); if (!r) { if (g < 1) return; r = own(s, id); r.v = CW.round(g, 1); }
-      if (r.v === undefined) r.v = CW.round(g, 1); r.v = CW.round(r.v + CW.clamp(g - r.v, -t.down, t.up), 1); if (r.pr) promMonth(s, id, r);
+      if (r.v === undefined) r.v = CW.round(g, 1); r.v = CW.round(r.v + CW.clamp(g - r.v, -t.down, t.up), 1); if (r.deal && r.deal.end <= s.t) delete r.deal; if (r.pr) promMonth(s, id, r);
       if (r.cheap && (r.v < t.on || !L.deals(s)[id] && s.t - r.cheap > 12)) delete r.cheap;
       if (r.gv && rank(c) >= 1) Object.keys(r.gv).forEach(function (k) { if (Dp.RANK[k] <= rank(c) || s.t - r.gv[k].t > 24) delete r.gv[k]; }); if (r.gv && !Object.keys(r.gv).length) delete r.gv;
       if (r.v >= t.on) { if (rank(c) >= 1) r.n = 1; if (g >= t.on) delete r.w; } if (rank(c) < 1) { delete r.n; delete r.w; }
@@ -196,7 +212,7 @@
         var p = N.stay(s, id); delete r.n; delete r.w; if (roll(s, id) < p) { stay.push(id); return; }
         var y = 'size ihtiyacı kalmadı: ' + low(easeWhy(s, id)).replace(/\babd\b/g, 'ABD').replace(/\bbatı\b/g, 'Batı'), to = rank(c) >= 2 && s.rel[id].SU.trust >= t.toEcon ? 'econ' : 'none'; N.drop(s, c, to, y); s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust + t.toUS, -100, 100); gone.push(id);
       }
-      if (!r.n && !r.pr && !r.gv && !r.kept && !r.brk && !r.app && !r.ask && r.v < 0.5) delete s.needs.c[id];
+      if (!r.n && !r.pr && !r.deal && !r.gv && !r.kept && !r.brk && !r.app && !r.ask && r.v < 0.5) delete s.needs.c[id];
     });
     var nm = function (A) { return A.map(function (id) { return s.countries[id].name; }).join(', '); };
     if (warn.length) CW.note(s, 'diplomacy', (warn.length > 1 ? warn.length + ' ortağın' : CW.ek(nm(warn), 'in')) + ' size ihtiyacı azalıyor', warn.map(function (id) { var l = N.left(s, id); return s.countries[id].name + ': ' + easeWhy(s, id) + '. Yaklaşık ' + Math.max(t.gap, l || 0) + ' ay sonra karar verir; ' + N.stayTxt(s, id); }).join('. ') + '. Çalışan tesisler ve güven kalma ihtimalini artırır.', warn.length === 1 ? 'country:' + warn[0] : 'diplomacy');

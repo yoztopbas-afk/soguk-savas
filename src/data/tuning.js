@@ -40,6 +40,7 @@
       armsUS: 10, armsW: 15, altChn: 25, buyUS: 0, buyW: 15, loanW: 20, // başka kapının açık sayıldığı güven
       good: 20, goodK: 150, goodMax: 45, border: 15, usNear: 12, pactNear: 8, size: 8, sizeMax: 28, // bizim ihtiyacımız
       tier: { econ: 0.5, strategic: 1, ally: 1.5 }, ourK: 1, bigMin: 0.4, cred: 6, credMax: 1500, credOur: 45, credEnough: 0.6, fxYears: 1, // isteğin büyüklüğü
+      rich: 0.3, richGdp: 200, richBig: 0.2, deal: { fuel: 0.4, order: 0.6 }, dealMax: 400, // zengin ülke eşiği (ABD kişi başı gelirinin payı) ve mal sözleşmesinin yıllık döviz bedeli (milyon $ / milyar $ GSYH)
       cheap: 1.25, baseK: 0.4, wantTrust: 6, // bizim isteğimiz: ucuz mal, üs; güven bedeli
       stay: 0.25, stayTrust: 0.003, stayPlant: 0.12, stayKept: 0.08, stayBroken: 0.15, stayAsk: 0.12, toEcon: 20, toUS: 6, refuseUS: 3,
       status: 0.25, broken: 12, holdMax: 12, appGap: 24, appAgain: 60, appMax: 6, appTrust: 35, askWait: 3, askGap: 12, top: 3, lostShow: 60
@@ -50,7 +51,7 @@
       gapAsk: 0.03, // paket seçimi bütçe açığını ekonominin bu payının üstüne çıkarıyorsa onay istenir
       patience: 12, minGain: 2 // bu kadar ay belirgin ilerleme yoksa emir sebebiyle biter
     },
-    prot: { need: 0.055, usShare: 0.6, up: 72, down: 36, trust: 0.06, status: 12, crisis: 0.12, notes: [0.2, 0.5] }, // V0.11.1: çok düşük savunma (Influence.prot): savunma payı eşiği, ABD payına göre üst sınırı, güvensizliğin birikme ve toparlanma süresi (ay), aylık güven kaybı, statü ve kriz etkisi — KALİBRASYON
+    prot: { need: 0.055, usShare: 0.6, up: 60, down: 30, trust: 28, status: 12, crisis: 0.25, stand: 0.6, offer: 0.5, sat: 14, hot: [30, 60], calm: 50, treaty: 0.2, lean: 8, notes: [0.2, 0.5] }, // V0.11.1: çok düşük savunma (Influence.prot): savunma payı eşiği, ABD payına göre üst sınırı, güvensizliğin birikme ve toparlanma süresi (ay), aylık güven kaybı, statü ve kriz etkisi — KALİBRASYON
     loop: { // V0.11.1: ana döngü (sim/loop.js)
       trade: [0.006, 0.012, 0.02], // ticaret düzeyi başına yıllık değişim, ülke GSYH'sinin payı
       tradeRef: 25, tradePow: 0.65, tradeRes: 1.8, // hacim: 25 milyar $'lık ülkeye göre, GSYH'nin 0,65. kuvvetiyle artar; petrol, metal, tahıl satan ülke 1,8 kat

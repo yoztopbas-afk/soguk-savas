@@ -70,10 +70,13 @@
   };
   H.draftStatus = function (el) { var d = U.draftFor(el.dataset.id), i = stI(d); if (i >= 0) U.pruneDraft(function (c, j) { return j === i; }); else d.clauses.push({ type: 'status', from: 'SU', to: el.dataset.id, status: 'strategic', phase: 0 }); U.dEval = null; U.render(); if (U.sideCur) U.renderSide(); };
 
-  // ---------- Çok düşük savunmanın bedeli ----------
-  U.protLine = function (s) {
-    var v = U.ecoDraft ? U.ecoDraft.policy.defense : undefined, tg = IN.protTarget(s, v), p = s.prot || 0, t = CW.TUNE.prot; if (tg <= 0 && p < 0.02) return '';
-    var now = p >= 0.02 ? 'Müttefiklerin korumamıza güvensizliği ' + CW.fmt(p * 100) + '/100: güvenleri yılda ' + CW.fmt(t.trust * p * 12, 1) + ' puan düşüyor, krizlerde pazarlık şansımız ' + CW.fmt(t.crisis * p * 100, 1) + ' puan az. ' : '';
-    return '<div class="warnline small"><b>Düşük savunma:</b> ' + now + (tg > p + 0.01 ? 'Savunma payı ' + CW.ek('%' + CW.fmt(IN.protNeed(s) * 100, 1), 'in') + ' altında kaldıkça müttefikler korumamıza yıldan yıla daha az güvenir: birkaç yıl sonra güvenleri yılda ' + CW.fmt(t.trust * tg * 12, 1) + ' puan düşer, krizlerde pazarlık şansımız ' + CW.fmt(t.crisis * tg * 100) + ' puan azalır.' : 'Seçili savunma payıyla yaklaşık ' + CW.fmt(Math.max(1, (p - tg) * t.down)) + ' ayda düzelir.') + '</div>';
+  // ---------- Savunma riski (V0.11.2): tek satır — düzey, sebep, etkilenen ortaklar ----------
+  U.protView = function (s) {
+    var v = U.ecoDraft ? U.ecoDraft.policy.defense : s.econ.policy.defense, w = IN.protWeak(s, v), h = IN.heat(s), tg = w * h, p = s.prot || 0, t = CW.TUNE.prot, need = CW.ek('%' + CW.fmt(IN.protNeed(s) * 100, 1), 'in'), ten = 'gerilim ' + CW.fmt(s.tension) + (s.flags.armsControl ? ', ABD ile silah anlaşması yürürlükte' : ', ABD ile silah anlaşması yok');
+    var lv = Math.max(tg, p), k = lv < 0.03 ? (w > 0 ? 'low' : 'none') : lv < 0.3 ? 'mid' : 'high', who = k === 'mid' || k === 'high' ? IN.leanTxt(s) : '';
+    var txt = k === 'none' ? 'savunma payı yeterli (ABD\'ye göre en az %' + CW.fmt(IN.protNeed(s) * 100, 1) + ' beklenir)' : k === 'low' ? 'savunma payı düşük ama ' + ten : (w > 0 ? 'savunma payı ' + need + ' altında, ' + ten : 'geçmiş kesintinin izi sürüyor, yaklaşık ' + CW.fmt(Math.max(1, (p - tg) * t.down)) + ' ayda silinir');
+    var eff = k === 'mid' || k === 'high' ? (p > 0.02 ? ' Bugün krizlerde pazarlık şansımız ' + CW.fmt(t.crisis * p * 100) + ' puan az' : ' Böyle sürerse krizlerde pazarlık şansımız ' + CW.fmt(t.crisis * tg * 100) + ' puan azalır') + '. ' + (who ? 'Korumamıza yaslananlar: ' + who + '.' : 'Korumamıza yaslanan ortak yok; ticaret ortakları etkilenmez.') : '';
+    return { k: k, name: { none: 'yok', low: 'düşük', mid: 'orta', high: 'yüksek' }[k], txt: txt, eff: eff };
   };
+  U.protLine = function (s) { var V = U.protView(s), bad = V.k === 'mid' || V.k === 'high'; return '<div class="' + (bad ? 'warnline ' : 'muted ') + 'small protline"><b>Savunma riski: ' + V.name + '</b> — ' + E(V.txt) + '.' + E(V.eff) + '</div>'; };
 })();
