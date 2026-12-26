@@ -32,6 +32,11 @@
       reformMax: 0.1       // reform zaferi için en yüksek 12 aylık ortalama
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
+    order: { // V0.11.1: yakınlaşma emri (sim/orders.js) — KALİBRASYON
+      visitMin: 2, gap: 6, // ziyaret bu kadar güven getirecekse yapılır; aynı ülkeyle anlaşmalar arası ay
+      aidMax: 200, rival: 2, // yardım tavanı (mn $); yakın bir ülkenin bu kadar güven kaybı oyuncuya sorulur
+      patience: 12, minGain: 2 // bu kadar ay belirgin ilerleme yoksa emir sebebiyle biter
+    },
     loop: { // V0.11.1: ana döngü (sim/loop.js)
       trade: [0.006, 0.012, 0.02], // ticaret düzeyi başına yıllık değişim, ülke GSYH'sinin payı
       tradeRef: 25, tradePow: 0.65, tradeRes: 1.8, // hacim: 25 milyar $'lık ülkeye göre, GSYH'nin 0,65. kuvvetiyle artar; petrol, metal, tahıl satan ülke 1,8 kat

@@ -122,7 +122,7 @@
 
   // ---------- 8. Otomatik ilerlemede durma kuralları ----------
   U.stops = (function () { var o = {}; Object.keys(A.STOPS).forEach(function (k) { o[k] = A.STOPS[k].def; }); try { var j = JSON.parse(localStorage.getItem('sogukSavas.stops') || 'null'); if (j) Object.keys(j).forEach(function (k) { if (k in o) o[k] = !!j[k]; }); } catch (e) { } return o; })();
-  U.hook('preAdvance', function (ctx) { var s = U.s; ctx.s = s; ctx.mark = U.auto && s ? A.stopMark(s) : null; });
+  U.hook('preAdvance', function (ctx) { var s = U.s; ctx.s = s; ctx.mark = U.auto && !U.until && s ? A.stopMark(s) : null; });
   U.hook('postAdvance', function (ctx) {
     var s = ctx.s, mark = ctx.mark;
     if (mark && U.auto && U.s === s && s.phase === 'play') { var why = A.stopCheck(s, mark, U.stops); if (why) { U.stopAuto(); U.toast('Otomatik ilerleme durdu: ' + why, 'bad'); } }

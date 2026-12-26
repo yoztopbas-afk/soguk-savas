@@ -2905,6 +2905,47 @@ T('V0.11: harf dokusu: uzaklık kanalı kenarda yarım, içeride büyük, dışa
   for (let y = 40; y < 88; y++) for (let x = 50; x < 78; x++) al[y * C + x] = 255; const r = M.field(al), v = (x, y) => r[(y * C + x) * 2];
   return { ok: Math.abs(v(50, 64) - 134) <= 8 && v(64, 64) > 250 && v(40, 64) < 10 && v(45, 64) > 40 && v(45, 64) < 85 && r[(64 * C + 64) * 2 + 1] === 255, info: [40, 45, 50, 64].map(x => v(x, 64)).join() };
 });
+// ---------- V0.11.1 (A): tekrarı azaltan araçlar ----------
+const oz = () => { const s = lp(1201); s.decisions = []; return s; };
+const ozAy = (s, n) => { for (let i = 0; i < n; i++) { AP.autoDecide(CW, s); run(s, 1); } };
+T('V0.11.1 emir: hedefe gider, bütçeyi aşmaz, bedelini öder, tek bildirimle biter; tohum aynıysa sonuç aynı', () => {
+  const a = oz(), ids = ['IND', 'EGY', 'IDN', 'MMR'], r = CW.Orders.start(a, ids, 'strategic', 1.5), b = CW.deep(a), aşım = [];
+  for (const s of [a, b]) for (let i = 0; i < 40; i++) { ozAy(s, 1); s.orders.list.forEach(o => { if (CW.Orders.cost(s, o) > o.cap * 1.25) aşım.push(CW.Orders.cost(s, o)); }); } // fiyat artışı eski anlaşmanın ruble yükünü büyütebilir
+  const o = a.orders.list[0], K = Object.keys(o.c), imza = a.treaties.filter(t => t.order === o.id), n = a.notes.filter(x => x.link === 'orders').length;
+  return { ok: r.ok && imza.length > 0 && K.some(k => o.c[k].st === 'done') && K.every(k => o.c[k].st === 'run' || o.c[k].why) && n === (o.st === 'run' ? 0 : 1) && !aşım.length && JSON.stringify(a.orders) === JSON.stringify(b.orders), info: K.map(k => k + ' ' + o.c[k].st + ': ' + (o.c[k].why || o.c[k].now)).join('; ') + ' · bildirim ' + n };
+});
+T('V0.11.1 emir: ayrıcalık yok — anlaşma ve statü oyuncunun kullandığı kapılardan geçer; bütçe 0 ise bedelli madde imzalanmaz', () => {
+  const s = oz(), D = CW.Diplomacy, p0 = D.propose, st0 = D.proposeStatus; let p = 0, q = 0, bedel = 0; D.propose = (x, d) => { p++; bedel += D.draftCost(x, d); return p0(x, d); }; D.proposeStatus = (x, a, b, c) => { q++; return st0(x, a, b, c); };
+  try { CW.Orders.start(s, ['IND', 'EGY', 'IDN', 'SYR', 'MMR'], 'strategic', 0); ozAy(s, 18); } finally { D.propose = p0; D.proposeStatus = st0; }
+  const o = s.orders.list[0], im = s.treaties.filter(t => t.order).length; return { ok: p >= im && im > 0 && q > 0 && bedel === 0 && CW.Orders.cost(s, o) === 0, info: im + ' anlaşma, ' + q + ' statü teklifi, bedel ' + bedel };
+});
+T('V0.11.1 emir: üs, garanti, savaştaki ülkeye silah ve yakın ortağı kızdıran yardım oyuncuya sorulur; durdurulan emir iş yapmaz', () => {
+  const s = oz(), O = CW.Orders, k = t => (O.askFor(s, 'ISR', { type: t, from: 'SU', to: 'ISR' }) || {}).k; const üs = k('base'), gar = k('security_guarantee'), tic = O.askFor(s, 'ISR', { type: 'trade' });
+  s.pairs[CW.Diplomacy.pk('ISR', 'EGY')] = 80; s.countries.EGY.suStatus = 'econ'; const rak = k('mil_aid'); CW.Military.startWar(s, 'SYR', 'ISR', {}); const sav = k('mil_aid');
+  const o = O.start(s, ['IND'], 'ally', 2).order, n = s.treaties.length; O.stop(s, o); O.month(s); const dur = s.treaties.length === n && s.orders.list[0].st === 'stop' && s.orders.list[0].c.IND.why === 'siz durdurdunuz';
+  O.start(s, ['IDN'], 'ally', 2); const o2 = s.orders.list[0]; CW.Events.fire(s, 'order_ask', { oid: o2.id, items: [{ id: 'IDN', k: 'base', txt: 'Üs' }] }); const d = s.decisions.filter(x => x.ev === 'order_ask')[0]; const c = CW.Events.choose(s, d.id, 1);
+  return { ok: üs === 'base' && gar === 'guarantee' && !tic && rak === 'rival' && sav === 'war' && dur && c.ok && o2.c.IDN.ok.base === 0, info: [üs, gar, rak, sav, dur].join() };
+});
+T('V0.11.1 emir: emir yoksa oyun aynı ilerler; kayıt–yükleme emri ve paketi korur', () => {
+  const s = oz(), once = CW.deep(s); CW.Orders.month(s); const saf = JSON.stringify(once) === JSON.stringify(s); CW.Orders.start(s, ['IND', 'EGY'], 'ally', 1); CW.Packs.save(s, 'Deneme', { parties: ['SU', 'IND'], months: 60, clauses: [{ type: 'trade', from: 'SU', to: 'IND', lvl: 1 }] });
+  const y = CW.Save.deserialize(CW.Save.serialize(s)).state; ozAy(s, 6); ozAy(y, 6); return { ok: saf && JSON.stringify(s.orders) === JSON.stringify(y.orders) && y.packs[0].name === 'Deneme' && s.rng === y.rng };
+});
+T('V0.11.1 ilerleme: sıradan ayda durma nedeni yok; dosya, savaş, yatırım, ortak kaybı ve emir durdurur; okuma durumu değiştirmez', () => {
+  const s = oz(), P = CW.Pace; s.countries.IND.suStatus = 'strategic'; const m = P.mark(s), j = JSON.stringify(s), boş = P.why(s, m).length === 0 && JSON.stringify(s) === j; s.t++; CW.note(s, 'world', 'Sıradan haber', ''); const haber = P.why(s, m).length === 0;
+  CW.Events.addDecision(s, { kind: 'event', ev: 'x', title: 'Deneme', text: '', deadline: s.t + 3 }); s.countries.IND.suStatus = 'none'; CW.Loop.list(s); s.loop.inv.push(Object.assign({}, { k: 'housing', st: 'on', on: s.t, t: s.t - 5 })); const ad = CW.Loop.name; CW.Loop.name = () => 'Tesis'; s.orders = { n: 1, list: [{ id: 'o1', st: 'done', end: s.t, c: {} }] };
+  let k; try { k = P.why(s, m).map(x => x.k).sort().join(); } finally { CW.Loop.name = ad; } return { ok: boş && haber && k === 'dec,inv,loss,order', info: k };
+});
+T('V0.11.1 paket: adıyla saklanır, ülkeye uyarlanır, önizlemedeki kabul ve bedel imzayla aynıdır; ikinci kez aynı madde imzalanmaz', () => {
+  const s = oz(), K = CW.Packs, r = K.save(s, 'Kalkınma 2', { parties: ['SU', 'IND'], months: 60, clauses: [{ type: 'trade', from: 'SU', to: 'IND', lvl: 1 }, { type: 'aid', from: 'SU', to: 'IND', amt: 50 }, { type: 'cultural', from: 'SU', to: 'IND' }] }), kötü = K.save(s, 'Çoklu', { parties: ['SU', 'IND', 'EGY'], clauses: [{ type: 'trade', from: 'SU', to: 'IND' }] }), boşAd = K.save(s, ' ', { parties: ['SU', 'IND'], clauses: [{ type: 'trade', from: 'SU', to: 'IND' }] });
+  const p = K.get(s, r.pack), j = JSON.stringify(s), ids = Object.keys(s.countries).filter(id => s.countries[id].alive && s.rel[id] && id !== 'USA'), Q = ids.map(id => [id, K.quote(s, p, id)]), saf = j === JSON.stringify(s), ev = Q.filter(x => x[1].ok), n = s.treaties.length;
+  const [id, q] = ev[0], o = K.offer(s, r.pack, [id]), t = s.treaties[s.treaties.length - 1], y = CW.sum(t.clauses, CW.Diplomacy.clauseYear) * s.econ.P, q2 = K.quote(s, p, id), hay = Q.filter(x => !x[1].ok)[0], h = hay ? K.offer(s, r.pack, [hay[0]]) : { ok: false };
+  return { ok: r.ok && !kötü.ok && !boşAd.ok && saf && ev.length > 5 && o.ok && s.treaties.length === n + 1 && Math.abs(y - q.cost) < 1e-9 && q2.have && !q2.ok && !h.ok && Q.every(x => x[1].why) && K.remove(s, r.pack).ok && !s.packs.length, info: ev.length + '/' + ids.length + ' kabul, ' + id + ' ' + q.cost };
+});
+T('V0.11.1 kuruluş: gerekçe dökümü karar hesabıyla aynı; toplu davet tek tek davetle aynı sonucu verir', () => {
+  const s = oz(), D = CW.Diplomacy; let fark = 0, say = 0; Object.values(s.orgs).filter(o => o.leader === 'SU' && o.active).forEach(o => Object.values(s.countries).forEach(c => { if (!c.alive || !s.rel[c.id] || c.id === 'USA') return; const w = D.orgWhy(s, c.id, o.id); if (w.blocked) return; say++; if (Math.abs(w.v - D.orgUtility(s, c.id, o)) > 1e-6 || !w.why) fark++; }));
+  ['IND', 'EGY', 'AFG', 'IDN'].forEach(id => { s.rel[id].SU.trust = 70; }); const e = Object.keys(s.countries).filter(id => s.countries[id].alive && s.rel[id] && id !== 'USA' && D.orgWhy(s, id, 'COMECON').accept), a = CW.deep(s), b = CW.deep(s), r = D.inviteMany(a, 'COMECON', e); e.forEach(id => D.inviteOrg(b, 'COMECON', id));
+  return { ok: say > 8 && !fark && e.length > 1 && r.ok && JSON.stringify(a.orgs.COMECON.members) === JSON.stringify(b.orgs.COMECON.members) && !D.inviteMany(a, 'COMECON', []).ok, info: say + ' ölçüm, fark ' + fark + ', katılan ' + r.joined + '/' + e.length };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

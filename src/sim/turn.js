@@ -50,6 +50,7 @@
       CW.Economy.computeBudget(s);
       if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); }
       if (CW.Loop) CW.Loop.month(s); // V0.11.1 // V0.9.7: rapor ve istatistik bakanlık harcamasından sonra
+      if (CW.Orders) CW.Orders.month(s); // V0.11.1: yakınlaşma emirleri
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
       if (s.phase === 'play') T.review(s, prevT);
       if (s.phase === 'play' && CW.Warn) CW.Warn.month(s); // V0.8.4: erken uyarı (simülasyonu değiştirmez)

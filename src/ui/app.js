@@ -129,7 +129,7 @@
     U.auto = setInterval(function () { if ($('modal').classList.contains('open') || (U.s && U.s.decisions.some(function (d) { return d.critical; }))) return; U.advance(); }, 1400);
     U.renderTop();
   };
-  U.stopAuto = function () { if (U.auto) { clearInterval(U.auto); U.auto = null; } U.renderTop(); };
+  U.stopAuto = function () { U.until = null; if (U.auto) { clearInterval(U.auto); U.auto = null; } U.renderTop(); };
   // Aylık değerlendirme: engellemeyen kart (sıradan ayları pencereyle kesmez)
   U.reviewCard = function () {
     var s = U.s, R = s.review; if (!R) return;
@@ -238,6 +238,8 @@
     if (p[0] === 'war') return U.open('war', { id: p[1] });
     if (p[0] === 'warn' && U.openWarn) return U.openWarn(link.slice(5));
     if (p[0] === 'treaties') { U.tab.dip = 'treaties'; return U.open('diplomacy'); }
+    if (p[0] === 'orders') { U.tab.dip = 'orders'; return U.open('diplomacy'); } // V0.11.1
+    if (p[0] === 'invest') { U.tab.eco = 'proj'; return U.open('economy'); }
     if (p[0] === 'orgs') { U.tab.dip = 'orgs'; return U.open('diplomacy'); }
     if (p[0] === 'chronicle') { U.tab.power = 'leaders'; return U.open('power'); }
     if (p[0] === 'book' && U.book) return U.book(p[1]);

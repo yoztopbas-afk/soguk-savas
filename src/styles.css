@@ -551,3 +551,12 @@ img.pt{display:block;object-fit:cover;object-position:50% 20%;background:#5B5659
 .soon{border-top:1px solid var(--line2);padding:6px 0}.soon:first-of-type{border-top:0}
 .soon .sbar,.shelf .sbar{height:6px;background:var(--paper2);border:1px solid var(--line);margin:3px 0}.sbar span{display:block;height:100%;background:var(--bord)}
 #side .tabs .tab{padding-left:7px;padding-right:7px}
+
+/* ---------- V0.11.1: emirler, paketler, kuruluş listesi, taslak satırı ---------- */
+.dtray{flex:none;position:sticky;bottom:-1px;margin:10px -2px 0;padding:7px 8px;background:var(--paper3);border:1px solid var(--line);border-top:2px solid var(--bord);z-index:2}
+.dtray .row{margin-top:5px}
+.pick td{vertical-align:middle;padding-top:2px;padding-bottom:2px}
+.pick input[type=checkbox]{margin:0;vertical-align:middle}
+.pick a,#pbody .card table a,#review a{color:var(--bord)}
+.pick .btn,.pick .nw{white-space:nowrap}
+@media (max-width:1460px){ #autoBtn .lbl{display:none} }

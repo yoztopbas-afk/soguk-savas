@@ -8,7 +8,7 @@
 
   // ================= DİPLOMASİ =================
   P.diplomacy = function (s) {
-    var T = U.tabs('dip', [['list', 'Ülkeler'], ['leaders', 'Lider görüşmeleri'], ['editor', 'Anlaşma masası'], ['treaties', 'Anlaşmalar'], ['orgs', 'Kuruluşlar'], ['req', 'Gelen talepler']]), h = T.html;
+    var T = U.tabs('dip', [['list', 'Ülkeler'], ['leaders', 'Lider görüşmeleri'], ['editor', 'Anlaşma masası'], ['orders', 'Emirler'], ['packs', 'Paketler'], ['treaties', 'Anlaşmalar'], ['orgs', 'Kuruluşlar'], ['req', 'Gelen talepler']]), h = T.html;
     if (T.cur === 'list') {
       var sort = U.dipSort || 'trust';
       h += '<div class="row small">Sırala: ' + [['trust', 'Güven'], ['econ', 'Ekonomik'], ['threat', 'Tehdit'], ['gdp', 'GSYH']].map(function (x) { return btn(x[1], 'dipSort', { v: x[0] }, null, 'sm ' + (sort === x[0] ? '' : 'sec')); }).join('') + '</div>';
@@ -17,13 +17,15 @@
     }
     if (T.cur === 'leaders') h += U.leaderDesk(s);
     if (T.cur === 'editor') h += U.editor(s);
+    if (T.cur === 'orders') h += U.ordersTab(s); // V0.11.1
+    if (T.cur === 'packs') h += U.packTab(s);
     if (T.cur === 'treaties') {
       var act = s.treaties.filter(function (t) { return Dp.visible(s, t) && t.status === 'active'; }), old = s.treaties.filter(function (t) { return Dp.visible(s, t) && t.status !== 'active'; });
       h += '<h3>Yürürlükte (' + act.length + ')</h3>' + (act.length ? act.map(function (t) { return U.treatyCard(s, t, true); }).join('') : '<p class="muted">Yok.</p>');
       if (old.length) h += '<h3>Sona eren / bozulan</h3>' + old.slice(-15).reverse().map(function (t) { return U.treatyCard(s, t, false); }).join('');
     }
     if (T.cur === 'orgs') {
-      Object.values(s.orgs).forEach(function (o) {
+      Object.values(s.orgs).sort(function (a, b) { return (b.leader === 'SU' && b.active ? 1 : 0) - (a.leader === 'SU' && a.active ? 1 : 0); }).forEach(function (o) { // V0.11.1: yönettiklerimiz önce
         if (!o.active && !o.dissolved) return;
         var mine = o.leader === 'SU' && o.active;
         h += '<div class="card"><div class="row"><b>' + E(o.name) + '</b><span class="sp"></span>' + (o.active ? (o.members.indexOf('SU') >= 0 ? '<span class="pill red">üye</span>' : '') : '<span class="pill">dağıldı ' + CW.dateStr(o.dissolved) + '</span>') + '</div><div class="small muted">' + ({ political: 'Siyasi', military: 'Askerî', economic: 'Ekonomik', financial: 'Finansal', scientific: 'Bilimsel' }[o.type]) + ' · ' + (o.founded || '') + ' · uyum ' + CW.fmt(o.cohesion * 100) + '/100' + (o.leader ? ' · önder: ' + CW.cname(s, o.leader) : '') + '</div>' +
@@ -32,7 +34,7 @@
         if (o.id === 'BW') h += '<p class="muted small">Bretton Woods: IMF / Dünya Bankası toplam kurumsal temsili. GATT çizgisindeki dış ticaret, ikili ticaret ve dünya piyasası bağlantılarında temsil edilir. Üyelik tek başına üye GSYH’sini dolar ağına aktarmaz.</p>';
         if (o.agenda && o.agenda.length) h += '<div class="small"><span class="muted">Gündem:</span> ' + o.agenda.slice(0, 3).map(function (a) { return E(CW.dateStr(a.t)) + ' — ' + E(a.txt); }).join('<br>') + '</div>'; // V0.9: yaşayan kuruluşlar
         if (mine) {
-          h += '<div class="row small"><select id="inv_' + o.id + '">' + countryOpts(s, null, function (c) { return Dp.membership(s, o.id, c.id).canJoin && c.id !== 'USA'; }) + '</select>' + btn('Davet et', 'orgInvite', { v: o.id }, null, 'sm') + '</div><div class="row small">Amaç: ' + Object.keys(D.orgBenefits).map(function (b) { return '<label><input type="checkbox" data-c="orgBen" data-k="' + o.id + '" data-v="' + b + '"' + (o.ben[b] ? ' checked' : '') + '> ' + D.orgBenefits[b].split(' (')[0] + '</label>'; }).join(' ') + '</div>' + btn('Kuruluşu feshet', 'orgDissolve', { v: o.id }, null, 'sm danger');
+          h += U.orgInvites(s, o) + '<div class="row small">Amaç: ' + Object.keys(D.orgBenefits).map(function (b) { return '<label><input type="checkbox" data-c="orgBen" data-k="' + o.id + '" data-v="' + b + '"' + (o.ben[b] ? ' checked' : '') + '> ' + D.orgBenefits[b].split(' (')[0] + '</label>'; }).join(' ') + '</div>' + btn('Kuruluşu feshet', 'orgDissolve', { v: o.id }, null, 'sm danger');
         }
         h += '</div>';
       });
@@ -72,7 +74,6 @@
   H.treatyRespond = function (el) { var a = document.getElementById('breach_' + el.dataset.v + '_' + el.dataset.k).value; if (a === 'cancel' && !U.conf('Erken fesih ilişkileri etkiler. Devam edilsin mi?')) return; U.res(Dp.respond(U.s, el.dataset.v, +el.dataset.k, a)); };
   H.dipSort = function (el) { U.dipSort = el.dataset.v; U.render(); };
   H.cancelTreaty = function (el) { if (!U.conf('Erken fesih, ortakların hafızasına söz ihlali olarak kaydedilir. Devam edilsin mi?')) return; U.res(Dp.cancel(U.s, el.dataset.v)); };
-  H.orgInvite = function (el) { U.res(Dp.inviteOrg(U.s, el.dataset.v, document.getElementById('inv_' + el.dataset.v).value)); };
   H.orgBen = function (el) { U.res(Dp.setBenefit(U.s, el.dataset.k, el.dataset.v, el.checked)); };
   H.orgDissolve = function (el) { if (!U.conf('Kuruluş dağıtılsın mı?')) return; Dp.dissolve(U.s, el.dataset.v); U.res(CW.ok('Kuruluş dağıtıldı.')); };
   H.orgCreate = function () {
@@ -113,7 +114,7 @@
     // Taslak
     h += '<div class="card"><b>Taslak</b>' + (d.clauses.length ? '<ol class="small">' + d.clauses.map(function (c, i) { var rej = U.dEval && Object.keys(U.dEval).some(function (k) { return U.dEval[k].rejected.indexOf(i) >= 0; }); return '<li' + (rej ? ' class="neg"' : '') + '>' + E(Dp.clauseText(s, c)) + (c.phase ? ' <span class="muted">(+' + c.phase + ' ay)</span>' : '') + ' <a href="#" data-a="dRemC" data-v="' + i + '">✕</a>' + (rej ? ' <b>reddedildi</b>' : '') + '</li>'; }).join('') + '</ol>' : '<p class="muted small">Henüz madde yok.</p>') + U.dealLines(s, d) +
       '<div class="grid2"><div><label class="f">Süre</label><select data-c="dMonths">' + [[12, '1 yıl'], [36, '3 yıl'], [60, '5 yıl'], [120, '10 yıl'], [0, 'Süresiz']].map(function (m) { return '<option value="' + m[0] + '"' + (d.months === m[0] ? ' selected' : '') + '>' + m[1] + '</option>'; }).join('') + '</select></div><div><label class="f">Ad (isteğe bağlı)</label><input type="text" id="dName" value="' + E(d.name || '') + '"></div></div>' +
-      '<label class="small"><input type="checkbox" id="dSecret"' + (d.secret ? ' checked' : '') + '> Gizli anlaşma (gizli kanaldan bağımsız). Üyelik/toprak/statü gibi gözlenebilir sonuçlar ifşaya yol açabilir.</label>' + (U.geoTalk ? btn('Lider kanalına bu taslağı ilet', 'geoDraftSubmit', {v:U.geoTalk}, d.clauses.length ? null : 'Madde yok', 'sec') : '') + U.conferenceBlock(s) + '<div class="row" style="margin-top:8px">' + btn('Tarafların görüşünü al', 'dEval', {}, d.clauses.length ? null : 'Madde yok', 'sec') + btn('Resmî teklif sun', 'dPropose', {}, d.clauses.length ? null : 'Madde yok') + btn('Temizle', 'dClear', {}, null, 'sec') + '</div>' +
+      '<label class="small"><input type="checkbox" id="dSecret"' + (d.secret ? ' checked' : '') + '> Gizli anlaşma (gizli kanaldan bağımsız). Üyelik/toprak/statü gibi gözlenebilir sonuçlar ifşaya yol açabilir.</label>' + (U.geoTalk ? btn('Lider kanalına bu taslağı ilet', 'geoDraftSubmit', {v:U.geoTalk}, d.clauses.length ? null : 'Madde yok', 'sec') : '') + U.conferenceBlock(s) + '<div class="row" style="margin-top:8px">' + btn('Tarafların görüşünü al', 'dEval', {}, d.clauses.length ? null : 'Madde yok', 'sec') + btn('Resmî teklif sun', 'dPropose', {}, d.clauses.length ? null : 'Madde yok') + btn('Temizle', 'dClear', {}, null, 'sec') + '</div>' + U.packSave(d) +
       '<div class="muted small">Bakanlık değerlendirmesi (SSCB açısından): ' + CW.fmt(Dp.suValue(s, d)) + '</div></div>';
     if (U.dEval) {
       h += '<h3>Tarafların değerlendirmesi</h3>';

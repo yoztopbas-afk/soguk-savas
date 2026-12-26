@@ -27,6 +27,8 @@ with sync_playwright() as p:
   page.locator('#sbody .tab',has_text='Müzakere').click()
   check(tag+'Harita denetleyicisinden ülke müzakeresi açılır','Çin' in page.locator('#stitle').inner_text())
   page.locator('#sbody [data-a=topic]:not([disabled])').first.click()
+  check(tag+'V0.11.1: Ekle ekranı değiştirmez, taslak satırı dolar',page.locator('#panel.open').count()==0 and page.locator('#sbody [data-a=topic]',has_text='Eklendi').count()==1)
+  page.locator('#sbody [data-a=dosDesk]').click()
   page.locator('[data-a=dRemC]').first.click()
   page.locator('[data-c=cbType]').select_option('org_join')
   page.locator('#cbFrom').select_option('CHN');page.locator('#cbOrg').select_option('COMECON')

@@ -20,6 +20,7 @@
     bell: 'M10 3c3 0 5 2 5 5v4l2 2H3l2-2V8c0-3 2-5 5-5zM8 16a2 2 0 004 0',
     play: 'M6 4l10 6-10 6z',
     pause: 'M6 4h3v12H6zM11 4h3v12h-3z',
+    forward: 'M4 4l6 6-6 6M10 4l6 6-6 6',
     next: 'M5 4l7 6-7 6M13 4v12',
     close: 'M5 5l10 10M15 5L5 15',
     back: 'M12 4l-6 6 6 6',
