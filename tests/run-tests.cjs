@@ -3219,6 +3219,10 @@ T('V0.11.2 istek taslakta da geçerli: statü maddesi karşılıksız değerini 
   const s = oz(), D = CW.Diplomacy; serb(s, 'EGY', 'econ'); bagla(s, 'EGY'); s.countries.EGY.goals = { sig: 'x', list: [['security', 1]] }; const v = cl => D.evaluate(s, { parties: ['SU', 'EGY'], months: 60, clauses: cl.concat([{ type: 'status', from: 'EGY', to: 'SU', status: 'strategic', phase: 0 }]) }).EGY.accept;
   const a = v([]), b = v([{ type: 'mil_aid', from: 'SU', to: 'EGY', phase: 0 }]); return { ok: a === false && b === true, info: a + ' → ' + b };
 });
+T('V0.11.2 muhtaç: dünya genelindeki olay (Olimpiyat yasağı) kimseyi muhtaç yapmaz, ülkeye yönelik baskı yapar', () => {
+  const N = CW.Needs, s = oz(), L = Object.keys(s.countries).filter(i => s.countries[i].alive && !N.out(s, i)), say = () => { s.needs = { c: {} }; return L.filter(i => N.needy(s, i)).length; }, a = say(); L.forEach(i => CW.remember(s, i, 'USA', 'boycott', -3, 'Deneme yasağı')); L.forEach(i => { s.rel[i].USA.threat += 25; }); const b = say(), v = N.target(s, 'MMR'); s.rel.MMR.USA.threat += 40; const w = N.target(s, 'MMR');
+  return { ok: b <= a + 1 && w > v + 15, info: a + ' → ' + b + ' ülke; Burma ' + v + ' → ' + w };
+});
 T('V0.11.2 muhtaç: eski kayıt açılır, hesap kayıt-yükleme döngüsünde değişmez', () => {
   const s = oz(); delete s.needs; const x = CW.Save.deserialize(CW.Save.serialize(s)); CW.Needs.month(x.state); const y = CW.Save.deserialize(CW.Save.serialize(x.state)); return { ok: x.ok && y.ok && !!x.state.needs && JSON.stringify(x.state.needs) === JSON.stringify(y.state.needs), info: Object.keys(x.state.needs.c).length + ' ülke' };
 });

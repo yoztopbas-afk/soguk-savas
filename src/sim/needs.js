@@ -30,12 +30,17 @@
   N.rival = function (s, id) {
     var b = null, m = 0; CW.neighbors(s, id).concat(Object.keys(CW.Region && (CW.Region.AGENDA[id] || {}).r || {})).forEach(function (x) { var v = x !== 'SU' && s.countries[x] && s.countries[x].alive ? s.pairs[Dp.pk(id, x)] || 0 : 0; if (v > m) { m = v; b = x; } }); return b ? { id: b, v: m } : null;
   };
+  // O ülkeye yönelik ABD baskısı: herkese aynı işleyen dünya geneli sicil payı (World: en çok 25) sayılmaz; yoksa bir Olimpiyat yasağı bütün dünyayı muhtaç gösterir
+  var _r = null, press = function (s, id) {
+    if (!_r || _r.s !== s || _r.t !== s.t || _r.n !== s.memory.length) _r = { s: s, t: s.t, n: s.memory.length, v: Math.min(25, Math.max(0, CW.Memory.reputation(s, 'USA') * 0.25)) };
+    return s.rel[id].USA.threat - (_r.v > 0.5 ? _r.v : 0);
+  };
   // Kalemler: [metin, puan, tür]
   N.parts = function (s, id) {
     if (N.out(s, id)) return []; var t = T(), c = s.countries[id], u = s.rel[id].USA, P = [], add = function (x, v, k) { if (Math.abs(v) >= 0.5) P.push([x, CW.round(v, 1), k]); };
     var emb = !!(c.flags || {}).embargo_USA, W = foes(s, id), R = N.rival(s, id), a = N.alt(s, id);
     if (emb) add('ABD ambargo uyguluyor', t.embargo, 'us');
-    if (u.threat > t.pressMin) add('ABD baskısı altında', Math.min(t.pressMax, (u.threat - t.pressMin) * t.press), 'us');
+    var pr = press(s, id); if (pr > t.pressMin) add('ABD baskısı altında', Math.min(t.pressMax, (pr - t.pressMin) * t.press), 'us');
     if (W.length) add((W.some(function (x) { return !/^(INS|REB|MUJ)_/.test(x); }) ? CW.cname(s, W.filter(function (x) { return !/^(INS|REB|MUJ)_/.test(x); })[0]) + ' ile' : 'ayaklanmayla') + ' savaşta', t.war, 'sec');
     if (R && R.v >= t.rivMin && W.indexOf(R.id) < 0) add(CW.cname(s, R.id) + ' ile düşman', Math.min(t.rivMax, (R.v - t.rivMin) * t.riv), 'sec');
     var hot = P.length > 0;
