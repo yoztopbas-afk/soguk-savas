@@ -37,8 +37,19 @@
 
   // ---------- Kendi başına atılmayacak adım ----------
   // Dönen: null (serbest) ya da { k: tür, txt: oyuncuya sorulacak cümle }
+  // Müttefikimizin (RANK >= 3), desteklediğimiz tarafın ya da bizim savaştaki düşmanımız mı? Dönen: null ya da { w, txt }
+  O.foe = function (s, id) {
+    var r = null; s.wars.some(function (w) {
+      var sd = !w.active ? 0 : w.a.indexOf(id) >= 0 ? 1 : w.b.indexOf(id) >= 0 ? -1 : 0; if (!sd) return false;
+      var opp = sd > 0 ? w.b : w.a, al = opp.filter(function (x) { return x !== 'SU' && s.countries[x] && rank(s.countries[x]) >= 3; }), sup = w.suSide === -sd && w.suLevel > 0;
+      if (opp.indexOf('SU') < 0 && !al.length && !sup) return false;
+      var who = opp.indexOf('SU') >= 0 ? 'bizimle savaşta' : al.length ? 'müttefikimiz ' + al.map(function (x) { return CW.cname(s, x); }).join(', ') + ' ile savaşta' : 'desteklediğimiz ' + CW.Military.sideName(s, w, -sd) + ' ile savaşta';
+      r = { w: w.id, txt: CW.cname(s, id) + ', ' + who + ' (' + w.name + ').' }; return true;
+    }); return r;
+  };
   O.askFor = function (s, id, cl) {
-    var n = CW.cname(s, id), war = CW.World.atWar(s, id);
+    var n = CW.cname(s, id), war = CW.World.atWar(s, id), fo = O.foe(s, id);
+    if (fo) return { k: 'foe:' + fo.w, txt: fo.txt + ' Yakınlaşma emri bu ülkeyle anlaşma ve statü adımı atmak istiyor.' };
     if (cl.type === 'base') return { k: 'base', txt: n + ': Sovyet üssü istenecek. Üs, ülkeyi ve bizi çatışmaya açık hâle getirir.' };
     if (cl.type === 'security_guarantee') return { k: 'guarantee', txt: n + ': güvenlik garantisi verilecek. Ülke saldırıya uğrarsa savunmakla yükümlü oluruz.' };
     if (war && (cl.type === 'mil_aid' || cl.type === 'status')) return { k: 'war', txt: n + ' savaşta: ' + (cl.type === 'status' ? 'ittifak' : 'askerî yardım') + ' bizi bu savaşa yaklaştırır.' };
@@ -72,7 +83,7 @@
     for (var i = 0; i < paid.length; i++) {
       var x = paid[i]; if (h[x.type]) continue;
       var B = A.concat([x]), e = ev(B); if (!e || e.rejected.length || (cur && e.total < cur.total && !e.accept)) continue;
-      var q = O.askFor(s, id, x); if (q && !okd[q.k]) { if (okd[q.k] === undefined && e.accept && !ask) ask = q; continue; }
+      var q = O.askFor(s, id, x); if (q && /^foe/.test(q.k) && okd[q.k]) q = null; if (q && !okd[q.k]) { if (okd[q.k] === undefined && e.accept && !ask) ask = q; continue; }
       if (cost(B) > left + 1e-9) { out.need = Math.min(out.need === undefined ? 1e9 : out.need, cost(B)); continue; }
       A = B; cur = e; if (e.accept && !(gate.kind === 'depth' && need(A))) break;
       if (e.accept && gate.kind !== 'depth') break;
@@ -111,12 +122,14 @@
   O.tick = function (s, o, id, asks) {
     var x = o.c[id], c = s.countries[id], g, st, i; if (!x || x.st !== 'run') return;
     if (!c || !c.alive || !s.rel[id]) return O.end(s, o, id, 'stuck', 'devlet ortadan kalktı');
+    var fo = O.foe(s, id), fk = fo && 'foe:' + fo.w; // savaştaki düşmana hiçbir adım sorulmadan atılmaz
+    if (fo && !x.ok[fk]) { x.now = 'savaş sürdükçe bekliyor'; x.bt = s.t; if (x.ok[fk] === undefined && asks) asks.push({ id: id, k: fk, txt: O.askFor(s, id, {}).txt }); return; }
     for (i = 0; i < 5; i++) {
       st = O.next(s, id, o.goal); if (!st) return O.end(s, o, id, 'done', 'hedefe vardı: ' + CW.World.statusName(c.suStatus).toLocaleLowerCase('tr'));
       g = O.gate(s, id, st);
       if (g.kind === 'hard') return O.end(s, o, id, 'stuck', g.why);
       if (g.kind === 'ok') {
-        var q = st === 'ally' ? O.askFor(s, id, { type: 'status' }) : null;
+        var q = st === 'ally' && !fo ? O.askFor(s, id, { type: 'status' }) : null;
         if (q && !x.ok[q.k]) { if (x.ok[q.k] === 0) return O.end(s, o, id, 'stuck', 'ülke savaşta, ittifaka izin vermediniz'); if (asks) asks.push({ id: id, k: q.k, txt: q.txt }); return; }
         var r = Dp.proposeStatus(s, id, st, true); O.log(s, x, r.ok ? 'statü: ' + CW.World.statusName(st).toLocaleLowerCase('tr') : r.msg); if (!r.ok) break; continue;
       }
@@ -170,12 +183,14 @@
     var R = [], add = function (k, txt, link) { R.push({ k: k, txt: txt, link: link || null }); };
     if (s.phase !== 'play') add('end', 'Oyun sona erdi');
     if (s.crisis && (s.crisis.id || 1) !== m.crisis) add('crisis', 'Kriz: ' + s.crisis.name, 'military');
-    s.decisions.forEach(function (d) { if (!m.dec[d.id]) add('dec', 'Karar istiyor: ' + d.title, 'decision:' + d.id); else if (!d.critical && d.deadline - s.t === 1) add('dec', 'Son ay: ' + d.title, 'decision:' + d.id); });
+    var wait = !!(CW.Rules && CW.Rules.get(s, 'wait')), late = []; // V0.11.1: kural açıksa acil olmayan dosya son tarihine bir ay kala durdurur
+    s.decisions.forEach(function (d) { var last = !d.critical && d.deadline - s.t <= 1; if (last && (m.dec[d.id] ? d.deadline - s.t === 1 : wait)) add('dec', 'Son ay: ' + d.title, 'decision:' + d.id); else if (!m.dec[d.id]) { if (wait && !d.critical) late.push(d); else add('dec', 'Karar istiyor: ' + d.title, 'decision:' + d.id); } });
     s.wars.forEach(function (w) { if (!w.active || m.war[w.id]) return; var A = w.a.concat(w.b), own = A.indexOf('SU') >= 0, al = A.filter(function (id) { return s.countries[id] && rank(s.countries[id]) >= 3 && id !== 'SU'; }); if (own || al.length) add('war', 'Savaş çıktı: ' + w.name, 'war:' + w.id); });
     Object.keys(m.rank).forEach(function (id) { var c = s.countries[id]; if (c && c.alive ? rank(c) < m.rank[id] : c && c.suStatus !== 'soviet') add('loss', c.alive ? c.name + ' uzaklaştı: artık ' + CW.World.statusName(c.suStatus).toLocaleLowerCase('tr') : c.name + ' ortadan kalktı', c.alive ? 'country:' + id : null); });
     if (CW.Loop) CW.Loop.list(s).forEach(function (i) { if (i.st === 'on' && i.on > m.t) add('inv', 'Yatırım bitti: ' + CW.Loop.name(s, i), i.id ? 'country:' + i.id : 'invest'); else if (i.st === 'gone' && i.end > m.t && i.why !== 'inşaat durduruldu') add('inv', 'Yatırım elden çıktı: ' + CW.Loop.name(s, i) + ' (' + i.why + ')', i.id ? 'country:' + i.id : 'invest'); });
     O.list(s).forEach(function (o) { if (o.st === 'done' && o.end > m.t) add('order', 'Yakınlaşma emri bitti', 'orders'); });
     s.notes.forEach(function (n) { if (n.t > m.t && n.critical && n.kind === 'politics' && !/^decision:/.test(n.link || '')) add('crisis', n.title, n.link); });
+    if (R.length) late.forEach(function (d) { add('dec', 'Bekliyor: ' + d.title, 'decision:' + d.id); });
     return R;
   };
 
@@ -199,6 +214,8 @@
   };
   K.remove = function (s, id) { var n = (s.packs || []).length; s.packs = (s.packs || []).filter(function (p) { return p.id !== id; }); return s.packs.length < n ? CW.ok('Paket silindi.') : CW.fail('Paket bulunamadı'); };
   K.draft = function (p, id) { return { parties: ['SU', id], months: p.months, name: '', clauses: CW.deep(p.clauses).map(function (c) { ['from', 'to'].forEach(function (k) { if (c[k] === '*') c[k] = id; }); return c; }) }; };
+  // Seçimin yıllık bütçe dengesine etkisi (milyar ₽); over: açık, ekonominin TUNE.order.gapAsk payını bu seçim yüzünden aşıyor
+  K.impact = function (s, cost) { var g = s.econ.gdp * s.econ.P, b = (s.econ.budget || {}).bal || 0, a = b - cost; return { from: b, to: a, share: -a / g, over: cost > 0 && a < -T().gapAsk * g }; };
   // Ülke başına sonuç: imzadan önce kabul durumu, bedel ve ülkede zaten var olduğu için çıkan maddeler
   K.quote = function (s, p, id) {
     var full = K.draft(p, id), d = Dp.fitOffer(s, full); if (!d) return { ok: false, why: Dp.validate(s, full) || 'Uygun madde yok', cost: 0, skip: full.clauses.length };
@@ -207,7 +224,7 @@
     if (rest.length < d.clauses.length && rest.some(function (c) { return c.requires !== undefined; })) rest = d.clauses; d.clauses = rest;
     var v = Dp.validate(s, d); if (v) return { ok: false, why: v, cost: 0, skip: skip };
     var ev = Dp.evaluate(s, d)[id], worst = ev.items.concat((ev.mods || []).map(function (m) { return { v: m[1], why: m[0] }; })).sort(function (a, b) { return a.v - b.v; })[0];
-    return { ok: ev.accept, d: d, total: ev.total, cost: Dp.draftCost(s, d), skip: skip, why: ev.accept ? 'Kabul eder' : worst && worst.v < 0 ? worst.why + ' (' + CW.sgn(worst.v) + ')' : 'Kazancı yetersiz' };
+    var fo = O.foe(s, id); return { ok: ev.accept, foe: fo && fo.txt, d: d, total: ev.total, cost: Dp.draftCost(s, d), skip: skip, why: ev.accept ? 'Kabul eder' : worst && worst.v < 0 ? worst.why + ' (' + CW.sgn(worst.v) + ')' : 'Kazancı yetersiz' };
   };
   K.offer = function (s, pid, ids) {
     var p = K.get(s, pid); if (!p) return CW.fail('Paket seçin'); if (!ids || !ids.length) return CW.fail('En az bir ülke seçin'); var ok = [], no = [], cost = 0;

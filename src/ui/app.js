@@ -156,7 +156,8 @@
       U.figStrip(s, d) + '<p class="lead">' + E(d.text) + '</p>' + extra + '<div class="muted small">' + (d.critical ? 'Zaman bu dosya karara bağlanana kadar durdu.' : 'Son tarih: ' + CW.dateStr(d.deadline) + ' — süre dolarsa bakanlığın varsayılan önerisi uygulanır.') + '</div>' +
       (U.meetBtn && CW.Alliance && CW.Alliance.OPT[d.ev] ? '<div class="row">' + U.meetBtn('dec:' + d.id + ':' + Object.keys(CW.Alliance.OPT[d.ev])[0], 'Prezidyum\'u topla') + '</div>' : '') +
       opts.map(function (o, i) { return '<button class="opt' + (o.danger ? ' danger' : '') + '" data-a="choose" data-id="' + d.id + '" data-v="' + i + '"' + (o.why ? ' disabled' : '') + '>' + E(o.t) + (o.now ? '<small>Şimdi: ' + E(o.now) + '</small>' : '') + (o.later ? '<small>Uzun vadede: ' + E(o.later) + '</small>' : '') + (o.who ? '<small>Prezidyum\'da: ' + E(o.who) + '</small>' : '') + (o.why ? '<small>' + E(o.why) + '</small>' : '') + '</button>'; }).join('') + '</div></div>';
-    var rt = CW.Routine && CW.Routine.offer(s, d); // V0.10: rutin dosyayı devret
+    var rb = U.ruleBox ? U.ruleBox(s, d) : ''; if (rb) $('modal').querySelector('.opt').insertAdjacentHTML('beforebegin', rb); // V0.11.1: kalıcı kural
+    var rt = !rb && !(CW.Rules && CW.Rules.of(d)) && CW.Routine && CW.Routine.offer(s, d); // V0.10: rutin dosyayı devret
     if (rt) $('modal').querySelector('.body').insertAdjacentHTML('beforeend', '<div class="card small">Bu dosyaya son ' + rt.n + ' kez aynı cevabı verdiniz: <b>' + E(rt.a) + '</b>. ' + U.btn('Bundan sonra ' + rt.who + ' böyle yanıtlasın', 'routOn', { v: d.ev, id: d.id }, null, 'sm sec') + '</div>');
     $('modal').classList.add('open');
     s.notes.forEach(function (n) { if (n.link === 'decision:' + id) n.read = true; });
@@ -316,9 +317,11 @@
   H.reviewClose = function () { $('review').hidden = true; };
   H.reviewPref = function (el) { U.showReview = el.checked; try { localStorage.setItem('sogukSavas.review', el.checked ? '1' : '0'); } catch (e) { } };
   H.choose = function (el) {
+    var dc = U.s.decisions.filter(function (x) { return x.id === el.dataset.id; })[0], tick = dc && U.ruleTick && U.ruleTick[dc.id], rk = tick ? CW.Rules.learn(U.s, dc, +el.dataset.v) : null;
     var r = CW.Events.choose(U.s, el.dataset.id, +el.dataset.v);
     if (!r.ok) return U.toast(r.msg, 'bad');
     U.closeModal();
+    if (tick) { delete U.ruleTick[dc.id]; var rr = rk ? CW.Rules.set(U.s, rk, true, rk === 'renew' || rk === 'rival' ? 0 : +el.dataset.v) : CW.fail('Bu cevap kalıcı kural olamaz; yalnız bu dosya kapandı.'); if (rk) CW.Rules.month(U.s); U.toast(rr.msg, rr.ok ? 'good' : 'bad'); }
     if (r.draft) { U.draft = CW.deep(r.draft); U.draft.name = U.draft.name || ''; U.tab.dip = 'editor'; U.open('diplomacy'); }
     U.res(r);
     if (U.s.phase === 'over') return;
@@ -330,7 +333,7 @@
   H.routOn = function (el) { var r = CW.Routine.delegate(U.s, el.dataset.v); if (r.ok) { U.closeModal(); CW.Routine.month(U.s); } U.res(r); };
   H.routOff = function (el) { U.res(CW.Routine.recall(U.s, el.dataset.v)); };
   U.routBlock = function (s) {
-    if (!CW.Routine) return ''; var v = CW.Routine.view(s), h = '<h3>Bakanlığa devredilen dosyalar</h3>';
+    if (!CW.Routine) return ''; var v = CW.Routine.view(s), h = '<h3>Bakanlığa devredilen dosyalar</h3>'; if (!v.list.length && !v.log.length) return ''; // V0.11.1: yerini kalıcı kurallar aldı
     h += v.list.length ? v.list.map(function (x) { return '<div class="card small"><b>' + E(x.title) + '</b> · ' + E(x.who) + '<br>Cevap: ' + E(x.a) + ' <span class="muted">(' + x.n + ' dosya kapatıldı)</span> ' + U.btn('Yeniden bana sor', 'routOff', { v: x.ev }, null, 'sm sec') + '</div>'; }).join('') : '<p class="muted small">Devredilen dosya yok. Aynı rutin dosyaya iki kez üst üste aynı cevabı verirseniz karar penceresinde devretme düğmesi çıkar.</p>';
     if (v.log.length) h += '<details><summary class="small">Bakanlıkların kapattığı dosyalar</summary>' + v.log.map(function (l) { return '<div class="small"><span class="muted">' + CW.dateStr(l.t) + '</span> ' + E(l.txt) + '</div>'; }).join('') + '</details>';
     return h;

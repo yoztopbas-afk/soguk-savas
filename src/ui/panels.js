@@ -434,13 +434,13 @@
   };
   P.decisions = function (s) {
     if (!s.decisions.length) return { title: 'Karar Dosyaları', html: '<p class="muted">Bekleyen dosya yok.</p>' };
-    var h = s.decisions.slice().sort(function (a, b) { return (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || a.deadline - b.deadline; }).map(function (d) { return '<div class="card ' + (d.critical ? 'bad' : 'warn') + '"><div class="row"><b>' + E(d.title) + '</b><span class="sp"></span><span class="muted small">' + CW.dayStr(d.t, d.day) + '</span>' + (d.critical ? '<span class="pill red">kritik</span>' : '<span class="pill">son: ' + CW.dateStr(d.deadline) + '</span>') + '</div><div class="small">' + E(d.text) + '</div>' + U.inlineOpts(s, d) + '</div>'; }).join('');
+    var h = s.decisions.slice().sort(function (a, b) { return (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || a.deadline - b.deadline; }).map(function (d) { return '<div class="card ' + (d.critical ? 'bad' : 'warn') + '"><div class="row"><b>' + E(d.title) + '</b><span class="sp"></span><span class="muted small">' + CW.dayStr(d.t, d.day) + '</span>' + (d.critical ? '<span class="pill red">kritik</span>' : '<span class="pill">son: ' + CW.dateStr(d.deadline) + '</span>') + '</div><div class="small">' + E(d.text) + '</div>' + (U.ruleBox && !d.prop ? U.ruleBox(s, d) : '') + U.inlineOpts(s, d) + '</div>'; }).join('');
     return { title: 'Karar Dosyaları', html: h };
   };
   // ================= DOSYALAR =================
   P.files = function (s) {
     var T = U.tabs('files', [['dec', 'Karar dosyaları (' + s.decisions.length + ')'], ['warn', 'Erken uyarı (' + (CW.Warn ? CW.Warn.count(s) : 0) + ')'], ['notes', 'Bildirimler'], ['news', 'Dünya haberleri'], ['press', 'Dünya basını'], ['rep', 'Bakanlık raporları'], ['gloss', 'Kavramlar']]), h = T.html;
-    if (T.cur === 'dec') h += P.decisions(s).html + (U.routBlock ? U.routBlock(s) : '');
+    if (T.cur === 'dec') h += P.decisions(s).html + (U.ruleBlock ? U.ruleBlock(s) : '') + (U.routBlock ? U.routBlock(s) : '');
     if (T.cur === 'warn' && U.warnPanel) h += U.warnPanel(s);
     if (T.cur === 'notes') h += P.notes(s).html;
     if (T.cur === 'news') { U.tab.news = 'world'; h += P.news(s).html.replace(/^<div class="tabs">.*?<\/div>/, ''); }

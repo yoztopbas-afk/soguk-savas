@@ -89,7 +89,7 @@
     });
   };
   N.ACT = { full: 'uzat', lean: 'yardımsız uzat', sweet: 'ek teklifle uzat', end: 'bitsin' };
-  var act = function (s, i, v) {
+  var act = N.act = function (s, i, v) {
     var t = i.t;
     if (v === 'end') { if (i.can.full || i.can.lean || i.can.sweet) t.rn = { t: s.t, no: 1 }; return false; } // karşı taraf istemiyorsa, tutumu değişirse son raporda yeniden sorulur
     if (!i.can[v]) return false;

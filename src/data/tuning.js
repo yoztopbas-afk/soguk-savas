@@ -32,9 +32,11 @@
       reformMax: 0.1       // reform zaferi için en yüksek 12 aylık ortalama
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
+    rules: { rep: 1, state: 0.5, req: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
     order: { // V0.11.1: yakınlaşma emri (sim/orders.js) — KALİBRASYON
       visitMin: 2, gap: 6, // ziyaret bu kadar güven getirecekse yapılır; aynı ülkeyle anlaşmalar arası ay
       aidMax: 200, rival: 2, // yardım tavanı (mn $); yakın bir ülkenin bu kadar güven kaybı oyuncuya sorulur
+      gapAsk: 0.03, // paket seçimi bütçe açığını ekonominin bu payının üstüne çıkarıyorsa onay istenir
       patience: 12, minGain: 2 // bu kadar ay belirgin ilerleme yoksa emir sebebiyle biter
     },
     loop: { // V0.11.1: ana döngü (sim/loop.js)
