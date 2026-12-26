@@ -4,6 +4,10 @@
 
 İstek düzeltmeleri ve savunma riski. Bilgisayardaki gönderilmemiş yarım çalışma kullanılmaz; bu dal esas alınır. Ayrıntı: [V0.11.2_CHANGELOG.md](V0.11.2_CHANGELOG.md). Koşu [52013102141](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52013102141) temiz.
 
+## V0.11.2, dördüncü parça — 27 Aralık 2026 (`v0.11.2-devam`)
+
+ABD tarafında ihtiyaç, on yıllık yenileme, ret hafızası, güçlü ordu, Kuzey Vietnam düzeltmesi. main'e birleştirilmedi.
+
 ## V0.11.2, ikinci parça — 26 Aralık 2026 (`v0.11.2` dalında, onay bekliyor)
 
 Kim kime muhtaç: iki yönlü ihtiyaç, tek somut istek, söz, sebebi yazılı ayrılık. Ayrıntı ve ölçüm: [V0.11.2_CHANGELOG.md](V0.11.2_CHANGELOG.md). Savunma parçasına başlanmadı.

@@ -44,7 +44,7 @@
     var k = R.of(d); if (!k) return null; idx = +idx;
     if (k === 'renew') { var o = Ev.options(s, d)[idx]; return o && /^(Uzat|Hepsini uzat|Yardımsız uzat)/.test(o.t) ? k : null; }
     if (k === 'rival') { var p = Ev.options(s, d)[idx]; return p && /karşı teklif|karşıla|yetki ver/i.test(p.t) ? k : null; }
-    if (k === 'req') return idx <= 1 ? k : null;
+    if (k === 'req') return idx === 0 || idx === 1 && d.kind === 'proposal' ? k : null; // kısmi cevap "hep reddet" kuralına dönüşmez
     return OPT[k][idx] ? k : null;
   };
   // Verilen cevabın kuraldaki karşılığı (dosya kapanmadan önce okunur)

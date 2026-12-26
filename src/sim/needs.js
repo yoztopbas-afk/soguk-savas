@@ -242,15 +242,16 @@
     var nm = function (A) { return A.map(function (id) { return CW.cname(s, id); }).join(', '); };
     CW.note(s, 'diplomacy', 'Ortaklıkların yenilenmesi: ' + (ok.length + stay.length) + ' ülke sürdürdü' + (down.length ? ', ' + down.length + ' ülke ekonomik ortaklığa indi' : ''), [ok.length ? 'İsteği karşılananlar: ' + nm(ok) + '.' : '', stay.length ? 'Karşılıksız kalanlar: ' + nm(stay) + '.' : '', down.length ? 'Ekonomik ortaklığa inenler: ' + nm(down) + '.' : ''].filter(Boolean).join(' '), 'diplomacy'); return { ok: ok, stay: stay, down: down };
   };
+  var nTop = function (W) { return Math.max(1, Math.min(T().top, W.length - 1)); };
   var rSum = function (W) { return CW.Orders.needSum(W); };
   var rTop = function (s, W) { return W.slice().sort(function (a, b) { return N.our(s, b.id) - N.our(s, a.id) || (a.id < b.id ? -1 : 1); }); };
   CW.Events.DEFS.need_renew = { id: 'need_renew', cat: 'diplomacy', critical: false, repeat: true, calm: true, defIdx: 2, title: 'Ortaklıkların on yıllık yenilenmesi', cond: function () { return false; },
     text: function (s, x) { var W = N.renewList(s, x); return W.length ? 'Bu ortaklar size muhtaç değil ve ilişkiyi sürdürmek için yeni bir şey istiyor. ' + CW.Orders.needTxt(s, W) + ' Karşılanmayan ülke kendi karar verir: ' + rTop(s, W).slice(0, 6).map(function (w) { return CW.cname(s, w.id) + ' ' + N.stayTxt(s, w.id); }).join('; ') + '.' : 'Yenilenecek ortaklık kalmadı.'; },
     opts: function (s, x) {
-      var W = rTop(s, N.renewList(s, x)), top = W.slice(0, T().top), ids = function (L) { return L.map(function (w) { return w.id; }); }, fx = function (L) { return function (s2) { return N.fxOk(s2, { usd: CW.sum(L, function (w) { return w.a.usd; }) }) ? null : 'Döviz yetmiyor'; }; }, bal = function (L) { var m = CW.Packs.impact(s, CW.sum(L, function (w) { return w.a.rub; })); return 'Yıllık bütçe dengesi ' + CW.sgn(m.from, 1) + ' yerine ' + CW.sgn(m.to, 1) + ' milyar ₽ olur.'; };
+      var W = rTop(s, N.renewList(s, x)), top = W.slice(0, nTop(W)), ids = function (L) { return L.map(function (w) { return w.id; }); }, fx = function (L) { return function (s2) { return N.fxOk(s2, { usd: CW.sum(L, function (w) { return w.a.usd; }) }) ? null : 'Döviz yetmiyor'; }; }, bal = function (L) { var m = CW.Packs.impact(s, CW.sum(L, function (w) { return w.a.rub; })); return 'Yıllık bütçe dengesi ' + CW.sgn(m.from, 1) + ' yerine ' + CW.sgn(m.to, 1) + ' milyar ₽ olur.'; };
       return [
         { t: 'Hepsini karşıla (' + rSum(W) + ')', ok: fx(W), now: bal(W), later: 'Ortaklıklar on yıl daha sürer.', eff: function (s2, y) { var L = N.renewList(s2, y); N.renewDo(s2, L, ids(L)); } },
-        { t: 'Yalnız en gerekli ' + top.length + ' ülke: ' + top.map(function (w) { return CW.cname(s, w.id); }).join(', ') + ' (' + rSum(top) + ')', ok: fx(top), now: bal(top), later: 'Ötekiler kalma ihtimaline göre karar verir.', eff: function (s2, y) { var L = rTop(s2, N.renewList(s2, y)); N.renewDo(s2, L, ids(L.slice(0, T().top))); } },
+        { t: 'Yalnız en gerekli ' + (top.length > 1 ? top.length + ' ülke: ' : 'ülke: ') + top.map(function (w) { return CW.cname(s, w.id); }).join(', ') + ' (' + rSum(top) + ')', ok: W.length > 1 ? fx(top) : function () { return 'Tek ülke var'; }, now: bal(top), later: 'Ötekiler kalma ihtimaline göre karar verir.', eff: function (s2, y) { var L = rTop(s2, N.renewList(s2, y)); N.renewDo(s2, L, ids(L.slice(0, nTop(L)))); } },
         { t: 'Hiçbirini karşılama', now: 'Para harcanmaz.', later: 'Her ülke kalma ihtimaline göre karar verir; uzaklaşan ülke ekonomik ortak olarak kalır.', eff: function (s2, y) { N.renewDo(s2, N.renewList(s2, y), []); } }
       ];
     } };

@@ -282,6 +282,10 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 
 **Ölçüm:** en az 3 tohum ve 1961 kaydı, öncesi/sonrası. Eksiği kapatan ve kapatmayan oyuncu, tek ülkeye bağımlı ve çeşitli oyuncu, 1980'de biriken net para. Biriken paraya tavan konmaz, yalnız ölçülür. Bir çözüm her durumda en iyisiyse hata sayılır.
 
+### 13.4 On yıllık yenileme ve ret hafızası (karar, 27 Aralık 2026)
+- Muhtaç olmayan stratejik ortak ve müttefik on yılda bir yeni bir şey ister. Hepsi yılda en çok bir dosyada, toplam bedeliyle gelir; istek kuralına girer. Karşılanmayan ülke kalma ihtimaline göre ya sürdürür ya ekonomik ortaklığa iner.
+- Reddedilen istek on yıl dönmez; iki yıldan sonra yönetim değişir, savaş çıkar ya da güven belirgin artarsa dönebilir.
+
 ### 13.3 Savunma ve gerilim (karar, 27 Aralık 2026)
 
 - Zayıf savunma ancak gerilimle birlikte risktir (`s.prot` = zayıflık × gerilim, yıllar içinde birikir ve silinir). Gerilim 50'nin altında ve ABD ile silah sınırlama anlaşması yürürlükteyse düşük savunma güvenlidir.
@@ -289,3 +293,10 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 - Doğu Avrupa uydusu bu yüzden ayrılmaz; blok krizinde daha zor geri adım atar.
 - Washington krizde daha zor geri adım atar, pazarlık şansımız azalır; korumamızdan kuşku duyan ortağa daha iyi teklif götürür.
 - Bütçede savunma kaydırıcısının altında tek satır: risk düzeyi, sebebi, yaslanan ortaklar. Kaç ortak gideceğine sayı konmaz.
+- Güçlü ordu (savunma payı %9'un üstünde ve askerî denge lehimize) korunmak isteyen ortağa güven verir, krizde Washington'a daha kolay geri adım attırır. Bedeli para, yükselen gerilim ve Batı'nın birbirine sarılmasıdır.
+
+### 13.5 ABD tarafında ihtiyaç (karar, 27 Aralık 2026)
+**Önceki durum:** dört ölçüm oyununda 1985'e kadar hiçbir ülke ABD paktlarından ayrılmadı.
+- ABD önderliğindeki savunma paktlarının üyeleri için aynı hesap işler (`CW.UsNeeds`): Sovyet tehdidi, cephe hattı, savaş ve düşman komşu, Amerikan pazarı artırır; düşük gerilim, güçlü ekonomi, bağımsız politika isteği, Moskova ile iyi ilişki ve ABD'nin yıpratan savaşı azaltır. Sabit ülke listesi yoktur.
+- İhtiyaç bitince üç adım: Washington kendi bütçesinden öder → ülke mesafeli olur (bize yanaşması kolaylaşır) → en az beş yıl sonra pakttan ayrılabilir. İhtiyaç geri gelirse yeniden yaslanır.
+- ABD daha zengin, ortakları gönüllüdür: koparmak zordur ama imkânsız değildir. Oyuncuya dosya açılmaz; ülke ekranında tek satır ve adım değişince haber gelir.
