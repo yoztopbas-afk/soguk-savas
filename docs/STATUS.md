@@ -1,6 +1,12 @@
 # Durum (STATUS) — V0.11.2 (geliştiriliyor)
 
-## V0.11.2, birinci parça — 26 Aralık 2026 (`v0.11.2` dalında, onay bekliyor)
+## V0.11.2, ikinci parça — 26 Aralık 2026 (`v0.11.2` dalında, onay bekliyor)
+
+Kim kime muhtaç: iki yönlü ihtiyaç, tek somut istek, söz, sebebi yazılı ayrılık. Ayrıntı ve ölçüm: [V0.11.2_CHANGELOG.md](V0.11.2_CHANGELOG.md). Savunma parçasına başlanmadı.
+
+Koşu [51973148395](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51973148395): çalışan bütün işler geçti; birim 497/497, arayüz 108/108, tarih bantları iki takımda da 21/21. 1961 kaydı, 60 ay: 13 durma.
+
+## V0.11.2, birinci parça — 26 Aralık 2026 (`v0.11.2` dalında, onaylandı)
 
 Büyüyen sanayi mal ister: metal, tahıl ve uranyum ihtiyacı, eksik kartı ve üç çözüm. Ayrıntı ve ölçüm: [V0.11.2_CHANGELOG.md](V0.11.2_CHANGELOG.md).
 
