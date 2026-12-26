@@ -4,7 +4,11 @@
 
 Büyüyen sanayi mal ister: metal, tahıl ve uranyum ihtiyacı, eksik kartı ve üç çözüm. Ayrıntı ve ölçüm: [V0.11.2_CHANGELOG.md](V0.11.2_CHANGELOG.md).
 
-Birim 468/468, arayüz 102/102. Tarih bantları: 3, 21, 33 takımı 21/21; **5, 7, 11 takımı 19/21** (1989 ABD endeksi 2,43, alt sınır 2,58). 96 oyunluk karşılaştırmada iki sürüm arasında anlamlı fark bulunmadı; açık madde olarak duruyor.
+İkinci tur: metal eksiği inşaatları geciktirir ve rafları düşürür, inşaatlar metal ister, dış maden önerisi en az dörtte biri kapatır, ABD pahalı petrole zamanla uyum sağlar.
+
+Koşu [51962694880](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51962694880): çalışan bütün işler geçti; birim 476/476, arayüz 104/104, tarih bantları iki takımda da 21/21. 1961 kaydı, kurallar açık, 60 ay: 13 durma.
+
+**Bilinen zayıflık:** 1961 kaydında metal eksiği 1980'e kadar kapatılmazsa hiçbir ülke dörtte bir şartını taşıyamadığı için dış maden önerilmez; yerli madenler tek tek kurulur ve 1990'da hâlâ yaklaşık %19 eksik kalır.
 
 ## V0.11.1 — 25 Aralık 2026 (`main`'de; 26 Aralık 2026'da yayımlandı, [Release v0.11.1](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.1))
 

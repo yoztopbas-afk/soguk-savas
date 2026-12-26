@@ -40,11 +40,11 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 468 test (V0.11.2), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/run-tests.cjs          # 476 test (V0.11.2), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
 node tests/history.cjs            # 21 tarih bandı (GitHub'da 5,7,11 ve 3,21,33); herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (102 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (104 kontrol), JS hatası olmamalı
 python3 tests/ui-harita.py        # V0.11 harita: tıklama, küre, adlar, talep çerçevesi, yedek harita, görüntüler (41 kontrol)
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
@@ -117,7 +117,8 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.11.1 ticaret: blok üyeliği hacmi ya da dövizi azaltmaz; yakınlaşma toplam kazancı düşürmez (testi var).
 - V0.11.1 düşük savunma `Influence.prot` (`s.prot`, `TUNE.prot`): alan yalnız eşiğin altında oluşur; varsayılan oyunda hiç oluşmaz (testi var).
 - V0.11.1 sonuç ekranları `ui/resultui.js` yalnız okur: `Loop.finished`, `Loop.split`. Komşu tonları ve küçük ülke kuralı `MapLogic.shades/small/nameUp`; ton farkı lejanta yazılmaz.
-- V0.11.2 mal ihtiyacı `CW.Supply` (`sim/supply.js`, `s.econ.res`, `TUNE.supply`): ihtiyaç ekonomiden, yerli üretim yalnız yatırımdan gelir; `view/fixes/why` yalnız okur. Eksik yalnız yatırım verimini düşürür, üretimi kesmez. Uranyum `Supply.seen` olmadan hiçbir ekranda görünmez. Kart yalnız kalıcı ve büyük eksikte açılır. Katsayı değişince `[mal]`, tarih bandı şüphesinde `[bant]` ile ölçülür; tek oyunun 1990 değeri kanıt sayılmaz.
+- V0.11.2 mal ihtiyacı `CW.Supply` (`sim/supply.js`, `s.econ.res`, `TUNE.supply`): ihtiyaç ekonomiden, yerli üretim yalnız yatırımdan gelir; `view/fixes/why` yalnız okur. Eksik yatırım verimini düşürür, yurt içi yatırım, program ve silah projelerini geciktirir (`R.pace`, en az 0,4), kalıcıysa rafları düşürür (`R.goodsCut`); inşaatı durdurmaz, bedeli artırmaz. Süre her yerde `R.eta` ile yazılır. Dış maden önerisi eksiğin en az dörtte birini kapatır (`TUNE.loop.minCov`). Uranyum `Supply.seen` olmadan hiçbir ekranda görünmez. Kart yalnız kalıcı ve büyük eksikte açılır. Katsayı değişince `[mal]`, tarih bandı şüphesinde `[bant]` ile ölçülür; tek oyunun 1990 değeri kanıt sayılmaz.
+- V0.11.2 ABD'nin pahalı petrole uyumu `US.oilHit` (`TUNE.usoil`): petrol fiyatının ABD'ye etkisi yalnız buradan okunur. Tarih bandı saparsa önce rastgele olayın yılına bakılır (`tools/measure-us.cjs`); bant gevşetilmez.
 - V0.10.4 fotoğraflar `src/img/*.webp` (960 px, gömülü toplam en çok 1,2 MB); resimde yazı olmaz, orijinal PNG depoya konmaz.
 - V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
