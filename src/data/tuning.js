@@ -55,7 +55,7 @@
       metalOwn: 0.12, metalMax: 0.03,
       depWarn: 0.15,       // tek ülkenin tedarik payı bunu aşarsa uyarılır
       homeK: 2.2, homeMax: 0.22, /* yurt içi yatırımın ortalama yıllık getirisi bedelin bu payını aşamaz */ same: 0.82, crowd: 14, crowdKnee: 0.02,
-      size: 0.03, sizeMin: 60, sizeMax: 1800, usdShare: 0.35,
+      size: 0.03, sizeMin: 60, sizeMax: 1800, carry: 0.08, minCov: 0.25, /* eksik kartının dış önerisi: ülkenin taşıyabileceği en büyük tesis (GSYH payı), kapatması gereken en az pay */ usdShare: 0.35,
       badTerms: 0.6, terms: 0, buy: -15, seize: -40, buyout: 0.6,
       usWeight: 9, usFloor: 25, usInv: 40,
       oilSupply: 0.6, oilWorld: 9000, // dünya petrol ticareti, 1953 (milyon $)
@@ -72,7 +72,7 @@
       metalOwn: 2.1, kaz: 0.25, deplete: 0.02, metalTrade: 0.5, machPay: 0.8, // yerli metal, 1953 (ağır sanayi sermayesiyle büyür); Kazakistan payı; yatakların yıllık fakirleşmesi; ticaretle gelen malın metal payı; karşılığında ağır sanayiden eksilen makine
       plant: 0.06, plantGrow: 0.08, plantMax: 4, arms: 0.04, uranOwn: 0.05, uranSeen: 0.02, uranTrade: 0.04, uranBloc: { DDR: 0.04, CSK: 0.015 }, uranEnergy: 0.5,
       buy: 0.11, price: 1.2, // bakanlığın olağan alımı: ihtiyacın payı; dünya fiyatı çarpanı
-      months: 12, slack: 0.01, slowK: 2, slowMax: 0.3, elecSlow: 0.5, // eksiğin yumuşatma süresi; yatırım verimine etkisi ve tavanı; otomasyona yansıyan payı
+      months: 12, slack: 0.01, slowK: 2, slowMax: 0.3, elecSlow: 0.5, build: 0.14, paceK: 2.2, paceMax: 0.6, shelfK: 0.25, shelfMax: 0.06, // eksiğin yumuşatma süresi; yatırım verimine etkisi ve tavanı; otomasyona yansıyan payı; süren inşaatın metal payı, inşaat gecikmesi ve tavanı, raflara etkisi ve tavanı
       big: { metal: 0.04, grain: 0.06, uran: 0.08 }, lost: 0.03 // kartın açıldığı eksik; tedarikçi kaybı sayılan pay
     },
     fx: {

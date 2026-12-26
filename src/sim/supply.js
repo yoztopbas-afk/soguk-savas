@@ -22,9 +22,15 @@
   var plants = function (s) { var y = 0, f = function (t) { return Math.min(T().plantMax, 1 + T().plantGrow * Math.max(0, s.t - t) / 12); }; if (s.sci.done.indexOf('npp') >= 0) y += f(s.flags.nppT === undefined ? s.t : s.flags.nppT); if (s.flags.prog_nuclear !== undefined) y += f(s.flags.prog_nuclear); return y; };
   R.need = function (s, k) {
     var t = T(), x = s.econ.sec, th = Math.exp(-t.thrift * s.t / 12); // teknoloji ilerledikçe aynı üretim daha az metal ister
-    if (k === 'metal') { var el = s.sci.dif && s.sci.dif.computing !== undefined ? s.sci.dif.computing : s.sci.lvl.computing; return (t.heavy * x.heavy.out + t.defense * x.defense.out + t.elec * x.consumer.out * el) * th; }
+    if (k === 'metal') { var el = s.sci.dif && s.sci.dif.computing !== undefined ? s.sci.dif.computing : s.sci.lvl.computing; return (t.heavy * x.heavy.out + t.defense * x.defense.out + t.elec * x.consumer.out * el) * th + t.build * R.works(s); }
     if (k === 'uran') return t.plant * plants(s) + t.arms * ((s.nuke && s.nuke.su) || 0) / 10000;
     return E.foodNeed(s);
+  };
+  // Süren inşaatların yıllık gerçek harcaması (milyar ₽, 1953 fiyatı): yatırımlar, devlet programları, silah projeleri. Hepsi metal ister.
+  R.arms = function (d) { return !!(d && d.req && d.req.defense); };
+  R.works = function (s) {
+    var e = s.econ; return CW.sum(L.running(s), function (i) { return i.hold ? 0 : i.perR * 12 / e.P; }) + CW.sum(e.programs, function (p) { return p.cost || 0; }) +
+      CW.sum(s.sci.active, function (p) { var d = CW.Science.def(p.id); return R.arms(d) ? d.cost / d.months * 12 : 0; });
   };
   var home = function (s, k) { return CW.sum(L.list(s), function (i) { var d = L.HOME[i.k]; return !i.id && i.st === 'on' && i.cap && d && d.res === k ? i.cap * i.q * Math.exp(-T().deplete * (s.t - i.on) / 12) : 0; }); };
   R.own = function (s, k) {
@@ -58,6 +64,7 @@
       if (k !== 'grain') { var tr = CW.sum(F.rows, function (r) { return r.src === 'trade' && by[r.id] && (k === 'uran' ? L.RES.uran[r.id] <= CW.year(s.t) : r.k === k) ? r.v * F.k / 1000 / E.RUB_USD * R.tradeK(k) : 0; }); z.used = Math.min(tr, Math.max(0, need - own - (im - tr))); }
       z.need = need; z.own = own; z.im = im; z.buy = buy; z.by = by; // son ayın akışı
       var g = (k === 'grain' ? miss : miss - buy) / Math.max(1e-6, need); z.g += (g - z.g) / t.months; z.m = z.g >= t.big[k] ? z.m + 1 : z.g >= t.big[k] * 0.6 ? z.m : 0;
+      if (k === 'metal') { var tg = z.m >= 12 ? Math.min(t.shelfMax, t.shelfK * Math.max(0, z.g - t.slack)) : 0; z.raf = (z.raf || 0) + (tg - (z.raf || 0)) / 12; if (z.raf < 1e-4) z.raf = 0; }
       // tedarikçi kaybı: üç ay önce ihtiyacın belirgin bir payını veren ülkenin malı kesildiyse
       Object.keys(z.ref || {}).forEach(function (id) { if (z.ref[id] >= t.lost * need && (by[id] || 0) < z.ref[id] * 0.5) z.lost = { id: id, t: s.t, sh: CW.round(z.ref[id] / need, 3) }; });
       if (z.lost && (s.t - z.lost.t > 60 || (by[z.lost.id] || 0) >= z.lost.sh * need * 0.8)) delete z.lost;
@@ -74,6 +81,13 @@
   R.spare = function (s) { var z = s.econ.res && s.econ.res.metal; return !z || !(z.im > 0) ? 1 : CW.clamp((z.own + z.im - z.need) / z.im, 0, 1); };
   // Eksiği ticaretle kapatmanın bedeli: karşılığında verilen makine ağır sanayinin yatırımından eksilir (milyar ₽/yıl)
   R.machPay = function (s) { var Z = s.econ.res || {}; return T().machPay * ((Z.metal && Z.metal.used || 0) + (Z.uran && Z.uran.used || 0)); };
+  // İnşaat hızı (0,4–1): metal eksiği büyüdükçe yurt içi inşaat, program ve silah projesi yavaşlar, hiç durmaz. Taksit de aynı oranda yavaşlar; toplam bedel artmaz.
+  R.pace = function (s) { var z = s.econ.res && s.econ.res.metal; return z ? 1 - Math.min(T().paceMax, T().paceK * Math.max(0, z.g - T().slack)) : 1; };
+  // Kalan ayın takvimdeki karşılığı; yeni inşaat için de aynı hesap (dış tesis metal eksiğimizden etkilenmez)
+  R.eta = function (s, left, abroad) { return Math.ceil(left / (abroad ? 1 : R.pace(s))); };
+  R.lateTxt = function (x) { var n = Math.floor(x && x.late || 0); return n >= 1 ? n + ' ay gecikti: metal yetmiyor' : ''; };
+  // Metal eksiğinin elektronik ve ev aletleri üretiminden götürdüğü pay (aynı puan raflardan düşer)
+  R.goodsCut = function (s) { var z = s.econ.res && s.econ.res.metal; return z && z.raf || 0; };
   R.open = function (z) { return !!z && z.m >= 12; }; // kalıcı ve büyük
 
   // ---------- Okuma: neden, etki, çözüm ----------
@@ -104,10 +118,10 @@
   R.fixes = function (s, k) {
     var z = s.econ.res && s.econ.res[k], out = [], t = CW.TUNE.loop; if (!z) return out; var miss = missOf(z), u = L.flows(s).k / 1000 / E.RUB_USD, Dp = CW.Diplomacy, y = CW.year(s.t);
     var hk = { metal: 'mining', grain: 'irrig', uran: 'umine' }[k], fk = { metal: 'mine', grain: 'agro', uran: 'umine' }[k], q = L.quote(s, hk), v = q.cap || q.gain;
-    out.push({ kind: 'home', k: hk, name: q.name, rub: q.rub, usd: 0, months: q.months, cov: [v * q.q[0] / miss, v * q.q[1] / miss], risk: 'Dışarıya bağımlılık yaratmaz.', why: L.check(s, hk) });
+    out.push({ kind: 'home', k: hk, name: q.name, rub: q.rub, usd: 0, months: R.eta(s, q.months), late: R.eta(s, q.months) - q.months, cov: [v * q.q[0] / miss, v * q.q[1] / miss], risk: 'Dışarıya bağımlılık yaratmaz.', why: L.check(s, hk) });
     var A = Object.keys(L.RES[k]).filter(function (id) { var c = s.countries[id]; return c && c.alive && s.rel[id] && L.RES[k][id] <= y && !embargo(s, id); });
-    var B = A.filter(function (id) { return L.options(s, id).indexOf(fk) >= 0 && !L.check(s, fk, id); }).map(function (id) { var x = L.quote(s, fk, id); return { id: id, q: x, p: x.goods * (x.q[0] + x.q[1]) / 2 * (1 - x.riskV * 0.5) }; }).sort(function (a, b) { return b.p - a.p || (a.id < b.id ? -1 : 1); })[0];
-    if (B) out.push({ kind: 'for', k: fk, id: B.id, name: B.q.name, rub: B.q.rub, usd: B.q.usd, months: B.q.months, cov: [B.q.goods * B.q.q[0] * u / miss, B.q.goods * B.q.q[1] * u / miss], risk: 'Ülke riski: ' + B.q.risk + '. Ülke uzaklaşırsa mal kesilebilir.', why: null });
+    var B = A.filter(function (id) { return L.options(s, id).indexOf(fk) >= 0 && !L.check(s, fk, id); }).map(function (id) { var x = L.quote(s, fk, id), c0 = x.goods * x.q[0] * u / miss, big = c0 >= t.minCov ? 1 : t.minCov / Math.max(1e-6, c0) * 1.001; if (big > 1) { if (big > L.maxSize(s, fk, id)) return null; x = L.quote(s, fk, id, big); if (L.check(s, fk, id, big)) return null; } return { id: id, big: big, q: x, p: x.goods * (x.q[0] + x.q[1]) / 2 * (1 - x.riskV * 0.5) }; }).filter(function (x) { return x; }).sort(function (a, b) { return b.p - a.p || (a.id < b.id ? -1 : 1); })[0];
+    if (B) out.push({ kind: 'for', k: fk, id: B.id, big: B.big, name: B.q.name, rub: B.q.rub, usd: B.q.usd, months: B.q.months, cov: [B.q.goods * B.q.q[0] * u / miss, B.q.goods * B.q.q[1] * u / miss], risk: 'Ülke riski: ' + B.q.risk + '. Ülke uzaklaşırsa mal kesilebilir.', why: null });
     var D = L.deals(s), C = [];
     A.forEach(function (id) {
       if (s.rel[id].SU.trust < 0 || CW.World.atWar(s, id) || k !== 'uran' && L.good(s, id) !== k) return; var cur = D[id] ? L.volume(s, id, D[id].lv, D[id].ripe) : 0;
@@ -119,7 +133,7 @@
   };
   R.apply = function (s, k, kind) {
     var f = R.fixes(s, k).filter(function (x) { return x.kind === kind; })[0]; if (!f) return CW.fail('Bu çözüm artık yok'); if (f.why) return CW.fail(f.why);
-    if (kind !== 'trade') return L.start(s, f.k, f.id); var r = CW.Diplomacy.propose(s, f.d); return r.ok ? CW.ok(CW.cname(s, f.id) + ' ile ticaret anlaşması imzalandı. İki yılda tam hacme ulaşır.') : r;
+    if (kind !== 'trade') return L.start(s, f.k, f.id, f.big); var r = CW.Diplomacy.propose(s, f.d); return r.ok ? CW.ok(CW.cname(s, f.id) + ' ile ticaret anlaşması imzalandı. İki yılda tam hacme ulaşır.') : r;
   };
   // Karttaki mallar: kalıcı ve büyük eksikler, etkisi büyük olan önce
   R.view = function (s) {

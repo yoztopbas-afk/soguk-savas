@@ -239,4 +239,12 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 - Tahılı bakanlık önceden olduğu gibi dövizle alır. Tahıl eksiği büyümeyi değil kasayı, döviz bitince de rafları etkiler; kart bunu açıkça yazar.
 - Uranyumda Kazakistan 1956'dan, Doğu Almanya ve Çekoslovakya savaş sonrası ortak madenlerden katkı verir; uydu olmaktan çıkarlarsa bu mal kesilir.
 
+**Ek kurallar (karar, 26 Aralık 2026): etki küçüktü**
+- Metal eksiği yurt içi yatırımları, devlet programlarını ve silah projelerini geciktirir. Eksik büyüdükçe gecikme artar, inşaat hiç durmaz (hız en az %40). Taksit de aynı oranda yavaşlar; toplam bedel artmaz.
+- Süren her inşaat metal ihtiyacına eklenir (yıllık gerçek harcamanın %14'ü). Çok yatırım yapan daha çok metal ister.
+- Yatırım listesi "5 ay gecikti: metal yetmiyor" yazar. Yeni yatırımın bitişi, başlatmadan önce bugünkü gecikmeyle gösterilir.
+- Kalıcı eksik elektronik ve ev aletleri üretimini azaltır; rafları en çok 6 puan düşürür. Sebep raf dökümünde ayrı satırdır.
+- Dış tesis önerisi en kötü tahminde bile eksiğin dörtte birini kapatır. Gerekirse daha büyük tesis önerilir; ülke ekonomisi bunu taşıyamıyorsa öneri çıkmaz.
+- Yatırımcı oyuncu kartı 1960'larda görür; pasif oyuncu tarih bantlarında kalır.
+
 **Ölçüm:** en az 3 tohum ve 1961 kaydı, öncesi/sonrası. Eksiği kapatan ve kapatmayan oyuncu, tek ülkeye bağımlı ve çeşitli oyuncu, 1980'de biriken net para. Biriken paraya tavan konmaz, yalnız ölçülür. Bir çözüm her durumda en iyisiyse hata sayılır.

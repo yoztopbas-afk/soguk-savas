@@ -6,7 +6,7 @@
   var opt = function (s, k, id) {
     var q = L.quote(s, k, id), why = L.check(s, k, id), cls = q.risk === 'güvenli' ? 'pos' : q.risk === 'riskli' ? '' : 'neg';
     return '<div class="card invopt"><div class="row"><b>' + E(id ? L.FOR[k].name : L.HOME[k].name) + '</b><span class="sp"></span><span class="' + cls + '">' + E(q.risk) + '</span></div>' +
-      '<div class="small">Bedel: <b>' + E(L.rub(q.rub)) + (q.usd ? ' + ' + E(L.usd(q.usd)) : '') + '</b>, taksitle · bitiş ' + date(s.t + q.months) + '</div>' +
+      '<div class="small">Bedel: <b>' + E(L.rub(q.rub)) + (q.usd ? ' + ' + E(L.usd(q.usd)) : '') + '</b>, taksitle · bitiş ' + date(s.t + CW.Supply.eta(s, q.months, !!id)) + (!id && CW.Supply.eta(s, q.months) > q.months ? ' <b class="neg">(' + (CW.Supply.eta(s, q.months) - q.months) + ' ay gecikmeyle: metal yetmiyor)</b>' : '') + '</div>' +
       '<div class="small"><span class="muted">Kazandırır:</span> ' + E(q.gives) + '.</div><div class="small"><span class="muted">Bedeli:</span> ' + E(q.takes) + '</div>' +
       (q.dim < 0.99 ? '<div class="small muted">Aynı ' + (id ? 'ülkede' : 'alanda') + ' yakın zamanda yatırım var: getiri %' + CW.fmt((1 - q.dim) * 100) + ' düşük.</div>' : '') +
       '<div class="row">' + U.btn('Yatırımı başlat', 'invStart', { k: k, id: id || '' }, why, 'sm') + '</div></div>';
@@ -14,7 +14,7 @@
   var note = function (s) { var c = L.crowd(s), ld = L.load(s); return '<div class="small muted">Süren inşaatların yükü: ekonominin ' + CW.ek('%' + CW.fmt(ld * 100, 1), 'si') + '. ' + (c > 1.01 ? 'Aynı anda çok inşaat olduğu için yeni yatırım %' + CW.fmt((c - 1) * 100) + ' pahalı ve daha yavaş.' : 'Yeni yatırımın bedelini artırmıyor.') + ' Hazine yetmezse taksit kendiliğinden borçla ödenir.</div>'; };
   var line = function (s, i) {
     var st, d = L.def(i);
-    if (i.st === 'build') st = 'inşaat, bitiş ' + date(s.t + Math.ceil(i.left)) + (i.hold ? ' <b class="neg">durdu: ' + E(i.hold) + '</b>' : '');
+    if (i.st === 'build') st = 'inşaat, bitiş ' + date(s.t + CW.Supply.eta(s, i.left, !!i.id)) + (CW.Supply.lateTxt(i) ? ' <b class="neg">' + E(CW.Supply.lateTxt(i)) + '</b>' : '') + (i.hold ? ' <b class="neg">durdu: ' + E(i.hold) + '</b>' : '');
     else if (i.st === 'gone') st = '<span class="neg">' + E(i.why) + '</span> (' + date(i.end) + ')' + (i.sold ? ', ödenen ' + E(L.usd(i.sold)) : '');
     else st = (i.q >= 1.1 ? 'beklenenden iyi' : i.q >= 0.75 ? 'beklendiği gibi' : i.q >= 0.5 ? 'beklenenin altında' : 'verimsiz') + (i.terms ? ' · <b class="neg">şartlar ağırlaştı</b>' : '');
     var y = i.id ? L.yieldOf(s, i) : null, F = i.id ? L.usd : L.rub, now = i.st !== 'on' ? null : i.id ? y.goods + y.fx : L.homeNow(s, i), tot = i.id ? i.gotG + i.got : i.got;
@@ -63,7 +63,7 @@ h += U.tradeCountry(s, c);
       return '<div class="needrow"><div><b>' + E(v.name) + ':</b> ihtiyacın ' + CW.ek(pc(v.g), 'si') + ' karşılanamıyor. ' + E(v.why) + '</div><div class="small"><span class="muted">Etkisi:</span> ' +
         (v.k === 'grain' ? 'Büyümeyi doğrudan yavaşlatmaz; bakanlık açığı yılda ' + E(L.usd(v.usd)) + ' ödeyerek kapatıyor' + (s.econ.foodBal < 0.98 ? ', kalan açık rafları boşaltıyor' : '') + '.' : N.SECT[v.k] + ' yavaşlıyor, büyüme yılda <b class="neg">−' + CW.fmt(v.hit * 100, 2) + ' puan</b>. Bakanlığın olağan alımı ihtiyacın ' + CW.ek(pc(v.buy / v.need), 'sini') + ' karşılıyor (yılda ' + E(L.usd(v.usd)) + ').') + '</div>' +
         (P.length ? '<div class="small"><span class="muted">Yolda:</span> ' + P.map(function (p) { return E(p.name) + ' (' + date(p.end) + ')'; }).join(', ') + '; ' + cov([ps, ps]) + '.</div>' : '') +
-        N.fixes(s, v.k).map(function (f) { return '<div class="row needfix"><div style="flex:1"><b>' + E(f.name) + '</b> <span class="small">' + cov(f.cov) + '<br><span class="muted">Bedel:</span> ' + (f.kind === 'trade' ? 'yılda ' + E(L.usd(f.give)) + ' değerinde makine ve sanayi malı veririz' : E(L.rub(f.rub)) + (f.usd ? ' + ' + E(L.usd(f.usd)) : '') + ', taksitle') + ' · <span class="muted">Süre:</span> ' + (f.kind === 'trade' ? 'hemen başlar, 2 yılda tam hacim' : date(s.t + f.months)) + '<br>' + E(f.risk) + '</span></div>' + U.btn(f.kind === 'trade' ? 'İmzala' : 'Başlat', 'needFix', { v: v.k + ':' + f.kind }, f.why, 'sm') + '</div>'; }).join('') + '</div>';
+        N.fixes(s, v.k).map(function (f) { return '<div class="row needfix"><div style="flex:1"><b>' + E(f.name) + '</b> <span class="small">' + cov(f.cov) + '<br><span class="muted">Bedel:</span> ' + (f.kind === 'trade' ? 'yılda ' + E(L.usd(f.give)) + ' değerinde makine ve sanayi malı veririz' : E(L.rub(f.rub)) + (f.usd ? ' + ' + E(L.usd(f.usd)) : '') + ', taksitle') + ' · <span class="muted">Süre:</span> ' + (f.kind === 'trade' ? 'hemen başlar, 2 yılda tam hacim' : date(s.t + f.months) + (f.late > 0 ? ' (' + f.late + ' ay gecikmeyle)' : '')) + '<br>' + E(f.risk) + '</span></div>' + U.btn(f.kind === 'trade' ? 'İmzala' : 'Başlat', 'needFix', { v: v.k + ':' + f.kind }, f.why, 'sm') + '</div>'; }).join('') + '</div>';
     }).join('') + '</div>';
   };
   H.needFix = function (el) { var a = el.dataset.v.split(':'); U.res(CW.Supply.apply(U.s, a[0], a[1])); };

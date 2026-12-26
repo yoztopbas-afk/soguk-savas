@@ -222,9 +222,9 @@
       h += U.fcNote;
       h += Object.keys(CW.Economy.PROG).map(function (id) {
         var p = CW.Economy.PROG[id], act = e.programs.filter(function (x) { return x.id === id; })[0];
-        var st = act ? '<span class="pill red">Sürüyor: ' + Math.ceil(act.left) + ' ay</span>' : s.flags['prog_' + id] && id !== 'consumer' && id !== 'housing' ? '<span class="pill">Tamamlandı</span>' : btn('Başlat', 'prog', { v: id }, p.req && !p.req(s) ? 'Koşullar henüz oluşmadı' : null);
+        var st = act ? '<span class="pill red">Sürüyor: ' + CW.Supply.eta(s, act.left) + ' ay</span>' + (CW.Supply.lateTxt(act) ? ' <b class="neg small">' + E(CW.Supply.lateTxt(act)) + '</b>' : '') : s.flags['prog_' + id] && id !== 'consumer' && id !== 'housing' ? '<span class="pill">Tamamlandı</span>' : btn('Başlat', 'prog', { v: id }, p.req && !p.req(s) ? 'Koşullar henüz oluşmadı' : null);
         var can = !act && !(s.flags['prog_' + id] && id !== 'consumer' && id !== 'housing') && !(p.req && !p.req(s));
-        return '<div class="card"><b>' + p.name + '</b> <span class="muted small">' + p.months + ' ay · ' + p.cost + ' mlr ₽/yıl + ' + p.inv + ' mlr ₽ yatırım · devlet aygıtına yük 2</span><div class="small">' + p.desc + '</div>' + (can ? U.fcShort(CW.Forecast.program(s, id)) : '') + st + '</div>';
+        return '<div class="card"><b>' + p.name + '</b> <span class="muted small">' + CW.Supply.eta(s, p.months) + ' ay' + (!act && CW.Supply.eta(s, p.months) > p.months ? ' (metal yetmediği için ' + (CW.Supply.eta(s, p.months) - p.months) + ' ay gecikmeyle)' : '') + ' · ' + p.cost + ' mlr ₽/yıl + ' + p.inv + ' mlr ₽ yatırım · devlet aygıtına yük 2</span><div class="small">' + p.desc + '</div>' + (can ? U.fcShort(CW.Forecast.program(s, id)) : '') + st + '</div>';
       }).join('');
     }
     if (T.cur === 'det') {
