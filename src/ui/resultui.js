@@ -27,7 +27,7 @@
     el.innerHTML = '<header><h2>Savaş bitti</h2><button class="x sm" data-a="reviewClose" title="Kapat">' + CW.ICON('close', 14) + '</button></header><div class="rs">' + h + '</div>'; el.hidden = false;
   };
   U.hook('preAdvance', function (x) { x.war0 = U.s ? U.s.wars.filter(function (w) { return w.active; }).map(function (w) { return w.id; }) : []; });
-  U.hook('postAdvance', function (x) { var s = U.s; if (!s || s.phase !== 'play') return; var W = s.wars.filter(function (w) { return !w.active && x.war0.indexOf(w.id) >= 0 && ours(s, w); }); if (!W.length) return; if (U.auto) U.stopAuto(); U.warCardEnd(s, W); });
+  U.hook('postAdvance', function (x) { var s = U.s; if (!s || s.phase !== 'play' || !x || !x.war0) return; var W = s.wars.filter(function (w) { return !w.active && x.war0.indexOf(w.id) >= 0 && ours(s, w); }); if (!W.length) return; if (U.auto) U.stopAuto(); U.warCardEnd(s, W); });
 
   // ---------- Bütçe: kalıcı denge ve geçici yük ----------
   U.splitBlock = function (s) {
