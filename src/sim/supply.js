@@ -13,8 +13,8 @@
   // Doğrulanmış uranyum merkezlerinin ülkeleri ve yılları (docs/BOLGE_DOGRULAMA_0.11.md)
   L.RES.uran = { DDR: 1947, CSK: 1945, CAN: 1955, NER: 1971, NAM: 1976 };
   // cap: bedelin her milyar ₽'sine yılda kaç milyar ₽ değerinde mal. Sermaye payı düşüktür (kK): asıl getirisi maldır.
-  L.HOME.mining = { name: 'Maden ve metalurji kombinası', sec: 'heavy', kK: 0.5, base: 2.6, months: 48, q: [0.6, 1.3], res: 'metal', cap: 0.085, risk: 'riskli', gives: 'Norilsk ve Cezkazgan\'da metal üretimi', takes: 'Pahalı ve yavaş; yataklar yıllar içinde fakirleşir.' };
-  L.HOME.irrig = { name: 'Sulama ve tahıl siloları', sec: 'agri', kK: 1, base: 2.2, months: 36, q: [0.7, 1.2], res: 'grain', risk: 'riskli', gives: 'tahıl üretimi', takes: 'Kötü hasadı önlemez, yalnız tabanı yükseltir.' };
+  L.HOME.mining = { met: 0.2, name: 'Maden ve metalurji kombinası', sec: 'heavy', kK: 0.5, base: 2.6, months: 48, q: [0.6, 1.3], res: 'metal', cap: 0.085, risk: 'riskli', gives: 'Norilsk ve Cezkazgan\'da metal üretimi', takes: 'Pahalı ve yavaş; yataklar yıllar içinde fakirleşir.' };
+  L.HOME.irrig = { met: 0.2, name: 'Sulama ve tahıl siloları', sec: 'agri', kK: 1, base: 2.2, months: 36, q: [0.7, 1.2], res: 'grain', risk: 'riskli', gives: 'tahıl üretimi', takes: 'Kötü hasadı önlemez, yalnız tabanı yükseltir.' };
   L.HOME.umine = { name: 'Uranyum madeni', sec: 'energy', kK: 0.4, base: 0.9, months: 42, q: [0.6, 1.3], res: 'uran', cap: 0.045, risk: 'riskli', gives: 'Kazakistan\'da uranyum üretimi', takes: 'Yalnız santral ve silah programı sürerse işe yarar.', when: function (s) { return R.seen(s, 'uran'); } };
   L.FOR.umine = { name: 'Uranyum madeni', g: 'uran', need: 'uran', size: 0.25, months: 36, ret: 0.17, fx: 0.02, risk: 0.05, when: function (s) { return R.seen(s, 'uran'); } };
 
@@ -29,7 +29,7 @@
   // Süren inşaatların yıllık gerçek harcaması (milyar ₽, 1953 fiyatı): yatırımlar, devlet programları, silah projeleri. Hepsi metal ister.
   R.arms = function (d) { return !!(d && d.req && d.req.defense); };
   R.works = function (s) {
-    var e = s.econ; return CW.sum(L.running(s), function (i) { return i.hold ? 0 : i.perR * 12 / e.P; }) + CW.sum(e.programs, function (p) { return p.cost || 0; }) +
+    var e = s.econ; return CW.sum(L.running(s), function (i) { return i.hold ? 0 : i.perR * 12 / e.P * (i.id ? 1 : L.HOME[i.k].met || 1); }) + CW.sum(e.programs, function (p) { return p.cost || 0; }) +
       CW.sum(s.sci.active, function (p) { var d = CW.Science.def(p.id); return R.arms(d) ? d.cost / d.months * 12 : 0; });
   };
   var home = function (s, k) { return CW.sum(L.list(s), function (i) { var d = L.HOME[i.k]; return !i.id && i.st === 'on' && i.cap && d && d.res === k ? i.cap * i.q * Math.exp(-T().deplete * (s.t - i.on) / 12) : 0; }); };

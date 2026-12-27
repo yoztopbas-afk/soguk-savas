@@ -14,15 +14,16 @@
     rival: { name: 'Washington\'un ortaklara teklifini karşıla', unit: 'milyon $', done: 'Washington teklifi', note: 'Sınıra kadar karşı teklif verilir, sınırı aşan ülke size sorulur. Önerilen sınır döviz rezervinin dörtte birini aşmaz. Dosyadaki "Bakanlığa yetki ver" seçeneği bu kuralı açar.' },
     rep: { name: 'Cumhuriyet taleplerini karşıla', unit: 'milyar ₽', done: 'cumhuriyet talebi', note: 'Bölgesel yatırım istekleri kabul edilir. Prezidyum\'da temsil isteği siyasi olduğu için yine size gelir.' },
     state: { name: 'Yeni bağımsız devletin başvurusunu kabul et', unit: 'milyar ₽', done: 'yeni devlet başvurusu', note: 'Beş yıllık kalkınma yardımı verilir.' },
+    home: { name: 'İç yatırım önerilerini bakanlık seçsin', unit: 'milyar ₽', done: 'yatırım önerisi', note: 'Bakanların önerilerinden yıllık sınıra sığanlar sırayla başlatılır; hiçbiri sığmazsa dosya size gelir.' },
     wait: { name: 'Acil olmayan dosyalar birlikte gelsin', done: 'dosya', pace: 1, note: '"Önemliye kadar" ilerlerken acil olmayan dosya son tarihine bir ay kala durdurur; o ana kadar gelenler birlikte sunulur. Hiçbir dosya sizin yerinize cevaplanmaz. Kritik dosya, kriz ve müttefikinizin savaşı yine hemen durdurur.' },
     req: { name: 'Kredi, silah ve yardım isteklerini kabul et', unit: 'milyar ₽', done: 'ülke isteği', note: 'Para istemeyen ticaret teklifleri de imzalanır; bize muhtaç ülkelerin şartsız yakınlaşma başvuruları kabul edilir; on yıllık yenileme isteği sınıra ve dövize sığdıkça karşılanır, sığmayan ülke kendi karar verir. Savaşta müttefikimizin düşmanı olan ülke yine size sorulur.' }
   };
-  var REQ = { aid: 1, credit: 1, arms: 1, tradeW: 1 }, OPT = { renew: { 0: 'yardım da sürsün', 1: 'yardımsız uzat' }, rep: { 0: 'yatırım programı', 1: 'özerklik', 2: 'dil ve kültür hakları', 3: 'reddet' }, state: { 0: 'kalkınma yardımı', 1: 'burs ve kültür', 2: 'silah ve danışman', 3: 'ilişki kurma' } };
+  var REQ = { aid: 1, credit: 1, arms: 1, tradeW: 1 }, OPT = { home: { 0: 'bakanlık seçer' }, renew: { 0: 'yardım da sürsün', 1: 'yardımsız uzat' }, rep: { 0: 'yatırım programı', 1: 'özerklik', 2: 'dil ve kültür hakları', 3: 'reddet' }, state: { 0: 'kalkınma yardımı', 1: 'burs ve kültür', 2: 'silah ve danışman', 3: 'ilişki kurma' } };
   // Bu dosya hangi kurala girer?
   R.of = function (d) {
     if (!d || d.critical) return null;
     if (d.kind === 'proposal') return d.prop && REQ[d.prop.kind] ? 'req' : null;
-    return { treaty_renew: 'renew', rival_dossier: 'rival', rival_offer: 'rival', us_rival: 'rival', republic_demand: 'rep', africa_new_state: 'state', need_apply: 'req', need_renew: 'req' }[d.ev] || null;
+    return { treaty_renew: 'renew', rival_dossier: 'rival', rival_offer: 'rival', us_rival: 'rival', republic_demand: 'rep', africa_new_state: 'state', need_apply: 'req', need_renew: 'req', home_offer: 'home' }[d.ev] || null;
   };
   var on = function (s) { return (s.rules && s.rules.on) || {}; };
   R.get = function (s, k) { if (k === 'rival') { var f = s.fa && s.fa.rival; return f && f.mode === 'auto' && f.all ? { i: 0, cap: f.cap } : null; } return on(s)[k] || null; };
@@ -60,6 +61,7 @@
   var foe = function (s, id) { return CW.Orders && CW.Orders.foe(s, id); };
   var FREE = { trade: 1, clearing: 1, cultural: 1, nonaggression: 1 };
   var DO = {
+    home: function (s, d, o, u) { var HI = CW.HomeInv, sum = 0, nm = []; HI.offers(s).forEach(function (x) { var v = HI.view(s, x); if (u + sum + v.year > o.cap + 1e-9 || !HI.start(s, x).ok) return; sum += v.year; nm.push(v.title); }); if (!nm.length && HI.offers(s).length) return; gone(s, d); count(s, 'home', 1, sum); log(s, d.title + ': ' + (nm.length ? nm.join(', ') + ' (yılda ' + rub(sum) + ')' : 'sınıra sığan öneri yok')); },
     renew: function (s, d, o) {
       var left = [], n = 0, names = [], cut = [], ends = [];
       N.items(s, d.ctx).forEach(function (i) {

@@ -49,6 +49,7 @@
       if (CW.Routine) CW.Routine.month(s); // V0.10: devredilen rutin dosyalar
       CW.Economy.computeBudget(s);
       if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); }
+      if (CW.HomeInv) CW.HomeInv.month(s); // V0.11.3
       if (CW.Loop) CW.Loop.month(s); // V0.11.1 // V0.9.7: rapor ve istatistik bakanlık harcamasından sonra
       if (CW.Needs) CW.Needs.month(s); // V0.11.2: kim kime muhtaç
       if (CW.UsNeeds) CW.UsNeeds.month(s); // V0.11.2: ABD tarafında aynı kural

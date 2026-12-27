@@ -3340,6 +3340,21 @@ T('V0.11.3 çalışma isteği: refah üretimi ve bilimi artırır, hoşnutsuzluk
 T('V0.11.3 hasat: belirgin değişim sebebiyle bildirilir; tahmin kopyası bildirim üretmez', () => {
   const s = oz(), n = s.notes.length; s.econ.harvest = 1; Object.values(s.reps).forEach(r => { r.harvest = 0.9; }); const c = CW.Forecast.clone(s), cn = c.notes.length; CW.Economy.month(c); CW.Economy.month(s); const x = s.notes.find(y => /hasat zayıf/.test(y.title)); return { ok: !!x && /Sebep hava/.test(x.text) && c.notes.length === cn, info: x && x.text };
 });
+T('V0.11.3 iç yatırım: en çok üç farklı öneri; yeri, isteyeni, karşı çıkanı ve sonucu yazar; önerinin seçimi durumu değiştirmez', () => {
+  const HI = CW.HomeInv, s = oz(), h = JSON.stringify(s), A = HI.offers(s), V = A.map(o => HI.view(s, o)); const same = JSON.stringify(s) === h;
+  const only = Object.keys(s.reps).filter(i => HI.fit(s, 'oilfield', s.reps[i]) > 0);
+  return { ok: same && A.length >= 2 && A.length <= 3 && new Set(A.map(o => o.k)).size === A.length && new Set(A.map(o => o.r)).size === A.length && V.every(v => /istiyor/.test(v.who) && v.year > 0 && /refah/.test(v.local)) && only.includes('AZE') && !only.includes('EST'), info: V.map(v => v.title).join('; ') };
+});
+T('V0.11.3 iç yatırım: küçük cumhuriyete küçük tesis; bitince bölgenin refahı ve güveni artar, çeşit eksiği azalır; durdurmak güven kaybettirir', () => {
+  const HI = CW.HomeInv, L = CW.Loop, s = oz(); s.t = 120; s.econ.treasury = 50; const a = L.quote(s, 'elec', null, 1, 'LVA'), b = L.quote(s, 'elec', null, 1, 'UKR'), r = s.reps.LVA; r.nat = 60; r.autonomy = 0; const v0 = CW.Economy.variety(s), w0 = r.wealth, g0 = HI.start(s, { k: 'elec', r: 'LVA' }), t0 = r.trust, n0 = r.nat, i = L.list(s)[L.list(s).length - 1]; i.q = 1; i.left = 0.01; L.month(s);
+  const v1 = CW.Economy.variety(s), ok1 = i.st === 'on' && r.wealth > w0 + 0.02 && r.trust > t0 && r.nat > n0 && v1 < v0; const z = oz(); z.t = 120; z.reps.LVA.nat = 60; z.reps.LVA.autonomy = 1; const nat2 = HI.local(z, 'elec', 'LVA').nat; HI.start(z, { k: 'housing', r: 'LVA' }); const t1 = z.reps.LVA.trust; L.cancel(z, L.list(z)[L.list(z).length - 1].uid);
+  return { ok: g0.ok && a.rub < b.rub * 0.6 && ok1 && nat2 < 0 && z.reps.LVA.trust < t1 && /Letonya/.test(L.name(s, i)), info: g0.msg + ' çeşit eksiği ' + v0.toFixed(3) + ' → ' + v1.toFixed(3) };
+});
+T('V0.11.3 iç yatırım dosyası: iki yılda bir gelir, bakanlık bütçe kaldırmıyorsa başlatmaz, kuralla sınıra kadar başlar', () => {
+  const HI = CW.HomeInv, L = CW.Loop, n = s => L.list(s).filter(i => !i.id).length, s = oz(); s.crisis = null; s.homeT = s.t - 24; HI.month(s); const d = s.decisions.find(x => x.ev === 'home_offer'); HI.month(s); const tek = s.decisions.filter(x => x.ev === 'home_offer').length; if (!d) return { ok: false, info: 'dosya yok' };
+  s.econ.budget.bal = -0.2 * s.econ.gdp * s.econ.P; const n0 = n(s); CW.Events.choose(s, d.id, 0); const yok = n(s) === n0; s.t += 12; HI.month(s); const erken = !s.decisions.some(x => x.ev === 'home_offer'); s.t += 12; CW.Rules.set(s, 'home', 5, 0); HI.month(s); CW.Rules.month(s); const u = CW.Rules.used(s, 'home').v;
+  return { ok: tek === 1 && yok && erken && n(s) > n0 && u > 0 && u <= 5 && !s.decisions.some(x => x.ev === 'home_offer'), info: (n(s) - n0) + ' yatırım, yılda ' + u.toFixed(2) };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

@@ -1,5 +1,9 @@
 # Durum (STATUS) — V0.11.3 (geliştiriliyor)
 
+## V0.11.3, ikinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
+
+Somut iç yatırım: yer, isteyen, karşı çıkan, bölgeye etkisi, iki yılda bir öneri dosyası. Hızlı testler 481/481.
+
 ## V0.11.3, birinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
 
 Refahın karşılığı: çalışma isteği ve hasat bildirimi. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md). V0.11.2 ayrı dalda (`v0.11.2-devam`, 747cff8) yayın bekliyor.
