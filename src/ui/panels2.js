@@ -195,7 +195,13 @@
     return h;
   };
   H.watch = function (el) { U.res(CW.Intel.watch(U.s, el.dataset.v)); };
-  H.dipAct = function (el) { var k = el.dataset.k; if ((k === 'coup' || k === 'release') && !U.conf('Bu stratejik bir karar. Emin misiniz?')) return; U.res(Dp.act(U.s, k, el.dataset.v)); };
+  H.dipAct = function (el) { var k = el.dataset.k; if ((k === 'coup' || k === 'release') && !U.conf('Bu stratejik bir karar. Emin misiniz?')) return; if (k === 'visit') return U.res(U.visitAll(U.s, el.dataset.v)); U.res(Dp.act(U.s, k, el.dataset.v)); };
+  // Ziyaretin azalan etkisi bitene kadar tek tıkta sürer: eskiden aynı düğmeye üç kez basmak gerekiyordu
+  U.visitAll = function (s, id) {
+    var c = s.countries[id], n = 0, g = 0, r, v; while (n < 6 && (v = Dp.visitFx(s, c)).gain) { r = Dp.act(s, 'visit', id); if (!r.ok) return n ? CW.ok(c.name + ' ile yoğun temas.') : r; g += v.gain; n++; }
+    return n ? CW.ok(c.name + ' ile yoğun temas: ' + n + ' görüşme, güven +' + CW.fmt(g, 1) + '. Yeni görüşmeler altı ay sonra yeniden etkili olur.') : Dp.act(s, 'visit', id);
+  };
+  U.visitSum = function (c) { var f = { flags: { visits: ((c.flags || {}).visits || []).slice() } }, g = 0, n = 0, v; while (n < 6 && (v = Dp.visitFx(U.s, f)).gain) { g += v.gain; f.flags.visits.push(U.s.t); n++; } return { n: n, g: g }; };
   H.status = function (el) { var k = el.dataset.k; if ((k === 'soviet' || k === 'satellite') && !U.conf('Bu egemenlik değişikliği stratejik bir karardır. Teklif edilsin mi?')) return; U.res(CW.Needs && ['econ', 'strategic', 'ally'].indexOf(k) >= 0 ? CW.Needs.propose(U.s, el.dataset.v, k, false, el.dataset.w || null) : Dp.proposeStatus(U.s, el.dataset.v, k)); };
   H.wantAsk = function (el) { U.res(CW.Needs.want(U.s, el.dataset.v, el.dataset.w)); };
   H.orgInv2 = function (el) { U.res(Dp.inviteOrg(U.s, el.dataset.k, el.dataset.v)); };
@@ -215,7 +221,7 @@
     var h = U.warCard(s, w), SN = CW.Military.sideName, A = E(SN(s, w, 1)), B = E(SN(s, w, -1));
     var nm = function (ids) { return ids.map(function (x) { return CW.cname(s, x); }).join(', '); };
     h += '<div class="grid3">' + kpi('Durum', w.active ? (w.months + '. ay') : ('Bitti: ' + ({ A: A + ' kazandı', B: B + ' kazandı', ceasefire: 'ateşkes' }[w.result]))) + kpi('Moral: ' + A + ' / ' + B, CW.fmt(w.moraleA * 100) + ' / ' + CW.fmt(w.moraleB * 100)) + kpi('Güç payı: ' + A, CW.pct(w.ratio || 0.5, 0)) + kpi('Kayıplar: ' + A + ' / ' + B, CW.fmt(w.cas.a, 0) + ' / ' + CW.fmt(w.cas.b, 0)) + kpi('Sovyet kayıpları (bin)', CW.fmt(w.cas.su, 1)) + kpi('Yıllık maliyet', CW.fmt(CW.Military.suCost(s, w), 1) + ' mlr ₽') + kpi('Sovyet desteği', w.suSide ? (w.suSide > 0 ? A : B) + ': ' + CW.Military.LEVELS[w.suLevel] : 'Yok') + kpi('ABD desteği', w.usSide ? (w.usSide > 0 ? A : B) + ': ' + CW.Military.LEVELS[w.usLevel] : 'Yok') + kpi('ABD ile gerilim riski', w.usLevel >= 4 && w.suLevel >= 4 ? 'Çok yüksek' : w.usLevel >= 3 ? 'Yüksek' : 'Orta') + '</div>';
-    h += '<h3>Cephe (bölge kontrolü)</h3>' + w.terr.map(function (t) { return '<div class="small">' + E(U.terrName(s, t.id)) + ' — ' + E(CW.cname(s, w.a[0])) + ' tarafının kontrolü %' + CW.fmt(t.ctrl * 100) + '</div>' + bar(t.ctrl * 100, 100); }).join('') + '<div class="muted small">Haritada kesikli çizgi bu kontrol oranından çizilir; ok, son ayın ilerleme yönünü gösterir.</div>' + btn('Haritada göster', 'focus', { v: w.terr[0] ? w.terr[0].id : '' }, null, 'sm sec');
+    h += '<h3>Cephe (bölge kontrolü)</h3>' + w.terr.map(function (t) { return '<div class="small">' + E(U.terrName(s, t.id)) + ' — ' + E(CW.cname(s, w.a[0])) + ' tarafının kontrolü %' + CW.fmt(t.ctrl * 100) + '</div>' + bar(t.ctrl * 100, 100); }).join('') + '<div class="muted small">' + (w.out ? '<b>' + E(w.out) + '</b> ' : 'Bir taraf bölgenin %94\'ünü alınca ya da karşı tarafın morali %10\'un altına inince savaş biter. ') + 'Haritada kesikli çizgi bu kontrol oranından çizilir; ok, son ayın ilerleme yönünü gösterir.</div>' + btn('Haritada göster', 'focus', { v: w.terr[0] ? w.terr[0].id : '' }, null, 'sm sec');
     h += '<div class="muted small">İkmal ve moral: ' + A + ' ' + (w.moraleA > 0.5 ? 'iyi' : w.moraleA > 0.3 ? 'zayıflıyor' : 'çöküşte') + ', ' + B + ' ' + (w.moraleB > 0.5 ? 'iyi' : w.moraleB > 0.3 ? 'zayıflıyor' : 'çöküşte') + '. Taraflar ve destekçileri: ' + E(nm(w.a.concat(w.supA))) + ' — ' + E(nm(w.b.concat(w.supB))) + '.</div>';
     if (w.active) h += '<h3>Genelkurmay seçenekleri</h3>' + CW.Military.options(s, w).map(function (o) { return '<button class="opt" data-a="warOpt" data-id="' + w.id + '" data-v="' + o.id + '">' + E(o.name) + (o.desc ? '<small>' + E(o.desc) + '</small>' : '') + '</button>'; }).join('');
     return { title: w.name, html: h };

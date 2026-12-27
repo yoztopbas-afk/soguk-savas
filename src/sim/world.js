@@ -71,8 +71,7 @@
     if (arms) mi.push(['Askerî anlaşmalar', arms * 15]);
     if (c.bases.indexOf(sp) >= 0) mi.push(['Askerî üs', 15]);
     // Tehdit algısı
-    var nb = W.proximity(s, cid, sp); var ratio = su ? s.countries.SU.mil / Math.max(1, s.us.mil) : s.us.mil / Math.max(1, s.countries.SU.mil);
-    if (nb) th.push(['Coğrafi yakınlık ve askerî güç', nb * CW.clamp(ratio, 0.5, 1.5)]);
+    var nb = W.nearPart(s, cid, sp); if (nb) th.push(['Coğrafi yakınlık ve askerî güç', nb]);
     if (su && nb && CW.orient(s, cid) < 0) { var fr = CW.Influence.shield(s); if (fr > 0.05) th.push(['Sovyet silahlanması', CW.TUNE.prot.strongFear * fr]); }
     var rep = (ix ? (ix.rep[sp] || 0) : M.reputation(s, sp)) * 0.25; if (rep > 0.5) th.push(['Saldırganlık sicili (dünya geneli)', Math.min(25, rep)]);
     var direct = -(ix ? (ix.neg[cid + '|' + sp] || 0) : CW.sum(s.memory.filter(function (m) { return m.a === cid && m.b === sp && NEG[m.type]; }), function (m) { return m.mag * M.weight(s, m); })) * 0.5;
@@ -83,6 +82,7 @@
     var sumv = function (a) { return CW.sum(a, function (x) { return x[1]; }); };
     return { trust: tr, econ: ec, mil: mi, threat: th, T: { trust: CW.clamp(sumv(tr), -100, 100), econ: CW.clamp(sumv(ec), 0, 100), mil: CW.clamp(sumv(mi), 0, 100), threat: CW.clamp(sumv(th), 0, 100) } };
   };
+  W.nearPart = function (s, cid, sp) { var a = Math.max(1, s.us.mil), b = Math.max(1, s.countries.SU.mil); return W.proximity(s, cid, sp) * CW.clamp(sp === 'SU' ? s.countries.SU.mil / a : s.us.mil / b, 0.5, 1.5); };
   W.proximity = function (s, cid, sp) {
     var c = s.countries[cid]; if (!c) return 0;
     if (sp === 'SU') {

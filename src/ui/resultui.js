@@ -19,6 +19,16 @@
   U.hook('preAdvance', function (x) { x.inv0 = U.s ? U.s.t : 0; });
   U.hook('postAdvance', function (x) { var s = U.s; if (!s || s.phase !== 'play') return; var R = L.finished(s, x.inv0); if (!R.length) return; if (U.auto && !U.until) U.stopAuto(); U.invCard(R); });
 
+  // ---------- Biten savaş: desteklediğimiz ya da ortağımızın savaşı ----------
+  var ours = function (s, w) { return !!w.suSide || w.a.concat(w.b).some(function (id) { var c = s.countries[id]; return id === 'SU' || c && (Dp.RANK[c.suStatus] || 0) >= 2; }); };
+  U.warCardEnd = function (s, W) {
+    var el = $('review'), h = W.map(function (w) { return '<div class="card"><b>' + E(w.name) + '</b><div>' + E(w.out || 'Savaş sona erdi.') + '</div><div class="row">' + btn('Savaşın dökümü', 'openWar', { id: w.id }, null, 'sm sec') + '</div></div>'; }).join(''), rs = !el.hidden && el.querySelector('.rs');
+    if (rs) return rs.insertAdjacentHTML('afterbegin', '<h4>Savaş bitti</h4>' + h);
+    el.innerHTML = '<header><h2>Savaş bitti</h2><button class="x sm" data-a="reviewClose" title="Kapat">' + CW.ICON('close', 14) + '</button></header><div class="rs">' + h + '</div>'; el.hidden = false;
+  };
+  U.hook('preAdvance', function (x) { x.war0 = U.s ? U.s.wars.filter(function (w) { return w.active; }).map(function (w) { return w.id; }) : []; });
+  U.hook('postAdvance', function (x) { var s = U.s; if (!s || s.phase !== 'play') return; var W = s.wars.filter(function (w) { return !w.active && x.war0.indexOf(w.id) >= 0 && ours(s, w); }); if (!W.length) return; if (U.auto) U.stopAuto(); U.warCardEnd(s, W); });
+
   // ---------- Bütçe: kalıcı denge ve geçici yük ----------
   U.splitBlock = function (s) {
     var S = L.split(s), n = S.rows.length;

@@ -18,7 +18,9 @@
   // ---------- Onun bize ihtiyacı ----------
   var WEST = ['GBR', 'FRA', 'BRD', 'ITA', 'JPN'];
   var tie = function (s, a, b) { return CW.Ties && s.countries[b] && s.countries[b].alive && a !== b ? CW.Ties.trust(s, a, b) : -100; };
-  var usOpen = function (s, id, min) { return s.rel[id].USA.trust >= min && !(s.countries[id].flags || {}).embargo_USA; };
+  // Doğu Bloku kuruluşuna girmenin ABD güvenine etkisi kendi seçimidir: Washington kapıyı gerçekten kapatmadıkça (ambargo) ülkeyi muhtaç göstermez
+  N.usTrust = function (s, id) { return s.rel[id].USA.trust + (CW.inBloc(s, id) > 0 ? T().ownBloc : 0); };
+  var usOpen = function (s, id, min) { return N.usTrust(s, id) >= min && !(s.countries[id].flags || {}).embargo_USA; };
   // Başka kapılar: silah satıcısı, alıcı, kredi kaynağı (ülke adı ya da null)
   N.alt = function (s, id) {
     var t = T(), chn = s.countries.CHN && id !== 'CHN' && s.flags.sinoSplit && tie(s, id, 'CHN') >= t.altChn, near = function (min) { return WEST.filter(function (w) { return tie(s, id, w) >= min; })[0] || null; };
@@ -33,7 +35,9 @@
   // O ülkeye yönelik ABD baskısı: herkese aynı işleyen dünya geneli sicil payı (World: en çok 25) sayılmaz; yoksa bir Olimpiyat yasağı bütün dünyayı muhtaç gösterir
   var _r = null, press = function (s, id) {
     if (!_r || _r.s !== s || _r.t !== s.t || _r.n !== s.memory.length) _r = { s: s, t: s.t, n: s.memory.length, v: Math.min(25, Math.max(0, CW.Memory.reputation(s, 'USA') * 0.25)) };
-    return s.rel[id].USA.threat - (_r.v > 0.5 ? _r.v : 0);
+    // yalnız yakın olmak baskı değildir: arası gerçekten bozuk değilse coğrafi yakınlık payı da sayılmaz
+    var geo = (s.countries[id].flags || {}).embargo_USA || N.usTrust(s, id) < T().hostile ? 0 : CW.World.nearPart(s, id, 'USA');
+    return s.rel[id].USA.threat - (_r.v > 0.5 ? _r.v : 0) - geo;
   };
   // Kalemler: [metin, puan, tür]
   N.parts = function (s, id) {
@@ -297,7 +301,7 @@
     var add = st === 'econ' ? d.clauses.some(function (k) { return k.type === 'trade' || k.type === 'clearing'; }) ? 6 : 0 : 0, P = Dp.statusParts(s, id, st, false, d.clauses); return sum(P) + add >= 0 ? { d: d } : null;
   };
   N.cands = function (s) {
-    return Object.keys(s.countries).filter(function (id) { var c = s.countries[id], st = c && N.NEXT[c.suStatus || 'none'], r = rec(s, id); return st && N.needy(s, id) && !(r && r.app !== undefined && s.t - r.app < T().appAgain) && !(CW.Orders.of(s, id)) && N.ready(s, id, st); }).sort(function (a, b) { return N.our(s, b) - N.our(s, a) || (a < b ? -1 : 1); }).slice(0, T().appMax).map(function (id) { return { id: id, st: N.NEXT[s.countries[id].suStatus || 'none'] }; });
+    return Object.keys(s.countries).filter(function (id) { var c = s.countries[id], st = c && N.NEXT[c.suStatus || 'none'], r = rec(s, id); return st && N.needy(s, id) && !(st === 'ally' && Dp.backyard(s, id)) && !(r && r.app !== undefined && s.t - r.app < T().appAgain) && !(CW.Orders.of(s, id)) && N.ready(s, id, st); }).sort(function (a, b) { return N.our(s, b) - N.our(s, a) || (a < b ? -1 : 1); }).slice(0, T().appMax).map(function (id) { return { id: id, st: N.NEXT[s.countries[id].suStatus || 'none'] }; });
   };
   N.apply = function (s) {
     if (s.t % 3 !== 1 || s.needs.appT !== undefined && s.t - s.needs.appT < T().appGap || s.crisis || s.decisions.some(function (d) { return d.ev === 'need_apply'; })) return;

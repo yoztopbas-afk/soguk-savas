@@ -295,18 +295,28 @@
     if (w.insurgent && s.countries[w.insurgent] && !s.countries[w.insurgent].terr.length && res !== 'A') { s.countries[w.insurgent].alive = false; CW.countryGone(s, w.insurgent); }
     losers.forEach(function (id) { var c = s.countries[id]; if (c) { c.stab = Math.max(0.02, c.stab - 0.15); c.recon = 36; } });
     winners.forEach(function (id) { var c = s.countries[id]; if (c) c.recon = 24; });
+    w.out = Mi.outcome(s, w, res, moved);
     if (w.suSide) {
       var suWon = (res === 'A' && w.suSide > 0) || (res === 'B' && w.suSide < 0);
       var friends = w.suSide > 0 ? w.a : w.b;
       friends.forEach(function (f) { if (s.countries[f] && f !== 'SU') CW.remember(s, f, 'SU', 'aid', 6 + w.suLevel * 3, w.name + ' boyunca Sovyet desteği'); });
       if (suWon) { s.culture.prestige += 3; CW.Politics.factionShock(s, { mil: 5 }); } else if (res !== 'ceasefire') { s.culture.prestige -= 3; CW.Politics.factionShock(s, { mil: -5, hard: -3 }); }
-      CW.Events.addDecision(s, { kind: 'postwar', title: w.name + ' sona erdi: yeniden inşa', text: 'Savaş ' + (res === 'ceasefire' ? 'ateşkesle' : suWon ? 'desteklediğimiz tarafın zaferiyle' : 'desteklediğimiz tarafın yenilgisiyle') + ' sona erdi. Dostlarımız yeniden inşa için yardım bekliyor.', war: w.id, friends: friends.filter(function (f) { return f !== 'SU' && s.countries[f] && s.countries[f].alive; }), deadline: s.t + 3, critical: false, cat: 'military' });
+      CW.Events.addDecision(s, { kind: 'postwar', title: w.name + ' sona erdi: yeniden inşa', text: 'Savaş ' + (res === 'ceasefire' ? 'ateşkesle' : suWon ? 'desteklediğimiz tarafın zaferiyle' : 'desteklediğimiz tarafın yenilgisiyle') + ' sona erdi. ' + w.out + ' Dostlarımız yeniden inşa için yardım bekliyor.', war: w.id, friends: friends.filter(function (f) { return f !== 'SU' && s.countries[f] && s.countries[f].alive; }), deadline: s.t + 3, critical: false, cat: 'military' });
     }
     var rt = { A: Mi.sideName(s, w, 1) + ' tarafının zaferiyle', B: Mi.sideName(s, w, -1) + ' tarafının zaferiyle', ceasefire: 'ateşkesle' }[res];
     CW.hist(s, w.name + ' ' + rt + ' sona erdi.', 3, 'military');
     CW.news(s, w.name + ' sona erdi', { su: w.suSide ? 'Barışsever güçlerin kararlılığı ' + CW.ek(w.name, 'in') + ' sona ermesini sağladı.' : w.name + ' sona erdi.', west: w.name + ' ' + rt + ' bitti; bölgede yeni dengeler.', nam: 'Savaşın bitişi yeniden inşa yardımları tartışmasını başlattı.' }, 3, 'military');
     if (w.id === 'w_korea') s.flags.koreaDone = s.t;
     if (CW.Ties) CW.Ties.onEvent(s, 'peace', w.a.concat(w.b));
+  };
+  // Savaşın sonucu düz dille: kim, nasıl kazandı, ne aldı, kaybeden ne durumda
+  Mi.outcome = function (s, w, res, moved) {
+    var A = Mi.sideName(s, w, 1), B = Mi.sideName(s, w, -1), yr = w.months >= 12 ? CW.fmt(Math.floor(w.months / 12)) + ' yıl' + (w.months % 12 ? ' ' + w.months % 12 + ' ay' : '') : w.months + ' ay';
+    if (res === 'ceasefire') return 'Savaş ' + yr + ' sürdü, kazanan yok; taraflar ateşkes yaptı.';
+    var win = res === 'A' ? A : B, lose = res === 'A' ? B : A, L = s.countries[(res === 'A' ? w.b : w.a)[0]], pos = Mi.position(w), p = res === 'A' ? pos : 1 - pos, mor = res === 'A' ? w.moraleB : w.moraleA;
+    var how = p >= 0.94 ? 'çatışma bölgesinin %' + CW.fmt(p * 100) + ' kadarını ele geçirdi (savaş %94\'te biter)' : mor < 0.1 ? CW.ek(lose, 'in') + ' direnişi çöktü' : lose + ' çekildi';
+    var oc = (s.occ || []).filter(function (o) { return o.war === w.id && !o.done; }).map(function (o) { return o.name; });
+    return win + ' kazandı: ' + how + '. Savaş ' + yr + ' sürdü.' + (oc.length ? ' Aldığı yer: ' + oc.join(', ') + '.' : (moved || []).length ? '' : w.type === 'interstate' ? ' Sınırlar değişmedi.' : '') + (L && L.alive && !/^(INS|REB|MUJ)_/.test(L.id) && w.type === 'interstate' ? ' ' + lose + ' ayakta ama zayıfladı.' : '');
   };
   Mi.transfer = function (s, terr, to, why) {
     var from = s.terr[terr]; if (from === to) return;
@@ -351,7 +361,7 @@
   Mi.CRISIS_LVL = ['', 'Diplomatik gerginlik', 'Açık kriz', 'Askerî alarm', 'Savaşın eşiği', 'Nükleer alarm (DEFCON 1)'];
   Mi.crisisCheck = function (s, cause) {
     if (s.crisis || s.phase !== 'play') { if (s.crisis) s.crisis.level = Math.min(5, s.crisis.level + 1); return; }
-    var names = { guarantee: 'Tarafsızlık garantisi krizi', base: 'Füze ve üs krizi', direct: 'Süper güçlerin doğrudan çatışması', nato: 'NATO üyesine saldırı krizi', berlin: 'Berlin krizi' };
+    var names = { guarantee: 'Tarafsızlık garantisi krizi', base: 'Füze ve üs krizi', direct: 'Süper güçlerin doğrudan çatışması', nato: 'NATO üyesine saldırı krizi', berlin: 'Berlin krizi', backyard: 'Batı Yarımküre krizi' };
     var key = cause.split('_')[0];
     s.crisis = { id: CW.uid(s, 'k'), cause: cause, name: names[key] || 'Uluslararası kriz', level: key === 'nato' ? 4 : key === 'base' || key === 'guarantee' ? 3 : 2, months: 0, log: [] };
     // V0.6: ABD'nin gizli kararlılığı ve KGB tahmini (istihbarat kalitesine göre hata payı)
@@ -401,6 +411,7 @@
   Mi.usOfferFor = function (s, k) {
     var key = k.cause.split('_')[0];
     if (key === 'base') return { deal: 'guarantee', text: 'Füzeler çekilirse ABD ' + CW.ek(CW.cname(s, k.stake), 'e') + ' saldırmayacağını taahhüt edecek' + (Mi.usMissilesTUR(s) ? '; Türkiye\'deki füzeler de birkaç ay içinde sessizce sökülecek.' : s.countries.TUR && (s.countries.TUR.bases || []).indexOf('USA') >= 0 ? '; Türkiye\'deki ABD üssü de boşaltılacak.' : '.') };
+    if (key === 'backyard') return { deal: 'mutual', text: CW.cname(s, k.stake) + ' ile askerî ittifak stratejik ortaklığa insin; ABD de bu ülkeye ambargo koymasın.' };
     if (key === 'nato' || key === 'direct') return { deal: 'mutual', text: 'Birlikler savaş öncesi hatlara çekilsin; ABD de alarm düzeyini düşürsün.' };
     return { deal: 'face', text: 'Taraflar mevcut hatlarda kalsın, BM gözlemcileri yerleşsin.' };
   };
@@ -481,6 +492,7 @@
   };
   // Oyuncunun bildiği Sovyet anlaşmaları üzerinden gerçek tavizi gösterir; RNG ve durum değişmez.
   Mi.crisisConcession = function (s, k) {
+    if (k && String(k.cause || '').indexOf('backyard_') === 0) return CW.cname(s, k.stake) + ' ile askerî ittifak stratejik ortaklığa inecek.';
     if (!k || String(k.cause || '').indexOf('base_') !== 0) return '';
     var host = k.stake || k.cause.slice(5), names = s.treaties.filter(function (t) { return t.status === 'active' && t.clauses.some(function (c) { return c.type === 'base' && c.from === host && c.to === 'SU' && !c.broken; }); }).map(function (t) { return t.name; });
     var c = s.countries[host];
@@ -497,6 +509,12 @@
       }); if (affected && t.clauses.every(function (c) { return c.broken; })) Dp.endTreaty(s, t, 'cancelled'); });
       if (host) host.bases = (host.bases || []).filter(function (b) { return b !== 'SU'; });
       if (had || changed) CW.hist(s, CW.cname(s, target) + ' üzerindeki Sovyet üs hakkı kriz uzlaşmasıyla kaldırıldı.', 2, 'military');
+    }
+    // Batı Yarımküre krizi: geri çekilme ittifakı stratejik ortaklığa indirir; statüko ya da Washington'ın geri adımı ittifakı korur ama ambargo gelir
+    if (String(k.cause || '').indexOf('backyard_') === 0) {
+      var Y = s.countries[k.stake], back = how === 'su_backdown' || how === 'deal' && !keepStatusQuo;
+      if (Y && Y.alive && back && (Y.suStatus === 'ally' || Y.suStatus === 'dependent')) { CW.Needs.drop(s, Y, 'strategic', 'Washington ile kriz uzlaşması'); CW.remember(s, k.stake, 'SU', 'abandon', -8, 'Moskova krizde ittifaktan geri adım attı'); }
+      else if (Y && !back) CW.Diplomacy.yardEmbargo(s, k.stake);
     }
     s.crisis = null;
     CW.tens(s, -15);

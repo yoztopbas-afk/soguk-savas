@@ -53,6 +53,7 @@
     if (cl.type === 'base') return { k: 'base', txt: n + ': Sovyet üssü istenecek. Üs, ülkeyi ve bizi çatışmaya açık hâle getirir.' };
     if (cl.type === 'security_guarantee') return { k: 'guarantee', txt: n + ': güvenlik garantisi verilecek. Ülke saldırıya uğrarsa savunmakla yükümlü oluruz.' };
     if (war && (cl.type === 'mil_aid' || cl.type === 'status')) return { k: 'war', txt: n + ' savaşta: ' + (cl.type === 'status' ? 'ittifak' : 'askerî yardım') + ' bizi bu savaşa yaklaştırır.' };
+    if (cl.type === 'status' && cl.status !== 'strategic' && Dp.backyard(s, id)) return { k: 'yard', txt: n + ' ile ittifak kurulacak. ABD\'nin yakınında olduğu için Washington bunu krizle karşılar.' };
     var mag = { mil_aid: 6, aid: 2, credit: 1 }[cl.type] || 0; if (!mag || !CW.Ties) return null;
     var hurt = CW.Ties.rivalCost(s, id, mag).filter(function (x) { var c = s.countries[x.id]; return x.mag <= -T().rival && s.rel[x.id] && (rank(c) >= 1 || s.rel[x.id].SU.trust > 20); });
     return hurt.length ? { k: 'rival', txt: n + ': ' + Dp.TYPES[cl.type].toLocaleLowerCase('tr') + ' ' + hurt.map(function (x) { return CW.ek(x.name, 'in') + ' güvenini ' + CW.fmt(-x.mag, 1); }).join(', ') + ' puan düşürür.' } : null;

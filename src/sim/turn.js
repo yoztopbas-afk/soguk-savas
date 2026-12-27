@@ -498,7 +498,11 @@
     { id: 19, ver: '0.11.2', why: 'Toprağı olan ülke yanlışlıkla ortadan kalkmış sayılıyordu (Çinhindi savaşından sonra Kuzey Vietnam)', fn: function (s, fixed) {
       Object.values(s.countries).forEach(function (c) { if (c.alive || c.id === 'SU' || !s.rel[c.id] || !Object.keys(s.terr).some(function (k) { return s.terr[k] === c.id; })) return; c.alive = true; c.terr = Object.keys(s.terr).filter(function (k) { return s.terr[k] === c.id; }); c.suStatus = c.suStatus === 'soviet' ? 'none' : c.suStatus || 'none'; c.flags = c.flags || {}; if (fixed) fixed.push(c.name + ' yeniden var olan bir devlet.'); });
     } },
-    { id: 20, ver: '0.11.2', why: 'Güçlü ordunun etkisi artık bir yılda birikiyor; süren yüksek savunma harcaması birikmiş sayılır', fn: function (s) { var g = CW.Influence.shieldPay(s.econ.policy.defense); if (g && s.shd === undefined) s.shd = CW.round(g, 4); } }
+    { id: 20, ver: '0.11.2', why: 'Güçlü ordunun etkisi artık bir yılda birikiyor; süren yüksek savunma harcaması birikmiş sayılır', fn: function (s) { var g = CW.Influence.shieldPay(s.econ.policy.defense); if (g && s.shd === undefined) s.shd = CW.round(g, 4); } },
+    { id: 21, ver: '0.11.2', why: 'Muhtaç sayılma ölçüsü değişti: kendi seçtiği blok üyeliği ve coğrafi yakınlık ülkeyi muhtaç yapmaz. Bu yüzden ortaklar toplu ayrılmaz', fn: function (s, fixed) {
+      var N = CW.Needs; Object.keys(s.needs && s.needs.c || {}).forEach(function (id) { var r = s.needs.c[id]; if (N.out(s, id)) return; var g = N.target(s, id); if (g >= CW.TUNE.needs.off) return; if (r.v !== undefined) r.v = Math.min(r.v, CW.round(g, 1)); delete r.n; delete r.w; });
+      (s.occ || []).forEach(function (o) { if (!o.done && !o.terr && o.by === 'EGY' && o.from === 'ISR' && o.name === 'Sina') { o.name = 'Necef'; if (fixed) fixed.push('Mısır\'ın İsrail\'den aldığı yer yanlış yazılmıştı: Sina değil Necef.'); } });
+    } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

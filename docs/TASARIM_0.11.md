@@ -287,6 +287,10 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 - Böyle imzalanan karşılık da söz sayılır. Söz, istenen süre dolunca tutulmuş olur.
 - Statüden önceki iki yılda ayrı anlaşmayla verilen kredi, silah ve geniş ticaret de sözdür. Kısa süreli ya da pahalı faizli olan isteği karşılamış sayılmaz.
 
+### 13.2b Muhtaçlık ve ABD'nin yakın çevresi (karar, 27 Aralık 2026)
+- Muhtaçlığı Moskova kendisi yaratıp karşılığında bedava müttefik alamaz: blok üyeliğinin ABD güvenine etkisi ve coğrafi yakınlık sayılmaz, ambargo ve gerçek düşmanlık sayılır.
+- Amerika kıtasında ittifakın bedeli Washington krizi ya da ülkeye ambargodur. Ambargo ülkeyi bize gerçekten muhtaç yapar (Küba gibi).
+
 ### 13.4 On yıllık yenileme ve ret hafızası (karar, 27 Aralık 2026)
 - Muhtaç olmayan stratejik ortak ve müttefik on yılda bir yeni bir şey ister. Hepsi yılda en çok bir dosyada, toplam bedeliyle gelir; istek kuralına girer. Karşılanmayan ülke kalma ihtimaline göre ya sürdürür ya ekonomik ortaklığa iner.
 - Reddedilen istek on yıl dönmez; iki yıldan sonra yönetim değişir, savaş çıkar ya da güven belirgin artarsa dönebilir.

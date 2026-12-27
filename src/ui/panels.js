@@ -537,7 +537,7 @@
   };
   // ================= KAYIT =================
   P.save = function (s) {
-    var h = '<p class="muted">Kayıtlar tarayıcı depolamasında tutulur; tarayıcı verileri silinirse kaybolabilir. Kalıcı yedek için dosyaya aktarın. Eski sürüm (V0.1) kayıtları otomatik dönüştürülür.</p>';
+    var h = '<p class="muted">Kayıtlar tarayıcı depolamasında tutulur; tarayıcı verileri silinirse kaybolabilir. Kalıcı yedek için dosyaya aktarın. Eski sürüm (V0.1) kayıtları otomatik dönüştürülür.</p>' + (U.autoBlock ? U.autoBlock() : '');
     [1, 2, 3].forEach(function (i) { var m = U.slotMeta(i); h += '<div class="card row"><b>Yuva ' + i + '</b><span class="small">' + (m ? E(m) : '<span class="muted">boş</span>') + '</span><span class="sp"></span>' + btn('Kaydet', 'saveSlot', { v: i }, null, 'sm') + (m ? btn('Yükle', 'loadSlot', { v: i }, null, 'sm sec') + btn('Sil', 'delSlot', { v: i }, null, 'sm sec') : '') + '</div>'; });
     h += '<div class="row">' + btn('Dosyaya aktar (.json)', 'exportSave') + '<label class="btn sec">Dosyadan içe aktar<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label>' + btn('Yeni oyun', 'toStart', {}, null, 'danger') + '</div>';
     if (U.stopsBlock) h += U.stopsBlock();

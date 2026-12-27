@@ -33,6 +33,9 @@
   };
   var TN = { PSE: 'Batı Şeria', BGD: 'Doğu Pakistan', ERI: 'Eritre', NAM: 'Namibya', NCY: 'Kuzey Kıbrıs', FLK: 'Falkland Adaları', ESH: 'Batı Sahra' };
   R.terrName = function (s, t) { return TN[t] || (s.colonies[t] ? s.colonies[t].name : CW.cname(s, t)); };
+  // Kazanan kendi toprağını "işgal" edemez: tartışmalı kesim zaten onunsa rakibin sınır kesimini alır
+  var WON = { 'EGY|ISR': 'Necef', 'SYR|ISR': 'Yukarı Celile', 'ETH|SOM': 'Hargeisa çevresi', 'DZA|MAR': 'Figuig' };
+  R.gain = function (a, b) { return WON[a + '|' + b] || R.zone(a, b); };
   R.zone = function (a, b) { var A = R.AGENDA[a]; return A && A.z && A.z[b] ? A.z[b] : null; };
 
   // ---------- Güç puanı, bölgesel güçler, kutuplar (§10.1, §5.1) ----------
@@ -134,7 +137,7 @@
     if (w.type !== 'interstate' || w.insurgent || res === 'ceasefire') return;
     var win = res === 'A' ? w.a[0] : w.b[0], lose = res === 'A' ? w.b[0] : w.a[0]; if (!real(s, win) || !real(s, lose) || win === 'SU' || lose === 'SU' || win === 'USA' || lose === 'USA') return;
     s.occ = s.occ || [];
-    var zone = R.zone(win, lose);
+    var zone = s.occ.some(function (o) { return !o.done && o.by === lose && o.from === win; }) ? null : R.gain(win, lose); // önce kendi kaybettiğini geri alır
     (moved || []).forEach(function (p) { s.occ.push({ id: CW.uid(s, 'oc'), by: p[1], from: p[0] && s.countries[lose] ? lose : null, terr: p[0], name: R.terrName(s, p[0]), t: s.t, rec: 0, war: w.id }); });
     if (!(moved || []).length && zone && !s.occ.some(function (o) { return o.by === win && o.from === lose && o.name === zone && !o.done; })) {
       s.occ.push({ id: CW.uid(s, 'oc'), by: win, from: lose, terr: null, name: zone, t: s.t, rec: 0, war: w.id });

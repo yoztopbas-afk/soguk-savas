@@ -3311,6 +3311,26 @@ T('V0.11.2 kural: yenilemede müttefikimizle savaşan ülke dosyada oyuncuya kal
   const W = N.renewList(s, { ids }).map(w => w.id), D = W[0], eski = O.foe; O.foe = (x, i) => i === D ? { w: 'w', txt: 'deneme' } : null; CW.Events.queue(s, 'need_renew', { ids: W }); let info; try { const on = CW.Rules.set(s, 'req', 500, 0); CW.Rules.month(s); const d = s.decisions.find(x => x.ev === 'need_renew'); info = [W.length, d && d.ctx.ids.join(','), s.needs.c[D].rn < s.t, W.slice(1).every(i => s.needs.c[i].rn === s.t), on && on.ok]; O.foe = () => null; CW.Rules.month(s); info.push(!s.decisions.some(x => x.ev === 'need_renew')); } finally { O.foe = eski; }
   return { ok: W.length >= 2 && info[1] === D && info[2] && info[3] && info[5], info: info.join(' ') };
 });
+T('V0.11.2 muhtaç: kendi seçtiği Doğu Bloku üyeliği ve ABD\'ye yakınlık ülkeyi muhtaç yapmaz; ambargo yapar', () => {
+  const s = oz(), N = CW.Needs, r = s.rel.MEX.USA, bl = CW.inBloc; s.countries.MEX.flags.embargo_USA = false; r.trust = -15; r.threat = 38; s.needs = { c: {} };
+  let a, b; CW.inBloc = (x, i) => i === 'MEX' ? 1 : bl(x, i); try { a = N.target(s, 'MEX'); s.countries.MEX.flags.embargo_USA = true; b = N.target(s, 'MEX'); } finally { CW.inBloc = bl; }
+  return { ok: a < 25 && b >= 35, info: 'blok üyesi ' + a + ' → ambargo altında ' + b };
+});
+T('V0.11.2 yakın çevre: Amerika kıtasında ittifak Washington kriziyle karşılanır; geri çekilme ittifakı düşürür, statüko ambargo getirir; ikinci ittifak doğrudan ambargo', () => {
+  const D = CW.Diplomacy, Mi = CW.Military, kur = () => { const s = oz(); s.crisis = null; s.decisions = []; ['MEX', 'BRA'].forEach(i => { s.countries[i].flags.embargo_USA = false; s.countries[i].suStatus = 'strategic'; }); D.applyStatus(s, 'MEX', 'ally', 'voluntary', true); return s; };
+  const fear = D.statusParts(kur(), 'BRA', 'ally').length, s = kur(), k = s.crisis && s.crisis.cause, con = Mi.crisisConcession(s, s.crisis); D.applyStatus(s, 'BRA', 'ally', 'voluntary', true); const emb = s.countries.BRA.flags.embargo_USA, lv = s.crisis.level;
+  Mi.applyDeal(s, s.crisis, 'mutual'); const x = s.countries.MEX.suStatus, e = !!s.countries.MEX.flags.embargo_USA; const y = kur(); Mi.applyDeal(y, y.crisis, 'face'); const z = kur(); z.countries.IND.suStatus = 'strategic'; z.crisis = null; D.applyStatus(z, 'IND', 'ally', 'voluntary', true);
+  return { ok: fear > 0 && k === 'backyard_MEX' && /stratejik/.test(con) && emb && lv === 2 && x === 'strategic' && !e && y.countries.MEX.suStatus === 'ally' && y.countries.MEX.flags.embargo_USA && !z.crisis, info: [k, x, y.countries.MEX.suStatus, emb].join(' ') };
+});
+T('V0.11.2 savaş sonucu: kazanan kendi toprağını işgal etmez, kaybettiğini geri alır; sonuç metni yazılır', () => {
+  const Mi = CW.Military, s = ng(373); AP.autoDecide(CW, s); const w = Mi.startWar(s, 'EGY', 'ISR', { name: 'Deneme' }); w.suSide = 1; w.suLevel = 3; w.months = 65; w.terr[0].ctrl = 0.94; Mi.endWar(s, w, 'A'); const o = (s.occ || []).find(x => x.by === 'EGY'), d = s.decisions.find(x => x.kind === 'postwar');
+  const t = ng(373); AP.autoDecide(CW, t); Mi.endWar(t, Mi.startWar(t, 'ISR', 'EGY', { name: 'Bir' }), 'A'); const o1 = t.occ.find(x => x.by === 'ISR'); Mi.endWar(t, Mi.startWar(t, 'EGY', 'ISR', { name: 'İki' }), 'A');
+  return { ok: o && o.name === 'Necef' && /Mısır kazandı/.test(w.out) && /5 yıl 5 ay/.test(w.out) && d && d.text.includes(w.out) && o1.name === 'Sina' && o1.done !== undefined && !t.occ.some(x => x.by === 'EGY'), info: w.out };
+});
+T('V0.11.2 geçiş: ölçü değişince eski ortaklar toplu ayrılmaz; Mısır\'ın aldığı yer Necef yazılır', () => {
+  const s = oz(); s.mig = 20; s.occ = [{ id: 'x', by: 'EGY', from: 'ISR', terr: null, name: 'Sina', t: s.t, rec: 0, war: 'w' }]; s.needs = { c: { MEX: { v: 40, n: 1 }, BRA: { v: 40, n: 1, w: s.t } } }; const y = CW.Save.deserialize(CW.Save.serialize(s)).state;
+  return { ok: !y.needs.c.MEX.n && !y.needs.c.BRA.n && y.needs.c.BRA.w === undefined && y.occ[0].name === 'Necef' && y.mig >= 21, info: JSON.stringify(y.needs.c) };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
