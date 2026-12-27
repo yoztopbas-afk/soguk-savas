@@ -2,7 +2,7 @@
 var CW = (typeof CW !== 'undefined') ? CW : {};
 (function () {
   'use strict';
-  CW.VERSION = '0.11.1';
+  CW.VERSION = '0.11.3';
   // mulberry32 — durum oyun kaydında tutulur, böylece kayıt/yükleme deterministiktir
   CW.rng = function (s) {
     var t = (s.rng = (s.rng + 0x6D2B79F5) >>> 0);
@@ -43,7 +43,7 @@ var CW = (typeof CW !== 'undefined') ? CW : {};
   // Türler: 'in' (Irak'ın), 'e' (Irak'a), 'de' (Irak'ta), 'deki', 'den', 'i' (Irak'ı); sayılarda 'si' (%6'sı), 'sini', 'siydi', 'ler' (1960'lar).
   var EK_ABBR = { ABD: 'de', SSCB: 'be', BM: 'me', AET: 'te', AT: 'te', AB: 'be', SSC: 'ce', VDC: 'ce', KGB: 'be', CIA: 'a', IMF: 'fe', RSFSR: 're', DAC: 'ce', DDC: 'ce' };
   var EK_SOFT = { senegal: 1, nepal: 1 }; // son ünlüsü kalın yazılıp ince ek alan adlar
-  var EK_POSS = /(savaşı|paktı|cumhuriyeti|örgütü|birliği|topluluğu|konseyi|hareketi|ittifakı|bankası|krizi|sahili|adaları|adası|emirlikleri|krallığı|devletleri|devleti|bölgeleri|sistemi|anlaşması|antlaşması|bloku|kanalı|meclisi|federasyonu|komitesi|vadisi|yarımadası|cephesi|[a-zçğıöşü]{3,}(?:ları|leri))$/;
+  var EK_POSS = /(savaşı|paktı|cumhuriyeti|örgütü|birliği|topluluğu|konseyi|hareketi|ittifakı|bankası|krizi|sahili|adaları|adası|emirlikleri|krallığı|devletleri|devleti|bölgeleri|sistemi|anlaşması|antlaşması|bloku|kanalı|meclisi|federasyonu|komitesi|vadisi|yarımadası|cephesi|çevresi|şeridi|körfezi|boğazı|[a-zçğıöşü]{3,}(?:ları|leri))$/;
   var EK_ONE = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'], EK_TEN = ['', 'on', 'yirmi', 'otuz', 'kırk', 'elli', 'altmış', 'yetmiş', 'seksen', 'doksan'];
   // Sayının okunuşundaki son sözcük
   var ekNum = function (t) {

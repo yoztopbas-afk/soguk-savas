@@ -63,7 +63,7 @@
         { t: 'Ayrılığı dondur: ittifak sürsün, tartışma da', ok: ok, now: 'Güven azalır, kampın birliği ve Moskova\'nın itibarı zedelenir; ittifak bozulmaz.', later: 'Suçlama yıllar sonra yeniden açılabilir.', eff: function (s2) { base(s2, x.cid, -5); H.coh(s2, -0.02); s2.culture.prestige -= 3; B.finish(s2, 'freeze', null, CW.ek(c.name, 'in') + ' suçlaması cevapsız kaldı; iki çizgi aynı kampta sürüyor.'); } },
         { t: 'Ortak bildiriyi imzala', ok: ok, now: 'Kriz kapanır; reformcular kırılır, itibar azalır.', later: 'Moskova\'nın çizgisi biraz sertliğe kayar.', eff: grant(true) },
         { t: alb ? 'Bloktan ayrılmalarına engel olma' : 'Polemiği açıkça üstlen: iki ayrı çizgi', danger: true, ok: ok, now: alb ? 'Arnavutluk Varşova Paktı ve Comecon\'dan ayrılır.' : 'Pekin ile ilişki ağır biçimde bozulur; Sovyet uzmanları döner.', later: alb ? 'Tiran Pekin\'e yaslanır.' : 'Güven yeterince düşerse Çin kamptan resmen ayrılır.', eff: function (s2) {
-          if (alb) { c.suStatus = 'none'; ['WARSAW', 'COMECON'].forEach(function (o) { if (CW.isMember(s2, o, 'ALB')) CW.Diplomacy.leaveOrg(s2, o, 'ALB'); }); s2.mapDirty = true; } else { s2.flags.sinoPolemic = s2.t; base(s2, x.cid, -20); }
+          if (alb) { if (CW.Needs) CW.Needs.mark(s2, c, 'ideolojik kopuş'); c.suStatus = 'none'; ['WARSAW', 'COMECON'].forEach(function (o) { if (CW.isMember(s2, o, 'ALB')) CW.Diplomacy.leaveOrg(s2, o, 'ALB'); }); s2.mapDirty = true; } else { s2.flags.sinoPolemic = s2.t; base(s2, x.cid, -20); }
           H.rem(s2, x.cid, 'split', -16, 'Sovyet revizyonizmi'); shock(s2, { reform: 3, hard: -5 }); B.finish(s2, 'split', null, 'Moskova ile ' + c.name + ' arasındaki çizgi ayrılığı açık kopuşa dönüştü.'); } }];
     }
   };

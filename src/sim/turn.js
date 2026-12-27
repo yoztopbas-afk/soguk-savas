@@ -49,7 +49,10 @@
       if (CW.Routine) CW.Routine.month(s); // V0.10: devredilen rutin dosyalar
       CW.Economy.computeBudget(s);
       if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); }
+      if (CW.HomeInv) CW.HomeInv.month(s); // V0.11.3
       if (CW.Loop) CW.Loop.month(s); // V0.11.1 // V0.9.7: rapor ve istatistik bakanlık harcamasından sonra
+      if (CW.Needs) CW.Needs.month(s); // V0.11.2: kim kime muhtaç
+      if (CW.UsNeeds) CW.UsNeeds.month(s); // V0.11.2: ABD tarafında aynı kural
       if (CW.Orders) CW.Orders.month(s); // V0.11.1: yakınlaşma emirleri
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
       if (s.phase === 'play') T.review(s, prevT);
@@ -60,6 +63,7 @@
       if (CW.Moments && s.phase === 'play') CW.Moments.month(s);
       if (CW.USGoals) CW.USGoals.month(s);
       if (CW.USStrat) CW.USStrat.month(s); // V0.10
+      if (CW.Surge) CW.Surge.month(s); // V0.11.3
       if (CW.Diplomacy.initiativeMonth) CW.Diplomacy.initiativeMonth(s);
       if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)
       if (CW.Rules) CW.Rules.month(s); // V0.11.1: oyuncunun kalıcı dosya kuralları
@@ -206,6 +210,7 @@
       us_collapse: ['ABD süper güç düzeninin çözülmesi', 'Washington; ekonomik bunalım, mali kriz, toplumsal çalkantı ve küresel nüfuz kaybını aynı anda yönetemedi. Amerikan düzeni geri dönülmez biçimde dağıldı ve Sovyetler Birliği dünyanın belirleyici gücü olarak kaldı.'],
       v_econ: ['Ekonomik zafer', 'Sovyet halkı beş yıldır Amerikalılardan daha yüksek bir kişi başı gelirle yaşıyor. Sosyalizmin üstünlüğü artık propaganda değil, istatistik. Dilerseniz devam edebilirsiniz.'],
       v_geo: ['Jeopolitik zafer', 'On yıl boyunca dünya ekonomisinin yarısından fazlası Moskova\'nın etki alanında kaldı. Dünyanın ağırlık merkezi kaydı. Dilerseniz devam edebilirsiniz.'],
+      v_welf: ['Refah zaferi', 'On yıl boyunca Sovyet yurttaşı, Amerikalıdan daha güvenceli ve daha hoşnut yaşadı: raflar dolu, konut ve hizmetler herkese açık. Soğuk Savaş füzelerle değil mutfakta ve mahallede kazanıldı. Dilerseniz devam edebilirsiniz.'],
       v_coex: ['Barış içinde bir arada yaşama', 'Silahlanma yarışı antlaşmalarla bitti ve on yıl boyunca gerilim düşük kaldı. Soğuk Savaş, kimse kazanmadan ama Birlik ayakta kalarak sona erdi. Dilerseniz devam edebilirsiniz.'],
       v_reform: ['Reform zaferi', 'Sovyetler Birliği köklü bir reformdan geçti ve dağılmadan yeni bin yıla girdi: gerçek tarihin 1991\'i bu dünyada yaşanmadı. Dilerseniz devam edebilirsiniz.'],
       v_retreat: ['ABD\'nin geri çekilmesi', 'Washington dünyadan çekildi; Batı ittifakı eski anlamını yitirdi. Moskova savaşmadan Soğuk Savaş\'ı kazandı. Dilerseniz devam edebilirsiniz.'],
@@ -217,7 +222,7 @@
     CW.hist(s, map[0] + '.', 5, 'politics'); s.over.hidx = s.history.length - 1; // V0.9: devam edilirse bu geçici kapanış kaydı kaldırılır
     if (CW.PlayLog) CW.PlayLog.end(s, type);
   };
-  T.CONTINUABLE = { us_collapse: true, us_eclipse: true, retire: true, v_econ: true, v_geo: true, v_coex: true, v_reform: true, v_retreat: true, us_civilwar: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
+  T.CONTINUABLE = { us_collapse: true, us_eclipse: true, retire: true, v_econ: true, v_geo: true, v_welf: true, v_coex: true, v_reform: true, v_retreat: true, us_civilwar: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
   // V0.9: devam, geçici kapanışın bütün izlerini geri alır (tarihçe kaydı, dönem kapanış notu, dönem karnesi);
   // liderin dönemi kesintisiz sürer. Yaşanmış ABD sonları tekrar tetiklenmesin diye kaydedilir.
   T.continueAfter = function (s) {
@@ -492,7 +497,15 @@
       if (P.cur && P.deal[P.cur.k + '|' + P.cur.cid]) { var D = P.deal[P.cur.k + '|' + P.cur.cid]; P.cur.prev = { res: D.res, t: D.t, n: D.n || 0, y: null }; }
       if (Object.keys(P.deal).length) fixed.push('Blok içi uzlaşmalar kayda işlendi: ' + Object.keys(P.deal).length);
     } },
-    { id: 18, ver: '0.11.1', why: 'Aynı ülkeye iki anlaşmayla ödenen aynı tür yardım', fn: function (s, fixed) { var A = CW.Diplomacy.dedupeAid(s); if (A.length) { CW.Economy.computeBudget(s); fixed.push('Çift ödenen yardım kaldırıldı, en yeni anlaşma geçerli: ' + A.join(', ')); } } }
+    { id: 18, ver: '0.11.1', why: 'Aynı ülkeye iki anlaşmayla ödenen aynı tür yardım', fn: function (s, fixed) { var A = CW.Diplomacy.dedupeAid(s); if (A.length) { CW.Economy.computeBudget(s); fixed.push('Çift ödenen yardım kaldırıldı, en yeni anlaşma geçerli: ' + A.join(', ')); } } },
+    { id: 19, ver: '0.11.2', why: 'Toprağı olan ülke yanlışlıkla ortadan kalkmış sayılıyordu (Çinhindi savaşından sonra Kuzey Vietnam)', fn: function (s, fixed) {
+      Object.values(s.countries).forEach(function (c) { if (c.alive || c.id === 'SU' || !s.rel[c.id] || !Object.keys(s.terr).some(function (k) { return s.terr[k] === c.id; })) return; c.alive = true; c.terr = Object.keys(s.terr).filter(function (k) { return s.terr[k] === c.id; }); c.suStatus = c.suStatus === 'soviet' ? 'none' : c.suStatus || 'none'; c.flags = c.flags || {}; if (fixed) fixed.push(c.name + ' yeniden var olan bir devlet.'); });
+    } },
+    { id: 20, ver: '0.11.2', why: 'Güçlü ordunun etkisi artık bir yılda birikiyor; süren yüksek savunma harcaması birikmiş sayılır', fn: function (s) { var g = CW.Influence.shieldPay(s.econ.policy.defense); if (g && s.shd === undefined) s.shd = CW.round(g, 4); } },
+    { id: 21, ver: '0.11.2', why: 'Muhtaç sayılma ölçüsü değişti: kendi seçtiği blok üyeliği ve coğrafi yakınlık ülkeyi muhtaç yapmaz. Bu yüzden ortaklar toplu ayrılmaz', fn: function (s, fixed) {
+      var N = CW.Needs; Object.keys(s.needs && s.needs.c || {}).forEach(function (id) { var r = s.needs.c[id]; if (N.out(s, id)) return; var g = N.target(s, id); if (g >= CW.TUNE.needs.off) return; if (r.v !== undefined) r.v = Math.min(r.v, CW.round(g, 1)); delete r.n; delete r.w; });
+      (s.occ || []).forEach(function (o) { if (!o.done && !o.terr && o.by === 'EGY' && o.from === 'ISR' && o.name === 'Sina') { o.name = 'Necef'; if (fixed) fixed.push('Mısır\'ın İsrail\'den aldığı yer yanlış yazılmıştı: Sina değil Necef.'); } });
+    } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

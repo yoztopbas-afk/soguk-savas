@@ -62,6 +62,24 @@
     if (force) { s.power = Math.max(0, s.power - 3); }
     return CW.ok(d.name + ': "' + d.levels[to] + '" düzenlemesi ' + (force ? 'dayatıldı' : 'Merkez Komitesi\'nden geçti') + '; ' + d.months + ' ayda uygulanacak' + (CW.Cap.speed(s) < 1 ? ' (devlet aygıtı yüklü: süre uzayabilir)' : '') + '.');
   };
+  // V0.11.3: uygulanmakta olan düzenlemeyi geri çekmek. Paket bir bütündür, birlikte düşer. Bedel: yasayı isteyenler kazanımlarını fazlasıyla geri verir ve kırılır, istemeden destekleyenler yalnız eski hâline döner, karşı çıkanlar yarı yatışır; böylece öner–geri çek döngüsü kazandırmaz.
+  Po.withdrawInfo = function (s, law) {
+    var p = s.pendingLaws.filter(function (x) { return x.law === law; })[0]; if (!p) return null;
+    var L = p.pkg ? s.pendingLaws.filter(function (x) { return x.pkg === p.pkg; }) : [p], m = {}, T = CW.TUNE.lawBack;
+    L.forEach(function (x) { var det = Po.lawSupport(s, x.law, x.to).detail, w = Po.lawCost(s, x.law, x.to) / 10; Object.keys(det).forEach(function (f) { var v = (det[f] - 0.5) * 10 * w; m[f] = (m[f] || 0) - v * (v > 0 ? ((D.factions[f].pref[x.law] || 0) * Math.sign(x.to - s.laws[x.law]) > 0 ? T.lose : 1) : T.calm) / L.length; }); });
+    Object.keys(m).forEach(function (f) { m[f] = CW.round(m[f], 1); });
+    var want = function (f) { return CW.sum(L, function (x) { return (D.factions[f].pref[x.law] || 0) * Math.sign(x.to - s.laws[x.law]); }) > 0; };
+    return { laws: L, m: m, power: T.power, angry: Object.keys(m).filter(function (f) { return m[f] <= -1 && want(f); }).sort(function (a, b) { return m[a] - m[b]; }).map(function (f) { return D.factions[f].name; }) };
+  };
+  Po.withdrawLaw = function (s, law) {
+    var w = Po.withdrawInfo(s, law); if (!w) return CW.fail('Bu alanda uygulanan bir düzenleme yok');
+    var nm = w.laws.map(function (x) { return D.laws[x.law].name + ' ("' + D.laws[x.law].levels[x.to] + '")'; }).join(', ');
+    s.pendingLaws = s.pendingLaws.filter(function (x) { return w.laws.indexOf(x) < 0; });
+    if (CW.Alliance) w.laws.forEach(function (x) { CW.Alliance.onLaw(s, x.law, x.to, true); });
+    Po.factionShock(s, w.m); s.power = Math.max(0, s.power - w.power);
+    CW.hist(s, 'Düzenleme yürürlüğe girmeden geri çekildi: ' + nm + '.', 2, 'politics');
+    return CW.ok('Geri çekildi: ' + nm + '. Eski düzen sürüyor.');
+  };
   Po.packageInfo = function (s, pid) {
     var p = D.packages.filter(function (x) { return x.id === pid; })[0]; if (!p) return null;
     var changes = [], cost = 0, sup = 0, n = 0, months = 0;
@@ -87,7 +105,7 @@
     return CW.ok(info.p.name + ' kabul edildi; ' + info.months + ' ayda tamamlanacak.');
   };
   function lawDone(s, pl) {
-    var old = s.laws[pl.law]; s.laws[pl.law] = pl.to; s.flags.lastLaw = s.t; CW.Economy.reformDone(s, pl.law, old, pl.to); // lastLaw: yönetim adı herhangi bir yasaya bakar; durgunluk yalnız ekonomi reformuna
+    var old = s.laws[pl.law]; s.laws[pl.law] = pl.to; s.flags.lastLaw = s.t; CW.Economy.reformDone(s, pl.law, old, pl.to); CW.Reform.onLaw(s, pl.law, old, pl.to); // lastLaw: yönetim adı herhangi bir yasaya bakar; durgunluk yalnız ekonomi reformuna
     var d = D.laws[pl.law];
     if (pl.law === 'press' && pl.to >= 2 && old < 2 && CW.Conseq) CW.Conseq.add(s, 'openPress', 'SU');
     if (['planning', 'prices', 'ownership'].indexOf(pl.law) >= 0 && pl.to > old) s.econ.shock += 0.025 * (pl.law === 'prices' && pl.to === 2 ? 2 : 1);
@@ -158,7 +176,8 @@
       ['Eğitim, sağlık ve sosyal hizmetler', Po.socialTerm(e.policy.social), 'social'],
       ['Gıda fiyat desteği', [-4, 0, 3][e.policy.foodSub], 'foodsub'],
       ['Ücret politikası', [-3, 0, 2][e.policy.wages + 1], 'wages'],
-      ['Basın, haklar ve katılım', 2 * L.press + 2 * L.rights + 3 * L.participation, 'free'],
+      ['Basın, haklar ve katılım', CW.Reform.freeTerm(s), 'free'], // V0.11.3: bir bölümü zamanla olağan sayılır
+      ['Hızlı reformun sancısı: işsizlik ve belirsizlik', CW.Reform.pain(s), 'reform'],
       ['Güvenlik aygıtının baskısı', -[6, 2, 0, 0][L.security], 'sec'],
       ['Din politikası', rel * (L.religion - 1), 'rel'],
       ['Bölgesel refah farkı', 30 * (r.wealth - c.avgW), 'wealth'],
@@ -203,7 +222,7 @@
     s.presidium = s.presidium.filter(function (id) { var c = s.chars[id]; return c && c.alive !== false; }); // V0.4.1: ölüler Prezidyum'dan çıkar
     var e = s.econ, L = s.laws;
     // Bekleyen yasalar
-    Po.tickLaws(s);
+    Po.tickLaws(s); CW.Reform.month(s);
     // Beklentiler (artan toplumsal beklentiler)
     Po.expectStep(s);
     if (CW.Society) CW.Society.month(s);
@@ -236,6 +255,7 @@
     ctl -= 10 * Math.max(0, (s.econ.shortage || 0) - 0.3); // V0.8.1: karaborsa ve yolsuzluk
     ctl += CW.Line ? CW.Line.eff(s, 'ctl') : 0; // V0.10.3: çizginin artısı ya da eksisi
     ctl -= (s.flags.erosion || 0); // V0.5.3: kronik hoşnutsuzlukla aşınan dayanak
+    if (CW.Society) ctl += CW.Society.moralFx(s).ctl; // V0.11.3: sessiz hoşnutsuzluk denetimi içten zayıflatır
     s.control += (CW.clamp(ctl, 5, 100) - s.control) * 0.1;
     // Hizipler
     Object.keys(s.factions).forEach(function (f) {
@@ -483,7 +503,7 @@
     var out = [], e = s.econ, B = CW.Economy.brief(s);
     var add = function (k, txt) { var I = s.inst[k], h = s.chars[I.head]; if (h) out.push({ id: h.id, inst: k, title: { party: 'Parti Sekreteri', economy: 'Bakanlar Kurulu / Gosplan', foreign: 'Dışişleri', defense: 'Savunma', security: 'İçişleri / Güvenlik', science: 'Bilimler Akademisi' }[k], name: h.name, faction: h.faction, loyal: Math.round(h.loyal), skill: h.sk[D.institutions[k].skill], txt: txt }); };
     var eopt = B.options.filter(function (o) { var st = Po.stance(s, 'economy', o.id); return st && st.v > 0 && o.id !== 'keep'; })[0];
-    add('economy', B.main ? B.main.text + (eopt ? '. Önerisi: ' + eopt.name.toLowerCase() + '.' : '.') : 'Plan hedefleri tutuyor; yatırım dengesini korumayı öneriyor.');
+    add('economy', B.main ? B.main.text + (eopt ? '. Önerisi: ' + eopt.name.toLocaleLowerCase('tr') + '.' : '.') : 'Plan hedefleri tutuyor; yatırım dengesini korumayı öneriyor.');
     var war = s.wars.filter(function (w) { return w.active && (w.suLevel >= 2 || w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0); })[0];
     var dh = s.chars[s.inst.defense.head];
     add('defense', war ? war.name + ': ' + CW.Military.summary(s, war) : (e.policy.defense < 0.08 ? 'Savunma bütçesinin düşürülmesine karşı; ABD karşısında açık oluştuğunu söylüyor.' : (s.tension > 65 ? 'Gerilim yüksek; caydırıcılığa yatırım istiyor.' : (dh && dh.faction === 'mil' ? 'Tüketime kaydırılan kaynakların savunmayı zayıflatmasından endişeli.' : 'Ordu hazır; büyük bir talep yok.'))));

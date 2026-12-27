@@ -89,11 +89,11 @@
     var foc = o.foc || (Array.isArray(D.foc) ? D.foc[0] : D.foc ? (c && P().get(c, 'left') ? 'left' : (c && c.pol ? c.pol.f[0].k : null)) : null);
     (g.prog[id] = g.prog[id] || {})[k] = { lvl: CW.clamp(o.lvl || 1, 1, 3), t0: s.t, p: 0, foc: foc, heat: 0, auto: !!o.auto, last: s.t, eff: 0 };
     if (k === 'fund' && foc === 'left' && !o.auto && c && CW.Conseq) CW.Conseq.add(s, 'leftFund', id); // V0.10: yalnız oyuncunun açtığı program
-    G.log(s, CW.cname(s, id) + ': ' + D.n.toLowerCase() + ' başladı' + (o.auto ? ' (KGB planı)' : '') + '.', id);
+    G.log(s, CW.cname(s, id) + ': ' + D.n.toLocaleLowerCase('tr') + ' başladı' + (o.auto ? ' (KGB planı)' : '') + '.', id);
     return CW.ok(D.n + ' başladı: ' + CW.cname(s, id) + ' (aylık ' + G.costOf(s, id, k, o.lvl || 1) + ' milyon $).');
   };
   G.setLvl = function (s, id, k, lvl) { var g = G.init(s), p = g.prog[id] && g.prog[id][k]; if (!p) return CW.fail('Program yok'); p.lvl = CW.clamp(lvl, 1, 3); p.auto = false; return CW.ok(G.PROGS[k].n + ': düzey ' + p.lvl); };
-  G.stop = function (s, id, k, why) { var g = G.init(s); if (!g.prog[id] || !g.prog[id][k]) return CW.fail('Program yok'); delete g.prog[id][k]; if (!Object.keys(g.prog[id]).length) delete g.prog[id]; G.log(s, CW.cname(s, id) + ': ' + G.PROGS[k].n.toLowerCase() + ' durduruldu' + (why ? ' (' + why + ')' : '') + '.', id); return CW.ok(G.PROGS[k].n + ' durduruldu.'); };
+  G.stop = function (s, id, k, why) { var g = G.init(s); if (!g.prog[id] || !g.prog[id][k]) return CW.fail('Program yok'); delete g.prog[id][k]; if (!Object.keys(g.prog[id]).length) delete g.prog[id]; G.log(s, CW.cname(s, id) + ': ' + G.PROGS[k].n.toLocaleLowerCase('tr') + ' durduruldu' + (why ? ' (' + why + ')' : '') + '.', id); return CW.ok(G.PROGS[k].n + ' durduruldu.'); };
   G.has = function (s, id, k) { var g = G.init(s); return !!(g.prog[id] && g.prog[id][k]); };
 
   // ---------- Fırsat pencereleri (§9.5) ----------
@@ -171,12 +171,12 @@
   G.expose = function (s, id, k, big) {
     var g = G.init(s), c = s.countries[id], col = s.colonies[id], tgt = c ? id : col ? col.owner : null; if (!tgt) return;
     g.memT = g.memT || {}; if (g.memT[tgt] === s.t && !big) return; g.memT[tgt] = s.t; // hedefe ayda en çok bir kayıt
-    var mag = big ? -25 : -10; CW.remember(s, tgt, 'SU', 'intervention', mag, 'Sovyet gizli operasyonu ifşa edildi: ' + G.PROGS[k].n.toLowerCase());
+    var mag = big ? -25 : -10; CW.remember(s, tgt, 'SU', 'intervention', mag, 'Sovyet gizli operasyonu ifşa edildi: ' + G.PROGS[k].n.toLocaleLowerCase('tr'));
     CW.remember(s, 'USA', 'SU', 'intervention', big ? -8 : -3, CW.ek(CW.cname(s, tgt), 'de') + ' Sovyet operasyonu');
     CW.tens(s, nato(s, tgt) ? (big ? 8 : 3) : (big ? 3 : 1));
     CW.Politics.factionShock(s, { reform: big ? -4 : -2, hard: 1 });
     CW.note(s, 'intel', 'Operasyon ifşa oldu: ' + CW.cname(s, id), G.PROGS[k].n + ' basına sızdı. ' + CW.cname(s, tgt) + ' ve Batı kamuoyu tepki gösteriyor.', 'country:' + tgt, big);
-    G.log(s, CW.cname(s, id) + ': ' + G.PROGS[k].n.toLowerCase() + ' ifşa oldu.', id);
+    G.log(s, CW.cname(s, id) + ': ' + G.PROGS[k].n.toLocaleLowerCase('tr') + ' ifşa oldu.', id);
     if (CW.Conseq) CW.Conseq.exposed(s, id, k);
     if (G.has(s, id, k) && k !== 'collect' && k !== 'watch') G.stop(s, id, k, 'ifşa');
     var st = g.st[tgt]; if (st && st.lvl > 0 && c && c.pol) { var S = P().get(c, 'sec'); if (S && S.org * S.inst > 0.25 && CW.chance(s, 0.5)) { st.lvl--; G.log(s, CW.cname(s, tgt) + ': diplomatlarımız sınır dışı edildi; istasyon ' + K().LVL[st.lvl] + ' düzeyine indi.', tgt); } }

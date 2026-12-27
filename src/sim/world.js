@@ -32,7 +32,7 @@
     var tr = [], ec = [], mi = [], th = [];
     var spIdeo = su ? CW.Politics.suIdeo(s) : -0.8;
     tr.push(['İdeolojik yakınlık', (1 - Math.abs(c.eco - spIdeo)) * 35 - 8]);
-    var bloc = CW.inBloc(s, cid); if (bloc) tr.push([bloc > 0 ? 'Doğu Bloku üyeliği' : 'Batı ittifakı üyeliği', (bloc > 0) === su ? 20 : -25]);
+    var lz = !!CW.UsNeeds && CW.UsNeeds.loose(s, cid), bloc = CW.inBloc(s, cid); if (bloc) tr.push([bloc > 0 ? 'Doğu Bloku üyeliği' : 'Batı ittifakı üyeliği', (bloc > 0) === su ? (lz ? CW.TUNE.usn.trustLoose : 20) : lz ? -CW.TUNE.usn.trustLoose : -25]);
     var shared = counts ? (counts.shared[pair] || 0) : Object.values(s.orgs).filter(function (o) { return o.active && o.id !== 'UN' && o.members.indexOf(cid) >= 0 && o.members.indexOf(sp) >= 0; }).length;
     if (shared) tr.push(['Ortak kuruluşlar (' + shared + ')', Math.min(18, shared * 6)]);
     var tre = counts ? (counts.treaties[pair] || 0) : s.treaties.filter(function (t) { return t.status === 'active' && t.parties.indexOf(cid) >= 0 && t.parties.indexOf(sp) >= 0; }).length;
@@ -47,6 +47,8 @@
     var base = c.relBase && c.relBase[sp] ? c.relBase[sp] * Math.exp(-s.t / 240) : 0; if (Math.abs(base) > 0.5) tr.push(['Tarihsel arka plan (1953 öncesi)', base]);
     if (su && c.suStatus === 'satellite') tr.push(['Uydu statüsü (dayatılan yakınlık)', 8]);
     if (su && CW.Line) { var lf = CW.Line.trustTerm(s, cid); if (lf) tr.push(['Moskova ile çizgi uyumu', lf]); } // V0.10.3
+    if (su) { var shd = CW.Influence.shield(s); if (shd > 0.05 && CW.Influence.leans(s, cid)) tr.push(['Sovyet korumasına güven', CW.TUNE.prot.strongTrust * shd]); }
+    if (su && s.prot > 0.02 && CW.Influence.leans(s, cid)) tr.push(['Sovyet korumasına güvensizlik', -CW.TUNE.prot.trust * s.prot]); // V0.11.2: yalnız korunmak için yanımızda olanlar
     if (su && c.flags.leftLegal) tr.push(['Sol partilere yönelik yasakların gevşemesi', 3]);
     // Ekonomik ilişki
     ec.push(['Temel ticaret', 5]);
@@ -69,8 +71,8 @@
     if (arms) mi.push(['Askerî anlaşmalar', arms * 15]);
     if (c.bases.indexOf(sp) >= 0) mi.push(['Askerî üs', 15]);
     // Tehdit algısı
-    var nb = W.proximity(s, cid, sp); var ratio = su ? s.countries.SU.mil / Math.max(1, s.us.mil) : s.us.mil / Math.max(1, s.countries.SU.mil);
-    if (nb) th.push(['Coğrafi yakınlık ve askerî güç', nb * CW.clamp(ratio, 0.5, 1.5)]);
+    var nb = W.nearPart(s, cid, sp); if (nb) th.push(['Coğrafi yakınlık ve askerî güç', nb]);
+    if (su && nb && CW.orient(s, cid) < 0) { var fr = CW.Influence.shield(s); if (fr > 0.05) th.push(['Sovyet silahlanması', CW.TUNE.prot.strongFear * fr]); }
     var rep = (ix ? (ix.rep[sp] || 0) : M.reputation(s, sp)) * 0.25; if (rep > 0.5) th.push(['Saldırganlık sicili (dünya geneli)', Math.min(25, rep)]);
     var direct = -(ix ? (ix.neg[cid + '|' + sp] || 0) : CW.sum(s.memory.filter(function (m) { return m.a === cid && m.b === sp && NEG[m.type]; }), function (m) { return m.mag * M.weight(s, m); })) * 0.5;
     if (direct > 0.5) th.push(['Doğrudan tehdit ve müdahaleler', direct]);
@@ -80,6 +82,7 @@
     var sumv = function (a) { return CW.sum(a, function (x) { return x[1]; }); };
     return { trust: tr, econ: ec, mil: mi, threat: th, T: { trust: CW.clamp(sumv(tr), -100, 100), econ: CW.clamp(sumv(ec), 0, 100), mil: CW.clamp(sumv(mi), 0, 100), threat: CW.clamp(sumv(th), 0, 100) } };
   };
+  W.nearPart = function (s, cid, sp) { var a = Math.max(1, s.us.mil), b = Math.max(1, s.countries.SU.mil); return W.proximity(s, cid, sp) * CW.clamp(sp === 'SU' ? s.countries.SU.mil / a : s.us.mil / b, 0.5, 1.5); };
   W.proximity = function (s, cid, sp) {
     var c = s.countries[cid]; if (!c) return 0;
     if (sp === 'SU') {
@@ -241,7 +244,7 @@
       c.gov = 'military'; c.eco = CW.clamp(c.eco - 0.5, -1, 1); c.leader = 'Askerî cunta';
       c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) - 20; c.relBase.USA = (c.relBase.USA || 0) + 15;
       if (c.usBacked > 0.3) { CW.remember(s, c.id, 'USA', 'coup', 10, 'ABD destekli darbe yeni rejimi iktidara getirdi'); CW.tens(s, 2); }
-      if (c.suStatus === 'satellite') c.suStatus = 'none';
+      if (c.suStatus === 'satellite') { if (CW.Needs) CW.Needs.mark(s, c, 'askerî darbe oldu'); c.suStatus = 'none'; }
     }
     c.stab = 0.45; c.govSince = s.t; c.suBacked = 0; c.usBacked = 0;
     M.leaderChanged(s, c.id);
@@ -337,11 +340,13 @@
 
   // ---------- ABD ----------
   var U = CW.US = {};
+  // V0.11.2: pahalı petrolün ABD'ye etkisi. Ekonomi yıllar içinde tasarruf ve yeni kaynakla kısmen uyum sağlar; önceden tek kriz büyümeyi onlarca yıl kısıyordu.
+  U.oilHit = function (s) { var u = s.us, x = Math.max(0, s.econ.oilIdx - 1); return Math.max(0, x - CW.TUNE.usoil.share * Math.max(0, (u.oilSm === undefined ? 1 : u.oilSm) - 1)); };
   U.month = function (s) {
-    var u = s.us, w = s.world, yr = CW.year(s.t);
+    var u = s.us, w = s.world, yr = CW.year(s.t); u.oilSm = u.oilSm === undefined ? s.econ.oilIdx : u.oilSm + (s.econ.oilIdx - u.oilSm) / CW.TUNE.usoil.months;
     var social = 0.06 + Math.min(0.05, Math.max(0, yr - 1960) * 0.0018);
     var own = CW.USPol ? CW.USPol.econ(s) : { rev: 0, mon: 0, drag: 0, appr: 0, unrest: 0, cut: 0 }; // V0.10.1: ABD'nin kendi programlarının bedeli ve kazanımı
-    var gT = 0.033 - own.drag + w.cycle - 0.05 * Math.max(0, u.defense - 0.10) - 0.3 * Math.max(0, u.infl - 0.05) - 0.005 * u.weariness + 0.012 * (u.hegemony - 0.7) - 0.006 * Math.max(0, s.econ.oilIdx - 1) - (u.crisis.recession ? 0.04 : 0) + (u.crisis.stimulus ? 0.01 : 0) - u.unrest * 0.01;
+    var gT = 0.033 - own.drag + w.cycle - 0.05 * Math.max(0, u.defense - 0.10) - 0.3 * Math.max(0, u.infl - 0.05) - 0.005 * u.weariness + 0.012 * (u.hegemony - 0.7) - 0.006 * U.oilHit(s) - (u.crisis.recession ? 0.04 : 0) + (u.crisis.stimulus ? 0.01 : 0) - u.unrest * 0.01;
     if (yr > 1970) gT -= 0.002;
     gT += 0.003 * CW.clamp(s.sci.us.computing - 4, 0, 2) + 0.002 * CW.clamp(u.hegemony - 0.5, 0, 0.5) * 2; // V0.9 (§13.3): ABD'nin kendi verimlilik dinamiği (bilgi teknolojisi, dünya pazarı)
     if (yr < 1961 && u.growth > 0.015) gT -= 0.014;
@@ -349,7 +354,7 @@
     if (yr >= 1983 && yr <= 1989) gT += 0.005; // V0.7: 1980'lerin toparlanması // V0.7: 1954, 1958 ve 1960 durgunlukları (tarih çizgisi testi)
     u.growth += (gT - u.growth) * 0.12;
     u.gdp *= 1 + u.growth / 12;
-    var iT = 0.02 + (0.5 * Math.max(0, u.deficit - 0.025) + (u.flags && u.flags.goldShock ? 0.02 : 0)) * (1 - own.mon) + 0.015 * Math.max(0, s.econ.oilIdx - 1) - (u.crisis.recession ? 0.02 : 0);
+    var iT = 0.02 + (0.5 * Math.max(0, u.deficit - 0.025) + (u.flags && u.flags.goldShock ? 0.02 : 0)) * (1 - own.mon) + 0.015 * U.oilHit(s) - (u.crisis.recession ? 0.02 : 0);
     u.infl += (iT - u.infl) * 0.06;
     var rT = CW.clamp(0.01 + 1.5 * u.infl + 0.5 * (u.growth - 0.03) - 0.01 * (u.hegemony - 0.5) + (u.crisis.volcker ? 0.06 : 0), 0.005, 0.2);
     u.rate += (rT - u.rate) * 0.1;
@@ -404,7 +409,7 @@
     var nm = D.raceNames[k];
     s.culture.usPrestige = (s.culture.usPrestige || 0) + (first ? 8 : 3);
     CW.hist(s, 'ABD: ' + nm + (first ? ' (dünyada ilk)' : '') + '.', first ? 3 : 1, 'science');
-    CW.news(s, 'ABD ' + nm.toLowerCase() + ' başarısını duyurdu', { su: first ? 'Amerikan propagandası uzay başarısını abartıyor; Sovyet bilimi yakında cevap verecek.' : 'ABD, Sovyet biliminin yıllar önce açtığı yolu izliyor.', west: first ? 'Amerika uzayda öncülüğü ele geçirdi!' : 'ABD de başardı: yarış kızışıyor.', nam: 'Uzay yarışında yeni aşama.' }, first ? 3 : 1, 'science');
+    CW.news(s, 'ABD ' + nm.toLocaleLowerCase('tr') + ' başarısını duyurdu', { su: first ? 'Amerikan propagandası uzay başarısını abartıyor; Sovyet bilimi yakında cevap verecek.' : 'ABD, Sovyet biliminin yıllar önce açtığı yolu izliyor.', west: first ? 'Amerika uzayda öncülüğü ele geçirdi!' : 'ABD de başardı: yarış kızışıyor.', nam: 'Uzay yarışında yeni aşama.' }, first ? 3 : 1, 'science');
     if (first) { s.culture.buzz = (s.culture.buzz || 0) - 2; CW.note(s, 'science', 'ABD uzay yarışında önde: ' + nm, '', 'science'); }
   };
   U.election = function (s) {

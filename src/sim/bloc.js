@@ -136,7 +136,7 @@
   };
   B.finish = finish;
   // Direnme gücü: hedefin ağırlığı ve yayılan örnek artırır; güven, bağımlılık, korku ve Moskova'nın adımları azaltır
-  B.resist = function (s) { var C = st(s).cur, c = s.countries[C.cid]; return CW.round(B.KINDS[C.k].want(s, C.cid) + B.pull(s, C.cid) * 0.5 - Math.max(0, trust(s, C.cid)) * 0.15 - Math.min(15, (c.dep || 0) * 0.2) + (C.ans === 'no' ? T().noAdd : -T().condCut) - C.lean, 1); };
+  B.resist = function (s) { var C = st(s).cur, c = s.countries[C.cid]; return CW.round(B.KINDS[C.k].want(s, C.cid) + B.pull(s, C.cid) * 0.5 - Math.max(0, trust(s, C.cid)) * 0.15 - Math.min(15, (c.dep || 0) * 0.2) + (C.ans === 'no' ? T().noAdd : -T().condCut) - C.lean + CW.TUNE.prot.sat * (s.prot || 0), 1); /* V0.11.2: zayıf ordu uyduyu koparmaz, ama masada elimizi zayıflatır */ };
   B.outlook = function (s) { var d = B.resist(s) - T().yield, w = B.KINDS[s.blocs.cur.k].words || ['geri adım atması bekleniyor', 'kararsız, iki yöne de dönebilir', 'geri adım atacak gibi görünmüyor']; return w[d < -8 ? 0 : d < 6 ? 1 : 2]; };
   B.month = function (s) {
     if (!s.sats) return; var P = st(s), C = P.cur;

@@ -146,10 +146,26 @@
       if (cur !== 'satellite') add('Önce uzun bir uydu dönemi gerekir', -30);
       else if (since < 60) add('Uydu dönemi henüz kısa (' + since + '/60 ay)', -Math.round((60 - since) * 0.5));
       var n = EM.newReps(s).length; if (n) add('Birliğin büyüklüğü (' + n + ' yeni cumhuriyet)', -2 * n);
+      if (EM.link(s, X.id) === 'far') add('Birlikten uzak: arada başka ülkeler var', -20);
     }
   };
   // V0.5.2: Birliğe katılım için kara sınırı (ya da dar boğaz: Arnavutluk, Küba yok)
   EM.contiguous = function (s, cid) { return CW.neighbors(s, cid).indexOf('SU') >= 0; };
+  // V0.11.3: Birliğe ulaşım. near: kara sınırı; bloc: uydularımız üzerinden kesintisiz bağlı (Bulgaristan, Doğu Almanya); far: arada başka ülkeler var. Uzaklık yasak değil bedeldir.
+  EM.link = function (s, cid) {
+    if (EM.contiguous(s, cid)) return 'near'; var seen = {}, q = [cid]; seen[cid] = 1;
+    while (q.length) { var N = CW.neighbors(s, q.shift()); for (var i = 0; i < N.length; i++) { var c = s.countries[N[i]]; if (seen[N[i]] || !c || !c.alive || c.suStatus !== 'satellite') continue; if (EM.contiguous(s, N[i])) return 'bloc'; seen[N[i]] = 1; q.push(N[i]); } }
+    return 'far';
+  };
+  EM.linkTxt = function (s, cid) {
+    var k = EM.link(s, cid), chn = s.countries.CHN && s.countries.CHN.alive && cid !== 'CHN' && CW.neighbors(s, cid).indexOf('CHN') >= 0; if (k === 'near') return ''; if (k === 'bloc') return 'Birlikle kara sınırı yok, uydularımız üzerinden bağlı: yönetmesi biraz daha pahalı.';
+    return 'Birlikten uzak: Washington katılımı krizle karşılar, yönetim gideri üç katına çıkar' + (chn ? ', Pekin bunu tehdit sayar' : '') + '.';
+  };
+  // Uzak ülke katılınca: ABD krizi ve komşu Çin'in tepkisi
+  EM.farJoin = function (s, cid) {
+    var N = CW.neighbors(s, cid); s.us.hawk = Math.min(0.8, s.us.hawk + 0.06);
+    return function () { if (N.indexOf('CHN') >= 0 && s.countries.CHN.alive) CW.remember(s, 'CHN', 'SU', 'threat', -15, 'Moskova güney komşumuzu Birliğe kattı'); if (s.crisis) CW.tens(s, 10); else CW.Military.crisisCheck(s, 'union_' + cid); };
+  };
   // Halkoylamasında ulusal kimlik ve uydu döneminin süresi
   EM.NATB = { POL: 45, HUN: 40, CSK: 30, DDR: 35, ROU: 30, BGR: 15, ALB: 30, YUG: 40, FIN: 50, AUT: 45, MNG: 10, PRK: 25, DRV: 25, CUB: 25, AFG: 40, IRN: 45 };
   EM.refPenalty = function (s, cid) {
@@ -157,7 +173,7 @@
     return (EM.NATB[cid] || 25) / 250 - Math.min(0.08, since / 1500) + EM.recentJoins(s, 120) * 0.03 + (X.cp ? -0.1 * Math.max(0, X.cp.str - 0.3) : 0);
   };
   // Yönetim maliyeti ve koordinasyon yükü
-  EM.adminCost = function (s) { var n = EM.newReps(s).length; return n ? s.econ.gdp * s.econ.P * 0.0005 * Math.pow(n, 1.2) : 0; };
+  EM.adminCost = function (s) { var n = CW.sum(EM.newReps(s), function (r) { return r.link === 'far' ? 3 : r.link === 'bloc' ? 1.3 : 1; }); return n ? s.econ.gdp * s.econ.P * 0.0005 * Math.pow(n, 1.2) : 0; };
   EM.coordLoad = function (s) { var n = EM.newReps(s).length, d = EM.disputes(s).filter(function (x) { return x.lv > 30; }).length, ins = CW.sum(EM.insurgents(s), function (r) { return r.resist * 3; }); return CW.round(n * 0.5 + d * 0.4 + ins, 1); };
 
   // ---------- Oyuncu eylemleri ----------

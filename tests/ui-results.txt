@@ -18,7 +18,7 @@ GEÇTİ  1366x768 ekonomi seçeneklerinde tahmini etki görünür
 GEÇTİ  1366x768 memnuniyet dökümü ve artırma yolları görünür
 GEÇTİ  1366x768 savaş odası: Genelkurmay, Prezidyum ve engel gerekçesi görünür — Savaş odası — Türkiye
 GEÇTİ  1366x768 daraltılmış sol menü fareyle genişleyip adları gösterir — block / none
-GEÇTİ  1366x768 ülke iç siyaseti, blok gücü ve satır içi dosya seçenekleri — seçenek 4
+GEÇTİ  1366x768 ülke iç siyaseti, blok gücü ve satır içi dosya seçenekleri — seçenek 8
 GEÇTİ  1366x768 V0.10: açık hesaplar ve seçeneklerin uzun vadeli sonucu görünür — hesap 1, şimdi 3, uzun vade 3
 GEÇTİ  1366x768 anlaşma masası: madde ekle, değerlendir, sun — anlaşma sayısı 3 → 4
 GEÇTİ  1366x768 V0.7 blokları: nükleer denge, bilgi akışı, ABD iç siyaseti, uydu durumu, büyük aktörler — True True True True True True True
@@ -29,12 +29,39 @@ GEÇTİ  1366x768 V0.8.7: beş yıllık plan ekranı (taslak, yönelim ve hedef 
 GEÇTİ  1366x768 V0.9.2: borç ödemesi kaynak nedeni ve piyasa kapasitesi görünür
 GEÇTİ  1366x768 V0.9.2: KGB gerçek ortalama ve Birlik toplam kapsamı görünür
 GEÇTİ  1366x768 V0.8.8: Prezidyum kişisel hedefleri, seçenekleri yan yana karşılaştırma, oynanış günlüğü (aç/kapat), sayfa içi onay (Vazgeç) — True True(1) True False True True True
-GEÇTİ  1366x768 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [34704, True, True] True True devam=True
+GEÇTİ  1366x768 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [34803, True, True] True True devam=True
 GEÇTİ  1366x768 tarayıcı yuvasına kayıt/yükleme aynı durumu verir
 GEÇTİ  1366x768 V0.10.4: 13 büyük an sahnesi taşmadan sığar, fotoğraf gömülü
 GEÇTİ  1366x768 V0.10.4: tek tıkla geçilir, resimsiz açılır, dosya üstüne binmez, yılda bir gelir, ertelenen gelecek yıl gelir, ayardan kapanır — [True, True, True, True, True, True, True]
-GEÇTİ  1366x768 V0.10.4: yaklaşan üç başarı ve ekonomi panelinde rafların sade dili — Kuyrukların bitmesi: raflar %91 dolu.Tüketim yatırımı ve ithalat hızlandırır, ücret artışı yavaşlatır. En erken 1958'de sayılır. Kalıcı katkı: memnuniyet +1, parti desteği +1. | Memnun bir halk: memnuniyet 48, hedef 60.Dolu raflar, konut ve sosyal harcama hızlandırır; pahalılık ve kuyruk yavaşlatır.
-GEÇTİ  1366x768 otomatik ilerleme çalışır ve durdurulur — ay 30
+GEÇTİ  1366x768 V0.10.4: yaklaşan üç başarı ve ekonomi panelinde rafların sade dili — Kuyrukların bitmesi: raflar %89 dolu.Tüketim yatırımı ve ithalat hızlandırır, ücret artışı yavaşlatır. En erken 1958'de sayılır. Kalıcı katkı: memnuniyet +1, parti desteği +1. | Memnun bir halk: memnuniyet 47, hedef 60.Dolu raflar, konut ve sosyal harcama hızlandırır; pahalılık ve kuyruk yavaşlatır.
+GEÇTİ  1366x768 V0.11.1: yakınlaşma emri listeden verilir ve listelenir — 1
+GEÇTİ  1366x768 V0.11.1: paket kabul edecek ülkelere tek tuşla imzalanır
+GEÇTİ  1366x768 V0.11.1: kuruluş ekranı davet cevabını ve sebebini gösterir
+GEÇTİ  1366x768 V0.11.1: Ekle ekranı değiştirmez, taslak satırı görünür, ikinci tıklama çıkarır — ['Taslak: 1 madde · kabul eder (+25)Bütçe bedeli yılda 0,05 milyar ₽: teknoloji transferi 0,05. Toplam yardım yükümüz 2,7 → 2,8 milyar ₽.Stratejik ortaklık derinliği: bugün 12,0, bu taslakla 15,0/8 Stratejik ortaklığı da ekleResmî teklif sunMasayı açTemizle', True, True]
+GEÇTİ  1366x768 V0.11.1: önemliye kadar ilerler, durunca sebebini gösterir — [28, False, 30, True]
+GEÇTİ  1366x768 V0.11.2: eksik yoksa kart yok; varsa tek kart, neden, etki, bedel, süre ve en çok üç çözüm — [0, "Yetmeyen mal: metal\nMetal: ihtiyacın %15'i karşılanamıyor. Son 2 yılda ihtiyaç %51 büyüdü (ağır sanayi, savunma ve elektronik), yerli üretim %5 azaldı.\nEtkisi: ağır sanayi, savunma ve elektronik yavaşlıyor, büyüme yılda −0,22 puan. Bakanlığın olağan alımı ihtiyacın %7'sini karşılıyor (yılda 60 milyon $).\nYolda: Güney Afrika ile ticaret (Temmuz 1957), Küba ile ticaret (Temmuz 1957), Şili ile ticaret (Temmuz 1957); eksiğin %41'ini kapatır.\nMaden ve metalurji kombinası (olağanın 1,3 katı) 
+GEÇTİ  1366x768 V0.11.2: kart maden büyüklüğünü ve kasa uyarısını yazar — <div class="card needcard"><b>Yetmeyen mal: metal</b><div class="needrow"><div><b>Metal:</b> ihtiyacın %15'i karşılanamıyor. Son 2 yılda ihtiyaç %102 büyüdü (ağır sanayi, savunma ve elektronik), yerli üretim %5 azaldı.</div><div class="small"><span class="muted">Etkisi:</span> ağır sanayi, savunma ve elektronik yavaşlıyor, büyüme yılda <b class="neg">−0,22 puan</b>. Bakanlığın olağan alımı ihtiyac
+GEÇTİ  1366x768 V0.11.2: yatırım listesi gecikmeyi, yeni yatırım gecikmeli süresini yazar — Durum ve kararlar
+Bütçe ve politika
+Hazine
+Yatırımlar
+Sektör payları
+Beş yıllık plan
+Borç ve döviz
+Programlar
+Göstergeler
+Ayrıntılı veri
+KAYNAKLAR NEREDEN GELİYOR?
+Petrol ve gaz	fazla	yerli %79, Endonezya %13, İran %3,6, Venezuela %2,4, diğer %2,0
+Metaller	eksik	yerli %82, dünya pazarı %8,2, Şili %4
+GEÇTİ  1366x768 V0.11.2: karttaki tek tuş yatırımı başlatır — [0, 1, '']
+GEÇTİ  1366x768 V0.11.1: bitecek yardımlar, kesinti uyarısı ve uzatma kuralının seçimi — ['Bitecek yardımlar: önümüzdeki 12 ayda biten yok.', 'Bitecek yardımlar (12 ay): yıllık gider 8,13 milyar ₽ azalır; anlaşma yardımla uzatılmazsa.Temmuz 1956: Hindistan 8,13** Anlaşma yardımla uzatılırsa bitmez.', 'Yardım kesintisi: Hindistan için süren yardım yılda 4.000 milyon dolardan 1.000 milyon dolara iner. Ülke bunu söz ihlali sayar: güven hafızasında −16,7 puan (yardımın tamamını kesmek −22,3).', '1', 1, 0]
+GEÇTİ  1366x768 V0.11.1: bütçede kalıcı denge, geçici yük ve son bitiş ayrı; para basma ve faiz açıkta — ['Kalıcı denge+1,4 milyar ₽/yılProjelerin geçici yükü−2,6 milyar ₽/yılBugünkü denge−1,1 milyar ₽/yılBitecek yardımlar: önümüzdeki 12 ayda biten yok.Son proje Ocak 1960 tarihinde bitiyor: Maden ve metalurji kombinası.Süren projeler (3)Tüketim malı fabrikaları0,90 milyar ₽bitiş Mart 1958Maden ve metal
+GEÇTİ  1366x768 V0.11.1: imzadan önce yıllık bedel, ilişkinin derinliği ve eksikleri yazar — ['<div class="small costline"><b>Bütçe bedeli yılda 0,20 milyar ₽:</b> ekonomik yardım 0,20. Toplam yardım yükümüz 1,7 → <b>1,9 milyar ₽</b>.</div>', '<h3>İlişkinin derinliği: 12,6/8</h3><div class="small"><span class="pos">Derinlik stratejik ortaklığa yetiyor.</span></div><table class="small depth"
+GEÇTİ  1366x768 V0.11.1: biten yatırımlar tek kartta, getiri ve işe yaraması yazar — [False, "Aylık değerlendirme — Eylül 1955Biten yatırımlarMaden ve metalurji kombinasıYılda 0,31 milyar ₽ getiriyor (başlarken tahmin 0,31–0,68 milyar ₽), beklenenden %38 az.Neye yaradı: Norilsk ve Cezkazgan'da metal üretimi.Tüketim malı fabrikalarıYılda 0,49 milyar ₽ getiriyor (başlarken tahmin 0,38–0,59 milyar ₽), beklendiği kadar.Neye yaradı: raflara mal.Petrol ve gaz sahasıYılda 0,63 milyar ₽ getiriyor (başlarken tahmin 0,22–0,94 milyar ₽), beklenenden %9 fazla.Neye yaradı: enerji üretimi ve ihracat.Bu ay ne değiştiÇekicilik +3,4 (50)Döviz +93 milyon $ (2.485) — en büyük değişim: tüketim malı ithalatıÖnceliklerEstonya SSC: ayrılık eşiğine yaklaşıyorEkonomiYıllık büyüme 4,7%, halk memnuniyeti 48.Değişimin nedenleri: döviz rezervi +93 milyon $.Maden ve metalurji kombinası çalışmaya başladı.Tüketim malı fabrikaları çalışmaya başladı.TamamlananlarAnlaşma imzalandı: ABD–Avusturya Kapsamlı 
+GEÇTİ  1366x768 V0.11.1: emir ve paket ekranı seçimsiz başlar — 0 0
+GEÇTİ  1366x768 V0.11.2: ülke ekranında kim kime muhtaç satırı var, uyduda yok — Mısır size muhtaç: İsrail ile düşman, Batı silah satmıyor.
+GEÇTİ  1366x768 otomatik ilerleme çalışır ve durdurulur — ay 34
 GEÇTİ  1366x768 JavaScript hatası yok
 GEÇTİ  1366x768 V0.8.5: çevrimdışı — dosya dışı ağ isteği yok
 GEÇTİ  1920x1080 V0.8.5: lider seçim kartlarında paket portreleri — 4 kart
@@ -57,7 +84,7 @@ GEÇTİ  1920x1080 ekonomi seçeneklerinde tahmini etki görünür
 GEÇTİ  1920x1080 memnuniyet dökümü ve artırma yolları görünür
 GEÇTİ  1920x1080 savaş odası: Genelkurmay, Prezidyum ve engel gerekçesi görünür — Savaş odası — Türkiye
 GEÇTİ  1920x1080 daraltılmış sol menü fareyle genişleyip adları gösterir — block / none
-GEÇTİ  1920x1080 ülke iç siyaseti, blok gücü ve satır içi dosya seçenekleri — seçenek 4
+GEÇTİ  1920x1080 ülke iç siyaseti, blok gücü ve satır içi dosya seçenekleri — seçenek 8
 GEÇTİ  1920x1080 V0.10: açık hesaplar ve seçeneklerin uzun vadeli sonucu görünür — hesap 1, şimdi 3, uzun vade 3
 GEÇTİ  1920x1080 anlaşma masası: madde ekle, değerlendir, sun — anlaşma sayısı 3 → 4
 GEÇTİ  1920x1080 V0.7 blokları: nükleer denge, bilgi akışı, ABD iç siyaseti, uydu durumu, büyük aktörler — True True True True True True True
@@ -68,13 +95,40 @@ GEÇTİ  1920x1080 V0.8.7: beş yıllık plan ekranı (taslak, yönelim ve hedef
 GEÇTİ  1920x1080 V0.9.2: borç ödemesi kaynak nedeni ve piyasa kapasitesi görünür
 GEÇTİ  1920x1080 V0.9.2: KGB gerçek ortalama ve Birlik toplam kapsamı görünür
 GEÇTİ  1920x1080 V0.8.8: Prezidyum kişisel hedefleri, seçenekleri yan yana karşılaştırma, oynanış günlüğü (aç/kapat), sayfa içi onay (Vazgeç) — True True(1) True False True True True
-GEÇTİ  1920x1080 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [34704, True, True] True True devam=True
+GEÇTİ  1920x1080 V0.8.6: tarih kitabı (menü, bölümler, Esc), indirilebilir tek dosya, gönüllü son, son ekranında karne ve kitap, devam — 8 True True True [34803, True, True] True True devam=True
 GEÇTİ  1920x1080 tarayıcı yuvasına kayıt/yükleme aynı durumu verir
 GEÇTİ  1920x1080 V0.10.4: 13 büyük an sahnesi taşmadan sığar, fotoğraf gömülü
 GEÇTİ  1920x1080 V0.10.4: tek tıkla geçilir, resimsiz açılır, dosya üstüne binmez, yılda bir gelir, ertelenen gelecek yıl gelir, ayardan kapanır — [True, True, True, True, True, True, True]
-GEÇTİ  1920x1080 V0.10.4: yaklaşan üç başarı ve ekonomi panelinde rafların sade dili — Kuyrukların bitmesi: raflar %91 dolu.Tüketim yatırımı ve ithalat hızlandırır, ücret artışı yavaşlatır. En erken 1958'de sayılır. Kalıcı katkı: memnuniyet +1, parti desteği +1. | Memnun bir halk: memnuniyet 48, hedef 60.Dolu raflar, konut ve sosyal harcama hızlandırır; pahalılık ve kuyruk yavaşlatır.
-GEÇTİ  1920x1080 otomatik ilerleme çalışır ve durdurulur — ay 30
+GEÇTİ  1920x1080 V0.10.4: yaklaşan üç başarı ve ekonomi panelinde rafların sade dili — Kuyrukların bitmesi: raflar %89 dolu.Tüketim yatırımı ve ithalat hızlandırır, ücret artışı yavaşlatır. En erken 1958'de sayılır. Kalıcı katkı: memnuniyet +1, parti desteği +1. | Memnun bir halk: memnuniyet 47, hedef 60.Dolu raflar, konut ve sosyal harcama hızlandırır; pahalılık ve kuyruk yavaşlatır.
+GEÇTİ  1920x1080 V0.11.1: yakınlaşma emri listeden verilir ve listelenir — 1
+GEÇTİ  1920x1080 V0.11.1: paket kabul edecek ülkelere tek tuşla imzalanır
+GEÇTİ  1920x1080 V0.11.1: kuruluş ekranı davet cevabını ve sebebini gösterir
+GEÇTİ  1920x1080 V0.11.1: Ekle ekranı değiştirmez, taslak satırı görünür, ikinci tıklama çıkarır — ['Taslak: 1 madde · kabul eder (+25)Bütçe bedeli yılda 0,05 milyar ₽: teknoloji transferi 0,05. Toplam yardım yükümüz 2,7 → 2,8 milyar ₽.Stratejik ortaklık derinliği: bugün 12,0, bu taslakla 15,0/8 Stratejik ortaklığı da ekleResmî teklif sunMasayı açTemizle', True, True]
+GEÇTİ  1920x1080 V0.11.1: önemliye kadar ilerler, durunca sebebini gösterir — [28, False, 30, True]
+GEÇTİ  1920x1080 V0.11.2: eksik yoksa kart yok; varsa tek kart, neden, etki, bedel, süre ve en çok üç çözüm — [0, "Yetmeyen mal: metal\nMetal: ihtiyacın %15'i karşılanamıyor. Son 2 yılda ihtiyaç %51 büyüdü (ağır sanayi, savunma ve elektronik), yerli üretim %5 azaldı.\nEtkisi: ağır sanayi, savunma ve elektronik yavaşlıyor, büyüme yılda −0,22 puan. Bakanlığın olağan alımı ihtiyacın %7'sini karşılıyor (yılda 60 milyon $).\nYolda: Güney Afrika ile ticaret (Temmuz 1957), Küba ile ticaret (Temmuz 1957), Şili ile ticaret (Temmuz 1957); eksiğin %41'ini kapatır.\nMaden ve metalurji kombinası (olağanın 1,3 katı) 
+GEÇTİ  1920x1080 V0.11.2: kart maden büyüklüğünü ve kasa uyarısını yazar — <div class="card needcard"><b>Yetmeyen mal: metal</b><div class="needrow"><div><b>Metal:</b> ihtiyacın %15'i karşılanamıyor. Son 2 yılda ihtiyaç %102 büyüdü (ağır sanayi, savunma ve elektronik), yerli üretim %5 azaldı.</div><div class="small"><span class="muted">Etkisi:</span> ağır sanayi, savunma ve elektronik yavaşlıyor, büyüme yılda <b class="neg">−0,22 puan</b>. Bakanlığın olağan alımı ihtiyac
+GEÇTİ  1920x1080 V0.11.2: yatırım listesi gecikmeyi, yeni yatırım gecikmeli süresini yazar — Durum ve kararlar
+Bütçe ve politika
+Hazine
+Yatırımlar
+Sektör payları
+Beş yıllık plan
+Borç ve döviz
+Programlar
+Göstergeler
+Ayrıntılı veri
+KAYNAKLAR NEREDEN GELİYOR?
+Petrol ve gaz	fazla	yerli %79, Endonezya %13, İran %3,6, Venezuela %2,4, diğer %2,0
+Metaller	eksik	yerli %82, dünya pazarı %8,2, Şili %4
+GEÇTİ  1920x1080 V0.11.2: karttaki tek tuş yatırımı başlatır — [0, 1, '']
+GEÇTİ  1920x1080 V0.11.1: bitecek yardımlar, kesinti uyarısı ve uzatma kuralının seçimi — ['Bitecek yardımlar: önümüzdeki 12 ayda biten yok.', 'Bitecek yardımlar (12 ay): yıllık gider 8,13 milyar ₽ azalır; anlaşma yardımla uzatılmazsa.Temmuz 1956: Hindistan 8,13** Anlaşma yardımla uzatılırsa bitmez.', 'Yardım kesintisi: Hindistan için süren yardım yılda 4.000 milyon dolardan 1.000 milyon dolara iner. Ülke bunu söz ihlali sayar: güven hafızasında −16,7 puan (yardımın tamamını kesmek −22,3).', '1', 1, 0]
+GEÇTİ  1920x1080 V0.11.1: bütçede kalıcı denge, geçici yük ve son bitiş ayrı; para basma ve faiz açıkta — ['Kalıcı denge+1,4 milyar ₽/yılProjelerin geçici yükü−2,6 milyar ₽/yılBugünkü denge−1,1 milyar ₽/yılBitecek yardımlar: önümüzdeki 12 ayda biten yok.Son proje Ocak 1960 tarihinde bitiyor: Maden ve metalurji kombinası.Süren projeler (3)Tüketim malı fabrikaları0,90 milyar ₽bitiş Mart 1958Maden ve metal
+GEÇTİ  1920x1080 V0.11.1: imzadan önce yıllık bedel, ilişkinin derinliği ve eksikleri yazar — ['<div class="small costline"><b>Bütçe bedeli yılda 0,20 milyar ₽:</b> ekonomik yardım 0,20. Toplam yardım yükümüz 1,7 → <b>1,9 milyar ₽</b>.</div>', '<h3>İlişkinin derinliği: 12,6/8</h3><div class="small"><span class="pos">Derinlik stratejik ortaklığa yetiyor.</span></div><table class="small depth"
+GEÇTİ  1920x1080 V0.11.1: biten yatırımlar tek kartta, getiri ve işe yaraması yazar — [False, "Aylık değerlendirme — Eylül 1955Biten yatırımlarMaden ve metalurji kombinasıYılda 0,31 milyar ₽ getiriyor (başlarken tahmin 0,31–0,68 milyar ₽), beklenenden %38 az.Neye yaradı: Norilsk ve Cezkazgan'da metal üretimi.Tüketim malı fabrikalarıYılda 0,49 milyar ₽ getiriyor (başlarken tahmin 0,38–0,59 milyar ₽), beklendiği kadar.Neye yaradı: raflara mal.Petrol ve gaz sahasıYılda 0,63 milyar ₽ getiriyor (başlarken tahmin 0,22–0,94 milyar ₽), beklenenden %9 fazla.Neye yaradı: enerji üretimi ve ihracat.Bu ay ne değiştiÇekicilik +3,4 (50)Döviz +93 milyon $ (2.485) — en büyük değişim: tüketim malı ithalatıÖnceliklerEstonya SSC: ayrılık eşiğine yaklaşıyorEkonomiYıllık büyüme 4,7%, halk memnuniyeti 48.Değişimin nedenleri: döviz rezervi +93 milyon $.Maden ve metalurji kombinası çalışmaya başladı.Tüketim malı fabrikaları çalışmaya başladı.TamamlananlarAnlaşma imzalandı: ABD–Avusturya Kapsamlı 
+GEÇTİ  1920x1080 V0.11.1: emir ve paket ekranı seçimsiz başlar — 0 0
+GEÇTİ  1920x1080 V0.11.2: ülke ekranında kim kime muhtaç satırı var, uyduda yok — Mısır size muhtaç: İsrail ile düşman, Batı silah satmıyor.
+GEÇTİ  1920x1080 otomatik ilerleme çalışır ve durdurulur — ay 34
 GEÇTİ  1920x1080 JavaScript hatası yok
 GEÇTİ  1920x1080 V0.8.5: çevrimdışı — dosya dışı ağ isteği yok
 
-Toplam: 78 geçti, 0 kaldı
+Toplam: 108 geçti, 0 kaldı

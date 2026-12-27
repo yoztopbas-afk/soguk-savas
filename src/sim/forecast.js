@@ -75,7 +75,9 @@
     for (var m = 1; m <= M; m++) { F.step(c); c._m = m; if (m === 1 || m === 12 || m === 24 || m === M) marks[m] = snap(c, g0); if (m === 12) marks[12].fac = F.facTargets(c); }
     return marks;
   };
-  var keyOf = function (s) { var e = s.econ; return s.t + '|' + s.day + '|' + JSON.stringify(e.policy) + JSON.stringify(e.inv) + '|' + s.pendingLaws.length + '|' + e.programs.length + '|' + CW.round(e.reserves, 0) + '|' + CW.round(e.M, 2) + '|' + e.treasury + '|' + JSON.stringify(e.treasuryUse||null) + '|' + JSON.stringify(e.debt); };
+  // V0.11.2: tahmin, oyunun bütün durumuna bağlıdır (süren yatırımlar, sözleşmeler, anlaşmalar da). Tek tek alan saymak yerine arşivler dışındaki durumun tamamı anahtardır: her karardan sonra kendiliğinden yenilenir.
+  var ARC = { history: 1, news: 1, notes: 1, reports: 1, reviews: 1, chron: 1, plog: 1 };
+  var keyOf = function (s) { return JSON.stringify(s, function (k, v) { return this === s && ARC[k] ? undefined : v; }); };
   var cache = { key: null, val: null };
   F.baseline = function (s) {
     var k = keyOf(s); if (cache.key === k) return cache.val;
@@ -100,7 +102,7 @@
     }).join(';');
   };
   F.nextRes = function (s) {
-    var W = CW.Warn, f = s.fx || {}, k = [s.seed, s.t, W.fcKey(s), f.auto, f.min, f.strat, (f.projects || []).length, s.econ.reserves, F.clauseKey(s), s.flags.importFreeze, (s.econ.debt || []).length, F.covert(s)].join('|');
+    var W = CW.Warn, k = JSON.stringify([s.seed, s.t, s.econ, s.laws, s.pendingLaws, s.fx, s.needs, s.flags.importFreeze, CW.Loop ? CW.Loop.list(s) : 0]) + F.clauseKey(s) + F.covert(s); // üst çubuk sık çizilir: bütün durum yerine yalnız dövizi etkileyen bölümler
     if (next.key === k) return next.d;
     var c = W.leanClone(s), r0 = c.econ.reserves;
     c.rng = CW.hashStr('nx|' + s.seed + '|' + s.t) >>> 0; F.step(c, true); F.nextRuns = (F.nextRuns || 0) + 1;

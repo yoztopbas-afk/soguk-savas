@@ -1,7 +1,7 @@
 name: V0.10 dogrulama
 on:
   push:
-    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5', 'v0.11', 'v0.11.1']
+    branches: [v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5', 'v0.11', 'v0.11.1', 'v0.11.2', 'v0.11.2-devam', 'v0.11.3']
 permissions:
   contents: read
 concurrency:
@@ -129,6 +129,85 @@ jobs:
         if: always()
         with:
           name: v010-raf-${{ matrix.oynayis }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
+  # V0.11.2: [bant] pasif oyunda 1989 değerlerini eski ve yeni sürümde aynı tohumlar ve farklı kuralarla ölçer
+  bant:
+    if: contains(github.event.head_commit.message, '[bant]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        kura: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Bant olcumu
+        shell: bash
+        run: |
+          mkdir -p validation; git worktree add --detach ../once refs/tags/v0.11.1
+          (for t in 5 7 11 3 21 33 22 42 55 66 77 101; do echo "../once $t once"; echo ". $t sonra"; done) | xargs -P 4 -L 1 bash -c 'node tools/measure-us.cjs $0 $1 ${{ matrix.kura }} > validation/bant_${{ matrix.kura }}_$1_$2.json'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v010-bant-${{ matrix.kura }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
+  # V0.11.2: [mal] yazan commit testlerle birlikte mal eksiğini ölçer: önce v0.11.1, sonra bu dal
+  mal:
+    if: contains(github.event.head_commit.message, '[mal]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        tohum: [3, 7, 11, 22, 33, 101]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Mal eksigi olcumu
+        shell: bash
+        run: |
+          mkdir -p validation; git worktree add --detach ../once refs/tags/v0.11.1
+          T=${{ matrix.tohum }}
+          (for m in pasif sanayi; do echo "../once $m once"; done; for m in pasif sanayi tek cesit deney; do echo ". $m sonra"; done) | xargs -P 4 -L 1 bash -c 'node tools/measure-supply.cjs $0 '$T' $1 > validation/mal_'$T'_$2_$1.json'
+          node tools/measure-supply.cjs . $T kayip 1970 4 > validation/kayip_$T.json
+          (for y in 1960 1970 1980; do echo $y; done) | xargs -P 3 -I{} bash -c 'node tools/measure-supply.cjs . '$T' ayrim {} 12 > validation/ayrim_'$T'_{}.json'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v010-mal-${{ matrix.tohum }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
+  # V0.11.2: [muhtac] yazan commit kim kime muhtaç ölçümünü yapar (durum, kalma ihtimali, muhtaç ülke sayısı)
+  muhtac:
+    if: contains(github.event.head_commit.message, '[muhtac]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Kim kime muhtac olcumu
+        shell: bash
+        run: |
+          mkdir -p validation
+          (for t in 3 7 11 22 33 101 5 21; do for m in kalma sayi; do echo "$m $t"; done; done; echo 'durum 3'; echo 'durum 7') | xargs -P 4 -L 1 bash -c 'node tools/measure-needs.cjs $0 $1 > validation/$0_$1.txt'
+          cat validation/*.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v010-muhtac-${{ github.sha }}
           path: validation/
           retention-days: 14
   # V0.10.4: [katki] yazan commit yalnız büyük anların katkısını ölçer (açık/kapalı, 24 tohum) ve uzay oynayışını koşturur.

@@ -32,9 +32,11 @@
   var real = function (s, id) { var c = s.countries[id]; return !!(c && c.alive && id !== 'SU' && id !== 'USA' && !/^(INS|REB|MUJ)_/.test(id)); };
   var rivalMax = function (s, id) { var m = 0; (CW.Region ? Object.keys(((CW.Region.AGENDA[id] || {}).r) || {}) : []).forEach(function (b) { m = Math.max(m, s.pairs[CW.Diplomacy.pk(id, b)] || 0); }); return m; };
   // Hedefleri değiştiren koşulların özeti; değişmedikçe liste yeniden kurulmaz
+  // Olağan seçim rejimi sarsmaz: yalnız darbe, devrim ve kırılgan demokrasi (V0.11.2)
+  var shaky = function (s, c) { return c.govSince > 0 && s.t - c.govSince < 60 && (c.gov !== 'democracy' || c.stab < 0.4); };
   G.sig = function (s, id) {
     var c = s.countries[id], pc = c.gdp / Math.max(0.1, c.pop);
-    return [c.gov, CW.World.atWar(s, id) ? 1 : 0, CW.Region && CW.Region.isRegional(s, id) ? 1 : 0, pc > 6 ? 2 : pc > 2.5 ? 1 : 0, c.govSince > 0 && s.t - c.govSince < 60 ? 1 : 0, CW.inBloc(s, id), rivalMax(s, id) >= 60 ? 1 : 0].join('|');
+    return [c.gov, CW.World.atWar(s, id) ? 1 : 0, CW.Region && CW.Region.isRegional(s, id) ? 1 : 0, pc > 6 ? 2 : pc > 2.5 ? 1 : 0, shaky(s, c) ? 1 : 0, CW.inBloc(s, id), rivalMax(s, id) >= 60 ? 1 : 0].join('|');
   };
   G.build = function (s, id) {
     var c = s.countries[id], B = G.BASE[id] || [], w = {}, pc = c.gdp / Math.max(0.1, c.pop), sov = CW.Diplomacy.sov(c), bloc = CW.inBloc(s, id);
@@ -45,7 +47,7 @@
     if (c.flags && c.flags.newState) add(A, 0.3);
     if (CW.World.atWar(s, id)) add(S, 0.6); else if (rivalMax(s, id) >= 60) add(S, 0.25);
     if (CW.Region && CW.Region.isRegional(s, id)) add(L, 0.4);
-    if (c.govSince > 0 && s.t - c.govSince < 60) add(R, 0.5);
+    if (shaky(s, c)) add(R, 0.5);
     if (c.gov === 'monarchy' || c.gov === 'military' || c.gov === 'authoritarian') add(R, 0.35);
     if (bloc !== 0) { w[N] = 0; if (c.suStatus === 'satellite' && sov < 0.5) add(A, -0.2); }
     var out = Object.keys(w).filter(function (k) { return w[k] >= T().min; }).sort(function (a, b) { return w[b] - w[a] || (a < b ? -1 : 1); }).slice(0, 3).map(function (k) { return [k, CW.round(Math.min(1.2, w[k]), 2)]; });

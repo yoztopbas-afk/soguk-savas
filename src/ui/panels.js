@@ -61,7 +61,7 @@
   U.victoryBlock = function (s) {
     var V = CW.Victory; if (!V) return '';
     var h = '<h3>Zafer yolları</h3><table>' + V.paths(s).map(function (p) {
-      return '<tr><td><b>' + E(p.name) + '</b><div class="small muted">' + E(p.goal) + '</div>' + (!p.won && p.miss.length ? '<div class="small neg">Eksik: ' + E(p.miss.join('; ')) + '</div>' : '') + '</td><td class="r">' + (p.won ? 'Kazanıldı' : '%' + CW.fmt(p.prog * 100) + (p.need > 1 && p.months ? '<div class="small">' + p.months + '/' + p.need + ' ay</div>' : '')) + '</td></tr>';
+      return '<tr><td><b>' + E(p.name) + '</b><div class="small muted">' + E(p.goal) + '</div>' + (!p.won && p.miss.length ? '<div class="small neg">Eksik: ' + E(p.miss.join('; ')) + '</div>' : '') + (p.id === 'v_welf' ? U.welfTable(s) : '') + '</td><td class="r">' + (p.won ? 'Kazanıldı' : '%' + CW.fmt(p.prog * 100) + (p.need > 1 && p.months ? '<div class="small">' + p.months + '/' + p.need + ' ay</div>' : '')) + '</td></tr>';
     }).join('') + '</table><div class="small muted">Bir zafer gerçekleşince kampanya tarihin hükmüyle kapanır; dilersen devam edersin. Yenilgiler: Birliğin dağılması, nükleer savaş, iktidarın devrilmesi.</div>';
     var C = s.usc || {}, why = V.kgbCheck(s);
     h += '<h3>ABD iç durumu</h3><div>Aşama: <b>' + E(V.STAGES[C.stage || 0]) + '</b>' + (C.outcome ? ' · son kriz: ' + E(V.OUT[C.outcome][0]) : '') + '</div><div class="small muted">Zincir: ekonomik kriz (iki yıl daralma) → toplumsal huzursuzluk → siyasi kriz → bir yıl içinde sonuç (en olası reform; sağcı yönetim, ayrılık, dünyadan çekilme; iç savaş ancak güçlü örgütlü bir solla ve çok nadir).</div>';
@@ -162,7 +162,7 @@
   P.economy = function (s) {
     var e = s.econ, B = e.budget, T = U.tabs('eco', [['brief', 'Durum ve kararlar'], ['bud', 'Bütçe ve politika'], ['treasury','Hazine'], ['proj', 'Yatırımlar'], ['inv', 'Sektör payları'], ['plan', 'Beş yıllık plan'], ['debt', 'Borç ve döviz'], ['prog', 'Programlar'], ['sum', 'Göstergeler'], ['det', 'Ayrıntılı veri']]);
     var h = T.html;
-    if (T.cur === 'brief') h += U.welfareBlock(s) + U.fxBlock(s) + U.ecoBrief(s);
+    if (T.cur === 'brief') h += (U.needBlock ? U.needBlock(s) : '') + U.welfareBlock(s) + U.fxBlock(s) + U.ecoBrief(s);
     if (T.cur === 'treasury' && U.treasuryPanel) h += U.moneyBlock(s) + U.splitBlock(s) + U.treasuryPanel(s);
     if (T.cur === 'proj') h += U.investTab(s);
     if (T.cur === 'plan' && U.planTab) h += U.planTab(s); // V0.8.7
@@ -192,7 +192,7 @@
       h += '<div class="card ' + (B.bal < 0 ? 'warn' : 'good') + '">Şu anki denge: <b>' + CW.fmt(B.bal, 1) + ' milyar ruble/yıl</b> (ayda ' + CW.fmt(B.bal / 12, 2) + '). Kaydırıcıyla değiştirdiğiniz açık ya da fazla tek bir aya değil, politika değişene kadar her aya uygulanır. Hazine ruble bakiyesi: <b>' + CW.fmt(e.treasury || 0, 1) + ' mlr ₽</b>. Fazla önce vadesi gelen anaparayı karşılar, kalanı hazinede birikir. Açıkta önce hazine kullanılır; kalan açık emisyon ve iç piyasada satılabilen tahvillerle finanse edilir. Tasarruf ve kredi güveni yetersizse satılamayan bölüm zorunlu emisyona dönüşür; para/kıtlık ve siyasi baskı yaratır.</div>';
       if (e.finance) h += '<div class="small">Son aylık finansman (mlr ₽): anapara ' + CW.fmt(e.finance.due, 2) + ' · hazine kullanımı ' + CW.fmt(e.finance.draw, 2) + ' · tahvil ' + CW.fmt(e.finance.bonds, 2) + ' / piyasa kapasitesi ' + CW.fmt(e.finance.capacity, 2) + ' · politika emisyonu ' + CW.fmt(e.finance.policyEmission, 2) + ' · zorunlu emisyon ' + CW.fmt(e.finance.forcedEmission, 2) + '.</div>';
       h += '<h3>Bütçe ve para politikası</h3><p class="muted small">Kaydırıcıları oynatın: etkisi yukarıdaki önizlemede hemen görünür. Değişiklik siz <b>Uygula</b>\'ya basana kadar geçerli olmaz.</p>';
-      ['invest', 'defense', 'social', 'science', 'culture', 'intel', 'emission', 'rate'].forEach(function (k) { h += U.dSlider(s, k, P2[k]); }); // V0.11.1: para basma ve faiz yine açıkta
+      ['invest', 'defense', 'social', 'science', 'culture', 'intel', 'emission', 'rate'].forEach(function (k) { h += U.dSlider(s, k, P2[k]); if (k === 'defense') h += '<div id="protNow">' + U.protLine(s) + '</div>'; }); // V0.11.1: para basma ve faiz yine açıkta
       h += U.dSelect(s, 'foodSub', P2.foodSub) + U.dSelect(s, 'wages', P2.wages) + U.dSelect(s, 'consumerImports', P2.consumerImports);
       h += '<div class="row" style="margin-top:8px"><label><input type="checkbox" data-c="polD" data-k="grainAuto"' + (P2.grainAuto ? ' checked' : '') + '> Gıda açığında otomatik tahıl ithalatı</label><label><input type="checkbox" data-c="polD" data-k="techImports"' + (P2.techImports ? ' checked' : '') + '> Batı teknolojisi ve makine ithalatı</label></div>';
     }
@@ -213,7 +213,7 @@
       h += '<h3>Dış kredi kaynakları</h3><div class="muted small">Krediler diplomatik anlaşma maddesi olarak müzakere edilir. Faiz; rezervler, borç yükü ve güvene bağlıdır.</div>';
       var lenders = Object.values(s.countries).filter(function (c) { return c.alive && c.id !== 'SU' && c.gdp > 40 && s.rel[c.id] && s.rel[c.id].SU.trust > -40; }).sort(function (a, b) { return b.gdp - a.gdp; }).slice(0, 8);
       h += lenders.map(function (c) { return '<div class="row small"><span>' + E(c.name) + ' — güven ' + CW.fmt(s.rel[c.id].SU.trust) + ', tahmini faiz ' + CW.pct(CW.Economy.extRate(s, c.id)) + '</span><span class="sp"></span>' + btn('Kredi iste', 'askLoan', { id: c.id }, null, 'sm sec') + '</div>'; }).join('');
-      h += '<h3>Dış ticaret (yıllık, mn $)</h3><table>' + [['Enerji ihracatı', e.trade.energyExp], ['Hammadde ihracatı', e.trade.rawExp], ['Makine ve işlenmiş mal ihracatı', e.trade.mfgExp], ['Silah ihracatı', e.trade.armsExp], ['Büyük projelerin döviz getirisi', e.trade.projExp], ['Yurt dışı tesislerin getirisi', e.trade.invExp], ['Anlaşmalı ticaret (net)', e.trade.treatyExp], ['Altın, tahıl ve diğer döviz gelirleri', Math.max(0, (e.trade.exp || 0) - ['energyExp', 'rawExp', 'mfgExp', 'armsExp', 'projExp', 'invExp', 'treatyExp'].reduce(function (a, k) { return a + (e.trade[k] || 0); }, 0))], ['Tahıl ithalatı', -(e.trade.grainImp || 0)], ['Makine/teknoloji ithalatı', -(e.trade.machImp || 0)], ['Tüketim malı ithalatı', -(e.trade.consImp || 0)], ['Dış borç servisi', -(e.trade.debtServ || 0)], ['Dış operasyonlar (KGB)', -(e.trade.covert || 0)]].map(function (r) { return '<tr><td>' + r[0] + '</td><td class="r ' + ((r[1] || 0) < 0 ? 'neg' : 'pos') + '">' + CW.fmt(r[1] || 0) + '</td></tr>'; }).join('') + '</table>' + (s.us.cocom ? '<div class="muted small">CoCom ihracat kontrolleri Batı teknoloji ithalatını kısıtlıyor.</div>' : '');
+      h += '<h3>Dış ticaret (yıllık, mn $)</h3><table>' + [['Enerji ihracatı', e.trade.energyExp], ['Hammadde ihracatı', e.trade.rawExp], ['Makine ve işlenmiş mal ihracatı', e.trade.mfgExp], ['Silah ihracatı', e.trade.armsExp], ['Büyük projelerin döviz getirisi', e.trade.projExp], ['Yurt dışı tesislerin getirisi', e.trade.invExp], ['Anlaşmalı ticaret (net)', e.trade.treatyExp], ['Altın, tahıl ve diğer döviz gelirleri', Math.max(0, (e.trade.exp || 0) - ['energyExp', 'rawExp', 'mfgExp', 'armsExp', 'projExp', 'invExp', 'treatyExp'].reduce(function (a, k) { return a + (e.trade[k] || 0); }, 0))], ['Tahıl ithalatı', -(e.trade.grainImp || 0)], ['Metal ve uranyum ithalatı', -(e.trade.resImp || 0)], ['Makine/teknoloji ithalatı', -(e.trade.machImp || 0)], ['Tüketim malı ithalatı', -(e.trade.consImp || 0)], ['Dış borç servisi', -(e.trade.debtServ || 0)], ['Dış operasyonlar (KGB)', -(e.trade.covert || 0)]].map(function (r) { return '<tr><td>' + r[0] + '</td><td class="r ' + ((r[1] || 0) < 0 ? 'neg' : 'pos') + '">' + CW.fmt(r[1] || 0) + '</td></tr>'; }).join('') + '</table>' + (s.us.cocom ? '<div class="muted small">CoCom ihracat kontrolleri Batı teknoloji ithalatını kısıtlıyor.</div>' : '');
       h += U.oilRiskLine(s);
       var DT = CW.Economy.depTable(s); if (DT.length) { h += '<h3>Ticaret bağımlılığı (kalem ve ortak)</h3><table><tr><th>Kalem</th><th class="r">mn $/yıl</th><th>Başlıca ortaklar (pay · güven)</th><th>Yoğunlaşma</th></tr>' + DT.map(function (r) { return '<tr><td>' + E(r.label) + (r.risk ? ' <span class="pill red">tek ortağa bağımlı</span>' : '') + '</td><td class="r">' + CW.fmt(r.val) + '</td><td class="small">' + r.partners.map(function (p) { return E(CW.cname(s, p.id)) + ' ' + CW.pct(p.sh, 0) + ' · ' + p.trust; }).join(', ') + '</td><td>' + (r.hhi >= 0.35 ? 'yüksek' : r.hhi >= 0.2 ? 'orta' : 'dağınık') + '</td></tr>'; }).join('') + '</table>'; }
       var DPth = CW.Economy.debtPath(s); h += '<h3>İç borç yolu (10 yıl, mevcut politikalarla)</h3><div class="small">Bugün GSYH\'nin ' + CW.ek(CW.pct(DPth.now, 0), 'si') + ' · ortalama faiz ' + CW.pct(DPth.r, 1) + ' · nominal büyüme ' + CW.pct(DPth.g, 1) + ' · faiz dışı denge ' + CW.pct(DPth.pb, 1) + ' → 10 yıl sonra ' + CW.pct(DPth.y10, 0) + (DPth.snow ? ' — faiz büyümeyi aşıyor ve faiz dışı açık var: borç kendi kendini büyütür.' : '.') + (DPth.bad ? ' <span class="pill red">sürdürülemez yol</span>' : '') + '</div>';
@@ -222,9 +222,9 @@
       h += U.fcNote;
       h += Object.keys(CW.Economy.PROG).map(function (id) {
         var p = CW.Economy.PROG[id], act = e.programs.filter(function (x) { return x.id === id; })[0];
-        var st = act ? '<span class="pill red">Sürüyor: ' + Math.ceil(act.left) + ' ay</span>' : s.flags['prog_' + id] && id !== 'consumer' && id !== 'housing' ? '<span class="pill">Tamamlandı</span>' : btn('Başlat', 'prog', { v: id }, p.req && !p.req(s) ? 'Koşullar henüz oluşmadı' : null);
+        var st = act ? '<span class="pill red">Sürüyor: ' + CW.Supply.eta(s, act.left) + ' ay</span>' + (CW.Supply.lateTxt(act) ? ' <b class="neg small">' + E(CW.Supply.lateTxt(act)) + '</b>' : '') : s.flags['prog_' + id] && id !== 'consumer' && id !== 'housing' ? '<span class="pill">Tamamlandı</span>' : btn('Başlat', 'prog', { v: id }, p.req && !p.req(s) ? 'Koşullar henüz oluşmadı' : null);
         var can = !act && !(s.flags['prog_' + id] && id !== 'consumer' && id !== 'housing') && !(p.req && !p.req(s));
-        return '<div class="card"><b>' + p.name + '</b> <span class="muted small">' + p.months + ' ay · ' + p.cost + ' mlr ₽/yıl + ' + p.inv + ' mlr ₽ yatırım · devlet aygıtına yük 2</span><div class="small">' + p.desc + '</div>' + (can ? U.fcShort(CW.Forecast.program(s, id)) : '') + st + '</div>';
+        return '<div class="card"><b>' + p.name + '</b> <span class="muted small">' + CW.Supply.eta(s, p.months) + ' ay' + (!act && CW.Supply.eta(s, p.months) > p.months ? ' (metal yetmediği için ' + (CW.Supply.eta(s, p.months) - p.months) + ' ay gecikmeyle)' : '') + ' · ' + p.cost + ' mlr ₽/yıl + ' + p.inv + ' mlr ₽ yatırım · devlet aygıtına yük 2</span><div class="small">' + p.desc + '</div>' + (can ? U.fcShort(CW.Forecast.program(s, id)) : '') + st + '</div>';
       }).join('');
     }
     if (T.cur === 'det') {
@@ -274,11 +274,12 @@
       Object.keys(D.laws).forEach(function (k) {
         var d = D.laws[k], cur = s.laws[k], pend = s.pendingLaws.filter(function (p) { return p.law === k; })[0];
         h += '<div class="card"><div class="row"><b>' + d.name + '</b><span class="sp"></span><span class="pill red">' + d.levels[cur] + '</span></div><div class="muted small">' + d.desc + '</div>';
-        if (pend) h += '<div class="small">Uygulanıyor → ' + d.levels[pend.to] + ' (' + Math.ceil(pend.left) + ' ay)</div>';
+        if (pend) h += '<div class="small">Uygulanıyor → ' + d.levels[pend.to] + ' (' + Math.ceil(pend.left) + ' ay)</div>' + U.lawBack(s, k);
         else [cur - 1, cur + 1].forEach(function (to) {
           if (to < 0 || to >= d.levels.length) return;
           var lsp = CW.Politics.lawSupport(s, k, to), sup = lsp.total, blk = sup < 0.45 && lsp.raw >= 0.45 && lsp.bloc.by.length ? CW.Alliance.blocName(s, lsp.bloc.by[0]) + ' karşı oy veriyor' : null, cost = CW.Politics.lawCost(s, k, to);
           h += '<div class="row small" style="margin-top:4px">' + (to > cur ? '▲ ' : '▼ ') + d.levels[to] + ' — destek %' + CW.fmt(sup * 100) + ', tartışma ' + heat(cost) + ', ' + d.months + ' ay<span class="sp"></span>' + btn('Öner', 'law', { k: k, v: to }, sup < 0.45 ? blk || 'Merkez Komitesi desteği yetersiz' : null, 'sm') + (sup < 0.45 ? btn('Dayat', 'lawForce', { k: k, v: to }, s.power < 55 ? 'Liderlik gücü 55 gerekli' : null, 'sm danger') : '') + btn(U.lawPrev === k + ':' + to ? 'Gizle' : 'Etkisini gör', 'lawPrev', { v: k + ':' + to }, null, 'sm sec') + '</div>';
+          h += U.reformLine(s, [{ law: k, to: to }]);
           if (U.lawPrev === k + ':' + to) h += U.lawPreview(s, k, to) + (U.meetBtn ? U.meetBtn('law:' + k + ':' + to, 'Prezidyum bu konuda ne düşünüyor?') : '');
         });
         h += '</div>';
@@ -289,7 +290,7 @@
         var info = CW.Politics.packageInfo(s, p.id);
         h += '<div class="card"><b>' + p.name + '</b><div class="small">' + p.note + '</div><div class="small">' + Object.keys(p.laws).map(function (k) { return D.laws[k].name + ': ' + D.laws[k].levels[p.laws[k]]; }).join(' · ') + '</div>';
         if (!info.changes.length) h += '<span class="pill">Yürürlükte</span>';
-        else h += '<div class="row small">Destek %' + CW.fmt(info.support * 100) + ' · tartışma ' + heat(info.weight) + ' · ' + info.months + ' ay<span class="sp"></span>' + btn('Merkez Komitesi\'ne sun', 'pkg', { v: p.id }, info.support < 0.42 ? 'Destek yetersiz' : null, 'sm') + '</div>';
+        else h += '<div class="row small">Destek %' + CW.fmt(info.support * 100) + ' · tartışma ' + heat(info.weight) + ' · ' + info.months + ' ay<span class="sp"></span>' + btn('Merkez Komitesi\'ne sun', 'pkg', { v: p.id }, info.support < 0.42 ? 'Destek yetersiz' : null, 'sm') + '</div>' + U.reformLine(s, info.changes);
         h += '</div>';
       });
     }
@@ -322,6 +323,21 @@
     h += '<h3>Devam eden işler</h3>' + (it.length ? '<table><tr><th>İş</th><th class="r">Yük</th></tr>' + it.map(function (x) { return '<tr><td>' + E(x.label) + '</td><td class="r">' + CW.fmt(x.load, 1) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted">Yok.</p>');
     return h;
   };
+  // V0.11.3: ekonomik reformun sancısı ve kazancın yerleşme süresi
+  U.reformLine = function (s, L) {
+    var v = CW.Reform.preview(s, L); if (!v.add) return ''; var d = v.pain - v.was, busy = v.now >= 1;
+    return '<div class="' + (v.pain <= -10 ? 'warnline ' : 'muted ') + 'small">Geçiş sancısı: memnuniyet ' + CW.fmt(d, 1) + ' puan' + (busy ? ' (süren reformlarla toplam ' + CW.fmt(v.pain, 1) + ')' : '') + '; birkaç yılda söner. Verim kazancı yaklaşık ' + CW.fmt(Math.max(1, CW.Reform.months({ econ: { trans: v.now + v.add } }) / 12)) + ' yılda yerleşir.' + (v.pain <= -10 ? ' Araya zaman koymak ya da sosyal harcamayı artırmak sancıyı azaltır.' : '') + '</div>';
+  };
+  // V0.11.3: refah karşılaştırması, kalem kalem
+  U.welfTable = function (s) {
+    var v = CW.Welfare.view(s), f = function (x) { return CW.fmt(x, 1); };
+    return '<details><summary class="small">Refah puanı: biz ' + f(v.su) + ', ABD ' + f(v.us) + '</summary><table class="small"><tr><th></th><th class="r">Biz</th><th class="r">ABD</th><th class="r">En çok</th></tr>' + v.rows.map(function (r) { return '<tr><td>' + E(r.name) + '</td><td class="r ' + (r.su >= r.us ? 'pos' : '') + '">' + f(r.su) + '</td><td class="r">' + f(r.us) + '</td><td class="r muted">' + r.max + '</td></tr>'; }).join('') + '</table>' + (v.bloc ? '<div class="small muted">Kişi başı gelirimiz uydularımızın ortalamasının %' + CW.fmt(v.bloc * 100) + ' kadarı.</div>' : '') + '</details>';
+  };
+  U.lawBack = function (s, k) {
+    var w = CW.Politics.withdrawInfo(s, k); if (!w) return '';
+    return '<div class="row small" style="margin-top:4px"><span class="muted">' + (w.laws.length > 1 ? 'Reform paketinin parçası: ' + w.laws.length + ' düzenleme birlikte düşer. ' : '') + 'Geri çekerseniz liderlik gücü −' + CW.fmt(w.power) + (w.angry.length ? '; kırılan hizipler: ' + E(w.angry.join(', ')) : '') + '.</span><span class="sp"></span>' + btn('Geri çek', 'lawBack', { k: k }, null, 'sm sec') + '</div>';
+  };
+  H.lawBack = function (el) { U.res(CW.Politics.withdrawLaw(U.s, el.dataset.k)); };
   H.law = function (el) { U.res(CW.Politics.proposeLaw(U.s, el.dataset.k, +el.dataset.v)); };
   H.lawForce = function (el) { if (!U.conf('Bu yasa Merkez Komitesi çoğunluğuna rağmen dayatılacak. Karşı çıkan hizipler öfkelenecek. Emin misiniz?')) return; U.res(CW.Politics.proposeLaw(U.s, el.dataset.k, +el.dataset.v, true)); };
   H.pkg = function (el) { U.res(CW.Politics.enactPackage(U.s, el.dataset.v)); };
@@ -375,6 +391,7 @@
       h += '<table class="fc"><tr><td>Birlik ekonomisine mal ve hammadde akışı</td><td class="r pos">+' + CW.fmt(g * UN.share(r), 2) + ' birim/yıl</td></tr><tr><td>Bütçe geliri</td><td class="r pos">+' + CW.fmt(g * UN.revShare(r) * Pp, 2) + ' mlr ₽</td></tr>' + (UN.fx(r) >= 1 ? '<tr><td>Döviz (' + (ux.oil ? 'petrol' : 'ihracat') + ')</td><td class="r pos">+' + CW.fmt(UN.fx(r)) + ' mn $</td></tr>' : '') + '<tr><td>Kalkınma aktarımı</td><td class="r neg">−' + CW.fmt(g * UN.TRANSFER[ux.transfer] * Pp, 2) + ' mlr ₽</td></tr><tr><td>Güvenlik ve yönetim</td><td class="r neg">−' + CW.fmt(g * UN.secShare(r) * Pp, 2) + ' mlr ₽</td></tr></table>';
       h += '<label class="f">Moskova\'dan kalkınma aktarımı</label><select data-c="repTransfer" data-id="' + r.id + '">' + UN.TRANSFER_NAMES.map(function (n, i) { return '<option value="' + i + '"' + (ux.transfer === i ? ' selected' : '') + '>' + n + ' (yerel GSYH\'nin %' + CW.ek(CW.fmt(UN.TRANSFER[i] * 100), 'si') + ')</option>'; }).join('') + '</select><div class="hint">Aktarım yerel yaşam standardını ve memnuniyeti yükseltir; bütçeye yük olur. Bölgesel yatırım entegrasyonu ve yerel büyümeyi hızlandırır.</div>';
     } else h += '<h3>Ekonomik katkı (ulusal pay)</h3><div class="small">Tarım ' + share('agri') + ' · Enerji ' + share('energy') + ' · Ağır sanayi ' + share('heavy') + ' · Tüketim ' + share('consumer') + '</div>';
+    if (U.repInvest) h += U.repInvest(s, r);
     h += '<div class="card small"><b>Yerel ihtiyaçlar:</b> ' + [r.wealth < 0.45 ? 'altyapı ve konut yatırımı' : null, r.nat > 40 ? 'dil ve kültür hakları, özerklik' : null, r.sat < 40 ? 'tüketim malı ve gıda arzı' : null, /Müslüman|Katolik|Lüteriyen|Apostolik|Gürcü/.test(r.culture) && s.laws.religion < 2 ? 'din özgürlüğü' : null].filter(Boolean).join(', ') + '</div>';
     if (CW.Empire && !/^R_/.test(r.id)) {
       var EM = CW.Empire, pf = EM.prof(r), ds = EM.repDispute(s, r.id);
@@ -537,7 +554,7 @@
   };
   // ================= KAYIT =================
   P.save = function (s) {
-    var h = '<p class="muted">Kayıtlar tarayıcı depolamasında tutulur; tarayıcı verileri silinirse kaybolabilir. Kalıcı yedek için dosyaya aktarın. Eski sürüm (V0.1) kayıtları otomatik dönüştürülür.</p>';
+    var h = '<p class="muted">Kayıtlar tarayıcı depolamasında tutulur; tarayıcı verileri silinirse kaybolabilir. Kalıcı yedek için dosyaya aktarın. Eski sürüm (V0.1) kayıtları otomatik dönüştürülür.</p>' + (U.autoBlock ? U.autoBlock() : '');
     [1, 2, 3].forEach(function (i) { var m = U.slotMeta(i); h += '<div class="card row"><b>Yuva ' + i + '</b><span class="small">' + (m ? E(m) : '<span class="muted">boş</span>') + '</span><span class="sp"></span>' + btn('Kaydet', 'saveSlot', { v: i }, null, 'sm') + (m ? btn('Yükle', 'loadSlot', { v: i }, null, 'sm sec') + btn('Sil', 'delSlot', { v: i }, null, 'sm sec') : '') + '</div>'; });
     h += '<div class="row">' + btn('Dosyaya aktar (.json)', 'exportSave') + '<label class="btn sec">Dosyadan içe aktar<input type="file" id="importFile" accept=".json,application/json" style="display:none"></label>' + btn('Yeni oyun', 'toStart', {}, null, 'danger') + '</div>';
     if (U.stopsBlock) h += U.stopsBlock();

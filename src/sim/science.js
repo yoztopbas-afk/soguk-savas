@@ -8,7 +8,7 @@
   Sc.rp = function (s) {
     var e = s.econ, head = s.chars[s.inst.science.head];
     var spend = e.policy.science * e.gdp;
-    return spend * 6 * 1.32 /* V0.9 karar A: bakan yeteneği çarpanı yok; 1953 değeri sabit (KALİBRASYON) */ * (0.7 + 5 * e.policy.social) * (1 + 0.04 * s.sci.lvl.computing) * (s.laws.press >= 2 ? 1.05 : 1) * (s.inst.science.autonomy === 2 ? 1.06 : s.inst.science.autonomy === 0 ? 0.95 : 1) * (s.flags.lysenko ? 1 : 1) * (CW.Moments ? 1 + CW.Moments.eff(s, 'sci') : 1); // V0.10.4: uzaydaki ilklerin kalıcı katkısı
+    return spend * 6 * 1.32 /* V0.9 karar A: bakan yeteneği çarpanı yok; 1953 değeri sabit (KALİBRASYON) */ * (0.7 + 5 * e.policy.social) * (1 + 0.04 * s.sci.lvl.computing) * (s.laws.press >= 2 ? 1.05 : 1) * (s.inst.science.autonomy === 2 ? 1.06 : s.inst.science.autonomy === 0 ? 0.95 : 1) * (s.flags.lysenko ? 1 : 1) * (CW.Moments ? 1 + CW.Moments.eff(s, 'sci') : 1) * (CW.Society ? 1 + CW.Society.moralFx(s).sci : 1); // V0.10.4: uzaydaki ilklerin kalıcı katkısı
   };
   // V0.4: dünya sınırının (ABD) ötesindeki öncü araştırma katlanarak pahalılaşır
   Sc.cost = function (s, f) { var l = s.sci.lvl[f]; return 10 * Math.pow(1.3, l) * Math.pow(3, Math.max(0, l - s.sci.us[f] - 0.5)) * (s.us.cocomPlus && (f === 'computing' || f === 'industry') ? 1.15 : 1) * (CW.USStrat ? CW.USStrat.sciCost(s, f) : 1) * (f === 'agri' && s.flags.lysenkoism !== false && !s.flags.lysenkoEnd ? 1.4 : 1); };
@@ -27,6 +27,7 @@
     act.forEach(function (p) {
       var d = Sc.def(p.id); var f = Math.min(1, heavyIdx / d.ind) * Math.min(1, 3 / Math.max(1, n)) * 1.16 /* V0.9 karar A */;
       if (p.id === 'icbm' || p.id === 'sputnik' || p.id === 'manned' || p.id === 'lunar') { var kor = s.chars.korolev; if (kor && kor.alive) f *= 1.12; }
+      if (CW.Supply && CW.Supply.arms(d)) { var mp = CW.Supply.pace(s); if (mp < 1) p.late = CW.round((p.late || 0) + 1 - mp, 3); f *= mp; } // V0.11.2: silah projeleri metal ister
       p.prog += f / d.months * CW.Cap.speed(s);
     });
     act.filter(function (p) { return p.prog >= 1; }).forEach(function (p) { Sc.complete(s, p.id); });
@@ -51,7 +52,8 @@
   Sc.cancel = function (s, id) { var n = s.sci.active.length; s.sci.active = s.sci.active.filter(function (p) { return p.id !== id; }); if (n === s.sci.active.length) return CW.fail('Proje yok'); CW.Economy.computeBudget(s); return CW.ok('Proje durduruldu; harcanan kaynak geri gelmez.'); };
   Sc.setPrio = function (s, f, v) { if (!(f in s.sci.prio)) return CW.fail('Alan yok'); v = +v; if (!(v >= 0 && v <= 5)) return CW.fail('0–5 arası'); s.sci.prio[f] = v; return CW.ok(); };
   Sc.complete = function (s, id) {
-    var d = Sc.def(id); s.sci.done.push(id);
+    var d = Sc.def(id); s.sci.done.push(id); if (id === 'npp') s.flags.nppT = s.t; // V0.11.2: uranyum ihtiyacı santralle başlar
+   
     var c = s.culture, su = s.countries.SU;
     switch (id) {
       case 'icbm': su.mil += 8; CW.tens(s, 4); break;
@@ -75,10 +77,10 @@
       }
       CW.hist(s, 'SSCB: ' + D.raceNames[d.race] + (first ? ' — insanlık tarihinde ilk.' : '.'), first ? 4 : 2, 'science');
       CW.news(s, (first ? 'Dünyada bir ilk: ' : '') + 'Sovyetler Birliği — ' + D.raceNames[d.race], {
-        su: first ? 'Sovyet bilimi insanlık için yeni bir çağ açtı! Sosyalizmin üstünlüğü bir kez daha kanıtlandı.' : 'Sovyet bilim insanları ' + D.raceNames[d.race].toLowerCase() + ' hedefine ulaştı.',
-        west: first ? 'Moskova uzay yarışında Amerika\'yı geride bıraktı; Washington\'da soru işaretleri.' : 'Sovyetler de ' + D.raceNames[d.race].toLowerCase() + ' başarısına ulaştı.',
+        su: first ? 'Sovyet bilimi insanlık için yeni bir çağ açtı! Sosyalizmin üstünlüğü bir kez daha kanıtlandı.' : 'Sovyet bilim insanları ' + D.raceNames[d.race].toLocaleLowerCase('tr') + ' hedefine ulaştı.',
+        west: first ? 'Moskova uzay yarışında Amerika\'yı geride bıraktı; Washington\'da soru işaretleri.' : 'Sovyetler de ' + D.raceNames[d.race].toLocaleLowerCase('tr') + ' başarısına ulaştı.',
         nam: first ? 'Sovyet başarısı kalkınmakta olan ülkelerde sosyalist modele ilgiyi artırıyor.' : 'Uzay yarışı sürüyor.' }, first ? 4 : 2, 'science');
-    } else { CW.hist(s, fname + ' tamamlandı.', 2, 'science'); CW.news(s, fname + ' tamamlandı', { su: 'Sovyet bilimi ve sanayisi yeni bir zafer kazandı: ' + fname + '.', west: 'Sovyetler ' + fname.toLowerCase() + ' projesini tamamladı.', nam: null }, 2, 'science'); }
+    } else { CW.hist(s, fname + ' tamamlandı.', 2, 'science'); CW.news(s, fname + ' tamamlandı', { su: 'Sovyet bilimi ve sanayisi yeni bir zafer kazandı: ' + fname + '.', west: 'Sovyetler ' + fname.toLocaleLowerCase('tr') + ' projesini tamamladı.', nam: null }, 2, 'science'); }
     CW.note(s, 'science', 'Proje tamamlandı: ' + fname, d.eff, 'science');
   };
 

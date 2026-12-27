@@ -150,14 +150,16 @@
     ] });
   var tr = function (s, id, k, d) { if (ok(s, id)) s.rel[id][k].trust = CW.clamp(s.rel[id][k].trust + d, -100, 100); }, su = function (s, id, m, t) { if (ok(s, id)) CW.remember(s, id, 'SU', m > 0 ? 'aid' : 'snub', m, t); };
   X.rivalCost = function (c) { return Math.round(CW.clamp(c.gdp * 12, 80, 900) / 10) * 10; };
+  // V0.11.2: korunmak için yanımızda olan ve savunmamızdan kuşku duyan ortağa Washington daha iyi teklif götürür (0–1)
+  var doubt = function (s, id) { return s.prot > 0.1 && CW.Influence.leans(s, id) ? s.prot : 0; };
   def({ id: 'us_rival', defIdx: 2, title: 'Washington ortağınıza rakip teklif götürdü',
-    text: function (s, x) { var c = s.countries[x.cid]; return 'Amerikan heyeti ' + (c ? c.name : 'ortağınıza') + ' için düşük faizli kredi ve Amerikan pazarına giriş önerdi. Teklifin nedeni: ' + x.why + '. Ülkenin yönetimi iki teklifi yan yana koydu ve Moskova\'nın cevabını bekliyor.'; },
+    text: function (s, x) { var c = s.countries[x.cid]; return 'Amerikan heyeti ' + (c ? c.name : 'ortağınıza') + ' için düşük faizli kredi ve Amerikan pazarına giriş önerdi.' + (c && doubt(s, x.cid) ? ' Sovyet korumasından kuşku duyduğunu bildiği için güvenlik güvencesi de ekledi.' : '') + ' Teklifin nedeni: ' + x.why + '. Ülkenin yönetimi iki teklifi yan yana koydu ve Moskova\'nın cevabını bekliyor.'; },
     opts: function (s, x) {
       var c = s.countries[x.cid] || { gdp: 10, name: 'ülke' }, cost = X.rivalCost(c);
       return [
         { t: 'Teklifi karşıla: Sovyet kredisi (' + cost + ' milyon $)', ok: cash(cost), now: 'Ülke yanınızda kalır; güven ve bağımlılık artar.', later: 'Washington çizgisini sürdürürse yıllar sonra daha pahalı bir teklifle dönebilir.', eff: function (s2) { s2.econ.reserves -= cost; var k = c.id ? CW.Influence.ctrMult(s2, c) : 1; su(s2, x.cid, CW.round(7 * k, 1), 'Moskova Amerikan teklifine karşılık verdi'); if (c.dep !== undefined || c.id) c.dep = Math.min(100, (c.dep || 0) + 4 * k); if (c.id) CW.Influence.ctrHit(s2, c); CW.hist(s2, 'Moskova, ' + c.name + ' için Washington\'ın kredi teklifini karşıladı.', 1, 'diplomacy'); } },
         { t: 'Pazarı aç: ortağın mallarına ayrıcalıklı alım', now: 'Döviz çıkmaz; ülkeyle ticaret derinleşir, teknokratlar memnun olur, sertlik yanlıları yakınır.', later: 'Öteki ortaklar da aynı ayrıcalığı bekler: her birinin güveni biraz azalır.', eff: function (s2) { if (ok(s2, x.cid)) s2.rel[x.cid].SU.econ = Math.min(100, s2.rel[x.cid].SU.econ + 5); su(s2, x.cid, 4, 'Moskova pazarını açtı'); X.circle(s2).forEach(function (k) { if (k !== x.cid) tr(s2, k, 'SU', -1); }); CW.Politics.factionShock(s2, { techno: 2, hard: -2 }); } },
-        { t: 'Karşılık verme', now: 'Kaynak korunur; ülke Washington\'a yaklaşır, Moskova ile ticareti geriler.', later: 'Güven yeterince düşerse ortaklık statüsü gözden geçirilir.', eff: function (s2) { tr(s2, x.cid, 'USA', 10); if (ok(s2, x.cid)) s2.rel[x.cid].SU.econ = Math.max(0, s2.rel[x.cid].SU.econ - 6); su(s2, x.cid, -5, 'Moskova Amerikan teklifine karşılık vermedi'); } }
+        { t: 'Karşılık verme', now: 'Kaynak korunur; ülke Washington\'a yaklaşır, Moskova ile ticareti geriler.', later: 'Güven yeterince düşerse ortaklık statüsü gözden geçirilir.', eff: function (s2) { tr(s2, x.cid, 'USA', 10 * (1 + CW.TUNE.prot.offer * doubt(s2, x.cid))); if (ok(s2, x.cid)) s2.rel[x.cid].SU.econ = Math.max(0, s2.rel[x.cid].SU.econ - 6); su(s2, x.cid, -5, 'Moskova Amerikan teklifine karşılık vermedi'); } }
       ];
     } });
   def({ id: 'us_sanction', defIdx: 2, title: 'Kongre ekonomik blokunuza ikincil yaptırım getirdi',

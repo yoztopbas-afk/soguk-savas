@@ -19,6 +19,16 @@
   U.hook('preAdvance', function (x) { x.inv0 = U.s ? U.s.t : 0; });
   U.hook('postAdvance', function (x) { var s = U.s; if (!s || s.phase !== 'play') return; var R = L.finished(s, x.inv0); if (!R.length) return; if (U.auto && !U.until) U.stopAuto(); U.invCard(R); });
 
+  // ---------- Biten savaş: desteklediğimiz ya da ortağımızın savaşı ----------
+  var ours = function (s, w) { return !!w.suSide || w.a.concat(w.b).some(function (id) { var c = s.countries[id]; return id === 'SU' || c && (Dp.RANK[c.suStatus] || 0) >= 2; }); };
+  U.warCardEnd = function (s, W) {
+    var el = $('review'), h = W.map(function (w) { return '<div class="card"><b>' + E(w.name) + '</b><div>' + E(w.out || 'Savaş sona erdi.') + '</div><div class="row">' + btn('Savaşın dökümü', 'openWar', { id: w.id }, null, 'sm sec') + '</div></div>'; }).join(''), rs = !el.hidden && el.querySelector('.rs');
+    if (rs) return rs.insertAdjacentHTML('afterbegin', '<h4>Savaş bitti</h4>' + h);
+    el.innerHTML = '<header><h2>Savaş bitti</h2><button class="x sm" data-a="reviewClose" title="Kapat">' + CW.ICON('close', 14) + '</button></header><div class="rs">' + h + '</div>'; el.hidden = false;
+  };
+  U.hook('preAdvance', function (x) { x.war0 = U.s ? U.s.wars.filter(function (w) { return w.active; }).map(function (w) { return w.id; }) : []; });
+  U.hook('postAdvance', function (x) { var s = U.s; if (!s || s.phase !== 'play' || !x || !x.war0) return; var W = s.wars.filter(function (w) { return !w.active && x.war0.indexOf(w.id) >= 0 && ours(s, w); }); if (!W.length) return; if (U.auto) U.stopAuto(); U.warCardEnd(s, W); });
+
   // ---------- Bütçe: kalıcı denge ve geçici yük ----------
   U.splitBlock = function (s) {
     var S = L.split(s), n = S.rows.length;
@@ -70,10 +80,16 @@
   };
   H.draftStatus = function (el) { var d = U.draftFor(el.dataset.id), i = stI(d); if (i >= 0) U.pruneDraft(function (c, j) { return j === i; }); else d.clauses.push({ type: 'status', from: 'SU', to: el.dataset.id, status: 'strategic', phase: 0 }); U.dEval = null; U.render(); if (U.sideCur) U.renderSide(); };
 
-  // ---------- Çok düşük savunmanın bedeli ----------
-  U.protLine = function (s) {
-    var v = U.ecoDraft ? U.ecoDraft.policy.defense : undefined, tg = IN.protTarget(s, v), p = s.prot || 0, t = CW.TUNE.prot; if (tg <= 0 && p < 0.02) return '';
-    var now = p >= 0.02 ? 'Müttefiklerin korumamıza güvensizliği ' + CW.fmt(p * 100) + '/100: güvenleri yılda ' + CW.fmt(t.trust * p * 12, 1) + ' puan düşüyor, krizlerde pazarlık şansımız ' + CW.fmt(t.crisis * p * 100, 1) + ' puan az. ' : '';
-    return '<div class="warnline small"><b>Düşük savunma:</b> ' + now + (tg > p + 0.01 ? 'Savunma payı ' + CW.ek('%' + CW.fmt(IN.protNeed(s) * 100, 1), 'in') + ' altında kaldıkça müttefikler korumamıza yıldan yıla daha az güvenir: birkaç yıl sonra güvenleri yılda ' + CW.fmt(t.trust * tg * 12, 1) + ' puan düşer, krizlerde pazarlık şansımız ' + CW.fmt(t.crisis * tg * 100) + ' puan azalır.' : 'Seçili savunma payıyla yaklaşık ' + CW.fmt(Math.max(1, (p - tg) * t.down)) + ' ayda düzelir.') + '</div>';
+  // ---------- Savunma riski (V0.11.2): tek satır — düzey, sebep, etkilenen ortaklar ----------
+  U.protView = function (s) {
+    var v = U.ecoDraft ? U.ecoDraft.policy.defense : s.econ.policy.defense, w = IN.protWeak(s, v), h = IN.heat(s), tg = w * h, p = s.prot || 0, t = CW.TUNE.prot, need = CW.ek('%' + CW.fmt(IN.protNeed(s) * 100, 1), 'in'), ten = 'gerilim ' + CW.fmt(s.tension) + (s.flags.armsControl ? ', ABD ile silah anlaşması yürürlükte' : ', ABD ile silah anlaşması yok');
+    var lv = Math.max(tg, p), k = lv < 0.03 ? (w > 0 ? 'low' : 'none') : lv < 0.3 ? 'mid' : 'high', who = k === 'mid' || k === 'high' ? IN.leanTxt(s) : '';
+    var txt = k === 'none' ? 'savunma payı yeterli (ABD\'ye göre en az %' + CW.fmt(IN.protNeed(s) * 100, 1) + ' beklenir)' : k === 'low' ? 'savunma payı düşük ama ' + ten : (w > 0 ? 'savunma payı ' + need + ' altında, ' + ten : 'geçmiş kesintinin izi sürüyor, yaklaşık ' + CW.fmt(Math.max(1, (p - tg) * t.down)) + ' ayda silinir');
+    var eff = k === 'mid' || k === 'high' ? (p > 0.02 ? ' Bugün krizlerde pazarlık şansımız ' + CW.fmt(t.crisis * p * 100) + ' puan az' : ' Böyle sürerse krizlerde pazarlık şansımız ' + CW.fmt(t.crisis * tg * 100) + ' puan azalır') + '. ' + (who ? 'Korumamıza yaslananlar: ' + who + '.' : 'Korumamıza yaslanan ortak yok; ticaret ortakları etkilenmez.') : '';
+    var gp = IN.shieldPay(v), sd = s.shd || 0, mr = CW.clamp((IN.milRatio(s) - 0.7) / 0.4, 0, 1);
+    if (gp > 0 || sd > 0) eff += mr <= 0 ? ' Askerî güç ABD\'nin %' + CW.fmt(IN.milRatio(s) * 100) + ' kadarı: harcama henüz masada koz sayılmıyor.' : ' Güçlü ordu krizlerde pazarlık şansına bugün ' + CW.fmt(t.strong * IN.shield(s) * 100, 1) + ' puan ekliyor' + (Math.abs(gp - sd) > 0.01 ? '; bu harcama sürerse ' + Math.max(1, Math.ceil(Math.abs(gp - sd) * t.build - 0.05)) + ' ayda ' + CW.fmt(t.strong * gp * mr * 100, 1) + ' puana ' + (gp > sd ? 'çıkar' : 'iner') : '') + '.';
+    var D = CW.TUNE.defTax, ov = Math.max(0, v - D.from), dt = s.econ.defTax || 0; if (ov > 0.0005 || dt > 0.0005) eff += ' Olağanın (%' + CW.fmt(D.from * 100) + ') üstündeki savunma, bütçe açıksa halkın tüketiminden ek vergiyle karşılanır: yaşam standardı bugün %' + CW.fmt(D.ls * dt * 100, 1) + ' düşük' + (ov * D.cover > dt + 0.0005 ? ', bu payda en çok %' + CW.fmt(D.ls * D.cover * ov * 100, 1) + ' düşer' : '') + '.';
+    return { k: k, name: { none: 'yok', low: 'düşük', mid: 'orta', high: 'yüksek' }[k], txt: txt, eff: eff };
   };
+  U.protLine = function (s) { var V = U.protView(s), bad = V.k === 'mid' || V.k === 'high'; return '<div class="' + (bad ? 'warnline ' : 'muted ') + 'small protline"><b>Savunma riski: ' + V.name + '</b> — ' + E(V.txt) + '.' + E(V.eff) + '</div>'; };
 })();

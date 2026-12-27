@@ -182,7 +182,7 @@
     var recs = [{ a: 'nav', link: 'plan', name: 'Plan ekranında göstergeleri incele', cost: 'Yok', gain: 'Hangi hedefin geride kaldığını görürsünüz', risk: '—', time: 'Hemen' }];
     if (!c.rev) recs.push({ a: 'planRev', name: 'Planı revize et (hedefleri gerçekleşen düzeye çek)', cost: 'Planın itibarı ' + CW.TUNE.plan.reviseCred + '; sertlik yanlıları ve aygıt hoşnutsuz', gain: 'Başarısızlığın siyasi bedeli küçülür; acele üretim biter', risk: 'Liderliğe oynayanlar bunu zayıflık sayabilir', time: 'Hemen' });
     return { k: 'eco:plan', dom: 'eco', kind: 'risk', inst: 'economy', title: PL.name(c.y0) + ' geride (gerçekleşme %' + f0(G.F * 100) + ')', r: CW.clamp(0.3 + (0.9 - G.F) * 1.5, 0.3, 0.9), eta: { m: left }, src: 'now', conf: mkConf(s, 'economy', 0.8, null),
-      causes: (lag.length ? ['Geride kalan göstergeler: ' + lag.join(', ') + '.'] : []).concat([c.amb >= 2 ? 'Hedefler Gosplan tahmininin üstünde kondu (' + PL.AMB[c.amb].toLowerCase() + ').' : 'Gerçekleşme Gosplan tahmininin altında kalıyor.', 'Plan dönem sonunda (' + c.y1 + ') değerlendirilecek; başarısızlık Parti içinde itibarınızı düşürür.']),
+      causes: (lag.length ? ['Geride kalan göstergeler: ' + lag.join(', ') + '.'] : []).concat([c.amb >= 2 ? 'Hedefler Gosplan tahmininin üstünde kondu (' + PL.AMB[c.amb].toLocaleLowerCase('tr') + ').' : 'Gerçekleşme Gosplan tahmininin altında kalıyor.', 'Plan dönem sonunda (' + c.y1 + ') değerlendirilecek; başarısızlık Parti içinde itibarınızı düşürür.']),
       recs: recs, link: 'plan' };
   });
   // Enerji
@@ -295,7 +295,7 @@
       var st = CW.Know.num(s, id, 'stab'), dk = CW.Know.focs(s, id), top = null;
       if (!dk.hidden) dk.f.forEach(function (x) { if (dk.coal.indexOf(x.k) >= 0 || !x.sat) return; var v = x.sup.v * (1 - x.sat.v) * (x.org ? x.org.v : 0.5); if (!top || v > top.v) top = { k: x.k, v: v }; });
       out.push({ k: 'dip:regime:' + id, dom: 'dip', kind: 'risk', title: CW.cname(s, id) + ': rejim değişikliği riski (tahmin %' + f0(cr.lo * 100) + '–%' + f0(cr.hi * 100) + ')', r: 0.45 + 0.4 * cr.v * (c.gdp > 30 ? 1.1 : 1), eta: null, src: 'now', conf: mkConf(s, 'foreign', cr.conf, null),
-        causes: ['KGB tahmini: istikrar %' + f0(st.lo * 100) + '–%' + f0(st.hi * 100) + ' (' + CW.Know.ageTxt(st.age) + ').' + (top ? ' En hoşnutsuz güçlü kesim: ' + CW.Polity.TYPES[top.k].n.toLowerCase() + '.' : '')],
+        causes: ['KGB tahmini: istikrar %' + f0(st.lo * 100) + '–%' + f0(st.hi * 100) + ' (' + CW.Know.ageTxt(st.age) + ').' + (top ? ' En hoşnutsuz güçlü kesim: ' + CW.Polity.TYPES[top.k].n.toLocaleLowerCase('tr') + '.' : '')],
         recs: [dipRec(s, 'aid', id, 'Ekonomik destek yönetimin tabanını güçlendirir'), { a: 'nav', link: 'country:' + id, name: 'Ülke dosyasında güç odaklarını incele', cost: '—', gain: 'Kimin harekete geçebileceğini görürsünüz', risk: 'Tahmin aralığı istasyon düzeyine bağlı.', time: '—' }], link: 'country:' + id });
     });
     return out.sort(function (a, b) { return b.r - a.r; }).slice(0, 2);

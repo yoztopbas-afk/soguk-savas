@@ -40,11 +40,11 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 459 test (V0.11.1), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/run-tests.cjs          # 532 test (V0.11.3), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
 node tests/history.cjs            # 21 tarih bandı (GitHub'da 5,7,11 ve 3,21,33); herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (98 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (108 kontrol), JS hatası olmamalı
 python3 tests/ui-harita.py        # V0.11 harita: tıklama, küre, adlar, talep çerçevesi, yedek harita, görüntüler (41 kontrol)
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
@@ -80,6 +80,7 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10 toplum aşaması `CW.Society` takvime bağlanmaz; memnuniyet kalemlerinin ağırlığını değiştirir. Gelişmek tek başına memnuniyeti düşürmemeli (testi var).
 - V0.10 ABD karşılığı `CW.USStrat` (`s.uss`): yeni karşılık `LINES` içine ölçü + gerekçe metni + aylık etkiyle, yeni iş birliği teklifi `COOP` içine koşulla eklenir.
 - V0.10 ittifakların siyasi gücü (`Alliance.lawBloc`, `veto`, `demand`): yasa desteğini her zaman `Politics.lawSupport().total` ile, atama engelini `Politics.appointWhy` ile okuyun; arayüzde nedeni yazın.
+- V0.11.3 yeni sim modülleri: `homeinv.js` (yeri belli iç yatırım, bakan önerileri), `reform.js` (reform sancısı, kazancın yerleşmesi), `surge.js` (toplu yakınlaşmaya ABD karşı atağı), `welfare.js` (refah puanı ve refah zaferi). Kullanıcıya görünen küçük harf `toLocaleLowerCase('tr')` ile yapılır.
 - V0.10 zincir sayısı yapay artırılmaz: yeni taahhüt yalnız oyuncunun gerçek eylemiyle açılır. Denge değişikliğinde `tools/measure-strategies.cjs` ile yedi oynayışı üç tohumda ölçün; zincirin kaynağı (eylem/seçim/varsayılan) raporda yazar.
 - V0.10 sunum `CW.Stage` yalnızca okur; sahne ekranları `ui/scene.js`. Yaşanmamış olay ya da uydurma basın metni eklenmez.
 - V0.10 anlaşma uzatma `CW.Renew` (`sim/renew.js`): süreli yeni madde türü `Renew.LASTING` içine yazılır; anlaşma yeniden imzalanmaz, `Renew.extend` ile yerinde uzar. `c.until` maddenin anlaşmadan önce biten kendi süresidir. Yeni para harcaması cevapsız dosyayla sürmez; cevapsız dosya yalnız ülkenin kendisi istediyse uzatır (tarih bantları buna dayanır). V0.10.1: `treaty_renew` üç ayda bir (`TUNE.renew.every`) tek rapordur; stratejik anlaşmalar (`Renew.strategic`) ayrı dosyada, rutinler `Renew.routineMonth` ile yerinde uzar. Anlaşmanın kendi yardımı (`Renew.own`) başka anlaşmayla kapsansa bile sorulmadan sürmez.
@@ -117,6 +118,10 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.11.1 ticaret: blok üyeliği hacmi ya da dövizi azaltmaz; yakınlaşma toplam kazancı düşürmez (testi var).
 - V0.11.1 düşük savunma `Influence.prot` (`s.prot`, `TUNE.prot`): alan yalnız eşiğin altında oluşur; varsayılan oyunda hiç oluşmaz (testi var).
 - V0.11.1 sonuç ekranları `ui/resultui.js` yalnız okur: `Loop.finished`, `Loop.split`. Komşu tonları ve küçük ülke kuralı `MapLogic.shades/small/nameUp`; ton farkı lejanta yazılmaz.
+- V0.11.2 mal ihtiyacı `CW.Supply` (`sim/supply.js`, `s.econ.res`, `TUNE.supply`): ihtiyaç ekonomiden, yerli üretim yalnız yatırımdan gelir; `view/fixes/why` yalnız okur. Eksik yatırım verimini düşürür, yurt içi yatırım, program ve silah projelerini geciktirir (`R.pace`, en az 0,4), kalıcıysa rafları düşürür (`R.goodsCut`); inşaatı durdurmaz, bedeli artırmaz. Süre her yerde `R.eta` ile yazılır. Dış maden önerisi eksiğin en az dörtte birini kapatır (`TUNE.loop.minCov`). Yerli tesis kalan eksiğe göre büyür (`homeAim`, en çok `homeMax` kat). Kart önerirken ülkenin payına bakar (`depWarn`): yeni çözüm eklerken bütün kaynakları tek ülkeye bağlamayın; `measure-supply.cjs … kayip` ile ölçülür. Uranyum `Supply.seen` olmadan hiçbir ekranda görünmez. Kart yalnız kalıcı ve büyük eksikte açılır. Katsayı değişince `[mal]`, tarih bandı şüphesinde `[bant]` ile ölçülür; tek oyunun 1990 değeri kanıt sayılmaz.
+- V0.11.2 kim kime muhtaç `CW.Needs` (`sim/needs.js`, `s.needs`, `TUNE.needs`): sabit ülke listesi yazılmaz, ihtiyaç yalnız durumdan adlandırılmış kalemlerle çıkar; uydular girmez; rastgelelik kullanmaz. Ekonomik, stratejik ortaklık ve ittifak oyuncu için `Needs.propose` ile istenir (isteği karşılar, sonra `Dp.proposeStatus`). Yeni istek türü mevcut `Loop` yatırımı ya da `Diplomacy` maddesidir. Statüyü düşüren her yeni kod önce `Needs.mark` ile sebep yazar; sebepsiz ayrılık hatadır (testi var). İstenen şeyin bedeli `Needs.costTxt` ile imzadan önce yazılır; reddetmeye ceza eklenmez. Ölçüm: `tools/measure-needs.cjs`, commit mesajında `[muhtac]`.
+- V0.11.2 ABD'nin pahalı petrole uyumu `US.oilHit` (`TUNE.usoil`): petrol fiyatının ABD'ye etkisi yalnız buradan okunur. Tarih bandı saparsa önce rastgele olayın yılına bakılır (`tools/measure-us.cjs`); bant gevşetilmez.
+- İstekte geçmeyen bir ülkenin ekonomisi, kullanıcıya sorulmadan değiştirilmez (karar, 26 Aralık 2026).
 - V0.10.4 fotoğraflar `src/img/*.webp` (960 px, gömülü toplam en çok 1,2 MB); resimde yazı olmaz, orijinal PNG depoya konmaz.
 - V0.10 rutin devri `CW.Routine.EV`: yalnız kritik olmayan dosyalar; devir oyuncunun açık isteğiyle başlar, döviz payını aşan dosya oyuncuya kalır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.

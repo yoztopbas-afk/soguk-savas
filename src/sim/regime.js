@@ -80,7 +80,7 @@
     c.leader = inner ? (lead === 'reform' ? 'Reformcu parti yönetimi' : lead === 'nat' || lead === 'reg' ? 'Milliyetçi parti yönetimi' : lead === 'cadre' ? 'Radikal parti yönetimi' : 'Yeni parti yönetimi') : c.suStatus === 'satellite' && gov === 'communist' && old === 'communist' ? 'Reformcu-milliyetçi parti yönetimi' : LEADER[gov] || 'Yeni yönetim';
     if (inner && lead === 'reform' && c.flags && !c.flags.reformed) c.flags.reformed = s.t;
     c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) + T.pole * 35; c.relBase.USA = (c.relBase.USA || 0) - T.pole * 35;
-    if (c.suStatus === 'satellite' && gov !== 'communist') c.suStatus = 'none';
+    if (c.suStatus === 'satellite' && gov !== 'communist') { if (CW.Needs) CW.Needs.mark(s, c, 'sosyalist yönetim devrildi'); c.suStatus = 'none'; }
     if (c.suStatus === 'satellite' && old === 'communist' && gov === 'communist') c.relBase.SU -= 40;
     if (c.usBacked > 0.3 && T.pole < 0) { CW.remember(s, c.id, 'USA', 'coup', 10, 'ABD destekli değişiklik yeni yönetimi iktidara getirdi'); CW.tens(s, 2); }
     if (c.suBacked > 0.3 && T.pole > 0) CW.remember(s, c.id, 'SU', 'aid', 8, 'Sovyet destekli değişiklik yeni yönetimi iktidara getirdi');
@@ -90,9 +90,9 @@
     c.pol.gov = gov; P().regime(s, c);
     if (gov === 'democracy' && CW.Leaders) CW.Leaders.demProfile(s, c, c.demSide, true);
     R.begin(s, c, old, lead, path);
-    if (inner) { CW.hist(s, CW.ek(c.name, 'de') + ' parti içi değişim: ' + c.leader.toLowerCase() + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLowerCase() : lead) + ').', 2, 'world'); CW.news(s, CW.ek(c.name, 'de') + ' parti yönetimi değişti', null, 1, 'world'); return gov; }
+    if (inner) { CW.hist(s, CW.ek(c.name, 'de') + ' parti içi değişim: ' + c.leader.toLocaleLowerCase('tr') + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLocaleLowerCase('tr') : lead) + ').', 2, 'world'); CW.news(s, CW.ek(c.name, 'de') + ' parti yönetimi değişti', null, 1, 'world'); return gov; }
     var how = { coup: 'askerî darbe', revolution: lead === 'left' || lead === 'cadre' ? 'devrim' : 'ayaklanma', foreign: 'dış müdahale', counter: 'karşı darbe', election: 'seçim', succession: 'halefiyet' }[path] || 'yönetim değişikliği';
-    CW.hist(s, CW.ek(c.name, 'de') + ' ' + how + ': ' + (GOVTXT[old] || old) + ' yerine ' + (GOVTXT[gov] || gov) + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLowerCase() : lead) + ').', 2, 'world');
+    CW.hist(s, CW.ek(c.name, 'de') + ' ' + how + ': ' + (old === gov ? 'hükümet düştü, ' + (GOVTXT[gov] || gov) + ' sürüyor' : (GOVTXT[old] || old) + ' yerine ' + (GOVTXT[gov] || gov)) + ' (önde: ' + (P().TYPES[lead] ? P().TYPES[lead].n.toLocaleLowerCase('tr') : lead) + ').', 2, 'world');
     CW.news(s, CW.ek(c.name, 'de') + ' ' + how, {
       su: T.pole > 0.1 ? c.name + ' halkı emperyalist kuklaları devirdi.' : CW.ek(c.name, 'de') + ' gerici güçler halkın iradesini çiğnedi.',
       west: T.pole > 0.1 ? CW.ek(c.name, 'de') + ' kaos: Moskova\'ya yakın gruplar iktidarı ele geçirdi.' : CW.ek(c.name, 'de') + ' yeni yönetim düzeni sağlamaya çalışıyor.',
@@ -163,7 +163,7 @@
     // Ilımlı koalisyon: uzun ve kararsız geçişte yönetim en yakın dış odağı koalisyona alır
     if (s.t - tr.t0 >= 24 && tr.v < 0.6 && !pol.extra) {
       var cand = pol.f.filter(function (x) { return pol.coal.indexOf(x.k) < 0 && x.k !== 'left'; }).sort(function (a, b) { return Math.abs((P().TYPES[a.k] || {}).eco - c.eco) - Math.abs((P().TYPES[b.k] || {}).eco - c.eco); })[0];
-      if (cand) { pol.extra = [cand.k]; P().coalition(s, c); cand.inst = Math.max(cand.inst, 0.4); cand.sat = Math.max(cand.sat, 0.55); CW.news(s, CW.ek(c.name, 'de') + ' yönetim tabanını genişletti: ' + P().TYPES[cand.k].n.toLowerCase() + ' hükümete katıldı', null, 1, 'world'); }
+      if (cand) { pol.extra = [cand.k]; P().coalition(s, c); cand.inst = Math.max(cand.inst, 0.4); cand.sat = Math.max(cand.sat, 0.55); CW.news(s, CW.ek(c.name, 'de') + ' yönetim tabanını genişletti: ' + P().TYPES[cand.k].n.toLocaleLowerCase('tr') + ' hükümete katıldı', null, 1, 'world'); }
     }
     if (tr.v > 0) return;
     // Başarısız geçiş: eski rejimin dönüşü, yeni askerî yönetim, iç savaş, ideolojik kayma ya da uzun istikrarsızlık

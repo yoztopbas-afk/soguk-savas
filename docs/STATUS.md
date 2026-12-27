@@ -1,4 +1,62 @@
-# Durum (STATUS) — V0.11.1
+# Durum (STATUS) — V0.11.3 (yayına hazır)
+
+## V0.11.3, altıncı parça — 27 Aralık 2026 (`v0.11.3` dalında)
+
+Refah zaferi. V0.11.3'ün planlanan bölümleri bitti; V0.11.2 ile birlikte tek sürüm olarak yayımlanacak; yayın notu: [YAYIN_V0.11.3.md](YAYIN_V0.11.3.md). Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
+
+## V0.11.3, beşinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
+
+Washington'ın karşı atağı, zayıf savunmada kriz, reformun hızı, savunma ek vergisi. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
+
+## V0.11.3, dördüncü parça — 27 Aralık 2026 (`v0.11.3` dalında)
+
+Yasa geri çekme, izin sorusu kuralı, metin düzeltmeleri. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
+
+## V0.11.3, ikinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
+
+Somut iç yatırım: yer, isteyen, karşı çıkan, bölgeye etkisi, iki yılda bir öneri dosyası. Hızlı testler 481/481.
+
+## V0.11.3, birinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
+
+Refahın karşılığı: çalışma isteği ve hasat bildirimi. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md). V0.11.2 ayrı dalda (`v0.11.2-devam`, 747cff8) yayın bekliyor.
+
+## V0.11.2, altıncı parça — 27 Aralık 2026 (`v0.11.2-devam`)
+
+1965 oynayışından çıkanlar: bedava müttefik kapandı, ABD yakın çevresine tepki veriyor, savaş sonucu yazılıyor, otomatik kayıt, tek tık yoğun temas. Hızlı testler 476/476. Oyuncu denemesi ve yayın bekliyor.
+
+## V0.11.2, beşinci parça — 27 Aralık 2026 (`v0.11.2-devam`)
+
+Yayın öncesi dört düzeltme: taslakta tam karşılık ve söz, bir yılda biriken güçlü ordu, kendiliğinden yenilenen tahmin, doğru raf sebebi. Yeni mekanik yok. Hızlı testler 472/472. Onay ve yayın bekliyor.
+
+## V0.11.2, üçüncü parça — 27 Aralık 2026 (`v0.11.2-devam` dalında, onay bekliyor)
+
+İstek düzeltmeleri ve savunma riski. Bilgisayardaki gönderilmemiş yarım çalışma kullanılmaz; bu dal esas alınır. Ayrıntı: [V0.11.2_CHANGELOG.md](V0.11.2_CHANGELOG.md). Koşu [52013102141](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52013102141) temiz.
+
+## V0.11.2, dördüncü parça — 27 Aralık 2026 (`v0.11.2-devam`)
+
+ABD tarafında ihtiyaç, on yıllık yenileme, ret hafızası, güçlü ordu, Kuzey Vietnam düzeltmesi. Koşu [52017920527](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52017920527) temiz. main'e birleştirilmedi.
+
+## V0.11.2, ikinci parça — 26 Aralık 2026 (`v0.11.2` dalında, onay bekliyor)
+
+Kim kime muhtaç: iki yönlü ihtiyaç, tek somut istek, söz, sebebi yazılı ayrılık. Ayrıntı ve ölçüm: [V0.11.2_CHANGELOG.md](V0.11.2_CHANGELOG.md). Savunma parçasına başlanmadı.
+
+Koşu [51973148395](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51973148395): çalışan bütün işler geçti; birim 497/497, arayüz 108/108, tarih bantları iki takımda da 21/21. 1961 kaydı, 60 ay: 13 durma.
+
+## V0.11.2, birinci parça — 26 Aralık 2026 (`v0.11.2` dalında, onaylandı)
+
+Büyüyen sanayi mal ister: metal, tahıl ve uranyum ihtiyacı, eksik kartı ve üç çözüm. Ayrıntı ve ölçüm: [V0.11.2_CHANGELOG.md](V0.11.2_CHANGELOG.md).
+
+İkinci tur: metal eksiği inşaatları geciktirir ve rafları düşürür, inşaatlar metal ister, dış maden önerisi en az dörtte biri kapatır, ABD pahalı petrole zamanla uyum sağlar.
+
+Koşu [51962694880](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51962694880): çalışan bütün işler geçti; birim 476/476, arayüz 104/104, tarih bantları iki takımda da 21/21. 1961 kaydı, kurallar açık, 60 ay: 13 durma.
+
+Üçüncü tur: yerli maden, sulama ve uranyum madeni eksiğe göre büyür (en çok 3 kat); kart kasa uyarısı yazar ve bütün kaynakları tek ülkeye bağlamaz.
+
+Son koşu [51968171240](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/51968171240): çalışan bütün işler geçti; birim 480/480, arayüz 106/106, tarih bantları iki takımda da 21/21. 1961 kaydı, 60 ay: 13 durma. 1961 kaydında 1980'e kadar bekleyen oyuncuda on yıl sonra kalan eksik %19'dan %0,2'ye indi.
+
+**Bilinen zayıflık:** tedarikçi kaybında 3 numaralı tohumda çok kaynaklı oyuncu, eşit başlatıldığında hâlâ biraz daha kötü (%8,9'a karşı %5,3).
+
+**Bilinen zayıflık:** 1961 kaydında çeşitli kaynak kullanan oyuncu Güney Afrika'yı kaybedince tek kaynaklı oyuncudan daha çok etkileniyor (en büyük eksik %15,4'e karşı %7,1; fazla mal silinmezse %7,6'ya karşı %5,5). Şimdi düzeltilmiyor (kullanıcı kararı).
 
 ## V0.11.1 — 25 Aralık 2026 (`main`'de; 26 Aralık 2026'da yayımlandı, [Release v0.11.1](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.1))
 

@@ -49,7 +49,7 @@
     if (Math.abs(fc.imm.sat) >= 0.5) rows.unshift('<tr><td>Halk memnuniyeti (hemen)</td><td class="r ' + cls(fc.imm.sat) + '">' + CW.sgn(fc.imm.sat, 1) + '</td></tr>');
     if (Math.abs(fc.imm.res) >= 1) rows.unshift('<tr><td>Döviz rezervi (hemen)</td><td class="r ' + cls(fc.imm.res) + '">' + CW.sgn(fc.imm.res, 0) + ' mn $</td></tr>');
     var fx = CW.Forecast.factions(fc);
-    var fh = fx.length ? '<div class="who"><b>Siyasi tepki:</b> ' + fx.slice(0, 4).map(function (x) { return '<span class="' + (x.d > 0 ? 'pos' : 'neg') + '">' + E(x.name) + ' ' + CW.sgn(x.d, 0) + (x.why ? ' <span class="muted">(' + E(x.why.toLowerCase()) + ')</span>' : '') + '</span>'; }).join(' · ') + (Math.abs(fx.party) >= 0.3 ? ' — Merkez Komitesi desteği ≈ <span class="' + (fx.party > 0 ? 'pos' : 'neg') + '">' + CW.sgn(fx.party, 1) + '</span>' : '') + '</div>' : '';
+    var fh = fx.length ? '<div class="who"><b>Siyasi tepki:</b> ' + fx.slice(0, 4).map(function (x) { return '<span class="' + (x.d > 0 ? 'pos' : 'neg') + '">' + E(x.name) + ' ' + CW.sgn(x.d, 0) + (x.why ? ' <span class="muted">(' + E(x.why.toLocaleLowerCase('tr')) + ')</span>' : '') + '</span>'; }).join(' · ') + (Math.abs(fx.party) >= 0.3 ? ' — Merkez Komitesi desteği ≈ <span class="' + (fx.party > 0 ? 'pos' : 'neg') + '">' + CW.sgn(fx.party, 1) + '</span>' : '') + '</div>' : '';
     return '<table class="fc">' + rows.join('') + '</table>' + fh;
   };
   U.fcShort = function (fc) {
@@ -84,7 +84,7 @@
     var v = U.ecoDraft.policy.defense, ref = Math.max(s.flags.defRef === undefined ? s.econ.policy.defense : s.flags.defRef, 0); if (v === undefined || !CW.Alliance || ref - v < CW.TUNE.conseq.milCut - 1e-9) return '';
     var S = CW.Alliance.stance(s, 'milCut'); return S && S.against ? '<div class="small neg">Prezidyum\'da: ' + E(S.against) + ' bu kesintiye karşı çıkacak ve hatırlayacak.</div>' : '';
   };
-  U.previewHTML = function (s) { return previewBody(s) + U.protLine(s); };
+  U.previewHTML = function (s) { return previewBody(s); }; // savunma riski kaydırıcının altında (U.protLine)
   var previewBody = function (s) {
     var ch = U.draftChanges(s);
     if (!ch.length) {
@@ -98,7 +98,7 @@
   var timer = null;
   U.previewSoon = function () {
     clearTimeout(timer);
-    timer = setTimeout(function () { var el = $('ecoPrev'); if (el && U.s) { el.innerHTML = U.previewHTML(U.s); } }, 110);
+    timer = setTimeout(function () { var el = $('ecoPrev'); if (el && U.s) { el.innerHTML = U.previewHTML(U.s); } var pr = $('protNow'); if (pr && U.s) pr.innerHTML = U.protLine(U.s); }, 110);
   };
   H.polD = function (el) {
     var s = U.s, k = el.dataset.k, v = el.type === 'checkbox' ? el.checked : +el.value;
@@ -206,18 +206,23 @@
     return U.wantLine(s) + '<h3>Toplumun aşaması: ' + E(V.st.name) + '</h3><div class="small">' + E(V.st.txt) + '</div>' + (V.next ? '<div class="small">Sonraki aşama: <b>' + E(V.next.name) + '</b> ' + U.bar(V.pct, 100) + ' <span class="muted">Yaşam standardı ve eğitim yükseldikçe ilerler; takvime bağlı değildir.</span></div>' : '') +
       '<div class="small">' + V.wants.map(function (w) { return '<span class="' + (w.ok ? 'pos' : 'neg') + '">' + (w.ok ? '✓ ' : '– ') + E(w.t) + '</span>'; }).join(' · ') + '</div><div class="muted small">' + (V.up.length ? 'Ağırlığı artan konular: ' + nm(V.up) + '. ' : '') + (V.dn.length ? 'Ağırlığı azalan: ' + nm(V.dn) + '.' : '') + '</div>';
   };
+  // V0.11.3: çalışma isteği — refahın ya da hoşnutsuzluğun ekonomiye yansıması, tek satır
+  U.moralLine = function (s) {
+    var V = CW.Society.moralView(s), p = function (x) { return (x < 0 ? '−' : '+') + '%' + CW.fmt(Math.abs(x) * 100, 1); };
+    return '<li>Çalışma isteği <b>' + V.name + '</b>: üretim ' + p(V.f.prod) + ', bilim ' + p(V.f.sci) + (V.f.ctl < -0.05 ? ', devlet kontrolü ' + CW.sgn(V.f.ctl, 1) : '') + '.' + (V.months > 1 ? ' Memnuniyet böyle kalırsa ' + V.months + ' ayda üretim ' + p(V.to.prod) + ', bilim ' + p(V.to.sci) + ' olur.' : '') + ' <span class="muted">Kontrol protestoyu önler ama çalışma isteği vermez.</span></li>';
+  };
   P.people = function (s) {
     var B = CW.Politics.satBreakdown(s), base = CW.Forecast.baseline(s), y1 = base[12], h = '';
     var dir = B.target - B.now;
     h += '<div class="state ' + (s.satisfaction < 35 ? 'bad' : s.satisfaction < 50 ? 'mixed' : 'good') + '"><div style="flex:1"><div class="sh">Halk memnuniyeti ' + CW.fmt(s.satisfaction) + '</div><ul>' +
       '<li>Bugünkü koşullar memnuniyeti <b>' + CW.fmt(B.target) + '</b> düzeyine doğru ' + (Math.abs(dir) < 1 ? 'sabit tutuyor' : dir > 0 ? 'yükseltiyor' : 'düşürüyor') + ' (her ay farkın ~%12\'si kapanır).</li>' +
       '<li>Mevcut politikayla 1 yıl sonra tahmin: <b>' + CW.fmt(y1.sat) + '</b>.</li>' +
-      '<li>Protesto düzeyi ' + CW.fmt(s.unrest) + ', devlet kontrolü ' + CW.fmt(s.control) + '. Baskı protestoyu azaltır ama memnuniyeti artırmaz.</li></ul></div></div>';
+      '<li>Protesto düzeyi ' + CW.fmt(s.unrest) + ', devlet kontrolü ' + CW.fmt(s.control) + '. Baskı protestoyu azaltır ama memnuniyeti artırmaz.</li>' + U.moralLine(s) + '</ul></div></div>';
     h += U.societyBlock(s);
     h += '<h3>Memnuniyeti ne belirliyor</h3><table class="fc">' + B.parts.filter(function (x) { return x[2] === 'base' || Math.abs(x[1]) >= 0.05; }).sort(function (a, b) { return a[2] === 'base' ? -1 : b[2] === 'base' ? 1 : Math.abs(b[1]) - Math.abs(a[1]); }).map(function (x) {
       return '<tr title="' + E(HOW[x[2]] || '') + '"><td>' + E(x[0]) + '<div class="hint" style="margin:0">' + E(HOW[x[2]] || '') + '</div></td><td class="r ' + (x[2] === 'base' ? '' : x[1] >= 0 ? 'pos' : 'neg') + '" style="white-space:nowrap">' + (x[2] === 'base' ? CW.fmt(x[1]) : CW.sgn(x[1], 1)) + '</td></tr>';
     }).join('') + '<tr><th>Hedef (nüfus ağırlıklı)</th><th class="r">' + CW.fmt(B.target) + '</th></tr></table>';
-    h += '<p class="muted small">Değişmeyen kalemler (sıfır olanlar) gizlendi: ' + B.parts.filter(function (x) { return x[2] !== 'base' && Math.abs(x[1]) < 0.05; }).map(function (x) { return x[0].toLowerCase(); }).join(', ') + '.</p>';
+    h += '<p class="muted small">Değişmeyen kalemler (sıfır olanlar) gizlendi: ' + B.parts.filter(function (x) { return x[2] !== 'base' && Math.abs(x[1]) < 0.05; }).map(function (x) { return x[0].toLocaleLowerCase('tr'); }).join(', ') + '.</p>';
     h += '<h3>Memnuniyeti artırmanın yolları</h3>' + U.fcNote;
     h += LEVERS(s).map(function (l) {
       var fc = l.pol ? CW.Forecast.policy(s, { policy: l.pol }) : CW.Forecast.option(s, l.opt);
