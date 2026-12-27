@@ -1,5 +1,9 @@
 # Durum (STATUS) — V0.11.2 (geliştiriliyor)
 
+## V0.11.2, beşinci parça — 27 Aralık 2026 (`v0.11.2-devam`)
+
+Yayın öncesi dört düzeltme: taslakta tam karşılık ve söz, bir yılda biriken güçlü ordu, kendiliğinden yenilenen tahmin, doğru raf sebebi. Yeni mekanik yok. Hızlı testler 468/468. Onay ve yayın bekliyor.
+
 ## V0.11.2, üçüncü parça — 27 Aralık 2026 (`v0.11.2-devam` dalında, onay bekliyor)
 
 İstek düzeltmeleri ve savunma riski. Bilgisayardaki gönderilmemiş yarım çalışma kullanılmaz; bu dal esas alınır. Ayrıntı: [V0.11.2_CHANGELOG.md](V0.11.2_CHANGELOG.md). Koşu [52013102141](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52013102141) temiz.

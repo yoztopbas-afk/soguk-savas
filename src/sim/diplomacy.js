@@ -124,7 +124,7 @@
       case 'org_join': v = Dp.orgUtility(s, xid, s.orgs[cl.org]); why = 'Kuruluş üyeliğinin faydası'; break;
       case 'org_maintain': var delta=Dp.maintenanceDelta(s,cl,draft);v = (cl.from === xid ? -1 : 1) * CW.TUNE.protocol.maintenanceValue * delta.ratio; why = 'Yalnız yeni üyeliği sürdürme kapsamı (%' + CW.fmt(delta.ratio*100) + ')'; break;
       case 'armscontrol': v = 0; break;
-      case 'status': v = Dp.statusValue(s, xid, cl.status, draft.clauses.filter(function (k) { return k !== cl && k.type !== 'status' && !k.phase && k.requires === undefined && !k.condition; })); why = 'Statü değişikliği'; var nw = CW.Needs && CW.Needs.draftWhy(s, xid, cl.status, draft.clauses.filter(function (k) { return k !== cl && !k.phase; })); if (nw && v > -900) { v = -1000; why = nw; } break; // V0.11.1: stratejik ortaklıkta aynı taslağın hemen başlayan maddeleri derinliğe sayılır
+      case 'status': v = Dp.statusValue(s, xid, cl.status, draft.clauses.filter(function (k) { return k !== cl && k.type !== 'status' && !k.phase && k.requires === undefined && !k.condition; })); why = 'Statü değişikliği'; var nw = CW.Needs && CW.Needs.draftWhy(s, xid, cl.status, draft.clauses.filter(function (k) { return k !== cl; }), draft.months); if (nw && v > -900) { v = -1000; why = nw; } break; // V0.11.1: stratejik ortaklıkta aynı taslağın hemen başlayan maddeleri derinliğe sayılır
     }
     // V0.2: Batı bloğundaki bir ülke Moskova'dan kredi/yardım/teknoloji alırsa Washington'ın tepkisini hesaba katar
     if (CW.inBloc(s, xid) < 0 && cl.from === 'SU' && cl.to === xid && ['credit', 'aid', 'tech', 'mil_aid', 'nonaggression', 'clearing'].indexOf(cl.type) >= 0) {
@@ -132,7 +132,7 @@
       v -= pen; why += ' · ABD ve ittifak tepkisi (−' + Math.round(pen) + ')';
     }
     // V0.2: ülkeye özgü çıkar ağırlıkları (ör. Hindistan kalkınma ve bağımsızlık, Doğu Almanya güvenlik ister)
-    if (cl.type !== 'org_join' && cl.type !== 'armscontrol') { var v0 = v; v = CW.World.weigh(s, xid, cl, v); if (Math.abs(v - v0) > 1.5) why += v > v0 ? ' (öncelikli çıkar)' : ' (öncelik değil)'; }
+    if (cl.type !== 'org_join' && cl.type !== 'armscontrol') { var v0 = v; v = CW.World.weigh(s, xid, cl, v); if (v0 > -900 && Math.abs(v - v0) > 1.5) why += v > v0 ? ' (öncelikli çıkar)' : ' (öncelik değil)'; }
     return { v: v, why: why };
   };
   Dp.globalMod = function (s, xid, proposer) {
@@ -294,11 +294,12 @@
     var validation = Dp.validate(s, draft, true); if (validation) return CW.fail(validation);
     var invalid = draft.clauses.map(function (c) { return c.type === 'status' ? Dp.statusVeto(s, c.to, c.status) : c.type === 'org_join' ? Dp.orgRule(s, c.org, c.from) || Dp.joinVeto(s, c.org, c.from) : null; }).filter(Boolean)[0];
     if (invalid) return CW.fail(invalid);
+    var keep = CW.Needs && draft.parties.indexOf('SU') >= 0 ? CW.Needs.signed(s, draft) : null;
     var extension = draft.clauses.every(function(c){return Dp.rightCoverage&&Dp.rightCoverage(s,c,draft)>=0;});
     var t = { id: CW.uid(s, 't'), name: draft.name || Dp.autoName(s, draft), parties: draft.parties.slice(), clauses: draft.clauses.map(Dp.freshClause), start: s.t, months: +draft.months || 0, status: 'active', proposer: draft.proposer || 'SU', geo: !!draft.geo, secret: !!draft.secret }; if (own) t.own = 1;
     if (CW.Statesmanship && CW.Statesmanship.fund) CW.Statesmanship.fund(s, t);
     t.clauses.forEach(function (c) { c.live = false; c.phase = +c.phase || 0; if(c.type==='org_maintain')c.newCoverageRatio=Dp.maintenanceDelta(s,c,draft).ratio; });
-    s.treaties.push(t);
+    s.treaties.push(t); if (keep) keep(t);
     var dup = s.treaties.some(function (x) { return x !== t && x.name === t.name && s.t - x.start < 60; });
     var su = Dp.hasSU(t);
     if (extension) t.extension = true;

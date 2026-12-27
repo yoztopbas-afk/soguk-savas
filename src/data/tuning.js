@@ -55,7 +55,7 @@
       gapAsk: 0.03, // paket seçimi bütçe açığını ekonominin bu payının üstüne çıkarıyorsa onay istenir
       patience: 12, minGain: 2 // bu kadar ay belirgin ilerleme yoksa emir sebebiyle biter
     },
-    prot: { need: 0.055, usShare: 0.6, up: 60, down: 30, trust: 28, status: 12, crisis: 0.25, stand: 0.6, offer: 0.5, sat: 14, hot: [30, 60], calm: 50, treaty: 0.2, lean: 8, strong: 0.12, strongTrust: 12, strongFear: 10, strongTens: 0.05, notes: [0.2, 0.5] }, // V0.11.1: çok düşük savunma (Influence.prot): savunma payı eşiği, ABD payına göre üst sınırı, güvensizliğin birikme ve toparlanma süresi (ay), aylık güven kaybı, statü ve kriz etkisi — KALİBRASYON
+    prot: { need: 0.055, usShare: 0.6, up: 60, down: 30, trust: 28, status: 12, crisis: 0.25, stand: 0.6, offer: 0.5, sat: 14, hot: [30, 60], calm: 50, treaty: 0.2, lean: 8, build: 12, strong: 0.12, strongTrust: 12, strongFear: 10, strongTens: 0.05, notes: [0.2, 0.5] }, // V0.11.1: çok düşük savunma (Influence.prot): savunma payı eşiği, ABD payına göre üst sınırı, güvensizliğin birikme ve toparlanma süresi (ay), aylık güven kaybı, statü ve kriz etkisi — KALİBRASYON
     loop: { // V0.11.1: ana döngü (sim/loop.js)
       trade: [0.006, 0.012, 0.02], // ticaret düzeyi başına yıllık değişim, ülke GSYH'sinin payı
       tradeRef: 25, tradePow: 0.65, tradeRes: 1.8, // hacim: 25 milyar $'lık ülkeye göre, GSYH'nin 0,65. kuvvetiyle artar; petrol, metal, tahıl satan ülke 1,8 kat

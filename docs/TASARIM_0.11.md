@@ -282,6 +282,10 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 
 **Ölçüm:** en az 3 tohum ve 1961 kaydı, öncesi/sonrası. Eksiği kapatan ve kapatmayan oyuncu, tek ülkeye bağımlı ve çeşitli oyuncu, 1980'de biriken net para. Biriken paraya tavan konmaz, yalnız ölçülür. Bir çözüm her durumda en iyisiyse hata sayılır.
 
+### 13.2a Taslakta tam karşılık (düzeltme, 27 Aralık 2026)
+- Statü istenen anlaşmada karşılık tam verilmelidir: tutar, ticaret düzeyi, faiz, vade ve süre istenenden kötü olamaz; madde hemen başlar ve şarta bağlı olmaz. Eksik olan taslakta yazılır.
+- Böyle imzalanan karşılık da söz sayılır. Söz, istenen süre dolunca tutulmuş olur.
+
 ### 13.4 On yıllık yenileme ve ret hafızası (karar, 27 Aralık 2026)
 - Muhtaç olmayan stratejik ortak ve müttefik on yılda bir yeni bir şey ister. Hepsi yılda en çok bir dosyada, toplam bedeliyle gelir; istek kuralına girer. Karşılanmayan ülke kalma ihtimaline göre ya sürdürür ya ekonomik ortaklığa iner.
 - Reddedilen istek on yıl dönmez; iki yıldan sonra yönetim değişir, savaş çıkar ya da güven belirgin artarsa dönebilir.
@@ -293,6 +297,7 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 - Doğu Avrupa uydusu bu yüzden ayrılmaz; blok krizinde daha zor geri adım atar.
 - Washington krizde daha zor geri adım atar, pazarlık şansımız azalır; korumamızdan kuşku duyan ortağa daha iyi teklif götürür.
 - Bütçede savunma kaydırıcısının altında tek satır: risk düzeyi, sebebi, yaslanan ortaklar. Kaç ortak gideceğine sayı konmaz.
+- Güçlü ordunun etkisi bir yılda birikir ve bir yılda söner (`s.shd`); krizde kaydırıcıyı bir ay açmak kazandırmaz.
 - Güçlü ordu (savunma payı %9'un üstünde ve askerî denge lehimize) korunmak isteyen ortağa güven verir, krizde Washington'a daha kolay geri adım attırır. Bedeli para, yükselen gerilim ve Batı'nın birbirine sarılmasıdır.
 
 ### 13.5 ABD tarafında ihtiyaç (karar, 27 Aralık 2026)

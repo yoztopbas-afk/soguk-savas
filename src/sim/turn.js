@@ -497,7 +497,8 @@
     { id: 18, ver: '0.11.1', why: 'Aynı ülkeye iki anlaşmayla ödenen aynı tür yardım', fn: function (s, fixed) { var A = CW.Diplomacy.dedupeAid(s); if (A.length) { CW.Economy.computeBudget(s); fixed.push('Çift ödenen yardım kaldırıldı, en yeni anlaşma geçerli: ' + A.join(', ')); } } },
     { id: 19, ver: '0.11.2', why: 'Toprağı olan ülke yanlışlıkla ortadan kalkmış sayılıyordu (Çinhindi savaşından sonra Kuzey Vietnam)', fn: function (s, fixed) {
       Object.values(s.countries).forEach(function (c) { if (c.alive || c.id === 'SU' || !s.rel[c.id] || !Object.keys(s.terr).some(function (k) { return s.terr[k] === c.id; })) return; c.alive = true; c.terr = Object.keys(s.terr).filter(function (k) { return s.terr[k] === c.id; }); c.suStatus = c.suStatus === 'soviet' ? 'none' : c.suStatus || 'none'; c.flags = c.flags || {}; if (fixed) fixed.push(c.name + ' yeniden var olan bir devlet.'); });
-    } }
+    } },
+    { id: 20, ver: '0.11.2', why: 'Güçlü ordunun etkisi artık bir yılda birikiyor; süren yüksek savunma harcaması birikmiş sayılır', fn: function (s) { var g = CW.Influence.shieldPay(s.econ.policy.defense); if (g && s.shd === undefined) s.shd = CW.round(g, 4); } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

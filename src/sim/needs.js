@@ -127,8 +127,22 @@
   };
 
   // ---------- Statü teklifi ----------
-  // Taslaktaki statü maddesi: istenen şey aynı taslakta yoksa engel
-  N.draftWhy = function (s, id, st, extra) { var a = N.ask(s, id, st); if (!a) return null; if (a.cl && (extra || []).some(function (k) { return k.type === a.cl.type && k.to === id; })) return null; return 'Karşılığında ' + a.txt + ' istiyor'; };
+  // Taslak maddesi isteği tam karşılıyor mu: hemen başlamalı, şarta bağlı olmamalı; tutarı, düzeyi, faizi, vadesi ve süresi istenenden kötü olmamalı. Dönen: eksikler (boşsa tam) ya da null (madde yok)
+  var yr = function (m) { return CW.fmt(m / 12, m % 12 ? 1 : 0) + ' yıl'; };
+  N.clauseLack = function (a, id, clauses, months) {
+    var w = a.cl, k = w && (clauses || []).filter(function (x) { return x.type === w.type && (x.to === id && x.from === 'SU' || w.type === 'trade' && x.from === id && x.to === 'SU'); })[0]; if (!k) return null; var L = [];
+    if (k.phase) L.push('hemen başlamalı'); if (k.requires !== undefined || k.condition) L.push('şarta bağlı olmamalı');
+    if (w.amt && !(+k.amt >= w.amt)) L.push('tutar ' + CW.fmt(+k.amt || 0) + ' milyon $, en az ' + CW.fmt(w.amt) + ' olmalı'); if (w.lvl && !((+k.lvl || 1) >= w.lvl)) L.push('ticaret düzeyi ' + (+k.lvl || 1) + ', en az ' + w.lvl + ' olmalı');
+    if (w.type === 'credit') { if ((k.rate === undefined ? w.rate : +k.rate) > w.rate + 1e-9) L.push('faiz %' + CW.fmt(+k.rate * 100, 1) + ', en çok %' + CW.fmt(w.rate * 100, 1) + ' olmalı'); if ((k.term === undefined ? w.term : +k.term) < w.term) L.push('vade ' + CW.fmt(+k.term) + ' ay, en az ' + w.term + ' olmalı'); }
+    if (+months > 0 && +months < a.months) L.push('anlaşma süresi ' + yr(+months) + ', en az ' + yr(a.months) + ' olmalı'); return L;
+  };
+  // Taslaktaki statü maddesi: istenen şey aynı taslakta yoksa ya da eksikse engel
+  N.draftWhy = function (s, id, st, extra, months) { var a = N.ask(s, id, st); if (!a) return null; var L = N.clauseLack(a, id, extra, months); if (L && !L.length) return null; return 'Karşılığında ' + a.txt + ' istiyor' + (L ? '; taslaktaki yetmiyor: ' + L.join(', ') : ''); };
+  // Statü ile karşılığı aynı taslakta imzalanırsa söz de kaydedilir (tek tık yolundaki gibi). İmzadan önce, statü yükselmeden çağrılır; dönen iş anlaşma kurulunca çalışır
+  N.signed = function (s, draft) {
+    var W = draft.clauses.filter(function (k) { return k.type === 'status' && s.countries[k.to]; }).map(function (k) { var a = N.ask(s, k.to, k.status), L = a && N.clauseLack(a, k.to, draft.clauses, draft.months); return L && !L.length ? { id: k.to, st: k.status, a: a } : null; }).filter(Boolean);
+    return function (t) { W.forEach(function (w) { promise(s, w.id, w.st, w.a, { tid: t.id, m: w.a.months }); }); };
+  };
   // Tek tık: varsa isteği karşılar, sonra statüyü teklif eder. want: 'cheap' ya da 'base' (yalnız muhtaç ülkeden)
   N.propose = function (s, id, st, quiet, want, order) {
     var c = s.countries[id]; if (!N.real(s, id)) return CW.fail('Geçersiz'); if (want) { var w = N.wantWhy(s, id, want); if (w) return CW.fail(w); }
@@ -185,7 +199,7 @@
     CW.note(s, 'diplomacy', c.name + ': sözümüzü tutmadık', up1(p.name) + ' sözü ' + y + '. Güven ' + T().broken + ' puan düştü.', 'country:' + id, true); CW.hist(s, c.name + ' ülkesine verilen söz tutulmadı: ' + p.name + '.', 1, 'diplomacy');
   };
   // Oyuncunun feshettiği anlaşma (Dp.cancel çağırır)
-  N.cancelled = function (s, t) { Object.keys(s.needs && s.needs.c || {}).forEach(function (id) { var r = s.needs.c[id]; if (!r.pr) return; r.pr = r.pr.filter(function (p) { if (p.tid !== t.id) return true; if (t.months && s.t - t.start >= t.months) { r.kept = 1; return false; } broken(s, id, p, 'anlaşma erken feshedildi'); return false; }); if (!r.pr.length) delete r.pr; }); };
+  N.cancelled = function (s, t) { Object.keys(s.needs && s.needs.c || {}).forEach(function (id) { var r = s.needs.c[id]; if (!r.pr) return; r.pr = r.pr.filter(function (p) { if (p.tid !== t.id) return true; if ((p.m || t.months) && s.t - t.start >= (p.m || t.months)) { r.kept = 1; return false; } broken(s, id, p, 'anlaşma erken feshedildi'); return false; }); if (!r.pr.length) delete r.pr; }); };
   N.promised = function (s, id) { var r = rec(s, id); return r && r.pr || []; };
   var promMonth = function (s, id, r) {
     r.pr = r.pr.filter(function (p) {
@@ -194,7 +208,7 @@
         var i = L.list(s).filter(function (x) { return x.uid === p.uid; })[0]; if (!i) return false; if (i.st === 'on') { r.kept = 1; return false; } if (i.st === 'gone') { if (i.why === 'inşaat durduruldu') broken(s, id, p, 'inşaat yarıda bırakıldı'); return false; }
         if (/döviz/.test(i.hold || '')) { p.h = (p.h || 0) + 1; if (p.h >= T().holdMax) { broken(s, id, p, 'taksitler bir yıldır ödenmiyor'); return false; } } return true;
       }
-      var t = s.treaties.filter(function (x) { return x.id === p.tid; })[0]; if (!t || t.status !== 'active') { if (t && t.months && s.t - t.start >= t.months - 1) r.kept = 1; return false; } if (t.months && s.t - t.start >= t.months) { r.kept = 1; return false; } return true;
+      var t = s.treaties.filter(function (x) { return x.id === p.tid; })[0]; if (!t || t.status !== 'active') { if (t && t.months && s.t - t.start >= t.months - 1) r.kept = 1; return false; } if ((p.m || t.months) && s.t - t.start >= (p.m || t.months)) { r.kept = 1; return false; } return true;
     }); if (!r.pr.length) delete r.pr;
   };
 

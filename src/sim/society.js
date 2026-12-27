@@ -33,11 +33,23 @@
   };
   // Beklenti farkının memnuniyete etkisi: kopma noktasından sonra azalan getiri
   S.gapTerm = function (x) { var t = T(); return x <= t.lsKnee ? x : t.lsKnee + (x - t.lsKnee) * t.lsSoft; };
+  // Raf eksiğinin en büyük sebebi: para fazlası, gıda, enerji, çeşit ya da metal
+  S.SHORT = {
+    money: ['short', 'dolu raflar', 'Halkın elinde para var ama alacak mal yok'],
+    food: ['food', 'daha çok gıda', 'Rafların asıl eksiği gıda'],
+    goods: ['short', 'dolu raflar', 'Enerji yetmediği için fabrikalar az mal üretiyor'],
+    variety: ['variety', 'daha çeşitli ve kaliteli mal', 'Çeşit ve kalite eksik: sabit fiyat ve merkezî plan rafları tam doldurmuyor'],
+    metal: ['short', 'elektronik ve ev aleti', 'Metal eksiği elektronik ve ev aletlerini azaltıyor']
+  };
+  S.shortWhy = function (e) {
+    var P = e.shortParts || { money: 1 }, k = Object.keys(S.SHORT).sort(function (a, b) { return (P[b] || 0) - (P[a] || 0); })[0], w = S.SHORT[k], q = (e.shortage - (P.variety || 0) - (P.metal || 0)) >= 0.03;
+    return [w[0], w[1], w[2] + ' (raflar %' + CW.fmt(Math.floor(CW.clamp(1 - e.shortage, 0, 1) * 100)) + ' dolu' + (q ? '' : ', kuyruk yok') + ').'];
+  };
   // "Halk şu an ne istiyor" — tek satır. k: konu, t: metin, ok: her şey karşılanıyorsa true
   S.want = function (s) {
     var e = s.econ, lv = S.level(s), Q = S.quality(s, lv).r, L = s.laws, c = [];
     if (e.foodBal < 0.98) c.push([e.foodBal - 0.35, 'food', 'daha çok gıda', 'Tarım üretimi ihtiyacın ' + CW.ek('%' + CW.fmt(e.foodBal * 100), 'si') + ' kadar.']);
-    if (e.shortage > 0.1) c.push([0.95 - e.shortage, 'short', 'dolu raflar', 'Halkın elinde para var ama alacak mal yok (kıtlık ' + Math.round(e.shortage * 100) + ').']);
+    var sw = e.shortage > 0.1 ? S.shortWhy(e) : null; if (sw && !(sw[0] === 'food' && c.length)) c.push([0.95 - e.shortage].concat(sw));
     if ((e.inflAvg || 0) > CW.TUNE.infl.satKnee) c.push([0.95 - e.inflAvg * 2, 'infl', 'fiyatların durmasını', 'Hayat pahalılığı yılda %' + CW.fmt(e.inflAvg * 100) + '.']);
     if (lv >= 0.5) ['hous', 'goods', 'serv'].forEach(function (k) { if (Q[k] < 1) c.push([Q[k], k, { hous: 'daha iyi konut', goods: 'daha çok ve iyi tüketim malı', serv: 'daha iyi sağlık ve eğitim hizmeti' }[k], 'Şu an beklentinin ' + CW.ek('%' + CW.fmt(Q[k] * 100), 'si') + ' karşılanıyor.']); });
     if (lv >= 2 && L.rights + L.participation === 0) c.push([0.93, 'free', 'daha çok kişisel hak ve katılım', 'Eğitimli kuşak söz istiyor.']);
