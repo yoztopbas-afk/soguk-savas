@@ -11,6 +11,7 @@ module.exports = (CW, s) => {
     toprak: i => {
       if (i === 6) { E.setPolicy(s, 'defense', 0.13); E.setPolicy(s, 'social', 0.05); }
       if (L && L.price && i % 12 === 9) (CW.REGIONS || []).forEach(r => { const o = L.owner(s, r.id); if (o === 'SU' || o === 'USA' || !has(o) || !L.grounds(s, r.id, 'SU').length || !L.touch(s, r.id, 'SU') && !L.tie(s, r.id, 'SU')) return; const p = L.price(s, r.id); if (p === null || p > s.econ.reserves * 0.6) return not('masa', { msg: 'bedel yok ya da yüksek' }); not('masa', D.propose(s, L.askDraft(s, r.id, p))); });
+      if (CW.Merge && i >= 18 && i % 6 === 0) { const q = Object.values(s.reps).filter(r => !/^R_/.test(r.id) && !r.rus && r.status === 'member').map(r => [r, CW.Merge.quote(s, r, 'dayat')]).filter(x => !x[1].why).sort((a, b) => b[1].p - a[1].p)[0]; if (q) not('dayat', CW.Merge.start(s, q[0].id, 'dayat')); }
       if (i < 12 || war() || s.crisis) return;
       if (hedef && (!has(hedef) || s.t - ara > 24)) hedef = null;
       if (!hedef) {

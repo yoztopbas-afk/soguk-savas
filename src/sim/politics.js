@@ -234,7 +234,7 @@
       var russian = /^R_/.test(r.id);
       var tgt = Po.repSatTarget(s, r, sctx);
       r.sat += (CW.clamp(tgt, 0, 100) - r.sat) * 0.12; r.shock = (r.shock || 0) * 0.9;
-      var tTrust = 55 + (r.sat - 50) * 0.6 - r.nat * 0.35 + L.federal * 6 + r.autonomy * 6 - (r.repressed || 0) + (CW.Empire ? CW.Empire.trustOff(r) * 0.5 + (r.voice ? 5 : 0) : 0);
+      var tTrust = 55 + (r.sat - 50) * 0.6 - r.nat * 0.35 + L.federal * 6 + r.autonomy * 6 - (r.repressed || 0) + (CW.Empire ? CW.Empire.trustOff(r) * 0.5 + (r.voice ? 5 : 0) - CW.Merge.fade(s, r) * CW.TUNE.merge.guvDus : 0);
       r.trust += (CW.clamp(tTrust, 0, 100) - r.trust) * 0.05;
       var natT = r.nat + (L.press >= 3 ? 0.25 : L.press >= 2 ? 0.08 : -0.03) + (r.trust < 40 ? 0.1 : -0.05) - (r.autonomy * 0.03) + (r.repressed ? 0.05 : 0) + (CW.USPol ? CW.USPol.infoNat(s, r) : 0) + (!russian && CW.Line ? CW.Line.eff(s, 'nat') : 0) + (CW.Real ? CW.Real.demoNat(s, r) : 0);
       if (!russian) { if (r.nat0 === undefined) r.nat0 = Math.max(10, r.nat); var floor = r.nat0 * (r.econ ? 0.7 : 0.45) + (s.dissent || 0) * 0.12; if (natT < floor) natT += (floor - natT) * 0.03; r.nat = CW.clamp(natT, 0, 100); } else r.nat = CW.clamp(r.nat + (L.press >= 3 && s.flags.russianSov ? 0.1 : -0.02), 0, 100);
@@ -255,6 +255,7 @@
     ctl -= 10 * Math.max(0, (s.econ.shortage || 0) - 0.3); // V0.8.1: karaborsa ve yolsuzluk
     ctl += CW.Line ? CW.Line.eff(s, 'ctl') : 0; // V0.10.3: çizginin artısı ya da eksisi
     ctl -= (s.flags.erosion || 0); // V0.5.3: kronik hoşnutsuzlukla aşınan dayanak
+    ctl += CW.Merge.power(s); // V0.11.4: Rusya'ya bağlanan cumhuriyet merkezi güçlendirir
     if (CW.Society) ctl += CW.Society.moralFx(s).ctl; // V0.11.3: sessiz hoşnutsuzluk denetimi içten zayıflatır
     s.control += (CW.clamp(ctl, 5, 100) - s.control) * 0.1;
     // Hizipler
@@ -272,7 +273,7 @@
     // Liderlik gücü
     var loyalHeads = Object.keys(s.inst).filter(function (k) { var h = s.chars[s.inst[k].head]; return h && h.loyal > 55; }).length;
     var tenure = (s.t - s.leaders[s.leaders.length - 1].from) / 12;
-    var pt = 20 + 0.35 * s.partySupport + 3 * loyalHeads + Math.min(15, tenure * 2) + [0, 10, 20][L.leadership] + (secHead && secHead.loyal > 55 ? 6 : -6) - (L.participation >= 2 ? 8 : 0) + (CW.Line ? CW.Line.eff(s, 'pow') : 0) + (CW.Moments ? CW.Moments.eff(s, 'power') : 0);
+    var pt = 20 + 0.35 * s.partySupport + 3 * loyalHeads + Math.min(15, tenure * 2) + [0, 10, 20][L.leadership] + (secHead && secHead.loyal > 55 ? 6 : -6) - (L.participation >= 2 ? 8 : 0) + (CW.Line ? CW.Line.eff(s, 'pow') : 0) + (CW.Moments ? CW.Moments.eff(s, 'power') : 0) + CW.Merge.power(s);
     s.power += (CW.clamp(pt, 0, 100) - s.power) * 0.05;
     // Kurumların adları
     Po.instNames(s);
@@ -287,7 +288,7 @@
     // Cumhuriyet talepleri ve ayrılık
     reps.forEach(function (r) {
       if (r.demandCd && s.t < r.demandCd) return;
-      if (!/^R_/.test(r.id) && r.nat > (r.econ ? 60 : 72) && r.trust < (r.econ ? 36 : 28) && (L.federal >= 2 || s.control < (r.econ ? 55 : 40) || L.press >= 3 || (r.econ && (s.us.contain || 0) > 2.5 && s.control < 70))) { r.demandCd = s.t + 24; CW.Events.queue(s, 'secession', { rep: r.id }); }
+      if (!/^R_/.test(r.id) && !CW.Merge.done(r) && r.nat > (r.econ ? 60 : 72) && r.trust < (r.econ ? 36 : 28) && (L.federal >= 2 || s.control < (r.econ ? 55 : 40) || L.press >= 3 || (r.econ && (s.us.contain || 0) > 2.5 && s.control < 70))) { r.demandCd = s.t + 24; CW.Events.queue(s, 'secession', { rep: r.id }); }
       else if (r.sat < 38 || r.nat > 55 || r.wealth < sctx.avgW - 0.12) { if (CW.chance(s, 0.008)) { r.demandCd = s.t + 30; CW.Events.queue(s, 'republic_demand', { rep: r.id }); } }
     });
   };

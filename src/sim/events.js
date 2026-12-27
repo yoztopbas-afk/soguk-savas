@@ -434,7 +434,7 @@
   };
   var EM_ANNEX = function (r) { return r.how === 'annex' || (r.econ && r.econ.how === 'annex'); };
   Ev.secede = function (s, rid, how) {
-    var r = s.reps[rid]; r.status = 'left';
+    var r = s.reps[rid]; if (r.rus) CW.Merge.restore(s, r); r.status = 'left';
     var terrs = r.terrs || [r.terr];
     // V0.5.1: sonradan katılan ülke ayrılırsa eski devlet (bölgesi, adı, liderleri) yeniden kurulur; ekonomisi zaten ayrı hesapta olduğu için Birlik sermayesi düşülmez
     if (r.econ && s.countries[rid]) {

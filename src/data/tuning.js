@@ -278,6 +278,15 @@
     // --- V0.10: ülkelerin stratejik hedefleri (goals.js) — KALİBRASYON ---
     goals: { min: 0.35, balance: 35, leadDrift: 1.5 }, // hedef eşiği; bağlantısız ülkenin denge aradığı güven farkı; önderlik isteyen ortağın yıllık soğuması
     // --- V0.11.4: toprak (territory.js) — KALİBRASYON ---
+    // V0.11.4 Parça 3 (KALİBRASYON): cumhuriyeti Rusya'ya bağlamak (CW.Merge)
+    merge: {
+      // yerli: cumhuriyete adını veren halkın payı (1959 sayımına yakın); listede olmayan yeni üyede yerliYok
+      yerli: { KFS: 0.17, UKR: 0.77, BLR: 0.81, EST: 0.75, LVA: 0.62, LTU: 0.79, MDA: 0.65, GEO: 0.64, ARM: 0.88, AZE: 0.67, KAZ: 0.3, UZB: 0.62, TKM: 0.61, KGZ: 0.41, TJK: 0.53 }, yerliYok: 0.95,
+      dil: 30, nufus: 8, nat: 0.6, kadro: 60, temsil: 6, federal: 6, uzak: 6, kolay: 20, orta: 40, zor: 50, // zorluk kalemleri ve sınırları
+      iknaAy: 48, iknaZor: 2, iknaBol: 80, durGuven: 45, durNat: 65, para: 0.03, paraKisi: 0.02, retGuven: 10, sonme: 0.04, // ikna: süre, durma eşikleri, yıllık para (milyar ₽)
+      dayatAy: 6, dayatZor: 6, dayatBol: 110, dayatGuven: 20, digerNat: 2, direnNat: 12, gizli0: 0.15, gizli: 0.18, gizliTavan: 60, // dayatma: süre, bedel, gizli milliyetçiliğin başlangıcı ve aylık artışı
+      patDenetim: 45, patEsik: 15, patP: 0.03, ara: 60, kadroDus: 0.008, guc: 0.3, gucKisi: 0.03, gucTavan: 3, unutAy: 180, memDus: 6, guvDus: 12, cizgi: 6, cizgiTavan: 12, cizgiAy: 84
+    },
     land: {
       pay: { isgal: 0.1, ilhak: 0.5, butun: 1 }, // bölgenin nüfus ve üretiminin sahibinin hesabına geçen payı; kalanı bölgede bekler, kaybolmaz
       ay: { isgal: 120, ilhak: 180 },            // hız 1 iken bir sonraki aşamaya kadar geçen ay

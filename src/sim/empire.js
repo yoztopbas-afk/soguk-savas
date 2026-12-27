@@ -47,6 +47,7 @@
     out.push(['Tarım politikası (köylü nüfus %' + CW.fmt(p.agr * 100) + ')', (p.agr - 0.45) * [-10, 0, 5, 6][L.agri], 'agri']);
     if (p.west) { var gap = CW.clamp((s.us.gdp / 1600) / Math.max(0.5, s.econ.gdp / 150), 0.5, 3); out.push(['Batı ile kıyaslama', -p.west * (1 + 1.5 * (gap - 1)) + (L.press >= 2 ? 1 : 0) + (s.culture.exchange ? 1 : 0), 'west']); }
     if (p.lang > 0.5) out.push(['Dil ve kültür politikası', r.lang ? 2 : -2 * p.lang * (s.laws.federal === 0 ? 2 : 1), 'lang']);
+    var fd = CW.Merge.fade(s, r); if (fd) out.push(['Zorla kaldırılan cumhuriyet statüsü', -CW.TUNE.merge.memDus * fd, 'rus']);
     if (r.voice) out.push(['Birlik yönetiminde temsil', 3, 'voice']); else if (r.refused !== undefined && s.t - r.refused < 60) out.push(['Temsil talebinin reddi', -5, 'voice']);
     var d = EM.repDispute(s, r.id); if (d.length) out.push(['Komşu cumhuriyetle anlaşmazlık', -CW.sum(d, function (x) { return x.lv; }) / 12, 'disp']);
     return out;
@@ -58,7 +59,7 @@
   EM.resistTarget = function (s, r) {
     if (/^R_/.test(r.id) || r.status !== 'member') return 0;
     // İlhak edilen ülkede direniş kolay doğar; 1953 cumhuriyetlerinde ancak milliyetçilik çok yüksek ve güven çökmüşse (V0.5.2: Baltıklarda 1969 isyanı fazla erkendi)
-    var base = EM.annexed(r) ? CW.clamp((r.nat - 55) / 45, 0, 1) * CW.clamp((55 - r.trust) / 55, 0, 1) * 1.2 : CW.clamp((r.nat - 70) / 30, 0, 1) * CW.clamp((40 - r.trust) / 40, 0, 1) * 0.8;
+    var base = EM.annexed(r) ? CW.clamp((r.nat - 55) / 45, 0, 1) * CW.clamp((55 - r.trust) / 55, 0, 1) * 1.2 : CW.clamp((r.nat + (CW.Merge.done(r) ? (r.rus.hid || 0) / 2 : 0) - 70) / 30, 0, 1) * CW.clamp((40 - r.trust) / 40, 0, 1) * 0.8;
     return CW.clamp(base + (r.econ ? (s.us.contain || 0) * 0.04 : 0) - (r.repressed ? 0.15 : 0), 0, 1);
   };
   EM.insurgents = function (s) { return Object.values(s.reps).filter(function (r) { return r.status === 'member' && (r.resist || 0) > 0.15; }); };
@@ -66,7 +67,7 @@
 
   // Aylık
   EM.month = function (s) {
-    var yr = CW.year(s.t), u = s.us;
+    var yr = CW.year(s.t), u = s.us; CW.Merge.month(s);
     // V0.5.2: uzun süren derin hoşnutsuzluk genel greve dönüşür
     s.flags.lowSat = s.satisfaction < 15 ? (s.flags.lowSat || 0) + 1 : Math.max(0, (s.flags.lowSat || 0) - 2);
     // V0.5.3: kronik hoşnutsuzluk (toplam ay). 24 ayda Prezidyum lideri değiştirmeye kalkar; 60 aydan sonra devletin denetimi aşınır.
@@ -104,7 +105,7 @@
     });
     // Temsil talepleri: yeni üyeler ve güçlü kimlikli cumhuriyetler
     Object.values(s.reps).forEach(function (r) {
-      if (r.status !== 'member' || r.voice || /^R_/.test(r.id)) return;
+      if (r.status !== 'member' || r.voice || /^R_/.test(r.id) || CW.Merge.done(r)) return;
       var p = EM.prof(r), yrs = r.joined !== undefined ? (s.t - r.joined) / 12 : 99;
       var want = (r.econ ? yrs >= 3 : true) && r.nat > (r.econ ? 30 : 50) && p.lang > 0.5 && (!r.voiceCd || s.t > r.voiceCd);
       if (want && CW.chance(s, 0.01)) { r.voiceCd = s.t + 48; CW.Events.queue(s, 'rep_voice', { rep: r.id }); }
@@ -179,7 +180,7 @@
   // ---------- Oyuncu eylemleri ----------
   EM.grantVoice = function (s, rid) {
     var r = s.reps[rid]; if (!r || r.status !== 'member' || /^R_/.test(rid)) return CW.fail('Geçersiz');
-    if (r.voice) return CW.fail('Zaten temsil ediliyor');
+    if (r.voice) return CW.fail('Zaten temsil ediliyor'); if (CW.Merge.done(r)) return CW.fail('Rusya\'ya bağlı; ayrı temsil edilmiyor');
     var n = Object.values(s.reps).filter(function (x) { return x.voice; }).length;
     if (n >= 6) return CW.fail('Prezidyum ve bakanlıklarda yeni kontenjan açılamaz (en çok 6 cumhuriyet)');
     r.voice = { t: s.t }; r.trust += 10; r.nat = Math.max(0, r.nat - 5); delete r.refused;

@@ -376,7 +376,7 @@
     var reps = Object.values(s.reps), h = '<p class="muted small">16 Sovyet cumhuriyeti (1953) ve RSFSR\'nin 9 şematik bölgesi (Kırım 1953\'te RSFSR Güney bölgesine bağlı). Rusya dışındaki cumhuriyetler tek yönetim birimidir. Haritada "SSCB iç yönetimi" modu bu verileri gösterir.</p>' + U.empireBlock(s, true) + (U.demoLine ? U.demoLine(s) : '');
     h += '<table><tr><th>Bölge</th><th class="r">Nüfus</th><th class="r">Memn.</th><th class="r">Güven</th><th class="r">Ulusal</th><th class="r">Refah</th><th class="r">Protesto</th></tr>';
     reps.sort(function (a, b) { return (a.status === 'member' ? 0 : 1) - (b.status === 'member' ? 0 : 1) || a.sat - b.sat; }).forEach(function (r) {
-      h += '<tr class="click" data-a="side" data-v="republic" data-id="' + r.id + '"><td>' + E(r.name) + (r.status !== 'member' ? ' <span class="pill">ayrıldı</span>' : '') + '</td><td class="r">' + CW.fmt(r.pop, 1) + '</td><td class="r ' + (r.sat < 35 ? 'neg' : '') + '">' + CW.fmt(r.sat) + '</td><td class="r">' + CW.fmt(r.trust) + '</td><td class="r ' + (r.nat > 55 ? 'neg' : '') + '">' + CW.fmt(r.nat) + '</td><td class="r">' + CW.fmt(r.wealth * 100) + '</td><td class="r">' + CW.fmt(r.protest * 100) + '</td></tr>';
+      h += '<tr class="click" data-a="side" data-v="republic" data-id="' + r.id + '"><td>' + E(r.name) + (r.status !== 'member' ? ' <span class="pill">ayrıldı</span>' : CW.Merge.done(r) ? ' <span class="pill">Rusya\'ya bağlı</span>' : '') + '</td><td class="r">' + CW.fmt(r.pop, 1) + '</td><td class="r ' + (r.sat < 35 ? 'neg' : '') + '">' + CW.fmt(r.sat) + '</td><td class="r">' + CW.fmt(r.trust) + '</td><td class="r ' + (r.nat > 55 ? 'neg' : '') + '">' + CW.fmt(r.nat) + '</td><td class="r">' + CW.fmt(r.wealth * 100) + '</td><td class="r">' + CW.fmt(r.protest * 100) + '</td></tr>';
     });
     return { title: 'Cumhuriyetler ve Bölgeler', html: h + '</table>' };
   };
@@ -400,8 +400,9 @@
     }
     if (r.status === 'member') {
       h += '<h3>Eylemler</h3><label class="f">Bölgesel yatırım programı (yılda ~' + CW.fmt(0.25 * Math.max(0.5, r.pop / 10), 2) + ' mlr ₽ / düzey)</label><select data-c="repInv" data-id="' + r.id + '">' + [0, 1, 2, 3].map(function (i) { return '<option value="' + i + '"' + (r.invest === i ? ' selected' : '') + '>Düzey ' + i + '</option>'; }).join('') + '</select><div class="row" style="margin-top:6px">' +
-        btn('Özerkliği genişlet', 'repAut', { id: r.id }, r.autonomy >= 2 ? 'Azami' : null) + btn('Dil ve kültür hakları', 'repCul', { id: r.id }, r.lang ? 'Tanındı' : null) + (CW.Empire && !/^R_/.test(r.id) ? btn('Birlik yönetiminde temsil', 'empVoice', { id: r.id }, r.voice ? 'Temsil ediliyor' : null) : '') + btn('Protestoları bastır', 'repRep', { id: r.id }, s.laws.security >= 3 ? 'Meclis denetimi' : null, 'danger') + btn('Haritada göster', 'focus', { v: r.terr }, null, 'sec') + '</div>';
+        btn('Özerkliği genişlet', 'repAut', { id: r.id }, r.autonomy >= 2 ? 'Azami' : null) + btn('Dil ve kültür hakları', 'repCul', { id: r.id }, r.lang ? 'Tanındı' : null) + (CW.Empire && !/^R_/.test(r.id) ? btn('Birlik yönetiminde temsil', 'empVoice', { id: r.id }, r.voice ? 'Temsil ediliyor' : CW.Merge.done(r) ? 'Rusya\'ya bağlı; ayrı temsil edilmiyor' : null) : '') + btn('Protestoları bastır', 'repRep', { id: r.id }, s.laws.security >= 3 ? 'Meclis denetimi' : null, 'danger') + btn('Haritada göster', 'focus', { v: r.terr }, null, 'sec') + '</div>';
     }
+    if (U.mergeBlock) h += U.mergeBlock(s, r);
     return { title: r.name, html: h };
   };
   H.repTransfer = function (el) { U.res(CW.Union.setTransfer(U.s, el.dataset.id, +el.value)); };
