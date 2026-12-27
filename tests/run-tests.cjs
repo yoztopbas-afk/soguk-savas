@@ -7,7 +7,8 @@ const QUICK = !!process.env.QUICK || process.argv.includes('--quick'); let skipp
 if (QUICK) { try { require('fs').readFileSync(__dirname + '/test-results.txt', 'utf8').split('\n').forEach(l => { const p = l.split(' | '); if (p.length >= 4 && +p[p.length - 1] > 1500) SLOW.add(p[1]); }); } catch (e) { } }
 // --parca 2/4: her dördüncü testten ikincisi (GitHub'da parçalar aynı anda çalışır; dördü birlikte bütün testlerdir)
 const PARCA = (process.argv.join(' ').match(/--parca (\d+)\/(\d+)/) || []).slice(1).map(Number); let sira = 0;
-function T(name, fn) { if (PARCA.length && sira++ % PARCA[1] !== PARCA[0] - 1) return; if (QUICK && SLOW.has(name)) { skipped++; return; } const t0 = Date.now(); try { const r = fn(); const ok = r === true || (r && r.ok); results.push([ok ? 'GEÇTİ' : 'KALDI', name, (r && r.info) || '', Date.now() - t0]); ok ? pass++ : fail++; } catch (e) { results.push(['HATA', name, e.message.split('\n')[0], Date.now() - t0]); fail++; } }
+const YALNIZ = process.argv.includes('--ad') ? new RegExp(process.argv[process.argv.indexOf('--ad') + 1]) : null; // --ad "V0.11.4": yalnız adı eşleşen testler (geliştirme sırasında)
+function T(name, fn) { if (YALNIZ && !YALNIZ.test(name)) return; if (PARCA.length && sira++ % PARCA[1] !== PARCA[0] - 1) return; if (QUICK && SLOW.has(name)) { skipped++; return; } const t0 = Date.now(); try { const r = fn(); const ok = r === true || (r && r.ok); results.push([ok ? 'GEÇTİ' : 'KALDI', name, (r && r.info) || '', Date.now() - t0]); ok ? pass++ : fail++; } catch (e) { results.push(['HATA', name, e.message.split('\n')[0], Date.now() - t0]); fail++; } }
 const ng = (seed, leader) => CW.newGame({ seed: seed || 42, leader: leader || 'malenkov' });
 // V0.2: ay içi kritik olaylarda advance ayı yarıda durdurur; run() tam ay sayısı kadar ilerler.
 const run = (s, n, first) => { for (let i = 0; i < n && s.phase === 'play'; i++) CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x, first)); return s; };
@@ -2856,9 +2857,9 @@ T('V0.11.1: sabit fiyat ve merkezî planla raf en çok ~%89 dolar; reform sını
 
 // ---------- V0.11: yeni harita (geometri, tıklama, adlar; arayüz dosyaları DOM olmadan yüklenir) ----------
 const mapLoad = () => { const fs = require('fs'), vm = require('vm'), c = { CW, Math, console }; vm.createContext(c); for (const f of ['data/geo.js', 'data/regions.js', 'ui/earcut.js', 'ui/mapcolor.js', 'ui/mapgeo.js', 'ui/maplogic.js']) vm.runInContext(fs.readFileSync(__dirname + '/../src/' + f, 'utf8'), c, { filename: f }); return CW.MapGeo.load(); };
-T('V0.11: 187 toprak ve 94 bölge geometride var; simülasyon harita verisini okumaz', () => {
+T('V0.11: 187 toprak ve 94 bölge geometride var; simülasyon geometriyi okumaz, bölge listesini yalnız toprak modülü okur (V0.11.4)', () => {
   const G = mapLoad(), s = ng(), t = Object.keys(s.terr), no = t.filter(x => !G.TP[x]), rg = CW.REGIONS.filter(r => G.RP[r.id] === undefined || G.PC[G.RP[r.id]].t !== r.t);
-  const fs = require('fs'), sim = fs.readdirSync(__dirname + '/../src/sim').filter(f => /CW\.(GEO|REGIONS|PRODUCTION|MAPLL|MapGeo|MapLogic)\b/.test(fs.readFileSync(__dirname + '/../src/sim/' + f, 'utf8')));
+  const fs = require('fs'), sim = fs.readdirSync(__dirname + '/../src/sim').filter(f => (f === 'territory.js' ? /CW\.(GEO|MAPLL|MapGeo|MapLogic)\b/ : /CW\.(GEO|REGIONS|PRODUCTION|MAPLL|MapGeo|MapLogic)\b/).test(fs.readFileSync(__dirname + '/../src/sim/' + f, 'utf8')));
   return { ok: t.length === 187 && !no.length && CW.REGIONS.length === 94 && !rg.length && !sim.length, info: t.length + ' toprak, ' + CW.REGIONS.length + ' bölge' + (no.length ? ', eksik ' + no : '') + (sim.length ? ', okuyan ' + sim : '') };
 });
 T('V0.11: her üretim merkezi kendi toprağının ve bölgesinin içinde (denizdeki yazılı)', () => {
@@ -3407,7 +3408,69 @@ T('V0.11.3 refah zaferi: iki taraf aynı kalemlerle ölçülür, özgürlük şa
   const z = oz(); z.satisfaction = 40; z.vic.wfH = []; W.month(z); const eksik = W.conds(z).filter(c => !c[0]).map(c => c[1]);
   return { ok: saf && top === 100 && !p0.won && p0.miss.length > 0 && won && n === 120 && dev && s.laws.participation === 0 && eksik.some(x => /memnuniyet/.test(x)) && eksik.some(x => /refah puanımız/.test(x)), info: [saf, top, n, won, dev, eksik.join('; ')].join(' | ') };
 });
+// ---------- V0.11.4 Parça 1: bölge sahipliği ve iç savaşta bölünme ----------
+const Ld = CW.Land, dunya = s => { // dünya toplamı: devletler, Birlik, sömürgeler ve bölgelerde bekleyen pay
+  const G = 570 / 150; let p = 0, g = s.econ.gdp * G + s.us.gdp;
+  Object.values(s.countries).forEach(c => { if (!c.alive || c.id === 'SU') return; p += c.pop; if (c.id !== 'USA') g += c.gdp; }); Object.values(s.reps).forEach(r => { if (r.status !== 'member') return; p += r.pop; if (r.econ) g += r.econ.gdp; });
+  Object.keys(s.colonies).forEach(t => { const c = Ld.col(s, t); p += c.pop; g += c.gdp; }); const h = Ld.idle(s); return [p + h.pop, g + h.gdp];
+};
+const ayni = (a, b, tol) => a.every((v, i) => Math.abs(v / b[i] - 1) < (tol || 1e-6));
+T('V0.11.4 devir: 94 bölgenin her biri ve bütün topraklar el değiştirip geri dönünce dünya nüfusu ve üretimi aynı kalır', () => {
+  const s = ng(1401), w0 = dunya(s), bad = [], n0 = JSON.stringify(Ld.list(s).map(e => e.id)); let n = 0;
+  const dene = id => { const o = Ld.owner(s, id), to = o === 'BRA' ? 'CAN' : 'BRA', e0 = CW.deep(Ld.at(s, id)); ['isgal', 'ilhak', 'butun'].forEach((st, i) => { if (!i ? !Ld.move(s, id, to, { st, quiet: true }) : !Ld.stage(s, id, st)) bad.push(id + ' ' + st); if (Ld.owner(s, id) !== to || !ayni(dunya(s), w0)) bad.push(id + ' ' + st + ' ' + dunya(s).map((v, k) => (v / w0[k] - 1).toExponential(1))); }); if (!Ld.move(s, id, o, { quiet: true })) bad.push(id + ' dönüş'); if (!ayni(dunya(s), w0)) bad.push(id + ' dönüş toplam'); if (!e0 && Ld.reg(id) && Ld.at(s, id)) bad.push(id + ' kayıt kaldı'); n++; };
+  CW.REGIONS.forEach(r => dene(r.id)); ['PSE', 'SVK', 'GRL', 'PRI', 'ERI', 'BGD'].forEach(dene);
+  return { ok: !bad.length && n === 100 && CW.Guard && !AP.badNumbers(s).length, info: n + ' parça' + (bad.length ? '; ' + bad.slice(0, 6).join(' | ') : ', toplam ' + w0.map(v => v.toFixed(0)).join(' / ')) };
+});
+T('V0.11.4 sahiplik: sakin bölgenin kaydı ve aylık hesabı yoktur; kayıt yalnız olağandan farklı bölgeyi tutar, okuma durumu değiştirmez', () => {
+  const s = ng(1402), a = JSON.stringify(s.land), k0 = Object.keys(s.land.r).length; CW.REGIONS.forEach(r => { Ld.owner(s, r.id); Ld.size(s, r.id); Ld.name(s, r.id); }); const saf = a === JSON.stringify(s.land); Ld.move(s, 'EGY_S', 'ISR', { quiet: true });
+  const j = JSON.stringify(s); Ld.speed(s, 'EGY_S'); Ld.eta(s, 'EGY_S'); Ld.res(s, 'oil', 'EGY'); const saf2 = j === JSON.stringify(s); return { ok: saf && saf2 && k0 === 7 && Object.keys(s.land.r).length === 8 && Ld.owner(s, 'EGY_S') === 'ISR' && Ld.owner(s, 'EGY_K') === 'EGY' && s.terr.EGY === 'EGY', info: 'başta ' + k0 + ' kayıt' };
+});
+T('V0.11.4 aşama: işgal, ilhak, bütünleşme sırayla ilerler; istikrar ve yakınlık hızlandırır, istikrarsızlık durdurur ve ayaklanma çıkarır; nedenler ve süre yazılır', () => {
+  const kur = (stab, tr) => { const s = ng(1403); s.pairs = {}; Ld.move(s, 'EGY_S', 'ISR', { st: 'isgal', quiet: true }); s.countries.ISR.stab = stab; CW.Ties.add && CW.Ties.add(s, 'EGY', 'ISR', tr); return s; };
+  const v = st => { const s = kur(st, 0); return Ld.speed(s, 'EGY_S').v; }, iyi = v(0.8), kotu = v(0.1); const s = kur(0.8, 0), st = [], tam = Ld.size(s, 'EGY_S'), P = tam.p + tam.hp; let n = 0;
+  while (Ld.at(s, 'EGY_S').st !== 'butun' && n++ < 900) { s.countries.ISR.stab = 0.8; Ld.month(s); s.t++; const e = Ld.at(s, 'EGY_S').st; if (st[st.length - 1] !== e) st.push(e); } const son = Ld.size(s, 'EGY_S');
+  const z = kur(0.8, 0); Ld.stage(z, 'EGY_S', 'ilhak'); let isyan = 0; for (let i = 0; i < 400 && !isyan; i++) { z.countries.ISR.stab = 0.05; Ld.month(z); z.t++; if (Ld.at(z, 'EGY_S').st === 'isgal') isyan = i; }
+  return { ok: iyi > 0 && kotu < 0 && st.join() === 'isgal,ilhak,butun' && n > 60 && Math.abs(son.p / P - 1) < 0.02 && !son.hp && isyan > 0 && Ld.speed(kur(0.8, 0), 'EGY_S').parts.some(p => /İstikrar/.test(p[0])), info: 'hız ' + iyi.toFixed(2) + ' / ' + kotu.toFixed(2) + ', bütünleşme ' + n + ' ay, ayaklanma ' + isyan + '. ay' };
+});
+T('V0.11.4 SSCB: katılan bölge ortak ekonomiye ve yöneten cumhuriyete yazılır, ayrılan bölge çıkar; toplam ve paylar bozulmaz', () => {
+  const s = ng(1404), w0 = dunya(s), pays = () => CW.sum(Object.values(s.reps).filter(q => q.status === 'member' && !q.econ), q => q.w.heavy), pay0 = pays(), g0 = s.econ.gdp, geo = s.reps.GEO.pop, tr = s.countries.TUR.pop; Ld.move(s, 'TUR_E', 'SU', { st: 'butun', quiet: true }); const e = Ld.at(s, 'TUR_E'), g1 = s.econ.gdp, r = s.reps[e.rep], a = ayni(dunya(s), w0), pay = pays();
+  const g2 = s.econ.gdp; Ld.move(s, 'SU_K', 'JPN', { st: 'butun', quiet: true }); const b = ayni(dunya(s), w0), jp = Ld.owner(s, 'SU_K') === 'JPN' && s.econ.gdp < g2; Ld.move(s, 'SU_K', 'SU', { quiet: true }); Ld.move(s, 'TUR_E', 'TUR', { quiet: true });
+  return { ok: a && b && jp && g1 > g0 && r && r.id !== 'R_MOS' && Math.abs((pay - 1) / (pay0 - 1) - 1) < 0.01 && Math.abs(s.countries.TUR.pop - tr) < 1e-6 && Math.abs(s.reps.GEO.pop - geo) < 1e-6 && Math.abs(s.econ.gdp / g0 - 1) < 1e-9 && !Ld.at(s, 'TUR_E') && !Ld.at(s, 'SU_K'), info: r.name + ', GSYH ' + g0.toFixed(1) + ' → ' + g1.toFixed(2) + ', pay ' + pay0.toFixed(4) + ' → ' + pay.toFixed(4) };
+});
+T('V0.11.4 kaynak ve yatırım: petrol bölgesiyle birlikte kaynak ve oradaki tesis de geçer; SSCB alırsa tesis Birliğin malı olur', () => {
+  const s = lp(1405); s.t = 240; s.loop.inv = []; const a = Ld.res(s, 'oil', 'IRN'), b = Ld.res(s, 'oil', 'SYR'); const rg = Ld.site(s, 'IRN', 'oil'); s.loop.inv.push({ i: 'x1', id: 'IRN', g: 'oil', q: 5, v: 200, st: 'on', t: 200, months: 24, left: 0, rg }); s.loop.inv.push({ i: 'x2', id: 'IRN', g: 'cons', q: 5, v: 200, st: 'on', t: 200, months: 24, left: 0 });
+  Ld.move(s, rg, 'IRQ', { st: 'ilhak', quiet: true }); const c = s.loop.inv.map(i => i.id).join(), K = s.econ.sec.energy.K, d = Ld.res(s, 'oil', 'IRN'); Ld.move(s, rg, 'SU', { st: 'ilhak', quiet: true }); const x = s.loop.inv[0];
+  return { ok: a && rg === 'IRN_K' && c === 'IRQ,IRN' && x.st === 'gone' && /Birliğin malı/.test(x.why) && s.econ.sec.energy.K > K, info: [rg, a, b, d, c, x.why].join(' | ') };
+});
+const isyanci = (s, id) => { const c = s.countries[id]; s.countries['REB_' + id] = { id: 'REB_' + id, name: c.name + ' isyancıları', terr: [], region: c.region, gov: 'communist', eco: 0.8, gdp: 0.5, pop: 0.5, mil: 8, stab: 0.6, suStatus: 'none', leader: 'Komutan', g: 0, left: 0.9, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 }; s.rel['REB_' + id] = { SU: { trust: 40, econ: 0, mil: 0, threat: 0 }, USA: { trust: -40, econ: 0, mil: 0, threat: 0 } }; };
+const icKur = (seed, id) => { const s = ng(seed); AP.autoDecide(CW, s); s.t = 120; isyanci(s, id); const c = s.countries[id], w = CW.Military.startWar(s, 'REB_' + id, id, { type: 'civil', terr: [CW.Military.homeTerr(id)], ctrl0: 0.5, name: c.name + ' iç savaşı', insurgent: 'REB_' + id }); w.months = 30; w.terr[0].ctrl = 0.5; w.ext = {}; w.suSide = 0; w.suLevel = 0; w.usSide = 0; w.usLevel = 0; return [s, w, c]; };
+T('V0.11.4 iç savaş beraberliği: iki güçlü destekçi varsa bölünme, ikisi de yorgunsa ortak hükümet, öteki durumda donmuş çatışma; toplam korunur', () => {
+  const [s, w, c] = icKur(1406, 'IDN'); w.suSide = 1; w.suLevel = 4; w.usSide = -1; w.usLevel = 4; const w0 = dunya(s), rebPop = 0.5; CW.Military.endWar(s, w, 'ceasefire'); const w1 = dunya(s), b = w.son && s.countries[w.son.b];
+  const [s2, w2] = icKur(1407, 'IDN'); w2.moraleA = 0.3; w2.moraleB = 0.3; CW.Military.endWar(s2, w2, 'ceasefire'); const [s3, w3] = icKur(1408, 'IDN'); w3.moraleA = 0.8; w3.moraleB = 0.8; w3.suSide = 1; w3.suLevel = 2; CW.Military.endWar(s3, w3, 'ceasefire');
+  return { ok: w.son.k === 'bolunme' && b.alive && Ld.pieces(s, b.id).length === 1 && c.alive && s.land.sp.length >= 1 && Math.abs(w1[0] - w0[0]) <= rebPop + 0.01 && w2.son.k === 'ortak' && s2.countries.IDN.flags.ortak && w3.son.k === 'donmus' && s3.land.fr.length === 1 && [w, w2, w3].every(q => q.out.includes(q.son.txt.slice(0, 20))), info: w.son.txt + ' | ' + w2.son.txt + ' | ' + w3.son.txt };
+});
+T('V0.11.4 birleşme: bölünmüş iki parça anlaşmayla, çöküşle ya da savaşla yeniden birleşir; donmuş çatışma istikrar düşünce alevlenir, iyi giderse söner', () => {
+  const bol = () => { const [s, w] = icKur(1409, 'IDN'); w.suSide = 1; w.suLevel = 4; w.usSide = -1; w.usLevel = 4; CW.Military.endWar(s, w, 'ceasefire'); s.wars.forEach(q => { q.active = false; }); return [s, w.son.b]; };
+  const [s, b] = bol(), p0 = s.countries.IDN.pop + s.countries[b].pop; let n = 0, yg = 0; while (s.countries[b].alive && s.countries.IDN.alive && n++ < 1200) { s.countries[b].stab = 0.1; s.countries.IDN.stab = 0.7; s.t++; const y0 = Ld.owner(s, 'IDN_P'), z0 = s.countries.IDN.pop; Ld.month(s); if (y0 === 'NLD' && Ld.owner(s, 'IDN_P') === 'IDN') yg = s.countries.IDN.pop - z0; } const tek = s.countries.IDN.alive && !s.countries[b].alive && Math.abs(s.countries.IDN.pop - p0 - yg) < 0.002;
+  const [u, b2] = bol(), w = CW.Military.startWar(u, 'IDN', b2, { name: 'Birleşme savaşı', goal: 'annex' }); CW.Military.endWar(u, w, 'A'); const savas = !u.countries[b2].alive && u.countries.IDN.alive;
+  const don = st => { const [q, w3] = icKur(1410, 'IDN'); w3.moraleA = w3.moraleB = 0.8; CW.Military.endWar(q, w3, 'ceasefire'); const m = q.wars.length; q.wars.forEach(k => { k.active = false; }); let i = 0; while (q.land.fr.length && i++ < 1200) { q.countries.IDN.stab = st; q.t++; Ld.month(q); } return [q.wars.length - m, i]; }; const x = don(0.2), y = don(0.8);
+  return { ok: tek && savas && x[0] === 1 && y[0] === 0 && y[1] < 200, info: [tek, savas, x[0], y[0]].join() + ' çöküşle ' + n + ' ay, alevlenme ' + x[1] + ' ay, sönme ' + y[1] + ' ay' };
+});
+T('V0.11.4 1953 düzeni: yeni oyunda Trieste, Goa, Hong Kong, Okinava, Batı Yeni Gine, Güney Yemen ve Kanal o günkü sahibinde; eski kaydın haritası değişmez', () => {
+  const s = ng(1411), o = { ITA_R: 'GBR', YEM_S: 'GBR', IND_G: 'PRT', HKG: 'GBR', JPN_O: 'USA', IDN_P: 'NLD', PAN_K: 'USA' }, a = Object.keys(o).every(k => Ld.owner(s, k) === o[k]);
+  const e = ng(1411); delete e.land; e.mig = 21; const once = JSON.stringify(e.terr), r = CW.Save.deserialize(CW.Save.serialize(e)), y = r.state; const b = r.ok && JSON.stringify(y.terr) === once && CW.REGIONS.every(q => Ld.owner(y, q.id) === y.terr[q.t]) && !y.land.h; run(y, 1); return { ok: a && b && y.t === 1, info: 'yeni oyunda ' + Object.keys(s.land.r).length + ' ayrı bölge, eski kayıtta ' + Object.keys(y.land.r).length };
+});
+T('V0.11.4 eski kayıt: bölge adıyla tutulan işgal bölge koduna bağlanır, sahip ve toplam değişmez; kayıt döngüsü bölgeleri korur', () => {
+  const s = ng(1412); delete s.land; s.mig = 21; s.occ = [{ id: 'o1', by: 'ISR', from: 'EGY', terr: null, name: 'Sina', t: 0, rec: 0, war: 'w' }, { id: 'o2', by: 'ISR', from: 'JOR', terr: 'PSE', name: 'Batı Şeria', t: 0, rec: 0, war: 'w' }]; s.terr.PSE = 'ISR'; s.countries.JOR.terr = s.countries.JOR.terr.filter(t => t !== 'PSE'); s.countries.ISR.terr.push('PSE'); const p = [s.countries.ISR.pop, s.countries.JOR.pop, s.countries.EGY.pop].join();
+  const y = CW.Save.deserialize(CW.Save.serialize(s)).state, q = [y.countries.ISR.pop, y.countries.JOR.pop, y.countries.EGY.pop].join(), o = y.occ[0]; const z = ng(1413); Ld.move(z, 'SYR_G', 'ISR', { quiet: true }); const t = CW.Save.deserialize(CW.Save.serialize(z)).state;
+  return { ok: p === q && o.r && o.r[0] === 'EGY_S' && y.terr.PSE === 'ISR' && Ld.owner(y, 'EGY_S') === 'EGY' && JSON.stringify(t.land) === JSON.stringify(z.land), info: JSON.stringify(o) };
+});
+T('V0.11.4 harita: devredilen bölge yeni sahibinin rengini ve adını alır, tıklanan bölge sahibini açar, işgal taralıdır; satırda aşama ve süre yazar', () => {
+  mapLoad(); const s = ng(1414), G = CW.MapGeo, M = CW.MapLogic, MC = CW.MapColor; Ld.move(s, 'EGY_S', 'ISR', { quiet: true }); Ld.move(s, 'IND_K', 'PAK', { st: 'butun', quiet: true });
+  const k = G.owners(s), i = G.RP.EGY_S, j = G.RP.IND_K, c = MC.color(s, 'IND_K', 'political') === MC.color(s, 'PAK', 'political'), L = M.regionLine(s, 'EGY_S').txt, occ = M.occ(s);
+  return { ok: k[i] === 'reg:EGY_S' && k[j] === 'PAK' && c && Ld.piece(s, 'EGY', 'EGY_S') === 'EGY_S' && Ld.piece(s, 'EGY', 'EGY_K') === 'EGY' && occ.r.EGY_S && !occ.r.IND_K && /işgal altında/.test(L) && /(ay|yıl|engel)/.test(L), info: L };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
-if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
+if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
 process.exitCode = fail ? 1 : 0; // process.exit boruya yazılan uzun çıktıyı 64 KB'de kesiyordu; toplam satırı GitHub günlüğünde görünmüyordu

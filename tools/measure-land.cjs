@@ -12,7 +12,8 @@ if (process.argv[2] === '--ozet') {
 function CW_r(x) { return Math.round(x * 10) / 10; }
 const [dir, seed, oyun, lim] = process.argv.slice(2), root = path.resolve(dir || '.'), N = +(lim || 464); // 464 ay: Kasım 1991
 const CW = require(path.join(root, 'tests/load.cjs'))(), AP = require(path.join(root, 'tests/autoplay.cjs')); CW.buildMapIndex();
-const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), Dp = CW.Diplomacy, L = CW.Land, play = require('./land-plays.cjs')(CW, s)[oyun || 'pasif'];
+const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), Dp = CW.Diplomacy, L = CW.Land, P = require('./land-plays.cjs')(CW, s), play = P[oyun || 'pasif'];
+if (play === undefined) throw new Error('Bilinmeyen oynayış: ' + oyun);
 const G = 570 / 150, col = t => { const m = CW.MAPIDX[t], a = m ? m.a : 100; return [0.003 * a + 0.4, 0.0012 * a + 0.3]; };
 // Dünya toplamı: devletler, Birlik (ortak ekonomi + ayrı hesaplı cumhuriyetler), hesabı tutulmayan sömürgeler (bağımsızlıktaki formül) ve bölgelerde bekleyen pay
 const world = () => {
@@ -33,7 +34,7 @@ for (let i = 1; i <= N && s.phase === 'play'; i++) {
   const t0 = process.hrtime.bigint(), r = CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x));
   const dt = Number(process.hrtime.bigint() - t0) / 1e6; ms += dt; worst = Math.max(worst, dt); ay++;
   if (!r.ok) break;
-  const w = world(), x = [w[0] / W[0] - 1, w[1] / W[1] - 1], o = owns(), neden = s.history.slice(h0).filter(h => /bağımsız|birleş|bölün|ilhak|katıl|varlığını|yönetim|işgal|iade|geçti|ayrıl/i.test(h.text)).map(h => h.text);
+  const w = world(), x = [w[0] / W[0] - 1, w[1] / W[1] - 1], o = owns(), neden = s.history.slice(h0).filter(h => /bağımsız|birleş|bölün|ilhak|katıl|varlığını|yönetim|işgal|iade|geçti|ayrıl|kıtlık/i.test(h.text)).map(h => h.text);
   if (x[0] < -0.0005 || x[0] > 0.005 || x[1] < -0.012 || x[1] > 0.02) jump.push({ t: CW.dateStr(s.t), pop: CW.round(x[0] * 100, 3), gdp: CW.round(x[1] * 100, 3), neden: neden.slice(0, 3) });
   const K = new Set(Object.keys(o).concat(Object.keys(O))); K.forEach(k => {
     const a = O[k] || (L && L.reg(k) ? O[L.reg(k).t] : null), b = o[k] || (L && L.reg(k) ? o[L.reg(k).t] : null); if (a === b || a === 'col' || b === 'col') return;
@@ -49,6 +50,6 @@ const e = s.econ, savasSay = s.wars.length, ic = s.wars.filter(w => w.type === '
   donmus: L ? (s.land && s.land.fr || []).length : null, bolge: L ? L.list(s).map(x => x.id + ':' + x.o + ':' + x.st) : null,
   pencereYil: CW.round(Object.values(win).reduce((a, b) => a + b, 0) / Math.max(1, ay / 12), 1),
   biz: { gsyh: CW.round(e.gdp, 1), birlik: CW.round(CW.sum(Object.values(s.reps), r => r.status === 'member' && r.econ ? r.econ.gdp : 0), 1), mem: CW.round(s.satisfaction, 1), kontrol: CW.round(s.control, 1), guc: CW.round(s.power, 1), rezerv: Math.round(e.reserves), borc: CW.round((e.domDebt || 0) / Math.max(1, e.gdp * e.P), 2), gerilim: CW.round(s.tension, 1), raf: CW.round(1 - e.shortage, 3), itibar: CW.round(s.culture.prestige, 1), cazibe: CW.round(s.culture.soft, 1), abd: Math.round(s.us.gdp), ortak: Object.values(s.countries).filter(c => c.alive && ['ally', 'dependent', 'strategic', 'econ', 'satellite'].includes(c.suStatus)).length, refah: CW.Welfare ? CW.round(CW.Welfare.now(s).su, 1) : null },
-  atlamalar: jump, devirler: moves
+  hamle: P.say, atlamalar: jump, devirler: moves
 };
 console.log(JSON.stringify(out, null, 1));

@@ -124,7 +124,7 @@
 
   // ---------- Sömürge ----------
   S.colony = function (s, a) {
-    var col = s.colonies[a.id]; if (!col) { var o = s.terr[a.id]; return S.country(s, { id: o }); }
+    var col = s.colonies[a.id]; if (!col) { var o = CW.Land.owner(s, a.id); return S.country(s, { id: o }); }
     var h = '<div class="dhead">' + flag(s, col.owner) + '<div class="dmeta"><b>' + E(CW.cname(s, col.owner)) + ' yönetiminde</b><br>Sömürge / vesayet bölgesi</div></div>';
     h += '<h3>Bağımsızlık baskısı</h3>' + rel('Baskı', col.pr * 100, 0, 100) + rel('Sovyet desteği (doygun ölçek)', CW.colSup(col) * 100, 0, 100, 'c');
     h += '<p class="small">Baskı 100\'e ulaştığında bölge barışçıl yoldan ya da savaşla bağımsız olur. Yeni devletin karakterini hareket belirler: Sovyet desteğiyle silahlı mücadele ve güçlü sol sosyalist, destek ya da silahlı mücadele milliyetçi-solcu, destek yoksa Batı yanlısı ya da tarafsız bir yönetim doğurur. Yeni devlet yüksek egemenlikle doğar ve Moskova\'ya otomatik bağlanmaz.</p>';

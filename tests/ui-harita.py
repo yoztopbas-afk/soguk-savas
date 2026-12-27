@@ -37,6 +37,10 @@ def islev(b):
     pg.evaluate("CW.MapGL.setT(0);CW.MapGL.fit();CW.MapGL.jump()")
     q = pg.evaluate("(function(){CW.Map.focus('TUR',5);CW.MapGL.jump();var a=CW.MapGL.prj(34,39),r=document.getElementById('mapgl').getBoundingClientRect();return [r.left+a[0],r.top+a[1]]})()"); pg.mouse.click(*q); pg.wait_for_timeout(200)
     check('fareyle tıklanan ülkenin dosyası açılır', 'Türkiye' in pg.locator('#side').inner_text()[:200])
+    # V0.11.4: devredilen bölge yeni sahibinin adını, rengini ve dosyasını açar; geri verilince iz kalmaz
+    t = pg.evaluate("""(function(){var s=CW.UI.s,L=CW.Land,M=CW.MapGeo,G=CW.MapGL,o={};L.move(s,'EGY_S','ISR',{quiet:true});L.move(s,'IND_K','PAK',{st:'butun',quiet:true});CW.Map.recolor();var i=M.RP.EGY_S,j=M.RP.IND_K,k=G.keys();o.key=k[i]+' '+k[j];o.renk=CW.MapColor.color(s,'IND_K','political')===CW.MapColor.color(s,'PAK','political');
+ var q=M.inside(i);CW.Map.focus('ISR',5);G.jump();var a=G.prj(q[0],q[1]);o.pick=G.pick(a[0],a[1])===i;CW.Map.click('EGY','EGY_S');o.sel=CW.Map.sel;o.satir=(document.getElementById('regLine')||{}).innerText||'';o.ad=document.getElementById('side').innerText.slice(0,40);L.move(s,'EGY_S','EGY',{quiet:true});L.move(s,'IND_K','IND',{quiet:true});CW.Map.recolor();o.geri=G.keys()[i]+' '+G.keys()[j];return o})()""")
+    check('devredilen bölgenin adı, rengi, tıklaması ve satırı doğru', t['key'] == 'reg:EGY_S PAK' and t['renk'] and t['pick'] and t['sel'] == 'EGY_S' and 'İsrail' in t['ad'] and 'işgal altında' in t['satir'] and t['geri'] == 'EGY IND', t)
     r = pg.evaluate("(function(){var v=CW.MapGL.view(),a=v.now.lon;return a})()"); pg.mouse.move(q[0], q[1]); pg.mouse.down(); pg.mouse.move(q[0] - 60, q[1], steps=4); pg.mouse.up(); pg.wait_for_timeout(200); check('sürükleyince harita kayar', pg.evaluate("CW.MapGL.view().now.lon") > r + 0.01)
     k0 = pg.evaluate("CW.MapGL.k()"); pg.mouse.wheel(0, -300); pg.wait_for_timeout(1200); check('tekerlek yakınlaştırır', pg.evaluate("CW.MapGL.k()") > k0 * 1.1)
     # Adlar

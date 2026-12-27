@@ -184,8 +184,8 @@
     opts = opts || {};
     var D2 = s.countries[def], A2 = s.countries[att]; if (!D2 || !A2) return null;
     if (CW.Statesmanship && (!opts.type || opts.type === 'interstate')) CW.Statesmanship.attack(s, att, def);
-    var terr = opts.terr || D2.terr.slice(0, 3);
-    var w = { id: CW.uid(s, 'w'), name: opts.name || (CW.cname(s, att) + '–' + CW.cname(s, def) + ' Savaşı'), type: opts.type || 'interstate', a: [att], b: [def], supA: [], supB: [], terr: terr.map(function (t) { return { id: t, ctrl: opts.ctrl0 === undefined ? 0.1 : opts.ctrl0, own: s.terr[t] }; }),
+    var terr = opts.terr || (CW.Land ? CW.Land.pieces(s, def) : D2.terr).slice(0, 3);
+    var w = { id: CW.uid(s, 'w'), name: opts.name || (CW.cname(s, att) + '–' + CW.cname(s, def) + ' Savaşı'), type: opts.type || 'interstate', a: [att], b: [def], supA: [], supB: [], terr: terr.map(function (t) { return { id: t, ctrl: opts.ctrl0 === undefined ? 0.1 : opts.ctrl0, own: CW.Land.owner(s, t) }; }),
       moraleA: 0.7, moraleB: 0.7, months: 0, active: true, cas: { a: 0, b: 0, su: 0 }, suSide: 0, suLevel: 0, usSide: 0, usLevel: 0, start: s.t, stake: {}, goal: opts.goal || 'border', insurgent: opts.insurgent || null };
     // Savunma paktları (V0.9): yalnızca kapsamdaki saldırıda otomatik devreye girer — devletlerarası savaş, saldıran bir devlet
     // (isyancı ya da gerilla değil) ve saldırı savunanın ana toprağına (sömürgesine değil). Sömürge, iç savaş ve gerilla
@@ -243,12 +243,14 @@
     var winners = res === 'A' ? w.a : res === 'B' ? w.b : [], losers = res === 'A' ? w.b : res === 'B' ? w.a : [];
     var newOwners = [];
     w.terr.forEach(function (t) {
-      var cur = s.terr[t.id];
+      var cur = CW.Land.owner(s, t.id);
       var aSide = res === 'A' || (res === 'ceasefire' && t.ctrl > 0.5);
       var owner = aSide ? (w.insurgent && w.a.indexOf(w.insurgent) >= 0 ? w.insurgent : w.a[0]) : (w.b[0] === 'USA' ? cur : (w.type === 'colonial' ? cur : w.b[0]));
       if (w.type === 'colonial' && !aSide) owner = cur;
       if (owner !== cur && !(w.type === 'colonial' && w.colTerr === t.id && s.colonies[t.id])) newOwners.push([t.id, owner]); // V0.9: sömürge bağımsızlığı World.independence ile (eskiden toprak 'kurtuluş cephesi'ne geçiyor, yeni devlet hiç kurulmuyordu)
     });
+    // V0.11.4: iç savaş berabere biterse toprak taraflara kendiliğinden geçmez: bölünme, ortak hükümet ya da donmuş çatışma
+    if (w.type === 'civil' && w.insurgent && res === 'ceasefire') { newOwners = []; w.son = CW.Land.civil(s, w); }
     // V0.6: ABD destekli direniş kazanırsa hükümet devrilir (toprak bölünmez)
     if (w.flip && res === 'A' && s.countries[w.b[0]]) {
       var F = s.countries[w.b[0]], ins = s.countries[w.insurgent]; newOwners = [];
@@ -267,20 +269,22 @@
     // Son toprak koruması da sürer. İlhak, sömürge ve iç savaşın kendi kuralları değişmez.
     if (w.type === 'interstate' && w.goal !== 'annex' && !w.insurgent) {
       var lose = {}, protect = function (p) {
-        var c0 = s.terr[p[0]], C0 = s.countries[c0];
+        var c0 = CW.Land.owner(s, p[0]), C0 = s.countries[c0];
         if (C0) { CW.remember(s, c0, p[1], 'war', -15, 'Yenilgi ve işgal'); C0.stab = Math.max(0.05, C0.stab - 0.1); }
       };
       // Önce ana bölgeleri ayır: son toprak hesabı yalnız gerçekten devredilebilecek bölgeleri saysın.
       newOwners = newOwners.filter(function (p) {
-        var c0 = s.terr[p[0]];
+        var c0 = CW.Land.owner(s, p[0]);
         if (!s.colonies[p[0]] && s.countries[c0] && p[0] === Mi.homeTerr(c0)) { protect(p); return false; }
         return true;
       });
-      newOwners.forEach(function (p) { var c0 = s.terr[p[0]]; lose[c0] = (lose[c0] || 0) + 1; });
-      newOwners = newOwners.filter(function (p) { var c0 = s.terr[p[0]], C0 = s.countries[c0]; if (!C0 || s.colonies[p[0]]) return true; if (C0.terr.length - lose[c0] > 0) return true; lose[c0]--; protect(p); return false; });
+      newOwners.forEach(function (p) { var c0 = CW.Land.owner(s, p[0]); lose[c0] = (lose[c0] || 0) + 1; });
+      newOwners = newOwners.filter(function (p) { var c0 = CW.Land.owner(s, p[0]), C0 = s.countries[c0]; if (!C0 || s.colonies[p[0]]) return true; if (CW.Land.pieces(s, c0).length - lose[c0] > 0) return true; lose[c0]--; protect(p); return false; });
     }
     var moved = [];
-    newOwners.forEach(function (p) { if (p[1] === 'SU' || (w.id === 'w_indochina' && p[0] === 'LAO')) return; Mi.transfer(s, p[0], p[1], w.name); moved.push(p); });
+    newOwners.forEach(function (p) { if (p[1] === 'SU' || (w.id === 'w_indochina' && p[0] === 'LAO')) return; Mi.transfer(s, p[0], p[1], w.name, w.type !== 'interstate' ? 'butun' : w.goal === 'annex' ? 'ilhak' : 'isgal'); moved.push(p); });
+    // Bölünmüş ülkenin iki parçası arasındaki savaşı kazanan ülkeyi birleştirir
+    if (res !== 'ceasefire' && winners[0] && losers[0] && CW.Land.split(s, winners[0], losers[0])) CW.Land.unite(s, winners[0], losers[0], 'savaşla');
     if (CW.Region) CW.Region.afterWar(s, w, res, moved); // V0.9: savaş deneyimi, işgal edilen bölgeler
     // Çinhindi: güney Vietnam ayrı devlet olur
     if (w.id === 'w_indochina') {
@@ -304,7 +308,7 @@
       CW.Events.addDecision(s, { kind: 'postwar', title: w.name + ' sona erdi: yeniden inşa', text: 'Savaş ' + (res === 'ceasefire' ? 'ateşkesle' : suWon ? 'desteklediğimiz tarafın zaferiyle' : 'desteklediğimiz tarafın yenilgisiyle') + ' sona erdi. ' + w.out + ' Dostlarımız yeniden inşa için yardım bekliyor.', war: w.id, friends: friends.filter(function (f) { return f !== 'SU' && s.countries[f] && s.countries[f].alive; }), deadline: s.t + 3, critical: false, cat: 'military' });
     }
     var rt = { A: Mi.sideName(s, w, 1) + ' tarafının zaferiyle', B: Mi.sideName(s, w, -1) + ' tarafının zaferiyle', ceasefire: 'ateşkesle' }[res];
-    CW.hist(s, w.name + ' ' + rt + ' sona erdi.', 3, 'military');
+    CW.hist(s, w.name + ' ' + rt + ' sona erdi.' + (w.son ? ' ' + w.son.txt : ''), 3, 'military');
     CW.news(s, w.name + ' sona erdi', { su: w.suSide ? 'Barışsever güçlerin kararlılığı ' + CW.ek(w.name, 'in') + ' sona ermesini sağladı.' : w.name + ' sona erdi.', west: w.name + ' ' + rt + ' bitti; bölgede yeni dengeler.', nam: 'Savaşın bitişi yeniden inşa yardımları tartışmasını başlattı.' }, 3, 'military');
     if (w.id === 'w_korea') s.flags.koreaDone = s.t;
     if (CW.Ties) CW.Ties.onEvent(s, 'peace', w.a.concat(w.b));
@@ -312,22 +316,14 @@
   // Savaşın sonucu düz dille: kim, nasıl kazandı, ne aldı, kaybeden ne durumda
   Mi.outcome = function (s, w, res, moved) {
     var A = Mi.sideName(s, w, 1), B = Mi.sideName(s, w, -1), yr = w.months >= 12 ? CW.fmt(Math.floor(w.months / 12)) + ' yıl' + (w.months % 12 ? ' ' + w.months % 12 + ' ay' : '') : w.months + ' ay';
-    if (res === 'ceasefire') return 'Savaş ' + yr + ' sürdü, kazanan yok; taraflar ateşkes yaptı.';
+    if (res === 'ceasefire') return 'Savaş ' + yr + ' sürdü, kazanan yok; taraflar ateşkes yaptı.' + (w.son ? ' ' + w.son.txt : '');
     var win = res === 'A' ? A : B, lose = res === 'A' ? B : A, L = s.countries[(res === 'A' ? w.b : w.a)[0]], pos = Mi.position(w), p = res === 'A' ? pos : 1 - pos, mor = res === 'A' ? w.moraleB : w.moraleA;
     var how = p >= 0.94 ? 'çatışma bölgesinin %' + CW.fmt(p * 100) + ' kadarını ele geçirdi (savaş %94\'te biter)' : mor < 0.1 ? CW.ek(lose, 'in') + ' direnişi çöktü' : lose + ' çekildi';
     var oc = (s.occ || []).filter(function (o) { return o.war === w.id && !o.done; }).map(function (o) { return o.name; });
     return win + ' kazandı: ' + how + '. Savaş ' + yr + ' sürdü.' + (oc.length ? ' Aldığı yer: ' + oc.join(', ') + '.' : (moved || []).length ? '' : w.type === 'interstate' ? ' Sınırlar değişmedi.' : '') + (L && L.alive && !/^(INS|REB|MUJ)_/.test(L.id) && w.type === 'interstate' ? ' ' + lose + ' ayakta ama zayıfladı.' : '');
   };
-  Mi.transfer = function (s, terr, to, why) {
-    var from = s.terr[terr]; if (from === to) return;
-    s.terr[terr] = to;
-    if (s.countries[from]) s.countries[from].terr = s.countries[from].terr.filter(function (t) { return t !== terr; });
-    if (s.countries[to]) s.countries[to].terr.push(terr);
-    if (s.colonies[terr]) delete s.colonies[terr];
-    if (s.countries[from] && s.countries[from].alive && !s.countries[from].terr.length && from !== 'SU') { s.countries[from].alive = false; CW.countryGone(s, from); CW.hist(s, CW.cname(s, from) + ' devlet olarak varlığını yitirdi.', 3, 'world'); }
-    CW.hist(s, terr + ' bölgesi ' + CW.cname(s, from) + ' yönetiminden ' + CW.cname(s, to) + ' yönetimine geçti (' + why + ').', 2, 'world');
-    s.mapDirty = true; if (CW.Ties && s.ties) CW.Ties.onEvent(s, 'terr', [from, to]);
-  };
+  // V0.11.4: nüfus, üretim, kaynak ve yatırım da geçer (CW.Land.move). terr: toprak ya da bölge kodu; st: isgal, ilhak, butun
+  Mi.transfer = function (s, terr, to, why, st) { return CW.Land.move(s, terr, to, { why: why, st: st }); };
   Mi.colonialWar = function (s, t) {
     var col = s.colonies[t];
     var id = 'INS_' + t, nm = col.name.replace(/ \(.*\)/, '') + ' Ulusal Kurtuluş Cephesi';

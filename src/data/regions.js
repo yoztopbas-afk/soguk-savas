@@ -1,5 +1,6 @@
 // V0.11 harita verisi: 94 bölge, 65 üretim merkezi, başkent ve deniz adlarının yeri. Onaylı liste: docs/BOLGE_LISTESI_0.11.md.
-// Hiçbir simülasyon kodu bu dosyayı okumaz (testi var). s53 (1953'teki yönetim) yalnızca veridir; renk ve hesap bugünkü sahibi kullanır.
+// V0.11.4: bölgenin sahibini yalnız sim/territory.js söyler (CW.Land.owner); başka simülasyon dosyası bu veriyi doğrudan okumaz (testi var).
+// s53: 1953'teki yönetimin metni · o53: aynı bilginin ülke kodu, yalnız yeni oyunda uygulanır (Trieste'yi müttefikler adına İngiltere tutar)
 // t: oyundaki toprak kodu · k: kaynak · tur: talep, ilgi, eski, ayrilik, ayrilik_nadir, yok · kid: isteyen ülkenin kodu
 // ok: kaynaktan doğrulandı (docs/BOLGE_DOGRULAMA_0.11.md); ok olmayan kayıt oyuncuya gösterilmez · bas: bu yıldan önce talep ya da ilgi satırı yazılmaz · kad: kaynağın özel adı
 CW.REGIONS = [
@@ -8,7 +9,7 @@ CW.REGIONS = [
   {"id":"POL_W","no":3,"t":"POL","ad":"Batı Polonya","k":"demir","tur":"talep","kim":"Batı Almanya","kid":"BRD","dayanak":"1945 Oder-Neisse sınırı","s53":null,"nokta":0,"ok":1},
   {"id":"ROU_T","no":4,"t":"ROU","ad":"Transilvanya","k":"petrol","tur":"eski","kim":"Macaristan","kid":"HUN","dayanak":"Macar azınlık","s53":null,"nokta":0,"ok":1},
   {"id":"ITA_S","no":5,"t":"ITA","ad":"Sicilya","k":null,"tur":"ayrilik","kim":null,"kid":null,"dayanak":"1943-50 bağımsızlık hareketi","s53":null,"nokta":0,"ok":1},
-  {"id":"ITA_R","no":6,"t":"ITA","ad":"Trieste","k":null,"tur":"talep","kim":"Yugoslavya","kid":"YUG","dayanak":"1953 krizi, 1954 anlaşması","s53":"müttefik yönetimi (A) ve Yugoslavya (B), Ekim 1954'e kadar","nokta":1,"ok":1},
+  {"id":"ITA_R","no":6,"t":"ITA","ad":"Trieste","k":null,"tur":"talep","kim":"Yugoslavya","kid":"YUG","dayanak":"1953 krizi, 1954 anlaşması","s53":"müttefik yönetimi (A) ve Yugoslavya (B), Ekim 1954'e kadar","o53":"GBR","nokta":1,"ok":1},
   {"id":"ESP_C","no":7,"t":"ESP","ad":"Katalonya","k":null,"tur":"ayrilik","kim":null,"kid":null,"dayanak":"ulusal hareket","s53":null,"nokta":0,"ok":1},
   {"id":"ESP_B","no":8,"t":"ESP","ad":"Bask Ülkesi","k":"demir","tur":"ayrilik","kim":null,"kid":null,"dayanak":"ETA","s53":null,"nokta":0,"ok":1},
   {"id":"FRA_C","no":9,"t":"FRA","ad":"Korsika","k":null,"tur":"ayrilik","kim":null,"kid":null,"dayanak":"1970'lerde FLNC","s53":null,"nokta":0,"ok":1},
@@ -27,7 +28,7 @@ CW.REGIONS = [
   {"id":"EGY_S","no":22,"t":"EGY","ad":"Sina","k":"petrol","tur":"ilgi","kim":"İsrail","kid":"ISR","dayanak":"1956 ve 1967; 1982'de geri verildi","s53":null,"nokta":0,"ok":1},
   {"id":"EGY_K","no":23,"t":"EGY","ad":"Süveyş Kanalı","k":null,"tur":"ilgi","kim":"İngiltere","kid":"GBR","dayanak":"1956'ya kadar İngiliz üssü; egemenlik Mısır'da","s53":"Mısır; İngiliz üssü 1956'ya kadar","nokta":1,"ok":1},
   {"id":"SAU_E","no":24,"t":"SAU","ad":"Doğu Eyaleti","k":"petrol","tur":"ayrilik","kim":null,"kid":null,"dayanak":"petrolün kaynağı, 1979 ayaklanması","s53":null,"nokta":0,"ok":1},
-  {"id":"YEM_S","no":25,"t":"YEM","ad":"Güney Yemen","k":null,"tur":"talep","kim":"Yemen","kid":"YEM","dayanak":"1967'ye kadar İngiliz Aden'i ve koruyucu bölgeler, 1967-1990 ayrı devlet","s53":"İngiltere","nokta":0,"ok":1},
+  {"id":"YEM_S","no":25,"t":"YEM","ad":"Güney Yemen","k":null,"tur":"talep","kim":"Yemen","kid":"YEM","dayanak":"1967'ye kadar İngiliz Aden'i ve koruyucu bölgeler, 1967-1990 ayrı devlet","s53":"İngiltere","o53":"GBR","nokta":0,"ok":1},
   {"id":"OMN_D","no":26,"t":"OMN","ad":"Zufar","k":"petrol","tur":"ilgi","kim":"Güney Yemen","kid":null,"dayanak":"1965-76 ayaklanması, Güney Yemen desteği","s53":null,"nokta":0,"ok":1,"bas":1967},
   {"id":"AFG_N","no":27,"t":"AFG","ad":"Kuzey Afganistan","k":"petrol","tur":"ilgi","kim":"SSCB","kid":"SU","dayanak":"Tacik ve Özbek nüfus, doğalgaz","s53":null,"nokta":0,"ok":1},
   {"id":"PAK_B","no":28,"t":"PAK","ad":"Belucistan","k":"petrol","tur":"ayrilik","kim":null,"kid":null,"dayanak":"1973-77 ayaklanması","s53":null,"nokta":0,"ok":1},
@@ -36,7 +37,7 @@ CW.REGIONS = [
   {"id":"IND_K","no":31,"t":"IND","ad":"Cemmu ve Keşmir","k":null,"tur":"talep","kim":"Pakistan","kid":"PAK","dayanak":"1947, 1965 ve 1999 savaşları","s53":null,"nokta":0,"ok":1},
   {"id":"IND_P","no":32,"t":"IND","ad":"Pencap","k":"tahil","tur":"ayrilik","kim":null,"kid":null,"dayanak":"1980'lerde Sih ayrılıkçılığı","s53":null,"nokta":0,"ok":1},
   {"id":"IND_E","no":33,"t":"IND","ad":"Kuzeydoğu Hindistan","k":"petrol","tur":"talep","kim":"Çin","kid":"CHN","dayanak":"1962 savaşı","s53":null,"nokta":0,"ok":1},
-  {"id":"IND_G","no":34,"t":"IND","ad":"Goa","k":null,"tur":"talep","kim":"Hindistan","kid":"IND","dayanak":"1961'e kadar Portekiz","s53":"Portekiz (1961'e kadar)","nokta":1,"ok":1},
+  {"id":"IND_G","no":34,"t":"IND","ad":"Goa","k":null,"tur":"talep","kim":"Hindistan","kid":"IND","dayanak":"1961'e kadar Portekiz","s53":"Portekiz (1961'e kadar)","o53":"PRT","nokta":1,"ok":1},
   {"id":"LKA_N","no":35,"t":"LKA","ad":"Kuzey ve Doğu Seylan","k":null,"tur":"ayrilik","kim":null,"kid":null,"dayanak":"1983'te başlayan Tamil savaşı","s53":null,"nokta":0,"ok":1},
   {"id":"MMR_S","no":36,"t":"MMR","ad":"Şan ve Kaçin","k":"metal","tur":"ayrilik","kim":null,"kid":null,"dayanak":"komünist ve etnik ordular","s53":null,"nokta":0,"ok":1},
   {"id":"CHN_X","no":37,"t":"CHN","ad":"Sincan","k":"petrol","tur":"ilgi","kim":"SSCB","kid":"SU","dayanak":"1944-49 Sovyet destekli Doğu Türkistan","s53":null,"nokta":0,"ok":1},
@@ -45,14 +46,14 @@ CW.REGIONS = [
   {"id":"CHN_T","no":40,"t":"CHN","ad":"Tibet","k":null,"tur":"ayrilik","kim":null,"kid":null,"dayanak":"1959 ayaklanması","s53":null,"nokta":0,"ok":1},
   {"id":"CHN_I","no":41,"t":"CHN","ad":"İç Moğolistan","k":"demir","tur":"eski","kim":"Moğolistan","kid":"MNG","dayanak":"Moğol birliği düşüncesi","s53":null,"nokta":0,"ok":1},
   {"id":"CHN_S","no":42,"t":"CHN","ad":"Güney Çin","k":null,"tur":"talep","kim":"Tayvan","kid":"TWN","dayanak":"iç savaşın son cephesi, Tayvan'a yakın","s53":null,"nokta":0,"ok":1},
-  {"id":"HKG","no":43,"t":"CHN","ad":"Hong Kong","k":null,"tur":"talep","kim":"Çin","kid":"CHN","dayanak":"1997'ye kadar İngiliz yönetimi","s53":"İngiltere","nokta":1,"ok":1},
+  {"id":"HKG","no":43,"t":"CHN","ad":"Hong Kong","k":null,"tur":"talep","kim":"Çin","kid":"CHN","dayanak":"1997'ye kadar İngiliz yönetimi","s53":"İngiltere","o53":"GBR","nokta":1,"ok":1},
   {"id":"JPN_H","no":44,"t":"JPN","ad":"Hokkaido","k":"demir","tur":"eski","kim":"SSCB","kid":"SU","dayanak":"Stalin 1945'te kuzeyini istedi","s53":null,"nokta":0,"ok":1},
-  {"id":"JPN_O","no":45,"t":"JPN","ad":"Okinava","k":null,"tur":"talep","kim":"Japonya","kid":"JPN","dayanak":"1972'ye kadar ABD yönetimi","s53":"ABD (1972'ye kadar)","nokta":0,"ok":1},
+  {"id":"JPN_O","no":45,"t":"JPN","ad":"Okinava","k":null,"tur":"talep","kim":"Japonya","kid":"JPN","dayanak":"1972'ye kadar ABD yönetimi","s53":"ABD (1972'ye kadar)","o53":"USA","nokta":0,"ok":1},
   {"id":"IDN_A","no":46,"t":"IDN","ad":"Aceh","k":"petrol","tur":"ayrilik","kim":null,"kid":null,"dayanak":"Eylül 1953 isyanı, 1976'dan sonra ayrılıkçılık","s53":null,"nokta":0,"ok":1},
   {"id":"IDN_S","no":47,"t":"IDN","ad":"Sumatra","k":"petrol","tur":"ayrilik","kim":null,"kid":null,"dayanak":"1958 PRRI isyanı (CIA destekli)","s53":null,"nokta":0,"ok":1},
   {"id":"IDN_C","no":48,"t":"IDN","ad":"Sulavesi","k":"metal","tur":"ayrilik","kim":null,"kid":null,"dayanak":"1957-61 Permesta isyanı","s53":null,"nokta":0,"ok":1},
-  {"id":"IDN_P","no":49,"t":"IDN","ad":"Batı Yeni Gine","k":"metal","tur":"talep","kim":"Endonezya","kid":"IDN","dayanak":"1962'ye kadar Hollanda yönetimi","s53":"Hollanda","nokta":0,"ok":1},
-  {"id":"MYS_B","no":50,"t":"MYS","ad":"Kuzey Borneo","k":null,"tur":"talep","kim":"Filipinler","kid":"PHL","dayanak":"1963'te Malezya'ya katıldı; Sabah'ı Filipinler istedi","s53":"İngiltere","nokta":0,"ok":1,"bas":1962},
+  {"id":"IDN_P","no":49,"t":"IDN","ad":"Batı Yeni Gine","k":"metal","tur":"talep","kim":"Endonezya","kid":"IDN","dayanak":"1962'ye kadar Hollanda yönetimi","s53":"Hollanda","o53":"NLD","nokta":0,"ok":1},
+  {"id":"MYS_B","no":50,"t":"MYS","ad":"Kuzey Borneo","k":null,"tur":"talep","kim":"Filipinler","kid":"PHL","dayanak":"1963'te Malezya'ya katıldı; Sabah'ı Filipinler istedi","s53":"İngiltere","o53":"GBR","nokta":0,"ok":1,"bas":1962},
   {"id":"PHL_M","no":51,"t":"PHL","ad":"Mindanao","k":null,"tur":"ayrilik","kim":null,"kid":null,"dayanak":"1970'lerde Moro ayaklanması","s53":null,"nokta":0,"ok":1},
   {"id":"PNG_B","no":52,"t":"PNG","ad":"Bougainville","k":"metal","tur":"ayrilik","kim":null,"kid":null,"dayanak":"1975 ayrılma ilanı, 1988 maden isyanı","s53":"Avustralya","nokta":0,"ok":1},
   {"id":"SU_K","no":53,"t":"R_FEA","ad":"Kuril Adaları","k":null,"tur":"talep","kim":"Japonya","kid":"JPN","dayanak":"1945'ten beri anlaşmazlık","s53":null,"nokta":0,"ok":1},
@@ -89,7 +90,7 @@ CW.REGIONS = [
   {"id":"USA_A","no":84,"t":"USA","ad":"Alaska","k":"petrol","tur":"eski","kim":"SSCB","kid":"SU","dayanak":"1867'ye kadar Rus toprağı; talep doğurmaz","s53":null,"nokta":0,"ok":1},
   {"id":"USA_T","no":85,"t":"USA","ad":"Teksas","k":"petrol","tur":"ayrilik_nadir","kim":null,"kid":null,"dayanak":"1836-45 ayrı devlet; ayrılık yalnızca olağanüstü koşulda","s53":null,"nokta":0,"ok":1},
   {"id":"MEX_C","no":86,"t":"MEX","ad":"Çiyapas","k":"petrol","tur":"ayrilik","kim":null,"kid":null,"dayanak":"yoksul güney, köylü hareketleri","s53":null,"nokta":0,"ok":1},
-  {"id":"PAN_K","no":87,"t":"PAN","ad":"Panama Kanalı Bölgesi","k":null,"tur":"ilgi","kim":"ABD","kid":"USA","dayanak":"1979'a kadar ABD yönetimi","s53":"ABD yönetimi","nokta":1,"ok":1},
+  {"id":"PAN_K","no":87,"t":"PAN","ad":"Panama Kanalı Bölgesi","k":null,"tur":"ilgi","kim":"ABD","kid":"USA","dayanak":"1979'a kadar ABD yönetimi","s53":"ABD yönetimi","o53":"USA","nokta":1,"ok":1},
   {"id":"VEN_Z","no":88,"t":"VEN","ad":"Zulia","k":"petrol","tur":"yok","kim":null,"kid":null,"dayanak":"Maracaibo petrolü","s53":null,"nokta":0,"ok":1},
   {"id":"GUY_E","no":89,"t":"GUY","ad":"Esequibo","k":"metal","tur":"talep","kim":"Venezuela","kid":"VEN","dayanak":"1962'de yeniden açılan talep","s53":null,"nokta":0,"ok":1,"bas":1962},
   {"id":"BOL_S","no":90,"t":"BOL","ad":"Santa Cruz","k":"petrol","tur":"ayrilik","kim":null,"kid":null,"dayanak":"doğalgaz, özerklik isteği","s53":null,"nokta":0,"ok":1},

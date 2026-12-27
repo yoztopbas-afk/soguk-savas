@@ -38,7 +38,7 @@
   // Ülke dosyasının Yatırım sekmesi
   U.investCountry = function (s, c) {
     var A = L.list(s).filter(function (i) { return i.id === c.id; }).slice().reverse(), W = L.worthAll(s)[c.id] || 0, us = ((s.loop && s.loop.us) || []).filter(function (u) { return u.id === c.id; }), h = '';
-    var kinds = ['oil', 'metal', 'grain'].filter(function (k) { return L.RES[k][c.id] && L.RES[k][c.id] <= CW.year(s.t); });
+    var kinds = ['oil', 'metal', 'grain'].filter(function (k) { return L.res(s, k, c.id) && L.res(s, k, c.id) <= CW.year(s.t); });
     h += '<div class="small"><span class="muted">Öne çıkan kaynağı:</span> ' + (kinds.length ? kinds.map(function (k) { return L.GOODS[k]; }).join(', ') : 'yok') + ' · <span class="muted">bize kattığı değer:</span> yılda ' + E(L.usd(W)) + '</div>';
 h += U.tradeCountry(s, c);
     if (A.length) h += '<h3>Tesislerimiz</h3>' + table(s, A);

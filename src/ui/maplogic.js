@@ -53,17 +53,14 @@
     if (s.crisis) { var p = (s.crisis.cause || '').split('_'); if (p[0] !== 'direct' && p[0] !== 'berlin' && ((a === 'SU' && b === p[1]) || (b === 'SU' && a === p[1]))) return true; } // uluslararası krizin bir tarafı her zaman SSCB'dir
     return false;
   };
-  L.claims = function (s) { return (CW.REGIONS || []).filter(function (r) { var o = s.terr[r.t]; return r.tur === 'talep' && r.ok && r.kid && o && o !== r.kid && !s.colonies[r.t] && live(s, r.kid) && L.inConflict(s, o, r.kid); }).map(function (r) { return r.id; }); };
+  L.claims = function (s) { return (CW.REGIONS || []).filter(function (r) { var o = CW.Land.owner(s, r.id); return r.tur === 'talep' && r.ok && r.kid && o && o !== r.kid && !CW.Land.colony(s, r.id) && live(s, r.kid) && L.inConflict(s, o, r.kid); }).map(function (r) { return r.id; }); };
 
   // ---------- İşgal ----------
-  // Oyun işgali ya toprak koduyla ya da bölge adıyla tutar (sim/region.js AGENDA z); ad burada haritadaki bölgeye bağlanır.
-  var ZONE = { 'Sina': ['EGY_S'], 'Golan Tepeleri': ['SYR_G'], 'Huzistan': ['IRN_K'], 'Şattülarap': ['IRQ_B'], 'Aksai Çin': ['CHN_A'], 'Keşmir': ['IND_K', 'PAK_K'], 'Puştunistan': ['PAK_N'], 'Kuzey Borneo': ['MYS_B'], 'Ogaden': ['ETH_O'], 'Kuzey Kenya': ['KEN_N'], 'Tindouf': ['DZA_T'], 'Aozou şeridi': ['TCD_N'], 'Esequibo': ['GUY_E'] };
+  // İşgal altındaki parçalar: { t: toprak, r: bölge }. Kaynağı toprak kaydıdır (CW.Land); V0.11.4 öncesinden kalan işgalde sahip değişmemiştir, bölge kodu işgal kaydındadır.
   L.occ = function (s) {
     var out = { t: {}, r: {} };
-    (s.occ || []).forEach(function (o) {
-      if (o.done) return; if (o.terr) { if (s.terr[o.terr] === o.by) out.t[o.terr] = o; return; }
-      (ZONE[o.name] || []).forEach(function (id) { var r = region(id); if (r && s.terr[r.t] === o.from) out.r[id] = o; });
-    });
+    CW.Land.list(s).forEach(function (e) { if (e.st === 'isgal') out[CW.Land.reg(e.id) ? 'r' : 't'][e.id] = e.e; });
+    (s.occ || []).forEach(function (o) { if (o.done) return; if (o.terr) { if (s.terr[o.terr] === o.by && !CW.Land.at(s, o.terr)) out.t[o.terr] = o; return; } if (o.old) (o.r || []).forEach(function (id) { if (CW.Land.owner(s, id) === o.from) out.r[id] = o; }); });
     return out;
   };
 
@@ -97,14 +94,22 @@
   L.sitesText = function (s, t) { return L.sites(s).filter(function (p) { return p.terr === t; }).map(function (p) { return p.n + ' (' + L.RES[p.k][0].toLocaleLowerCase('tr') + ')'; }).join(', '); };
 
   // ---------- Bölge satırı ----------
+  // Sahibi olağandan farklı parçanın yönetimi, aşaması ve bütünleşmenin gidişi
+  L.ownLine = function (s, id) {
+    var La = CW.Land, e = La.at(s, id), r = La.reg(id); if (!e) return ''; var o = La.owner(s, id), nm = CW.cname(s, o), at = r ? CW.cname(s, s.terr[r.t]) : '';
+    if (e.kol) return 'Yöneten: ' + (r && r.s53 ? r.s53 : nm) + '.'; if (e.st === 'butun') return 'Yöneten: ' + nm + '.';
+    var n = La.eta(s, id), v = La.speed(s, id), low = v.parts.slice().sort(function (a, b) { return a[1] - b[1]; })[0], y = n === Infinity ? 'İlerlemiyor; başlıca engel: ' + low[0].toLocaleLowerCase('tr') + '.' : (e.st === 'isgal' ? 'İlhaka' : 'Bütünleşmeye') + ' yaklaşık ' + (n >= 24 ? CW.fmt(n / 12) + ' yıl' : CW.fmt(n) + ' ay') + '.';
+    return nm + ' yönetiminde, ' + La.ST[e.st] + (e.asil && e.asil !== o ? '; ' + (at && s.countries[e.asil] && s.countries[e.asil].alive ? CW.cname(s, e.asil) + ' geri istiyor' : 'eski sahibi ' + CW.cname(s, e.asil)) : '') + '. ' + y;
+  };
   L.regionLine = function (s, id) {
-    var r = region(id); if (!r || !r.ok) return null; var o = s.terr[r.t], kim = r.kid && s.countries[r.kid], out = [];
+    var r = region(id); if (!r || !r.ok) return null; var o = CW.Land.owner(s, id), own = L.ownLine(s, id), kim = r.kid && s.countries[r.kid], out = [];
     var when = !r.bas || CW.year(s.t) >= r.bas || (r.kid && L.inConflict(s, o, r.kid)); // talep ya da ilgi o yıl başlamadıysa yazılmaz
     if (r.kad || r.k) out.push('Kaynağı: ' + (r.kad || L.RES[r.k][0]).toLocaleLowerCase('tr') + '.');
     if (r.tur === 'talep' && when && kim && live(s, r.kid) && r.kid !== o) out.push((r.kid === 'SU' ? 'SSCB' : CW.UI && CW.UI.shortName ? CW.UI.shortName(s, r.kid) : CW.cname(s, r.kid)) + ' bu bölgeyi istiyor.');
     else if (r.tur === 'ilgi' && when && r.kid !== o) out.push(r.kim + ' için stratejik önemi var; toprak talebi değil.');
     else if (r.tur === 'eski' && r.kid !== o) out.push(r.kim + ' ile eski bağı var; bugün talep yok.');
     else if (r.tur === 'ayrilik') out.push('İç gerilime ve ayrılıkçılığa açık bir bölge.');
+    if (own) out.unshift(own);
     return { ad: r.ad, txt: out.join(' ') || 'Öne çıkan kaynağı ya da talebi yok.' };
   };
 })();
@@ -137,7 +142,7 @@
   };
   // Savaş bölgeleri: kontrol oranı (ctrl) kadar alan A tarafının yönünden boyanır; cephe bu sınırdır, uydurulmuş çizgi değildir.
   // from/to: tarafların en büyük toprağı (yön için); from yoksa A kuzeyden ilerler.
-  L.big = function (s, id) { if (id === 'SU') return 'R_MOS'; var c = s.countries[id], best = null; if (!c) return null; c.terr.forEach(function (t) { var md = CW.MAPIDX[t]; if (md && (!best || md.a > CW.MAPIDX[best].a)) best = t; }); return best; };
+  L.big = function (s, id) { if (id === 'SU') return 'R_MOS'; var c = s.countries[id], best = null; if (!c) return null; c.terr.forEach(function (t) { var md = CW.MAPIDX[t]; if (md && (!best || md.a > CW.MAPIDX[best].a)) best = t; }); return best || CW.Land.pieces(s, id)[0] || null; };
   L.zones = function (s) {
     var out = [], MC = CW.MapColor;
     s.wars.forEach(function (w) {

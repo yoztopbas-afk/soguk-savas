@@ -12,7 +12,7 @@
   Mp.MODES.poles = 'Kutuplar';
   var POLEC = ['#5F7F55', '#4F7A7A', '#7A5A8A', '#7D6B4F', '#5A6E8C'];
   var BASE = '#E2DACB';
-  var ownerOf = function (s, tid) { return s.terr[tid] || tid; };
+  var ownerOf = function (s, tid) { return CW.Land.owner(s, tid) || tid; };
   var selOwner = function (s) { if (!Mp.sel) return null; var o = ownerOf(s, Mp.sel); return o && s.countries[o] && s.countries[o].alive ? o : null; };
 
   // ---------- Bölgesel ilişkiler ----------

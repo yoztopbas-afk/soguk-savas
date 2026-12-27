@@ -236,7 +236,7 @@
     // V0.8.1: haberde anlatılan her şey dünyaya gerçekten uygulanır (çıkarma ve kuzeyin kontrolü, Yunanistan'ın askerî kanattan çekilmesi, ABD silah ambargosu)
     once('cyprus', function () { return y >= 1974 && alive(s, 'GRC') && alive(s, 'TUR') && alive(s, 'CYP') && s.terr.NCY === 'CYP' && CW.isMember(s, 'NATO', 'GRC') && CW.isMember(s, 'NATO', 'TUR') && CW.chance(s, 0.04); }, function () {
       s.pairs[pk('GRC', 'TUR')] = Math.max(s.pairs[pk('GRC', 'TUR')] || 0, 55); s.pairs[pk('CYP', 'TUR')] = Math.max(s.pairs[pk('CYP', 'TUR')] || 0, 60); coh(s, 'NATO', -0.06);
-      CW.Military.transfer(s, 'NCY', 'TUR', 'Kıbrıs\'a Türk askerî çıkarması');
+      CW.Military.transfer(s, 'NCY', 'TUR', 'Kıbrıs\'a Türk askerî çıkarması', 'isgal');
       var G = s.countries.GRC, Tk = s.countries.TUR; G.flags.nato_partial = s.t; Tk.flags.usArmsEmbargo = s.t; s.rel.TUR.USA.mil = Math.max(0, s.rel.TUR.USA.mil - 25); s.rel.GRC.USA.mil = Math.max(0, s.rel.GRC.USA.mil - 15);
       CW.remember(s, 'GRC', 'USA', 'snub', -10, 'Washington Kıbrıs\'ta Türkiye\'yi durdurmadı'); CW.remember(s, 'TUR', 'USA', 'embargo', -8, 'ABD silah ambargosu'); CW.remember(s, 'CYP', 'TUR', 'war', -20, 'Türk askerî çıkarması');
       CW.hist(s, 'Kıbrıs krizi: Türkiye adaya asker çıkardı ve kuzeyi denetimine aldı; Yunanistan NATO\'nun askerî kanadından çekildi; ABD Türkiye\'ye silah satışını askıya aldı.', 2, 'world');

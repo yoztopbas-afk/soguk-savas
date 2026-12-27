@@ -3,7 +3,7 @@
   'use strict';
   var U = CW.UI, H = U.H, E = CW.esc, Mp = CW.Map, Lg = CW.MapLogic, $ = function (id) { return document.getElementById(id); };
   U.hook('side', function () {
-    var s = U.s, r = Mp.rsel && Lg.region(Mp.rsel); if (!s || !r || r.t !== Mp.sel || !U.sideCur || ['country', 'republic', 'ussr', 'colony'].indexOf(U.sideCur.id) < 0) return;
+    var s = U.s, r = Mp.rsel && Lg.region(Mp.rsel); if (!s || !r || CW.Land.piece(s, r.t, r.id) !== Mp.sel || !U.sideCur || ['country', 'republic', 'ussr', 'colony'].indexOf(U.sideCur.id) < 0) return;
     var L = Lg.regionLine(s, r.id); if (L) $('sbody').insertAdjacentHTML('afterbegin', '<div class="regl" id="regLine"><b>Bölge: ' + E(L.ad) + '.</b> ' + E(L.txt) + '</div>');
   });
   var RES = '';

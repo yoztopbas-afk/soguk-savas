@@ -215,7 +215,7 @@
     var pos = CW.Military.position(w);
     return '<div class="card"><div class="small"><b>' + E(nm(w.a)) + '</b>' + (w.supA.length ? ' (destek: ' + E(nm(w.supA)) + ')' : '') + '<div class="muted">karşısında</div><b>' + E(nm(w.b)) + '</b>' + (w.supB.length ? ' (destek: ' + E(nm(w.supB)) + ')' : '') + '</div><div class="small">Çatışma bölgesinde ' + E(CW.Military.sideName(s, w, 1)) + ' kontrolü: %' + CW.fmt(pos * 100) + '</div>' + bar(pos * 100, 100) + '</div>';
   };
-  U.terrName = function (s, tid) { var o = s.terr[tid]; if (o === 'SU') { var r = CW.MapColor.repOf(s, tid); return r ? r.name : 'SSCB'; } if (s.colonies[tid]) return s.colonies[tid].name; return CW.cname(s, o || tid); };
+  U.terrName = function (s, tid) { if (CW.Land.reg(tid)) return CW.Land.name(s, tid); var o = s.terr[tid]; if (o === 'SU') { var r = CW.MapColor.repOf(s, tid); return r ? r.name : 'SSCB'; } if (s.colonies[tid]) return s.colonies[tid].name; return CW.cname(s, o || tid); };
   P.war = function (s, a) {
     var w = s.wars.filter(function (x) { return x.id === a.id; })[0]; if (!w) return { title: 'Savaş', html: 'Bulunamadı' };
     var h = U.warCard(s, w), SN = CW.Military.sideName, A = E(SN(s, w, 1)), B = E(SN(s, w, -1));

@@ -363,7 +363,7 @@
         if (c.kind === 'austriaNeutral' && s.countries.AUT) { s.flags.austriaFree = s.t; var A = s.countries.AUT; A.name = 'Avusturya'; A.stab += 0.15; }
         if (c.kind === 'recognize' && c.to) CW.remember(s, c.to, c.from, 'treaty', 10, CW.cname(s, c.from) + ' bizi tanıdı');
         break;
-      case 'territory': CW.Military.transfer(s, c.terr, c.to, 'anlaşma'); break;
+      case 'territory': CW.Military.transfer(s, c.terr, c.to, 'anlaşma', 'ilhak'); break;
       case 'base': if (F && Dp.neutral(F)) { c.broken = true; c.live = false; CW.note(s, 'diplomacy', 'Üs hakkı yürürlüğe girmedi', F.name + ' tarafsızlık yükümlülüğü taşıyor: ' + t.name, 'treaties'); break; } if (X && F && F.bases.indexOf(c.to) < 0) F.bases.push(c.to); if (c.to === 'SU' && F.region === 'americas') CW.Military.crisisCheck(s, 'base_' + c.from); break;
       case 'ceasefire': var w = s.wars.filter(function (x) { return x.id === c.war; })[0]; if (w && w.active) CW.Military.endWar(s, w, 'ceasefire'); break;
       case 'neutrality': Dp.startNeutral(s, t, F); break;
@@ -966,7 +966,7 @@
     var X = s.countries[cid];
     var lk = CW.Empire ? CW.Empire.link(s, cid) : 'near', far = lk === 'far' ? CW.Empire.farJoin(s, cid) : null; CW.Politics.addRepublic(s, cid, how); if (lk !== 'near' && s.reps[cid]) s.reps[cid].link = lk;
     X.terr.forEach(function (t) { s.terr[t] = 'SU'; s.countries.SU.terr.push(t); });
-    X.alive = false; X.suStatus = 'soviet'; X.terr = []; CW.countryGone(s, X.id);
+    X.alive = false; X.suStatus = 'soviet'; X.terr = []; CW.countryGone(s, X.id); if (CW.Land) CW.Land.follow(s, cid, 'SU', cid);
     Object.values(s.orgs).forEach(function (o) { o.members = o.members.filter(function (m) { return m !== cid; }); });
     s.wars.forEach(function (w) { ['a', 'b'].forEach(function (k) { w[k] = w[k].map(function (x) { return x === cid ? 'SU' : x; }); }); });
     var vol = how === 'voluntary';

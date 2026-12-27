@@ -97,17 +97,18 @@
   // rid: tıklanan bölge (yalnız yeni haritada); ülke bugünkü gibi açılır, bölge yan panelde tek satırdır
   Mp.click = function (tid, rid) {
     var s = CW.UI.s; if (!s) return;
-    Mp.rsel = rid || ''; Mp.keepR = true; Mp.select(tid); Mp.keepR = false;
-    var owner = s.terr[tid];
+    Mp.rsel = rid || ''; tid = CW.Land.piece(s, tid, rid); Mp.keepR = true; Mp.select(tid); Mp.keepR = false; // V0.11.4: başkasının elindeki bölge kendi sahibini açar
+    var owner = CW.Land.owner(s, tid);
     if (owner === 'SU') { var r = MC.repOf(s, tid); return r ? CW.UI.side('republic', { id: r.id }) : CW.UI.side('ussr'); }
-    if (s.colonies[tid]) return CW.UI.side('colony', { id: tid });
+    if (CW.Land.colony(s, tid)) return CW.UI.side('colony', { id: tid });
     if (Mp.mode === 'economic' && owner !== 'USA') CW.UI.tab.dos = 'inv'; else if (CW.UI.tab.dos === 'inv') CW.UI.tab.dos = 'sum'; // V0.11.1: ekonomi haritasında yatırım sekmesi açılır
     CW.UI.side('country', { id: owner });
   };
   Mp.group = function (s, tid) {
-    var owner = s.terr[tid]; if (owner === 'SU') { var r = MC.repOf(s, tid); return r ? (r.terrs || [r.terr]) : [tid]; }
-    if (s.colonies[tid]) return [tid];
-    return Object.keys(s.terr).filter(function (t) { return s.terr[t] === owner && !s.colonies[t]; });
+    var owner = CW.Land.owner(s, tid), e = CW.Land.at(s, tid), A = CW.Land.list(s).filter(function (x) { return x.o === owner && !x.kol && CW.Land.reg(x.id); }); if (e && e.kol) return [tid];
+    if (owner === 'SU') { var r = MC.repOf(s, tid); return r ? (r.terrs || [r.terr]).concat(A.filter(function (x) { return x.e.rep === r.id; }).map(function (x) { return x.id; })) : [tid]; }
+    if (CW.Land.colony(s, tid)) return [tid];
+    return Object.keys(s.terr).filter(function (t) { return s.terr[t] === owner && !s.colonies[t]; }).concat(A.map(function (x) { return x.id; }));
   };
   Mp.select = function (tid) {
     var s = CW.UI.s; if (Mp.gl && !Mp.keepR) Mp.rsel = ''; Mp.sel = tid;
@@ -122,14 +123,14 @@
   Mp.tip = function (e, id, rid) {
     var tip = document.getElementById('tip'), s = CW.UI.s;
     if (!id || !s) { tip.style.display = 'none'; return; }
-    var rg = rid && Lg.regionLine(s, rid); tip.innerHTML = Mp.info(s, id) + (rg ? '<br><span class="tl">Bölge</span> ' + CW.esc(rg.ad) : ''); tip.style.display = 'block';
+    var rg = rid && Lg.regionLine(s, rid), id0 = id; id = CW.Land.piece(s, id, rid); tip.innerHTML = Mp.info(s, id) + (rg ? '<br><span class="tl">Bölge</span> ' + CW.esc(rg.ad) + (id !== id0 ? '<br>' + CW.esc(Lg.ownLine(s, id)) : '') : ''); tip.style.display = 'block';
     var r = document.getElementById('mapwrap').getBoundingClientRect(), w = tip.offsetWidth;
     var x = e.clientX - r.left + 14; if (x + w > r.width - 6) x = e.clientX - r.left - w - 14;
     tip.style.left = x + 'px'; tip.style.top = Math.min(r.height - tip.offsetHeight - 6, e.clientY - r.top + 12) + 'px';
   };
   Mp.info = function (s, tid) { var h = Mp.infoBase(s, tid); return CW.UI && CW.UI.filter ? CW.UI.filter('mapInfo', h, tid) : h; };
   Mp.infoBase = function (s, tid) {
-    var owner = s.terr[tid], c = s.countries[owner], col = s.colonies[tid], E = CW.esc, L = [];
+    var owner = CW.Land.owner(s, tid), c = s.countries[owner], col = CW.Land.colony(s, tid), E = CW.esc, L = [];
     if (owner === 'SU') {
       var r = MC.repOf(s, tid);
       L.push('<b>' + E(r ? r.name : 'Sovyetler Birliği') + '</b>');
@@ -148,6 +149,7 @@
     }
     var war = s.wars.filter(function (w) { return w.active && w.terr.some(function (t) { return t.id === tid; }); })[0];
     if (war) { var t = war.terr.filter(function (x) { return x.id === tid; })[0]; L.push('<span class="neg" style="color:#ffb0a4">Savaş:</span> ' + E(war.name) + ' — ' + E(CW.cname(s, war.a[0])) + ' kontrolü %' + CW.fmt(t.ctrl * 100)); }
+    var away = CW.Land.regs(tid).filter(function (r) { var e = CW.Land.at(s, r); return e && e.o !== owner; }); if (away.length) L.push('<span class="tl">Başkasının elinde</span> ' + away.map(function (r) { return E(CW.Land.name(s, r)) + ' (' + E(CW.cname(s, CW.Land.owner(s, r))) + ')'; }).join(', '));
     return L.join('<br>');
   };
   // ---------- Boyama ----------
@@ -170,7 +172,7 @@
   };
   // Savaş kontrolü: simülasyondaki bölge kontrol oranı (ctrl) kadar alan, A tarafının yönünden boyanır.
   // Cephe hattı bu sınırdır; ctrl değiştikçe hareket eder. Uydurulmuş bir çizgi değildir.
-  var ctr = function (t) { return t && CW.MAPIDX[t] ? CW.MAPIDX[t].c : null; };
+  var ctr = function (t) { t = t && CW.Land.terr(t); return t && CW.MAPIDX[t] ? CW.MAPIDX[t].c : null; };
   var clipPoly = function (poly, nx, ny, d) { // nx,ny·p <= d yarı düzlemi (Sutherland–Hodgman, tek kenar)
     var out = [], inside = function (p) { return p[0] * nx + p[1] * ny <= d; };
     for (var i = 0; i < poly.length; i++) {
@@ -284,7 +286,7 @@
     var grad = function (a, b, c, l, r) { rows.push('<div class="grad" style="background:linear-gradient(90deg,' + a + ',' + b + ',' + c + ')"></div><div class="row small"><span>' + l + '</span><span class="sp"></span><span>' + r + '</span></div>'); };
     rows.push('<div class="lh" data-a="legendToggle" title="Lejantı küçült/büyüt">' + Mp.MODES[m] + ' ▾</div>');
     if (m === 'influence') { var lr = []; ['su', 'sat', 'ally', 'partner', 'redOther'].concat(s && s.flags.chinaPole ? ['china', 'chinaLean'] : []).concat(['us', 'west', 'westLean']).forEach(function (k) { lr.push('<div class="row"><span class="sw" style="background:' + MC.C[k] + '"></span>' + MC.BLOC_NAMES[k] + '</div>'); }); lr.push('<div class="row"><span class="sw" style="background:' + MC.mix(MC.C.land0, '#C9B27C', 0.25) + '"></span>' + MC.BLOC_NAMES.none + '</div>'); rows.push('<div class="lrows">' + lr.join('') + '</div><div class="muted small">Açık ton: Moskova\'ya güven düşük · taralı: sömürge</div>'); }
-    if (m === 'political') rows.push('<div class="muted small">Her devlet kendi atlas rengiyle. Taralı alanlar sömürge ve vesayet bölgeleri. Yakınlaştırınca başkentler ve küçük ülkeler görünür.</div>');
+    if (m === 'political') rows.push('<div class="muted small">Her devlet kendi atlas rengiyle. Taralı alanlar sömürge, vesayet ve işgal bölgeleri. Yakınlaştırınca başkentler ve küçük ülkeler görünür.</div>');
     if (m === 'diplomatic') grad('#3E4C5C', '#E6DCC4', '#B23A3F', 'Düşmanca', 'Moskova\'ya yüksek güven');
     if (m === 'economic') { grad('#46627E', '#E4D9BF', '#A8432F', 'Dolar sistemi', 'Sovyet ekonomik ağı'); rows.push('<div class="muted small">Koyu kırmızı ton: SSCB ile yürürlükte ticaret/kredi anlaşması</div>');
       if (Mp.gl) { // V0.11: ekonomi haritası
