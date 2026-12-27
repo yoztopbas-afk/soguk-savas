@@ -274,7 +274,7 @@
       Object.keys(D.laws).forEach(function (k) {
         var d = D.laws[k], cur = s.laws[k], pend = s.pendingLaws.filter(function (p) { return p.law === k; })[0];
         h += '<div class="card"><div class="row"><b>' + d.name + '</b><span class="sp"></span><span class="pill red">' + d.levels[cur] + '</span></div><div class="muted small">' + d.desc + '</div>';
-        if (pend) h += '<div class="small">Uygulanıyor → ' + d.levels[pend.to] + ' (' + Math.ceil(pend.left) + ' ay)</div>';
+        if (pend) h += '<div class="small">Uygulanıyor → ' + d.levels[pend.to] + ' (' + Math.ceil(pend.left) + ' ay)</div>' + U.lawBack(s, k);
         else [cur - 1, cur + 1].forEach(function (to) {
           if (to < 0 || to >= d.levels.length) return;
           var lsp = CW.Politics.lawSupport(s, k, to), sup = lsp.total, blk = sup < 0.45 && lsp.raw >= 0.45 && lsp.bloc.by.length ? CW.Alliance.blocName(s, lsp.bloc.by[0]) + ' karşı oy veriyor' : null, cost = CW.Politics.lawCost(s, k, to);
@@ -322,6 +322,11 @@
     h += '<h3>Devam eden işler</h3>' + (it.length ? '<table><tr><th>İş</th><th class="r">Yük</th></tr>' + it.map(function (x) { return '<tr><td>' + E(x.label) + '</td><td class="r">' + CW.fmt(x.load, 1) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted">Yok.</p>');
     return h;
   };
+  U.lawBack = function (s, k) {
+    var w = CW.Politics.withdrawInfo(s, k); if (!w) return '';
+    return '<div class="row small" style="margin-top:4px"><span class="muted">' + (w.laws.length > 1 ? 'Reform paketinin parçası: ' + w.laws.length + ' düzenleme birlikte düşer. ' : '') + 'Geri çekerseniz liderlik gücü −' + CW.fmt(w.power) + (w.angry.length ? '; kırılan hizipler: ' + E(w.angry.join(', ')) : '') + '.</span><span class="sp"></span>' + btn('Geri çek', 'lawBack', { k: k }, null, 'sm sec') + '</div>';
+  };
+  H.lawBack = function (el) { U.res(CW.Politics.withdrawLaw(U.s, el.dataset.k)); };
   H.law = function (el) { U.res(CW.Politics.proposeLaw(U.s, el.dataset.k, +el.dataset.v)); };
   H.lawForce = function (el) { if (!U.conf('Bu yasa Merkez Komitesi çoğunluğuna rağmen dayatılacak. Karşı çıkan hizipler öfkelenecek. Emin misiniz?')) return; U.res(CW.Politics.proposeLaw(U.s, el.dataset.k, +el.dataset.v, true)); };
   H.pkg = function (el) { U.res(CW.Politics.enactPackage(U.s, el.dataset.v)); };

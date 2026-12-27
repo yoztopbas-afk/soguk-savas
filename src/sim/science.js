@@ -77,10 +77,10 @@
       }
       CW.hist(s, 'SSCB: ' + D.raceNames[d.race] + (first ? ' — insanlık tarihinde ilk.' : '.'), first ? 4 : 2, 'science');
       CW.news(s, (first ? 'Dünyada bir ilk: ' : '') + 'Sovyetler Birliği — ' + D.raceNames[d.race], {
-        su: first ? 'Sovyet bilimi insanlık için yeni bir çağ açtı! Sosyalizmin üstünlüğü bir kez daha kanıtlandı.' : 'Sovyet bilim insanları ' + D.raceNames[d.race].toLowerCase() + ' hedefine ulaştı.',
-        west: first ? 'Moskova uzay yarışında Amerika\'yı geride bıraktı; Washington\'da soru işaretleri.' : 'Sovyetler de ' + D.raceNames[d.race].toLowerCase() + ' başarısına ulaştı.',
+        su: first ? 'Sovyet bilimi insanlık için yeni bir çağ açtı! Sosyalizmin üstünlüğü bir kez daha kanıtlandı.' : 'Sovyet bilim insanları ' + D.raceNames[d.race].toLocaleLowerCase('tr') + ' hedefine ulaştı.',
+        west: first ? 'Moskova uzay yarışında Amerika\'yı geride bıraktı; Washington\'da soru işaretleri.' : 'Sovyetler de ' + D.raceNames[d.race].toLocaleLowerCase('tr') + ' başarısına ulaştı.',
         nam: first ? 'Sovyet başarısı kalkınmakta olan ülkelerde sosyalist modele ilgiyi artırıyor.' : 'Uzay yarışı sürüyor.' }, first ? 4 : 2, 'science');
-    } else { CW.hist(s, fname + ' tamamlandı.', 2, 'science'); CW.news(s, fname + ' tamamlandı', { su: 'Sovyet bilimi ve sanayisi yeni bir zafer kazandı: ' + fname + '.', west: 'Sovyetler ' + fname.toLowerCase() + ' projesini tamamladı.', nam: null }, 2, 'science'); }
+    } else { CW.hist(s, fname + ' tamamlandı.', 2, 'science'); CW.news(s, fname + ' tamamlandı', { su: 'Sovyet bilimi ve sanayisi yeni bir zafer kazandı: ' + fname + '.', west: 'Sovyetler ' + fname.toLocaleLowerCase('tr') + ' projesini tamamladı.', nam: null }, 2, 'science'); }
     CW.note(s, 'science', 'Proje tamamlandı: ' + fname, d.eff, 'science');
   };
 

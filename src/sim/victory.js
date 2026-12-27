@@ -115,7 +115,7 @@
     C.grow = u.growth > 0 ? (C.grow || 0) + 1 : 0;
     C.good = u.growth > 0.02 ? (C.good || 0) + 1 : 0; // sağlam büyüme (kriz çıkışı)
     C.neg = C.grow >= 4 ? 0 : CW.clamp(C.neg + (u.growth < 0 ? 1 : 0), 0, 48); // V0.9.6.1: dört ay büyüme daralma sayacını sıfırlar
-    var note = function (t, x) { CW.note(s, 'diplomacy', 'ABD: ' + t, x, 'power', true); CW.hist(s, 'ABD\'de ' + t.toLowerCase() + '.', 2, 'diplomacy'); };
+    var note = function (t, x) { CW.note(s, 'diplomacy', 'ABD: ' + t, x, 'power', true); CW.hist(s, 'ABD\'de ' + t.toLocaleLowerCase('tr') + '.', 2, 'diplomacy'); };
     C.slow = u.growth < 0.01 ? (C.slow || 0) + 1 : Math.max(0, (C.slow || 0) - 2); // V0.9.6.1: uzun süreli durgunluk
     if (C.stage === 0 && (C.neg >= 24 || C.slow >= 36)) { C.stage = 1; note('Ekonomik kriz', (C.neg >= 24 ? 'Amerikan ekonomisi iki yıldır küçülüyor.' : 'Amerikan ekonomisi üç yıldır neredeyse hiç büyümüyor.') + ' İşsizlik artıyor; kriz uzarsa toplumsal huzursuzluğa dönüşebilir.'); }
     if (C.stage >= 1) u.unrest = CW.clamp(u.unrest + 0.006 * (u.growth < 0.01 ? 1 : 0.3), 0, 1); // KALİBRASYON: derin resesyonda huzursuzluk ~5 yılda kritik düzeye çıkar
@@ -141,7 +141,7 @@
     if (out === 'withdrawal') { u.hegemony = Math.max(0.1, u.hegemony - 0.15); C.withdraw = s.t; u.unrest *= 0.7; } // çekilme kademeli işler (retreatMonth)
     if (out === 'civilwar') { u.gdp *= 0.7; u.mil *= 0.5; u.hegemony = Math.max(0.05, u.hegemony * 0.4); u.growth = -0.05; u.aid = 0.002; Object.values(s.countries).forEach(function (c) { if (c.bases) c.bases = c.bases.filter(function (x) { return x !== 'USA'; }); }); if (s.orgs.NATO && s.orgs.NATO.active && CW.Diplomacy.dissolve) CW.Diplomacy.dissolve(s, 'NATO'); }
     CW.note(s, 'diplomacy', 'ABD krizinin sonucu: ' + V.OUT[out][0], V.OUT[out][1], 'power', true);
-    CW.hist(s, 'ABD iç krizi: ' + V.OUT[out][0].toLowerCase() + '.', 4, 'diplomacy');
+    CW.hist(s, 'ABD iç krizi: ' + V.OUT[out][0].toLocaleLowerCase('tr') + '.', 4, 'diplomacy');
     if (out === 'civilwar') CW.Turn.finish(s, 'us_civilwar');
   };
   // KGB krizi hızlandırabilir; ifşa olursa Amerikan halkı Moskova'ya karşı birleşir

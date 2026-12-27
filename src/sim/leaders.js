@@ -158,7 +158,7 @@
     }
     if (c.id === 'CHN' && old === 'Mao Zedong') { s.flags.maoDead = s.t; CW.hist(s, 'Mao Zedong öldü.', 3, 'world'); }
     d.since = s.t; if (!changedGov) CW.Memory.leaderChanged(s, c.id);
-    var txt = how === 'death' ? (old + ' öldü; yerine ' + c.leader + ' geçti.') : how === 'coup' ? (CW.ek(c.name, 'de') + ' darbe: ' + old + ' devrildi, iktidarda ' + c.leader + '.') : (CW.ek(c.name, 'de') + ' iktidar değişti: ' + c.leader + '.');
+    var txt = how === 'death' ? (old + ' öldü; yerine ' + c.leader + ' geçti.') : how === 'coup' ? (CW.ek(c.name, 'de') + ' darbe: ' + (old === c.leader ? 'yönetim el değiştirdi.' : old + ' devrildi, iktidarda ' + c.leader + '.')) : (CW.ek(c.name, 'de') + ' iktidar değişti: ' + c.leader + '.');
     CW.news(s, txt, null, c.gdp > 40 ? 2 : 1, 'world');
     if (c.gdp > 25 || L.HIST[c.id]) CW.hist(s, c.name + ': ' + txt, how === 'coup' ? 2 : 1, 'world');
   };

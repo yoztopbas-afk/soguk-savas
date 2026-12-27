@@ -128,7 +128,7 @@
     P.next = { y0: P.draft.y0, orient: orient, amb: amb, fc: PL.rates(s, orient), t: s.t };
     s.decisions.filter(function (d) { return d.ev === 'plan_draft'; }).forEach(function (d) { s.notes.forEach(function (n) { if (n.link === 'decision:' + d.id) n.read = true; }); });
     s.decisions = s.decisions.filter(function (d) { return d.ev !== 'plan_draft'; });
-    return CW.ok(PL.name(P.draft.y0) + ' onaylandı: ' + PL.ORIENT[orient].name.toLowerCase() + ', ' + PL.AMB[amb].toLowerCase() + ' hedefler. Ocak ' + CW.ek(P.draft.y0, 'de') + ' yürürlüğe girer.');
+    return CW.ok(PL.name(P.draft.y0) + ' onaylandı: ' + PL.ORIENT[orient].name.toLocaleLowerCase('tr') + ', ' + PL.AMB[amb].toLocaleLowerCase('tr') + ' hedefler. Ocak ' + CW.ek(P.draft.y0, 'de') + ' yürürlüğe girer.');
   };
   PL.revise = function (s, why) {
     var P = PL.init(s), c = P.cur;
@@ -200,7 +200,7 @@
     P.satFx = CW.round((P.satFx || 0) + sf, 2);
     var verdict = PL.verdict(G.F), worst = PL.KEYS.slice().sort(function (a, b) { return G.ind[a].f - G.ind[b].f; })[0];
     CW.hist(s, PL.name(c.y0) + ' ' + verdict + ' (gerçekleşme %' + Math.round(G.F * 100) + ').', 3, 'economy');
-    CW.note(s, 'economy', PL.name(c.y0) + ' ' + verdict, 'Genel gerçekleşme %' + Math.round(G.F * 100) + '. En geride kalan: ' + PL.IND.filter(function (x) { return x[0] === worst; })[0][1].toLowerCase() + ' (%' + Math.round(G.ind[worst].f * 100) + '). ' +
+    CW.note(s, 'economy', PL.name(c.y0) + ' ' + verdict, 'Genel gerçekleşme %' + Math.round(G.F * 100) + '. En geride kalan: ' + PL.IND.filter(function (x) { return x[0] === worst; })[0][1].toLocaleLowerCase('tr') + ' (%' + Math.round(G.ind[worst].f * 100) + '). ' +
       (P.cred >= 1 ? 'Planın başarısı Parti içinde yönetimin itibarını artırdı.' : P.cred <= -1 ? 'Planın sonucu Parti içinde yönetimin itibarını zedeledi.' : 'Sonuç Parti içinde nötr karşılandı.') +
       (sf > 0 ? ' Tüketim vaatlerinin tutulması halkta olumlu karşılandı.' : sf < 0 ? ' Tutulmayan tüketim vaatleri halkı küstürdü.' : ''), 'plan');
     P.cur = null;
@@ -214,7 +214,7 @@
     if (jan && P.cur && y > P.cur.y1) PL.finish(s);
     if (jan && !P.cur) {
       if ((y - 1956) % 5 === 0) { var nx = P.next && P.next.y0 === y ? P.next : { orient: 'keep', amb: 1, fc: null }; var c0 = PL.start(s, y, nx.orient, nx.amb, nx.fc);
-        CW.hist(s, PL.name(y) + ' yürürlüğe girdi: ' + PL.ORIENT[nx.orient].name.toLowerCase() + ', ' + PL.AMB[nx.amb].toLowerCase() + ' hedefler (millî gelir yılda %' + CW.fmt(c0.tg.gdp * 100, 1) + ').', 2, 'economy');
+        CW.hist(s, PL.name(y) + ' yürürlüğe girdi: ' + PL.ORIENT[nx.orient].name.toLocaleLowerCase('tr') + ', ' + PL.AMB[nx.amb].toLocaleLowerCase('tr') + ' hedefler (millî gelir yılda %' + CW.fmt(c0.tg.gdp * 100, 1) + ').', 2, 'economy');
         CW.note(s, 'economy', PL.name(y) + ' başladı', 'Gosplan hedefleri: millî gelir yılda %' + CW.fmt(c0.tg.gdp * 100, 1) + ', yaşam standardı %' + CW.fmt(c0.tg.ls * 100, 1) + ', tüketim malları %' + CW.fmt(c0.tg.consumer * 100, 1) + ', tarım %' + CW.fmt(c0.tg.agri * 100, 1) + '.', 'plan'); }
       else PL.start(s, PL.cycle(y), 'keep', 1, null).inherited = true; // dönem dışı (beklenmeyen durum): kalan süre için gerçekçi plan
     }
@@ -274,7 +274,7 @@
     var base = PL.goalBase(s, k, yrs), amb = CW.round(G.dir * (tgt - base) / Math.max(1e-6, v0), 3);
     P.goals.push({ k: k, x: x, v0: CW.round(v0, 4), tgt: CW.round(tgt, 4), base: CW.round(base, 4), amb: amb, t0: s.t, tEnd: tEnd });
     CW.Politics.factionShock(s, G.fac);
-    return CW.ok('Stratejik hedef kondu: ' + G.name.toLowerCase() + ' (' + (G.dir > 0 ? '+' : '−') + Math.round(x * 100) + '%, ' + y1 + ' sonuna kadar). Gosplan\'ın mevcut politikalarla beklentisine göre ' + (amb > 0.05 ? 'iddialı' : amb > -0.02 ? 'gerçekçi' : 'temkinli') + '.');
+    return CW.ok('Stratejik hedef kondu: ' + G.name.toLocaleLowerCase('tr') + ' (' + (G.dir > 0 ? '+' : '−') + Math.round(x * 100) + '%, ' + y1 + ' sonuna kadar). Gosplan\'ın mevcut politikalarla beklentisine göre ' + (amb > 0.05 ? 'iddialı' : amb > -0.02 ? 'gerçekçi' : 'temkinli') + '.');
   };
   PL.dropGoal = function (s, k) {
     var P = PL.init(s), g = P.goals.filter(function (x) { return x.k === k; })[0]; if (!g) return CW.fail('Hedef yok');
@@ -300,7 +300,7 @@
     P.goals.filter(function (g) { return s.t >= g.tEnd; }).forEach(function (g) {
       var r = PL.goalProg(s, g), G = PL.GOALS[g.k], a = Math.max(0, g.amb), dc = r >= 1 ? Math.min(2, 0.3 + a * 4) : r >= 0.8 ? 0.1 + a : r >= 0.5 ? -0.3 - a * 2 : -0.6 - a * 3;
       P.cred += dc; P.gdone.push({ k: g.k, t: s.t, r: r, amb: g.amb, x: g.x });
-      CW.note(s, 'economy', 'Stratejik hedef: ' + G.name.toLowerCase(), 'Gerçekleşme %' + Math.round(r * 100) + ' (hedef ' + (G.dir > 0 ? '+' : '−') + Math.round(g.x * 100) + '%). ' + (g.amb > 0.05 ? 'Hedef iddialıydı; ' : g.amb < -0.02 ? 'Hedef temkinliydi; ' : '') + (dc > 0.2 ? 'Parti içinde itibarınız arttı.' : dc < -0.2 ? 'Parti içinde itibarınız zedelendi.' : 'sonuç nötr karşılandı.'), 'plan');
+      CW.note(s, 'economy', 'Stratejik hedef: ' + G.name.toLocaleLowerCase('tr'), 'Gerçekleşme %' + Math.round(r * 100) + ' (hedef ' + (G.dir > 0 ? '+' : '−') + Math.round(g.x * 100) + '%). ' + (g.amb > 0.05 ? 'Hedef iddialıydı; ' : g.amb < -0.02 ? 'Hedef temkinliydi; ' : '') + (dc > 0.2 ? 'Parti içinde itibarınız arttı.' : dc < -0.2 ? 'Parti içinde itibarınız zedelendi.' : 'sonuç nötr karşılandı.'), 'plan');
     });
     P.goals = P.goals.filter(function (g) { return s.t < g.tEnd; });
   };
@@ -313,7 +313,7 @@
       var d = s.plan && s.plan.draft; if (!d) return 'Gosplan yeni beş yıllık planın taslağını hazırladı.';
       var c = s.plan.cur, G = c ? PL.progress(s, c) : null;
       return PL.name(d.y0) + ' için Gosplan taslağı hazır. ' + (G ? 'Yürürlükteki planın gerçekleşmesi şu an %' + Math.round(G.F * 100) + '. ' : '') +
-        'Gosplan önerisi: ' + (d.rec === 'keep' ? 'mevcut yatırım yapısını korumak' : PL.ORIENT[d.rec].name.toLowerCase() + ' önceliği') + ' (' + PL.recWhy(s, d.rec) + '). ' +
+        'Gosplan önerisi: ' + (d.rec === 'keep' ? 'mevcut yatırım yapısını korumak' : PL.ORIENT[d.rec].name.toLocaleLowerCase('tr') + ' önceliği') + ' (' + PL.recWhy(s, d.rec) + '). ' +
         'Yatırım yönelimini ve hedef düzeyini Ekonomi → Beş yıllık plan sekmesinden ayrıntılı seçebilir, hedefleri önceden görebilirsiniz. Karar verilmezse Gosplan mevcut yapıyla gerçekçi hedefleri uygular. Plan Ocak ' + CW.ek(d.y0, 'de') + ' yürürlüğe girer.';
     },
     opts: function (s) {
@@ -323,7 +323,7 @@
         { t: 'Mevcut yapı, iddialı hedefler', eff: function (x) { PL.adopt(x, 'keep', 2); } },
         { t: 'Mevcut yapı, temkinli hedefler', eff: function (x) { PL.adopt(x, 'keep', 0); } }
       ];
-      if (rec !== 'keep') o.push({ t: 'Gosplan önerisi: ' + PL.ORIENT[rec].name.toLowerCase() + ', gerçekçi hedefler', eff: function (x) { PL.adopt(x, rec, 1); } });
+      if (rec !== 'keep') o.push({ t: 'Gosplan önerisi: ' + PL.ORIENT[rec].name.toLocaleLowerCase('tr') + ', gerçekçi hedefler', eff: function (x) { PL.adopt(x, rec, 1); } });
       return o;
     }
   });
@@ -331,7 +331,7 @@
     id: 'plan_behind', title: 'Beş yıllık plan geride kalıyor', cat: 'economy', defIdx: 0,
     text: function (s) {
       var c = s.plan && s.plan.cur; if (!c) return 'Plan hedefleri tutmuyor.';
-      var G = PL.progress(s), lag = PL.IND.filter(function (x) { return G.ind[x[0]].f < 0.85; }).map(function (x) { return x[1].toLowerCase() + ' %' + Math.round(G.ind[x[0]].f * 100); });
+      var G = PL.progress(s), lag = PL.IND.filter(function (x) { return G.ind[x[0]].f < 0.85; }).map(function (x) { return x[1].toLocaleLowerCase('tr') + ' %' + Math.round(G.ind[x[0]].f * 100); });
       return 'Gosplan raporu: ' + PL.name(c.y0) + ' hedeflerinin genel olarak %' + CW.ek(Math.round(G.F * 100), 'si') + ' gerçekleşiyor' + (lag.length ? ' (geride kalanlar: ' + lag.join(', ') + ')' : '') + '. ' +
         (c.amb >= 2 ? 'İşletmeler yıl sonlarında acele üretime yöneliyor; kalite düşüyor ve raporlar şişiriliyor. ' : '') + 'Revizyon hedefleri gerçekleşen düzeye çeker ama Parti içinde zayıflık sayılır.';
     },

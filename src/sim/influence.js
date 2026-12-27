@@ -211,7 +211,7 @@
     s.us.hegemony = Math.min(1, s.us.hegemony + c.gdp / 40000);
     CW.remember(s, 'SU', c.id, 'snub', -8, c.name + ' Moskova ile ortaklığı bitirdi');
     if (CW.Loop) CW.Loop.review(s, c.id); // V0.11.1: yatırımların dört sonucu
-    CW.hist(s, c.name + ' Sovyet ' + CW.World.statusName(from).toLowerCase() + ' statüsünden çıktı' + (y ? ': ' + y : '') + '.', 2, 'diplomacy');
+    CW.hist(s, c.name + ' Sovyet ' + CW.World.statusName(from).toLocaleLowerCase('tr') + ' statüsünden çıktı' + (y ? ': ' + y : '') + '.', 2, 'diplomacy');
     CW.note(s, 'diplomacy', c.name + ' Moskova\'dan uzaklaştı', 'Statü: ' + CW.World.statusName(from) + ' → ' + CW.World.statusName(c.suStatus || 'none') + '. ' + (y ? 'Sebep: ' + y + '. ' : '') + 'Geçerli anlaşmalar yürürlükte; siyasi nüfuz payımız küçüldü ve ABD nüfuzunu genişletti.', 'country:' + c.id);
   };
 

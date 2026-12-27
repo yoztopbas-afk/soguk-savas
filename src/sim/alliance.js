@@ -123,8 +123,9 @@
   };
   L.blocName = function (s, b) { return s.chars[b.lead].name + ' ittifakı (' + (1 + b.m.length) + ' üye)'; };
   // Geçen yasa: karşı çıkan ittifak hatırlar, destekleyen memnun olur
-  L.onLaw = function (s, law, to) {
+  L.onLaw = function (s, law, to, back) {
     var n = CW.DATA.laws[law].name.toLocaleLowerCase('tr');
+    if (back) { L.lawBloc(s, law, to).by.forEach(function (b) { [b.lead].concat(b.m).forEach(function (i) { L.recall(s, s.chars[i], 'law', b.v < 0 ? 2 : -4, n + ' düzenlemesinin geri çekilmesi'); }); }); return; }
     L.lawBloc(s, law, to).by.forEach(function (b) { [b.lead].concat(b.m).forEach(function (i) { L.recall(s, s.chars[i], 'law', b.v < 0 ? -4 : 3, n + (b.v < 0 ? ' düzenlemesinin itirazına rağmen çıkması' : ' düzenlemesinin çıkması')); }); });
   };
   // Atama ve uzaklaştırma: lider zayıfsa kırgın ittifak üyesinin görevden alınmasını Prezidyum'da engeller

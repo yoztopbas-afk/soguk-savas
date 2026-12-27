@@ -310,7 +310,7 @@
     var LV = ['', 'küçük', 'orta', 'güçlü'];
     h += '<h3>İstasyon ağı ve programlar</h3><table class="small"><tr><th>Bölge</th><th>İstasyonlar</th><th>Yürüyen programlar</th></tr>' + Object.keys(G.REG).map(function (r) {
       var L = (byR[r] || []).sort(function (a, b) { return s.kgb.st[b].lvl - s.kgb.st[a].lvl; }), pr = [];
-      L.forEach(function (id) { var P = s.kgb.prog[id]; if (P) Object.keys(P).forEach(function (k) { pr.push(E(CW.cname(s, id)) + ': ' + E(G.PROGS[k] ? G.PROGS[k].n.toLowerCase() : k) + ' (' + P[k].lvl + (P[k].auto ? ', otomatik' : '') + ')'); }); });
+      L.forEach(function (id) { var P = s.kgb.prog[id]; if (P) Object.keys(P).forEach(function (k) { pr.push(E(CW.cname(s, id)) + ': ' + E(G.PROGS[k] ? G.PROGS[k].n.toLocaleLowerCase('tr') : k) + ' (' + P[k].lvl + (P[k].auto ? ', otomatik' : '') + ')'); }); });
       var st = [0, 0, 0, 0]; L.forEach(function (id) { st[s.kgb.st[id].lvl]++; });
       return '<tr><td>' + E(G.REG[r]) + '</td><td>' + (L.length ? [3, 2, 1].filter(function (l) { return st[l]; }).map(function (l) { return st[l] + ' ' + LV[l]; }).join(', ') + '<div class="muted">' + L.filter(function (id) { return s.kgb.st[id].lvl >= 2; }).slice(0, 6).map(function (id) { return E(CW.cname(s, id)); }).join(', ') + '</div>' : '<span class="muted">yok</span>') + '</td><td>' + (pr.length ? pr.slice(0, 6).join('<br>') + (pr.length > 6 ? '<br><span class="muted">+' + (pr.length - 6) + ' program</span>' : '') : '<span class="muted">yok</span>') + '</td></tr>';
     }).join('') + '</table><div class="muted small">İstasyon kurmak ve program açmak için ülke dosyasının İstihbarat bölümünü kullanın. KGB her üç ayda bir özet rapor gönderir.</div>';

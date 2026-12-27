@@ -49,7 +49,7 @@
     if (Math.abs(fc.imm.sat) >= 0.5) rows.unshift('<tr><td>Halk memnuniyeti (hemen)</td><td class="r ' + cls(fc.imm.sat) + '">' + CW.sgn(fc.imm.sat, 1) + '</td></tr>');
     if (Math.abs(fc.imm.res) >= 1) rows.unshift('<tr><td>Döviz rezervi (hemen)</td><td class="r ' + cls(fc.imm.res) + '">' + CW.sgn(fc.imm.res, 0) + ' mn $</td></tr>');
     var fx = CW.Forecast.factions(fc);
-    var fh = fx.length ? '<div class="who"><b>Siyasi tepki:</b> ' + fx.slice(0, 4).map(function (x) { return '<span class="' + (x.d > 0 ? 'pos' : 'neg') + '">' + E(x.name) + ' ' + CW.sgn(x.d, 0) + (x.why ? ' <span class="muted">(' + E(x.why.toLowerCase()) + ')</span>' : '') + '</span>'; }).join(' · ') + (Math.abs(fx.party) >= 0.3 ? ' — Merkez Komitesi desteği ≈ <span class="' + (fx.party > 0 ? 'pos' : 'neg') + '">' + CW.sgn(fx.party, 1) + '</span>' : '') + '</div>' : '';
+    var fh = fx.length ? '<div class="who"><b>Siyasi tepki:</b> ' + fx.slice(0, 4).map(function (x) { return '<span class="' + (x.d > 0 ? 'pos' : 'neg') + '">' + E(x.name) + ' ' + CW.sgn(x.d, 0) + (x.why ? ' <span class="muted">(' + E(x.why.toLocaleLowerCase('tr')) + ')</span>' : '') + '</span>'; }).join(' · ') + (Math.abs(fx.party) >= 0.3 ? ' — Merkez Komitesi desteği ≈ <span class="' + (fx.party > 0 ? 'pos' : 'neg') + '">' + CW.sgn(fx.party, 1) + '</span>' : '') + '</div>' : '';
     return '<table class="fc">' + rows.join('') + '</table>' + fh;
   };
   U.fcShort = function (fc) {
@@ -222,7 +222,7 @@
     h += '<h3>Memnuniyeti ne belirliyor</h3><table class="fc">' + B.parts.filter(function (x) { return x[2] === 'base' || Math.abs(x[1]) >= 0.05; }).sort(function (a, b) { return a[2] === 'base' ? -1 : b[2] === 'base' ? 1 : Math.abs(b[1]) - Math.abs(a[1]); }).map(function (x) {
       return '<tr title="' + E(HOW[x[2]] || '') + '"><td>' + E(x[0]) + '<div class="hint" style="margin:0">' + E(HOW[x[2]] || '') + '</div></td><td class="r ' + (x[2] === 'base' ? '' : x[1] >= 0 ? 'pos' : 'neg') + '" style="white-space:nowrap">' + (x[2] === 'base' ? CW.fmt(x[1]) : CW.sgn(x[1], 1)) + '</td></tr>';
     }).join('') + '<tr><th>Hedef (nüfus ağırlıklı)</th><th class="r">' + CW.fmt(B.target) + '</th></tr></table>';
-    h += '<p class="muted small">Değişmeyen kalemler (sıfır olanlar) gizlendi: ' + B.parts.filter(function (x) { return x[2] !== 'base' && Math.abs(x[1]) < 0.05; }).map(function (x) { return x[0].toLowerCase(); }).join(', ') + '.</p>';
+    h += '<p class="muted small">Değişmeyen kalemler (sıfır olanlar) gizlendi: ' + B.parts.filter(function (x) { return x[2] !== 'base' && Math.abs(x[1]) < 0.05; }).map(function (x) { return x[0].toLocaleLowerCase('tr'); }).join(', ') + '.</p>';
     h += '<h3>Memnuniyeti artırmanın yolları</h3>' + U.fcNote;
     h += LEVERS(s).map(function (l) {
       var fc = l.pol ? CW.Forecast.policy(s, { policy: l.pol }) : CW.Forecast.option(s, l.opt);

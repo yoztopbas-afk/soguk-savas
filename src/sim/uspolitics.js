@@ -216,7 +216,7 @@
       P.exposed++; u.hawk = Math.min(0.9, u.hawk + 0.06); CW.tens(s, 2); P.hawkC = Math.min(1, P.hawkC + 0.05);
       CW.remember(s, 'USA', 'SU', 'subversion', -6, O.name + ' deşifre oldu');
       if (k === 'peace') P.peaceBoost *= 0.5;
-      CW.news(s, 'FBI: Sovyet ' + O.name.toLowerCase() + ' ortaya çıkarıldı', { su: 'Amerikan istihbaratı yine düzmece bir "Kızıl tehlike" kampanyası yürütüyor.', west: 'Moskova\'nın Amerikan iç siyasetine müdahalesi belgelendi.', nam: null }, 2, 'world');
+      CW.news(s, 'FBI: Sovyet ' + O.name.toLocaleLowerCase('tr') + ' ortaya çıkarıldı', { su: 'Amerikan istihbaratı yine düzmece bir "Kızıl tehlike" kampanyası yürütüyor.', west: 'Moskova\'nın Amerikan iç siyasetine müdahalesi belgelendi.', nam: null }, 2, 'world');
       CW.note(s, 'intel', 'Operasyon deşifre oldu: ' + O.name, 'Washington şahinleşti; Kongre sertleşiyor. KGB\'nin Amerika ağındaki zayıflık giderilmeli (istihbarat kalitesi deşifre riskini düşürür).', 'country:USA', true);
       return CW.ok(O.name + ' yapıldı ama deşifre oldu.');
     }

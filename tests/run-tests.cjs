@@ -3362,6 +3362,22 @@ T('V0.11.3 Birlik: Bulgaristan uydular üzerinden katılabilir; uzak ülkenin ka
   const g = kur(); D.joinUnion(g, 'DRV', 'voluntary'); Mi.applyDeal(g, g.crisis, 'face'); const kal = g.reps.DRV.status === 'member';
   return { ok: lb === 'bloc' && lu === 'far' && kopuk === 'far' && b && c === 'union_DRV' && /uydu/.test(con) && far > E2.adminCost(s) && chn && geri && kal, info: [lb, lu, kopuk, c, geri, kal, b, con, far.toFixed(2), E2.adminCost(s).toFixed(2), chn].join(' ') };
 });
+T('V0.11.3 yasa geri çekme: yasa uygulanmaz, paket birlikte düşer, öner–geri çek döngüsü hiçbir hizipte kazandırmaz', () => {
+  const P = CW.Politics, s = oz(); s.pendingLaws = []; Object.values(s.factions).forEach(f => { f.app = 90; f.shock = 0; }); const pw = s.power, l0 = s.laws.press, a = P.proposeLaw(s, 'press', l0 + 1), w = P.withdrawInfo(s, 'press'), h = JSON.stringify(s); P.withdrawInfo(s, 'press'); const saf = h === JSON.stringify(s);
+  const b = P.withdrawLaw(s, 'press'), c = P.withdrawLaw(s, 'press'), net = Object.values(s.factions).map(f => f.shock); for (let i = 0; i < 24; i++) P.tickLaws(s);
+  const z = oz(); z.pendingLaws = []; Object.values(z.factions).forEach(f => { f.app = 95; }); const k = CW.DATA.packages.map(p => P.enactPackage(z, p.id)).filter(r => r.ok).length, n = z.pendingLaws.length, f = z.pendingLaws[0], m = z.pendingLaws.filter(x => x.pkg === f.pkg).length; P.withdrawLaw(z, f.law);
+  return { ok: a.ok && saf && b.ok && !c.ok && s.laws.press === l0 && s.power === pw - w.power && net.every(v => v <= 0.11) && k > 0 && m > 1 && z.pendingLaws.length === n - m, info: b.msg + ' ' + net.map(v => v.toFixed(1)).join(' ') + ' paket ' + m };
+});
+T('V0.11.3 izin kuralı: verilen cevap kural olur; izin verilse bile savaştaki düşman ve ABD krizi yine sorulur; emri bitirmek kural olmaz', () => {
+  const O = CW.Orders, R = CW.Rules, kur = items => { const s = oz(); s.orders = { n: 0, list: [] }; O.start(s, ['IDN', 'BRA'], 'ally', 2); const o = s.orders.list[0]; s.decisions = []; CW.Events.fire(s, 'order_ask', { oid: o.id, items }); return { s, o, d: s.decisions.find(x => x.ev === 'order_ask') }; };
+  const A = [{ id: 'IDN', k: 'base', txt: 'Üs' }, { id: 'BRA', k: 'yard', txt: 'ABD' }], x = kur(A), l = [0, 1, 2].map(i => R.learn(x.s, x.d, i)); R.set(x.s, 'ask', true, 1); R.month(x.s);
+  const at = x.o.c.IDN.ok.base === 0 && x.o.c.BRA.ok.yard === 0 && !x.s.decisions.includes(x.d); const y = kur(A); R.set(y.s, 'ask', true, 0); R.month(y.s); const iz = y.o.c.IDN.ok.base === 1 && y.o.c.BRA.ok.yard === undefined && y.d.ctx.items.length === 1 && !/Üs/.test(y.d.text) && y.s.decisions.includes(y.d);
+  return { ok: l[0] === 'ask' && l[1] === 'ask' && l[2] === null && at && iz, info: JSON.stringify([l, at, iz]) + ' ' + x.s.rules.log[0].txt };
+});
+T('V0.11.3 metin: yer adı eki, aynı yönetim biçimi ve Türkçe küçük harf', () => {
+  const s = oz(), c = s.countries.ISR; c.gov = 'democracy'; if (!c.pol) CW.Polity.newPol(s, c); CW.Regime.change(s, c, { gov: 'democracy', lead: 'biz', path: 'revolution' }); const h = s.history.filter(x => /İsrail'de ayaklanma/.test(x.text)).pop();
+  return { ok: CW.ek('Hargeisa çevresi', 'i') === 'Hargeisa çevresi\'ni' && CW.ek('Aozou şeridi', 'e') === 'Aozou şeridi\'ne' && h && /çok partili yönetim sürüyor/.test(h.text) && !/yerine/.test(h.text) && !/i\u0307/.test(h.text), info: h && h.text };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

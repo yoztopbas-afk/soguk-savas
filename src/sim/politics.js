@@ -62,6 +62,23 @@
     if (force) { s.power = Math.max(0, s.power - 3); }
     return CW.ok(d.name + ': "' + d.levels[to] + '" düzenlemesi ' + (force ? 'dayatıldı' : 'Merkez Komitesi\'nden geçti') + '; ' + d.months + ' ayda uygulanacak' + (CW.Cap.speed(s) < 1 ? ' (devlet aygıtı yüklü: süre uzayabilir)' : '') + '.');
   };
+  // V0.11.3: uygulanmakta olan düzenlemeyi geri çekmek. Paket bir bütündür, birlikte düşer. Bedel: destekleyenler kazanımlarını fazlasıyla geri verir, karşı çıkanlar yarı yatışır; böylece öner–geri çek döngüsü kazandırmaz.
+  Po.withdrawInfo = function (s, law) {
+    var p = s.pendingLaws.filter(function (x) { return x.law === law; })[0]; if (!p) return null;
+    var L = p.pkg ? s.pendingLaws.filter(function (x) { return x.pkg === p.pkg; }) : [p], m = {}, T = CW.TUNE.lawBack;
+    L.forEach(function (x) { var det = Po.lawSupport(s, x.law, x.to).detail, w = Po.lawCost(s, x.law, x.to) / 10; Object.keys(det).forEach(function (f) { var v = (det[f] - 0.5) * 10 * w; m[f] = (m[f] || 0) - v * (v > 0 ? T.lose : T.calm) / L.length; }); });
+    Object.keys(m).forEach(function (f) { m[f] = CW.round(m[f], 1); });
+    return { laws: L, m: m, power: T.power, angry: Object.keys(m).filter(function (f) { return m[f] <= -1; }).sort(function (a, b) { return m[a] - m[b]; }).map(function (f) { return D.factions[f].name; }) };
+  };
+  Po.withdrawLaw = function (s, law) {
+    var w = Po.withdrawInfo(s, law); if (!w) return CW.fail('Bu alanda uygulanan bir düzenleme yok');
+    var nm = w.laws.map(function (x) { return D.laws[x.law].name + ' ("' + D.laws[x.law].levels[x.to] + '")'; }).join(', ');
+    s.pendingLaws = s.pendingLaws.filter(function (x) { return w.laws.indexOf(x) < 0; });
+    if (CW.Alliance) w.laws.forEach(function (x) { CW.Alliance.onLaw(s, x.law, x.to, true); });
+    Po.factionShock(s, w.m); s.power = Math.max(0, s.power - w.power);
+    CW.hist(s, 'Düzenleme yürürlüğe girmeden geri çekildi: ' + nm + '.', 2, 'politics');
+    return CW.ok('Geri çekildi: ' + nm + '. Eski düzen sürüyor.');
+  };
   Po.packageInfo = function (s, pid) {
     var p = D.packages.filter(function (x) { return x.id === pid; })[0]; if (!p) return null;
     var changes = [], cost = 0, sup = 0, n = 0, months = 0;
@@ -484,7 +501,7 @@
     var out = [], e = s.econ, B = CW.Economy.brief(s);
     var add = function (k, txt) { var I = s.inst[k], h = s.chars[I.head]; if (h) out.push({ id: h.id, inst: k, title: { party: 'Parti Sekreteri', economy: 'Bakanlar Kurulu / Gosplan', foreign: 'Dışişleri', defense: 'Savunma', security: 'İçişleri / Güvenlik', science: 'Bilimler Akademisi' }[k], name: h.name, faction: h.faction, loyal: Math.round(h.loyal), skill: h.sk[D.institutions[k].skill], txt: txt }); };
     var eopt = B.options.filter(function (o) { var st = Po.stance(s, 'economy', o.id); return st && st.v > 0 && o.id !== 'keep'; })[0];
-    add('economy', B.main ? B.main.text + (eopt ? '. Önerisi: ' + eopt.name.toLowerCase() + '.' : '.') : 'Plan hedefleri tutuyor; yatırım dengesini korumayı öneriyor.');
+    add('economy', B.main ? B.main.text + (eopt ? '. Önerisi: ' + eopt.name.toLocaleLowerCase('tr') + '.' : '.') : 'Plan hedefleri tutuyor; yatırım dengesini korumayı öneriyor.');
     var war = s.wars.filter(function (w) { return w.active && (w.suLevel >= 2 || w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0); })[0];
     var dh = s.chars[s.inst.defense.head];
     add('defense', war ? war.name + ': ' + CW.Military.summary(s, war) : (e.policy.defense < 0.08 ? 'Savunma bütçesinin düşürülmesine karşı; ABD karşısında açık oluştuğunu söylüyor.' : (s.tension > 65 ? 'Gerilim yüksek; caydırıcılığa yatırım istiyor.' : (dh && dh.faction === 'mil' ? 'Tüketime kaydırılan kaynakların savunmayı zayıflatmasından endişeli.' : 'Ordu hazır; büyük bir talep yok.'))));

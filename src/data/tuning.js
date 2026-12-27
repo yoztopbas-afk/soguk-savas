@@ -83,6 +83,7 @@
       wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
     },
     home: { sizeMin: 0.35, sizePop: 25, again: 0.6, wealth: 0.035, trust: 6, natUp: 2, natDown: 2, migNat: 45, vary: 0.012, varMax: 0.03, shock: 1.5, stop: 6, gap: 24, first: 15, minBal: -0.01, maxDebt: 0.4 }, // V0.11.3: iç yatırımın yeri ve önerileri (sim/homeinv.js) — KALİBRASYON
+    lawBack: { lose: 1.3, calm: 0.5, power: 2 }, // V0.11.3: uygulanan düzenlemeyi geri çekmenin bedeli
     moral: { mid: 50, calm: 5, up: 25, down: 25, months: 36, prodUp: 0.08, prodDown: 0.03, tfp: 0.003, sci: 0.12, ctl: 8 }, // V0.11.3: çalışma isteği (Society.moral*): nötr memnuniyet, uçlara uzaklık, birikme süresi (ay), üretim payı, yıllık verim, bilim, kontrol puanı — KALİBRASYON
     usoil: { share: 0.6, months: 84 }, // V0.11.2: ABD'nin pahalı petrole uyumu: en çok bu payı, ortalama bu sürede (Moskova'nın petrol baskısındaki 0,6 tavanıyla aynı) — KALİBRASYON
     supply: { // V0.11.2: büyüyen sanayi mal ister (sim/supply.js), milyar ₽/yıl — KALİBRASYON

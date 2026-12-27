@@ -409,7 +409,7 @@
     var nm = D.raceNames[k];
     s.culture.usPrestige = (s.culture.usPrestige || 0) + (first ? 8 : 3);
     CW.hist(s, 'ABD: ' + nm + (first ? ' (dünyada ilk)' : '') + '.', first ? 3 : 1, 'science');
-    CW.news(s, 'ABD ' + nm.toLowerCase() + ' başarısını duyurdu', { su: first ? 'Amerikan propagandası uzay başarısını abartıyor; Sovyet bilimi yakında cevap verecek.' : 'ABD, Sovyet biliminin yıllar önce açtığı yolu izliyor.', west: first ? 'Amerika uzayda öncülüğü ele geçirdi!' : 'ABD de başardı: yarış kızışıyor.', nam: 'Uzay yarışında yeni aşama.' }, first ? 3 : 1, 'science');
+    CW.news(s, 'ABD ' + nm.toLocaleLowerCase('tr') + ' başarısını duyurdu', { su: first ? 'Amerikan propagandası uzay başarısını abartıyor; Sovyet bilimi yakında cevap verecek.' : 'ABD, Sovyet biliminin yıllar önce açtığı yolu izliyor.', west: first ? 'Amerika uzayda öncülüğü ele geçirdi!' : 'ABD de başardı: yarış kızışıyor.', nam: 'Uzay yarışında yeni aşama.' }, first ? 3 : 1, 'science');
     if (first) { s.culture.buzz = (s.culture.buzz || 0) - 2; CW.note(s, 'science', 'ABD uzay yarışında önde: ' + nm, '', 'science'); }
   };
   U.election = function (s) {

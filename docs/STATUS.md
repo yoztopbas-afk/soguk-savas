@@ -1,5 +1,9 @@
 # Durum (STATUS) — V0.11.3 (geliştiriliyor)
 
+## V0.11.3, dördüncü parça — 27 Aralık 2026 (`v0.11.3` dalında)
+
+Yasa geri çekme, izin sorusu kuralı, metin düzeltmeleri. Sırada iç siyaset bölümü; %3 savunma ve yakınlaşma emrinin gücü önce konuşulacak. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
+
 ## V0.11.3, ikinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
 
 Somut iç yatırım: yer, isteyen, karşı çıkan, bölgeye etkisi, iki yılda bir öneri dosyası. Hızlı testler 481/481.

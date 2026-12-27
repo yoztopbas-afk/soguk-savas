@@ -129,7 +129,7 @@
     if (!st || !end || !st.gdp) return '';
     var yrs = Math.max(0.5, (t1 - L.from) / 12), g = Math.pow(end.gdp / st.gdp, 1 / yrs) - 1, lines = [];
     var plans = (s.plan && s.plan.done || []).filter(function (p) { return p.leader === L.name; });
-    if (plans.length) lines.push('Büyüme yılda %' + f1(g * 100) + '. Bu dönemde biten planlar: ' + plans.map(function (p) { return p.n + '. plan (' + CW.Plan.ORIENT[p.orient].name.toLowerCase() + ', ' + CW.Plan.AMB[p.amb].toLowerCase() + ') %' + Math.round(p.F * 100) + (p.rev ? ', revize' : ''); }).join('; ') + '.');
+    if (plans.length) lines.push('Büyüme yılda %' + f1(g * 100) + '. Bu dönemde biten planlar: ' + plans.map(function (p) { return p.n + '. plan (' + CW.Plan.ORIENT[p.orient].name.toLocaleLowerCase('tr') + ', ' + CW.Plan.AMB[p.amb].toLocaleLowerCase('tr') + ') %' + Math.round(p.F * 100) + (p.rev ? ', revize' : ''); }).join('; ') + '.');
     else lines.push('Büyüme yılda %' + f1(g * 100) + '.');
     var H = s.history.filter(function (h) { return h.t >= L.from && h.t <= t1; });
     var dip = H.filter(function (h) { return h.cat === 'diplomacy' && h.imp >= 2 && /imzalandı|statü|müttefik|ortak/i.test(h.text) && /SSCB|Sovyet/.test(h.text); });
@@ -150,7 +150,7 @@
       var c = s.countries[id], k = K ? K.num(s, id, 'stab') : { hidden: true }, inR = !k.hidden && c.stab >= k.lo - 1e-9 && c.stab <= k.hi + 1e-9;
       if (!k.hidden) { n++; if (!inR) miss++; }
       var coal = c.pol ? c.pol.coal.map(function (x) { return CW.Polity.TYPES[x] ? CW.Polity.TYPES[x].n : x; }).join(', ') : '—';
-      var cia = s.cia && s.cia.prog[id] ? 'CIA: ' + (CW.Polity.TYPES[s.cia.prog[id].fund] ? CW.Polity.TYPES[s.cia.prog[id].fund].n.toLowerCase() : s.cia.prog[id].fund) + ' destekleniyor' : '';
+      var cia = s.cia && s.cia.prog[id] ? 'CIA: ' + (CW.Polity.TYPES[s.cia.prog[id].fund] ? CW.Polity.TYPES[s.cia.prog[id].fund].n.toLocaleLowerCase('tr') : s.cia.prog[id].fund) + ' destekleniyor' : '';
       return '<tr><td>' + E(c.name) + '</td><td>' + CW.fmt(c.stab * 100) + '</td><td>' + (k.hidden ? '<span class="muted">rapor yok</span>' : CW.fmt(k.lo * 100) + '–' + CW.fmt(k.hi * 100) + (inR ? '' : ' <b class="neg">yanıldık</b>') + (k.mj ? ' <span class="muted">(hatalı değerlendirme)</span>' : '')) + '</td><td>' + E(coal) + '</td><td>' + (cia || '<span class="muted">—</span>') + '</td></tr>';
     }).join('') + '</table>';
     if (n) out += '<p class="small">Raporlarımızın gerçek istikrarı aralığa alma oranı: %' + Math.round((n - miss) / n * 100) + ' (' + (n - miss) + '/' + n + ').</p>';

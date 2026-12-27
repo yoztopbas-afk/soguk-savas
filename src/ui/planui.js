@@ -20,7 +20,7 @@
     h += '<div class="small muted">Endeks: planın başlangıcı = 100 (son 12 ayın ortalaması; hasat dalgalanması yumuşatılır). Genel gerçekleşmede ağırlıklar: millî gelir %30, yaşam standardı %20, tüketim malları ve tarım %15, enerji ve konut %10.</div>';
     var OL = PL.outlook(s, c);
     if (OL) h += '<div class="small">Plan süresi %' + Math.round(OL.done * 100) + ' tamamlandı' + (G.tau >= 1 ? '; bugüne kadarki performans <b class="' + tone(G.F) + '">' + fpc(G.F) + '</b>; plan sonu tahmini gerçekleşme <b class="' + tone(OL.Fend) + '">' + fpc(OL.Fend) + '</b> (Gosplan tahmin oranlarıyla).' : '; ilk yıl dolunca performans ve plan sonu tahmini gösterilir.') + (OL.F0 !== null ? ' İlk hedeflere göre: <b class="' + tone(OL.F0) + '">' + fpc(OL.F0) + '</b> (itibar hesabına girer).' : '') + '</div>';
-    if (c.revs && c.revs.length) h += '<div class="small muted">Revizyon: ' + c.revs.map(function (r) { return CW.dateStr(r.t) + ' — ' + E(r.why) + ' (o an gerçekleşme ' + fpc(r.F) + ')'; }).join('; ') + '. İlk hedefler: ' + PL.IND.map(function (x) { return E(x[1].toLowerCase()) + ' ' + pc(c.tg0[x[0]]); }).join(', ') + '.</div>';
+    if (c.revs && c.revs.length) h += '<div class="small muted">Revizyon: ' + c.revs.map(function (r) { return CW.dateStr(r.t) + ' — ' + E(r.why) + ' (o an gerçekleşme ' + fpc(r.F) + ')'; }).join('; ') + '. İlk hedefler: ' + PL.IND.map(function (x) { return E(x[1].toLocaleLowerCase('tr')) + ' ' + pc(c.tg0[x[0]]); }).join(', ') + '.</div>';
     var fx = [];
     var yrs = (s.t - c.t0) / 12, T = CW.TUNE.plan;
     if (!ind && !c.rev && yrs < T.mobYears[c.amb]) fx.push('Seferberlik sürüyor: verimlilik yılda +%' + CW.fmt(T.mob[c.amb] * 100, 2) + ' (' + Math.ceil((T.mobYears[c.amb] - yrs) * 12) + ' ay daha).');
@@ -42,7 +42,7 @@
     var pk = U.planPick && U.planPick.y0 === d.y0 ? U.planPick : (U.planPick = { y0: d.y0, o: P.next ? P.next.orient : d.rec, a: P.next ? P.next.amb : 1 });
     var fc = PL.ratesCached(s, pk.o), tg = PL.targets(fc, pk.a), T = CW.TUNE.plan;
     var h = '<h3>Taslak: ' + E(PL.name(d.y0)) + '</h3>';
-    h += P.next ? '<div class="card good small">Onaylandı: <b>' + E(PL.ORIENT[P.next.orient].name) + '</b>, <b>' + E(PL.AMB[P.next.amb].toLowerCase()) + '</b> hedefler. Ocak ' + CW.ek(d.y0, 'e') + ' kadar değiştirebilirsiniz.</div>'
+    h += P.next ? '<div class="card good small">Onaylandı: <b>' + E(PL.ORIENT[P.next.orient].name) + '</b>, <b>' + E(PL.AMB[P.next.amb].toLocaleLowerCase('tr')) + '</b> hedefler. Ocak ' + CW.ek(d.y0, 'e') + ' kadar değiştirebilirsiniz.</div>'
       : '<div class="card warn small">Taslak onay bekliyor. Karar verilmezse Gosplan mevcut yapıyla gerçekçi hedefleri uygular. Gosplan önerisi: <b>' + E(PL.ORIENT[d.rec].name) + '</b> (' + E(PL.recWhy(s, d.rec)) + ').</div>';
     h += '<h4>Yatırım yönelimi</h4><div class="row">' + PL.ORDER.map(function (o) { return '<button class="btn sm' + (pk.o === o ? '' : ' sec') + '" data-a="planO" data-v="' + o + '">' + E(PL.ORIENT[o].name) + (o === d.rec ? ' (öneri)' : '') + '</button>'; }).join(' ') + '</div>';
     h += '<div class="small muted">' + E(PL.ORIENT[pk.o].desc) + '</div>';
@@ -85,7 +85,7 @@
   U.planBlock = function (s) {
     var P = s.plan; if (!P) return '';
     var c = P.cur, h = '';
-    if (c) { var G = PL.progress(s, c); h += '<div class="small"><b>' + E(PL.name(c.y0)) + '</b> · ' + E(PL.ORIENT[c.orient].name.toLowerCase()) + ', ' + E(PL.AMB[c.amb].toLowerCase()) + ' hedefler' + (G.tau >= 1 ? ' · gerçekleşme <b class="' + tone(G.F) + '">' + fpc(G.F) + '</b>' + (c.behind ? ' (geride)' : '') : ' · yeni başladı') + '</div>'; }
+    if (c) { var G = PL.progress(s, c); h += '<div class="small"><b>' + E(PL.name(c.y0)) + '</b> · ' + E(PL.ORIENT[c.orient].name.toLocaleLowerCase('tr')) + ', ' + E(PL.AMB[c.amb].toLocaleLowerCase('tr')) + ' hedefler' + (G.tau >= 1 ? ' · gerçekleşme <b class="' + tone(G.F) + '">' + fpc(G.F) + '</b>' + (c.behind ? ' (geride)' : '') : ' · yeni başladı') + '</div>'; }
     if (P.draft && !P.next) h += '<div class="small neg">Yeni planın taslağı onay bekliyor.</div>';
     var last = P.done[P.done.length - 1]; if (last) h += '<div class="small muted">Son plan: ' + last.n + '. plan ' + E(PL.verdict(last.F)) + ' (' + fpc(last.F) + ').</div>';
     return h + '<div class="row">' + U.btn('Plan ekranı', 'goLink', { v: 'plan' }, null, 'sm sec') + '</div>';
@@ -93,7 +93,7 @@
   // Kitap eki
   U.planBook = function (s) {
     var D = s.plan ? s.plan.done : []; if (!D.length) return '<p class="muted">Henüz tamamlanmış bir beş yıllık plan yok.</p>';
-    return '<table class="lgtab"><tr><th>Plan</th><th>Yönelim ve hedefler</th><th>Gerçekleşme</th><th>Sonuç</th><th>Dönemin lideri</th></tr>' + D.map(function (d) { return '<tr><td>' + d.n + '. plan (' + d.y0 + '–' + d.y1 + ')</td><td>' + E(PL.ORIENT[d.orient].name) + ', ' + E(PL.AMB[d.amb].toLowerCase()) + (d.rev ? ' (revize)' : '') + '</td><td>' + fpc(d.F) + '</td><td>' + E(PL.verdict(d.F)) + '</td><td>' + E(d.leader || '') + '</td></tr>'; }).join('') + '</table>';
+    return '<table class="lgtab"><tr><th>Plan</th><th>Yönelim ve hedefler</th><th>Gerçekleşme</th><th>Sonuç</th><th>Dönemin lideri</th></tr>' + D.map(function (d) { return '<tr><td>' + d.n + '. plan (' + d.y0 + '–' + d.y1 + ')</td><td>' + E(PL.ORIENT[d.orient].name) + ', ' + E(PL.AMB[d.amb].toLocaleLowerCase('tr')) + (d.rev ? ' (revize)' : '') + '</td><td>' + fpc(d.F) + '</td><td>' + E(PL.verdict(d.F)) + '</td><td>' + E(d.leader || '') + '</td></tr>'; }).join('') + '</table>';
   };
 
   // V0.8.8: Prezidyum tablosunda kişisel hedef hücresi (sim/ambition.js)
