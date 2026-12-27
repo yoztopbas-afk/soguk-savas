@@ -2,7 +2,7 @@
 
 ## V0.11.2, beşinci parça — 27 Aralık 2026 (`v0.11.2-devam`)
 
-Yayın öncesi dört düzeltme: taslakta tam karşılık ve söz, bir yılda biriken güçlü ordu, kendiliğinden yenilenen tahmin, doğru raf sebebi. Yeni mekanik yok. Hızlı testler 468/468. Onay ve yayın bekliyor.
+Yayın öncesi dört düzeltme: taslakta tam karşılık ve söz, bir yılda biriken güçlü ordu, kendiliğinden yenilenen tahmin, doğru raf sebebi. Yeni mekanik yok. Hızlı testler 472/472. Onay ve yayın bekliyor.
 
 ## V0.11.2, üçüncü parça — 27 Aralık 2026 (`v0.11.2-devam` dalında, onay bekliyor)
 

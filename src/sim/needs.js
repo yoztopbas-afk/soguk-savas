@@ -85,10 +85,20 @@
   N.contracts = function (s) { var o = {}, C = s.needs && s.needs.c || {}; Object.keys(C).forEach(function (id) { var d = C[id].deal; if (d && d.end > s.t && s.countries[id] && s.countries[id].alive) o[id] = d; }); return o; };
   var INV = { econ: ['light', 'dam', 'water', 'steel'], strategic: ['dam', 'water', 'steel', 'light'], ally: ['steel', 'dam', 'water', 'light'] };
   var has = function (s, id, k) { return L.list(s).some(function (i) { return i.id === id && i.k === k && (i.st === 'on' || i.st === 'build'); }); };
-  var credHeld = function (s, id) { var v = 0; s.treaties.forEach(function (t) { if (t.status === 'active' && !(t.months && s.t - t.start >= t.months)) t.clauses.forEach(function (k) { if (k.type === 'credit' && k.from === 'SU' && k.to === id && !k.broken) v += +k.amt || 0; }); }); return v; }; // küçük bir kredi büyük isteği kapatmaz
+  // İsteği karşılamış sayılan süren maddeler: Moskova'nın verdiği kredi ve silah, iki yönlü ticaret. Kısa süreli ya da pahalı faizli olan sayılmaz.
+  var given = function (s, id) {
+    var o = []; s.treaties.forEach(function (t) {
+      if (t.status !== 'active' || t.parties.indexOf('SU') < 0 || t.parties.indexOf(id) < 0 || t.months && s.t - t.start >= t.months) return;
+      t.clauses.forEach(function (k) {
+        if (k.broken || k.state === 'failed' || !(k.type === 'trade' && (k.from === id || k.to === id) || (k.type === 'credit' || k.type === 'mil_aid') && k.from === 'SU' && k.to === id)) return;
+        if (t.months && t.months < (k.type === 'mil_aid' ? T().heldArms : T().heldMin) || k.type === 'credit' && +k.rate > T().heldRate) return; o.push({ t: t, k: k });
+      });
+    }); return o;
+  };
+  var gave = function (s, id, type) { var v = 0; given(s, id).forEach(function (g) { if (g.k.type === type) v = type === 'credit' ? v + (+g.k.amt || 0) : Math.max(v, type === 'trade' ? +g.k.lvl || 1 : 1); }); return v; }; // küçük bir kredi büyük isteği kapatmaz
   N.price = function (s, id, st) { return T().tier[st] * (1 + N.our(s, id) / 100 * T().ourK); };
   var mk = function (s, id, st, kind) {
-    var c = s.countries[id], m = N.price(s, id, st), P = s.econ.P, h = CW.Orders.held(s, id), o = null;
+    var c = s.countries[id], m = N.price(s, id, st), P = s.econ.P, h = { credit: gave(s, id, 'credit'), trade: gave(s, id, 'trade'), mil_aid: gave(s, id, 'mil_aid') }, o = null;
     if (kind === 'inv') {
       var opt = L.options(s, id), k = INV[st].filter(function (x) { if (opt.indexOf(x) < 0 || has(s, id, x)) return false; var w = L.check(s, x, id); return !w || /döviz/.test(w); })[0]; if (!k) return null;
       var big = CW.round(CW.clamp(m, T().bigMin, L.maxSize(s, k, id)), 2), q = L.quote(s, k, id, big);
@@ -102,7 +112,7 @@
     if (kind === 'wide') return (h.trade || 0) >= 3 ? null : { k: 'trade', kind: 'cl', cl: { type: 'trade', from: 'SU', to: id, lvl: 3, phase: 0 }, name: 'geniş ticaret anlaşması', rub: 0, usd: 0, months: 120 };
     var poor = c.gdp / Math.max(0.1, c.pop) < T().poor || N.our(s, id) >= T().credOur;
     if (st === 'econ' && (h.trade || 0) < 3 && (!poor || h.credit)) return { k: 'trade', kind: 'cl', cl: { type: 'trade', from: 'SU', to: id, lvl: 3, phase: 0 }, name: 'geniş ticaret anlaşması', rub: 0, usd: 0, months: 120 };
-    var amt = CW.clamp(Math.round(c.gdp * T().cred * m / 50) * 50, 50, T().credMax); if (credHeld(s, id) >= amt * T().credEnough) return null; o = { type: 'credit', from: 'SU', to: id, amt: amt, rate: 0.025, term: 120, phase: 0 };
+    var amt = CW.clamp(Math.round(c.gdp * T().cred * m / 50) * 50, 50, T().credMax); if (h.credit >= amt * T().credEnough) return null; o = { type: 'credit', from: 'SU', to: id, amt: amt, rate: 0.025, term: 120, phase: 0 };
     return { k: 'credit', kind: 'cl', cl: o, name: CW.fmt(amt) + ' milyon $ kredi', rub: Dp.clauseYear(o) * P, usd: 0, months: 60 };
   };
   N.costTxt = function (a) { return a.rub < 0.0005 && a.usd < 0.05 ? 'bedelsiz' : 'yılda ' + [a.rub >= 0.0005 ? (a.rub < 0.01 ? '0,01 milyar ₽ altında' : L.rub(a.rub)) : '', a.usd >= 0.05 ? L.usd(a.usd) : ''].filter(Boolean).join(' ve ') + ', ' + CW.fmt(a.months / 12, a.months % 12 ? 1 : 0) + ' yıl'; };
@@ -117,6 +127,11 @@
   // Döviz taksiti: süren taksitler ve bu istek rezervin güvenli payını aşmamalı
   N.fxOk = function (s, a) { if (!(a.usd > 0)) return true; var D = N.contracts(s), run = CW.sum(L.running(s), function (i) { return i.perF * 12; }) + CW.sum(Object.keys(D), function (k) { return D[k].usd; }); return s.econ.reserves - 300 >= (run + a.usd) * T().fxYears; };
   var promise = function (s, id, st, a, ref) { var r = own(s, id); r.gv = r.gv || {}; r.gv[st] = { k: a.k, txt: a.txt, t: s.t }; r.pr = (r.pr || []).concat([Object.assign({ k: a.k, name: a.name, st: st, t: s.t }, ref)]).slice(-6); };
+  // Statüden önceki iki yılda ayrı anlaşmayla verilen kredi, silah ve geniş ticaret de sözdür: ortaklık alındıktan sonra erken feshedilirse söz tutulmamış olur
+  N.bind = function (s, id, st) {
+    if (N.out(s, id) || N.needy(s, id) || !RUNGS[st]) return; var r = own(s, id), G = given(s, id).filter(function (g) { return s.t - g.t.start <= T().bind && !(g.k.type === 'trade' && (+g.k.lvl || 1) < 3) && !(r.pr || []).some(function (p) { return p.tid === g.t.id; }); }), seen = {};
+    G.forEach(function (g) { if (seen[g.t.id]) return; seen[g.t.id] = 1; r.pr = (r.pr || []).concat([{ k: g.k.type, name: g.k.type === 'credit' ? CW.fmt(g.k.amt) + ' milyon $ kredi' : g.k.type === 'mil_aid' ? 'silah yardımı' : 'geniş ticaret anlaşması', st: st, t: s.t, tid: g.t.id, m: g.k.type === 'trade' ? 120 : 60 }]).slice(-6); });
+  };
   // İsteği karşıla: yatırımı başlatır ya da anlaşmayı imzalar; söz kaydedilir
   N.fulfil = function (s, id, st, order, renew) {
     var a = N.ask(s, id, st, renew), r; if (!a) return CW.ok('');
@@ -141,14 +156,15 @@
   // Statü ile karşılığı aynı taslakta imzalanırsa söz de kaydedilir (tek tık yolundaki gibi). İmzadan önce, statü yükselmeden çağrılır; dönen iş anlaşma kurulunca çalışır
   N.signed = function (s, draft) {
     var W = draft.clauses.filter(function (k) { return k.type === 'status' && s.countries[k.to]; }).map(function (k) { var a = N.ask(s, k.to, k.status), L = a && N.clauseLack(a, k.to, draft.clauses, draft.months); return L && !L.length ? { id: k.to, st: k.status, a: a } : null; }).filter(Boolean);
-    return function (t) { W.forEach(function (w) { promise(s, w.id, w.st, w.a, { tid: t.id, m: w.a.months }); }); };
+    var B = draft.clauses.filter(function (k) { return k.type === 'status' && s.countries[k.to] && Dp.RANK[k.status] > rank(s.countries[k.to]); });
+    return function (t) { W.forEach(function (w) { promise(s, w.id, w.st, w.a, { tid: t.id, m: w.a.months }); }); B.forEach(function (k) { N.bind(s, k.to, k.status); }); };
   };
   // Tek tık: varsa isteği karşılar, sonra statüyü teklif eder. want: 'cheap' ya da 'base' (yalnız muhtaç ülkeden)
   N.propose = function (s, id, st, quiet, want, order) {
     var c = s.countries[id]; if (!N.real(s, id)) return CW.fail('Geçersiz'); if (want) { var w = N.wantWhy(s, id, want); if (w) return CW.fail(w); }
     var a = N.ask(s, id, st), n = N.needy(s, id), y = why(s, id); if (a) { var v = Dp.statusVeto(s, id, st) || (Dp.statusTotal(s, id, st) < 0 ? c.name + ' bu statüye henüz hazır değil: önce güven ve ilişkinin derinliği artmalı' : null); if (v) return CW.fail(v); }
     var f = a ? N.fulfil(s, id, st, order) : null; if (f && !f.ok) return f;
-    var r = Dp.proposeStatus(s, id, st, quiet); if (!r.ok) return r; if (want) N.want(s, id, want);
+    var up = Dp.RANK[st] > rank(c), r = Dp.proposeStatus(s, id, st, quiet); if (!r.ok) return r; if (up) N.bind(s, id, st); if (want) N.want(s, id, want);
     r.msg += a ? '. Karşılığında: ' + a.txt : n ? '. Şartsız geldi: ' + y : ''; r.how = a ? { k: a.k, txt: a.txt, why: a.why } : { k: 'free', txt: 'şartsız', why: n ? 'size muhtaç: ' + y : 'istediklerini zaten aldı' }; return r;
   };
   // ---------- Bizim isteğimiz (yalnız muhtaç ülkeden) ----------

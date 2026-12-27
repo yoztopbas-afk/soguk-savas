@@ -43,7 +43,7 @@
       embargo: 25, pressMin: 15, press: 0.6, pressMax: 30, war: 30, rivMin: 30, riv: 0.4, rivMax: 24, noArms: 15, noBuy: 10, noLoan: 8, poor: 2.5, usGood: 0.6, pact: 40,
       armsUS: 10, armsW: 15, altChn: 25, buyUS: 0, buyW: 15, loanW: 20, // başka kapının açık sayıldığı güven
       good: 20, goodK: 150, goodMax: 45, border: 15, usNear: 12, pactNear: 8, size: 8, sizeMax: 28, // bizim ihtiyacımız
-      tier: { econ: 0.5, strategic: 1, ally: 1.5 }, ourK: 1, bigMin: 0.4, cred: 6, credMax: 1500, credOur: 45, credEnough: 0.6, fxYears: 1, // isteğin büyüklüğü
+      tier: { econ: 0.5, strategic: 1, ally: 1.5 }, ourK: 1, bigMin: 0.4, cred: 6, credMax: 1500, credOur: 45, credEnough: 0.6, heldMin: 60, heldArms: 36, heldRate: 0.05, bind: 24, fxYears: 1, // isteğin büyüklüğü
       rich: 0.3, richGdp: 200, richBig: 0.2, deal: { fuel: 0.4, order: 0.6 }, dealMax: 400, // zengin ülke eşiği (ABD kişi başı gelirinin payı) ve mal sözleşmesinin yıllık döviz bedeli (milyon $ / milyar $ GSYH)
       cheap: 1.25, baseK: 0.4, wantTrust: 6, // bizim isteğimiz: ucuz mal, üs; güven bedeli
       stay: 0.25, stayTrust: 0.003, stayPlant: 0.12, stayKept: 0.08, stayBroken: 0.15, stayAsk: 0.12, toEcon: 20, toUS: 6, refuseUS: 3,

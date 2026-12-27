@@ -93,9 +93,10 @@
     req: function (s, d, o, u) {
       if (d.ev === 'need_apply') { if (o.i === 0) { var an = CW.Needs.takeAll(s, d.ctx, null); gone(s, d); count(s, 'req', 1); log(s, d.title + ': ' + an + ' ülke şartsız kabul edildi'); } else if (Ev.choose(s, d.id, 3).ok) { gone(s, d); count(s, 'req', 1); log(s, d.title + ': reddedildi'); } return; } // V0.11.2
       if (d.ev === 'need_renew') { // önce en gerekli ülke; sınıra ve dövize sığan karşılanır, ötekiler kendi karar verir
-        var ND = CW.Needs, W = ND.renewList(s, d.ctx).sort(function (a, b) { return ND.our(s, b.id) - ND.our(s, a.id) || (a.id < b.id ? -1 : 1); }), take = [], sum = 0, usd = 0;
-        if (o.i === 0) W.forEach(function (w) { if (u + sum + w.a.rub <= o.cap + 1e-9 && ND.fxOk(s, { usd: usd + w.a.usd }) && !foe(s, w.id)) { take.push(w.id); sum += w.a.rub; usd += w.a.usd; } });
-        var z = ND.renewDo(s, W, take); gone(s, d); count(s, 'req', 1, sum); log(s, d.title + ': ' + z.ok.length + ' istek karşılandı' + (sum ? ', yılda ' + rub(sum) : '') + (z.down.length ? '; ekonomik ortaklığa inen: ' + z.down.map(function (id) { return CW.cname(s, id); }).join(', ') : '')); return;
+        var ND = CW.Needs, W = ND.renewList(s, d.ctx).sort(function (a, b) { return ND.our(s, b.id) - ND.our(s, a.id) || (a.id < b.id ? -1 : 1); }), take = [], sum = 0, usd = 0, war = o.i === 0 ? W.filter(function (w) { return foe(s, w.id); }) : []; // müttefikimizin düşmanı olan ülkenin isteği dosyada kalır, oyuncuya sorulur
+        if (war.length) { W = W.filter(function (w) { return war.indexOf(w) < 0; }); if (!W.length) return; }
+        if (o.i === 0) W.forEach(function (w) { if (u + sum + w.a.rub <= o.cap + 1e-9 && ND.fxOk(s, { usd: usd + w.a.usd })) { take.push(w.id); sum += w.a.rub; usd += w.a.usd; } });
+        var z = ND.renewDo(s, W, take); if (war.length) d.ctx.ids = war.map(function (w) { return w.id; }); else gone(s, d); count(s, 'req', 1, sum); log(s, d.title + ': ' + z.ok.length + ' istek karşılandı' + (sum ? ', yılda ' + rub(sum) : '') + (z.down.length ? '; ekonomik ortaklığa inen: ' + z.down.map(function (id) { return CW.cname(s, id); }).join(', ') : '')); return;
       }
       var v = o.i === 0 ? Dp.draftCost(s, d.prop) : 0, dead = Dp.validate(s, d.prop); if (!dead && o.i === 0 && (u + v > o.cap + 1e-9 || foe(s, d.prop.from) || Dp.cuts(s, d.prop).length)) return; // yardımı küçülten istek oyuncuya sorulur
       if (!Dp.answer(s, d.id, !dead && o.i === 0).ok) return; gone(s, d); count(s, 'req', 1, v); log(s, d.title + ': ' + (dead ? 'teklif düştü' : o.i === 0 ? 'kabul edildi' + (v ? ', yılda ' + rub(v) : '') : 'reddedildi'));

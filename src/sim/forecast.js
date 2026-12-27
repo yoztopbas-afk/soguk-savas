@@ -102,7 +102,7 @@
     }).join(';');
   };
   F.nextRes = function (s) {
-    var W = CW.Warn, f = s.fx || {}, k = [s.seed, s.t, W.fcKey(s), f.auto, f.min, f.strat, (f.projects || []).length, s.econ.reserves, F.clauseKey(s), s.flags.importFreeze, (s.econ.debt || []).length, F.covert(s), CW.Loop ? CW.Loop.list(s).map(function (i) { return i.uid + i.st; }).join(',') : ''].join('|');
+    var W = CW.Warn, f = s.fx || {}, k = keyOf(s);
     if (next.key === k) return next.d;
     var c = W.leanClone(s), r0 = c.econ.reserves;
     c.rng = CW.hashStr('nx|' + s.seed + '|' + s.t) >>> 0; F.step(c, true); F.nextRuns = (F.nextRuns || 0) + 1;

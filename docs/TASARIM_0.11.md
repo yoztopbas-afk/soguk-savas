@@ -285,6 +285,7 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 ### 13.2a Taslakta tam karşılık (düzeltme, 27 Aralık 2026)
 - Statü istenen anlaşmada karşılık tam verilmelidir: tutar, ticaret düzeyi, faiz, vade ve süre istenenden kötü olamaz; madde hemen başlar ve şarta bağlı olmaz. Eksik olan taslakta yazılır.
 - Böyle imzalanan karşılık da söz sayılır. Söz, istenen süre dolunca tutulmuş olur.
+- Statüden önceki iki yılda ayrı anlaşmayla verilen kredi, silah ve geniş ticaret de sözdür. Kısa süreli ya da pahalı faizli olan isteği karşılamış sayılmaz.
 
 ### 13.4 On yıllık yenileme ve ret hafızası (karar, 27 Aralık 2026)
 - Muhtaç olmayan stratejik ortak ve müttefik on yılda bir yeni bir şey ister. Hepsi yılda en çok bir dosyada, toplam bedeliyle gelir; istek kuralına girer. Karşılanmayan ülke kalma ihtimaline göre ya sürdürür ya ekonomik ortaklığa iner.

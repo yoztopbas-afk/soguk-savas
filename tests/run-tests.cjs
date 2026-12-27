@@ -3221,7 +3221,7 @@ T('V0.11.2 bizim ihtiyacımız arttıkça istek büyür', () => {
 });
 T('V0.11.2 istek karşılanınca ortaklık kurulur; karşılıksız teklif geri çevrilir ve cezası yoktur', () => {
   const N = CW.Needs, D = CW.Diplomacy, s = oz(); serb(s, 'EGY', 'econ'); bagla(s, 'EGY'); s.countries.EGY.goals = { sig: 'x', list: [['industry', 1]] }; s.econ.reserves = 5000; const tr = s.rel.EGY.SU.trust, mem = s.memory.length, r0 = D.proposeStatus(s, 'EGY', 'strategic'), same = s.rel.EGY.SU.trust === tr && s.memory.length === mem && s.countries.EGY.flags.stRej_strategic === undefined;
-  const n = CW.Loop.list(s).length, r = N.propose(s, 'EGY', 'strategic'); return { ok: !r0.ok && /istiyor/.test(r0.msg) && same && r.ok && s.countries.EGY.suStatus === 'strategic' && CW.Loop.list(s).length === n + 1 && N.promised(s, 'EGY').length === 1, info: r.msg };
+  const n = CW.Loop.list(s).length, r = N.propose(s, 'EGY', 'strategic'); return { ok: !r0.ok && /istiyor/.test(r0.msg) && same && r.ok && s.countries.EGY.suStatus === 'strategic' && CW.Loop.list(s).length === n + 1 && N.promised(s, 'EGY').length === 2 && s.needs.c.EGY.pr[0].uid !== undefined && s.needs.c.EGY.pr[1].k === 'trade', info: r.msg };
 });
 T('V0.11.2 söz: yarıda bırakılan inşaat ve erken feshedilen anlaşma güven kaybettirir, biten iş tutulmuş söz sayılır', () => {
   const N = CW.Needs, mk = k => { const s = oz(); serb(s, 'EGY', 'econ'); bagla(s, 'EGY'); s.countries.EGY.goals = { sig: 'x', list: [[k, 1]] }; s.econ.reserves = 5000; const r = N.propose(s, 'EGY', 'strategic'); return { s, r, p: N.promised(s, 'EGY')[0], t: s.rel.EGY.SU.trust }; };
@@ -3288,6 +3288,28 @@ T('V0.11.2 halkın isteği raf eksiğinin gerçek sebebini söyler', () => {
   const s = oz(), e = s.econ, S = CW.Society, w = (P) => { e.shortParts = Object.assign({ money: 0, food: 0, goods: 0, variety: 0, metal: 0 }, P); e.shortage = CW.sum(Object.values(e.shortParts)); return S.shortWhy(e)[2]; };
   const v = w({ variety: 0.14 }), m = w({ money: 0.2, variety: 0.05 }), g = w({ goods: 0.2 }), f = w({ food: 0.2 }), k = w({ metal: 0.15 });
   return { ok: /Çeşit/.test(v) && /kuyruk yok/.test(v) && !/para var/.test(v) && /para var/.test(m) && !/kuyruk yok/.test(m) && /Enerji/.test(g) && /gıda/.test(f) && /Metal/.test(k), info: v };
+});
+T('V0.11.2 söz: karşılığı önce ayrı anlaşmalarla verip ortaklıktan sonra feshetmek sözden kaçırmaz; süresi dolan söz tutulmuş sayılır', () => {
+  const N = CW.Needs, D = CW.Diplomacy, s0 = oz(); let n = 0, kac = 0, cez = 0, tut = 0; const ad = [];
+  Object.keys(s0.countries).forEach(id => { if (n >= 5 || N.out(s0, id) || !s0.countries[id].alive || N.needy(s0, id)) return;
+    const kur = () => { const s = oz(), ids = []; s.rel[id].SU.trust = 60; for (let i = 0; i < 4; i++) { const a = N.ask(s, id, 'econ'); if (!a || !a.cl) break; const r = D.propose(s, { parties: ['SU', id], months: 120, name: '', clauses: [CW.deep(a.cl)] }); if (!r.ok) return null; ids.push(r.treaty); } if (!ids.length || N.ask(s, id, 'econ') && N.ask(s, id, 'econ').cl || !N.propose(s, id, 'econ', true).ok) return null; return { s, ids }; };
+    if (s0.countries[id].suStatus !== 'none') return; const x = kur(); if (!x) return; n++; ad.push(id); const pr = x.s.needs.c[id].pr || []; if (!x.ids.every(t => pr.some(p => p.tid === t))) kac++;
+    x.s.t++; const g = x.s.rel[id].SU.trust; D.cancel(x.s, x.ids[0]); if (x.s.needs.c[id].brk && x.s.rel[id].SU.trust < g) cez++;
+    const y = kur(); y.s.t += 121; N.cancelled(y.s, y.s.treaties.find(t => t.id === y.ids[0])); if (!y.s.needs.c[id].brk) tut++; });
+  return { ok: n >= 2 && kac === 0 && cez === n && tut === n, info: ad.join(',') + ': söz kaçan ' + kac + ', ceza ' + cez + '/' + n + ', süresi dolan cezasız ' + tut + '/' + n };
+});
+T('V0.11.2 pazarlık: on iki aylık ayrı ticaret, kredi ya da silah anlaşması isteği kapatmaz', () => {
+  const N = CW.Needs, D = CW.Diplomacy, s0 = oz(); let n = 0, kac = 0; const k = {};
+  Object.keys(s0.countries).forEach(id => { if (n >= 6 || N.out(s0, id)) return; const a = N.ask(s0, id, 'econ'); if (!a || !a.cl || (k[a.k] || 0) >= 3) return; const s = oz(), r = D.sign(s, { parties: ['SU', id], months: 12, name: '', clauses: [CW.deep(a.cl)] }, null, 1); if (!r.ok) return; n++; k[a.k] = (k[a.k] || 0) + 1; const b = N.ask(s, id, 'econ'); if (!b || b.k !== a.k) kac++; });
+  return { ok: n >= 3 && kac === 0, info: JSON.stringify(k) + ' kaçan ' + kac };
+});
+T('V0.11.2 tahmin: mal sözleşmesi yapılınca üst çubuktaki aylık döviz tahmini yenilenir', () => {
+  const s = oz(), F = CW.Forecast, N = CW.Needs; F.reset(); const a = F.nextRes(s); s.needs = s.needs || { c: {} }; s.needs.c.FIN = Object.assign(s.needs.c.FIN || { v: 0 }, { deal: { k: 'fuel', usd: 120, end: s.t + 60 } }); const b = F.nextRes(s); F.reset(); const c = F.nextRes(s); return { ok: b < a && b === c, info: a.toFixed(1) + ' → ' + b.toFixed(1) };
+});
+T('V0.11.2 kural: yenilemede müttefikimizle savaşan ülke dosyada oyuncuya kalır, ötekiler işlenir', () => {
+  const s = oz(), N = CW.Needs, O = CW.Orders; s.decisions = []; s.crisis = null; s.econ.reserves = 9000; const ids = ['IND', 'IDN', 'BRA', 'CHL', 'SYR'].filter(i => s.countries[i] && s.countries[i].alive); ids.forEach(i => { serb(s, i, 'strategic'); s.needs.c[i] = Object.assign(s.needs.c[i] || { v: 0 }, { rn: s.t - 130 }); });
+  const W = N.renewList(s, { ids }).map(w => w.id), D = W[0], eski = O.foe; O.foe = (x, i) => i === D ? { w: 'w', txt: 'deneme' } : null; CW.Events.queue(s, 'need_renew', { ids: W }); let info; try { const on = CW.Rules.set(s, 'req', 500, 0); CW.Rules.month(s); const d = s.decisions.find(x => x.ev === 'need_renew'); info = [W.length, d && d.ctx.ids.join(','), s.needs.c[D].rn < s.t, W.slice(1).every(i => s.needs.c[i].rn === s.t), on && on.ok]; O.foe = () => null; CW.Rules.month(s); info.push(!s.decisions.some(x => x.ev === 'need_renew')); } finally { O.foe = eski; }
+  return { ok: W.length >= 2 && info[1] === D && info[2] && info[3] && info[5], info: info.join(' ') };
 });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
