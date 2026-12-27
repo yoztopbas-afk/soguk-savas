@@ -3400,6 +3400,13 @@ T('V0.11.3 yüksek savunma: fark ek vergiyle tüketimden karşılanır, harcama 
   const E = CW.Economy, e = { gdp: 100, P: 1, policy: { defense: 0.13 }, shortage: 0.2 }; for (let i = 0; i < 60; i++) E.fiscalStabilizer(e, { bal: -5 }); const a = e.defTax; e.policy.defense = 0.09; for (let i = 0; i < 60; i++) E.fiscalStabilizer(e, { bal: -5 }); const b = e.defTax; const z = { gdp: 100, P: 1, policy: { defense: 0.09 }, shortage: 0.2 }; for (let i = 0; i < 24; i++) E.fiscalStabilizer(z, { bal: -5 });
   return { ok: Math.abs(a - 0.04) < 1e-6 && b === 0 && !z.defTax, info: [a, b, z.defTax].join(' ') };
 });
+T('V0.11.3 refah zaferi: iki taraf aynı kalemlerle ölçülür, özgürlük şart değildir; 120 ay önde kalınca kazanılır, eksikler yazar, sonra devam edilir', () => {
+  const W = CW.Welfare, V = CW.Victory, s = oz(), h = JSON.stringify(s), v = W.view(s), p0 = V.paths(s).find(p => p.id === 'v_welf'), saf = h === JSON.stringify(s); const top = CW.sum(v.rows, r => r.max);
+  const uy = Object.values(s.countries).filter(c => c.suStatus === 'satellite'); s.t = 300; s.decisions = []; s.crisis = null; s.econ.catchRatio = 1; s.us.unemp = 0.1; s.us.infl = 0.1; s.us.approval = 0.2; s.satisfaction = 72; s.econ.shortage = 0.03; s.econ.queue = 0; s.econ.inflAvg = 0; uy.forEach(c => { c.gdp = c.pop; }); s.vic.wfH = [];
+  s.vic.won = V.PATHS.map(p => p.id).filter(i => i !== 'v_welf'); let n = 0; while (s.phase === 'play' && n < 200) { s.satisfaction = 72; V.month(s); s.t++; n++; } const won = s.over && s.over.type === 'v_welf', dev = CW.Turn.continueAfter(s).ok && s.phase === 'play';
+  const z = oz(); z.satisfaction = 40; z.vic.wfH = []; W.month(z); const eksik = W.conds(z).filter(c => !c[0]).map(c => c[1]);
+  return { ok: saf && top === 100 && !p0.won && p0.miss.length > 0 && won && n === 120 && dev && s.laws.participation === 0 && eksik.some(x => /memnuniyet/.test(x)) && eksik.some(x => /refah puanımız/.test(x)), info: [saf, top, n, won, dev, eksik.join('; ')].join(' | ') };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

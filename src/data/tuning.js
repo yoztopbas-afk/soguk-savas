@@ -89,6 +89,8 @@
     reform: { settle: 36, slow: 0.15, w: { planning: 1, ownership: 1, prices: 1, foreigntrade: 0.5, agri: 0.5 }, fade: 0.98, eff: 0.008, effMax: 0.08, pain: 2.5, pow: 1.4, painMax: 32, social: 0.5, habit: 48, taken: 0.7 },
     // V0.11.3: savunma ek vergisi: başladığı pay, karşıladığı bölüm, aylık adım, devreye girdiği bütçe dengesi, yaşam standardına etkisi — KALİBRASYON
     defTax: { from: 0.09, cover: 1, step: 0.002, need: -0.01, ls: 2.2 },
+    // V0.11.3: refah karşılaştırması: kalem ağırlıkları, konut ve hizmette tam puan düzeyi, ABD'nin kapsayıcılığı, gereken memnuniyet — KALİBRASYON
+    welfare: { w: { live: 30, shelf: 15, serv: 30, calm: 10, mood: 10, free: 5 }, full: 1.5, usServ: 0.6, sat: 60 },
     lawBack: { lose: 1.3, calm: 0.5, power: 2 }, // V0.11.3: uygulanan düzenlemeyi geri çekmenin bedeli
     moral: { mid: 50, calm: 5, up: 25, down: 25, months: 36, prodUp: 0.08, prodDown: 0.03, tfp: 0.003, sci: 0.12, ctl: 8 }, // V0.11.3: çalışma isteği (Society.moral*): nötr memnuniyet, uçlara uzaklık, birikme süresi (ay), üretim payı, yıllık verim, bilim, kontrol puanı — KALİBRASYON
     usoil: { share: 0.6, months: 84 }, // V0.11.2: ABD'nin pahalı petrole uyumu: en çok bu payı, ortalama bu sürede (Moskova'nın petrol baskısındaki 0,6 tavanıyla aynı) — KALİBRASYON

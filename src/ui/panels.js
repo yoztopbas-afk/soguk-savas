@@ -61,7 +61,7 @@
   U.victoryBlock = function (s) {
     var V = CW.Victory; if (!V) return '';
     var h = '<h3>Zafer yolları</h3><table>' + V.paths(s).map(function (p) {
-      return '<tr><td><b>' + E(p.name) + '</b><div class="small muted">' + E(p.goal) + '</div>' + (!p.won && p.miss.length ? '<div class="small neg">Eksik: ' + E(p.miss.join('; ')) + '</div>' : '') + '</td><td class="r">' + (p.won ? 'Kazanıldı' : '%' + CW.fmt(p.prog * 100) + (p.need > 1 && p.months ? '<div class="small">' + p.months + '/' + p.need + ' ay</div>' : '')) + '</td></tr>';
+      return '<tr><td><b>' + E(p.name) + '</b><div class="small muted">' + E(p.goal) + '</div>' + (!p.won && p.miss.length ? '<div class="small neg">Eksik: ' + E(p.miss.join('; ')) + '</div>' : '') + (p.id === 'v_welf' ? U.welfTable(s) : '') + '</td><td class="r">' + (p.won ? 'Kazanıldı' : '%' + CW.fmt(p.prog * 100) + (p.need > 1 && p.months ? '<div class="small">' + p.months + '/' + p.need + ' ay</div>' : '')) + '</td></tr>';
     }).join('') + '</table><div class="small muted">Bir zafer gerçekleşince kampanya tarihin hükmüyle kapanır; dilersen devam edersin. Yenilgiler: Birliğin dağılması, nükleer savaş, iktidarın devrilmesi.</div>';
     var C = s.usc || {}, why = V.kgbCheck(s);
     h += '<h3>ABD iç durumu</h3><div>Aşama: <b>' + E(V.STAGES[C.stage || 0]) + '</b>' + (C.outcome ? ' · son kriz: ' + E(V.OUT[C.outcome][0]) : '') + '</div><div class="small muted">Zincir: ekonomik kriz (iki yıl daralma) → toplumsal huzursuzluk → siyasi kriz → bir yıl içinde sonuç (en olası reform; sağcı yönetim, ayrılık, dünyadan çekilme; iç savaş ancak güçlü örgütlü bir solla ve çok nadir).</div>';
@@ -327,6 +327,11 @@
   U.reformLine = function (s, L) {
     var v = CW.Reform.preview(s, L); if (!v.add) return ''; var d = v.pain - v.was, busy = v.now >= 1;
     return '<div class="' + (v.pain <= -10 ? 'warnline ' : 'muted ') + 'small">Geçiş sancısı: memnuniyet ' + CW.fmt(d, 1) + ' puan' + (busy ? ' (süren reformlarla toplam ' + CW.fmt(v.pain, 1) + ')' : '') + '; birkaç yılda söner. Verim kazancı yaklaşık ' + CW.fmt(Math.max(1, CW.Reform.months({ econ: { trans: v.now + v.add } }) / 12)) + ' yılda yerleşir.' + (v.pain <= -10 ? ' Araya zaman koymak ya da sosyal harcamayı artırmak sancıyı azaltır.' : '') + '</div>';
+  };
+  // V0.11.3: refah karşılaştırması, kalem kalem
+  U.welfTable = function (s) {
+    var v = CW.Welfare.view(s), f = function (x) { return CW.fmt(x, 1); };
+    return '<details><summary class="small">Refah puanı: biz ' + f(v.su) + ', ABD ' + f(v.us) + '</summary><table class="small"><tr><th></th><th class="r">Biz</th><th class="r">ABD</th><th class="r">En çok</th></tr>' + v.rows.map(function (r) { return '<tr><td>' + E(r.name) + '</td><td class="r ' + (r.su >= r.us ? 'pos' : '') + '">' + f(r.su) + '</td><td class="r">' + f(r.us) + '</td><td class="r muted">' + r.max + '</td></tr>'; }).join('') + '</table>' + (v.bloc ? '<div class="small muted">Kişi başı gelirimiz uydularımızın ortalamasının %' + CW.fmt(v.bloc * 100) + ' kadarı.</div>' : '') + '</details>';
   };
   U.lawBack = function (s, k) {
     var w = CW.Politics.withdrawInfo(s, k); if (!w) return '';

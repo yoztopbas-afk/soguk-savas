@@ -210,6 +210,7 @@
       us_collapse: ['ABD süper güç düzeninin çözülmesi', 'Washington; ekonomik bunalım, mali kriz, toplumsal çalkantı ve küresel nüfuz kaybını aynı anda yönetemedi. Amerikan düzeni geri dönülmez biçimde dağıldı ve Sovyetler Birliği dünyanın belirleyici gücü olarak kaldı.'],
       v_econ: ['Ekonomik zafer', 'Sovyet halkı beş yıldır Amerikalılardan daha yüksek bir kişi başı gelirle yaşıyor. Sosyalizmin üstünlüğü artık propaganda değil, istatistik. Dilerseniz devam edebilirsiniz.'],
       v_geo: ['Jeopolitik zafer', 'On yıl boyunca dünya ekonomisinin yarısından fazlası Moskova\'nın etki alanında kaldı. Dünyanın ağırlık merkezi kaydı. Dilerseniz devam edebilirsiniz.'],
+      v_welf: ['Refah zaferi', 'On yıl boyunca Sovyet yurttaşı, Amerikalıdan daha güvenceli ve daha hoşnut yaşadı: raflar dolu, konut ve hizmetler herkese açık. Soğuk Savaş füzelerle değil mutfakta ve mahallede kazanıldı. Dilerseniz devam edebilirsiniz.'],
       v_coex: ['Barış içinde bir arada yaşama', 'Silahlanma yarışı antlaşmalarla bitti ve on yıl boyunca gerilim düşük kaldı. Soğuk Savaş, kimse kazanmadan ama Birlik ayakta kalarak sona erdi. Dilerseniz devam edebilirsiniz.'],
       v_reform: ['Reform zaferi', 'Sovyetler Birliği köklü bir reformdan geçti ve dağılmadan yeni bin yıla girdi: gerçek tarihin 1991\'i bu dünyada yaşanmadı. Dilerseniz devam edebilirsiniz.'],
       v_retreat: ['ABD\'nin geri çekilmesi', 'Washington dünyadan çekildi; Batı ittifakı eski anlamını yitirdi. Moskova savaşmadan Soğuk Savaş\'ı kazandı. Dilerseniz devam edebilirsiniz.'],
@@ -221,7 +222,7 @@
     CW.hist(s, map[0] + '.', 5, 'politics'); s.over.hidx = s.history.length - 1; // V0.9: devam edilirse bu geçici kapanış kaydı kaldırılır
     if (CW.PlayLog) CW.PlayLog.end(s, type);
   };
-  T.CONTINUABLE = { us_collapse: true, us_eclipse: true, retire: true, v_econ: true, v_geo: true, v_coex: true, v_reform: true, v_retreat: true, us_civilwar: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
+  T.CONTINUABLE = { us_collapse: true, us_eclipse: true, retire: true, v_econ: true, v_geo: true, v_welf: true, v_coex: true, v_reform: true, v_retreat: true, us_civilwar: true }; // V0.8.1: Sovyet düzeninin çöküşü ve nükleer savaş geri dönülmezdir
   // V0.9: devam, geçici kapanışın bütün izlerini geri alır (tarihçe kaydı, dönem kapanış notu, dönem karnesi);
   // liderin dönemi kesintisiz sürer. Yaşanmış ABD sonları tekrar tetiklenmesin diye kaydedilir.
   T.continueAfter = function (s) {

@@ -1,8 +1,12 @@
 # Durum (STATUS) — V0.11.3 (geliştiriliyor)
 
+## V0.11.3, altıncı parça — 27 Aralık 2026 (`v0.11.3` dalında)
+
+Refah zaferi. V0.11.3'ün planlanan bölümleri bitti; oyuncu denemesi ve yayın onayı bekliyor. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
+
 ## V0.11.3, beşinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
 
-Washington'ın karşı atağı, zayıf savunmada kriz, reformun hızı, savunma ek vergisi. Kalan: refah zaferi (14.4). Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
+Washington'ın karşı atağı, zayıf savunmada kriz, reformun hızı, savunma ek vergisi. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
 
 ## V0.11.3, dördüncü parça — 27 Aralık 2026 (`v0.11.3` dalında)
 

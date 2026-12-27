@@ -332,8 +332,11 @@ Sorun: dışarıda harcanan para somut sonuç veriyor, içeride yalnızca bir y�
 - **Karar: özgürlükler zamanla olağan sayılır.** Basın, haklar ve katılımın memnuniyet katkısının büyük bölümü yıllar içinde söner.
 - **Karar: yüksek savunma devleti batırmaz, refahtan yer.** Olağanın (%9) üstündeki pay, bütçe açıksa ek vergiyle halkın tüketiminden karşılanır; harcama inince vergi kalkar.
 
-### 14.4 Refah zaferi (en son)
-- Karar: 14.1 ve 14.2 oturduktan sonra eklenir. Sabit sayı yerine duruma bakar: ABD ve kendi blokumuzla kıyaslanır. İdeolojik reform şart koşulmaz ve koşulları sabit fiyatla imkânsız olmaz (raflar bugün en çok %86-89 dolar).
+### 14.4 Refah zaferi (karar, 27 Aralık 2026)
+- **Karar:** halkın refahında ABD'yi geçip 10 yıl önde kalan oyuncu kazanır. İdeolojik reform şart değildir.
+- İki süper güç aynı kalemler ve aynı ağırlıklarla puanlanır (toplam 100): gelir 30, konut-sağlık-eğitim-iş güvencesi 30, raflar 15, fiyat istikrarı ve huzur 10, halkın hoşnutluğu 10, özgürlükler 5. ABD'nin krizi puanını düşürür.
+- Ayrıca memnuniyet en az 60, kişi başı gelir uydularımızın ortalamasının üstünde olmalıdır. Puan ve memnuniyet 12 aylık ortalamadır; tek kötü ay süreyi sıfırlamaz.
+- Zafer yolları ekranında iki tarafın puanı kalem kalem görünür.
 
 ### 14.5 Ölçüm
 - Aynı kayıttan memnuniyeti düşük, olağan ve yüksek üç oyun: ekonomi, bilim ve kontrol belirgin ayrışır.

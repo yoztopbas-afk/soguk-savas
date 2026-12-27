@@ -40,6 +40,8 @@
       prog: function (s) { return CW.clamp(CW.Economy.catchNow(s), 0, 1); }, ok: function (s) { return CW.Economy.catchNow(s) >= 1; } },
     { id: 'v_geo', name: 'Jeopolitik zafer', need: 120, goal: 'Dünya ekonomisinin yarısından fazlasını 10 yıl Moskova\'nın etki alanında tutmak',
       prog: function (s) { return CW.clamp(V.worldShare(s) / 0.5, 0, 1); }, ok: function (s) { return V.worldShare(s) >= 0.5; } },
+    { id: 'v_welf', name: 'Refah zaferi', need: 120, goal: 'Halkın refahında ABD\'yi geçmek ve 10 yıl önde kalmak: memnuniyet 60\'ın, kişi başı gelir uydularımızın ortalamasının üstünde. İdeolojik reform şart değildir',
+      prog: function (s) { return CW.Welfare.prog(s); }, miss: function (s) { return CW.Welfare.conds(s).filter(function (c) { return !c[0]; }).map(function (c) { return c[1]; }); }, ok: function (s) { return CW.Welfare.ok(s); } }, // V0.11.3
     { id: 'v_coex', name: 'Barış içinde bir arada yaşama', need: 120, goal: 'Silah sınırlamasının son aşaması ve 10 yıl düşük gerilim (12 aylık ortalama 30 altı)',
       prog: function (s) { return CW.clamp(((s.flags.armsControl || 0) / 3) * 0.6 + CW.clamp((60 - s.tension) / 30, 0, 1) * 0.4, 0, 1); },
       ok: function (s) { return (s.flags.armsControl || 0) >= 3 && (s.vic.tens12 !== undefined ? s.vic.tens12 : s.tension) < 30; } }, // 12 aylık ortalama gerilim: tek bir krizin 10 yılı sıfırlamaması için
@@ -161,7 +163,7 @@
     var G = V.init(s);
     if (s.flags.sinoSplit) s.flags.sinoSplitEver = 1;
     G.tensH = (G.tensH || []).concat([Math.round(s.tension * 10) / 10]).slice(-12); G.tens12 = CW.sum(G.tensH, function (x) { return x; }) / G.tensH.length; // gerçek 12 aylık ortalama
-    V.retreatMonth(s);
+    CW.Welfare.month(s); V.retreatMonth(s);
     V.MS.forEach(function (m) {
       if (G.ms[m[0]]) return; var ok = false; try { ok = !!m[3](s); } catch (e) { ok = false; }
       if (ok && G.silent) G.ms[m[0]] = -1;
