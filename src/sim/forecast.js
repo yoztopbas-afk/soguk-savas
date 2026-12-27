@@ -102,7 +102,7 @@
     }).join(';');
   };
   F.nextRes = function (s) {
-    var W = CW.Warn, f = s.fx || {}, k = keyOf(s);
+    var W = CW.Warn, k = JSON.stringify([s.seed, s.t, s.econ, s.laws, s.pendingLaws, s.fx, s.needs, s.flags.importFreeze, CW.Loop ? CW.Loop.list(s) : 0]) + F.clauseKey(s) + F.covert(s); // üst çubuk sık çizilir: bütün durum yerine yalnız dövizi etkileyen bölümler
     if (next.key === k) return next.d;
     var c = W.leanClone(s), r0 = c.econ.reserves;
     c.rng = CW.hashStr('nx|' + s.seed + '|' + s.t) >>> 0; F.step(c, true); F.nextRuns = (F.nextRuns || 0) + 1;
