@@ -1,4 +1,4 @@
-# Durum (STATUS) — V0.11.2 (geliştiriliyor)
+# Durum (STATUS) — V0.11.3 (geliştiriliyor)
 
 ## V0.11.3, birinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
 
