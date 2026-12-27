@@ -314,7 +314,7 @@
       y53: { ITA_R: [0.37, 0.7], YEM_S: [0.95, 0.6], IND_G: [0.6, 0.4], HKG: [2.3, 3], JPN_O: [0.8, 0.8], IDN_P: [0.75, 0.4], PAN_K: [0.05, 0.2] },
       // Tarihî devirler: bu yıldan sonra koşulu tutarsa aylık olasılıkla
       dev: { ITA_R: [1954.8, 0.6], IND_G: [1961.95, 0.4], IDN_P: [1962.75, 0.3], MYS_B: [1963.7, 0.4], YEM_S: [1967.9, 0.4], JPN_O: [1972.35, 0.5], PAN_K: [1979.75, 0.3], HKG: [1997.5, 0.9] },
-      ic: { firm: [0.3, 0.7], dest: 3, ay: 12, bolMin: 0.08, bolMax: 0.6, yorgun: 0.5, ortakStab: 0.12, // bölünme: iki taraf da elindekini tutuyor, ikisinin de destekçisi var; ortak hükümet: ikisi de yorgun, dış destek zayıf
+      ic: { yakin: 3, yakinMax: 3, /* V0.11.4: komünist gücün komünist gerillaya yakınlığı (75 güvene denk) ve en yüksek desteği: silah ve ikmal, birlik göndermez */ firm: [0.3, 0.7], dest: 3, ay: 12, bolMin: 0.08, bolMax: 0.6, yorgun: 0.5, ortakStab: 0.12, // bölünme: iki taraf da elindekini tutuyor, ikisinin de destekçisi var; ortak hükümet: ikisi de yorgun, dış destek zayıf
         donBekle: 36, donStab: 0.4, donP: 0.12, donBit: 0.55, donYil: 8, birBekle: 60, birP: 0.12, birGuven: 25, birZayif: 0.25 } // donmuş çatışmanın yeniden alevlenmesi (yılda), sönmesi; iki parçanın birleşmesi
     },
     // --- V0.10: karar zincirleri (consequence.js) — KALİBRASYON ---

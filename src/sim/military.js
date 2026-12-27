@@ -340,7 +340,10 @@
     w.colTerr = t; w.stake = {}; w.stake[col.owner] = 25;
   };
   Mi.aiWar = function (s, c) {
-    if (CW.World.atWar(s, c.id) || c.stab < 0.4) return;
+    if (CW.World.atWar(s, c.id)) return;
+    // V0.11.4: çok istikrarsız ülkede devrimci gerilla. Önceden aşağıdaki "istikrar 0,4'ün altındaysa dön" satırından sonra durduğu için hiç çalışmıyordu
+    if (c.stab < 0.22 && c.left > 0.3 && c.gov !== 'communist' && CW.chance(s, 0.02)) return CW.Regime.civilWar(s, c);
+    if (c.stab < 0.4) return;
     CW.neighbors(s, c.id).forEach(function (n) {
       var R = s.countries[n]; if (!R || !R.alive || n === 'SU' || n === 'USA') return;
       if (CW.Statesmanship && CW.Statesmanship.nonaggression(s, c.id, n)) return;
@@ -350,14 +353,6 @@
       var tr = CW.Ties ? CW.Ties.trust(s, c.id, n) : 0; // V0.9: güven savaşı frenler, güvensizlik hızlandırır
       if (CW.chance(s, 0.006 * (h / 60) * CW.clamp(1 - tr / 60, 0.25, 2))) Mi.startWar(s, c.id, n, { terr: R.terr.slice(0, 1), ctrl0: 0.15, goal: CW.Land.aiGoal(s, c, R) });
     });
-    if (c.stab < 0.22 && c.left > 0.3 && c.gov !== 'communist' && CW.chance(s, 0.02)) {
-      var id = 'REB_' + c.id;
-      if (s.countries[id] && s.countries[id].alive) return;
-      s.countries[id] = { id: id, name: c.name + ' devrimci gerillaları', terr: [], region: c.region, gov: 'communist', eco: 0.8, gdp: 0.5, pop: 0.5, mil: Math.max(2, c.mil * 0.4), stab: 0.6, suStatus: 'none', leader: 'Gerilla önderliği', g: 0, left: 0.8, debt: 0, bases: [], flags: {}, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
-      s.rel[id] = { SU: { trust: 40, econ: 0, mil: 0, threat: 0 }, USA: { trust: -50, econ: 0, mil: 0, threat: 0 } };
-      var w = Mi.startWar(s, id, c.id, { type: 'civil', terr: c.terr.slice(0, 1), ctrl0: 0.2, name: c.name + ' İç Savaşı', insurgent: id });
-      w.goal = 'revolution';
-    }
   };
 
   // ---------- Nükleer kriz merdiveni ----------

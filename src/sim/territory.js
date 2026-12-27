@@ -244,7 +244,7 @@
     if (part && A >= I.dest && B >= I.dest && pos >= I.firm[0] && pos <= I.firm[1] && w.months >= I.ay) {
       var id = c.id + '_2', n = 2; while (s.countries[id]) id = c.id + '_' + (++n); var ad = L.name(s, part) + (r.gov === 'communist' ? ' Halk Cumhuriyeti' : ' Cumhuriyeti');
       var N = L.newState(s, { id: id, name: ad, parent: c.id, from: c.id, region: c.region, gov: r.gov, eco: r.eco, left: r.left, leader: r.leader, mil: r.mil * 0.6, rel: CW.deep(s.rel[r.id]) }, [part]);
-      if (N) { L.init(s).sp.push({ a: c.id, b: id, t: s.t }); s.pairs[CW.Diplomacy.pk(c.id, id)] = 70; c.stab = Math.max(c.stab, 0.3); return { k: 'bolunme', b: id, txt: nm + ' bölündü: ' + CW.ek(L.name(s, part), 'de') + ' ' + ad + ' kuruldu. İki tarafın da destekçisi vardı ve kimse ötekini sökemedi.' }; }
+      if (N) { L.init(s).sp.push({ a: c.id, b: id, t: s.t }); s.pairs[CW.Diplomacy.pk(c.id, id)] = 70; c.stab = Math.max(c.stab, 0.3); return { k: 'bolunme', b: id, txt: nm + ' bölündü: ' + ad + ' kuruldu. İki tarafın da destekçisi vardı ve kimse ötekini sökemedi.' }; }
     }
     if (A < I.dest && B < I.dest && (w.moraleA + w.moraleB) / 2 <= I.yorgun) {
       c.stab = CW.clamp(c.stab + I.ortakStab, 0.3, 0.9); c.left = CW.clamp((c.left + r.left) / 2, 0, 1); c.eco = CW.clamp((c.eco * 2 + r.eco) / 3, -1, 1); if (c.cp) c.cp.legal = true; c.flags = c.flags || {}; c.flags.ortak = s.t;
