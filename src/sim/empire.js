@@ -62,7 +62,7 @@
     return CW.clamp(base + (r.econ ? (s.us.contain || 0) * 0.04 : 0) - (r.repressed ? 0.15 : 0), 0, 1);
   };
   EM.insurgents = function (s) { return Object.values(s.reps).filter(function (r) { return r.status === 'member' && (r.resist || 0) > 0.15; }); };
-  EM.insCost = function (s) { return CW.sum(EM.insurgents(s), function (r) { return r.resist * Math.min(25, r.pop) * 0.04; }) * s.econ.P; };
+  EM.insCost = function (s) { return CW.sum(EM.insurgents(s), function (r) { return r.resist * Math.min(25, r.pop) * 0.04; }) * s.econ.P + CW.Land.garrison(s) * s.econ.P; };
 
   // Aylık
   EM.month = function (s) {

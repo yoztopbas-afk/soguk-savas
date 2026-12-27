@@ -10,7 +10,7 @@
     port: 'Süreli liman erişimi', support: 'Diplomatik destek', limit_cooperation: 'Askerî işbirliğinin sınırlandırılması',
     trade: 'Ticaret anlaşması', clearing: 'Ruble takas (ikili ödeme) anlaşması', credit: 'Kredi', aid: 'Ekonomik yardım', embargo_lift: 'Ambargonun kaldırılması', embargo: 'Ambargo',
     tech: 'Teknoloji transferi', mil_aid: 'Askerî yardım', security_guarantee: 'Güvenlik garantisi', nonaggression: 'Saldırmazlık', reduce_presence: 'Askerî desteğin azaltılması',
-    cultural: 'Kültürel değişim', concession: 'Siyasi taviz', territory: 'Toprak devri', base: 'Üs hakkı', ceasefire: 'Ateşkes', neutrality: 'Tarafsızlık', org_join: 'Kuruluşa üyelik', armscontrol: 'Silah kontrolü', status: 'Statü değişikliği'
+    cultural: 'Kültürel değişim', concession: 'Siyasi taviz', territory: 'Toprak devri', payment: 'Peşin ödeme (satın alma)', base: 'Üs hakkı', ceasefire: 'Ateşkes', neutrality: 'Tarafsızlık', org_join: 'Kuruluşa üyelik', armscontrol: 'Silah kontrolü', status: 'Statü değişikliği'
   };
   Dp.CONCESSIONS = { leftLegal: 'Komünist ve sol partilere yasakların gevşetilmesi', berlin: 'Berlin geçişlerinin kolaylaştırılması', recognize: 'Diplomatik tanıma', withdrawClaims: 'Toprak taleplerinden vazgeçilmesi', releasePOW: 'Esirlerin/ tutukluların serbest bırakılması', austriaNeutral: 'Avusturya\'nın tarafsızlık temelinde bağımsızlığı' };
 
@@ -33,7 +33,8 @@
       case 'reduce_presence': var w = s.wars.filter(function (x) { return x.id === c.war; })[0]; return n(c.from) + (w ? ', ' + CW.ek(w.name, 'e') + ' verdiği desteği azaltır' : ', bölgedeki askerî varlığını azaltır');
       case 'cultural': return n(c.from) + ' ↔ ' + n(c.to) + ': kültürel, bilimsel ve öğrenci değişimi';
       case 'concession': return n(c.from) + ': ' + (Dp.CONCESSIONS[c.kind] || c.kind) + (c.to && c.kind === 'recognize' ? ' (' + n(c.to) + ')' : '');
-      case 'territory': return n(c.from) + ' → ' + n(c.to) + ': toprak devri (' + c.terr + ')';
+      case 'territory': return CW.Land.owner(s, c.terr) === c.to && !c.executed ? n(c.from) + ', ' + CW.ek(CW.Land.name(s, c.terr), 'in') + ' ' + CW.ek(n(c.to), 'e') + ' ait olduğunu tanır' : n(c.from) + ' → ' + n(c.to) + ': toprak devri (' + CW.Land.name(s, c.terr) + ')';
+      case 'payment': return n(c.from) + ' → ' + n(c.to) + ': bir defada ' + CW.fmt(c.amt) + ' milyon $';
       case 'base': return n(c.from) + ', ' + CW.ek(n(c.to), 'e') + ' askerî üs hakkı verir';
       case 'ceasefire': var w2 = s.wars.filter(function (x) { return x.id === c.war; })[0]; return 'Ateşkes: ' + (w2 ? w2.name : c.war);
       case 'neutrality': return n(c.from) + ' askerî bloklardan ayrılıp tarafsızlık ilan eder';
@@ -115,7 +116,8 @@
           if (Dp.concDone(s, cl)) { v = -40; why = 'Bu taviz zaten verildi; tekrarının değeri yok'; }
         }
         break;
-      case 'territory': v = cl.from === xid ? -45 : 30; why = 'Toprak'; break;
+      case 'territory': return CW.Land.deal(s, cl, xid);
+      case 'payment': v = (cl.to === xid ? 1 : -1) * CW.Land.pay(s, cl.amt, xid); why = cl.to === xid ? 'Peşin ödeme' : 'Ödeme yükü'; break;
       case 'base': v = cl.from === xid ? (cl.to === 'SU' && CW.Needs ? CW.Needs.baseBonus(s, xid) : 0) - 15 - (nato ? 35 : 0) + s.rel[xid].USA.threat / 4 + rel.trust / 5 - (nonal ? 10 : 0) : 10; why = 'Egemenlik ve güvenlik'; break;
       case 'ceasefire': var w3 = s.wars.filter(function (x) { return x.id === cl.war; })[0];
         if (w3) { var sd = Dp.atWarSides(s, cl.war, xid), pos = CW.Military.position(w3); v = sd === 0 ? 5 : (sd > 0 ? (pos < 0.4 ? 22 : pos > 0.65 ? -18 : 6) : (pos > 0.6 ? 22 : pos < 0.35 ? -18 : 6)) + 10 * (w3.months > 24 ? 1 : 0); }
@@ -170,7 +172,7 @@
       draft.clauses.forEach(function (cl, i) {
         if (Dp.involved(cl).indexOf(xid) < 0 && !(cl.type === 'reduce_presence' || cl.type === 'ceasefire')) return;
         if ((cl.type === 'reduce_presence' || cl.type === 'ceasefire') && Dp.involved(cl).indexOf(xid) < 0 && !Dp.atWarSides(s, cl.war, xid) && !(draft.parties.indexOf(xid) >= 0)) return;
-        var r = Dp.value(s, cl, xid, draft.proposer, draft); items.push({ i: i, v: r.v, why: r.why }); total += r.v;
+        var r = Dp.value(s, cl, xid, draft.proposer, draft); items.push({ i: i, v: r.v, why: r.why, paz: r.paz }); total += r.v;
         // V0.10: hedefle çatışan madde güven ne olursa olsun ağır eksi alır (CW.Goals)
         var gf = CW.Goals && cl.type !== 'org_maintain' && r.why !== 'Mevcut hak; yeni taviz değildir' ? CW.Goals.fit(s, xid, cl) : null; if (gf) { items.push({ i: i, v: gf.v, why: gf.why, goal: gf.k }); total += gf.v; }
       });
@@ -181,7 +183,7 @@
       if (draft.clauses.some(function (c) { return c.type === 'credit' && c.from === xid && c.to === 'SU'; })) { var rt = s.econ.rating === undefined ? 70 : s.econ.rating; if (rt < 70) { items.push({ i: -1, v: -(70 - rt) / 2.5, why: 'SSCB\'nin kredi notu ' + CW.fmt(rt) + '/100 (ödeme geçmişi)' }); total -= (70 - rt) / 2.5; } }
       var rc = Dp.recent(s, xid, 24); if (rc >= 2) { items.push({ i: -1, v: -4 * (rc - 1), why: 'Kısa sürede çok sayıda anlaşma (' + rc + '): yeni imzanın değeri düşük' }); total -= 4 * (rc - 1); }
       var per = {}; items.forEach(function (it) { if (it.i >= 0) per[it.i] = (per[it.i] || 0) + it.v; });
-      var rejected = Object.keys(per).filter(function (k) { return per[k] < Dp.HARD_NO; }).map(Number);
+      var rejected = Object.keys(per).filter(function (k) { return per[k] < Dp.HARD_NO && !items.some(function (it) { return it.i === +k && it.paz; }); }).map(Number);
       var accept = total >= 0 && !rejected.length && items.length > 0;
       var counter = null;
       if (!accept && total > -35 && !rejected.length) {
@@ -214,6 +216,8 @@
       else if (cl.type === 'concession') v = cl.from === 'SU' ? 10 : -14;
       else if (cl.type === 'nonaggression') v = 2;
       else if (Dp.involved(cl).indexOf('USA') < 0) return;
+      else if (cl.type === 'territory') { var ld = CW.Land.deal(s, cl, 'USA'); items.push({ i: i, v: ld.v, why: ld.why }); total += ld.v; return; }
+      else if (cl.type === 'payment') v = (cl.to === 'USA' ? 1 : -1) * CW.Land.pay(s, cl.amt, 'USA');
       else v = -12;
       items.push({ i: i, v: v, why: 'ABD çıkarları' }); total += v;
     });
@@ -237,7 +241,8 @@
         case 'embargo_lift': v += cl.to === 'SU' ? 10 : -3; break;
         case 'base': v += give ? -10 : 12; break;
         case 'org_join': v += 8; break;
-        case 'territory': v += give ? -40 : 30; break;
+        case 'territory': v += give ? -40 : CW.Land.owner(s, cl.terr) === 'SU' ? 8 : 30; break;
+        case 'payment': v += (give ? -1 : 1) * cl.amt / 100; break;
         case 'armscontrol': v += 8; break;
         default: v += 0;
       }
@@ -257,7 +262,7 @@
     for (var i = 0; i < draft.clauses.length; i++) {
       var c = draft.clauses[i];
       if (!c || !Dp.TYPES[c.type]) return 'Geçersiz madde';
-      if (['trade', 'clearing', 'credit', 'aid', 'tech', 'mil_aid', 'security_guarantee', 'base', 'cultural', 'nonaggression', 'status'].indexOf(c.type) >= 0 && (!c.from || !c.to)) return 'Madde için gönderen ve alıcı gerekli';
+      if (['trade', 'clearing', 'credit', 'aid', 'tech', 'mil_aid', 'security_guarantee', 'base', 'cultural', 'nonaggression', 'status', 'territory', 'payment'].indexOf(c.type) >= 0 && (!c.from || !c.to)) return 'Madde için gönderen ve alıcı gerekli';
       if (c.phase !== undefined && !(num(c.phase, 0, 600) && Math.round(c.phase) === c.phase)) return 'Madde başlangıç ayı 0–600 arasında tam sayı olmalı';
       if (+draft.months > 0 && (c.phase || 0) >= +draft.months) return 'Madde başlangıcı (' + (c.phase || 0) + '. ay), anlaşmanın bitişinden (' + draft.months + '. ay) önce olmalı; son ayda yeni yükümlülük başlayamaz.';
       if (c.type === 'mil_aid' && c.amt !== undefined && !num(c.amt, 1, 5000)) return 'Askerî yardım tutarı 1–5000 arasında olmalı';
@@ -273,7 +278,8 @@
       if ((c.from && draft.parties.indexOf(c.from) < 0) || (c.to && draft.parties.indexOf(c.to) < 0 && c.type !== 'embargo')) return 'Madde tarafları anlaşma tarafı değil: ' + Dp.clauseText(s, c);
       if ((c.type === 'base' || c.type === 'security_guarantee') && Dp.neutral(s.countries[c.from])) return 'Tarafsızlık bu askerî yükümlülüğe izin vermiyor';
       if (c.type === 'credit' && c.from === 'SU' && s.econ.reserves < 0) return 'Rezervler negatif';
-      if (c.type === 'territory' && s.terr[c.terr] !== c.from) return 'Devredilen bölge tarafın elinde değil';
+      if (c.type === 'payment') { if (!num(c.amt, 1, 5000)) return 'Peşin ödeme 1–5000 milyon $ olmalı'; if (c.from === 'SU' && s.econ.reserves < c.amt) return 'Döviz yetmiyor: ' + CW.fmt(c.amt) + ' milyon $ gerekli, rezerv ' + CW.fmt(s.econ.reserves) + ' milyon $'; }
+      if (c.type === 'territory') { var ow = CW.Land.owner(s, c.terr), le = CW.Land.at(s, c.terr); if (ow !== c.from && !(ow === c.to && le && le.asil === c.from && !le.riza)) return 'Devredilen bölge tarafın elinde değil'; var fx = CW.Land.fixed(s, c.terr, c.from); if (fx) return fx; }
     }
     return Dp.integrityValidation ? Dp.integrityValidation(s, draft) : null;
   };
@@ -337,7 +343,7 @@
     var veto = Dp.runtimeVeto && Dp.runtimeVeto(s,t,c); if (veto) { Dp.failClause(s,t,c,veto); return; }
     if (!c.executed && Dp.supersede(s, t, c)) return;
     c.live = true;
-    if (c.executed && ['credit', 'tech', 'concession', 'territory', 'ceasefire', 'neutrality', 'org_join', 'reduce_presence', 'armscontrol', 'cultural', 'status'].indexOf(c.type) >= 0) return;
+    if (c.executed && ['credit', 'tech', 'concession', 'territory', 'payment', 'ceasefire', 'neutrality', 'org_join', 'reduce_presence', 'armscontrol', 'cultural', 'status'].indexOf(c.type) >= 0) return;
     c.executed = true;
     if (CW.Statesmanship) CW.Statesmanship.startClause(s, t, c);
     var X = s.countries[c.to], F = s.countries[c.from];
@@ -363,7 +369,8 @@
         if (c.kind === 'austriaNeutral' && s.countries.AUT) { s.flags.austriaFree = s.t; var A = s.countries.AUT; A.name = 'Avusturya'; A.stab += 0.15; }
         if (c.kind === 'recognize' && c.to) CW.remember(s, c.to, c.from, 'treaty', 10, CW.cname(s, c.from) + ' bizi tanıdı');
         break;
-      case 'territory': CW.Military.transfer(s, c.terr, c.to, 'anlaşma', 'ilhak'); break;
+      case 'territory': CW.Land.cede(s, c); break;
+      case 'payment': if (c.from === 'SU') s.econ.reserves -= c.amt; else if (F && c.from !== 'USA') F.debt = (F.debt || 0) + c.amt; if (c.to === 'SU') s.econ.reserves += c.amt; else if (X && c.to !== 'USA') X.debt = Math.max(0, (X.debt || 0) - c.amt); break;
       case 'base': if (F && Dp.neutral(F)) { c.broken = true; c.live = false; CW.note(s, 'diplomacy', 'Üs hakkı yürürlüğe girmedi', F.name + ' tarafsızlık yükümlülüğü taşıyor: ' + t.name, 'treaties'); break; } if (X && F && F.bases.indexOf(c.to) < 0) F.bases.push(c.to); if (c.to === 'SU' && F.region === 'americas') CW.Military.crisisCheck(s, 'base_' + c.from); break;
       case 'ceasefire': var w = s.wars.filter(function (x) { return x.id === c.war; })[0]; if (w && w.active) CW.Military.endWar(s, w, 'ceasefire'); break;
       case 'neutrality': Dp.startNeutral(s, t, F); break;
@@ -559,6 +566,7 @@
       if (CW.neighbors(s, c.id).indexOf('SU') >= 0 && r.threat > 25 && c.suStatus === 'none') tpl.push(['troops', 1 + r.threat / 30]);
       if (r.trust > 55 && c.suStatus !== 'satellite' && Dp.membership(s, 'COMECON', c.id).canJoin && c.gov === 'communist') tpl.push(['joincomecon', 1.5]);
       if (s.flags['claims_' + c.id]) tpl.push(['claims', 3]);
+      if (CW.Land.wants(s, c)) tpl.push(['toprak', 2]);
       tpl = tpl.filter(function (x) { return !Dp.refused(s, c, x[0]); }); // V0.11.2: reddedilen istek koşullar değişmeden dönmez
       tpl.forEach(function (x) { cands.push({ c: c, kind: x[0], w: x[1] * (0.5 + Math.sqrt(c.gdp) / 15) }); });
     });
@@ -591,6 +599,7 @@
       case 'joincomecon': title = c.name + ' Comecon\'a katılmak istiyor'; text = c.name + ' sosyalist ekonomik entegrasyona katılmak için başvurdu. Üyelik ticaret ve yardım yükümlülükleri getirir.'; cl = [{ type: 'org_join', from: id, org: 'COMECON' }, { type: 'aid', from: 'SU', to: id, amt: Math.min(200, amt) }]; break;
       case 'claims': title = c.name + ' toprak taleplerinden vazgeçilmesini istiyor'; text = c.name + ', Moskova\'nın geçmişteki toprak taleplerinden resmen vazgeçmesi hâlinde ilişkileri normalleştirmeye hazır. Bu, mevcut ittifaklarını kendiliğinden değiştirmez.'; cl = [{ type: 'concession', from: 'SU', to: id, kind: 'withdrawClaims' }, { type: 'trade', from: 'SU', to: id, lvl: 1 }]; break;
     }
+    if (kind === 'toprak') { var lid = CW.Land.wants(s, c); if (lid) { title = c.name + ' ' + CW.ek(CW.Land.name(s, lid), 'i') + ' istiyor'; text = c.name + ' ' + CW.ek(CW.Land.name(s, lid), 'in') + ' kendisine ait olduğunu söylüyor ve ödeme karşılığında devrini öneriyor. Kabul ordu ve sert kanadı kızdırır, ilişkiyi belirgin iyileştirir; ret talebi ortadan kaldırmaz.'; cl = [{ type: 'territory', from: 'SU', to: id, terr: lid }, { type: 'payment', from: id, to: 'SU', amt: Math.min(3000, Math.max(100, Math.round(c.gdp * 8 / 50) * 50)) }, { type: 'nonaggression', from: 'SU', to: id }]; } }
     if (!cl.length) return;
     if (!c.alive || (c.reqCd && s.t < c.reqCd) || s.decisions.some(function (d) { return d.prop && d.prop.from === id; })) return;
     var draft = { parties: ['SU', id], clauses: cl, months: 60, proposer: id, from: id, kind: kind };

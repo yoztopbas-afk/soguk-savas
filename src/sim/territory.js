@@ -117,7 +117,7 @@
   L.move = function (s, id, to, o) {
     o = o || {}; var r = L.reg(id), from = L.owner(s, id); if (from === undefined || from === to || !s.countries[to] || !s.countries[to].alive && to !== 'SU') return false; if (r && !T().rg[id]) return false;
     var pe = L.at(s, id), t = L.terr(id), home = pe && !pe.kol ? pe.asil : from, nm = L.name(s, id), first = !r && (id === CW.Military.homeTerr(to) || !L.pieces(s, to).length), x = take(s, id), F = s.countries[from], X = s.countries[to];
-    var st = to === home || r && s.terr[t] === to ? 'butun' : o.st || 'isgal', e = { st: st, from: from, asil: st === 'butun' ? to : home, t: s.t }; if (o.why) e.why = o.why; if (o.rep) e.rep = o.rep;
+    var st = to === home || r && s.terr[t] === to ? 'butun' : o.st || 'isgal', e = { st: st, from: from, asil: st === 'butun' ? to : home, t: s.t }; if (o.why) e.why = o.why; if (o.rep) e.rep = o.rep; if (o.tam) e.tam = 1;
     if (!r) {
       var plain = first && st === 'butun' || (pe ? pe.pl0 === to : false); // ana toprağı ya da ilk toprağı: olağan sahiplik, kayıt tutulmaz
       s.terr[id] = to; if (F) F.terr = F.terr.filter(function (k) { return k !== id; }); X.terr.push(id); if (s.colonies[id]) delete s.colonies[id];
@@ -162,6 +162,7 @@
     var e = L.at(s, id), r = L.reg(id), h = T().hiz, P = [], add = function (t, v) { if (Math.abs(v) >= 0.01) P.push([t, v]); }, c = s.countries[e.o], from = e.asil, F = s.countries[from]; add('Zaman', h.taban);
     if (r && r.kid === e.o && (r.tur === 'talep' || r.tur === 'eski')) add('Eski bağ', h.eski);
     var tr = 0; if (e.o === 'SU') tr = s.rel[from] ? s.rel[from].SU.trust : 0; else if (e.o === 'USA') tr = s.rel[from] ? s.rel[from].USA.trust : 0; else if (CW.Ties && F) tr = CW.Ties.trust(s, from, e.o) || 0; add('Halkın yakınlığı', CW.clamp(tr / 100, -1, 1) * h.bag);
+    if (e.riza) add('Anlaşmayla geçti', T().hizRiza); if (e.tam) add('Tam ilhakın direnişi', T().hizTam);
     if (F && c && e.o !== 'SU' && (F.gov === 'communist') === (c.gov === 'communist')) add('Benzer yönetim', h.rejim);
     var stab, yat, ref; if (e.o === 'SU') { var q = s.reps[e.rep] || s.reps.R_MOS; stab = CW.clamp(q.sat / 100, 0, 1); yat = CW.clamp((q.invest || 0) * 0.5 + (CW.HomeInv && s.loop ? s.loop.inv.filter(function (i) { return i.r === q.id && i.st !== 'gone' && s.t - i.t < 120; }).length * 0.25 : 0), 0, 1); ref = CW.clamp((q.wealth - 0.5) * 2, -1, 1); }
     else if (e.o === 'USA') { stab = 0.65; yat = 0.6; ref = 0.6; } else { stab = c ? c.stab : 0.3; yat = CW.clamp((c && c.g || 0) / 0.05, 0, 1); ref = c && F && F.pop && F.alive ? CW.clamp((c.gdp / Math.max(0.1, c.pop)) / Math.max(0.05, F.gdp / Math.max(0.1, F.pop)) - 1, -1, 1) : 0; }
@@ -174,15 +175,18 @@
     var F = e.asil; if (s.countries[F] && s.countries[F].alive && F !== e.o) CW.remember(s, F, e.o, 'annex', -12, L.name(s, id) + ' ilhak edildi'); if (e.o === 'SU') CW.tens(s, 2);
     CW.hist(s, CW.cname(s, e.o) + ' ' + CW.ek(L.name(s, id), 'i') + ' ilhak ettiğini açıkladı; ' + CW.cname(s, F) + ' tanımıyor.', 2, 'world');
   };
+  // Rızasız alınmış bölgeyi elde tutmanın SSCB'ye yıllık gideri (milyar ₽, sabit fiyat); işgal ayrıca her ay kayıp verdirir
+  L.garrison = function (s) { var g = T().garnizon; return CW.sum(L.list(s), function (x) { if (x.o !== 'SU' || x.st === 'butun' || x.e.riza) return 0; var z = L.size(s, x.id); return (z.p + z.hp) * g[x.st]; }); };
   L.month = function (s) {
     var l = L.init(s), ids = Object.keys(l.r), i, e, id;
     for (i = 0; i < ids.length; i++) {
       id = ids[i]; e = l.r[id]; if (!e || e.st === 'butun' || e.kol) continue; if (!s.countries[e.o] || !s.countries[e.o].alive && e.o !== 'SU') continue;
+      if (e.o === 'SU' && e.st === 'isgal' && !e.riza) { var gz = L.size(s, id); s.counters.insCas = (s.counters.insCas || 0) + (gz.p + gz.hp) * T().kayip; }
       var v = L.speed(s, id).v; e.pr = CW.round(CW.clamp((e.pr || 0) + v / T().ay[e.st], 0, 1), 5);
-      if (e.pr >= 1) { if (e.st === 'isgal') { L.stage(s, id, 'ilhak'); react(s, id, e); } else { var nm = L.name(s, id), ow = e.o; L.stage(s, id, 'butun'); CW.hist(s, nm + ' ' + CW.ek(CW.cname(s, ow), 'e') + ' bütünleşti.', 1, 'world'); if (ow === 'SU') CW.note(s, 'politics', nm + ' bütünleşti', 'Bölge artık tam verim veriyor.', 'politics'); } }
+      if (e.pr >= 1) { if (e.st === 'isgal') { L.stage(s, id, 'ilhak'); if (!e.riza) react(s, id, e); } else { var nm = L.name(s, id), ow = e.o; L.stage(s, id, 'butun'); CW.hist(s, nm + ' ' + CW.ek(CW.cname(s, ow), 'e') + ' bütünleşti.', 1, 'world'); if (ow === 'SU') CW.note(s, 'politics', nm + ' bütünleşti', 'Bölge artık tam verim veriyor.', 'politics'); } }
       else if (e.st === 'ilhak' && v < 0 && !e.pr && s.t - e.t > 24 && L.roll(s, 'isyan' + id) < T().isyan) { L.stage(s, id, 'isgal'); var B = s.countries[e.o]; if (B && e.o !== 'SU') B.stab = Math.max(0.05, B.stab - T().isyanStab); CW.hist(s, CW.ek(L.name(s, id), 'de') + ' ayaklanma: ' + CW.ek(CW.cname(s, e.o), 'in') + ' yönetimi yeniden askerî işgale döndü.', 2, 'world'); if (e.o === 'SU') CW.note(s, 'politics', CW.ek(L.name(s, id), 'de') + ' ayaklanma', 'Baskı ve yoksulluk bütünleşmeyi geri aldı; bölge yeniden askerî yönetimde.', 'politics', true); }
     }
-    if (l.h) dev(s); if (l.fr.length) frozen(s); if (l.sp.length) reunite(s);
+    if (l.h) dev(s); if (l.fr.length) frozen(s); if (l.sp.length) reunite(s); if (L.table) L.table(s);
   };
 
   // ---------- 1953 düzeni ve tarihî devirler (yalnız yeni oyun) ----------

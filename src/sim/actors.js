@@ -77,7 +77,7 @@
     return w;
   };
   // Madde türü → çıkar boyutu
-  W.CLAUSE_INTEREST = { trade: 'trade', clearing: 'trade', embargo_lift: 'trade', credit: 'dev', aid: 'dev', tech: 'tech', mil_aid: 'security', security_guarantee: 'security', nonaggression: 'security', cultural: 'prestige', base: 'independence', neutrality: 'independence', status: 'independence', territory: 'territory', concession: 'prestige' };
+  W.CLAUSE_INTEREST = { trade: 'trade', clearing: 'trade', embargo_lift: 'trade', credit: 'dev', aid: 'dev', tech: 'tech', mil_aid: 'security', security_guarantee: 'security', nonaggression: 'security', cultural: 'prestige', base: 'independence', neutrality: 'independence', status: 'independence', territory: 'territory', payment: 'dev', concession: 'prestige' };
   // Değeri ülkenin çıkar ağırlığıyla ölçekler: kazanımlar ağırlıkla büyür; egemenlik kayıpları bağımsızlık ağırlığıyla büyür.
   W.weigh = function (s, xid, cl, v) {
     var k = W.CLAUSE_INTEREST[cl.type]; if (!k) return v;

@@ -231,7 +231,7 @@
   };
 
   // ================= Hazır anlaşma paketleri =================
-  var K = CW.Packs = {}, NO = ['territory', 'ceasefire', 'reduce_presence', 'armscontrol', 'neutrality', 'status', 'limit_cooperation', 'support'];
+  var K = CW.Packs = {}, NO = ['territory', 'payment', 'ceasefire', 'reduce_presence', 'armscontrol', 'neutrality', 'status', 'limit_cooperation', 'support'];
   K.BASE = [
     { id: 'b1', name: 'Ticaret ve kültür', months: 120, clauses: [{ type: 'trade', from: 'SU', to: '*', lvl: 2, phase: 0 }, { type: 'clearing', from: 'SU', to: '*', phase: 0 }, { type: 'cultural', from: 'SU', to: '*', phase: 0 }] },
     { id: 'b2', name: 'Kalkınma', months: 60, clauses: [{ type: 'trade', from: 'SU', to: '*', lvl: 1, phase: 0 }, { type: 'credit', from: 'SU', to: '*', amt: 200, rate: 0.025, term: 120, phase: 0 }, { type: 'tech', from: 'SU', to: '*', field: 'industry', phase: 0 }] }

@@ -134,18 +134,19 @@
   // İşgalin bedeli: kazanana işgal maliyeti ve direniş, kaybedene ekonomik kayıp ve intikam duygusu; tanınma zamanla değişir.
   R.afterWar = function (s, w, res, moved) {
     R.learn(s, w, res);
-    if (w.type !== 'interstate' || w.insurgent || res === 'ceasefire') return;
-    var win = res === 'A' ? w.a[0] : w.b[0], lose = res === 'A' ? w.b[0] : w.a[0]; if (!real(s, win) || !real(s, lose) || win === 'SU' || lose === 'SU' || win === 'USA' || lose === 'USA') return;
+    if (w.type !== 'interstate' || w.insurgent || w.goal === 'annex' || res === 'ceasefire' && !(moved || []).length) return;
+    var win = res === 'A' ? w.a[0] : res === 'B' ? w.b[0] : moved[0][1], lose = win === w.a[0] ? w.b[0] : w.a[0]; if (!real(s, win) || !real(s, lose) || win === 'SU' || lose === 'SU' || win === 'USA' || lose === 'USA') return;
     s.occ = s.occ || [];
     var zone = s.occ.some(function (o) { return !o.done && o.by === lose && o.from === win; }) ? null : R.gain(win, lose); // önce kendi kaybettiğini geri alır
-    (moved || []).forEach(function (p) { s.occ.push({ id: CW.uid(s, 'oc'), by: p[1], from: p[0] && s.countries[lose] ? lose : null, terr: p[0], name: R.terrName(s, p[0]), t: s.t, rec: 0, war: w.id }); });
-    if (!(moved || []).length && zone && !s.occ.some(function (o) { return o.by === win && o.from === lose && o.name === zone && !o.done; })) {
+    (moved || []).forEach(function (p) { var rg = CW.Land.reg(p[0]); if (p[2] === 'geri' || rg && !CW.Land.at(s, p[0])) return; var o = { id: CW.uid(s, 'oc'), by: p[1], from: p[0] && s.countries[lose] ? lose : null, terr: rg ? null : p[0], name: CW.Land.name(s, p[0]), t: s.t, rec: 0, war: w.id }; if (rg) { o.r = [p[0]]; Object.keys(CW.Land.ZONE).forEach(function (z) { if (CW.Land.ZONE[z].indexOf(p[0]) >= 0) o.name = z; }); s.countries[lose].stab = Math.max(0.05, s.countries[lose].stab - 0.05); } s.occ.push(o); });
+    if (!(moved || []).length && res !== 'ceasefire' && zone && !s.occ.some(function (o) { return o.by === win && o.from === lose && o.name === zone && !o.done; })) {
       // V0.11.4: kesimin bölge kodu varsa bölge el değiştirir (nüfusu ve üretimiyle); kodu yoksa kaybedilen üretim işgal kaydında bekler, iadede döner
       var L = s.countries[lose], rg = (CW.Land.ZONE[zone] || []).filter(function (r) { return CW.Land.owner(s, r) === lose; }), oc = { id: CW.uid(s, 'oc'), by: win, from: lose, terr: null, name: zone, t: s.t, rec: 0, war: w.id };
       if (rg.length) { oc.r = rg; rg.forEach(function (r) { CW.Land.move(s, r, win, { st: 'isgal', why: w.name, quiet: true }); }); } else { oc.hg = L.gdp * 0.03; L.gdp -= oc.hg; }
       s.occ.push(oc); L.stab = Math.max(0.05, L.stab - 0.05);
       CW.hist(s, CW.cname(s, win) + ' ' + CW.ek(zone, 'i') + ' işgal etti (' + CW.cname(s, lose) + ').', 2, 'world');
     }
+    if (res === 'ceasefire') return;
     // Bir önceki işgali geri alma: kaybeden, işgalciyi yenerse bölgesini geri kazanır (ör. Mısır Sina'yı)
     s.occ.forEach(function (o) { if (!o.done && o.by === lose && o.from === win) { R.endOcc(s, o, 'savaşla geri alındı'); } });
   };

@@ -53,7 +53,7 @@
     if (s.crisis) { var p = (s.crisis.cause || '').split('_'); if (p[0] !== 'direct' && p[0] !== 'berlin' && ((a === 'SU' && b === p[1]) || (b === 'SU' && a === p[1]))) return true; } // uluslararası krizin bir tarafı her zaman SSCB'dir
     return false;
   };
-  L.claims = function (s) { return (CW.REGIONS || []).filter(function (r) { var o = CW.Land.owner(s, r.id); return r.tur === 'talep' && r.ok && r.kid && o && o !== r.kid && !CW.Land.colony(s, r.id) && live(s, r.kid) && L.inConflict(s, o, r.kid); }).map(function (r) { return r.id; }); };
+  L.claims = function (s) { return (CW.REGIONS || []).filter(function (r) { var o = CW.Land.owner(s, r.id); return r.tur === 'talep' && r.ok && r.kid && o && o !== r.kid && !CW.Land.colony(s, r.id) && !(CW.Land.at(s, r.id) || {}).kol && live(s, r.kid) && L.inConflict(s, o, r.kid); }).map(function (r) { return r.id; }); };
 
   // ---------- İşgal ----------
   // İşgal altındaki parçalar: { t: toprak, r: bölge }. Kaynağı toprak kaydıdır (CW.Land); V0.11.4 öncesinden kalan işgalde sahip değişmemiştir, bölge kodu işgal kaydındadır.
@@ -99,7 +99,7 @@
     var La = CW.Land, e = La.at(s, id), r = La.reg(id); if (!e) return ''; var o = La.owner(s, id), nm = CW.cname(s, o), at = r ? CW.cname(s, s.terr[r.t]) : '';
     if (e.kol) return 'Yöneten: ' + (r && r.s53 ? r.s53 : nm) + '.'; if (e.st === 'butun') return 'Yöneten: ' + nm + '.';
     var n = La.eta(s, id), v = La.speed(s, id), low = v.parts.slice().sort(function (a, b) { return a[1] - b[1]; })[0], y = n === Infinity ? 'İlerlemiyor; başlıca engel: ' + low[0].toLocaleLowerCase('tr') + '.' : (e.st === 'isgal' ? 'İlhaka' : 'Bütünleşmeye') + ' yaklaşık ' + (n >= 24 ? CW.fmt(n / 12) + ' yıl' : CW.fmt(n) + ' ay') + '.';
-    return nm + ' yönetiminde, ' + La.ST[e.st] + (e.asil && e.asil !== o ? '; ' + (at && s.countries[e.asil] && s.countries[e.asil].alive ? CW.cname(s, e.asil) + ' geri istiyor' : 'eski sahibi ' + CW.cname(s, e.asil)) : '') + '. ' + y;
+    return nm + ' yönetiminde, ' + La.ST[e.st] + (e.riza ? '; anlaşmayla geçti' : e.asil && e.asil !== o ? '; ' + (at && s.countries[e.asil] && s.countries[e.asil].alive ? CW.cname(s, e.asil) + ' geri istiyor' : 'eski sahibi ' + CW.cname(s, e.asil)) : '') + '. ' + y;
   };
   L.regionLine = function (s, id) {
     var r = region(id); if (!r || !r.ok) return null; var o = CW.Land.owner(s, id), own = L.ownLine(s, id), kim = r.kid && s.countries[r.kid], out = [];

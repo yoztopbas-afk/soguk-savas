@@ -10,10 +10,11 @@ module.exports = (CW, s) => {
     // Komşularından bölge koparır: ABD'nin korumadığı en zayıf komşuyu seçer, zemin hazırlar, sınırlı toprak savaşı ister
     toprak: i => {
       if (i === 6) { E.setPolicy(s, 'defense', 0.13); E.setPolicy(s, 'social', 0.05); }
+      if (L && L.price && i % 12 === 9) (CW.REGIONS || []).forEach(r => { const o = L.owner(s, r.id); if (o === 'SU' || o === 'USA' || !has(o) || !L.grounds(s, r.id, 'SU').length || !L.touch(s, r.id, 'SU') && !L.tie(s, r.id, 'SU')) return; const p = L.price(s, r.id); if (p === null || p > s.econ.reserves * 0.6) return not('masa', { msg: 'bedel yok ya da yüksek' }); not('masa', D.propose(s, L.askDraft(s, r.id, p))); });
       if (i < 12 || war() || s.crisis) return;
       if (hedef && (!has(hedef) || s.t - ara > 24)) hedef = null;
       if (!hedef) {
-        const A = CW.neighbors(s, 'SU').filter(k => has(k) && k !== 'USA' && s.countries[k].suStatus !== 'satellite' && s.countries[k].gov !== 'communist').map(k => [k, W.staff(s, k, 'border')]).filter(x => x[1].joiners.b.indexOf('USA') < 0 && x[1].chance > 0.4).sort((a, b) => b[1].chance - a[1].chance);
+        const A = CW.neighbors(s, 'SU').filter(k => has(k) && k !== 'USA' && s.countries[k].suStatus !== 'satellite' && s.countries[k].gov !== 'communist' && (!L || !L.front || L.front(s, 'SU', k).length)).map(k => [k, W.staff(s, k, 'border')]).filter(x => x[1].joiners.b.indexOf('USA') < 0 && x[1].chance > 0.4).sort((a, b) => b[1].chance - a[1].chance);
         if (!A.length) return; hedef = A[(i / 24 | 0) % Math.min(3, A.length)][0]; ara = s.t; ['mob', 'pretext'].forEach(p => W.doPrep(s, hedef, p)); return;
       }
       if (s.t - ara < 4) return; if (s.t - ara === 4) W.doPrep(s, hedef, 'lobby');

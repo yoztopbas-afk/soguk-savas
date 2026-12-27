@@ -234,7 +234,7 @@ jobs:
           # süre ölçümü öteki işlerle karışmasın diye pasif oyunlar tek tek koşar
           node tools/measure-land.cjs ../once $T pasif > validation/toprak_${T}_once_pasif.json
           node tools/measure-land.cjs . $T pasif > validation/toprak_${T}_sonra_pasif.json
-          (for m in toprak baris; do echo $m; done) | xargs -P 2 -I{} bash -c 'node tools/measure-land.cjs . '$T' {} > validation/toprak_'$T'_sonra_{}.json'
+          (echo . sonra toprak; echo . sonra baris; echo ../once once baris) | xargs -P 3 -L 1 bash -c 'node tools/measure-land.cjs $1 '$T' $3 > validation/toprak_'$T'_$2_$3.json' _
           node tools/measure-land.cjs --ozet validation
       - uses: actions/upload-artifact@v4
         if: always()
