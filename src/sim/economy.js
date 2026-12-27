@@ -52,7 +52,13 @@
       ['Bilgisayar ve otomasyon birikimi', 0.3 * dg]
     ].concat(CW.Late && CW.Late.infoGap(s) > 0 ? [['Bilgi devriminden geri kalma (ABD bilgisayarda önde)', -CW.Late.infoGap(s)]] : []);
   };
-  E.catchNow = function (s) { var e = s.econ; if (e.catchRatio) return e.catchRatio; var usPc = s.us.gdp / (160 * Math.pow(1.012, s.t / 12)); return (e.gdp * 3.8 / Math.max(50, E.pop(s))) / usPc; };
+  E.catchNow = function (s) { var e = s.econ; if (e.catchRatio) return e.catchRatio; return (e.gdp * 3.8 / Math.max(50, E.pop(s))) / E.usPc(s); };
+  // V0.11.4: ABD'nin ulaştığı en yüksek kişi başı gelir. Teknoloji sınırı krizle geri gitmez: tavan, sistem verimi ve yakalama hızı bu zirveye bakar;
+  // ekonomik zafer, refah puanı ve ekrandaki "ABD'nin yüzde kaçı" bugünkü orana (catchRatio) bakmayı sürdürür.
+  E.usPc = function (s, gdp, t) { return (gdp === undefined ? s.us.gdp : gdp) / (160 * Math.pow(1.012, (t === undefined ? s.t : t) / 12)); };
+  // Eski kayıtta zirve: istatistiklerdeki en yüksek değer, yoksa bugünkü (yalnız okur)
+  E.peakOf = function (s) { return (s.stats || []).reduce(function (m, x) { return x && x.ugdp > 0 && x.t <= s.t ? Math.max(m, E.usPc(s, x.ugdp, x.t)) : m; }, E.usPc(s)); };
+  E.peakNow = function (s) { var e = s.econ; return e.peakRatio || E.catchNow(s) * E.usPc(s) / Math.max(E.usPc(s), e.usPeak || E.peakOf(s)); };
   E.ceiling = function (s) { return CW.sum(E.ceilParts(s), function (p) { return p[1]; }); };
   // Dijital birikim: bilgisayar seviyesi, otomasyon ve OGAS ile hedeflenir; yerleşmesi yıllar sürer (yarı ömür ~5 yıl).
   E.digitalTarget = function (s) {
@@ -169,14 +175,14 @@
     var ls = CW.sum(S, function (k) { return e.lab[k]; }); S.forEach(function (k) { e.lab[k] /= ls; });
     // Üretim
     // Teknoloji sınırına yakınsama: kişi başı gelir ABD'ye yaklaştıkça yakalama büyümesi azalır
-    var usPc = s.us.gdp / (160 * Math.pow(1.012, s.t / 12)), suPc = e.gdp * 3.8 / Math.max(50, pop);
-    e.catchRatio = suPc / usPc;
+    var usPc = E.usPc(s), suPc = e.gdp * 3.8 / Math.max(50, pop);
+    e.catchRatio = suPc / usPc; e.usPeak = Math.max(e.usPeak || E.peakOf(s), usPc); var peak = e.peakRatio = suPc / e.usPeak;
     // V0.5.3: dijital birikim gecikmeyle yerleşir; sistem tavanını aşan gelir sürdürülemez (karışık strateji testi: tavansız SSCB 2003'te ABD'nin 2,4 katıydı)
     var dT = E.digitalTarget(s); e.digital = (e.digital || 0) + (dT - (e.digital || 0)) * (dT > (e.digital || 0) ? 0.0115 * (CW.Supply ? CW.Supply.secMult(s, 'digital') : 1) : 0.004);
     e.ceil = E.ceiling(s);
-    if (e.catchRatio > e.ceil) e.tfp *= 1 - Math.min(0.005, 0.024 * (e.catchRatio / e.ceil - 1)); // ayda en fazla %0,5
-    var eff = E.sysEff(s) - 0.3 * Math.max(0, e.catchRatio - Math.max(0.55, 0.75 * e.ceil)); e.sysEff = eff;
-    e.tfp = (e.tfp || 1) * (1 + ((-0.006 + 0.03 * Math.exp(-s.t / 200)) * CW.clamp(1.3 - (e.catchRatio || 0.3), -0.3, 1) + 0.004 * (P.techImports && !s.us.cocom ? 1 : P.techImports ? 0.4 : 0) + 0.002 * L.foreigntrade + 0.005 * (e.digital || 0) + mor.tfp) / 12);
+    if (peak > e.ceil) e.tfp *= 1 - Math.min(0.005, 0.024 * (peak / e.ceil - 1)); // ayda en fazla %0,5
+    var eff = E.sysEff(s) - 0.3 * Math.max(0, peak - Math.max(0.55, 0.75 * e.ceil)); e.sysEff = eff;
+    e.tfp = (e.tfp || 1) * (1 + ((-0.006 + 0.03 * Math.exp(-s.t / 200)) * CW.clamp(1.3 - (peak || 0.3), -0.3, 1) + 0.004 * (P.techImports && !s.us.cocom ? 1 : P.techImports ? 0.4 : 0) + 0.002 * L.foreigntrade + 0.005 * (e.digital || 0) + mor.tfp) / 12);
     var ec = e.energyCon || 1;
     var LF = CW.Loop ? CW.Loop.flows(s) : null, LG = LF ? LF.g : { oil: 0, metal: 0, grain: 0, mach: 0, cons: 0 }, metalM = 1 + Math.min(CW.TUNE.loop.metalMax, LG.metal * (CW.Supply ? CW.Supply.spare(s) : 1) / Math.max(1, e.sec.heavy.out + e.sec.consumer.out)); e.loopG = LG; // V0.11.1: ticaretten ve dış tesislerden gelen mal
     var out = {};

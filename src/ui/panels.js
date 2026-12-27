@@ -35,12 +35,12 @@
   };
   // V0.5.3: ABD'ye yakınlaşma ve sistemin tavanı
   U.ceilBlock = function (s) {
-    var e = s.econ, Ec = CW.Economy, c = e.ceil || Ec.ceiling(s), r = Ec.catchNow(s), dg = e.digital || 0, dT = Ec.digitalTarget(s);
-    var h = '<h3>Merkezî model: ABD ile kişi başı gelir yarışı</h3><div class="grid3">' + kpi('Kişi başı gelir (ABD = 100)', CW.fmt(r * 100), r > c ? 'neg' : '', 'Satın alma gücüyle; 1953\'te yaklaşık 30') +
+    var e = s.econ, Ec = CW.Economy, c = e.ceil || Ec.ceiling(s), r = Ec.catchNow(s), q = Ec.peakNow(s), dg = e.digital || 0, dT = Ec.digitalTarget(s);
+    var h = '<h3>Merkezî model: ABD ile kişi başı gelir yarışı</h3><div class="grid3">' + kpi('Kişi başı gelir (ABD = 100)', CW.fmt(r * 100), '', 'ABD\'nin bugünkü gelirine göre, satın alma gücüyle; 1953\'te yaklaşık 30') +
       kpi('Sistemin tavanı', CW.fmt(c * 100), '', 'Ekonomik sistem bu düzeyin üstünde kalıcı büyüme üretemez; reformlar ve bilgisayar birikimi tavanı yükseltir') +
       kpi('Bilgisayar ve otomasyon birikimi', '%' + CW.fmt(dg * 100), '', 'Hedef %' + CW.fmt(dT * 100) + '. Bilgisayar seviyesi, Endüstriyel otomasyon ve OGAS ile yükselir; yerleşmesi yıllar sürer. Verimlilik büyümesine de yılda %' + CW.fmt(dg * 0.5, 2) + ' ekler.') + '</div>';
-    h += '<table class="small">' + Ec.ceilParts(s).map(function (p) { return '<tr><td>' + E(p[0]) + '</td><td class="r">' + (p[1] > 0 ? '+' : '') + CW.fmt(p[1] * 100) + '</td></tr>'; }).join('') + '<tr><td><b>Tavan</b></td><td class="r"><b>' + CW.fmt(c * 100) + '</b></td></tr></table>';
-    h += '<div class="hint">' + (r > c ? 'Kişi başı gelir sistemin tavanını aştı: verimlilik geriliyor. Tavanı yükseltmek için reform ya da bilgisayarlaşma gerekir.' : r > c * 0.85 ? 'Tavana yaklaşıyorsunuz: büyüme yavaşlayacak. Daha yükseğe çıkmak reform ya da bilgisayarlaşma ister.' : 'Tavanın altındasınız: yakalama büyümesi sürüyor.') + '</div>';
+    h += '<table class="small">' + Ec.ceilParts(s).map(function (p) { return '<tr><td>' + E(p[0]) + '</td><td class="r">' + (p[1] > 0 ? '+' : '') + CW.fmt(p[1] * 100) + '</td></tr>'; }).join('') + '<tr><td><b>Tavan</b></td><td class="r"><b>' + CW.fmt(c * 100) + '</b></td></tr><tr><td>Bizim düzeyimiz (ABD\'nin ulaştığı en yüksek düzeye göre)</td><td class="r"><b' + (q > c ? ' class="neg"' : '') + '>' + CW.fmt(q * 100) + '</b></td></tr></table>';
+    h += '<div class="hint">' + (q > c ? 'Kişi başı gelir, ABD\'nin ulaştığı en yüksek düzeye göre sistemin tavanını aştı: verimlilik geriliyor. Tavanı yükseltmek için reform ya da bilgisayarlaşma gerekir.' : q > c * 0.85 ? 'Tavana yaklaşıyorsunuz: büyüme yavaşlayacak. Daha yükseğe çıkmak reform ya da bilgisayarlaşma ister.' : 'Tavanın altındasınız: yakalama büyümesi sürüyor.') + (r - q > 0.02 ? ' ABD küçüldüğü için bugünkü orana göre daha yakınsınız; ama teknoloji geri gitmediğinden tavan ABD\'nin ulaştığı en yüksek düzeye göre ölçülür.' : '') + '</div>';
     return h;
   };
   // V0.9.5 (E): üretim, erişilebilen refah ve memnuniyet; aralarındaki farkın nedeni tek cümleyle

@@ -3521,6 +3521,18 @@ T('V0.11.4 cumhuriyet: dayatma çizgiyi Stalinist yöne iter ve ötekileri ürk�
   const p = s => CW.Line.targets(s).stalin, [a] = rusBagla(1434, 'KFS', 'ikna'), [b, r] = rusBagla(1434, 'KFS', 'dayat'), c = lp(1434), u = b.reps.UKR.nat > c.reps.UKR.nat, g = CW.Merge.power(b); const st = [p(a), p(b)], q = JSON.parse(JSON.stringify(b)); CW.Turn.advanceMonth(q, x => AP.autoDecide(CW, x)); const x = CW.Merge.back(b, 'KFS'); const [d, rd] = rusBagla(1435, 'BLR', 'dayat'); CW.Events.secede(d, 'BLR', 'deneme');
   return { ok: st[1] > st[0] && u && g > 0 && q.reps.KFS.rus && x.ok && !r.rus && r.name === 'Karelya-Fin SSC' && CW.Merge.power(b) === 0 && rd.status === 'left' && d.countries.BLR.name === 'Beyaz Rusya' && !rd.rus, info: 'Stalinist puan ikna ' + st[0] + ', dayatma ' + st[1] };
 });
+// ---------- V0.11.4 dengeleme: ABD zirvesi, raf stoku, bölünme ----------
+T('V0.11.4 tavan: ABD küçülünce Sovyet verimi cezalanmaz (tavan, sistem verimi ve yakalama ABD\'nin ulaştığı en yüksek düzeye bakar); ekrandaki oran ve zafer bugünkü orana bakar', () => {
+  const E = CW.Economy, k = (kes, f) => { const s = lp(1440); s.us.gdp = s.econ.gdp * 3.8 / E.pop(s) / 0.44 * 160 * Math.pow(1.012, s.t / 12); s.stats = []; delete s.econ.usPeak; E.month(s); s.us.gdp *= kes; if (f) f(s); for (let i = 0; i < 12; i++) E.month(s); return s; };
+  const a = k(1), b = k(0.76), c = k(0.76, s => { s.econ.usPeak = E.usPc(s); }), d = k(1.3), e = b.econ;
+  const j = JSON.stringify(b), q = E.peakNow(b); return { ok: Math.abs(a.econ.gdp - e.gdp) < 1e-6 && Math.abs(a.econ.sysEff - e.sysEff) < 1e-9 && e.catchRatio > a.econ.catchRatio * 1.3 && E.catchNow(b) === e.catchRatio && Math.abs(q - a.econ.peakRatio) < 1e-9 && c.econ.gdp < e.gdp * 0.99 && Math.abs(d.econ.peakRatio - d.econ.catchRatio) < 1e-9 && j === JSON.stringify(b),
+    info: 'ABD %24 küçülünce oran ' + (a.econ.catchRatio * 100).toFixed(0) + ' → ' + (e.catchRatio * 100).toFixed(0) + ', zirveye göre ' + (q * 100).toFixed(0) + '; GSYH ' + e.gdp.toFixed(1) + ' (eski kural ' + c.econ.gdp.toFixed(1) + ')' };
+});
+T('V0.11.4 tavan: eski kayıtta ABD zirvesi istatistiklerden bulunur, yoksa bugünkü değerden başlar; tahmin aynı hesabı kullanır; danışman ve ekran zirveyi yazar', () => {
+  const E = CW.Economy, s = lp(1441), g = s.us.gdp; s.t = 360; delete s.econ.usPeak; delete s.econ.peakRatio; s.stats = [{ t: 276, ugdp: Math.round(g * 1.5) }, { t: 354, ugdp: Math.round(g * 1.1) }]; const z = E.usPc(s, Math.round(g * 1.5), 276), j = JSON.stringify(s), p = E.peakOf(s), saf = j === JSON.stringify(s), y = CW.deep(s); y.stats = [];
+  const o = CW.deep(s); E.month(o); const f = CW.Forecast.clone(s); CW.Forecast.step(f); const y0 = E.usPc(y); E.month(y); s.econ.usPeak = z; s.econ.peakRatio = 0.9; s.econ.ceil = 0.6; s.econ.catchRatio = 1.2; const A = JSON.stringify(CW.Advisor.priorities(s, 20));
+  s.econ.peakRatio = 0.5; const B = JSON.stringify(CW.Advisor.priorities(s, 20)); return { ok: saf && Math.abs(p - z) < 1e-9 && Math.abs(o.econ.usPeak - z) < 1e-9 && f.econ.usPeak === o.econ.usPeak && Math.abs(y.econ.usPeak - y0) < 1e-9 && /en yüksek düzeye göre 90, tavan 60/.test(A) && !/tavanını aştı/.test(B), info: 'zirve ' + p.toFixed(2) + ' bin $, bugünkü ' + y0.toFixed(2) };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
