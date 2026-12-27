@@ -206,13 +206,18 @@
     return U.wantLine(s) + '<h3>Toplumun aşaması: ' + E(V.st.name) + '</h3><div class="small">' + E(V.st.txt) + '</div>' + (V.next ? '<div class="small">Sonraki aşama: <b>' + E(V.next.name) + '</b> ' + U.bar(V.pct, 100) + ' <span class="muted">Yaşam standardı ve eğitim yükseldikçe ilerler; takvime bağlı değildir.</span></div>' : '') +
       '<div class="small">' + V.wants.map(function (w) { return '<span class="' + (w.ok ? 'pos' : 'neg') + '">' + (w.ok ? '✓ ' : '– ') + E(w.t) + '</span>'; }).join(' · ') + '</div><div class="muted small">' + (V.up.length ? 'Ağırlığı artan konular: ' + nm(V.up) + '. ' : '') + (V.dn.length ? 'Ağırlığı azalan: ' + nm(V.dn) + '.' : '') + '</div>';
   };
+  // V0.11.3: çalışma isteği — refahın ya da hoşnutsuzluğun ekonomiye yansıması, tek satır
+  U.moralLine = function (s) {
+    var V = CW.Society.moralView(s), p = function (x) { return (x < 0 ? '−' : '+') + '%' + CW.fmt(Math.abs(x) * 100, 1); };
+    return '<li>Çalışma isteği <b>' + V.name + '</b>: üretim ' + p(V.f.prod) + ', bilim ' + p(V.f.sci) + (V.f.ctl < -0.05 ? ', devlet kontrolü ' + CW.sgn(V.f.ctl, 1) : '') + '.' + (V.months > 1 ? ' Memnuniyet böyle kalırsa ' + V.months + ' ayda üretim ' + p(V.to.prod) + ', bilim ' + p(V.to.sci) + ' olur.' : '') + ' <span class="muted">Kontrol protestoyu önler ama çalışma isteği vermez.</span></li>';
+  };
   P.people = function (s) {
     var B = CW.Politics.satBreakdown(s), base = CW.Forecast.baseline(s), y1 = base[12], h = '';
     var dir = B.target - B.now;
     h += '<div class="state ' + (s.satisfaction < 35 ? 'bad' : s.satisfaction < 50 ? 'mixed' : 'good') + '"><div style="flex:1"><div class="sh">Halk memnuniyeti ' + CW.fmt(s.satisfaction) + '</div><ul>' +
       '<li>Bugünkü koşullar memnuniyeti <b>' + CW.fmt(B.target) + '</b> düzeyine doğru ' + (Math.abs(dir) < 1 ? 'sabit tutuyor' : dir > 0 ? 'yükseltiyor' : 'düşürüyor') + ' (her ay farkın ~%12\'si kapanır).</li>' +
       '<li>Mevcut politikayla 1 yıl sonra tahmin: <b>' + CW.fmt(y1.sat) + '</b>.</li>' +
-      '<li>Protesto düzeyi ' + CW.fmt(s.unrest) + ', devlet kontrolü ' + CW.fmt(s.control) + '. Baskı protestoyu azaltır ama memnuniyeti artırmaz.</li></ul></div></div>';
+      '<li>Protesto düzeyi ' + CW.fmt(s.unrest) + ', devlet kontrolü ' + CW.fmt(s.control) + '. Baskı protestoyu azaltır ama memnuniyeti artırmaz.</li>' + U.moralLine(s) + '</ul></div></div>';
     h += U.societyBlock(s);
     h += '<h3>Memnuniyeti ne belirliyor</h3><table class="fc">' + B.parts.filter(function (x) { return x[2] === 'base' || Math.abs(x[1]) >= 0.05; }).sort(function (a, b) { return a[2] === 'base' ? -1 : b[2] === 'base' ? 1 : Math.abs(b[1]) - Math.abs(a[1]); }).map(function (x) {
       return '<tr title="' + E(HOW[x[2]] || '') + '"><td>' + E(x[0]) + '<div class="hint" style="margin:0">' + E(HOW[x[2]] || '') + '</div></td><td class="r ' + (x[2] === 'base' ? '' : x[1] >= 0 ? 'pos' : 'neg') + '" style="white-space:nowrap">' + (x[2] === 'base' ? CW.fmt(x[1]) : CW.sgn(x[1], 1)) + '</td></tr>';

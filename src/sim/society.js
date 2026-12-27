@@ -33,6 +33,16 @@
   };
   // Beklenti farkının memnuniyete etkisi: kopma noktasından sonra azalan getiri
   S.gapTerm = function (x) { var t = T(); return x <= t.lsKnee ? x : t.lsKnee + (x - t.lsKnee) * t.lsSoft; };
+  // ---------- V0.11.3: çalışma isteği. Uzun süren refah ya da hoşnutsuzluk üretime, bilime ve devletin tabanına yansır; devlet kontrolü bunun yerini tutmaz ----------
+  // s.moral −1..1: memnuniyet 45–55 arasında 0 (küçük dalgalanma etkilemez); yaklaşık üç yılda birikir ya da söner. Rastgelelik yok.
+  var M = function () { return CW.TUNE.moral; };
+  S.moralTarget = function (sat) { var x = sat - M().mid; x = Math.abs(x) <= M().calm ? 0 : x - (x > 0 ? 1 : -1) * M().calm; return CW.clamp(x / (x > 0 ? M().up : M().down), -1, 1); };
+  S.moralMonth = function (s) { var v = s.moral || 0, d = S.moralTarget(s.satisfaction) - v; s.moral = CW.round(v + CW.clamp(d, -1 / M().months, 1 / M().months), 4); };
+  S.moralFx = function (s, v) { var m = v === undefined ? s.moral || 0 : v; return { prod: m * (m > 0 ? M().prodUp : M().prodDown), tfp: m * M().tfp, sci: m * M().sci, ctl: Math.min(0, m) * M().ctl }; };
+  S.moralView = function (s) {
+    var f = S.moralFx(s), t = S.moralTarget(s.satisfaction), v = s.moral || 0, g = S.moralFx(s, t), n = Math.ceil(Math.abs(t - v) * M().months - 0.05);
+    return { v: v, f: f, to: g, months: n, name: v > 0.5 ? 'yüksek' : v > 0.1 ? 'iyi' : v >= -0.1 ? 'olağan' : v > -0.5 ? 'düşük' : 'çok düşük' };
+  };
   // Raf eksiğinin en büyük sebebi: para fazlası, gıda, enerji, çeşit ya da metal
   S.SHORT = {
     money: ['short', 'dolu raflar', 'Halkın elinde para var ama alacak mal yok'],

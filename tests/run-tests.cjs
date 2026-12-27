@@ -3331,6 +3331,15 @@ T('V0.11.2 geçiş: ölçü değişince eski ortaklar toplu ayrılmaz; Mısır\'
   const s = oz(); s.mig = 20; s.occ = [{ id: 'x', by: 'EGY', from: 'ISR', terr: null, name: 'Sina', t: s.t, rec: 0, war: 'w' }]; s.needs = { c: { MEX: { v: 40, n: 1 }, BRA: { v: 40, n: 1, w: s.t } } }; const y = CW.Save.deserialize(CW.Save.serialize(s)).state;
   return { ok: !y.needs.c.MEX.n && !y.needs.c.BRA.n && y.needs.c.BRA.w === undefined && y.occ[0].name === 'Necef' && y.mig >= 21, info: JSON.stringify(y.needs.c) };
 });
+T('V0.11.3 çalışma isteği: refah üretimi ve bilimi artırır, hoşnutsuzluk azaltır; üç yılda birikir, kontrol yerini tutmaz', () => {
+  const S = CW.Society, git = (sat, n, ctl) => { const s = oz(); for (let i = 0; i < n; i++) { s.satisfaction = sat; if (ctl) s.control = ctl; S.moralMonth(s); } return s; };
+  const a = git(50, 48), b = git(80, 48), c = git(25, 48), ani = git(80, 1), k = git(25, 48, 99), f = x => S.moralFx(x);
+  const run2 = sat => { const s = oz(); s.moral = 0; for (let i = 0; i < 60; i++) { Object.values(s.reps).forEach(r => { r.sat = sat; }); s.satisfaction = sat; s.decisions = []; s.crisis = null; CW.Economy.month(s); s.t++; } return s.econ.gdp; }, lo = run2(40), hi = run2(80);
+  return { ok: f(a).prod === 0 && f(b).prod > 0.07 && f(c).prod < -0.02 && f(c).ctl < -5 && f(ani).prod < 0.01 && f(k).prod === f(c).prod && hi > lo * 1.06, info: 'GSYH ' + lo.toFixed(0) + ' → ' + hi.toFixed(0) };
+});
+T('V0.11.3 hasat: belirgin değişim sebebiyle bildirilir; tahmin kopyası bildirim üretmez', () => {
+  const s = oz(), n = s.notes.length; s.econ.harvest = 1; Object.values(s.reps).forEach(r => { r.harvest = 0.9; }); const c = CW.Forecast.clone(s), cn = c.notes.length; CW.Economy.month(c); CW.Economy.month(s); const x = s.notes.find(y => /hasat zayıf/.test(y.title)); return { ok: !!x && /Sebep hava/.test(x.text) && c.notes.length === cn, info: x && x.text };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

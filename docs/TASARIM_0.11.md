@@ -123,7 +123,7 @@ Gelişmek Moskova'dan uzaklaşmak demek değildir. Güçlenen müttefik sadık k
 - Sakin bölge oyuncunun önüne gelmez ve aylık hesaba girmez.
 - Sınırlar gerçek il sınırlarından üretilir. Onaylı liste: `BOLGE_LISTESI_0.11.md`.
 - **Karar:** talep, stratejik ilgi, eski bağ ve ayrılıkçılık ayrı tutulur. Tarihî önem kendiliğinden toprak talebi doğurmaz (örnek: SSCB'nin Boğazlar isteği üs ve geçiştir; Alaska eski bağdır).
-- **Karar:** 1953 başlangıç sahiplikleri (Güney Yemen, Batı Yeni Gine, Trieste, Okinava...) V0.11'de veri olarak yazılır, V0.11.3'te devreye girer.
+- **Karar:** 1953 başlangıç sahiplikleri (Güney Yemen, Batı Yeni Gine, Trieste, Okinava...) V0.11'de veri olarak yazılır, V0.11.4'te devreye girer.
 
 - **Karar:** bölge devrinde nüfus, iş gücü, üretim, kaynak ve oradaki yatırımlar da geçer; eski sahibin ekonomisi o kadar küçülür. Hiçbir şey iki ülkede birden sayılmaz. Bölgenin eski bağlılığı bütünleşene kadar sürer. (Bugün `Mi.transfer` yalnızca haritadaki sahibi değiştirir; GSYH ve nüfus yerinde kalır.)
 
@@ -187,8 +187,9 @@ Sistemler ayrı ayrı değil, birlikte çalışan küçük bir bütün olarak ku
 2. **V0.11:** yeni harita: düz, küre ve boş ekonomi haritası; bölge sınırları ve bölge verisi de burada kurulur. Oyunun hesabı değişmez.
 3. **V0.11.1:** ana döngü, az sayıda ülke ve 2-3 kaynakla baştan sona: hazine ve borç, ticaret, yatırım, ABD'nin karşılığı, müttefik kaybında yatırımın dört sonucu, basit petrol fiyatı. **Burada durup oynanır.**
 4. **V0.11.2:** beğenilirse bütün ülkelere ve 5 kaynağa ve dünya pazarının tamamına yayılır; orta güçler kendi hedefleriyle oynar.
-5. **V0.11.3:** toprak: önce iç savaşta bölünme ve bütünleşme, sonra ülkeler arası toprak değişimi, en son cumhuriyetleri katma.
-6. **V0.11.4:** tesis eskimesi, yeni lider için devir özeti, denge.
+5. **V0.11.3:** refahın karşılığı, somut iç yatırım ve iç siyaset (bölüm 14).
+6. **V0.11.4:** toprak: önce iç savaşta bölünme ve bütünleşme, sonra ülkeler arası toprak değişimi, en son cumhuriyetleri katma.
+7. **V0.12:** müttefikler arası ilişkiler, 1980 sonrası, tesis eskimesi, yeni lider için devir özeti.
 
 **Devir özeti (karar):** borç ve yatırımlar yeni lidere zaten geçer. Geçişte tek özet gösterilir (borç, büyük yatırımlar, bağımlılıklar) ve liderin görüşüne uygun bir tepki gelir. Ayrı sistem kurulmaz; `CW.Heritage` kullanılır.
 
@@ -310,3 +311,29 @@ Parça parça yapılır. Bu belgede yalnız kullanıcının yazdığı parçalar
 - ABD önderliğindeki savunma paktlarının üyeleri için aynı hesap işler (`CW.UsNeeds`): Sovyet tehdidi, cephe hattı, savaş ve düşman komşu, Amerikan pazarı artırır; düşük gerilim, güçlü ekonomi, bağımsız politika isteği, Moskova ile iyi ilişki ve ABD'nin yıpratan savaşı azaltır. Sabit ülke listesi yoktur.
 - İhtiyaç bitince üç adım: Washington kendi bütçesinden öder → ülke mesafeli olur (bize yanaşması kolaylaşır) → en az beş yıl sonra pakttan ayrılabilir. İhtiyaç geri gelirse yeniden yaslanır.
 - ABD daha zengin, ortakları gönüllüdür: koparmak zordur ama imkânsız değildir. Oyuncuya dosya açılmaz; ülke ekranında tek satır ve adım değişince haber gelir.
+
+## 14. V0.11.3: refahın karşılığı ve somut iç yatırım (karar, 27 Aralık 2026)
+Sorun: dışarıda harcanan para somut sonuç veriyor, içeride yalnızca bir yüzde değişiyor. Ölçüm (1965 kaydı, on yıl): memnuniyet kendi hâlinde (56) ya da sürekli 80 iken ekonomi aynıydı (368 milyar ₽). Halkı mutlu etmenin karşılığı yoktu. Diplomasi zayıflatılmaz, içerisi güçlendirilir.
+
+### 14.1 Refahın karşılığı
+- **Karar:** yüksek devlet kontrolü düzeni korur; yüksek refah verim, bilim ve ihracat gücü getirir. Biri ötekinin yerini tutmaz.
+- **Karar:** uzun süre mutsuz ama sessiz kalan halk verimi ve devletin tabanını yavaşça düşürür. Stalinist çizginin eksik bedeli budur; çizgiye özel ceza yoktur, kural herkese aynıdır.
+- Uygulama: çalışma isteği (`s.moral`, −1..1). Memnuniyet 45-55 arasında etkisizdir, yaklaşık üç yılda birikir ya da söner. Üretime, yıllık verime, bilime ve (düşükken) kontrole yansır. Halk ekranında tek satır yazar.
+- Zayıf ya da iyi hasat sebebiyle birlikte bildirilir; büyümedeki ani düşüşün sebebi görünür.
+
+### 14.2 Somut iç yatırım
+- **Karar:** iç yatırımın yeri, sonucu ve kimin istediği bellidir. Örnek: "Letonya'da elektronik fabrikası". Raf çeşidini, bölgenin durumunu ve cumhuriyetin güvenini etkiler.
+- **Karar:** bakanlar en fazla üç öneri getirir. Yeni menü ve uzun fabrika listesi yapılmaz; bugünkü beş iç yatırım türü genişletilir.
+- Öneri: Prezidyum üyeleri ve cumhuriyetler öneriler arasında farklı taraf tutar.
+
+### 14.3 İç siyaset
+- Öneri: hızlı reformun sancısı olur (fiyat artışı, işsizlik, ayrılmak isteyen cumhuriyetler). Bugün 1991 sonrası memnuniyet neredeyse sürekli 100.
+- Öneri: tarihî savunma payı (%12-17) devleti kendiliğinden batırmaz, ama refahtan yer.
+
+### 14.4 Refah zaferi (en son)
+- Karar: 14.1 ve 14.2 oturduktan sonra eklenir. Sabit sayı yerine duruma bakar: ABD ve kendi blokumuzla kıyaslanır. İdeolojik reform şart koşulmaz ve koşulları sabit fiyatla imkânsız olmaz (raflar bugün en çok %86-89 dolar).
+
+### 14.5 Ölçüm
+- Aynı kayıttan memnuniyeti düşük, olağan ve yüksek üç oyun: ekonomi, bilim ve kontrol belirgin ayrışır.
+- Yatırım payını artırmak üç yıllık büyümeyi yine artırır; pasif oyun tarih bantlarında kalır.
+- İçeriye yatıran oyuncu ile dışarıya yatıran oyuncunun ikisi de geçerli olur.

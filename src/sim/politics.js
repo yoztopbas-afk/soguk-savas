@@ -236,6 +236,7 @@
     ctl -= 10 * Math.max(0, (s.econ.shortage || 0) - 0.3); // V0.8.1: karaborsa ve yolsuzluk
     ctl += CW.Line ? CW.Line.eff(s, 'ctl') : 0; // V0.10.3: çizginin artısı ya da eksisi
     ctl -= (s.flags.erosion || 0); // V0.5.3: kronik hoşnutsuzlukla aşınan dayanak
+    if (CW.Society) ctl += CW.Society.moralFx(s).ctl; // V0.11.3: sessiz hoşnutsuzluk denetimi içten zayıflatır
     s.control += (CW.clamp(ctl, 5, 100) - s.control) * 0.1;
     // Hizipler
     Object.keys(s.factions).forEach(function (f) {

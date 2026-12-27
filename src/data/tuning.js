@@ -82,6 +82,7 @@
       varPrices: [0.06, 0.03, 0], varPlan: [0.05, 0.03, 0.01, 0], varStag: 0.5, // çeşit ve kalite eksiği: sabit fiyat + merkezî plan rafları en çok ~%86–89 doldurur
       wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
     },
+    moral: { mid: 50, calm: 5, up: 25, down: 25, months: 36, prodUp: 0.08, prodDown: 0.03, tfp: 0.003, sci: 0.12, ctl: 8 }, // V0.11.3: çalışma isteği (Society.moral*): nötr memnuniyet, uçlara uzaklık, birikme süresi (ay), üretim payı, yıllık verim, bilim, kontrol puanı — KALİBRASYON
     usoil: { share: 0.6, months: 84 }, // V0.11.2: ABD'nin pahalı petrole uyumu: en çok bu payı, ortalama bu sürede (Moskova'nın petrol baskısındaki 0,6 tavanıyla aynı) — KALİBRASYON
     supply: { // V0.11.2: büyüyen sanayi mal ister (sim/supply.js), milyar ₽/yıl — KALİBRASYON
       heavy: 0.04, defense: 0.03, elec: 0.0055, thrift: 0.014, // metal: ağır sanayi, savunma, elektronik (tüketim sanayisi × bilgisayar düzeyi) payı; yıllık tasarruf

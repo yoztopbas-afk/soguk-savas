@@ -1,5 +1,9 @@
 # Durum (STATUS) — V0.11.2 (geliştiriliyor)
 
+## V0.11.3, birinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
+
+Refahın karşılığı: çalışma isteği ve hasat bildirimi. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md). V0.11.2 ayrı dalda (`v0.11.2-devam`, 747cff8) yayın bekliyor.
+
 ## V0.11.2, altıncı parça — 27 Aralık 2026 (`v0.11.2-devam`)
 
 1965 oynayışından çıkanlar: bedava müttefik kapandı, ABD yakın çevresine tepki veriyor, savaş sonucu yazılıyor, otomatik kayıt, tek tık yoğun temas. Hızlı testler 476/476. Oyuncu denemesi ve yayın bekliyor.

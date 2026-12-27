@@ -148,11 +148,13 @@
     E.diffuse(s); // V0.9: teknolojinin ekonomide yaygınlaşması
     var funded=null;
     var e = s.econ, P = e.policy, L = s.laws, TA = CW.TUNE.agri;
+    if (CW.Society) CW.Society.moralMonth(s); var mor = CW.Society ? CW.Society.moralFx(s) : { prod: 0, tfp: 0 }; // V0.11.3 (tarımda düşüşün azı yansır: köylünün kendi bahçesi aynı kalır)
     var pop = E.pop(s); e.popTotal = pop;
     e.labor = pop * 0.505 * (L.security === 0 ? 0.985 : 1) * (1 - Math.min(0.05, s.counters.casualtiesRecent || 0));
     // Hasat (bölgesel) — ulusal tarım çarpanı
     var wsum = 0, hs = 0; Object.values(s.reps).forEach(function (r) { if (r.status !== 'member' || r.econ) return; wsum += r.w.agri; hs += r.w.agri * r.harvest; });
-    var harvest = wsum ? hs / wsum : 1; e.harvest = harvest;
+    var harvest = wsum ? hs / wsum : 1, h0 = e.harvest; e.harvest = harvest;
+    if (h0 !== undefined && Math.abs(harvest - h0) >= 0.03 && !s._fc) { var hp = (harvest / h0 - 1) * (e.sec.agri.out || 0) / Math.max(1, e.gdp); CW.note(s, 'economy', harvest < h0 ? 'Bu yıl hasat zayıf' : 'Bu yıl hasat iyi', 'Tarım üretimi geçen yıla göre %' + CW.fmt(Math.abs(harvest / h0 - 1) * 100) + (harvest < h0 ? ' az' : ' fazla') + '; ekonomiyi yaklaşık %' + CW.fmt(Math.abs(hp) * 100, 1) + (harvest < h0 ? ' küçültür' : ' büyütür') + '. Sebep hava: gelecek hasada kadar sürer, politikanızın sonucu değildir.', 'economy'); }
     // İş gücü dağılımı (yapısal dönüşüm)
     var years = s.t / 12, agriTarget = Math.max(0.17, 0.45 - years * 0.0075 * (1 + 0.3 * L.agri) - 0.03 * (s.sci.lvl.agri - 0.8)); // V0.7: tarihte 1980'de ~%20
     var wk = {}; S.forEach(function (k) { if (k !== 'agri') wk[k] = e.lab0[k] * Math.pow(e.sec[k].K / e.sec[k].K0, 0.5); });
@@ -171,13 +173,13 @@
     e.ceil = E.ceiling(s);
     if (e.catchRatio > e.ceil) e.tfp *= 1 - Math.min(0.005, 0.024 * (e.catchRatio / e.ceil - 1)); // ayda en fazla %0,5
     var eff = E.sysEff(s) - 0.3 * Math.max(0, e.catchRatio - Math.max(0.55, 0.75 * e.ceil)); e.sysEff = eff;
-    e.tfp = (e.tfp || 1) * (1 + ((-0.006 + 0.03 * Math.exp(-s.t / 200)) * CW.clamp(1.3 - (e.catchRatio || 0.3), -0.3, 1) + 0.004 * (P.techImports && !s.us.cocom ? 1 : P.techImports ? 0.4 : 0) + 0.002 * L.foreigntrade + 0.005 * (e.digital || 0)) / 12);
+    e.tfp = (e.tfp || 1) * (1 + ((-0.006 + 0.03 * Math.exp(-s.t / 200)) * CW.clamp(1.3 - (e.catchRatio || 0.3), -0.3, 1) + 0.004 * (P.techImports && !s.us.cocom ? 1 : P.techImports ? 0.4 : 0) + 0.002 * L.foreigntrade + 0.005 * (e.digital || 0) + mor.tfp) / 12);
     var ec = e.energyCon || 1;
     var LF = CW.Loop ? CW.Loop.flows(s) : null, LG = LF ? LF.g : { oil: 0, metal: 0, grain: 0, mach: 0, cons: 0 }, metalM = 1 + Math.min(CW.TUNE.loop.metalMax, LG.metal * (CW.Supply ? CW.Supply.spare(s) : 1) / Math.max(1, e.sec.heavy.out + e.sec.consumer.out)); e.loopG = LG; // V0.11.1: ticaretten ve dış tesislerden gelen mal
     var out = {};
     S.forEach(function (k) {
       var sec = e.sec[k];
-      var y = sec.A0 * e.tfp * E.techMult(s, k) * eff * Math.pow(sec.K, CW.ALPHA) * Math.pow(e.labor * e.lab[k], 1 - CW.ALPHA);
+      var y = sec.A0 * e.tfp * E.techMult(s, k) * eff * (1 + mor.prod * (k === 'agri' && mor.prod < 0 ? 0.3 : 1)) * Math.pow(sec.K, CW.ALPHA) * Math.pow(e.labor * e.lab[k], 1 - CW.ALPHA);
       if (k === 'agri') y *= harvest * (1 + TA.earlyRate * Math.min(years, TA.catchupYears) + TA.lateRate * Math.max(0, years - TA.catchupYears));
       if (k === 'energy') y *= e.oilCurve || 1; // V0.7: petrol eğrisi (Batı Sibirya ve tükenme)
       if (k === 'heavy' || k === 'consumer' || k === 'defense' || k === 'infra') y *= Math.pow(ec, 0.6) * (k === 'infra' ? 1 : metalM);

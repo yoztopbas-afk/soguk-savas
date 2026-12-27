@@ -8,7 +8,7 @@
   Sc.rp = function (s) {
     var e = s.econ, head = s.chars[s.inst.science.head];
     var spend = e.policy.science * e.gdp;
-    return spend * 6 * 1.32 /* V0.9 karar A: bakan yeteneği çarpanı yok; 1953 değeri sabit (KALİBRASYON) */ * (0.7 + 5 * e.policy.social) * (1 + 0.04 * s.sci.lvl.computing) * (s.laws.press >= 2 ? 1.05 : 1) * (s.inst.science.autonomy === 2 ? 1.06 : s.inst.science.autonomy === 0 ? 0.95 : 1) * (s.flags.lysenko ? 1 : 1) * (CW.Moments ? 1 + CW.Moments.eff(s, 'sci') : 1); // V0.10.4: uzaydaki ilklerin kalıcı katkısı
+    return spend * 6 * 1.32 /* V0.9 karar A: bakan yeteneği çarpanı yok; 1953 değeri sabit (KALİBRASYON) */ * (0.7 + 5 * e.policy.social) * (1 + 0.04 * s.sci.lvl.computing) * (s.laws.press >= 2 ? 1.05 : 1) * (s.inst.science.autonomy === 2 ? 1.06 : s.inst.science.autonomy === 0 ? 0.95 : 1) * (s.flags.lysenko ? 1 : 1) * (CW.Moments ? 1 + CW.Moments.eff(s, 'sci') : 1) * (CW.Society ? 1 + CW.Society.moralFx(s).sci : 1); // V0.10.4: uzaydaki ilklerin kalıcı katkısı
   };
   // V0.4: dünya sınırının (ABD) ötesindeki öncü araştırma katlanarak pahalılaşır
   Sc.cost = function (s, f) { var l = s.sci.lvl[f]; return 10 * Math.pow(1.3, l) * Math.pow(3, Math.max(0, l - s.sci.us[f] - 0.5)) * (s.us.cocomPlus && (f === 'computing' || f === 'industry') ? 1.15 : 1) * (CW.USStrat ? CW.USStrat.sciCost(s, f) : 1) * (f === 'agri' && s.flags.lysenkoism !== false && !s.flags.lysenkoEnd ? 1.4 : 1); };
