@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 553 test (V0.11.4), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/run-tests.cjs          # 560 test (V0.11.4), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
 node tests/history.cjs            # 21 tarih bandı (GitHub'da 5,7,11 ve 3,21,33); herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -112,6 +112,9 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.11.4 savaşta alınan bölge `Land.front` ve `Land.held` ile bulunur, sınır değişikliğinin tepkisi `Land.shock` ile verilir; kural bütün ülkeler ve SSCB için aynıdır. Masada `territory` maddesinin değeri `Land.deal`, verilebilme sebebi `Land.grounds`, konamayan yer `Land.fixed`. Talep, eski bağ, ilgi ve ayrılıkçılık ayrı okunur (`Land.tie`, `Land.sep`); ilgi tek başına sebep değildir.
 - V0.11.4 `Land.roll(s, anahtar)` tohuma bağlı ayrı bir zardır, oyunun rastgelelik akışını kaydırmaz. Toprakla ilgili seyrek olaylarda `CW.rng` yerine bu kullanılır.
 - V0.11.4 cumhuriyeti Rusya'ya bağlamak `CW.Merge` (`sim/merge.js`, `r.rus`, `TUNE.merge`): bağlanan cumhuriyet `s.reps` içinde kendi kimliğiyle kalır (`Merge.done`), `R_` bölgesi sayılmaz. Süre, olasılık ve bedel yalnız `Merge.quote` ile hesaplanır. Zorluk listeden değil durumdan çıkar.
+- V0.11.4 tavan: sistem tavanıyla karşılaştırılan sayı yalnız `Economy.peakNow` (ABD'nin ulaştığı en yüksek kişi başı gelir, `e.usPeak`). `catchNow`/`catchRatio` bugünkü orandır; zafer, refah ve ekran onu kullanır. İkisi karıştırılmaz.
+- V0.11.4 raflar: ithal tüketim malı rafa yalnız `Economy.consShelf` ile çıkar (depo `e.consStk`). Döviz alımın yapıldığı ayda bir kez ödenir; toplam mal korunur.
+- V0.11.4 iç savaş: yeni kurulan hareketin (`REB_`, `MUJ_`) `Ties` ilişkisi yoktur; ona destek kararı `Region.kin` ile verilir. Bölünme ölçümü `tools/measure-split.cjs`.
 - V0.11.4 toprak ölçümü `tools/measure-land.cjs` (oynayışlar `tools/land-plays.cjs`); commit mesajında `[toprak]` V0.11.3 ile karşılaştırır.
 - V0.11 ülke adları ekran kartında çizilir (`ui/mapglyph.js` harf dokusu, `mapgl.js` harf tamponu): 2D canvas'a harf harf yazı eklenmez, tampon yalnız sahiplik ya da ad değişince kurulur. Ticaret hattı yalnız `live` ve bozulmamış maddeden, from/to arasında (`MapLogic.flows`); uzaktan en çok 12.
 - V0.11 harita boştayken çizim yapmaz; ay geçişinde yalnız renk ve gerekiyorsa el değiştiren toprağın adı yenilenir. Harita değişince `tests/ui-harita.py` koşulur; kare hızı GitHub'da ölçülmez. V0.11.1'de kullanıcının bilgisayarında "Harita hız testi" ile ölçüldü: adlar açık ortalama 60, en yavaş 59; adlar kapalı 60 ve 60 kare/sn (1140×788, AMD Radeon Graphics, D3D11); hedef 55/45. Harita çizimi değişirse bu değerlerle karşılaştırılır.

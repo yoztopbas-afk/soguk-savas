@@ -6,6 +6,8 @@ Toprak, üç parça: bölge sahipliği ve iç savaşta bölünme; ülkeler aras�
 
 Koşu [52175778731](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52175778731): bütün işler geçti; birim 553/553, tarih bantları iki takımda 21/21. main'e birleştirilmedi, etiket ve Release yok.
 
+Dengeleme (aynı sürüm, üç iş): sistem tavanı ABD'nin ulaştığı en yüksek düzeye bakar; ithal tüketim malı depodan raflara çıkar; bölünmeyi imkânsız kılan iki koşul düzeltildi. Hızlı testler 560. Açık soru: ABD krizdeyken kazanç büyük (1984 kaydında ilk yıl %11, 1990'da ekonomik zafer); karar oyuncunun.
+
 ## V0.11.3, altıncı parça — 27 Aralık 2026 (`v0.11.3` dalında)
 
 Refah zaferi. V0.11.3'ün planlanan bölümleri bitti; V0.11.2 ile birlikte tek sürüm olarak yayımlanacak; yayın notu: [YAYIN_V0.11.3.md](YAYIN_V0.11.3.md). Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
