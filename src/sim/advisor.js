@@ -68,7 +68,7 @@
         if (SP.variety > 0.0005) row('Azaltan: çeşit ve kalite eksiği (sabit fiyat, merkezî plan)', pt(SP.variety), 'neg');
         if (SP.metal > 0.0005) row('Azaltan: metal eksiği (elektronik ve ev aletleri az üretiliyor)', pt(SP.metal), 'neg');
         if (e.policy.wages > 0) row('Azaltan: ücret artışı', 'fazla parayı her ay büyütüyor', 'neg');
-        if (e.consImpR > 0.0005) row('Artıran: ithal tüketim malı', '+' + A.rub(e.consImpR / 12) + '/ay', 'pos');
+        if (e.consImpR > 0.0005) row('Artıran: ithal tüketim malı', '+' + A.rub(e.consImpR / 12) + '/ay', 'pos'); if (e.consStk > 0.005) row('Depodaki ithal tüketim malı', A.rub(e.consStk) + '; alım kesilirse birkaç ay yeter');
         if (e.cashBack > 0.0005) row('Artıran: ithal malın satışıyla geri çekilen para', '+' + A.rub(e.cashBack / 12) + '/ay', 'pos');
         if (e.policy.wages < 0) row('Artıran: ücretlerin tutulması', 'fazla parayı azaltıyor', 'pos');
         if (L.prices > 0) row('Artıran: esnek fiyatlar', CW.DATA.laws.prices.levels[L.prices], 'pos');

@@ -118,6 +118,7 @@
       shelfShift: 1,       // V0.10.2: raf boşaldıkça otomatik ithalatın tüketim malı payı %60'tan bu eğimle artar (kıtlık × eğim)
       shelfMax: 0.9,       // tüketim malı payının tavanı
       shelfMonths: 8,      // raf durumunun ortalama süresi (ay): ithalat her ay yön değiştirmez
+      shelfStock: 6,       // V0.11.4: ithal tüketim malı deposu: her ay depodakinin 1/6'sı raflara çıkar (alım tek ay kesilince raf birkaç puandan fazla düşmez)
       shelfKnee: 0.04, shelfTake: 0.7, // bakanlık yönetimi: kıtlık bu eşiği aşınca öteki kanallardan en çok bu pay tüketim malına kayar
       shelfCash: 1.5, cashKnee: 0.15, // V0.10.3.1: ithal tüketim malının perakende satışı fazla parayı çeker (iç fiyatın katı); fazla para bu orandan azsa çekmez
       shelfRush: 1, rushKnee: 0.4,     // V0.10.3.1: ortalama kıtlık bu eşiği aşınca otomatik ithalatın hızı en çok (1 + shelfRush) katına çıkar

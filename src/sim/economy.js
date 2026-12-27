@@ -153,6 +153,13 @@
     return { due: due, draw: draw, deposit: deposit, emission: emission + forced, policyEmission: emission, forcedEmission: forced, bonds: bonds, capacity: terms.monthly, confidence: terms.confidence, cash: cash + deposit - draw };
   };
 
+  // V0.11.4: ithal tüketim malı önce depoya, oradan raflara gider: her ay depodakinin 1/shelfStock'u satılır. Toplam mal korunur (giren = satılan + depoda kalan);
+  // bir ay kesilen alım rafı az etkiler, aylarca süren kesintide depo biter ve raflar boşalır. buy ve dönen değer yıllık hızdır (milyar ₽), depo milyar ₽.
+  E.consRate = function (usd) { return usd * 12 / 1000 / E.RUB_USD * 0.5; };
+  E.consShelf = function (e, buy) {
+    var N = CW.TUNE.fx.shelfStock, T = e.trade, last = T && T.imp > 0 && e.impSm > 0 ? E.consRate(e.impSm * T.consImp / T.imp / 12) : buy; // depo kaydı olmayan oyunda: son yılın ortalama alımıyla dengedeki depo (tek ayın kesintisi başlangıcı bozmaz)
+    var stk = (e.consStk === undefined ? last / 12 * (N - 1) : e.consStk) + buy / 12, out = stk / N; e.consStk = stk - out; return out * 12;
+  };
   E.month = function (s) {
     E.diffuse(s); // V0.9: teknolojinin ekonomide yaygınlaşması
     var funded=null;
@@ -253,6 +260,7 @@
     imp$ += machImp$ + consImp$ + tradeT.imp;
     // Dış borç servisi
     var fserv = 0; e.debt.forEach(function (d) { if (d.kind !== 'ext' || d.left <= 0) return; var pay = d.principal * d.rate / 12 + d.principal / d.left; d.pay = pay; fserv += pay; });
+    var consSold = E.consShelf(e, E.consRate(consImp$));
     e.trade = { exp: exp$ * 12, imp: imp$ * 12, energyExp: energyExp$ * 12, grainImp: e.grainImport, resImp: res$ * 12, machImp: machImp$ * 12, consImp: consImp$ * 12, rawExp: rawExp$ * 12, mfgExp: mfgExp$ * 12, armsExp: e.armsExp || 0, projExp: big.exp, invExp: LF ? LF.invFx : 0, treatyExp: tradeT.exp * 12, treatyImp: tradeT.imp * 12, debtServ: fserv * 12 };
     e.impSm = e.impSm === undefined ? imp$ * 12 : e.impSm + (imp$ * 12 - e.impSm) / 12; // V0.10.2: güvenlik hedefi tek ayın değil son yılın ithalatına bakar
     e.reserves += exp$ - imp$;
@@ -269,7 +277,7 @@
     }
     e.debt = e.debt.filter(function (d) { return d.left > 0 && d.principal > 0; });
     // Tüketim ve yaşam standardı
-    var consImpR = consImp$ * 12 / 1000 / E.RUB_USD * 0.5 + big.goods + LG.cons + (s.loop && s.loop.goods ? s.loop.goods * 6 : 0); if (s.loop) s.loop.goods = 0; e.consImpR = consImpR; // V0.10.2: Batı lisanslı fabrikaların malı da raflara girer
+    var consImpR = consSold + big.goods + LG.cons + (s.loop && s.loop.goods ? s.loop.goods * 6 : 0); if (s.loop) s.loop.goods = 0; e.consImpR = consImpR; // V0.10.2: Batı lisanslı fabrikaların malı da raflara girer
     var G = out.consumer + foodAvail * 0.6 + out.housing + consImpR; // V0.9.5 (E1): ithal tüketim malı da raflara girer
     var ls0 = 1 / ((22 + 39 * 0.6 + 5 + 10 * 0.8) / 189);
     e.ls = (1 - CW.TUNE.defTax.ls * (e.defTax || 0)) * ls0 * (out.consumer + foodAvail * 0.6 + out.housing * 1.0 + out.social * 0.8 + consImpR) / pop;
@@ -289,7 +297,7 @@
     s.unrest += Math.min(2, finance.forcedEmission / Math.max(1, e.gdp * e.P) * 12 * CW.TUNE.credit.protest);
     // V0.10.3.1 (ölçüm: docs/raporlar/V0.10.3.1_RAF_OLCUMU.md): ithal mal ruble ile satılır ve halkın elindeki fazla parayı geri çeker. Önceden mal rafa giriyor ama
     //  birikmiş para yerinde kalıyordu; ücret artışının parası yıllarca biriktiği için hiçbir ithalat yetmiyordu. Fazla para azsa etki yoktur.
-    var soak = consImp$ * 12 / 1000 / E.RUB_USD * 0.5 * e.P / 12 * TF.shelfCash * CW.clamp(((e.overhang || 0) - TF.cashKnee) / 0.2, 0, 1); e.cashBack = soak * 12;
+    var soak = consSold * e.P / 12 * TF.shelfCash * CW.clamp(((e.overhang || 0) - TF.cashKnee) / 0.2, 0, 1); e.cashBack = soak * 12;
     e.M = Math.max(10, e.M * (1 + 0.85 * nomG + wagePush - absorb) + finance.emission + finance.draw - finance.deposit - soak);
     var f = CW.clamp([0.05, 0.45, 0.9][L.prices] + 0.05 * L.ownership, 0, 0.95);
     var O = e.M / (e.kM * G * e.P) - 1;
