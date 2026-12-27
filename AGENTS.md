@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 497 test (V0.11.2), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/run-tests.cjs          # 532 test (V0.11.3), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
 node tests/history.cjs            # 21 tarih bandı (GitHub'da 5,7,11 ve 3,21,33); herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -80,6 +80,7 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10 toplum aşaması `CW.Society` takvime bağlanmaz; memnuniyet kalemlerinin ağırlığını değiştirir. Gelişmek tek başına memnuniyeti düşürmemeli (testi var).
 - V0.10 ABD karşılığı `CW.USStrat` (`s.uss`): yeni karşılık `LINES` içine ölçü + gerekçe metni + aylık etkiyle, yeni iş birliği teklifi `COOP` içine koşulla eklenir.
 - V0.10 ittifakların siyasi gücü (`Alliance.lawBloc`, `veto`, `demand`): yasa desteğini her zaman `Politics.lawSupport().total` ile, atama engelini `Politics.appointWhy` ile okuyun; arayüzde nedeni yazın.
+- V0.11.3 yeni sim modülleri: `homeinv.js` (yeri belli iç yatırım, bakan önerileri), `reform.js` (reform sancısı, kazancın yerleşmesi), `surge.js` (toplu yakınlaşmaya ABD karşı atağı), `welfare.js` (refah puanı ve refah zaferi). Kullanıcıya görünen küçük harf `toLocaleLowerCase('tr')` ile yapılır.
 - V0.10 zincir sayısı yapay artırılmaz: yeni taahhüt yalnız oyuncunun gerçek eylemiyle açılır. Denge değişikliğinde `tools/measure-strategies.cjs` ile yedi oynayışı üç tohumda ölçün; zincirin kaynağı (eylem/seçim/varsayılan) raporda yazar.
 - V0.10 sunum `CW.Stage` yalnızca okur; sahne ekranları `ui/scene.js`. Yaşanmamış olay ya da uydurma basın metni eklenmez.
 - V0.10 anlaşma uzatma `CW.Renew` (`sim/renew.js`): süreli yeni madde türü `Renew.LASTING` içine yazılır; anlaşma yeniden imzalanmaz, `Renew.extend` ile yerinde uzar. `c.until` maddenin anlaşmadan önce biten kendi süresidir. Yeni para harcaması cevapsız dosyayla sürmez; cevapsız dosya yalnız ülkenin kendisi istediyse uzatır (tarih bantları buna dayanır). V0.10.1: `treaty_renew` üç ayda bir (`TUNE.renew.every`) tek rapordur; stratejik anlaşmalar (`Renew.strategic`) ayrı dosyada, rutinler `Renew.routineMonth` ile yerinde uzar. Anlaşmanın kendi yardımı (`Renew.own`) başka anlaşmayla kapsansa bile sorulmadan sürmez.

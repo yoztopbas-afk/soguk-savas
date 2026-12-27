@@ -1,8 +1,8 @@
-# Durum (STATUS) — V0.11.3 (geliştiriliyor)
+# Durum (STATUS) — V0.11.3 (yayına hazır)
 
 ## V0.11.3, altıncı parça — 27 Aralık 2026 (`v0.11.3` dalında)
 
-Refah zaferi. V0.11.3'ün planlanan bölümleri bitti; oyuncu denemesi ve yayın onayı bekliyor. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
+Refah zaferi. V0.11.3'ün planlanan bölümleri bitti; V0.11.2 ile birlikte tek sürüm olarak yayımlanacak; yayın notu: [YAYIN_V0.11.3.md](YAYIN_V0.11.3.md). Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
 
 ## V0.11.3, beşinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
 
