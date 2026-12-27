@@ -1,4 +1,10 @@
-# Durum (STATUS) — V0.11.3 (yayına hazır)
+# Durum (STATUS) — V0.11.4 (onay bekliyor); yayında olan V0.11.3
+
+## V0.11.4 — 28 Aralık 2026 (`v0.11.4` dalında, onay bekliyor)
+
+Toprak, üç parça: bölge sahipliği ve iç savaşta bölünme; ülkeler arası toprak (savaş ve masa); cumhuriyeti Rusya'ya bağlamak. Ayrıntı, ölçüm tablosu ve bilinen eksikler: [V0.11.4_CHANGELOG.md](V0.11.4_CHANGELOG.md).
+
+Koşu [52175778731](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52175778731): bütün işler geçti; birim 553/553, tarih bantları iki takımda 21/21. main'e birleştirilmedi, etiket ve Release yok.
 
 ## V0.11.3, altıncı parça — 27 Aralık 2026 (`v0.11.3` dalında)
 
