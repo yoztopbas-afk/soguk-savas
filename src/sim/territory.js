@@ -21,6 +21,7 @@
   L.owner = function (s, id) { var e = L.at(s, id), r = L.reg(id); return r ? (e ? e.o : s.terr[r.t]) : s.terr[id]; };
   // Kayıtlı bölge kendi başına, kayıtsız bölge toprağıyla birlikte bir parçadır
   L.piece = function (s, t, r) { return r && L.at(s, r) ? r : t; };
+  L.all = function () { return CW.REGIONS || []; };
   L.colony = function (s, id) { var r = L.reg(id), e = L.at(s, id); return r && e ? null : s.colonies[r ? r.t : id] || null; };
   L.list = function (s) { return Object.keys(rec(s)).map(function (id) { var e = rec(s)[id]; return { id: id, o: L.owner(s, id), st: e.st, from: e.from, kol: e.kol, e: e }; }); };
   L.name = function (s, id) { var r = L.reg(id); return r ? r.ad : CW.Region ? CW.Region.terrName(s, id) : id; };
@@ -138,7 +139,7 @@
   L.res = function (s, k, id) {
     var base = CW.Loop.RES[k][id], l = rec(s), ks = Object.keys(l), i, e, r, add; if (!ks.length) return base;
     for (i = 0; i < ks.length; i++) {
-      e = l[ks[i]]; if (e.st === 'isgal' || e.kol) continue; r = L.reg(ks[i]); var src = r ? r.t : ks[i], has = r ? RK[r.k] === k : L.regs(ks[i]).some(function (q) { return RK[L.reg(q).k] === k && !L.at(s, q); }); if (!has) continue;
+      e = l[ks[i]]; if (e.st === 'isgal' || e.kol) continue; r = L.reg(ks[i]); var src = r ? r.t : ks[i]; if (e.o !== id && src !== id) continue; var has = r ? RK[r.k] === k : L.regs(ks[i]).some(function (q) { return RK[L.reg(q).k] === k && !L.at(s, q); }); if (!has) continue;
       var y0 = CW.Loop.RES[k][src]; if (e.o === id && src !== id) add = Math.min(add || 9999, y0 || CW.year(e.t)); else if (src === id && e.o !== id && base && !elsewhere(s, k, id)) base = undefined;
     }
     return base && add ? Math.min(base, add) : base || add;

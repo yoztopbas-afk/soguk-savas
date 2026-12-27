@@ -28,9 +28,10 @@
     return A.sort(function (a, b) { return a.at - b.at || (a.id < b.id ? -1 : 1); }).slice(0, W.enCok);
   };
   L.WHY = { geri: 'eskiden bizimdi', talep: 'talep', eski: 'eski bağ', ilgi: 'stratejik ilgi', komsu: 'sınır komşusu', uzak: 'uzak hedef' };
+  // Moral çöküşüyle gelen zafer yalnız yakın hedefleri verir (savas.zafer).
   // Savaşın bugünkü hâliyle tutulan bölgeler. Yapay zekâ yalnız istediği yeri alır; oyuncu komşu bölgeyi de alabilir. Sınır savaşı dışında bölge alınmaz.
   L.held = function (s, w, res) {
-    if (w.type !== 'interstate' || w.insurgent || w.goal === 'regime' || w.goal === 'annex') return []; var a = w.a[0], b = w.b[0], by = res === 'B' ? b : a, from = res === 'B' ? a : b, c = res === 'B' ? 1 : Math.max(CW.Military.position(w), res === 'A' ? T().savas.zafer : 0); // moral çöküşüyle gelen zafer yalnız yakın hedefleri verir if (!ok(s, by) || !ok(s, from)) return [];
+    if (w.type !== 'interstate' || w.insurgent || w.goal === 'regime' || w.goal === 'annex') return []; var a = w.a[0], b = w.b[0], by = res === 'B' ? b : a, from = res === 'B' ? a : b, c = res === 'B' ? 1 : Math.max(CW.Military.position(w), res === 'A' ? T().savas.zafer : 0); if (!ok(s, by) || !ok(s, from)) return [];
     var F = L.front(s, by, from).filter(function (x) { return c >= x.at && (res !== 'B' || x.k === 'geri' || x.k === 'talep' || x.k === 'eski') && (by === 'SU' || x.k !== 'komsu' && x.k !== 'uzak'); }); if (res === 'B') F = F.slice(0, 1);
     return F.map(function (x) { return { id: x.id, k: x.k, by: by, from: from }; });
   };
@@ -95,7 +96,8 @@
   L.askDraft = function (s, id, amt) { var o = L.owner(s, id), cl = [{ type: 'territory', from: o, to: 'SU', terr: id, phase: 0 }]; if (amt) cl.push({ type: 'payment', from: 'SU', to: o, amt: amt, phase: 0 }); return { parties: ['SU', o], clauses: cl, months: 60, name: L.name(s, id) + ' devir anlaşması' }; };
   // Yabancının bizden istediği bölge: geri isteyen ya da talebi olan ülke, biz zayıfken ya da ilişki iyiyken masaya gelir (Dp.requests)
   L.wants = function (s, c) {
-    var A = [], tr = s.rel[c.id] ? s.rel[c.id].SU.trust : -99; if (CW.year(s.t) < T().masa.isteYil || CW.World.atWar(s, c.id)) return null; Object.keys(CW.REGN || {}).forEach(function (id) { if (L.owner(s, id) !== 'SU') return; var e = L.at(s, id), G = L.grounds(s, id, c.id); if (e && e.asil === c.id && !e.riza || G.indexOf('toprak talebi') >= 0 && (tr > T().masa.isteGuven || G.length > 1)) A.push(id); });
+    var A = [], tr = s.rel[c.id] ? s.rel[c.id].SU.trust : -99, K; if (CW.year(s.t) < T().masa.isteYil) return null; K = L.all().filter(function (r) { if (r.kid === c.id && r.tur === 'talep') return true; var e = L.at(s, r.id); return !!e && e.asil === c.id; }); if (!K.length || CW.World.atWar(s, c.id)) return null;
+    K.forEach(function (r) { var id = r.id; if (L.owner(s, id) !== 'SU') return; var e = L.at(s, id), G = L.grounds(s, id, c.id); if (e && e.asil === c.id && !e.riza || G.indexOf('toprak talebi') >= 0 && (tr > T().masa.isteGuven || G.length > 1)) A.push(id); });
     return A[0] || null;
   };
   // İki yabancı ülke arasında satış ve takas (yılda bir bakılır; yeni pencere açmaz)
