@@ -964,7 +964,7 @@
   };
   Dp.joinUnion = function (s, cid, how) {
     var X = s.countries[cid];
-    CW.Politics.addRepublic(s, cid, how);
+    var lk = CW.Empire ? CW.Empire.link(s, cid) : 'near', far = lk === 'far' ? CW.Empire.farJoin(s, cid) : null; CW.Politics.addRepublic(s, cid, how); if (lk !== 'near' && s.reps[cid]) s.reps[cid].link = lk;
     X.terr.forEach(function (t) { s.terr[t] = 'SU'; s.countries.SU.terr.push(t); });
     X.alive = false; X.suStatus = 'soviet'; X.terr = []; CW.countryGone(s, X.id);
     Object.values(s.orgs).forEach(function (o) { o.members = o.members.filter(function (m) { return m !== cid; }); });
@@ -974,6 +974,7 @@
     CW.tens(s, vol ? 3 : 10);
     CW.hist(s, X.name + (vol ? ' halkoylamasıyla Sovyetler Birliği\'ne katıldı.' : ' Sovyetler Birliği\'ne ilhak edildi.'), 3, 'diplomacy');
     CW.news(s, X.name + (vol ? ' SSCB\'ye katıldı' : ' ilhak edildi'), { su: vol ? 'Kardeş halk özgür iradesiyle Sovyet ailesine katıldı.' : 'Sovyet birlikleri düzeni yeniden sağladı.', west: vol ? 'Moskova\'nın sınırları genişliyor; Batı başkentlerinde kaygı.' : 'Uluslararası hukukun açık ihlali: ilhak kınanıyor.', nam: 'Egemenlik ilkesi tartışma konusu.' }, 3);
+    if (far) far();
   };
   // quiet: emir (CW.Orders) sonucu tek bildirimde topladığı için ayrı bildirim yazılmaz
   Dp.proposeStatus = function (s, cid, st, quiet) {
@@ -986,7 +987,6 @@
     if (st === 'satellite' && X.gov !== 'communist') return CW.fail('Uydu ilişkisi yalnızca sosyalist yönetimlerle mümkün; aksi askerî müdahale gerektirir');
     if (st === 'soviet' && X.gov !== 'communist') return CW.fail('Birliğe katılım için sosyalist yönetim ve halk desteği gerekir');
     if (st === 'soviet' && CW.year(s.t) < 1956) return CW.fail('Stalin sonrası liderlik mücadelesi sürerken Prezidyum Birliğin genişlemesini gündemine almıyor (1956\'dan önce mümkün değil).');
-    if (st === 'soviet' && CW.Empire && !CW.Empire.contiguous(s, cid)) return CW.fail('Birliğe yalnızca Sovyet topraklarına komşu ülkeler katılabilir; ' + X.name + ' en fazla uydu olabilir.');
     var v = Dp.statusTotal(s, cid, st);
     if (v < 0) { X.flags[rk] = s.t; CW.remember(s, cid, 'SU', 'snub', -3, 'Moskova\'nın statü teklifini reddettik'); return CW.fail(X.name + ' teklifi reddetti (değerlendirme ' + CW.fmt(v) + ').'); }
     if (st === 'soviet') {

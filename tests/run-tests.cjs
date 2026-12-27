@@ -489,12 +489,12 @@ T('V0.5.1: İlhakın çekicilik cezası sınırlı ve zamanla azalır; cumhuriye
   return { ok: p0 <= 45 && p20 < p0 && s.reps.IRN.trust === 0 && s.reps.IRN.nat === 100, info: 'çekicilik cezası ' + p0.toFixed(0) + ' → 20 yıl sonra ' + p20.toFixed(0) };
 });
 // ---------- V0.5.2: karışık strateji testleri sonrası ----------
-T('V0.5.2: Birliğe yalnızca komşu ülkeler katılabilir; uzak ülke ilhak edilemez; 1956 öncesi genişleme kapalı', () => {
+T('V0.5.2 / V0.11.3: uzak ülke Birliğe ancak çok zor katılır ve ilhak edilemez; 1956 öncesi genişleme kapalı', () => {
   const s = ng(80); AP.autoDecide(CW, s); s.countries.EGY.gov = 'communist'; s.countries.EGY.suStatus = 'satellite';
   const r0 = CW.Diplomacy.proposeStatus(s, 'MNG', 'soviet'); const early = CW.Diplomacy.statusParts(s, 'MNG', 'soviet').some(p => /Stalin sonrası/.test(p[0]));
   s.t = 40; const later = CW.Diplomacy.statusParts(s, 'MNG', 'soviet').some(p => /Stalin sonrası/.test(p[0]));
   const r = CW.Diplomacy.proposeStatus(s, 'EGY', 'soviet'), a = CW.WarPlan.assess(s, 'EGY', 'annex');
-  return { ok: !r.ok && /komşu/.test(r.msg) && a.fail && early && !later && !r0.ok && /1956/.test(r0.msg) && CW.Empire.contiguous(s, 'MNG'), info: r.msg.slice(0, 80) };
+  return { ok: !r.ok && CW.Empire.link(s, 'EGY') === 'far' && CW.Diplomacy.statusParts(s, 'EGY', 'soviet').some(p => /Birlikten uzak/.test(p[0])) && a.fail && early && !later && !r0.ok && /1956/.test(r0.msg) && CW.Empire.contiguous(s, 'MNG'), info: r.msg.slice(0, 80) };
 });
 T('V0.5.2: Uzun süren derin hoşnutsuzluk genel greve dönüşür; düzen kaygısı bütün hizipleri etkiler', () => {
   const s = ng(81); AP.autoDecide(CW, s); s.satisfaction = 8; s.flags.lowSat = 17; CW.Empire.month(s);
@@ -3354,6 +3354,13 @@ T('V0.11.3 iç yatırım dosyası: iki yılda bir gelir, bakanlık bütçe kald�
   const HI = CW.HomeInv, L = CW.Loop, n = s => L.list(s).filter(i => !i.id).length, s = oz(); s.crisis = null; s.homeT = s.t - 24; HI.month(s); const d = s.decisions.find(x => x.ev === 'home_offer'); HI.month(s); const tek = s.decisions.filter(x => x.ev === 'home_offer').length; if (!d) return { ok: false, info: 'dosya yok' };
   s.econ.budget.bal = -0.2 * s.econ.gdp * s.econ.P; const n0 = n(s); CW.Events.choose(s, d.id, 0); const yok = n(s) === n0; s.t += 12; HI.month(s); const erken = !s.decisions.some(x => x.ev === 'home_offer'); s.t += 12; CW.Rules.set(s, 'home', 5, 0); HI.month(s); CW.Rules.month(s); const u = CW.Rules.used(s, 'home').v;
   return { ok: tek === 1 && yok && erken && n(s) > n0 && u > 0 && u <= 5 && !s.decisions.some(x => x.ev === 'home_offer'), info: (n(s) - n0) + ' yatırım, yılda ' + u.toFixed(2) };
+});
+T('V0.11.3 Birlik: Bulgaristan uydular üzerinden katılabilir; uzak ülkenin katılımı krizdir, geri çekilme ülkeyi yeniden uydu yapar', () => {
+  const D = CW.Diplomacy, E2 = CW.Empire, Mi = CW.Military, kur = () => { const s = oz(); s.crisis = null; s.decisions = []; ['BGR', 'ROU', 'DRV'].forEach(i => { s.countries[i].suStatus = 'satellite'; s.countries[i].gov = 'communist'; s.countries[i].flags.stSince = 0; }); if (s.terr.VNN !== 'DRV') CW.Military.transfer(s, 'VNN', 'DRV', 'deneme'); return s; };
+  const s = kur(), lb = E2.link(s, 'BGR'), lu = E2.link(s, 'DRV'), t0 = E2.adminCost(s); D.joinUnion(s, 'BGR', 'voluntary'); const b = s.reps.BGR && s.reps.BGR.status === 'member' && !s.crisis && s.reps.BGR.link === 'bloc'; const k0 = kur(); k0.countries.ROU.suStatus = 'none'; const kopuk = E2.link(k0, 'BGR');
+  const f = kur(); D.joinUnion(f, 'DRV', 'voluntary'); const c = f.crisis && f.crisis.cause, con = Mi.crisisConcession(f, f.crisis), far = E2.adminCost(f), chn = f.memory.some(x => x.a === 'CHN' && /güney komşumuz/.test(x.text)); Mi.applyDeal(f, f.crisis, 'mutual'); const geri = f.countries.DRV.alive && f.countries.DRV.suStatus === 'satellite' && f.reps.DRV.status !== 'member';
+  const g = kur(); D.joinUnion(g, 'DRV', 'voluntary'); Mi.applyDeal(g, g.crisis, 'face'); const kal = g.reps.DRV.status === 'member';
+  return { ok: lb === 'bloc' && lu === 'far' && kopuk === 'far' && b && c === 'union_DRV' && /uydu/.test(con) && far > E2.adminCost(s) && chn && geri && kal, info: [lb, lu, kopuk, c, geri, kal, b, con, far.toFixed(2), E2.adminCost(s).toFixed(2), chn].join(' ') };
 });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));

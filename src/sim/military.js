@@ -361,7 +361,7 @@
   Mi.CRISIS_LVL = ['', 'Diplomatik gerginlik', 'Açık kriz', 'Askerî alarm', 'Savaşın eşiği', 'Nükleer alarm (DEFCON 1)'];
   Mi.crisisCheck = function (s, cause) {
     if (s.crisis || s.phase !== 'play') { if (s.crisis) s.crisis.level = Math.min(5, s.crisis.level + 1); return; }
-    var names = { guarantee: 'Tarafsızlık garantisi krizi', base: 'Füze ve üs krizi', direct: 'Süper güçlerin doğrudan çatışması', nato: 'NATO üyesine saldırı krizi', berlin: 'Berlin krizi', backyard: 'Batı Yarımküre krizi' };
+    var names = { guarantee: 'Tarafsızlık garantisi krizi', base: 'Füze ve üs krizi', direct: 'Süper güçlerin doğrudan çatışması', nato: 'NATO üyesine saldırı krizi', berlin: 'Berlin krizi', backyard: 'Batı Yarımküre krizi', union: 'Birliğin genişlemesi krizi' };
     var key = cause.split('_')[0];
     s.crisis = { id: CW.uid(s, 'k'), cause: cause, name: names[key] || 'Uluslararası kriz', level: key === 'nato' ? 4 : key === 'base' || key === 'guarantee' ? 3 : 2, months: 0, log: [] };
     // V0.6: ABD'nin gizli kararlılığı ve KGB tahmini (istihbarat kalitesine göre hata payı)
@@ -411,6 +411,7 @@
   Mi.usOfferFor = function (s, k) {
     var key = k.cause.split('_')[0];
     if (key === 'base') return { deal: 'guarantee', text: 'Füzeler çekilirse ABD ' + CW.ek(CW.cname(s, k.stake), 'e') + ' saldırmayacağını taahhüt edecek' + (Mi.usMissilesTUR(s) ? '; Türkiye\'deki füzeler de birkaç ay içinde sessizce sökülecek.' : s.countries.TUR && (s.countries.TUR.bases || []).indexOf('USA') >= 0 ? '; Türkiye\'deki ABD üssü de boşaltılacak.' : '.') };
+    if (key === 'union') return { deal: 'mutual', text: CW.cname(s, k.stake) + ' Birlikten ayrılıp yeniden uydu olsun; ABD de yeni bir üs açmasın.' };
     if (key === 'backyard') return { deal: 'mutual', text: CW.cname(s, k.stake) + ' ile askerî ittifak stratejik ortaklığa insin; ABD de bu ülkeye ambargo koymasın.' };
     if (key === 'nato' || key === 'direct') return { deal: 'mutual', text: 'Birlikler savaş öncesi hatlara çekilsin; ABD de alarm düzeyini düşürsün.' };
     return { deal: 'face', text: 'Taraflar mevcut hatlarda kalsın, BM gözlemcileri yerleşsin.' };
@@ -492,6 +493,7 @@
   };
   // Oyuncunun bildiği Sovyet anlaşmaları üzerinden gerçek tavizi gösterir; RNG ve durum değişmez.
   Mi.crisisConcession = function (s, k) {
+    if (k && String(k.cause || '').indexOf('union_') === 0) return CW.cname(s, k.stake) + ' Birlikten ayrılıp yeniden uydu olacak.';
     if (k && String(k.cause || '').indexOf('backyard_') === 0) return CW.cname(s, k.stake) + ' ile askerî ittifak stratejik ortaklığa inecek.';
     if (!k || String(k.cause || '').indexOf('base_') !== 0) return '';
     var host = k.stake || k.cause.slice(5), names = s.treaties.filter(function (t) { return t.status === 'active' && t.clauses.some(function (c) { return c.type === 'base' && c.from === host && c.to === 'SU' && !c.broken; }); }).map(function (t) { return t.name; });
@@ -509,6 +511,10 @@
       }); if (affected && t.clauses.every(function (c) { return c.broken; })) Dp.endTreaty(s, t, 'cancelled'); });
       if (host) host.bases = (host.bases || []).filter(function (b) { return b !== 'SU'; });
       if (had || changed) CW.hist(s, CW.cname(s, target) + ' üzerindeki Sovyet üs hakkı kriz uzlaşmasıyla kaldırıldı.', 2, 'military');
+    }
+    // Uzak ülkenin katılımı: geri çekilme ülkeyi yeniden uydu yapar, statüko ya da Washington'ın geri adımı katılımı korur
+    if (String(k.cause || '').indexOf('union_') === 0 && (how === 'su_backdown' || how === 'deal' && !keepStatusQuo)) {
+      var ur = s.reps[k.stake]; if (ur && ur.status === 'member') { CW.Events.secede(s, k.stake, 'kriz uzlaşması'); var uc = s.countries[k.stake]; if (uc && uc.alive) { uc.gov = 'communist'; uc.eco = 0.8; uc.left = 0.4; uc.leader = 'Halk Cumhuriyeti hükümeti'; uc.suStatus = 'satellite'; uc.flags.stSince = s.t; s.flags.secessions = Math.max(0, (s.flags.secessions || 0) - 1); s.rel[k.stake].SU.trust = Math.max(s.rel[k.stake].SU.trust, 40); s.rel[k.stake].SU.threat = 10; } }
     }
     // Batı Yarımküre krizi: geri çekilme ittifakı stratejik ortaklığa indirir; statüko ya da Washington'ın geri adımı ittifakı korur ama ambargo gelir
     if (String(k.cause || '').indexOf('backyard_') === 0) {
