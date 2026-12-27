@@ -62,13 +62,14 @@
     if (force) { s.power = Math.max(0, s.power - 3); }
     return CW.ok(d.name + ': "' + d.levels[to] + '" düzenlemesi ' + (force ? 'dayatıldı' : 'Merkez Komitesi\'nden geçti') + '; ' + d.months + ' ayda uygulanacak' + (CW.Cap.speed(s) < 1 ? ' (devlet aygıtı yüklü: süre uzayabilir)' : '') + '.');
   };
-  // V0.11.3: uygulanmakta olan düzenlemeyi geri çekmek. Paket bir bütündür, birlikte düşer. Bedel: destekleyenler kazanımlarını fazlasıyla geri verir, karşı çıkanlar yarı yatışır; böylece öner–geri çek döngüsü kazandırmaz.
+  // V0.11.3: uygulanmakta olan düzenlemeyi geri çekmek. Paket bir bütündür, birlikte düşer. Bedel: yasayı isteyenler kazanımlarını fazlasıyla geri verir ve kırılır, istemeden destekleyenler yalnız eski hâline döner, karşı çıkanlar yarı yatışır; böylece öner–geri çek döngüsü kazandırmaz.
   Po.withdrawInfo = function (s, law) {
     var p = s.pendingLaws.filter(function (x) { return x.law === law; })[0]; if (!p) return null;
     var L = p.pkg ? s.pendingLaws.filter(function (x) { return x.pkg === p.pkg; }) : [p], m = {}, T = CW.TUNE.lawBack;
-    L.forEach(function (x) { var det = Po.lawSupport(s, x.law, x.to).detail, w = Po.lawCost(s, x.law, x.to) / 10; Object.keys(det).forEach(function (f) { var v = (det[f] - 0.5) * 10 * w; m[f] = (m[f] || 0) - v * (v > 0 ? T.lose : T.calm) / L.length; }); });
+    L.forEach(function (x) { var det = Po.lawSupport(s, x.law, x.to).detail, w = Po.lawCost(s, x.law, x.to) / 10; Object.keys(det).forEach(function (f) { var v = (det[f] - 0.5) * 10 * w; m[f] = (m[f] || 0) - v * (v > 0 ? ((D.factions[f].pref[x.law] || 0) * Math.sign(x.to - s.laws[x.law]) > 0 ? T.lose : 1) : T.calm) / L.length; }); });
     Object.keys(m).forEach(function (f) { m[f] = CW.round(m[f], 1); });
-    return { laws: L, m: m, power: T.power, angry: Object.keys(m).filter(function (f) { return m[f] <= -1; }).sort(function (a, b) { return m[a] - m[b]; }).map(function (f) { return D.factions[f].name; }) };
+    var want = function (f) { return CW.sum(L, function (x) { return (D.factions[f].pref[x.law] || 0) * Math.sign(x.to - s.laws[x.law]); }) > 0; };
+    return { laws: L, m: m, power: T.power, angry: Object.keys(m).filter(function (f) { return m[f] <= -1 && want(f); }).sort(function (a, b) { return m[a] - m[b]; }).map(function (f) { return D.factions[f].name; }) };
   };
   Po.withdrawLaw = function (s, law) {
     var w = Po.withdrawInfo(s, law); if (!w) return CW.fail('Bu alanda uygulanan bir düzenleme yok');
