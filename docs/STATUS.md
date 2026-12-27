@@ -1,8 +1,12 @@
 # Durum (STATUS) — V0.11.3 (geliştiriliyor)
 
+## V0.11.3, beşinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
+
+Washington'ın karşı atağı, zayıf savunmada kriz, reformun hızı, savunma ek vergisi. Kalan: refah zaferi (14.4). Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
+
 ## V0.11.3, dördüncü parça — 27 Aralık 2026 (`v0.11.3` dalında)
 
-Yasa geri çekme, izin sorusu kuralı, metin düzeltmeleri. Sırada iç siyaset bölümü; %3 savunma ve yakınlaşma emrinin gücü önce konuşulacak. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
+Yasa geri çekme, izin sorusu kuralı, metin düzeltmeleri. Ayrıntı: [V0.11.3_CHANGELOG.md](V0.11.3_CHANGELOG.md).
 
 ## V0.11.3, ikinci parça — 27 Aralık 2026 (`v0.11.3` dalında)
 

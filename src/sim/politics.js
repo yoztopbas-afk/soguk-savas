@@ -105,7 +105,7 @@
     return CW.ok(info.p.name + ' kabul edildi; ' + info.months + ' ayda tamamlanacak.');
   };
   function lawDone(s, pl) {
-    var old = s.laws[pl.law]; s.laws[pl.law] = pl.to; s.flags.lastLaw = s.t; CW.Economy.reformDone(s, pl.law, old, pl.to); // lastLaw: yönetim adı herhangi bir yasaya bakar; durgunluk yalnız ekonomi reformuna
+    var old = s.laws[pl.law]; s.laws[pl.law] = pl.to; s.flags.lastLaw = s.t; CW.Economy.reformDone(s, pl.law, old, pl.to); CW.Reform.onLaw(s, pl.law, old, pl.to); // lastLaw: yönetim adı herhangi bir yasaya bakar; durgunluk yalnız ekonomi reformuna
     var d = D.laws[pl.law];
     if (pl.law === 'press' && pl.to >= 2 && old < 2 && CW.Conseq) CW.Conseq.add(s, 'openPress', 'SU');
     if (['planning', 'prices', 'ownership'].indexOf(pl.law) >= 0 && pl.to > old) s.econ.shock += 0.025 * (pl.law === 'prices' && pl.to === 2 ? 2 : 1);
@@ -176,7 +176,8 @@
       ['Eğitim, sağlık ve sosyal hizmetler', Po.socialTerm(e.policy.social), 'social'],
       ['Gıda fiyat desteği', [-4, 0, 3][e.policy.foodSub], 'foodsub'],
       ['Ücret politikası', [-3, 0, 2][e.policy.wages + 1], 'wages'],
-      ['Basın, haklar ve katılım', 2 * L.press + 2 * L.rights + 3 * L.participation, 'free'],
+      ['Basın, haklar ve katılım', CW.Reform.freeTerm(s), 'free'], // V0.11.3: bir bölümü zamanla olağan sayılır
+      ['Hızlı reformun sancısı: işsizlik ve belirsizlik', CW.Reform.pain(s), 'reform'],
       ['Güvenlik aygıtının baskısı', -[6, 2, 0, 0][L.security], 'sec'],
       ['Din politikası', rel * (L.religion - 1), 'rel'],
       ['Bölgesel refah farkı', 30 * (r.wealth - c.avgW), 'wealth'],
@@ -221,7 +222,7 @@
     s.presidium = s.presidium.filter(function (id) { var c = s.chars[id]; return c && c.alive !== false; }); // V0.4.1: ölüler Prezidyum'dan çıkar
     var e = s.econ, L = s.laws;
     // Bekleyen yasalar
-    Po.tickLaws(s);
+    Po.tickLaws(s); CW.Reform.month(s);
     // Beklentiler (artan toplumsal beklentiler)
     Po.expectStep(s);
     if (CW.Society) CW.Society.month(s);

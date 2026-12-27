@@ -391,7 +391,14 @@
     }
     // Uzayan kriz ABD kamuoyunda kararlılığı aşındırır
     if (k.months > 3) k.res = Math.max(0.1, k.res - 0.02);
-    if (k.level <= 1 && k.months > 2) { Mi.endCrisis(s, 'calm'); return; }
+    // V0.11.3: gerilim yüksekken savunması zayıf tarafın karşısında Washington krizi bedelsiz kapatmaz; ilk seferinde şartını ağırlaştırıp masaya koyar
+    if (k.level <= 1 && k.months > 2) {
+      var hold = CW.TUNE.prot.hold * (s.prot || 0);
+      if (hold < 0.08 || !CW.chance(s, hold)) { Mi.endCrisis(s, 'calm'); return; }
+      if (!k.press) { k.press = true; k.level = 2; k.usOffer = Mi.usOfferFor(s, k); k.usOffer.hard = s.prot >= CW.TUNE.prot.hard; if (k.usOffer.hard) k.usOffer.text = Mi.hardTxt(s, k, k.usOffer.text); k.log.push(CW.dateStr(s.t) + ': Washington savunmamızın zayıflığını görüyor, taviz almadan krizi kapatmıyor'); }
+      else if (/^(backyard|base|union)_/.test(k.cause) && s.countries[k.stake] && CW.chance(s, CW.TUNE.prot.cave * s.prot)) { Mi.endCrisis(s, 'cave'); return; } // korumamıza güvenmeyen ortak baskıya dayanamaz
+      else k.log.push(CW.dateStr(s.t) + ': Washington şartında direniyor; ' + (k.stake && s.countries[k.stake] ? CW.cname(s, k.stake) + ' baskıya ne kadar dayanacağını tartışıyor' : 'kriz sürüyor'));
+    }
     CW.Events.queue(s, 'crisis_turn');
   };
   // V0.6: kriz pazarlığı. Anlaşma paketleri, olasılıklar (KGB tahmininden), ABD teklifi, kaza riski.
@@ -416,6 +423,10 @@
     if (key === 'nato' || key === 'direct') return { deal: 'mutual', text: 'Birlikler savaş öncesi hatlara çekilsin; ABD de alarm düzeyini düşürsün.' };
     return { deal: 'face', text: 'Taraflar mevcut hatlarda kalsın, BM gözlemcileri yerleşsin.' };
   };
+  // Ağır şart: ittifak krizinde ilişki ekonomik ortaklığa kadar iner; her krizde itibar kaybı büyür
+  Mi.hardTxt = function (s, k, txt) { return k.cause.indexOf('backyard') === 0 ? CW.cname(s, k.stake) + ' ile askerî ittifak ekonomik ortaklığa insin; ABD bu ülkeye ambargo koymaz.' : txt.replace(/\.$/, '') + '; Moskova bunu açıkça duyursun (itibar kaybı).'; };
+  // Doğrudan hattın sonuç verme olasılığı: her kullanımda ve savunma zayıfsa azalır
+  Mi.hotOdds = function (s) { var k = s.crisis; return k ? CW.clamp(1 - 0.25 * (k.hot || 0) - CW.TUNE.prot.line * (s.prot || 0), 0.15, 1) : 0; };
   // p: gerçek olasılık (gizli kararlılık k.res ile), shown: oyuncuya gösterilen (KGB tahmini k.est ile)
   Mi.crisisOdds = function (s, opt, real) {
     var k = s.crisis; if (!k) return { p: 0 };
@@ -470,6 +481,7 @@
         return CW.ok('Kuvvetler alarm durumunda. Kriz seviyesi: ' + Mi.CRISIS_LVL[k.level]);
       case 'hotline':
         if (!s.flags.hotline) return CW.fail('Kremlin–Beyaz Saray doğrudan hattı yok');
+        var ho = Mi.hotOdds(s); k.hot = (k.hot || 0) + 1; if (ho < 1 && !CW.chance(s, ho)) return CW.ok('Doğrudan hatta görüşüldü; Washington geri adım atmadı.');
         k.level = Math.max(1, k.level - 1); return CW.ok('Doğrudan hat üzerinden yatıştırıcı görüşme yapıldı.');
       case 'strike': return Mi.nuclearWar(s, 'first_strike');
       case 'backchannel':
@@ -487,6 +499,7 @@
         k.tried = k.tried || {}; k.tried[pk] = true; k.res = Math.min(0.95, k.res + 0.03); return CW.ok('Washington öneriyi reddetti. Bir sonraki adımda daha az esnek olabilirler.');
       case 'accept_us':
         if (!k.usOffer) return CW.fail('ABD teklifi yok');
+        if (k.usOffer.hard) { k.hard = true; s.culture.prestige -= 3; }
         Mi.applyDeal(s, k, k.usOffer.deal, true); return CW.ok('ABD\'nin teklifi kabul edildi: ' + k.usOffer.text);
     }
     return CW.fail('Geçersiz');
@@ -504,7 +517,7 @@
   Mi.endCrisis = function (s, how, keepStatusQuo) {
     var k = s.crisis; if (!k) return;
     // Üs krizinde geri çekilme sözü yalnız gerilimi değil, krize konu olan üs hakkını da değiştirir.
-    if (String(k.cause || '').indexOf('base_') === 0 && (how === 'su_backdown' || (how === 'deal' && !keepStatusQuo))) {
+    if (String(k.cause || '').indexOf('base_') === 0 && (how === 'su_backdown' || how === 'cave' || (how === 'deal' && !keepStatusQuo))) {
       var target = k.stake || k.cause.slice(5), host = s.countries[target], had = host && (host.bases || []).indexOf('SU') >= 0, changed = false, Dp = CW.Diplomacy;
       s.treaties.forEach(function (t) { if (t.status !== 'active') return; var affected = false; t.clauses.forEach(function (c) {
         if (c.type === 'base' && c.from === target && c.to === 'SU' && !c.broken) { affected = true; changed = true; c.broken = true; c.live = false; Dp.closeRight(s, c); }
@@ -513,18 +526,18 @@
       if (had || changed) CW.hist(s, CW.cname(s, target) + ' üzerindeki Sovyet üs hakkı kriz uzlaşmasıyla kaldırıldı.', 2, 'military');
     }
     // Uzak ülkenin katılımı: geri çekilme ülkeyi yeniden uydu yapar, statüko ya da Washington'ın geri adımı katılımı korur
-    if (String(k.cause || '').indexOf('union_') === 0 && (how === 'su_backdown' || how === 'deal' && !keepStatusQuo)) {
+    if (String(k.cause || '').indexOf('union_') === 0 && (how === 'su_backdown' || how === 'cave' || how === 'deal' && !keepStatusQuo)) {
       var ur = s.reps[k.stake]; if (ur && ur.status === 'member') { CW.Events.secede(s, k.stake, 'kriz uzlaşması'); var uc = s.countries[k.stake]; if (uc && uc.alive) { uc.gov = 'communist'; uc.eco = 0.8; uc.left = 0.4; uc.leader = 'Halk Cumhuriyeti hükümeti'; uc.suStatus = 'satellite'; uc.flags.stSince = s.t; s.flags.secessions = Math.max(0, (s.flags.secessions || 0) - 1); s.rel[k.stake].SU.trust = Math.max(s.rel[k.stake].SU.trust, 40); s.rel[k.stake].SU.threat = 10; } }
     }
     // Batı Yarımküre krizi: geri çekilme ittifakı stratejik ortaklığa indirir; statüko ya da Washington'ın geri adımı ittifakı korur ama ambargo gelir
     if (String(k.cause || '').indexOf('backyard_') === 0) {
-      var Y = s.countries[k.stake], back = how === 'su_backdown' || how === 'deal' && !keepStatusQuo;
-      if (Y && Y.alive && back && (Y.suStatus === 'ally' || Y.suStatus === 'dependent')) { CW.Needs.drop(s, Y, 'strategic', 'Washington ile kriz uzlaşması'); CW.remember(s, k.stake, 'SU', 'abandon', -8, 'Moskova krizde ittifaktan geri adım attı'); }
+      var Y = s.countries[k.stake], back = how === 'su_backdown' || how === 'cave' || how === 'deal' && !keepStatusQuo;
+      if (Y && Y.alive && back && (Y.suStatus === 'ally' || Y.suStatus === 'dependent')) { CW.Needs.drop(s, Y, k.hard ? 'econ' : 'strategic', how === 'cave' ? 'krizde korumamıza güvenmedi, ABD baskısına dayanamadı' : 'Washington ile kriz uzlaşması'); CW.remember(s, k.stake, 'SU', 'abandon', -8, 'Moskova krizde ittifaktan geri adım attı'); }
       else if (Y && !back) CW.Diplomacy.yardEmbargo(s, k.stake);
     }
     s.crisis = null;
     CW.tens(s, -15);
-    var txt = { calm: 'kendiliğinden yatıştı', su_backdown: 'Moskova\'nın geri adımıyla sona erdi', us_backdown: 'Washington\'ın geri adımıyla sona erdi', deal: 'karşılıklı tavizlerle çözüldü' }[how];
+    var txt = { calm: 'kendiliğinden yatıştı', cave: 'ortağımızın Amerikan baskısına dayanamamasıyla sona erdi', su_backdown: 'Moskova\'nın geri adımıyla sona erdi', us_backdown: 'Washington\'ın geri adımıyla sona erdi', deal: 'karşılıklı tavizlerle çözüldü' }[how];
     CW.hist(s, k.name + ' ' + txt + '.', 3, 'military');
     CW.news(s, k.name + ' ' + txt, null, 3);
     if (!s.flags.hotline && (how === 'deal' || how === 'calm' || how === 'su_backdown')) CW.Events.queue(s, 'hotline_offer');

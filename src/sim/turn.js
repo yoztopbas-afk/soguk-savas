@@ -63,6 +63,7 @@
       if (CW.Moments && s.phase === 'play') CW.Moments.month(s);
       if (CW.USGoals) CW.USGoals.month(s);
       if (CW.USStrat) CW.USStrat.month(s); // V0.10
+      if (CW.Surge) CW.Surge.month(s); // V0.11.3
       if (CW.Diplomacy.initiativeMonth) CW.Diplomacy.initiativeMonth(s);
       if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)
       if (CW.Rules) CW.Rules.month(s); // V0.11.1: oyuncunun kalıcı dosya kuralları

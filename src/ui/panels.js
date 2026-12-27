@@ -279,6 +279,7 @@
           if (to < 0 || to >= d.levels.length) return;
           var lsp = CW.Politics.lawSupport(s, k, to), sup = lsp.total, blk = sup < 0.45 && lsp.raw >= 0.45 && lsp.bloc.by.length ? CW.Alliance.blocName(s, lsp.bloc.by[0]) + ' karşı oy veriyor' : null, cost = CW.Politics.lawCost(s, k, to);
           h += '<div class="row small" style="margin-top:4px">' + (to > cur ? '▲ ' : '▼ ') + d.levels[to] + ' — destek %' + CW.fmt(sup * 100) + ', tartışma ' + heat(cost) + ', ' + d.months + ' ay<span class="sp"></span>' + btn('Öner', 'law', { k: k, v: to }, sup < 0.45 ? blk || 'Merkez Komitesi desteği yetersiz' : null, 'sm') + (sup < 0.45 ? btn('Dayat', 'lawForce', { k: k, v: to }, s.power < 55 ? 'Liderlik gücü 55 gerekli' : null, 'sm danger') : '') + btn(U.lawPrev === k + ':' + to ? 'Gizle' : 'Etkisini gör', 'lawPrev', { v: k + ':' + to }, null, 'sm sec') + '</div>';
+          h += U.reformLine(s, [{ law: k, to: to }]);
           if (U.lawPrev === k + ':' + to) h += U.lawPreview(s, k, to) + (U.meetBtn ? U.meetBtn('law:' + k + ':' + to, 'Prezidyum bu konuda ne düşünüyor?') : '');
         });
         h += '</div>';
@@ -289,7 +290,7 @@
         var info = CW.Politics.packageInfo(s, p.id);
         h += '<div class="card"><b>' + p.name + '</b><div class="small">' + p.note + '</div><div class="small">' + Object.keys(p.laws).map(function (k) { return D.laws[k].name + ': ' + D.laws[k].levels[p.laws[k]]; }).join(' · ') + '</div>';
         if (!info.changes.length) h += '<span class="pill">Yürürlükte</span>';
-        else h += '<div class="row small">Destek %' + CW.fmt(info.support * 100) + ' · tartışma ' + heat(info.weight) + ' · ' + info.months + ' ay<span class="sp"></span>' + btn('Merkez Komitesi\'ne sun', 'pkg', { v: p.id }, info.support < 0.42 ? 'Destek yetersiz' : null, 'sm') + '</div>';
+        else h += '<div class="row small">Destek %' + CW.fmt(info.support * 100) + ' · tartışma ' + heat(info.weight) + ' · ' + info.months + ' ay<span class="sp"></span>' + btn('Merkez Komitesi\'ne sun', 'pkg', { v: p.id }, info.support < 0.42 ? 'Destek yetersiz' : null, 'sm') + '</div>' + U.reformLine(s, info.changes);
         h += '</div>';
       });
     }
@@ -321,6 +322,11 @@
     h += '<p class="small">Devlet aygıtı aynı anda yürüttüğü işlerle yüklenir. Yük kapasiteyi aşarsa hiçbir karar engellenmez; reformlar, programlar ve projeler orantılı olarak <b>yavaşlar</b>. Diplomasi, dış yardım ve kuruluş yönetimi yük oluşturmaz. Kapasite kurumsaldır: kurumlara verilen yetki, devlet kontrolü ve bilgisayar teknolojisiyle artar (bakanın yeteneği kapasiteyi değil, tavsiye ve seçimlerin kalitesini belirler).</p>';
     h += '<h3>Devam eden işler</h3>' + (it.length ? '<table><tr><th>İş</th><th class="r">Yük</th></tr>' + it.map(function (x) { return '<tr><td>' + E(x.label) + '</td><td class="r">' + CW.fmt(x.load, 1) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted">Yok.</p>');
     return h;
+  };
+  // V0.11.3: ekonomik reformun sancısı ve kazancın yerleşme süresi
+  U.reformLine = function (s, L) {
+    var v = CW.Reform.preview(s, L); if (!v.add) return ''; var d = v.pain - v.was, busy = v.now >= 1;
+    return '<div class="' + (v.pain <= -10 ? 'warnline ' : 'muted ') + 'small">Geçiş sancısı: memnuniyet ' + CW.fmt(d, 1) + ' puan' + (busy ? ' (süren reformlarla toplam ' + CW.fmt(v.pain, 1) + ')' : '') + '; birkaç yılda söner. Verim kazancı yaklaşık ' + CW.fmt(Math.max(1, CW.Reform.months({ econ: { trans: v.now + v.add } }) / 12)) + ' yılda yerleşir.' + (v.pain <= -10 ? ' Araya zaman koymak ya da sosyal harcamayı artırmak sancıyı azaltır.' : '') + '</div>';
   };
   U.lawBack = function (s, k) {
     var w = CW.Politics.withdrawInfo(s, k); if (!w) return '';

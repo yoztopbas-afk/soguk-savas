@@ -46,7 +46,7 @@
     var row = function (l, v, cls) { rows.push([l, v, cls || '']); };
     switch (key) {
       case 'bal': // V0.10.5: aylık, bütün kalemler
-        var RN = { turnover: 'Dolaylı vergiler (devir vergisi)', profit: 'İşletme kârları', income: 'Gelir vergisi', socialIns: 'Sosyal sigorta', private: 'Özel sektör', trade: 'Dış ticaret', republics: 'Yeni cumhuriyetler' };
+        var RN = { turnover: 'Dolaylı vergiler (devir vergisi)', profit: 'İşletme kârları', income: 'Gelir vergisi', socialIns: 'Sosyal sigorta', private: 'Özel sektör', trade: 'Dış ticaret', defTax: 'Savunma ek vergisi (tüketimden)', republics: 'Yeni cumhuriyetler' };
         var XN = { invest: 'Devlet yatırımı', defense: 'Savunma', social: 'Eğitim, sağlık, emeklilik', science: 'Bilim', subsidy: 'Gıda/tarım sübvansiyonu', admin: 'Yönetim', allies: 'Müttefikler ve dış yardım', culture: 'Kültür', intel: 'İstihbarat', interest: 'İç borç faizi', programs: 'Devlet programları', projects: 'Yatırım projeleri', jamming: 'Radyo karıştırma', unionAdmin: 'Birlik yönetimi', insurgency: 'İsyanla mücadele', autoProg: 'Fazla gelirden konut ve tüketim', repTransfer: 'Yeni cumhuriyetlere aktarım', repSec: 'Yeni cumhuriyetlerde güvenlik' };
         var list = function (o, N, pre, sg) { Object.keys(o).filter(function (k) { return Math.abs(o[k]) / 12 >= 0.0005; }).sort(function (a, b) { return o[b] - o[a]; }).forEach(function (k) { var v = o[k] * sg; row(pre + (N[k] || k), A.rub(v / 12, true), v >= 0 ? 'pos' : 'neg'); }); };
         list(B.rev, RN, 'Gelir: ', 1); list(B.exp, XN, 'Gider: ', -1);

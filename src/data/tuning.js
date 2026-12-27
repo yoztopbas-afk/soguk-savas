@@ -55,7 +55,7 @@
       gapAsk: 0.03, // paket seçimi bütçe açığını ekonominin bu payının üstüne çıkarıyorsa onay istenir
       patience: 12, minGain: 2 // bu kadar ay belirgin ilerleme yoksa emir sebebiyle biter
     },
-    prot: { need: 0.055, usShare: 0.6, up: 60, down: 30, trust: 28, status: 12, crisis: 0.25, stand: 0.6, offer: 0.5, sat: 14, hot: [30, 60], calm: 50, treaty: 0.2, lean: 8, build: 12, strong: 0.12, strongTrust: 12, strongFear: 10, strongTens: 0.05, notes: [0.2, 0.5] }, // V0.11.1: çok düşük savunma (Influence.prot): savunma payı eşiği, ABD payına göre üst sınırı, güvensizliğin birikme ve toparlanma süresi (ay), aylık güven kaybı, statü ve kriz etkisi — KALİBRASYON
+    prot: { need: 0.055, usShare: 0.6, up: 60, down: 30, trust: 28, status: 12, crisis: 0.25, stand: 0.6, line: 0.5, hold: 0.8, hard: 0.4, cave: 0.5, offer: 0.5, sat: 14, hot: [30, 60], calm: 50, treaty: 0.2, lean: 8, build: 12, strong: 0.12, strongTrust: 12, strongFear: 10, strongTens: 0.05, notes: [0.2, 0.5] }, // V0.11.1: çok düşük savunma (Influence.prot): savunma payı eşiği, ABD payına göre üst sınırı, güvensizliğin birikme ve toparlanma süresi (ay), aylık güven kaybı, statü ve kriz etkisi — KALİBRASYON
     loop: { // V0.11.1: ana döngü (sim/loop.js)
       trade: [0.006, 0.012, 0.02], // ticaret düzeyi başına yıllık değişim, ülke GSYH'sinin payı
       tradeRef: 25, tradePow: 0.65, tradeRes: 1.8, // hacim: 25 milyar $'lık ülkeye göre, GSYH'nin 0,65. kuvvetiyle artar; petrol, metal, tahıl satan ülke 1,8 kat
@@ -83,6 +83,12 @@
       wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
     },
     home: { sizeMin: 0.35, sizePop: 25, again: 0.6, wealth: 0.035, trust: 6, natUp: 2, natDown: 2, migNat: 45, vary: 0.012, varMax: 0.03, shock: 1.5, stop: 6, gap: 24, first: 15, minBal: -0.01, maxDebt: 0.4 }, // V0.11.3: iç yatırımın yeri ve önerileri (sim/homeinv.js) — KALİBRASYON
+    // V0.11.3: toplu yakınlaşmaya Washington'ın karşılığı: ölçüm penceresi ve atağın süresi (ay), tepki doğuran dünya ekonomisi payı, en çok güç, aylık baskı ve bizdeki karşılığı, bir turda en çok hedef, ilk turun ve sonucun gecikmesi (ay), teklifin ve karşı teklifimizin ağırlığı, ABD'nin yıllık büyüme bedeli — KALİBRASYON
+    surge: { window: 24, last: 36, from: 0.02, max: 4, push: 0.14, pull: 0.7, top: 12, first: 3, wait: 6, bid: 10, bidTrust: 0.5, ctr: 40, tens: 2, hawk: 0.02, cost: 0.0006 },
+    // V0.11.3: reformun yerleşme süresi (ay) ve üst üste reformda yavaşlaması; yasa adımının sancı yükü, sönme hızı, verim ve memnuniyet bedeli, sosyal harcamanın yumuşatması; özgürlüklere alışma — KALİBRASYON
+    reform: { settle: 36, slow: 0.15, w: { planning: 1, ownership: 1, prices: 1, foreigntrade: 0.5, agri: 0.5 }, fade: 0.98, eff: 0.008, effMax: 0.08, pain: 2.5, pow: 1.4, painMax: 32, social: 0.5, habit: 48, taken: 0.7 },
+    // V0.11.3: savunma ek vergisi: başladığı pay, karşıladığı bölüm, aylık adım, devreye girdiği bütçe dengesi, yaşam standardına etkisi — KALİBRASYON
+    defTax: { from: 0.09, cover: 1, step: 0.002, need: -0.01, ls: 2.2 },
     lawBack: { lose: 1.3, calm: 0.5, power: 2 }, // V0.11.3: uygulanan düzenlemeyi geri çekmenin bedeli
     moral: { mid: 50, calm: 5, up: 25, down: 25, months: 36, prodUp: 0.08, prodDown: 0.03, tfp: 0.003, sci: 0.12, ctl: 8 }, // V0.11.3: çalışma isteği (Society.moral*): nötr memnuniyet, uçlara uzaklık, birikme süresi (ay), üretim payı, yıllık verim, bilim, kontrol puanı — KALİBRASYON
     usoil: { share: 0.6, months: 84 }, // V0.11.2: ABD'nin pahalı petrole uyumu: en çok bu payı, ortalama bu sürede (Moskova'nın petrol baskısındaki 0,6 tavanıyla aynı) — KALİBRASYON

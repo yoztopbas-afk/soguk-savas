@@ -73,13 +73,16 @@
     if (L.indexOf(old) < 0) L.push(old); if (L.indexOf(to) >= 0) return false;
     L.push(to); s.flags.stagFrom = E.stagAt(s); s.flags.lastReform = s.t; return true;
   };
+  // Planlama karmaşıklığı: ekonomi büyüdükçe merkezî planın yükü artar; bilgisayar ve reform azaltır
+  E.planDrag = function (s, L) {
+    var e = s.econ, og = s.sci.done.indexOf('ogas') >= 0, compL = Math.min(s.sci.lvl.computing, s.sci.us.computing + 1), comp = Math.max(og ? 0.35 : 0.55, 1 - 0.05 * (compL - 0.5) - (og ? 0.25 : 0));
+    return 0.17 * [1, 0.65, 0.35, 0.1][L.planning] * Math.log(Math.max(1, e.gdp / e.gdp0)) * comp;
+  };
+  E.sysCore = function (s, L) { return [1.0, 1.06, 1.12, 1.15][L.planning] + [0, 0.02, 0.035, 0.05][L.ownership] + L.foreigntrade * 0.01 - E.planDrag(s, L); };
   E.sysEff = function (s) {
-    var e = s.econ, L = s.laws, sl = s.sci.lvl;
+    var e = s.econ, L = s.laws;
     var base = [1.0, 1.06, 1.12, 1.15][L.planning] + [0, 0.02, 0.035, 0.05][L.ownership] + L.foreigntrade * 0.01;
-    var planW = [1, 0.65, 0.35, 0.1][L.planning];
-    var compL = Math.min(sl.computing, s.sci.us.computing + 1);
-    var comp = Math.max(s.sci.done.indexOf('ogas') >= 0 ? 0.35 : 0.55, 1 - 0.05 * (compL - 0.5) - (s.sci.done.indexOf('ogas') >= 0 ? 0.25 : 0));
-    e.drag = 0.17 * planW * Math.log(Math.max(1, e.gdp / e.gdp0)) * comp;
+    e.drag = E.planDrag(s, L);
     e.stag = E.stagAt(s);
     var gulag = L.security === 0 ? 0.02 : 0;
     var hs = 0.01; // V0.9 karar A: ekonomi başkanının yeteneği verimliliği değiştirmez; 1953 değeri sabit (KALİBRASYON)
@@ -87,7 +90,7 @@
     // V0.8.1: kıtlığın gerçek sonuçları — alınacak mal yoksa çalışma isteği düşer; kronik kıtlık bunu kalıcılaştırır
     var TS = CW.TUNE.short; e.shortDrag = Math.min(TS.dragMax, TS.dragSlope * Math.max(0, (e.shortage || 0) - TS.dragKnee) + TS.dragChronic * (e.shortAcc || 0)); // en fazla %6 (kalibrasyon: kıtlık sarmalı yaratmamalı)
     e.slackDrag = CW.TUNE.loop.slackEff * E.slack(e); // V0.11.1: para darlığında mal satılamaz
-    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag - e.slackDrag + (CW.Line ? CW.Line.eff(s, 'eff') : 0); // V0.10.3: teknokrat çizginin küçük artısı
+    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag - e.slackDrag - CW.Reform.effLoss(e) + (CW.Line ? CW.Line.eff(s, 'eff') : 0); // V0.10.3: teknokrat çizginin küçük artısı
   };
 
   // V0.9 (§13.4): keşif ile ekonomide kullanım ayrı süreçler. Üretim verimliliği araştırma düzeyinden değil yaygınlaşma
@@ -263,7 +266,7 @@
     var consImpR = consImp$ * 12 / 1000 / E.RUB_USD * 0.5 + big.goods + LG.cons + (s.loop && s.loop.goods ? s.loop.goods * 6 : 0); if (s.loop) s.loop.goods = 0; e.consImpR = consImpR; // V0.10.2: Batı lisanslı fabrikaların malı da raflara girer
     var G = out.consumer + foodAvail * 0.6 + out.housing + consImpR; // V0.9.5 (E1): ithal tüketim malı da raflara girer
     var ls0 = 1 / ((22 + 39 * 0.6 + 5 + 10 * 0.8) / 189);
-    e.ls = ls0 * (out.consumer + foodAvail * 0.6 + out.housing * 1.0 + out.social * 0.8 + consImpR) / pop;
+    e.ls = (1 - CW.TUNE.defTax.ls * (e.defTax || 0)) * ls0 * (out.consumer + foodAvail * 0.6 + out.housing * 1.0 + out.social * 0.8 + consImpR) / pop;
     e.lsSlow = e.lsSlow ? e.lsSlow + (e.ls - e.lsSlow) / 60 : e.ls / 1.075; // V0.9.5 (E2): yaklaşık beş yıllık yaşam standardı ortalaması
     // Para, fiyatlar, kıtlık
     e.foodAvail = foodAvail;
@@ -408,6 +411,7 @@
       income: 0.075 * g, socialIns: 0.03 * g, private: 0.02 * L.ownership * g,
       trade: (e.trade.exp || 0) * CW.TUNE.fx.trade
     };
+    if (e.defTax) rev.defTax = e.defTax * g; // V0.11.3: yüksek savunma payını karşılayan ek tüketim vergisi
     var UB = CW.Union ? CW.Union.budget(s) : { rev: 0, transfer: 0, sec: 0 };
     if (UB.rev || UB.transfer) rev.republics = UB.rev;
     var warCost = CW.sum(s.wars.filter(function (w) { return w.active; }), function (w) { return CW.Military.suCost(s, w); });
@@ -439,6 +443,8 @@
   // V0.9.5 (A2): Maliye kalıcı fazlayı (GSYH'nin %3'ünün üstü) kapasite sınırıyla konut, tüketim malı ve hizmet yatırımına aktarır.
   E.fiscalStabilizer = function (e, B) {
     var g = Math.max(1, e.gdp * e.P);
+    // V0.11.3: olağanın (%9) üstündeki savunma payı borca ve boş rafa değil halkın tüketimine yazılır: bütçe açıksa ek vergi, harcama inince kalkar
+    var D = CW.TUNE.defTax, dt = e.defTax || 0, top = D.cover * Math.max(0, e.policy.defense - D.from); if (top || dt) e.defTax = CW.round(CW.clamp(dt + (B.bal / g < D.need ? D.step : B.bal / g > D.need + 0.015 ? -D.step : 0), Math.max(0, Math.min(dt - 2 * D.step, top)), Math.max(top, dt - 2 * D.step)), 5);
     e.balAvg = e.balAvg === undefined ? B.bal / g : e.balAvg + (B.bal / g - e.balAvg) / 12;
     var room = (e.shortage || 0) - ((e.shortParts || {}).metal || 0) < 0.15, ap = e.autoProg || 0, tr = e.taxRelief || 0;
     if (e.balAvg > 0.03) { if (ap < 0.05) ap += 0.002; else if (room) tr += 0.01; } // önce kapasite sınırlı yatırım, sonra vergi indirimi

@@ -3378,6 +3378,28 @@ T('V0.11.3 metin: yer adı eki, aynı yönetim biçimi ve Türkçe küçük harf
   const s = oz(), c = s.countries.ISR; c.gov = 'democracy'; if (!c.pol) CW.Polity.newPol(s, c); CW.Regime.change(s, c, { gov: 'democracy', lead: 'biz', path: 'revolution' }); const h = s.history.filter(x => /İsrail'de ayaklanma/.test(x.text)).pop();
   return { ok: CW.ek('Hargeisa çevresi', 'i') === 'Hargeisa çevresi\'ni' && CW.ek('Aozou şeridi', 'e') === 'Aozou şeridi\'ne' && h && /çok partili yönetim sürüyor/.test(h.text) && !/yerine/.test(h.text) && !/i\u0307/.test(h.text), info: h && h.text };
 });
+T('V0.11.3 karşı atak: toplu yakınlaşma tepki doğurur, yavaş büyüme doğurmaz; karşılık verilen ülke kalır, zayıf bağlı ve karşılıksız kalan bir basamak uzaklaşır', () => {
+  const S = CW.Surge, kur = () => { const s = oz(); s.t = 120; s.crisis = null; s.decisions = []; delete s.surge; S.month(s); return s; };
+  const a = kur(), id = ['ITA', 'JPN', 'BRA', 'ARG'].filter(i => a.countries[i] && a.rel[i]); const say = JSON.stringify(a); S.preview(a, id, 'ally'); const saf = say === JSON.stringify(a);
+  const mini = kur(); mini.countries.NPL.suStatus = 'ally'; mini.t++; S.month(mini); const sakin = !S.on(mini);
+  id.forEach(i => { a.countries[i].suStatus = 'ally'; a.rel[i].SU.trust = 5; a.rel[i].USA.trust = 40; }); a.t++; S.month(a); const o = S.on(a), hist = a.history.some(h => /karşı atak başlattı/.test(h.text)); for (let i = 0; i < 3; i++) { a.t++; S.month(a); }
+  const ask = o.ask && o.ask.ids.slice(), dosya = a.decisions.some(d => d.ev === 'rival_dossier') || a.events.queue.some(q => /rival_dossier/.test(JSON.stringify(q))); a.econ.reserves = 1e5; CW.Influence.counter(a, a.countries[id[0]], false); for (let i = 0; i < 6; i++) { a.t++; S.month(a); }
+  return { ok: saf && sakin && o && o.f >= 1 && o.f <= 4 && hist && ask && ask.length === id.length && dosya && a.countries[id[0]].suStatus === 'ally' && id.slice(1).every(i => a.countries[i].suStatus === 'strategic'), info: JSON.stringify([saf, sakin, o && o.f, ask, dosya, id.map(i => a.countries[i].suStatus)]) };
+});
+T('V0.11.3 kriz: güçlü ya da olağan savunmada davranış değişmez; zayıf savunmada hat garantili değildir, kriz bedelsiz kapanmayabilir', () => {
+  const Mi = CW.Military, kos = p => { const R = { calm: 0, cave: 0, press: 0 }; for (let i = 0; i < 25; i++) { const s = oz(); s.rng = (s.rng + i * 7919) >>> 0; s.t = 120; s.prot = p; s.crisis = null; s.countries.MEX.suStatus = 'ally'; s.countries.MEX.flags = s.countries.MEX.flags || {}; Mi.crisisCheck(s, 'backyard_MEX'); s.crisis.level = 1; s.crisis.months = 5; s.crisis.res = 0.05; let g = 0, pr = false; while (s.crisis && g++ < 40) { s.crisis.level = 1; Mi.crisisMonth(s); if (s.crisis && s.crisis.press) pr = true; } if (pr) R.press++; const h = s.history.map(x => x.text).join('|'); if (/kendiliğinden yatıştı/.test(h)) R.calm++; if (/dayanamamasıyla/.test(h) && s.countries.MEX.suStatus === 'strategic') R.cave++; } return R; };
+  const a = kos(0), b = kos(0.8), z = oz(); z.crisis = { cause: 'x', level: 3 }; z.prot = 0; const h0 = Mi.hotOdds(z); z.prot = 0.8; const h1 = Mi.hotOdds(z); return { ok: a.calm === 25 && a.press === 0 && b.press > 8 && b.cave > 1 && h0 === 1 && h1 < 0.65, info: JSON.stringify([a, b, h0, h1]) };
+});
+T('V0.11.3 reform hızı: tek adım hafif, üst üste reform ağır sancı; kazanç yıllara yayılır, özgürlükler zamanla olağan sayılır', () => {
+  const R = CW.Reform, s = oz(); s.econ.gdp = s.econ.gdp0 * 4; const e0 = CW.Economy.sysEff(s); s.laws.planning = 1; R.onLaw(s, 'planning', 0, 1); const p1 = R.pain(s), e1 = CW.Economy.sysEff(s); for (let i = 0; i < 120; i++) R.month(s); const e2 = CW.Economy.sysEff(s), son = R.pain(s);
+  const z = oz(); ['planning', 'ownership', 'prices', 'foreigntrade', 'agri'].forEach(l => { const o = z.laws[l]; z.laws[l] = o + 1; R.onLaw(z, l, o, o + 1); }); const p5 = R.pain(z), sos = (() => { z.econ.policy.social = 0.12; return R.pain(z); })();
+  const f = oz(); f.laws.press = 3; f.laws.rights = 2; const f0 = R.freeTerm(f); for (let i = 0; i < 240; i++) R.month(f); const f1 = R.freeTerm(f), sab = oz(), k = JSON.stringify(sab.econ); R.preview(sab, [{ law: 'planning', to: 1 }]);
+  return { ok: p1 < 0 && p1 > -4 && p5 < p1 * 4 && sos > p5 && e1 <= e0 + 1e-9 && e2 > e0 + 0.08 && son > -1 && f1 < f0 * 0.45 && f1 > 0 && k === JSON.stringify(sab.econ), info: [p1, p5, sos, e0, e1, e2, f0, f1].map(x => x.toFixed(2)).join(' ') };
+});
+T('V0.11.3 yüksek savunma: fark ek vergiyle tüketimden karşılanır, harcama inince vergi kalkar, olağan payda hiç çıkmaz', () => {
+  const E = CW.Economy, e = { gdp: 100, P: 1, policy: { defense: 0.13 }, shortage: 0.2 }; for (let i = 0; i < 60; i++) E.fiscalStabilizer(e, { bal: -5 }); const a = e.defTax; e.policy.defense = 0.09; for (let i = 0; i < 60; i++) E.fiscalStabilizer(e, { bal: -5 }); const b = e.defTax; const z = { gdp: 100, P: 1, policy: { defense: 0.09 }, shortage: 0.2 }; for (let i = 0; i < 24; i++) E.fiscalStabilizer(z, { bal: -5 });
+  return { ok: Math.abs(a - 0.04) < 1e-6 && b === 0 && !z.defTax, info: [a, b, z.defTax].join(' ') };
+});
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

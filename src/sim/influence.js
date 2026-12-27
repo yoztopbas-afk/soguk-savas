@@ -291,7 +291,7 @@
   I.ctrMult = function (s, c) { return 1 / (1 + CW.TUNE.rival.ctrK * I.ctrNow(s, c)); };
   // Ortaklığın kopacağı güven eşiğine uzaklık (eşikler diplomacy.js aylık adımındakiyle aynı: müttefik −10, ortak −25) ve gerçek kaybetme riski
   I.margin = function (s, c) { var r = s.rel[c.id]; return (r ? r.SU.trust : 0) + (c.suStatus === 'econ' || c.suStatus === 'strategic' ? 25 : 10); };
-  I.atRisk = function (s, c) { var r = s.rel[c.id]; return !!r && I.margin(s, c) < CW.TUNE.rival.riskMargin && r.USA.trust > r.SU.trust; };
+  I.atRisk = function (s, c) { var r = s.rel[c.id]; if (r && CW.Surge && CW.Surge.atRisk(s, c.id)) return true; return !!r && I.margin(s, c) < CW.TUNE.rival.riskMargin && r.USA.trust > r.SU.trust; };
   // Bakanlığa önerilen yıllık yetki: rutin ortakların karşı teklif bedellerine göre
   I.faCap = function (s, all) { var tot = CW.sum(Object.values(s.countries).filter(function (c) { return c.alive && s.rel[c.id] && ['econ', 'strategic', 'ally', 'dependent'].indexOf(c.suStatus) >= 0 && (all || !I.strategic(s, c)); }), I.counterCost); return Math.max(300, Math.round(tot * CW.TUNE.rival.capShare / 100) * 100); };
   // V0.11.1: önerilen yıllık sınır, döviz rezervinin dörtte birini de aşmaz
@@ -373,6 +373,7 @@
       var rk = ids.filter(function (id) { return I.atRisk(s, s.countries[id]); }), tired = ids.filter(function (id) { return I.ctrMult(s, s.countries[id]) < 0.75; });
       return 'Washington son dönemde ' + ids.length + ' ortağımıza ekonomik yardım ve siyasi işbirliği teklifi sundu. ' +
         (rk.length ? 'Gerçekten kaybedilebilecek olanlar: ' + names(s, rk).join(', ') + '. ' : 'Hiçbiri kopma noktasında değil; cevapsız kalırsak güven biraz azalır. ') +
+        (CW.Surge && ids.some(function (id) { return CW.Surge.atRisk(s, id); }) ? 'Bu, hızlı yakınlaşmamıza karşı başlatılan atağın parçası: karşılık vermediğimiz riskli ülke altı ay sonra bir basamak uzaklaşır. ' : '') +
         (st.length ? 'Stratejik önemde: ' + names(s, st).join(', ') + '; bunların kaybı ticaret anlaşmalarını ve bölgedeki konumumuzu sarsar. ' : '') +
         (ro.length ? 'Rutin: ' + names(s, ro).join(', ') + '; bakanlık bu ülkelere verilecek yanıtın kendisine bırakılmasını öneriyor. ' : '') +
         (tired.length ? 'Son yıllarda sık teklif verdiğimiz ülkelerde yeni teklifin etkisi azaldı: ' + tired.map(function (id) { return s.countries[id].name + ' (%' + Math.round(I.ctrMult(s, s.countries[id]) * 100) + ')'; }).join(', ') + '. ' : '') +

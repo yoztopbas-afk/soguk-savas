@@ -326,9 +326,11 @@ Sorun: dışarıda harcanan para somut sonuç veriyor, içeride yalnızca bir y�
 - **Karar:** bakanlar en fazla üç öneri getirir. Yeni menü ve uzun fabrika listesi yapılmaz; bugünkü beş iç yatırım türü genişletilir.
 - Öneri: Prezidyum üyeleri ve cumhuriyetler öneriler arasında farklı taraf tutar.
 
-### 14.3 İç siyaset
-- Öneri: hızlı reformun sancısı olur (fiyat artışı, işsizlik, ayrılmak isteyen cumhuriyetler). Bugün 1991 sonrası memnuniyet neredeyse sürekli 100.
-- Öneri: tarihî savunma payı (%12-17) devleti kendiliğinden batırmaz, ama refahtan yer.
+### 14.3 İç siyaset (karar, 27 Aralık 2026)
+- **Karar: reformun kazancı birden gelmez.** Planlama ve mülkiyet reformunun verim artışı yaklaşık üç yılda yerleşir; üst üste reform yerleşmeyi yavaşlatır. Önceden ekonomi bir yılda %27 büyüyordu.
+- **Karar: hızlı reformun sancısı olur.** Her ekonomik yasa adımı geçici işsizlik ve belirsizlik yükü getirir. Tek adım yaklaşık 2,5 puan memnuniyet götürür; beş adım birden 17 puan. Yasak yoktur; araya zaman koymak ve sosyal harcama yumuşatır.
+- **Karar: özgürlükler zamanla olağan sayılır.** Basın, haklar ve katılımın memnuniyet katkısının büyük bölümü yıllar içinde söner.
+- **Karar: yüksek savunma devleti batırmaz, refahtan yer.** Olağanın (%9) üstündeki pay, bütçe açıksa ek vergiyle halkın tüketiminden karşılanır; harcama inince vergi kalkar.
 
 ### 14.4 Refah zaferi (en son)
 - Karar: 14.1 ve 14.2 oturduktan sonra eklenir. Sabit sayı yerine duruma bakar: ABD ve kendi blokumuzla kıyaslanır. İdeolojik reform şart koşulmaz ve koşulları sabit fiyatla imkânsız olmaz (raflar bugün en çok %86-89 dolar).
@@ -337,3 +339,20 @@ Sorun: dışarıda harcanan para somut sonuç veriyor, içeride yalnızca bir y�
 - Aynı kayıttan memnuniyeti düşük, olağan ve yüksek üç oyun: ekonomi, bilim ve kontrol belirgin ayrışır.
 - Yatırım payını artırmak üç yıllık büyümeyi yine artırır; pasif oyun tarih bantlarında kalır.
 - İçeriye yatıran oyuncu ile dışarıya yatıran oyuncunun ikisi de geçerli olur.
+
+### 14.6 Zayıf savunma ve krizler (karar, 27 Aralık 2026)
+Sorun: 1977 kaydında savunma %3, gerilim yıllarca 85-98; iki nükleer kriz de aynı üç seçimle bedelsiz kapandı.
+- **Karar:** sakin dünyada %3 savunma yeter. Gerilim uzun süre yüksekken savunması zayıf tarafın eli krizde zayıflar.
+- Doğrudan hat garantili değildir: savunma zayıfsa ve üst üste kullanılırsa etkisi azalır, olasılığı yazar.
+- Kriz sönerken Washington bedelsiz kapatmayı reddedebilir, şartını ağırlaştırır (ittifak ekonomik ortaklığa insin). Uzarsa ortağımız baskıya dayanamayıp kendisi geri çekilebilir.
+- Savunması yeterli oyuncu için hiçbir şey değişmez; yalnız doğrudan hattın tekrarı herkes için zayıflar.
+
+### 14.7 Toplu yakınlaşmaya karşı atak (karar, 27 Aralık 2026)
+Sorun: tek yakınlaşma emriyle 56 ülke seçildi, müttefik sayısı bir yılda 58'den 102'ye çıktı; Washington'ın karşılığı büyüklükten bağımsızdı.
+- **Karar:** ülke sayısına sınır konmaz. Son iki yılda bize geçen dünya ekonomisi payı %2'yi aşarsa Washington payla orantılı bir karşı atak başlatır; üç yıl sürer ve bedelini kendi büyümesinden öder.
+- Her yıl tek dosyada bağı zayıf yeni ortaklara teklif gelir. Karşılık verdiğimiz ülke kalır; vermediğimiz altı ay sonra bir basamak uzaklaşır. Bize güvenen ya da muhtaç ülke etkilenmez.
+- Yavaş büyüme ve küçük ülkeler tepki doğurmaz. Emir ekranı beklenen karşılığı önceden yazar.
+
+### 14.8 Birliğe katılım ve yasa geri çekme (karar, 27 Aralık 2026)
+- "Yalnız komşu ülke katılabilir" yasağı kalktı; uzaklık bedel getirir (isteksizlik, kriz, yönetim gideri).
+- Uygulanmakta olan yasa geri çekilebilir: 2 liderlik gücü ve yasayı isteyen hiziplerin kırılması.

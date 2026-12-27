@@ -27,6 +27,11 @@
   // ================= 1. Yakınlaşma emirleri =================
   U.ordF = { goal: 'strategic', cap: 2, ids: {} };
   var ST = { run: 'sürüyor', done: 'hedefe vardı', stuck: 'tıkandı', budget: 'bütçe yetmedi', stop: 'durduruldu' };
+  // V0.11.3: toplu emrin Washington'da doğuracağı karşılık
+  var surgeLine = function (s, sel, goal) {
+    var v = sel.length && CW.Surge ? CW.Surge.preview(s, sel, goal) : null; if (!v || v.add < 0.001) return '';
+    return '<div class="' + (v.f > 0 ? 'warnline' : 'muted') + ' small">Hepsi hedefe varırsa dünya ekonomisinin ' + CW.ek('%' + CW.fmt(v.add * 100, 1), 'i') + ' daha bize yaklaşır. ' + (v.f > 0 ? 'Washington\'ın karşılığı <b>' + CW.Surge.word(v.f) + '</b> olur: üç yıl boyunca bağı en zayıf yeni ortaklara para ve baskı. Zamana yaymak ya da önce ihtiyacını karşılamak bunu azaltır.' : 'Washington bunu olağan karşılar.') + '</div>';
+  };
   var orderCard = function (s, o) {
     var c = O.cost(s, o), run = o.st === 'run', ids = Object.keys(o.c);
     return '<div class="card"><div class="row"><b>Hedef: ' + E(O.GOALS[o.goal]) + '</b><span class="muted small">' + CW.dateStr(o.t) + (o.end !== undefined ? ' – ' + CW.dateStr(o.end) : '') + '</span><span class="sp"></span><span class="small">yıllık yük <b>' + (c > 0.0499 ? rub(c) : c > 0 ? '0,1 milyar ₽ altında' : 'yok') + '</b> / bütçe ' + rub(o.cap) + '</span>' + (run ? btn('Emri durdur', 'ordStop', { v: o.id }, null, 'sm danger') : '') + '</div>' +
@@ -41,6 +46,7 @@
     h += '<h3>Yeni emir</h3><div class="card"><p class="small">Dışişleri ziyareti, anlaşmayı ve statü teklifini sizin yerinize yapar; bedeller sizin ödediğinizle aynıdır. Müttefikimizin savaştaki düşmanıyla her adım, üs, güvenlik garantisi, savaştaki ülkeye silah ya da ittifak ve yakın bir ülkeyi kızdıracak yardım için size sorar. Muhtaç ülkeler şartsız gelir; ötekilerin isteği bütçeye sığarsa karşılanır, sığmayanlar tek dosyada sorulur.</p>' +
       '<div class="row"><label class="small">Hedef <select data-c="ordGoal">' + Object.keys(O.GOALS).map(function (k) { return '<option value="' + k + '"' + (F.goal === k ? ' selected' : '') + '>' + O.GOALS[k] + '</option>'; }).join('') + '</select></label><label class="small">Yıllık bütçe, bütün ülkeler için (milyar ₽) <input type="number" id="ordCap" data-c="ordCap" min="0" step="0.5" value="' + F.cap + '" style="width:74px"></label></div>' +
       '<div class="row">' + btn('Emri ver (' + sel.length + ' ülke)', 'ordStart', {}, sel.length ? null : 'En az bir ülke seçin') + btn('Teklifi hemen kabul edecekleri seç', 'ordPick', {}, free.some(function (r) { return r.g.kind === 'ok'; }) ? null : 'Şu an hazır ülke yok', 'sm sec') + btn('Seçimi temizle', 'ordClear', {}, null, 'sm sec') + '</div>' +
+      surgeLine(s, sel, F.goal) +
       '<table class="small pick"><tr><th></th><th>Ülke</th><th>Bugün</th><th class="r">Güven</th><th>Sıradaki adım</th></tr>' + free.map(function (r) { return '<tr><td>' + box('ordSel', r.c.id, F.ids[r.c.id]) + '</td><td>' + link(r.c) + '</td><td class="nw">' + E(rst(r.c)) + '</td><td class="r">' + CW.fmt(s.rel[r.c.id].SU.trust) + '</td><td class="' + (r.g.kind === 'ok' ? 'pos' : '') + '">' + E(low(CW.World.statusName(r.n))) + ': ' + E(r.g.why) + '</td></tr>'; }).join('') + '</table>' +
       (no.length ? '<details><summary class="small">Emir verilemeyenler (' + no.length + ')</summary><div class="small">' + no.map(function (r) { return E(r.c.name) + ' <span class="muted">(' + E(r.bad) + ')</span>'; }).join('<br>') + '</div></details>' : '') + '</div>';
     if (old.length) h += '<details><summary>Biten emirler (' + old.length + ')</summary>' + old.map(function (o) { return orderCard(s, o); }).join('') + '</details>';
