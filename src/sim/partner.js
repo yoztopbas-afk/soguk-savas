@@ -120,7 +120,7 @@
   };
   var sweet = function (s, x) {
     var id = x.cid, c = s.countries[id], st = c.suStatus === 'strategic' ? 'strategic' : 'ally', a = P.offer(s, id, st);
-    return { t: 'Somut karşılık ver' + (a ? ': ' + a.txt : ''), ok: function (s2) { var g = B.gone(s2, x); if (g) return g; var o = P.offer(s2, id, st); return o ? N.giveWhy(s2, id, o) : 'Şu an isteyeceği somut bir şey yok'; }, now: 'Moskova\'nın önderliği tartışılmaz, güven zamanla +' + T().sweet + '.', later: P.later(s, id), eff: function (s2) {
+    return { t: 'Somut karşılık ver' + (a ? ': ' + a.txt : ''), ok: function (s2) { var g = B.gone(s2, x); if (g) return g; var o = P.offer(s2, id, st); return o ? N.giveWhy(s2, id, o) : 'Şu an isteyeceği somut bir şey yok'; }, now: 'Moskova\'nın önderliği tartışılmaz, güven zamanla +' + T().sweet + '.' + (a && a.toll ? ' Ek ödeme sürdükçe mağaza malı ve makine ithalatına daha az döviz kalır.' : ''), later: P.later(s, id), eff: function (s2) {
       var o = P.offer(s2, id, st), r = o ? N.give(s2, id, st, o) : CW.fail(''); if (r.ok) H.rem(s2, id, 'aid', T().sweet, 'Moskova isteğimize somut karşılık verdi'); end(s2, x, r.ok ? 'cond' : 'left', r.ok ? c.name + ' somut karşılığı kabul etti: ' + o.name + '.' : c.name + ' ile konuşulan karşılık verilemedi; konu açık kaldı.');
     } };
   };
