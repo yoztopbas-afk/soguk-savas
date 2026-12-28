@@ -123,7 +123,10 @@
   // Dönen: null (şartsız) ya da { k, kind, name, rub, usd, months, goal, txt }
   // renew: on yıllık yenilemede ülkenin bugünkü statüsü için yeni isteği (verilmiş karşılık sayılmaz)
   N.ask = function (s, id, st, renew) {
-    if (!RUNGS[st] || N.out(s, id)) return null; var c = s.countries[id], r = rec(s, id); if (N.needy(s, id) || !renew && (Dp.RANK[st] <= rank(c) || r && r.gv && r.gv[st])) return null;
+    if (!RUNGS[st] || N.out(s, id)) return null; var c = s.countries[id], r = rec(s, id); if (N.needy(s, id) || !renew && (Dp.RANK[st] <= rank(c) || r && r.gv && r.gv[st])) return null; return N.offer(s, id, st);
+  };
+  // V0.11.5: ülkenin bugün kabul edeceği somut karşılık; muhtaçlığa ve önceki isteklere bakmaz (güçlenen ortak, CW.Partner)
+  N.offer = function (s, id, st) {
     var G = CW.Goals ? CW.Goals.of(s, id) : [], seen = {}, o = null, goal = null, tryK = function (kind, g) { if (o || seen[kind]) return; seen[kind] = 1; o = mk(s, id, st, kind); if (o) goal = g; };
     var R = N.rich(s, id); G.forEach(function (g) { tryK(R ? RKIND[g[0]] || 'wide' : KIND[g[0]] || 'other', g[0]); }); (R ? ['wide', 'fuel', 'order'] : ['other', 'inv', 'arms']).forEach(function (k) { tryK(k, null); }); if (!o) return null; // istediklerinin hepsini zaten aldı
     o.goal = goal; o.why = (goal ? 'hedefi: ' + low(CW.Goals.NAMES[goal]) : 'öteki istekleri zaten karşılandı'); o.txt = o.name + ' (' + N.costTxt(o) + ')'; return o;
@@ -138,7 +141,15 @@
   };
   // İsteği karşıla: yatırımı başlatır ya da anlaşmayı imzalar; söz kaydedilir
   N.fulfil = function (s, id, st, order, renew) {
-    var a = N.ask(s, id, st, renew), r; if (!a) return CW.ok('');
+    var a = N.ask(s, id, st, renew); return a ? N.give(s, id, st, a, order) : CW.ok('');
+  };
+  // Karşılık bugün verilebilir mi: neden ya da null
+  N.giveWhy = function (s, id, a) {
+    if (!N.fxOk(s, a)) return 'Döviz yetmiyor'; if (a.kind === 'inv') return L.check(s, a.k, id) || null; if (a.kind !== 'cl') return null;
+    var d = { parties: ['SU', id], clauses: [a.cl], months: a.months, name: '' }, w = Dp.validate(s, d); if (w) return w; return Dp.evaluate(s, d)[id].accept ? null : 'Bu anlaşmayı bugün imzalamaz';
+  };
+  N.give = function (s, id, st, a, order) {
+    var r;
     if (a.kind === 'inv') { r = L.start(s, a.k, id, a.big); if (!r.ok) return r; var i = L.list(s)[L.list(s).length - 1]; if (order) i.order = order; promise(s, id, st, a, { uid: i.uid }); return CW.ok(a.txt, { ask: a }); }
     if (a.kind === 'deal') { own(s, id).deal = { k: a.k, usd: a.usd, end: s.t + a.months }; promise(s, id, st, a, { deal: s.t + a.months }); return CW.ok(a.txt, { ask: a }); }
     var d = { parties: ['SU', id], clauses: [a.cl], months: a.months, name: '' }, w = Dp.validate(s, d); if (w) return CW.fail(w); r = Dp.propose(s, d); if (!r.ok) return r;
@@ -258,7 +269,7 @@
   // ---------- On yılda bir yenileme: stratejik ortak ve müttefik (muhtaç değilse) yeni bir şey ister; yılda en çok bir toplu dosya ----------
   // Son yenileme: kayıt yoksa statünün başladığı tarih; eski kayıtlarda bütün ortaklar aynı yıla yığılmasın diye tohumla dağıtılır
   var since = function (s, id) { var r = rec(s, id), f = s.countries[id].flags || {}; if (r && r.rn !== undefined) return r.rn; var b = f.stSince; return b !== undefined && s.t - b < T().renew ? b : s.t - CW.hashStr('yen|' + s.seed + '|' + id) % T().renew; };
-  N.renewIn = function (s, id) { var c = s.countries[id]; return c && !N.out(s, id) && (c.suStatus === 'strategic' || c.suStatus === 'ally') ? Math.max(0, since(s, id) + T().renew - s.t) : null; };
+  N.renewIn = function (s, id) { var c = s.countries[id]; return c && !N.out(s, id) && !(CW.Partner && CW.Partner.eq(c)) /* V0.11.5: eşit ortak yeni karşılık istemez */ && (c.suStatus === 'strategic' || c.suStatus === 'ally') ? Math.max(0, since(s, id) + T().renew - s.t) : null; };
   N.renewList = function (s, x) { return (x.ids || []).filter(function (id) { var c = s.countries[id]; return c && c.alive && !N.out(s, id) && (c.suStatus === 'strategic' || c.suStatus === 'ally'); }).map(function (id) { return { id: id, st: s.countries[id].suStatus, a: N.ask(s, id, s.countries[id].suStatus, true) }; }).filter(function (w) { return w.a; }); };
   N.renew = function (s) {
     var due = []; Object.keys(s.countries).sort().forEach(function (id) { if (N.renewIn(s, id) === null) return; var r = rec(s, id); if (!r || r.rn === undefined) { var b = since(s, id); r = own(s, id); r.rn = b; if (r.v === undefined) r.v = 0; } if (s.t - r.rn >= T().renew) due.push(id); });

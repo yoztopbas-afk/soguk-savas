@@ -23,6 +23,7 @@
     var us = s.us.gdp / Math.max(1, s.countries.USA ? s.countries.USA.pop : 160), pc = c.gdp / Math.max(0.1, c.pop) / us; add('Amerikan pazarı ve kredisi', CW.clamp(t.market * (1 - pc / t.marketTo), 0, t.market));
     if ((c.flags || {}).embargo_USA) add('ABD ambargo uyguluyor', -t.embargo);
     add('kendi ekonomisi güçlü', -Math.min(t.sizeMax, c.gdp * t.size));
+    var z = CW.Partner ? CW.Partner.size(s, id, 'USA') : null, p = CW.TUNE.prt; if (z && z.z > p.from) add('ekonomisi ABD\'nin ' + CW.Partner.rel(z.eco) + ', eşit söz hakkı istiyor', -Math.min(p.usMax, (z.z - p.from) * p.usK * (0.5 + 0.5 * CW.Goals.w(s, id, 'lead')))); // V0.11.5: güçlenen ortak kuralı ABD için de geçerli
     var au = CW.Goals ? Math.max(CW.Goals.w(s, id, 'autonomy'), CW.Goals.w(s, id, 'nonal'), CW.Goals.w(s, id, 'lead') * 0.3) : 0, se = CW.Goals ? CW.Goals.w(s, id, 'security') : 0; add('önceliği güvenlik', t.sec * se); if (CW.neighbors(s, id).indexOf('USA') >= 0) add('ABD\'nin komşusu', t.near); add('bağımsız dış politika istiyor', -t.auto * au);
     if (R.SU.trust > 0) add('Moskova ile arası iyi', -R.SU.trust * t.su);
     if (s.treaties.some(function (x) { return x.status === 'active' && x.parties.indexOf('SU') >= 0 && x.parties.indexOf(id) >= 0 && x.clauses.some(function (k) { return k.live && (k.type === 'nonaggression' || k.type === 'security_guarantee'); }); })) add('Moskova ile saldırmazlık anlaşması', -t.pact);
@@ -53,11 +54,12 @@
         // Washington karşılık verir: parası varsa ve bu ülkeye yakında ödemediyse
         var b = CW.Statesmanship && CW.Statesmanship.usBudget ? CW.Statesmanship.usBudget(s) : null, cost = W.cost(c);
         if (b && b.cash >= cost * 1.5 && (r.paid === undefined || s.t - r.paid >= t.payGap)) { b.cash -= cost; b.spent += cost; r.paid = s.t; r.boost = t.payK; delete r.low; s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust + 4, -100, 100); if (seen(s) && c.gdp >= t.noteGdp) CW.note(s, 'intel', 'KGB: Washington ' + CW.ek(CW.cname(s, id), 'i') + ' tutmak için ödedi', 'Bedeli ' + CW.fmt(cost) + ' milyon $ yardım ve ticaret kolaylığı. ' + CW.ek(c.name, 'in') + ' ABD\'ye ihtiyacı azalıyordu: ' + W.whyLow(s, id) + '.', 'country:' + id); return; }
+        if (CW.Partner && CW.Partner.size(s, id, 'USA').z > CW.TUNE.prt.from) r.eq = s.t;
         r.loose = s.t; r.low = s.t; s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust - 6, -100, 100); var y = W.whyLow(s, id);
-        CW.hist(s, c.name + ' Washington ile arasına mesafe koydu: ' + y + '.', 2, 'world'); CW.note(s, 'diplomacy', c.name + ' Washington ile arasına mesafe koydu', 'Sebep: ' + y + '. Paktta kalıyor, ama Moskova ile iş yapması kolaylaştı.', 'country:' + id); return;
+        CW.hist(s, c.name + ' Washington ile arasına mesafe koydu: ' + y + '.', 2, 'world'); CW.note(s, 'diplomacy', c.name + ' Washington ile arasına mesafe koydu', 'Sebep: ' + y + '. Paktta ' + (r.eq !== undefined ? 'eşit ortak olarak ' : '') + 'kalıyor, ama Moskova ile iş yapması kolaylaştı.', 'country:' + id); return;
       }
       if (r.v >= t.on) { delete r.loose; delete r.low; CW.note(s, 'diplomacy', c.name + ' yeniden Washington\'a yaslandı', 'Sebep: ' + (W.why(s, id) || 'Washington\'un yardımı') + '.', 'country:' + id); return; }
-      if (r.v >= t.leave) { r.low = undefined; delete r.low; return; } if (r.low === undefined) r.low = s.t;
+      if (r.v >= t.leave - (r.eq !== undefined ? CW.TUNE.prt.usEq : 0)) { r.low = undefined; delete r.low; return; } if (r.low === undefined) r.low = s.t;
       if (s.t - r.loose < t.stay || s.t - r.low < 24 || s.t % 12 !== CW.hashStr(id) % 12 || roll(s, id) >= t.leaveP) return;
       var O = W.pacts(s, id), w = W.whyLow(s, id); c.flags = c.flags || {}; c.flags.usLeft = s.t; delete C[id]; O.forEach(function (o) { Dp.leaveOrg(s, o.id, id, true); });
       s.rel[id].USA.trust = CW.clamp(s.rel[id].USA.trust - 12, -100, 100); s.us.hegemony = Math.max(0.2, s.us.hegemony - c.gdp / 40000); var nm = O.map(function (o) { return o.name; }).join(', ');

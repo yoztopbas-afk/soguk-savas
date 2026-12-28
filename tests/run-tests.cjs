@@ -3677,6 +3677,57 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
   var src = require('fs').readFileSync(require('path').join(__dirname, '../src/ui/panels.js'), 'utf8');
   return { ok: Math.abs(v.rows[0].su - v.live) < 1e-9 && v.live === 36 && v.rows[0].max === 30 && /CW\.fmt\(v\.live\) \+ ' puana kadar/.test(src), info: v.rows[0].su + ' / ' + v.live };
 });
+  // ---------- V0.11.5: güçlenen ortak (CW.Partner) ----------
+  // Ülkeyi bizim oranımızda büyütür ve yakın ortak yapar; bağ: güven
+  var strong = function (s, id, k, bag, st) { var c = s.countries[id]; c.suStatus = st || 'ally'; c.gdp = s.econ.gdp * 3.8 * k; c.sov = 0.8; c.goals = { sig: CW.Goals.sig(s, id), list: [['lead', 1], ['autonomy', 0.8]] }; c.relBase = c.relBase || {}; s.rel[id].SU.trust = bag; s.rpow.sc[id] = CW.Region.score(s, id); return c; };
+  T('V0.11.5 güçlenen ortak: güveni ve bağları güçlü olan sadık kalır, zayıf olan söz hakkı ister; kalemler adlıdır', function () {
+    var a = lp(7, 2), b; strong(a, 'IND', 1.2, 90); b = cloneS(a); b.rel.IND.SU.trust = 0; b.countries.IND.dep = 0; a.countries.IND.dep = 60; a.needs.c.IND = { v: 45, kept: 1 }; b.needs.c.IND = { v: 0 };
+    var P = CW.Partner, x = P.net(a, 'IND'), y = P.net(b, 'IND'), N = P.parts(b, 'IND').every(function (p) { return p[0].length > 5 && isFinite(p[1]); });
+    return { ok: x < CW.TUNE.prt.on && y > CW.TUNE.prt.on + 15 && P.eta(a, 'IND') === null && P.eta(b, 'IND') > 0 && P.stay(a, 'IND') > P.stay(b, 'IND') + 0.2 && N && P.route(b, 'IND') === 'equal', info: 'güçlü bağ ' + x + ', zayıf bağ ' + y };
+  });
+  T('V0.11.5 güçlenen ortak: bütün yönetim türlerinde çalışır, küçük ve uzak ülkede çalışmaz', function () {
+    var s = lp(7, 2), P = CW.Partner, r = ['democracy', 'monarchy', 'military', 'communist'].map(function (g) { var t = cloneS(s); strong(t, 'BRA', 1, 0).gov = g; return P.route(t, 'BRA'); }), t = cloneS(s); strong(t, 'BRA', 0.1, 0); var k = P.route(t, 'BRA'); strong(t, 'BRA', 1, 0, 'none'); var u = P.route(t, 'BRA');
+    return { ok: r.every(function (x) { return x === 'equal'; }) && k === null && u === null && !Object.keys(s.countries).some(function (id) { return id !== 'CHN' && P.route(s, id); }), info: r.join(',') };
+  });
+  T('V0.11.5 güçlenen ortak: istekten en az bir yıl önce haber gelir, aynı anda tek blok krizi olur, okuma durumu değiştirmez', function () {
+    var s = lp(7, 26), P = CW.Partner, sig = null, dem = null, two = 0, fix = function () { var c = s.countries.IND; strong(s, 'IND', 1.4, 5); c.stab = 0.7; }; fix();
+    for (var i = 0; i < 130 && dem === null; i++) { CW.Turn.advanceMonth(s, function (x) { var q = x.decisions.filter(function (d) { return d.ev === 'bl_demand'; }); if (q.length > 1) two++; q.forEach(function (d) { if (d.ctx.cid === 'IND') dem = x.t; }); AP.autoDecide(CW, x); }); fix(); var r = s.blocs.prt && s.blocs.prt.IND; if (sig === null && r && r.sig !== undefined) sig = r.sig; }
+    var j = JSON.stringify(s); P.line(s, 'IND'); P.parts(s, 'IND'); P.eta(s, 'IND'); P.stay(s, 'IND'); P.shareTxt(s, 'IND');
+    return { ok: sig !== null && dem !== null && dem - sig >= 12 && !two && JSON.stringify(s) === j, info: 'haber ' + sig + ', istek ' + dem };
+  });
+  var ask = function (seed, k, id) { var s = lp(seed, 2); strong(s, id || 'IND', 1.2, 10); CW.Bloc.start(s, k, id || 'IND'); return { s: s, d: s.decisions.filter(function (d) { return d.ev === 'bl_demand'; })[0] }; };
+  T('V0.11.5 eşit ortaklık: bedel seçmeden önce yazar; tanınan ülke statüsünde kalır, stratejik ortak kadar sayılır, isteği dönmez', function () {
+    var q = ask(7, 'equal'), s = q.s, c = s.countries.IND, O = CW.Events.options(s, q.d), V = CW.Victory, a = V.worldShare(s), w = CW.fmt(a * 100, 1), st = c.suStatus; s.vic.won = ['v_geo'];
+    var txt = O[0].now.indexOf('%' + w) >= 0 && /yerine/.test(O[0].now) && O.length === 3 && O.every(function (o) { return o.now && o.later; }), r = CW.Events.choose(s, q.d.id, 0), b = V.worldShare(s);
+    return { ok: txt && r.ok && c.suStatus === st && CW.Influence.wt(c) === CW.Influence.STW.strategic && b < a && O[0].now.indexOf('%' + CW.fmt(b * 100, 1)) >= 0 && CW.Partner.route(s, 'IND') !== 'equal' && CW.Needs.renewIn(s, 'IND') === null && s.vic.won[0] === 'v_geo' && !s.blocs.cur, info: O[0].now };
+  });
+  T('V0.11.5 önderliği savunmak ceza getirmez: ülke kalır ya da sebebi yazılarak uzaklaşır', function () {
+    var out = {}, bad = []; for (var i = 1; i < 9; i++) { var q = ask(i, 'equal'), s = q.s, pr = s.culture.prestige, tr = s.rel.IND.SU.trust, rz = s.econ.reserves, n = s.memory.length; CW.Events.choose(s, q.d.id, 2); var L = s.blocs.log[s.blocs.log.length - 1], c = s.countries.IND; out[L.res] = 1;
+      if (s.culture.prestige !== pr || s.rel.IND.SU.trust !== tr || s.econ.reserves !== rz || s.memory.length !== n) bad.push('bedel ' + i); if (L.res === 'drift' && !(c.suStatus === 'strategic' && /eşit söz hakkı/.test(CW.Needs.lostWhy(s, c) || ''))) bad.push('sebep ' + i); if (L.res === 'back' && c.suStatus !== 'ally') bad.push('statü ' + i); }
+    return { ok: !bad.length && out.back && out.drift, info: bad.join('; ') || Object.keys(out).join(', ') };
+  });
+  T('V0.11.5 somut karşılık: bedeli yazılır ve verilir; konu ülke daha da büyüyünce yeniden açılır', function () {
+    var q = ask(7, 'equal'), s = q.s; s.econ.reserves = 9000; var o = CW.Events.options(s, q.d)[1], a = CW.Needs.offer(s, 'IND', 'ally'), r = CW.Events.choose(s, q.d.id, 1), D = s.blocs.deal['equal|IND'], k = CW.Bloc.changed(s, 'equal', 'IND'); s.countries.IND.gdp *= 2.2; delete s.rpow.sc.IND; var y = CW.Bloc.changed(s, 'equal', 'IND');
+    return { ok: !o.why && a && o.t.indexOf(a.txt) >= 0 && r.ok && D.res === 'cond' && D.z > 0 && k === null && y && y.r === 'size', info: o.t };
+  });
+  T('V0.11.5 Çin: teknoloji zinciri sürerken ya da eşitlik tanınmışken aynı istek ikinci yoldan gelmez', function () {
+    var s = lp(7, 2), P = CW.Partner; strong(s, 'CHN', 1.2, 0); s.blocs.deal = {}; var S = CW.Conseq.get(s); S.list = S.list.filter(function (x) { return x.k !== 'chnRise'; }); var a = P.route(s, 'CHN'), t = cloneS(s); CW.Conseq.add(t, 'chnRise', 'CHN'); var b = P.route(t, 'CHN'), u = cloneS(s); CW.Events.DEFS.cq_chn_equal.opts(u, { cid: 'CHN', lvl: 1, from: 0 })[0].eff(u);
+    return { ok: a === 'equal' && b !== 'equal' && P.route(u, 'CHN') !== 'equal' && P.eq(u.countries.CHN) && /eşit ortağımız/i.test(P.line(u, 'CHN').txt), info: [a, b, P.route(u, 'CHN')].join(', ') };
+  });
+  T('V0.11.5 ikinci merkez: komşularını çeker, dengelenir ya da tanınır; tanınan merkez koparsa çevresi sarsılır', function () {
+    var q = ask(7, 'centre', 'BRA'), s = q.s, P = CW.Partner; ['ARG', 'CHL', 'COL'].forEach(function (b) { s.countries[b].suStatus = 'ally'; s.pairs[CW.Diplomacy.pk('BRA', b)] = 0; }); var F = P.near(s, 'BRA').slice(0, 3), sum = function (x) { return CW.sum(F, function (b) { return CW.Memory.sum(x, b, 'SU'); }); }, O = CW.Events.options(s, q.d), t = cloneS(s), g0 = s.flags.festivalCost || 0;
+    var v0 = sum(t); CW.Events.choose(t, q.d.id, 1); var bal = sum(t) - v0, paid = (t.flags.festivalCost || 0) - g0; var u = cloneS(s); CW.Events.choose(u, q.d.id, 0); var pr = u.countries.BRA, eq = P.eq(pr); F.forEach(function (b) { CW.remember(u, b, 'BRA', 'visit', 60, 'deneme'); CW.Ties.ensure(u, b, 'BRA'); var r = CW.Ties.get(u, b, 'BRA'); if (r) r.tr = [60, 60]; }); u.blocs.prt = { BRA: { lo: 1 } }; pr.suStatus = 'none'; u.t += (5 - u.t % 3) % 3; var v1 = sum(u); P.month(u); var v2 = sum(u);
+    return { ok: F.length === 3 && bal > 10 && paid > 0 && O[1].t.indexOf('milyar') > 0 && eq && v2 < v1 && O[2].now.indexOf('cezası yok') > 0, info: 'dengeleme +' + CW.fmt(bal, 1) + ', kopuş ' + CW.fmt(v2 - v1, 1) };
+  });
+  T('V0.11.5 bağımsız ticaret: yalnız statüden gelen döviz azalır, etki payı değişmez', function () {
+    var q = ask(7, 'market'), s = q.s, c = s.countries.IND, I = CW.Influence, a = I.statFx(s, c), v = CW.Victory.worldShare(s); CW.Events.choose(s, q.d.id, 0);
+    return { ok: I.statFx(s, c) < a && Math.abs(CW.Victory.worldShare(s) - v) < 1e-9 && c.suStatus === 'ally' && CW.Partner.route(s, 'IND') !== 'market', info: CW.fmt(a) + ' → ' + CW.fmt(I.statFx(s, c)) };
+  });
+  T('V0.11.5 aynı kural ABD tarafında: büyüyen ortağın Washington\'a ihtiyacı azalır ve eşit ortak sayılır', function () {
+    var s = lp(7, 2), id = 'GBR', W = CW.UsNeeds, a = W.target(s, id), c = s.countries[id]; c.gdp = s.us.gdp * 0.9; delete s.rpow.sc[id]; var b = W.target(s, id), P = W.parts(s, id).filter(function (p) { return /eşit söz hakkı/.test(p[0]); });
+    s.usn.c[id] = { v: 0, low: s.t - 40, paid: s.t }; W.month(s); var r = s.usn.c[id];
+    return { ok: b < a - 5 && P.length === 1 && r.loose !== undefined && r.eq !== undefined && W.side(s, id), info: a + ' → ' + b };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

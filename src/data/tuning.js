@@ -38,6 +38,15 @@
       base: 18, threat: 0.6, thMax: 30, front: 22, war: 25, riv: 0.3, rivMax: 20, samePact: 10, market: 22, marketTo: 0.75, embargo: 25, size: 0.02, sizeMax: 12, auto: 14, sec: 12, near: 14, noteGdp: 80, su: 0.25, pact: 8, weary: 12,
       on: 34, off: 24, leave: 15, up: 1.5, down: 0.8, wait: 18, stay: 60, leaveP: 0.35, away: 180, pay: 1.2, payMax: 500, payK: 14, payLen: 96, payGap: 144, trustLoose: 8
     },
+    prt: { // V0.11.5: güçlenen ortak (sim/partner.js) — KALİBRASYON
+      eco: 0.6, from: 0.5, ecoMin: 0.2, // büyüklük oranında ekonominin payı (kalanı güç puanı); isteğin başladığı oran; bakılacak en küçük ekonomi
+      sizeK: 25, sizeMax: 40, growK: 10, growMax: 15, lead: 14, auto: 10, ind: 5, sov: 20, // iten kalemler
+      trust: 0.35, trustMax: 30, trustLow: 12, need: 0.35, tie: 0.35, tieMax: 14, dep: 0.15, plant: 3, kept: 4, // tutan kalemler
+      on: 20, pk: 0.8, pmax: 32, sig: 50, old: 45, regrow: 1.25, // istek eşiği; üç aylık birikim; işaretin geldiği birikim; eski kayıtta başlangıç tavanı; kapanan konuyu yeniden açan büyüme
+      stay: 0.9, stayK: 0.012, grant: 10, pres: 2, sweet: 6, market: 6, marketUS: 4, // kalma ihtimali; tanımanın ve karşılığın güven etkisi
+      small: 0.4, fol: 25, folMin: 2, pull: 2, pullTie: 4, bal: 8, balOwn: 4, balK: 0.0012, balMin: 0.3, balMax: 3, // çevresi: küçük komşu, bağlı sayılan güven, yıllık çekim; dengelemenin karşılığı ve gideri (milyar ₽)
+      usK: 40, usMax: 16, usEq: 8 // ABD'nin güçlü ortağı: ihtiyacı düşüren kalem; eşit sayılan ortağın pakttan ayrılma eşiği bu kadar düşer
+    },
     needs: { // V0.11.2: kim kime muhtaç (sim/needs.js), 0–100 — KALİBRASYON
       on: 35, off: 25, up: 5, down: 1.5, gap: 6, // muhtaç sayılma ve ihtiyacın bitme eşiği; aylık artış ve azalış; haberden sonra en az ay
       embargo: 25, pressMin: 15, press: 0.6, pressMax: 30, war: 30, rivMin: 30, riv: 0.4, rivMax: 24, noArms: 15, noBuy: 10, noLoan: 8, poor: 2.5, usGood: 0.6, pact: 40,
