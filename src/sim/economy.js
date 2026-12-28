@@ -99,6 +99,40 @@
     return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag - e.slackDrag - CW.Reform.effLoss(e) + (CW.Line ? CW.Line.eff(s, 'eff') : 0); // V0.10.3: teknokrat çizginin küçük artısı
   };
 
+  // V0.11.4: büyümeyi aşağı çeken kalemler, aylık hesabın kullandığı değerlerle: [anahtar, ad, bugünkü değer (eksi = frenliyor), 1 = ekonomik sistemin kendisi (yatırımla giderilmez)].
+  // Yeni bir verim kaybı eklenirse buraya da yazılır (sysEff ile toplamı testle denetlenir). Tahmin kopyasında e.off içine yazılan anahtar o freni kapatır, oyunda e.off hiç yoktur.
+  E.effTerms = function (s) {
+    var e = s.econ, L = s.laws, w = e.ceil ? -0.3 * Math.max(0, E.peakNow(s) - Math.max(0.55, 0.75 * e.ceil)) : 0;
+    return [
+      ['drag', 'Merkezî planlamanın yükü: ekonomi büyüdükçe her şeyi merkezden yönetmek zorlaşıyor', -(e.drag || 0), 1],
+      ['stag', 'Bürokratik durgunluk: uzun süredir yeni ekonomi reformu yok', -(e.stag || 0), 1],
+      ['ceil', 'Gelir, ekonomik sistemin taşıyabildiği tavana dayandı', w, 1],
+      ['shock', 'Reform geçişinin sarsıntısı', -(e.shock || 0) - CW.Reform.effLoss(e), 1],
+      ['short', 'Boş raflar çalışma isteğini düşürüyor', -(e.shortDrag || 0)],
+      ['slack', 'Para darlığı: üretilen mal satılamıyor', -(e.slackDrag || 0)],
+      ['sec', 'Zorunlu çalışma düzeni', L.security === 0 ? -0.02 : 0, 1],
+      ['line', 'Yönetim çizgisinin verime etkisi', CW.Line ? CW.Line.eff(s, 'eff') : 0, 1],
+      ['gap', 'Eski kayıttan yeni verim hesabına geçiş', -E.gapLeft(s), 1]
+    ];
+  };
+  E.trend = function (s, peak) { return (-0.006 + 0.03 * Math.exp(-s.t / 200)) * CW.clamp(1.3 - (peak || 0.3), -0.3, 1); };
+  E.erode = function (peak, ceil) { return peak > ceil ? Math.min(0.005, 0.024 * (peak / ceil - 1)) : 0; };
+  E.brakes = function (s) {
+    var e = s.econ, pk = E.peakNow(s), K = 0, less = 0, m = CW.Society ? CW.Society.moralFx(s).prod : 0, R = CW.Supply;
+    S.forEach(function (k) { K += e.sec[k].K; if (e.invK) less += Math.min(0, e.invK[k] - 0.045 * e.sec[k].K); });
+    return E.effTerms(s).map(function (x) { return x[0] === 'ceil' ? [x[0], x[1], x[2] - 12 * E.erode(pk, e.ceil || 9), x[3]] : x; }).concat([
+      ['trend', 'Yeni teknoloji üretime yavaş geçiyor', Math.min(0, E.trend(s, pk))],
+      ['cap', 'Yatırım, eskiyen makineleri yenilemeye yetmiyor', less / Math.max(1, K)],
+      ['energy', 'Enerji üretimi ihtiyacı karşılamıyor', (e.energyCon || 1) - 1],
+      ['metal', 'Metal eksiği üretimi ve yatırımı yavaşlatıyor', R ? R.secMult(s, 'heavy') - 1 - R.goodsCut(s) : 0],
+      ['moral', 'Halkın çalışma isteği düşük', Math.min(0, m)],
+      ['harvest', 'Zayıf hasat', Math.min(0, (e.harvest || 1) - 1)]
+    ]);
+  };
+  // V0.11.4: tavanın ölçüsü değişince eski kayıtta verim birden sıçramasın: aradaki fark (e.effGap) ilk ayda kaydedilir ve TUNE.sys.settle ayda sıfıra iner.
+  // Yeni oyunda fark sıfırdır, alan oluşmaz. sysEff artışına genel sınır konmaz: hızlı reformun kazancını siliyordu (ölçüldü).
+  E.gapLeft = function (s) { var e = s.econ; return e.effGap ? e.effGap * CW.clamp(1 - (s.t - e.effGapT) / CW.TUNE.sys.settle, 0, 1) : 0; };
+
   // V0.9 (§13.4): keşif ile ekonomide kullanım ayrı süreçler. Üretim verimliliği araştırma düzeyinden değil yaygınlaşma
   // düzeyinden (s.sci.dif) hesaplanır; yaygınlaşma araştırmayı gecikmeyle izler, hızı yatırım, eğitim ve sosyal harcama,
   // bilgisayar altyapısı, teknoloji ithalatı ve planlama yasalarına bağlıdır. DIFLAG: müdahalesiz oyundaki ortalama gecikme
@@ -163,13 +197,13 @@
   E.month = function (s) {
     E.diffuse(s); // V0.9: teknolojinin ekonomide yaygınlaşması
     var funded=null;
-    var e = s.econ, P = e.policy, L = s.laws, TA = CW.TUNE.agri;
+    var e = s.econ, P = e.policy, L = s.laws, TA = CW.TUNE.agri, off = e.off || {}; // off: yalnız tahmin kopyasında (E.brakes)
     if (CW.Society) CW.Society.moralMonth(s); var mor = CW.Society ? CW.Society.moralFx(s) : { prod: 0, tfp: 0 }; // V0.11.3 (tarımda düşüşün azı yansır: köylünün kendi bahçesi aynı kalır)
     var pop = E.pop(s); e.popTotal = pop;
     e.labor = pop * 0.505 * (L.security === 0 ? 0.985 : 1) * (1 - Math.min(0.05, s.counters.casualtiesRecent || 0));
     // Hasat (bölgesel) — ulusal tarım çarpanı
     var wsum = 0, hs = 0; Object.values(s.reps).forEach(function (r) { if (r.status !== 'member' || r.econ) return; wsum += r.w.agri; hs += r.w.agri * r.harvest; });
-    var harvest = wsum ? hs / wsum : 1, h0 = e.harvest; e.harvest = harvest;
+    var harvest = wsum ? hs / wsum : 1, h0 = e.harvest; if (off.harvest) harvest = Math.max(1, harvest); e.harvest = harvest;
     if (h0 !== undefined && Math.abs(harvest - h0) >= 0.03 && !s._fc) { var hp = (harvest / h0 - 1) * (e.sec.agri.out || 0) / Math.max(1, e.gdp); CW.note(s, 'economy', harvest < h0 ? 'Bu yıl hasat zayıf' : 'Bu yıl hasat iyi', 'Tarım üretimi geçen yıla göre %' + CW.fmt(Math.abs(harvest / h0 - 1) * 100) + (harvest < h0 ? ' az' : ' fazla') + '; ekonomiyi yaklaşık %' + CW.fmt(Math.abs(hp) * 100, 1) + (harvest < h0 ? ' küçültür' : ' büyütür') + '. Sebep hava: gelecek hasada kadar sürer, politikanızın sonucu değildir.', 'economy'); }
     // İş gücü dağılımı (yapısal dönüşüm)
     var years = s.t / 12, agriTarget = Math.max(0.17, 0.45 - years * 0.0075 * (1 + 0.3 * L.agri) - 0.03 * (s.sci.lvl.agri - 0.8)); // V0.7: tarihte 1980'de ~%20
@@ -183,14 +217,17 @@
     // Üretim
     // Teknoloji sınırına yakınsama: kişi başı gelir ABD'ye yaklaştıkça yakalama büyümesi azalır
     var usPc = E.usPc(s), suPc = e.gdp * 3.8 / Math.max(50, pop);
-    e.catchRatio = suPc / usPc; e.usPeak = Math.max(e.usPeak || E.peakOf(s), usPc); var peak = e.peakRatio = suPc / e.usPeak;
+    var oldSave = e.usPeak === undefined; e.catchRatio = suPc / usPc; e.usPeak = Math.max(e.usPeak || E.peakOf(s), usPc); var peak = e.peakRatio = suPc / e.usPeak;
     // V0.5.3: dijital birikim gecikmeyle yerleşir; sistem tavanını aşan gelir sürdürülemez (karışık strateji testi: tavansız SSCB 2003'te ABD'nin 2,4 katıydı)
     var dT = E.digitalTarget(s); e.digital = (e.digital || 0) + (dT - (e.digital || 0)) * (dT > (e.digital || 0) ? 0.0115 * (CW.Supply ? CW.Supply.secMult(s, 'digital') : 1) : 0.004);
     e.ceil = E.ceiling(s);
-    if (peak > e.ceil) e.tfp *= 1 - Math.min(0.005, 0.024 * (peak / e.ceil - 1)); // ayda en fazla %0,5
-    var eff = E.sysEff(s) - 0.3 * Math.max(0, peak - Math.max(0.55, 0.75 * e.ceil)); e.sysEff = eff;
-    e.tfp = (e.tfp || 1) * (1 + ((-0.006 + 0.03 * Math.exp(-s.t / 200)) * CW.clamp(1.3 - (peak || 0.3), -0.3, 1) + 0.004 * (P.techImports && !s.us.cocom ? 1 : P.techImports ? 0.4 : 0) + 0.002 * L.foreigntrade + 0.005 * (e.digital || 0) + mor.tfp) / 12);
-    var ec = e.energyCon || 1;
+    if (peak > e.ceil && !off.ceil) e.tfp *= 1 - E.erode(peak, e.ceil); // ayda en fazla %0,5
+    var eff = E.sysEff(s) - 0.3 * Math.max(0, peak - Math.max(0.55, 0.75 * e.ceil));
+    if (oldSave) { var gap = 0.3 * (Math.max(0, e.catchRatio - Math.max(0.55, 0.75 * e.ceil)) - Math.max(0, peak - Math.max(0.55, 0.75 * e.ceil))); if (gap > 0.001) { e.effGap = CW.round(gap, 5); e.effGapT = s.t; } }
+    if (e.effGap) { var gl = E.gapLeft(s); if (gl > 0) eff -= gl; else { delete e.effGap; delete e.effGapT; } }
+    e.sysEff = eff; if (e.off) { E.effTerms(s).forEach(function (x) { if (off[x[0]] && x[2] < 0) eff -= x[2]; }); if (off.moral) mor = { prod: Math.max(0, mor.prod), tfp: Math.max(0, mor.tfp) }; }
+    e.tfp = (e.tfp || 1) * (1 + ((off.trend ? Math.max(0, E.trend(s, peak)) : E.trend(s, peak)) + 0.004 * (P.techImports && !s.us.cocom ? 1 : P.techImports ? 0.4 : 0) + 0.002 * L.foreigntrade + 0.005 * (e.digital || 0) + mor.tfp) / 12);
+    var ec = off.energy ? 1 : e.energyCon || 1;
     var LF = CW.Loop ? CW.Loop.flows(s) : null, LG = LF ? LF.g : { oil: 0, metal: 0, grain: 0, mach: 0, cons: 0 }, metalM = 1 + Math.min(CW.TUNE.loop.metalMax, LG.metal * (CW.Supply ? CW.Supply.spare(s) : 1) / Math.max(1, e.sec.heavy.out + e.sec.consumer.out)); e.loopG = LG; // V0.11.1: ticaretten ve dış tesislerden gelen mal
     var out = {};
     S.forEach(function (k) {
@@ -199,7 +236,7 @@
       if (k === 'agri') y *= harvest * (1 + TA.earlyRate * Math.min(years, TA.catchupYears) + TA.lateRate * Math.max(0, years - TA.catchupYears));
       if (k === 'energy') y *= e.oilCurve || 1; // V0.7: petrol eğrisi (Batı Sibirya ve tükenme)
       if (k === 'heavy' || k === 'consumer' || k === 'defense' || k === 'infra') y *= Math.pow(ec, 0.6) * (k === 'infra' ? 1 : metalM);
-      if (k === 'consumer' && CW.Supply) y *= 1 - CW.Supply.goodsCut(s); // V0.11.2: metal eksiği elektronik ve ev aletlerini azaltır
+      if (k === 'consumer' && CW.Supply && !off.metal) y *= 1 - CW.Supply.goodsCut(s); // V0.11.2: metal eksiği elektronik ve ev aletlerini azaltır
       sec.out = y; out[k] = y;
     });
     var repFx = CW.Union ? CW.Union.month(s, out) : 0; // V0.3.1: yeni cumhuriyetlerden mal/hammadde akışı ve döviz
@@ -309,7 +346,7 @@
     e.shortParts = { money: (1 - f) * Math.max(0, e.overhang) * 2.2, food: Math.max(0, 1 - e.foodBal) * 1.5, goods: Math.max(0, 1 - e.energyCon) * 0.5 }; // V0.9.5 (E4)
     e.queue = CW.clamp(e.shortParts.money + e.shortParts.food + e.shortParts.goods, 0, 1); // kuyruk: para, gıda ve enerjiden
     e.shortParts.variety = Math.max(0, E.variety(s) - e.queue); e.shortParts.metal = CW.Supply ? CW.Supply.goodsCut(s) : 0; e.shortage = Math.min(1, e.queue + e.shortParts.variety + e.shortParts.metal);
-    e.tfp *= 1 - CW.TUNE.loop.slackTfp * E.slack(e) / 12;
+    if (!off.slack) e.tfp *= 1 - CW.TUNE.loop.slackTfp * E.slack(e) / 12;
     e.shortAcc = CW.clamp((e.shortAcc || 0) + (e.shortage > 0.4 ? 1 : e.shortage < 0.25 ? -1.5 : -0.5) / 12, 0, 8); // kronik kıtlık (yıl)
     e.blackMkt = 0.35 * Math.max(0, e.shortage - 0.25); // karaborsaya kaçan tüketim malı payı
     // Önce eski tahvillerin taksitleri ödenir; yeni ihraç aynı ay ikinci bir taksit doğurmaz.
@@ -332,8 +369,8 @@
       if(funded&&funded[k])inv+=funded[k];
       if (AP[k]) inv += apInv * AP[k]; if (k === 'heavy') inv += LG.mach * CW.TUNE.loop.machK - (CW.Supply ? CW.Supply.machPay(s) : 0);
       e.programs.forEach(function (p) { if (p.sec === k) inv += p.inv * (CW.Supply ? CW.Supply.pace(s) : 1); });
-      e.invK[k] = inv * ieff; if (CW.Supply) inv *= CW.Supply.secMult(s, k); // V0.11.2: eksik mal sektörün büyümesini yavaşlatır
-      e.sec[k].K += (inv * ieff - 0.045 * e.sec[k].K) / 12;
+      e.invK[k] = inv * ieff; if (CW.Supply && !off.metal) inv *= CW.Supply.secMult(s, k); // V0.11.2: eksik mal sektörün büyümesini yavaşlatır
+      var dK = (inv * ieff - 0.045 * e.sec[k].K) / 12; e.sec[k].K += off.cap ? Math.max(0, dK) : dK;
     });
     // Programlar
     var cspd = CW.Cap.speed(s), mspd = CW.Supply ? CW.Supply.pace(s) : 1;

@@ -57,11 +57,15 @@
     h += '<div>' + btn('Petrol silahı: Batı\'ya ambargo', 'oilWeapon', {}, why || '') + '</div>';
     return h;
   };
+  // V0.11.4: ekonomik zaferin iki şartı, ayrı çubuklarla
+  U.econVic = function (s) {
+    return CW.Victory.econConds(s).map(function (c) { return '<div class="small"><span class="' + (c[0] ? 'pos' : '') + '">' + E(c[3]) + (c[0] ? ' (tamam)' : '') + '</span> <span class="plbar"><i style="width:' + CW.clamp(c[2], 0, 1) * 100 + '%"></i></span></div>'; }).join('');
+  };
   // V0.9.6: zafer yolları, dönüm noktaları ve ABD iç krizi
   U.victoryBlock = function (s) {
     var V = CW.Victory; if (!V) return '';
     var h = '<h3>Zafer yolları</h3><table>' + V.paths(s).map(function (p) {
-      return '<tr><td><b>' + E(p.name) + '</b><div class="small muted">' + E(p.goal) + '</div>' + (!p.won && p.miss.length ? '<div class="small neg">Eksik: ' + E(p.miss.join('; ')) + '</div>' : '') + (p.id === 'v_welf' ? U.welfTable(s) : '') + '</td><td class="r">' + (p.won ? 'Kazanıldı' : '%' + CW.fmt(p.prog * 100) + (p.need > 1 && p.months ? '<div class="small">' + p.months + '/' + p.need + ' ay</div>' : '')) + '</td></tr>';
+      return '<tr><td><b>' + E(p.name) + '</b><div class="small muted">' + E(p.goal) + '</div>' + (p.id === 'v_econ' ? U.econVic(s) : '') + (!p.won && p.miss.length ? '<div class="small neg">Eksik: ' + E(p.miss.join('; ')) + '</div>' : '') + (p.id === 'v_welf' ? U.welfTable(s) : '') + '</td><td class="r">' + (p.won ? 'Kazanıldı' : '%' + CW.fmt(p.prog * 100) + (p.need > 1 && p.months ? '<div class="small">' + p.months + '/' + p.need + ' ay</div>' : '')) + '</td></tr>';
     }).join('') + '</table><div class="small muted">Bir zafer gerçekleşince kampanya tarihin hükmüyle kapanır; dilersen devam edersin. Yenilgiler: Birliğin dağılması, nükleer savaş, iktidarın devrilmesi.</div>';
     var C = s.usc || {}, why = V.kgbCheck(s);
     h += '<h3>ABD iç durumu</h3><div>Aşama: <b>' + E(V.STAGES[C.stage || 0]) + '</b>' + (C.outcome ? ' · son kriz: ' + E(V.OUT[C.outcome][0]) : '') + '</div><div class="small muted">Zincir: ekonomik kriz (iki yıl daralma) → toplumsal huzursuzluk → siyasi kriz → bir yıl içinde sonuç (en olası reform; sağcı yönetim, ayrılık, dünyadan çekilme; iç savaş ancak güçlü örgütlü bir solla ve çok nadir).</div>';

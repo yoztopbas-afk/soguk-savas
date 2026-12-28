@@ -1852,9 +1852,15 @@ T('V0.9.5 B: petrol silahı ancak yeterli üretici payıyla açılır ve ABD bü
   return { ok: noShare && ok && P.ch.oil < -0.005 && !!CW.Influence.oilWeaponCheck(s), info: 'payla açıldı; petrol etkisi ' + (P.ch.oil * 100).toFixed(2) + ' puan; tekrar kapalı' };
 });
 T('V0.9.6 C: ekonomik zafer 5 yıl ABD önünde kalınca gelir, kampanya devam edilebilir kapanır', function () {
-  var s = ng(7); run(s, 2); var orig = CW.Economy.catchNow; CW.Economy.catchNow = function () { return 1.05; };
-  try { run(s, 61); } finally { CW.Economy.catchNow = orig; }
-  return { ok: s.phase === 'over' && s.over.type === 'v_econ' && CW.Turn.CONTINUABLE.v_econ && s.vic.ms.ms_pc100 !== undefined, info: s.over ? s.over.title + ' · ' + CW.dateStr(s.over.t) : s.phase };
+  // V0.11.4: bugünkü ABD'yi geçmek yetmez; gelir ABD'nin ulaştığı en yüksek düzeyin en az %90'ı olmalı
+  var E = CW.Economy, orig = E.catchNow, op = E.peakNow, pk = 0.89, path = function (s) { return CW.Victory.paths(s).filter(function (p) { return p.id === 'v_econ'; })[0]; };
+  var s = ng(7); run(s, 2); var z = CW.deep(s), low, a, b, c; E.catchNow = function () { return 1.05; }; E.peakNow = function () { return pk; };
+  try {
+    run(z, 61); low = z.phase === 'play'; a = path(z); pk = 0.9; run(s, 61);
+    pk = 0.95; E.catchNow = function () { return 0.8; }; b = path(z); pk = 0.45; c = path(z);
+  } finally { E.catchNow = orig; E.peakNow = op; }
+  var txt = low && a.miss.length === 1 && /en yüksek/.test(a.miss[0]) && a.prog < 1 && b.miss.length === 1 && /bugünkü/.test(b.miss[0]) && c.miss.length === 2 && Math.abs(c.prog - 0.5) < 0.01 && /en yüksek/.test(a.goal);
+  return { ok: CW.TUNE.vic.econPeak === 0.9 && txt && s.phase === 'over' && s.over.type === 'v_econ' && CW.Turn.CONTINUABLE.v_econ && s.vic.ms.ms_pc100 !== undefined, info: 'zirvenin %89\'unda zafer ' + (low ? 'yok' : 'VAR') + ' (' + a.miss.join('; ') + ') · ' + (s.over ? s.over.title + ' · ' + CW.dateStr(s.over.t) : s.phase) };
 });
 T('V0.9.6 C: pasif oyunda ilk iki yılda zafer yok; kayıt yükleyince geçmiş dönüm noktaları sessiz işaretlenir', function () {
   var s = ng(7); run(s, 24); var won = s.vic.won.length; var b = CW.deep(s); delete b.vic; b.t = 300; CW.Victory.init(b); var n0 = b.notes.length; CW.Victory.month(b);
@@ -3556,6 +3562,57 @@ T('V0.11.4 bölünme: gerçek akışta ayrı bölgesi olan ve iki tarafı da sil
   let r = null, n = 0, n0 = 0; for (let i = 0; i < 12 && !r; i++) { const x = oyna(i, U[i % 6], 3); n++; if (x.k === 'bolunme') r = x; } if (!r) return { ok: false, info: n + ' savaşta bölünme yok' };
   for (let i = 0; i < 3; i++) if (oyna(i, U[i], 0).k === 'bolunme') n0++; const { s, w, id, p0 } = r, c = s.countries[id], b = s.countries[w.son.b], tp = c.pop + b.pop, y = CW.Save.deserialize(CW.Save.serialize(s)).state; run(y, 12);
   return { ok: b.alive && L.split(s, id, b.id) && Math.abs(tp / p0 - 1) < 0.25 && !n0 && y.countries[b.id] && y.t === s.t + 12, info: n + '. savaşta: ' + w.son.txt.slice(0, 110) };
+});
+T('V0.11.4 düzeltme: tavan değişikliği eski kayıtta verimi sıçratmaz, fark 36 ayda sıfıra iner; yeni oyunda alan oluşmaz', function () {
+  var s = ng(7), E = CW.Economy; run(s, 40); var none = s.econ.effGap === undefined;
+  // ABD krizde küçülmüş eski kayıt: bugünkü oran yüksek, zirveye göre oran düşük
+  s.us.gdp *= 0.3; delete s.econ.usPeak; delete s.econ.peakRatio;
+  var peak = E.peakOf(s), a = CW.deep(s), b = CW.deep(s); b.econ.usPeak = peak;
+  CW.Forecast.step(a, true); CW.Forecast.step(b, true);
+  var e = a.econ, k = Math.max(0.55, 0.75 * e.ceil), old = 0.3 * (Math.max(0, e.catchRatio - k) - Math.max(0, e.peakRatio - k)), first = b.econ.sysEff - e.sysEff, g0 = e.effGap, half, mx = 0, pr = E.gapLeft(a);
+  for (var i = 1; i <= 36; i++) { CW.Forecast.step(a, true); mx = Math.max(mx, pr - E.gapLeft(a)); pr = E.gapLeft(a); // geçişten gelen aylık artış
+    if (i === 18) half = E.gapLeft(a); }
+  return { ok: none && g0 > 0.05 && Math.abs(first - old) < 1e-4 && Math.abs(half - g0 / 2) < 1e-6 && a.econ.effGap === undefined && E.gapLeft(a) === 0 && mx < g0 / 36 + 1e-6 && b.econ.effGap === undefined, info: 'fark ' + g0 + ', yarı yolda ' + (half || 0).toFixed(4) + ', aylık en büyük artış ' + mx.toFixed(4) };
+});
+T('V0.11.4 düzeltme: millî gelir hedefi küçülme olan plan tutsa da başarı sayılmaz', function () {
+  var P = CW.Plan, mk = function (gdp, f) {
+    var s = ng(7); run(s, 30); s.plan.cred = 0; s.plan.satFx = 0; var c = s.plan.cur = CW.deep(s.plan.cur || P.start(s, 1956, 'keep', 1, null)); delete c.inherited; c.rev = false; c.amb = 1; c.orient = 'consumer';
+    var R = P.rollAvg(s); c.tb = R.tm - 60; P.KEYS.forEach(function (k) { c.base[k] = R.v[k] / 1.02; c.tg[k] = 0.001; }); c.tg.gdp = gdp; c.base.gdp = R.v.gdp / f; delete c.tg0;
+    var r = P.finish(s); return { r: r, P: s.plan, h: s.history[s.history.length - 1].text, n: s.notes.map(function (x) { return x.title || x.t; }).join('|') };
+  };
+  var a = mk(-0.01, 0.98), b = mk(-0.01, 1.03), c = mk(-0.01, 0.8), d = mk(0.004, 1.03), v = function (x) { return P.verdict(x.r.F, x.r); };
+  var ok = /yavaşlatıldı/.test(v(a)) && /durduruldu/.test(v(b)) && /hızlı/.test(v(c)) && [a, b, c].every(function (x) { return x.P.cred <= 0 && x.P.satFx <= 0 && !/aşıldı|yerine getirildi/.test(x.h); }) && a.r.F >= 1 && !d.r.shrink && d.P.cred > 0 && d.P.satFx > 0;
+  // eski kayıttaki bitmiş plan
+  var s = ng(7); s.plan = s.plan || P.init(s); s.plan.done = [{ n: 13, y0: 1991, y1: 1995, F: 1.41, f: { gdp: 1.4 } }, { n: 12, y0: 1986, y1: 1990, F: 1.1, f: { gdp: 1.1 } }];
+  [[1991, '−1,0'], [1986, '2,0']].forEach(function (x) { s.history.push({ t: 1, text: P.name(x[0]) + ' yürürlüğe girdi: a, b hedefler (millî gelir yılda %' + x[1] + ').' }); }); P.markShrunk(s); var j = JSON.stringify(s.plan.done); P.markShrunk(s);
+  ok = ok && s.plan.done[0].shrink === 1 && !s.plan.done[1].shrink && j === JSON.stringify(s.plan.done) && !/aşıldı/.test(P.verdict(1.41, s.plan.done[0])) && P.verdict(1.1, s.plan.done[1]) === 'aşıldı';
+  return { ok: ok, info: [a, b, c, d].map(v).join(' | ') + ' · itibar ' + [a, d].map(function (x) { return x.P.cred.toFixed(1); }).join(' / ') + ' ' + CW.fmt(-0.01 * 100, 1) };
+});
+T('V0.11.4 durgunluk: frenlerin toplamı sistem verimiyle aynıdır', function () {
+  var s = ng(7), E = CW.Economy, bad = [];
+  [0, 30, 30].forEach(function (n, i) {
+    if (n) run(s, n); var c = CW.deep(s); if (i) { c.econ.shock = 0.03; c.econ.shortage = 0.6; c.econ.shortAcc = 3; c.laws.security = 0; c.laws.planning = i; c.laws.ownership = i; }
+    var v = E.sysEff(c), L = c.laws, base = [1.0, 1.06, 1.12, 1.15][L.planning] + [0, 0.02, 0.035, 0.05][L.ownership] + L.foreigntrade * 0.01 + 0.01 + (c.inst.economy.autonomy - 1) * 0.01;
+    var t = CW.sum(E.effTerms(c).filter(function (x) { return x[0] !== 'ceil' && x[0] !== 'gap'; }), function (x) { return x[2]; }); if (Math.abs(base + t - v) > 1e-9) bad.push((base + t - v).toFixed(5));
+  });
+  return { ok: !bad.length, info: bad.join(',') || 'üç durumda fark yok' };
+});
+T('V0.11.4 durgunluk: üç yıl büyümeyen ekonomide tek dosya; nedenler hesaptan, yasa tek tıkla, beş yıl ara', function () {
+  var s = ng(7), G = CW.Stall, n = 0; run(s, 110); var g0 = s.econ.gdp, i; if (G.on(s)) return { ok: false, info: 'büyüyen ekonomide dosya' };
+  s.decisions = []; G.month(s); n = s.decisions.length; // büyürken açılmaz
+  var flat = function (z) { z.stats.forEach(function (x) { if (x.t > z.t - 60) x.gdp = g0; }); };
+  flat(s); var h = JSON.stringify(s), x = G.study(s), pure = h === JSON.stringify(s); G.month(s); var D = s.decisions.filter(function (d) { return d.ev === 'stall_report'; }), t0 = s.t;
+  G.month(s); var once = s.decisions.length === 1, d = D[0], o = CW.Events.options(s, d), def = CW.Events.defaultIdx(s, d), law = d.ctx.L[0], sorted = d.ctx.C.every(function (c, k, A) { return !k || A[k - 1].loss >= c.loss; });
+  var sup = Math.round(CW.Politics.lawSupport(s, law.law, law.to).total * 100), said = o[0].t.indexOf('%' + sup) > 0, noInv = !d.ctx.inv && !o.some(function (y) { return /Yatırımı kaydır/.test(y.t); });
+  var calm = CW.deep(s), r0 = CW.Events.choose(calm, d.id, def), same = calm.pendingLaws.length === s.pendingLaws.length;
+  var r = CW.Events.choose(s, d.id, 0), pend = s.pendingLaws.some(function (p) { return p.law === law.law && p.to === law.to; });
+  s.t = t0 + 59; s.stats.forEach(function (y) { y.gdp = g0; }); G.month(s); var early = s.decisions.some(function (y) { return y.ev === 'stall_report'; }); s.t = t0 + 60; G.month(s); var again = s.decisions.some(function (y) { return y.ev === 'stall_report'; });
+  return { ok: n === 0 && pure && D.length === 1 && once && !d.critical && sorted && d.ctx.C[0].law && noInv && said && def === o.length - 1 && r0.ok && same && r.ok && pend && !early && again, info: d.ctx.C.map(function (c) { return c.k + ' %' + (c.loss * 100).toFixed(1); }).join(', ') + ' → ' + o[0].t };
+});
+T('V0.11.4 durgunluk: neden sırası duruma göre değişir; sistem dışı nedende yatırım ancak işe yarıyorsa önerilir', function () {
+  var s = ng(7); run(s, 60); var a = CW.Stall.study(s), z = CW.deep(s); z.econ.shock = 0.25; var b = CW.Stall.study(z), y = CW.deep(s); y.econ.policy.invest = 0.03; y.laws.security = 1; y.flags.lastReform = y.t; run(y, 9); Object.values(y.reps).forEach(function (r) { r.harvest = 1; }); y.econ.harvest = 1; var c = CW.Stall.study(y);
+  var inv = [a, b, c].every(function (x) { return !x.inv || (!x.C[0].sys && !x.C[0].law && x.inv.g > 0); });
+  return { ok: b.C[0].k === 'shock' && !b.inv && a.C[0].k !== 'shock' && !a.C.some(function (q) { return q.k === 'cap'; }) && c.C.some(function (q) { return q.k === 'cap' && !q.sys; }) && inv, info: [a, b, c].map(function (x) { return x.C.map(function (q) { return q.k + ' %' + (q.loss * 100).toFixed(1); }).join(' > ') + (x.inv ? ' +yatırım ' + x.inv.o : ''); }).join(' | ') };
 });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));

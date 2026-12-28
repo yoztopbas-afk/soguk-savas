@@ -176,7 +176,21 @@
     });
     return { done: CW.clamp(G.tau / Math.max(0.5, tE), 0, 1), F: G.F, Fend: W ? F / W : 1, ind: ind, F0: c.tg0 && c.rev ? PL.progress(s, c, true).F : null };
   };
-  PL.verdict = function (F) { return F >= 1.05 ? 'aşıldı' : F >= 0.95 ? 'yerine getirildi' : F >= 0.8 ? 'büyük ölçüde gerçekleşti' : F >= 0.6 ? 'kısmen gerçekleşti' : 'başarısız oldu'; };
+  // V0.11.4: millî gelir hedefi eksiyse plan küçülmeyi öngörmüştür; tutması ya da aşılması başarı sayılmaz
+  PL.shrink = function (c) { return !!(c && c.tg && c.tg.gdp < 0); };
+  PL.verdict = function (F, d) {
+    if (d && d.shrink) return d.gr >= 0 ? 'bitti: küçülme durduruldu' : d.f.gdp > 1.05 ? 'bitti: küçülme yavaşlatıldı' : d.f.gdp >= 0.95 ? 'bitti: küçülme beklendiği gibi sürdü' : 'bitti: küçülme beklenenden hızlı oldu';
+    return F >= 1.05 ? 'aşıldı' : F >= 0.95 ? 'yerine getirildi' : F >= 0.8 ? 'büyük ölçüde gerçekleşti' : F >= 0.6 ? 'kısmen gerçekleşti' : 'başarısız oldu';
+  };
+  // Eski kayıttaki bitmiş planlarda hedef yazılı değildir; başlangıç haberinden okunur (yalnız kayıt taşımada)
+  PL.markShrunk = function (s) {
+    var yr = function (y) { var L = (s.stats || []).filter(function (x) { return CW.year(x.t) === y && x.gdp > 0; }); return L.length ? CW.sum(L, function (x) { return x.gdp; }) / L.length : 0; };
+    (s.plan && s.plan.done || []).forEach(function (d) {
+      if (d.shrink || d.tg !== undefined || !d.f) return;
+      var h = (s.history || []).filter(function (x) { return x.text.indexOf(PL.name(d.y0) + ' yürürlüğe girdi') === 0; })[0], m = h && /millî gelir yılda %[-−](\d+(?:,\d+)?)/.exec(h.text), v = m ? parseFloat(m[1].replace(',', '.')) : 0;
+      if (v > 0) { var a = yr(d.y0 - 1), b = yr(d.y1); d.shrink = 1; d.tg = -v / 100; d.gr = a && b ? CW.round(b / a - 1, 4) : -0.01; }
+    });
+  };
   PL.credOf = function (s, F, amb, rev) {
     var T = TP(), x = (Math.min(F, T.credCapF) - 0.9) * T.credK, m = x >= 0 ? T.credUp[amb] : T.credDown[amb];
     if (rev) m *= 0.8; if (PL.indicative(s)) m *= 0.5;
@@ -186,21 +200,23 @@
     var P = s.plan, c = P.cur, T = TP(), G = PL.progress(s, c), f = {};
     PL.KEYS.forEach(function (k) { f[k] = CW.round(G.ind[k].f, 3); });
     var F0 = c.rev && c.tg0 ? PL.progress(s, c, true).F : G.F;
-    var rec = { n: c.n, y0: c.y0, y1: c.y1, orient: c.orient, amb: c.amb, rev: c.rev, partial: !!c.partial, F: CW.round(G.F, 3), F0: CW.round(F0, 3), revs: (c.revs || []).map(function (r) { return { t: r.t, F: r.F, why: r.why }; }), f: f, t: s.t, leader: CW.leader(s).name };
+    var rec = { n: c.n, y0: c.y0, y1: c.y1, orient: c.orient, amb: c.amb, rev: c.rev, partial: !!c.partial, F: CW.round(G.F, 3), F0: CW.round(F0, 3), revs: (c.revs || []).map(function (r) { return { t: r.t, F: r.F, why: r.why }; }), f: f, t: s.t, leader: CW.leader(s).name }, shr = PL.shrink(c);
+    if (shr) { rec.shrink = 1; rec.gr = CW.round(G.ind.gdp.act / c.base.gdp - 1, 4); rec.tg = c.tg.gdp; }
     P.done.push(rec);
     // Devralınan plan (Stalin döneminin 5. planı ya da eski kayıt): yeni yönetim sonucu öncekilere bağlayabilir — itibar etkisi yarı, halka vaat verilmedi
     // V0.9 (§14.2): revize edilen planın itibarı ilk hedeflere göre başarıyı da içerir — hedef düşürmek otomatik başarı değildir
     P.cred = PL.credOf(s, c.rev ? 0.6 * F0 + 0.4 * G.F : G.F, c.amb, c.rev) * (c.inherited ? 0.5 : 1);
+    if (shr) P.cred = Math.min(0, P.cred);
     if (CW.Ambition) CW.Ambition.planFailed(s, P.cred); // V0.8.8: başarısız plan liderliğe oynayanlara koz verir
     var fl = G.ind.ls.f, sf = 0;
     if (fl >= 1) sf = T.satKept + (c.orient === 'consumer' ? T.satKeptCons : 0);
     else if (c.amb >= 2 && fl < 0.8) sf = -Math.min(T.satBrokenMax, (0.8 - fl) * T.satBrokenK);
     if (PL.indicative(s)) sf *= 0.5;
-    if (c.inherited) sf = 0;
+    if (c.inherited) sf = 0; if (shr) sf = Math.min(0, sf);
     P.satFx = CW.round((P.satFx || 0) + sf, 2);
-    var verdict = PL.verdict(G.F), worst = PL.KEYS.slice().sort(function (a, b) { return G.ind[a].f - G.ind[b].f; })[0];
+    var verdict = PL.verdict(G.F, rec), worst = PL.KEYS.slice().sort(function (a, b) { return G.ind[a].f - G.ind[b].f; })[0];
     CW.hist(s, PL.name(c.y0) + ' ' + verdict + ' (gerçekleşme %' + Math.round(G.F * 100) + ').', 3, 'economy');
-    CW.note(s, 'economy', PL.name(c.y0) + ' ' + verdict, 'Genel gerçekleşme %' + Math.round(G.F * 100) + '. En geride kalan: ' + PL.IND.filter(function (x) { return x[0] === worst; })[0][1].toLocaleLowerCase('tr') + ' (%' + Math.round(G.ind[worst].f * 100) + '). ' +
+    CW.note(s, 'economy', PL.name(c.y0) + ' ' + verdict, (shr ? 'Hedef millî gelirde yılda %' + CW.fmt(c.tg.gdp * 100, 1) + ' idi; plan süresince değişim %' + CW.fmt(rec.gr * 100, 1) + '. Hedefi küçülme olan bir plan tutsa da başarı sayılmaz, itibar kazandırmaz. ' : '') + 'Genel gerçekleşme %' + Math.round(G.F * 100) + '. En geride kalan: ' + PL.IND.filter(function (x) { return x[0] === worst; })[0][1].toLocaleLowerCase('tr') + ' (%' + Math.round(G.ind[worst].f * 100) + '). ' +
       (P.cred >= 1 ? 'Planın başarısı Parti içinde yönetimin itibarını artırdı.' : P.cred <= -1 ? 'Planın sonucu Parti içinde yönetimin itibarını zedeledi.' : 'Sonuç Parti içinde nötr karşılandı.') +
       (sf > 0 ? ' Tüketim vaatlerinin tutulması halkta olumlu karşılandı.' : sf < 0 ? ' Tutulmayan tüketim vaatleri halkı küstürdü.' : ''), 'plan');
     P.cur = null;
@@ -215,7 +231,7 @@
     if (jan && !P.cur) {
       if ((y - 1956) % 5 === 0) { var nx = P.next && P.next.y0 === y ? P.next : { orient: 'keep', amb: 1, fc: null }; var c0 = PL.start(s, y, nx.orient, nx.amb, nx.fc);
         CW.hist(s, PL.name(y) + ' yürürlüğe girdi: ' + PL.ORIENT[nx.orient].name.toLocaleLowerCase('tr') + ', ' + PL.AMB[nx.amb].toLocaleLowerCase('tr') + ' hedefler (millî gelir yılda %' + CW.fmt(c0.tg.gdp * 100, 1) + ').', 2, 'economy');
-        CW.note(s, 'economy', PL.name(y) + ' başladı', 'Gosplan hedefleri: millî gelir yılda %' + CW.fmt(c0.tg.gdp * 100, 1) + ', yaşam standardı %' + CW.fmt(c0.tg.ls * 100, 1) + ', tüketim malları %' + CW.fmt(c0.tg.consumer * 100, 1) + ', tarım %' + CW.fmt(c0.tg.agri * 100, 1) + '.', 'plan'); }
+        CW.note(s, 'economy', PL.name(y) + ' başladı', 'Gosplan hedefleri: millî gelir yılda %' + CW.fmt(c0.tg.gdp * 100, 1) + ', yaşam standardı %' + CW.fmt(c0.tg.ls * 100, 1) + ', tüketim malları %' + CW.fmt(c0.tg.consumer * 100, 1) + ', tarım %' + CW.fmt(c0.tg.agri * 100, 1) + '.' + (PL.shrink(c0) ? ' Millî gelir hedefi küçülmedir: plan tutsa da itibar kazandırmaz.' : ''), 'plan'); }
       else PL.start(s, PL.cycle(y), 'keep', 1, null).inherited = true; // dönem dışı (beklenmeyen durum): kalan süre için gerçekçi plan
     }
     // 2) Bu ayın değerleri
@@ -232,8 +248,8 @@
       if (!ind && !c.rev && yrs < T.mobYears[c.amb]) e.tfp *= 1 + T.mob[c.amb] / 12;
       if (jan && s.t > c.t0) {
         var G = PL.progress(s); c.lastF = CW.round(G.F, 3); c.behind = G.F < T.behindAt && G.tau >= 1;
-        P.cred += (PL.credOf(s, G.F, c.amb, c.rev) * 0.5 - P.cred) * 0.3;
-        CW.note(s, 'economy', 'Plan raporu: ' + PL.name(c.y0) + ', ' + (y - c.y0) + '. yıl sonu', 'Genel gerçekleşme %' + Math.round(G.F * 100) + (c.behind ? ' — plan geride.' : G.F >= 1 ? ' — plan hedeflerin önünde.' : ' — plan büyük ölçüde yolunda.'), 'plan');
+        var shr = PL.shrink(c), cr = PL.credOf(s, G.F, c.amb, c.rev) * 0.5; P.cred += ((shr ? Math.min(0, cr) : cr) - P.cred) * 0.3;
+        CW.note(s, 'economy', 'Plan raporu: ' + PL.name(c.y0) + ', ' + (y - c.y0) + '. yıl sonu', 'Genel gerçekleşme %' + Math.round(G.F * 100) + (c.behind ? ' — plan geride.' : shr ? ' — hedef küçülme olduğu için bu bir başarı değil.' : G.F >= 1 ? ' — plan hedeflerin önünde.' : ' — plan büyük ölçüde yolunda.'), 'plan');
         if (!ind && !c.rev && !c.asked && c.amb >= 1 && c.behind && G.tau >= 2 && y <= c.y1 - 1) { c.asked = true; CW.Events.fire(s, 'plan_behind', {}); }
       }
       if (!ind && c.behind && !c.rev && c.amb >= 2) { e.tfp *= 1 - T.storm[c.amb] / 12; if (e.policy.pad >= 1 && e.padIdx !== undefined) e.padIdx += T.padPush * c.amb; }

@@ -512,7 +512,8 @@
       Object.keys(base).forEach(function (t) { var o = s.terr[t], b = base[t]; if (!o || o === b || o === t || o === 'SU' || o === CW.Military.homeTerr(b) || l.r[t] || !s.countries[o] || t === CW.Military.homeTerr(b)) return; l.r[t] = { o: o, st: 'butun', from: b, asil: b, pl0: b, t: s.t, sp: 0, sg: 0 }; });
       (s.occ || []).forEach(function (o) { if (o.done || o.terr || o.r || !La.ZONE[o.name]) return; var r = La.ZONE[o.name].filter(function (x) { return La.owner(s, x) === o.from; }); if (r.length) { o.r = r; o.old = 1; n++; } });
       if (n && fixed) fixed.push('Bölge koduna bağlanan işgal: ' + n);
-    } }
+    } },
+    { id: 23, ver: '0.11.4', why: 'Küçülme hedefli bitmiş planların sonuç yazısı', fn: function (s) { if (CW.Plan) CW.Plan.markShrunk(s); } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

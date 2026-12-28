@@ -34,10 +34,17 @@
     ];
   };
   // ---------- C1: zafer yolları ----------
+  // V0.11.4: ABD krizde küçüldüğü için onu geçmek tek başına zafer değildir; gelir ABD'nin ulaştığı en yüksek düzeye de yaklaşmalı
+  V.econConds = function (s) {
+    var E = CW.Economy, a = E.catchNow(s), b = E.peakNow(s), m = CW.TUNE.vic.econPeak, f = function (x) { return '%' + CW.fmt(Math.floor(x * 1000 + 1e-9) / 10, 1); };
+    return [[a >= 1, 'kişi başı gelir bugünkü ABD\'nin ' + CW.ek(f(a), 'si') + ' (en az %100)', a, 'Bugünkü ABD\'ye göre ' + f(a) + ', gereken %100'], [b >= m, 'kişi başı gelir ABD\'nin ulaştığı en yüksek düzeyin ' + CW.ek(f(b), 'si') + ' (en az %' + CW.fmt(m * 100) + ')', b / m, 'ABD\'nin en yüksek düzeyine göre ' + f(b) + ', gereken %' + CW.fmt(m * 100)]];
+  };
   // need: ay sayısı (koşul kesintisiz bu kadar sürmeli); prog: 0..1 yaklaşma
   V.PATHS = [
-    { id: 'v_econ', name: 'Ekonomik zafer', need: 60, goal: 'Kişi başı gelirde ABD\'yi geçmek ve 5 yıl önde kalmak',
-      prog: function (s) { return CW.clamp(CW.Economy.catchNow(s), 0, 1); }, ok: function (s) { return CW.Economy.catchNow(s) >= 1; } },
+    { id: 'v_econ', name: 'Ekonomik zafer', need: 60, goal: 'Kişi başı gelirde ABD\'yi geçmek ve 5 yıl önde kalmak; gelir ABD\'nin bugüne kadar ulaştığı en yüksek düzeyin de en az %' + CW.fmt(CW.TUNE.vic.econPeak * 100) + '\'ı olmalı',
+      prog: function (s) { return CW.clamp(Math.min.apply(null, V.econConds(s).map(function (c) { return c[2]; })), 0, 1); },
+      miss: function (s) { return V.econConds(s).filter(function (c) { return !c[0]; }).map(function (c) { return c[1]; }); },
+      ok: function (s) { return V.econConds(s).every(function (c) { return c[0]; }); } },
     { id: 'v_geo', name: 'Jeopolitik zafer', need: 120, goal: 'Dünya ekonomisinin yarısından fazlasını 10 yıl Moskova\'nın etki alanında tutmak',
       prog: function (s) { return CW.clamp(V.worldShare(s) / 0.5, 0, 1); }, ok: function (s) { return V.worldShare(s) >= 0.5; } },
     { id: 'v_welf', name: 'Refah zaferi', need: 120, goal: 'Halkın refahında ABD\'yi geçmek ve 10 yıl önde kalmak: memnuniyet 60\'ın, kişi başı gelir uydularımızın ortalamasının üstünde. İdeolojik reform şart değildir',

@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 560 test (V0.11.4), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/run-tests.cjs          # 565 test (V0.11.4), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
 node tests/history.cjs            # 21 tarih bandı (GitHub'da 5,7,11 ve 3,21,33); herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -113,6 +113,10 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.11.4 `Land.roll(s, anahtar)` tohuma bağlı ayrı bir zardır, oyunun rastgelelik akışını kaydırmaz. Toprakla ilgili seyrek olaylarda `CW.rng` yerine bu kullanılır.
 - V0.11.4 cumhuriyeti Rusya'ya bağlamak `CW.Merge` (`sim/merge.js`, `r.rus`, `TUNE.merge`): bağlanan cumhuriyet `s.reps` içinde kendi kimliğiyle kalır (`Merge.done`), `R_` bölgesi sayılmaz. Süre, olasılık ve bedel yalnız `Merge.quote` ile hesaplanır. Zorluk listeden değil durumdan çıkar.
 - V0.11.4 tavan: sistem tavanıyla karşılaştırılan sayı yalnız `Economy.peakNow` (ABD'nin ulaştığı en yüksek kişi başı gelir, `e.usPeak`). `catchNow`/`catchRatio` bugünkü orandır; zafer, refah ve ekran onu kullanır. İkisi karıştırılmaz.
+- V0.11.4 ekonomik zafer iki şart ister (`Victory.econConds`): `catchNow` ≥ 1 ve `peakNow` ≥ `TUNE.vic.econPeak`. Hedef, çubuk ve eksik yazısı yalnız buradan gelir.
+- V0.11.4 verim geçişi `e.effGap` yalnız `usPeak` alanı olmayan eski kayıtta oluşur (`Economy.gapLeft`, `TUNE.sys.settle`). `sysEff` artışına genel sınır konmaz.
+- V0.11.4 küçülme hedefli plan (`Plan.shrink`): itibar ve memnuniyet kazandırmaz; sonuç yazısı `Plan.verdict(F, kayıt)`.
+- V0.11.4 durgunluk dosyası `CW.Stall` (`sim/stall.js`, `TUNE.stall`): neden listesi yazılmaz. Yeni bir verim freni `Economy.effTerms` ya da `Economy.brakes` içine eklenir ve `e.off` ile kapatılabilir olur (toplam testle denetlenir). `e.off` yalnız tahmin kopyasında bulunur. En ağır neden ekonomik sistemse yatırım önerilmez.
 - V0.11.4 raflar: ithal tüketim malı rafa yalnız `Economy.consShelf` ile çıkar (depo `e.consStk`). Döviz alımın yapıldığı ayda bir kez ödenir; toplam mal korunur.
 - V0.11.4 iç savaş: yeni kurulan hareketin (`REB_`, `MUJ_`) `Ties` ilişkisi yoktur; ona destek kararı `Region.kin` ile verilir. Bölünme ölçümü `tools/measure-split.cjs`.
 - V0.11.4 toprak ölçümü `tools/measure-land.cjs` (oynayışlar `tools/land-plays.cjs`); commit mesajında `[toprak]` V0.11.3 ile karşılaştırır.
