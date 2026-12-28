@@ -226,7 +226,7 @@
       // Hükümet değişikliği
       if (c.stab < 0.3 && CW.chance(s, 0.015 + (0.3 - c.stab) * 0.08)) W.govChange(s, c);
       // Sosyalist reform (bağımsız karar)
-      if (c.gov === 'communist' && !c.flags.reformed && yr > 1960 && c.suStatus !== 'satellite' && CW.chance(s, 0.0015 * (c.id === 'CHN' && s.flags.maoDead ? 15 : 1)) && W.canReform(s, c)) {
+      if (c.gov === 'communist' && !c.flags.reformed && yr > 1960 && c.suStatus !== 'satellite' && CW.chance(s, 0.0015 * (c.id === 'CHN' && W.canReform(s, c) ? 15 : 1)) && W.canReform(s, c)) {
         c.flags.reformed = s.t; CW.news(s, c.name + ' kapsamlı ekonomik reformlara başladı', { su: c.name + ' sosyalist inşada yeni yöntemler deniyor.', west: c.name + ' piyasa mekanizmalarına kapı aralıyor.', nam: c.name + ' kendi kalkınma yolunu arıyor.' }, 2);
       }
     });
