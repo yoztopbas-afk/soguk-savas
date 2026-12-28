@@ -110,7 +110,9 @@
     $('bAgenda').innerHTML = '<h3>Gündemdeki konular (' + ag.length + ')<span class="more" data-a="nav" data-v="files">Dosyalar</span></h3><div class="blist">' + (ag.join('') || '<div class="muted">Acil bir konu yok.</div>') + '</div>';
   };
   // ---------- Zaman ----------
-  U.advance = function () { var ctx = {}; U.runHooks('preAdvance', ctx); U.advanceCore(); U.runHooks('postAdvance', ctx); };
+  U.advance = function () {
+    if (CW.Stall && CW.Stall.busy(U.s)) { if (!U.auto && !U.advWait) { U.advWait = true; U.toast('Gosplan durgunluğun nedenlerini hesaplıyor; ay birazdan ilerleyecek.', 'good'); } return; } // V0.11.4: dilimli hesap bitmeden ay kapanmaz, ekran donmaz
+    var ctx = {}; U.runHooks('preAdvance', ctx); U.advanceCore(); U.runHooks('postAdvance', ctx); };
   U.advanceCore = function () {
     var s = U.s; if (!s) return;
     if (s.decisions.some(function (d) { return d.critical; })) { U.toast('Önce kritik dosyalara karar verin', 'bad'); U.checkDecisions(); return; }
@@ -124,6 +126,14 @@
     if (r.closed && !U.auto && U.showReview) U.reviewCard();
     if (r.pause) { U.stopAuto(); U.checkDecisions(true); }
   };
+  // Durgunluk hesabı küçük dilimlerle yürür: her dilim yaklaşık 30 ms, arada ekran çalışır. Süre yalnız dilimin boyunu belirler, sonucu değiştirmez.
+  U.stallTick = function () {
+    var G = CW.Stall, j = G.job, s = U.s; U.stallTm = null; if (!j || !s || !G.busy(s)) { U.advWait = false; return; }
+    var t0 = Date.now(), done = false; while (!done && Date.now() - t0 < 30) done = G.work(j.J);
+    if (!done) { U.stallTm = setTimeout(U.stallTick, 10); return; }
+    if (U.advWait) { U.advWait = false; if (!$('modal').classList.contains('open')) U.advance(); }
+  };
+  if (CW.Stall) { CW.Stall.defer = function () { if (!U.stallTm) U.stallTm = setTimeout(U.stallTick, 50); }; U.hook('setState', function (s) { U.advWait = false; CW.Stall.resume(s); }); }
   U.toggleAuto = function () {
     if (U.auto) return U.stopAuto();
     U.auto = setInterval(function () { if ($('modal').classList.contains('open') || (U.s && U.s.decisions.some(function (d) { return d.critical; }))) return; U.advance(); }, 1400);

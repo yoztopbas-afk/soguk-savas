@@ -10,18 +10,22 @@
   var skip = function (s, c) { return !c || !c.alive || c.id === 'SU' || c.id === 'USA' || !s.rel[c.id] || /^INS_|^REB_/.test(c.id); };
   S.world = function (s) { return s.econ.gdp * 3.8 + s.us.gdp + CW.sum(Object.values(s.countries), function (c) { return c.alive && c.id !== 'USA' && c.id !== 'SU' ? c.gdp : 0; }); };
   S.init = function (s) { if (!s.surge || !s.surge.w) { s.surge = { w: {}, in: [], on: null }; Object.values(s.countries).forEach(function (c) { if (!skip(s, c)) s.surge.w[c.id] = W(c); }); } return s.surge; };
-  // Son iki yılda bize geçen payın dünya ekonomisine oranı; hâlâ bizde olanlar sayılır
+  // Listedeki d, etki ağırlığındaki aylık değişimdir ve eksi olabilir.
+  // V0.11.4: pencere içindeki net değişim (bugünkü ağırlık eksi pencere başındaki ağırlık). Gidip dönen eski ortak yeni kazanılmış sayılmaz.
+  S.net = function (s, win) { var D = {}, U = s.surge; if (U) U.in.forEach(function (x) { if (s.t - x.t < win) D[x.id] = (D[x.id] || 0) + x.d; }); return D; };
+  S.won = function (s, win) { var D = S.net(s, win); return Object.keys(D).filter(function (id) { var c = s.countries[id]; return D[id] > 1e-9 && !skip(s, c) && W(c) > 0; }); };
+  // Son iki yılda bize geçen payın dünya ekonomisine oranı
   S.share = function (s) {
-    var U = s.surge; if (!U) return 0; var D = {}; U.in.forEach(function (x) { if (s.t - x.t < T().window) D[x.id] = (D[x.id] || 0) + x.d; });
-    return CW.sum(Object.keys(D), function (id) { var c = s.countries[id]; return skip(s, c) ? 0 : c.gdp * Math.min(D[id], W(c)); }) / S.world(s);
+    var U = s.surge; if (!U) return 0; var D = S.net(s, T().window);
+    return CW.sum(S.won(s, T().window), function (id) { var c = s.countries[id]; return c.gdp * Math.min(D[id], W(c)); }) / S.world(s);
   };
   // Karşı atağın gücü (0: tepki yok, en çok T().max)
   S.force = function (sh) { return sh < T().from ? 0 : Math.min(T().max, sh / T().from); };
   S.on = function (s) { return s.surge && s.surge.on || null; };
   // Atağın hedefleri: yeni geçen ve hâlâ bizde olan ülkeler, bağı en zayıf olan önce
   S.targets = function (s) {
-    var U = s.surge; if (!U) return []; var ids = U.in.filter(function (x) { return s.t - x.t < T().last; }).map(function (x) { return x.id; });
-    return ids.filter(function (id, i) { var c = s.countries[id]; return ids.indexOf(id) === i && !skip(s, c) && W(c) > 0 && c.suStatus !== 'satellite'; }).sort(function (a, b) { return S.tie(s, a) - S.bid(s, a) - S.tie(s, b) + S.bid(s, b) || (a < b ? -1 : 1); });
+    var U = s.surge; if (!U) return [];
+    return S.won(s, T().last).filter(function (id) { return s.countries[id].suStatus !== 'satellite'; }).sort(function (a, b) { return S.tie(s, a) - S.bid(s, a) - S.tie(s, b) + S.bid(s, b) || (a < b ? -1 : 1); });
   };
   // Teklifin ağırlığı ile bağımızın ağırlığı: ABD'ye güven, atağın gücü ve korumamıza duyulan kuşku; karşısında bize güven, bizde karşılanan ihtiyaç ve son karşı teklifimiz
   S.bid = function (s, id) { var o = S.on(s); return o ? s.rel[id].USA.trust * T().bidTrust + T().bid * o.f * (s.prot > 0.1 && CW.Influence.leans(s, id) ? 1 + CW.TUNE.prot.offer * s.prot : 1) : 0; };
@@ -35,18 +39,18 @@
   };
   // Emir ekranı için: seçilen ülkeler hedefe varırsa beklenen tepki
   S.preview = function (s, ids, goal) {
-    var w = CW.Victory.SPHERE[goal] || 0, add = CW.sum(ids, function (id) { var c = s.countries[id]; return skip(s, c) ? 0 : c.gdp * Math.max(0, w - W(c)); }) / S.world(s), sh = S.share(s) + add;
+    var w = CW.Victory.SPHERE[goal] || 0, D = S.net(s, T().window), add = CW.sum(ids, function (id) { var c = s.countries[id]; var n = D[id] || 0; return skip(s, c) || w <= W(c) ? 0 : c.gdp * (Math.max(0, n + w - W(c)) - Math.max(0, n)); }) / S.world(s), sh = S.share(s) + add;
     return { add: add, share: sh, f: S.force(sh) };
   };
   S.word = function (f) { return f >= 3 ? 'çok sert' : f >= 2 ? 'sert' : f > 0 ? 'ölçülü' : 'yok'; };
   S.month = function (s) {
     if (!s.surge) { S.init(s); return; } var U = s.surge, t = T();
-    Object.values(s.countries).forEach(function (c) { if (skip(s, c)) return; var v = W(c), o = U.w[c.id]; U.w[c.id] = v; if (o !== undefined && v > o) U.in.push({ id: c.id, t: s.t, d: CW.round(v - o, 2) }); });
+    Object.values(s.countries).forEach(function (c) { if (skip(s, c)) return; var v = W(c), o = U.w[c.id]; U.w[c.id] = v; if (o !== undefined && v !== o) U.in.push({ id: c.id, t: s.t, d: CW.round(v - o, 2) }); });
     U.in = U.in.filter(function (x) { return s.t - x.t < t.last; });
     var sh = S.share(s), f = S.force(sh), o = U.on;
     if (o && s.t - o.t >= t.last) { U.on = o = null; CW.note(s, 'diplomacy', 'Washington karşı atağı bitirdi', 'Kongre ek yardım bütçesini uzatmadı. Yanımızda kalan ortaklar için baskı olağan düzeye indi.', 'power'); }
     if (f > 0 && (!o || f > o.f + 0.5)) {
-      var n = U.in.filter(function (x) { return s.t - x.t < t.window; }).map(function (x) { return x.id; }).filter(function (id, i, a) { return a.indexOf(id) === i; }).length, grow = !!o;
+      var n = S.won(s, t.window).length, grow = !!o;
       if (!grow) { CW.tens(s, t.tens * f); s.us.hawk = Math.min(0.8, s.us.hawk + t.hawk * f); }
       U.on = { t: s.t, f: CW.round(f, 2), n: n, sh: CW.round(sh, 4) };
       var tx = 'Son iki yılda ' + n + ' ülke, dünya ekonomisinin ' + CW.ek('%' + CW.fmt(sh * 100, 1), 'i') + ' ile bize yaklaştı. Washington bu büyüklükle orantılı (' + S.word(f) + ') ek yardım ve baskı bütçesi ayırdı; üç yıl sürer. Her yıl bağı zayıf ortaklara teklif götürecek; karşılık vermediğimiz ülke altı ay sonra bir basamak uzaklaşır. En zayıf bağlar: ' + S.targets(s).slice(0, 5).map(function (id) { return CW.cname(s, id); }).join(', ') + '. Bize muhtaç ve güvenen ülkeler etkilenmez.';

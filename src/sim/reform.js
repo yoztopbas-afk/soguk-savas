@@ -7,10 +7,12 @@
   'use strict';
   var R = CW.Reform = {}, T = function () { return CW.TUNE.reform; };
   R.free = function (L) { return 2 * L.press + 2 * L.rights + 3 * L.participation; };
+  // Bir yasa adımının getirdiği yük: yürürlüğe giren, önerilen ve bekleyen yasada aynı hesap
+  R.load = function (law, from, to) { return CW.Economy.ECOLAWS.indexOf(law) >= 0 && to > from ? (T().w[law] || 0.5) * (law === 'prices' && to === 2 ? 1.5 : 1) * (to - from) : 0; };
   R.onLaw = function (s, law, old, to) {
     var e = s.econ; if (CW.Economy.ECOLAWS.indexOf(law) < 0) return; var B = CW.deep(s.laws); B[law] = old;
     var d = CW.Economy.sysCore(s, s.laws) - CW.Economy.sysCore(s, B); e.refGap = CW.round(Math.max(0, (e.refGap || 0) + d), 5);
-    if (to > old) e.trans = CW.round((e.trans || 0) + (T().w[law] || 0.5) * (law === 'prices' && to === 2 ? 1.5 : 1) * (to - old), 4);
+    if (to > old) e.trans = CW.round((e.trans || 0) + R.load(law, old, to), 4);
   };
   R.months = function (s) { return T().settle * (1 + T().slow * Math.max(0, (s.econ.trans || 0) - 2)); };
   R.month = function (s) {
@@ -24,8 +26,8 @@
   R.freeTerm = function (s) { return R.free(s.laws) - T().taken * Math.min(R.free(s.laws), s.econ.freeHab || 0); };
   // Yeni bir adımın getireceği ek sancı (öneri ekranı)
   R.preview = function (s, laws) {
-    var add = CW.sum(laws, function (x) { return CW.Economy.ECOLAWS.indexOf(x.law) >= 0 && x.to > s.laws[x.law] ? (T().w[x.law] || 0.5) * (x.law === 'prices' && x.to === 2 ? 1.5 : 1) * (x.to - s.laws[x.law]) : 0; });
-    var wait = CW.sum(s.pendingLaws, function (p) { return CW.Economy.ECOLAWS.indexOf(p.law) >= 0 && p.to > s.laws[p.law] && !laws.some(function (x) { return x.law === p.law; }) ? T().w[p.law] || 0.5 : 0; }), now = (s.econ.trans || 0) + wait;
+    var add = CW.sum(laws, function (x) { return R.load(x.law, s.laws[x.law], x.to); });
+    var wait = CW.sum(s.pendingLaws, function (p) { return laws.some(function (x) { return x.law === p.law; }) ? 0 : R.load(p.law, s.laws[p.law], p.to); }), now = (s.econ.trans || 0) + wait;
     return { add: add, now: now, pain: R.pain(s, now + add), was: R.pain(s, now) };
   };
 })();

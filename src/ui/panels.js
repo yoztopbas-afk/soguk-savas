@@ -335,7 +335,7 @@
   // V0.11.3: refah karşılaştırması, kalem kalem
   U.welfTable = function (s) {
     var v = CW.Welfare.view(s), f = function (x) { return CW.fmt(x, 1); };
-    return '<details><summary class="small">Refah puanı: biz ' + f(v.su) + ', ABD ' + f(v.us) + '</summary><table class="small"><tr><th></th><th class="r">Biz</th><th class="r">ABD</th><th class="r">En çok</th></tr>' + v.rows.map(function (r) { return '<tr><td>' + E(r.name) + '</td><td class="r ' + (r.su >= r.us ? 'pos' : '') + '">' + f(r.su) + '</td><td class="r">' + f(r.us) + '</td><td class="r muted">' + r.max + '</td></tr>'; }).join('') + '</table>' + (v.bloc ? '<div class="small muted">Kişi başı gelirimiz uydularımızın ortalamasının %' + CW.fmt(v.bloc * 100) + ' kadarı.</div>' : '') + '</details>';
+    return '<details><summary class="small">Refah puanı: biz ' + f(v.su) + ', ABD ' + f(v.us) + '</summary><table class="small"><tr><th></th><th class="r">Biz</th><th class="r">ABD</th><th class="r">En çok</th></tr>' + v.rows.map(function (r) { return '<tr><td>' + E(r.name) + '</td><td class="r ' + (r.su >= r.us ? 'pos' : '') + '">' + f(r.su) + '</td><td class="r">' + f(r.us) + '</td><td class="r muted">' + r.max + '</td></tr>'; }).join('') + '</table><div class="small muted">Gelirde ABD\'yi geçersek bu kalem ' + CW.fmt(v.live) + ' puana kadar çıkabilir; ABD\'nin geliri her zaman ' + v.rows[0].max + ' puandır.</div>' + (v.bloc ? '<div class="small muted">Kişi başı gelirimiz uydularımızın ortalamasının %' + CW.fmt(v.bloc * 100) + ' kadarı.</div>' : '') + '</details>';
   };
   U.lawBack = function (s, k) {
     var w = CW.Politics.withdrawInfo(s, k); if (!w) return '';

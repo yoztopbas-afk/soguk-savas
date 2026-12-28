@@ -79,7 +79,6 @@
         row('Planlama karmaşıklığı', CW.pct(-(e.drag || 0)), 'neg'); row('Bürokratik durgunluk', CW.pct(-(e.stag || 0)), 'neg');
         row('Sistem verimliliği', CW.fmt(e.sysEff || 1, 2)); row('Yatırım payı', CW.pct(e.policy.invest + 0.2, 0)); var mo = CW.Society.moralFx(s).prod; if (Math.abs(mo) >= 0.002) row('Halkın çalışma isteği (memnuniyetten)', CW.pct(mo), mo > 0 ? 'pos' : 'neg'); if (Math.abs((e.harvest || 1) - 1) >= 0.03) row(e.harvest < 1 ? 'Zayıf hasat' : 'İyi hasat', 'tarım ' + CW.pct(e.harvest - 1), e.harvest < 1 ? 'neg' : 'pos');
         if ((e.shock || 0) > 0.005) row('Reform geçiş şoku', CW.pct(-e.shock), 'neg');
-        if (CW.Economy.gapLeft(s) > 0.001) row('Eski kayıttan yeni verim hesabına geçiş (kademeli kalkar)', CW.pct(-CW.Economy.gapLeft(s)), 'neg');
         if (e.energyCon < 1) row('Enerji kısıntısı', CW.pct(e.energyCon - 1), 'neg');
         if ((e.slackDrag || 0) > 0.002) row('Para darlığı: mal satılamıyor', CW.pct(-e.slackDrag), 'neg');
         if ((e.shortDrag || 0) > 0.002) row('Kıtlık: düşen çalışma isteği' + ((e.shortAcc || 0) > 1 ? ' (' + CW.fmt(e.shortAcc, 1) + ' yıldır kronik)' : ''), CW.pct(-e.shortDrag), 'neg');

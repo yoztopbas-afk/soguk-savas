@@ -232,7 +232,7 @@
     renew: { every: 3, warn: 6, group: 12, min: 24, max: 120, trust: 10 },
     sys: { settle: 36 }, // KALİBRASYON: eski kayıtta verim farkının sıfıra indiği süre (ay)
     vic: { econPeak: 0.9 }, // KALİBRASYON: ekonomik zafer için ABD'nin ulaştığı en yüksek kişi başı gelirin en az bu kadarı
-    stall: { years: 3, flat: 0.01, gap: 60, lossMonths: 36, lawMonths: 60, minLoss: 0.005, relief: 0.1, minGain: 0.005, top: 3 }, // KALİBRASYON: durgunluk dosyası: büyümeden geçen yıl, büyüme sayılmayan toplam artış, iki dosya arası ay, neden ve yasa denemesinin süresi, sayılan en küçük kayıp, yasanın azaltması gereken pay, önerilen en az kazanç, neden sayısı
+    stall: { years: 3, flat: 0.01, gap: 60, lossMonths: 36, lawMonths: 60, minLoss: 0.005, relief: 0.1, minGain: 0.005, top: 3, early: 24, retry: 12, retryShock: 3 }, // KALİBRASYON: (early: nedene dokunmayan yasanın denemesi bu ayda kesilir; retry: önerilecek şey yoksa, retryShock: neden reform sarsıntısıysa yeniden bakma arası) durgunluk dosyası: büyümeden geçen yıl, büyüme sayılmayan toplam artış, iki dosya arası ay, neden ve yasa denemesinin süresi, sayılan en küçük kayıp, yasanın azaltması gereken pay, önerilen en az kazanç, neden sayısı
     stag: { rate: 0.004, grace: 10, max: 0.06, heal: 0.0015 }, // KALİBRASYON: bürokratik durgunluk: yıllık birikme, reformdan sonra başlamadan geçen yıl, üst sınır, reformdan sonra aylık azalma
     sci: { usFirst: 0.08 }, // KALİBRASYON: Sovyet "ilk"i başına ABD uzay araştırmasının yıllık hızlanması (seviye)
     rout: { same: 2, cap: 0.08 }, // kaç aynı cevaptan sonra devredilebilir; bakanlığın tek dosyada kullanabileceği döviz payı

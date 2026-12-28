@@ -513,7 +513,8 @@
       (s.occ || []).forEach(function (o) { if (o.done || o.terr || o.r || !La.ZONE[o.name]) return; var r = La.ZONE[o.name].filter(function (x) { return La.owner(s, x) === o.from; }); if (r.length) { o.r = r; o.old = 1; n++; } });
       if (n && fixed) fixed.push('Bölge koduna bağlanan işgal: ' + n);
     } },
-    { id: 23, ver: '0.11.4', why: 'Küçülme hedefli bitmiş planların sonuç yazısı', fn: function (s) { if (CW.Plan) CW.Plan.markShrunk(s); } }
+    { id: 23, ver: '0.11.4', why: 'Küçülme hedefli bitmiş planların sonuç yazısı', fn: function (s) { if (CW.Plan) CW.Plan.markShrunk(s); } },
+    { id: 24, ver: '0.11.4', why: 'Yakınlaşma takibi olmayan kayıtta bugünkü durum başlangıç sayılır', fn: function (s) { if (CW.Surge) CW.Surge.init(s); } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;
@@ -532,7 +533,7 @@
       S.runMigrations(s, fixed);
     } catch (e) { return CW.fail('Kayıt yüklenemedi (bozuk ya da eksik): ' + e.message); }
     // V0.8.2: deneme ayı — kaydın bir kopyası bir ay ilerletilir; ilerletilemeyen kayıt kabul edilmez
-    if (s.phase === 'play') { try { var c = CW.deep(s); CW.Turn.advanceMonth(c, function (x) { x.decisions = []; }); } catch (e2) { return CW.fail('Kayıt yüklenemedi: oyun bu kayıtla ilerletilemiyor (' + e2.message + ')'); } }
+    if (s.phase === 'play') { try { var c = CW.deep(s); c._trial = true; CW.Turn.advanceMonth(c, function (x) { x.decisions = []; }); } catch (e2) { return CW.fail('Kayıt yüklenemedi: oyun bu kayıtla ilerletilemiyor (' + e2.message + ')'); } }
     return CW.ok('Yüklendi' + (fixed && fixed.length ? ' (onarılan: ' + fixed.join(', ') + ')' : ''), { state: s, fixed: fixed || [] });
   };
   S.hash = function (s) { var c = CW.deep(s); delete c._rep; delete c.notes; return CW.hashStr(JSON.stringify(c)); };

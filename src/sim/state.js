@@ -115,6 +115,7 @@
     if (CW.Leaders) Object.values(s.countries).forEach(function (c) { CW.Leaders.ensureProfile(s, c); });
     if (CW.Statesmanship) { CW.Statesmanship.init(s); Object.values(s.countries).forEach(function (c) { CW.Statesmanship.persona(s, c); }); }
     if (CW.Know) { CW.Know.seed(s); CW.Know.month(s); } // V0.9: KGB istasyonları ve ilk raporlar
+    if (CW.Surge) CW.Surge.init(s); // V0.11.4: ilk ayın yakınlaşmaları da sayılsın diye başlangıç durumu burada kaydedilir
     if (CW.KGB) CW.KGB.init(s); // V0.9: KGB politikası, programlar, CIA
     CW.Economy.computeBudget(s);
     CW.Politics.recalc(s);

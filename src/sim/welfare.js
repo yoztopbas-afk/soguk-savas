@@ -6,10 +6,11 @@
   var W = CW.Welfare = {}, T = function () { return CW.TUNE.welfare; };
   W.ITEMS = [['live', 'Gelir (savunma çıkınca halka kalan)'], ['shelf', 'Dolu raflar'], ['serv', 'Konut, sağlık, eğitim ve iş güvencesi'], ['calm', 'Fiyat istikrarı ve huzur'], ['mood', 'Halkın hoşnutluğu'], ['free', 'Kişisel özgürlükler']];
   // Kalemlerin 0–1 karşılığı; gelirde ABD = 1 (bizimki en çok 1,2)
+  W.TOP = 1.2;
   W.su = function (s) {
     var e = s.econ, u = s.us, q = CW.Society.quality(s).r, L = s.laws;
     return {
-      live: CW.clamp(CW.Economy.catchNow(s) * (1 - e.policy.defense) / (1 - u.defense), 0, 1.2), shelf: CW.clamp(1 - (e.shortage || 0), 0, 1),
+      live: CW.clamp(CW.Economy.catchNow(s) * (1 - e.policy.defense) / (1 - u.defense), 0, W.TOP), shelf: CW.clamp(1 - (e.shortage || 0), 0, 1),
       serv: CW.clamp((q.hous + q.serv) / 2 / T().full + CW.Reform.pain(s) / 100, 0, 1),
       calm: CW.clamp(1 - 3 * Math.max(0, (e.inflAvg || 0) - 0.02) - (s.unrest || 0) / 50, 0, 1), mood: CW.clamp(s.satisfaction / 100, 0, 1),
       free: CW.clamp((CW.Reform.free(L) + L.security + L.religion) / 27, 0, 1)
@@ -41,5 +42,5 @@
   W.ok = function (s) { return W.conds(s).every(function (c) { return c[0]; }); };
   W.prog = function (s) { var n = W.now(s), g = s.vic && s.vic.wf || { d: n.su - n.us, sat: n.sat }; return CW.clamp(1 + g.d / 40, 0, 1) * CW.clamp(g.sat / T().sat, 0, 1) * (n.bloc ? CW.clamp(n.bloc, 0, 1) : 1); };
   // Ekran: kalem kalem iki taraf (ağırlıklı puan)
-  W.view = function (s) { var n = W.now(s); return { rows: W.ITEMS.map(function (i) { var w = T().w[i[0]]; return { name: i[1], su: n.a[i[0]] * w, us: n.b[i[0]] * w, max: w }; }), su: n.su, us: n.us, bloc: n.bloc }; };
+  W.view = function (s) { var n = W.now(s); return { rows: W.ITEMS.map(function (i) { var w = T().w[i[0]]; return { name: i[1], su: n.a[i[0]] * w, us: n.b[i[0]] * w, max: w }; }), su: n.su, us: n.us, bloc: n.bloc, live: CW.round(T().w.live * W.TOP, 1) }; };
 })();

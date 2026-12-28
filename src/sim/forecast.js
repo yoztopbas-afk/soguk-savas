@@ -22,7 +22,7 @@
     var renew = c.fa && c.fa.pol && c.fa.pol.renew;
     (c.treaties || []).forEach(function (t) {
       if (t.status !== 'active') return;
-      if (t.months && c.t - t.start >= t.months && !(renew && t.clauses.every(function (x) { return ['trade', 'clearing', 'cultural', 'science'].indexOf(x.type) >= 0; }))) { if (CW.Renew && CW.Renew.can(c, t) && !(t.rn && t.rn.no) && CW.Renew.byDefault(c, [t])) { CW.Renew.extend(c, t, true, CW.Renew.byDefault(c, [t]) === 'lean'); return; } CW.Diplomacy.endTreaty(c, t, 'expired'); return; }
+      if (t.months && c.t - t.start >= t.months && !(renew && t.clauses.every(function (x) { return ['trade', 'clearing', 'cultural', 'science'].indexOf(x.type) >= 0; }))) { var how = CW.Renew && CW.Renew.can(c, t) && !(t.rn && t.rn.no) && CW.Renew.byDefault(c, [t]); if (how) { CW.Renew.extend(c, t, true, how === 'lean'); return; } CW.Diplomacy.endTreaty(c, t, 'expired'); return; }
       var el = c.t - t.start;
       t.clauses.forEach(function (x) {
         if (x.until && el >= x.until) { x.live = false; return; }
@@ -41,7 +41,7 @@
     if (CW.FX && c.fx && (c.fx.projects || []).length && c.countries) CW.FX.projectsMonth(c, true); // V0.10.2: süren büyük projelerin taksiti ve bitişi
     if (CW.Loop && c.loop && c.countries) CW.Loop.month(c, true);
     if (fxOnly) return;
-    CW.Politics.tickLaws(c);
+    CW.Politics.tickLaws(c); CW.Reform.month(c); // V0.11.4: oyundaki sırayla; reformun kazancı yerleşir, sancısı söner (fxOnly ile çağıran bunları kendisi yürütür)
     CW.Politics.expectStep(c);
     var ctx = CW.Politics.satCtx(c), ps = 0, ss = 0;
     Object.values(c.reps).forEach(function (r) {

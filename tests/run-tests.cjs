@@ -3601,18 +3601,81 @@ T('V0.11.4 durgunluk: üç yıl büyümeyen ekonomide tek dosya; nedenler hesapt
   var s = ng(7), G = CW.Stall, n = 0; run(s, 110); var g0 = s.econ.gdp, i; if (G.on(s)) return { ok: false, info: 'büyüyen ekonomide dosya' };
   s.decisions = []; G.month(s); n = s.decisions.length; // büyürken açılmaz
   var flat = function (z) { z.stats.forEach(function (x) { if (x.t > z.t - 60) x.gdp = g0; }); };
-  flat(s); var h = JSON.stringify(s), x = G.study(s), pure = h === JSON.stringify(s); G.month(s); var D = s.decisions.filter(function (d) { return d.ev === 'stall_report'; }), t0 = s.t;
+  flat(s); var h = JSON.stringify(s), x = G.study(s), pure = h === JSON.stringify(s); G.month(s); var wait = s.decisions.length === 0 && s.flags.stallQ === s.t; s.t++; G.month(s); var D = s.decisions.filter(function (d) { return d.ev === 'stall_report'; }), t0 = s.t;
   G.month(s); var once = s.decisions.length === 1, d = D[0], o = CW.Events.options(s, d), def = CW.Events.defaultIdx(s, d), law = d.ctx.L[0], sorted = d.ctx.C.every(function (c, k, A) { return !k || A[k - 1].loss >= c.loss; });
   var sup = Math.round(CW.Politics.lawSupport(s, law.law, law.to).total * 100), said = o[0].t.indexOf('%' + sup) > 0, noInv = !d.ctx.inv && !o.some(function (y) { return /Yatırımı kaydır/.test(y.t); });
-  var calm = CW.deep(s), r0 = CW.Events.choose(calm, d.id, def), same = calm.pendingLaws.length === s.pendingLaws.length;
+  pure = pure && wait && s.flags.stallQ === undefined && s.stallR === undefined; var calm = CW.deep(s), r0 = CW.Events.choose(calm, d.id, def), same = calm.pendingLaws.length === s.pendingLaws.length;
   var r = CW.Events.choose(s, d.id, 0), pend = s.pendingLaws.some(function (p) { return p.law === law.law && p.to === law.to; });
-  s.t = t0 + 59; s.stats.forEach(function (y) { y.gdp = g0; }); G.month(s); var early = s.decisions.some(function (y) { return y.ev === 'stall_report'; }); s.t = t0 + 60; G.month(s); var again = s.decisions.some(function (y) { return y.ev === 'stall_report'; });
+  s.t = t0 + 59; s.stats.forEach(function (y) { y.gdp = g0; }); G.month(s); s.t = t0 + 59; var early = s.decisions.some(function (y) { return y.ev === 'stall_report'; }); early = early || s.flags.stallQ !== undefined; s.t = t0 + 60; G.month(s); s.t++; G.month(s); var again = s.decisions.some(function (y) { return y.ev === 'stall_report'; });
   return { ok: n === 0 && pure && D.length === 1 && once && !d.critical && sorted && d.ctx.C[0].law && noInv && said && def === o.length - 1 && r0.ok && same && r.ok && pend && !early && again, info: d.ctx.C.map(function (c) { return c.k + ' %' + (c.loss * 100).toFixed(1); }).join(', ') + ' → ' + o[0].t };
 });
 T('V0.11.4 durgunluk: neden sırası duruma göre değişir; sistem dışı nedende yatırım ancak işe yarıyorsa önerilir', function () {
   var s = ng(7); run(s, 60); var a = CW.Stall.study(s), z = CW.deep(s); z.econ.shock = 0.25; var b = CW.Stall.study(z), y = CW.deep(s); y.econ.policy.invest = 0.03; y.laws.security = 1; y.flags.lastReform = y.t; run(y, 9); Object.values(y.reps).forEach(function (r) { r.harvest = 1; }); y.econ.harvest = 1; var c = CW.Stall.study(y);
   var inv = [a, b, c].every(function (x) { return !x.inv || (!x.C[0].sys && !x.C[0].law && x.inv.g > 0); });
   return { ok: b.C[0].k === 'shock' && !b.inv && a.C[0].k !== 'shock' && !a.C.some(function (q) { return q.k === 'cap'; }) && c.C.some(function (q) { return q.k === 'cap' && !q.sys; }) && inv, info: [a, b, c].map(function (x) { return x.C.map(function (q) { return q.k + ' %' + (q.loss * 100).toFixed(1); }).join(' > ') + (x.inv ? ' +yatırım ' + x.inv.o : ''); }).join(' | ') };
+});
+T('V0.11.4 tahmin: planlama reformunun beş yıllık tahmini oyunun gerçek ilerleyişine yakındır; reform tahminde de yerleşir', function () {
+  var s = ng(7); run(s, 150); var R = CW.Stall, add = function (c) { c.pendingLaws.push({ law: 'planning', to: c.laws.planning + 1, left: 9, total: 9 }); };
+  var fc = function (law) { var c = JSON.parse(R.snap(s)); if (law) add(c); for (var i = 0; i < 60; i++) R.step(c); return c.econ; }, real = function (law) { var c = CW.deep(s); if (law) add(c); run(c, 60); return c.econ; };
+  var fa = fc(1), fb = fc(0), ra = real(1), rb = real(0), f = fa.gdp / fb.gdp - 1, r = ra.gdp / rb.gdp - 1;
+  var c = CW.Forecast.clone(s); add(c); for (var i = 0, top = 0; i < 60; i++) { CW.Forecast.step(c); top = Math.max(top, c.econ.refGap || 0); }
+  return { ok: Math.abs(f - r) < 0.03 && f > 0.03 && top > 0.02 && c.econ.refGap < top * 0.45 && Math.abs(c.econ.refGap - fa.refGap) < 1e-6 && Math.abs(fa.refGap - ra.refGap) < 0.01, info: 'tahmin ' + (f * 100).toFixed(1) + '%, oyun ' + (r * 100).toFixed(1) + '%; yerleşmeyen kazanç ' + top.toFixed(3) + ' → ' + c.econ.refGap.toFixed(3) + ' (oyunda ' + ra.refGap.toFixed(3) + ')' };
+});
+T('V0.11.4 durgunluk: hesap küçük birimlere bölünür; hız, oyuncu kararı ve kayıt sonucu değiştirmez; küçük kopya aynı izi verir', function () {
+  var s = ng(7), G = CW.Stall, d0 = G.defer; run(s, 110); s.decisions = []; s.stats.forEach(function (x) { x.gdp = s.econ.gdp; });
+  var f = CW.Forecast.clone(s), g = JSON.parse(G.snap(s)), i; for (i = 0; i < 60; i++) { G.step(f); G.step(g); } var same = f.econ.gdp === g.econ.gdp && f.econ.reserves === g.econ.reserves;
+  var a = CW.deep(s), b = CW.deep(s), asked = 0, J = G.begin(s), n = 0; while (!G.work(J)) n++;
+  try {
+    G.defer = null; G.month(a); a.t++; G.month(a);
+    G.defer = function () { asked++; }; G.month(b); var busy = G.busy(b) && asked === 1 && !b.stallR; for (i = 0; i < 100; i++) G.work(G.job.J); b.econ.gdp *= 1.3; b.laws.agri = 3; while (!G.work(G.job.J)); b.econ.gdp /= 1.3; b.laws.agri = a.laws.agri; var done = !G.busy(b); b.t++; G.month(b);
+    var z = CW.deep(s); G.month(z); G.resume(z); var re = G.busy(z); while (!G.work(G.job.J)); re = re && JSON.stringify(G.job.J.out) === JSON.stringify(J.out);
+  } finally { G.defer = d0; G.job = null; }
+  var A = a.decisions.filter(function (x) { return x.ev === 'stall_report'; })[0], B = b.decisions.filter(function (x) { return x.ev === 'stall_report'; })[0];
+  return { ok: same && busy && done && re && A && B && JSON.stringify(A.ctx) === JSON.stringify(B.ctx) && n > 200, info: n + ' birim (her biri kopyanın en çok bir ayı), kopya ' + (J.js.length / 1024 | 0) + ' KB / tam ' + (JSON.stringify(s).length / 1024 | 0) + ' KB' };
+});
+T('V0.11.4 durgunluk: reform sarsıntısında ve önerilecek şey yokken dosya açılmaz, sarsıntı geçince bakılır; eski kayıt geçişi neden diye gösterilmez', function () {
+  var s = ng(7), G = CW.Stall; run(s, 110); s.decisions = []; s.stats.forEach(function (x) { x.gdp = s.econ.gdp; }); var two = function (z) { G.month(z); z.t++; G.month(z); return z.decisions.some(function (x) { return x.ev === 'stall_report'; }); };
+  var a = CW.deep(s); a.econ.shock = 0.3; var no = !two(a) && a.flags.stallQ === undefined && a.flags.stallT === undefined; a.econ.shock = 0; var after = two(a);
+  var b = CW.deep(s); b.flags.stallQ = b.t; b.stallR = { C: [{ k: 'drag', n: 'x', sys: 1, loss: 0.1 }], L: [], inv: null }; b.t++; G.month(b); var empty = !b.decisions.length && b.flags.stallNext > b.t && b.flags.stallT === undefined;
+  var e = CW.deep(s); e.flags.stallQ = e.t; e.stallR = { C: [{ k: 'shock', n: 'x', sys: 1, loss: 0.1 }], L: [{ law: 'planning', to: 1, g: 0.1, y1: 0 }], inv: null }; e.t++; G.month(e); var sh = !e.decisions.length && e.flags.stallNext === e.t + CW.TUNE.stall.retryShock;
+  var c = CW.deep(s); c.econ.effGap = 0.2; c.econ.effGapT = c.t; var x = G.study(c), hid = CW.Economy.brakes(c).some(function (y) { return y[0] === 'gap' && y[2] < -0.1; }) && !x.C.some(function (y) { return y.k === 'gap'; });
+  return { ok: no && after && empty && sh && hid, info: [no, after, empty, sh, hid].join(',') };
+});
+T('V0.11.4 karşı atak: aynı pencerede gidip dönen eski müttefik yeni kazanılmış sayılmaz; hedefler ve ülke sayısı net kazanılanlardır', function () {
+  var S = CW.Surge, s = ng(7), M = function () { s.t++; S.month(s); }; s.t = 120; s.crisis = null; s.surge = null; S.init(s);
+  s.countries.IND.suStatus = 'ally'; delete s.surge; S.init(s); s.countries.IND.suStatus = 'none'; M(); s.countries.IND.suStatus = 'ally'; M(); var back = S.share(s), t1 = S.targets(s).length, on = !!s.surge.on;
+  s.countries.IDN.suStatus = 'econ'; M(); s.countries.IDN.suStatus = 'ally'; M(); var idn = S.share(s), want = s.countries.IDN.gdp / S.world(s), T1 = S.targets(s).join();
+  s.countries.IDN.suStatus = 'econ'; M(); var part = S.share(s), wp = s.countries.IDN.gdp * 0.25 / S.world(s); s.countries.IDN.suStatus = 'none'; M(); var zero = S.share(s);
+  s.countries.BRA.suStatus = 'ally'; s.countries.FRA.suStatus = 'ally'; s.countries.IND.suStatus = 'none'; M(); s.countries.IND.suStatus = 'ally'; M(); var n = s.surge.on && s.surge.on.n, note = s.notes.some(function (x) { return /Son iki yılda 2 ülke/.test(x.text || x.body || JSON.stringify(x)); });
+  return { ok: back === 0 && t1 === 0 && !on && Math.abs(idn - want) < 1e-6 && T1 === 'IDN' && Math.abs(part - wp) < 1e-4 && zero === 0 && n === 2 && note && S.targets(s).slice().sort().join() === 'BRA,FRA', info: 'dönen müttefik payı ' + back + ', yeni ortak ' + (idn * 100).toFixed(2) + '%, atakta ' + n + ' ülke' };
+});
+T('V0.11.4 karşı atak: ilk ayın yakınlaşması sayılır; takibi olmayan eski kayıtta bugünkü durum başlangıçtır', function () {
+  var S = CW.Surge, s = ng(7), has = !!(s.surge && s.surge.w && s.surge.w.IND === 0 && !s.surge.in.length); s.countries.IND.suStatus = 'ally'; s.t++; S.month(s); var first = s.surge.in.length === 1 && S.share(s) > 0;
+  var o = ng(7); run(o, 3); o.countries.IND.suStatus = 'ally'; delete o.surge; o.mig = 23; var r = CW.Save.deserialize(JSON.stringify({ app: 'soguk-savas', v: 3, schema: '0.9', ver: '0.11.2', state: o })), q = r.state;
+  return { ok: has && first && r.ok && q.surge.w.IND === 1 && q.surge.in.length === 0 && S.share(q) === 0, info: 'ilk ay ' + (S.share(s) * 100).toFixed(1) + '%, eski kayıt ' + (q && q.surge ? q.surge.in.length : '-') };
+});
+T('V0.11.4 yatırım: bölge verilmeyince önce yer seçilir; teklif, denetim ve inşaat aynı bölgeye ve büyüklüğe göredir', function () {
+  var s = lp(7), L = CW.Loop, bad = []; s.t = 30; var old = { uid: 999, k: 'rail', id: null, t: s.t, left: 20, months: 36, perR: 0.07, perF: 0, q: 1, st: 'build', paidR: 1, paidF: 0, got: 0, gotG: 0, r: 'KAZ', dK: 1 }, h = JSON.stringify(old);
+  L.options(s).forEach(function (k) {
+    var rid = CW.HomeInv.site(s, k), a = L.quote(s, k), b = L.quote(s, k, null, 1, rid); if (JSON.stringify(a) !== JSON.stringify(b) || a.r !== rid || a.sz !== CW.HomeInv.size(s, rid)) bad.push(k + ' teklif');
+    var x = CW.deep(s), y = CW.deep(s), r1 = L.start(x, k), r2 = L.start(y, k, null, 1, rid), i = L.list(x).slice(-1)[0], j = L.list(y).slice(-1)[0]; if (!r1.ok || !r2.ok || JSON.stringify(i) !== JSON.stringify(j) || Math.abs(i.perR * i.months - a.rub) > 1e-9) bad.push(k + ' inşaat');
+  });
+  var z = CW.deep(s); L.init(z).inv.push(old); L.quote(z, 'rail'); L.check(z, 'rail'); var keep = JSON.stringify(old) === h && L.check(z, 'rail') === 'Aynı yatırım zaten kuruluyor';
+  return { ok: !bad.length && keep, info: bad.join(', ') || L.options(s).length + ' yatırım türü; demiryolu ' + L.quote(s, 'rail').rub.toFixed(3) + ' (' + L.quote(s, 'rail').r + ')' };
+});
+T('V0.11.4 reform önizlemesi: bekleyen yasaların yükü yürürlüğe girince oluşan yükle aynıdır', function () {
+  var R = CW.Reform, s = ng(7), bad = []; s.econ.trans = 0;
+  [['prices', 1, 2], ['prices', 0, 2], ['planning', 0, 1], ['planning', 0, 2], ['agri', 1, 2], ['press', 0, 1], ['prices', 2, 1]].forEach(function (x) {
+    var a = CW.deep(s); a.laws[x[0]] = x[1]; a.pendingLaws = [{ law: x[0], to: x[2], left: 5, total: 5 }]; var v = R.preview(a, []).now, b = CW.deep(s); b.laws[x[0]] = x[2]; b.econ.trans = 0; R.onLaw(b, x[0], x[1], x[2]); var w = b.econ.trans || 0, u = CW.deep(s); u.laws[x[0]] = x[1]; var p = R.preview(u, [{ law: x[0], to: x[2] }]).add;
+    if (Math.abs(v - w) > 1e-6 || Math.abs(p - w) > 1e-6) bad.push(x.join('-') + ': ' + v + '/' + p + '/' + w);
+  });
+  var c = CW.deep(s); c.laws.prices = 1; c.pendingLaws = [{ law: 'prices', to: 2, left: 5, total: 5 }];
+  return { ok: !bad.length && Math.abs(R.preview(c, []).now - 1.5) < 1e-9, info: bad.join('; ') || 'bekleyen fiyat reformu 1→2 yükü ' + R.preview(c, []).now };
+});
+T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı ve ekranda yazıyor', function () {
+  var s = ng(7), W = CW.Welfare, o = CW.Economy.catchNow; CW.Economy.catchNow = function () { return 9; }; var v; try { v = W.view(s); } finally { CW.Economy.catchNow = o; }
+  var src = require('fs').readFileSync(require('path').join(__dirname, '../src/ui/panels.js'), 'utf8');
+  return { ok: Math.abs(v.rows[0].su - v.live) < 1e-9 && v.live === 36 && v.rows[0].max === 30 && /CW\.fmt\(v\.live\) \+ ' puana kadar/.test(src), info: v.rows[0].su + ' / ' + v.live };
 });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
