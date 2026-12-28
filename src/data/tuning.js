@@ -38,7 +38,7 @@
       base: 18, threat: 0.6, thMax: 30, front: 22, war: 25, riv: 0.3, rivMax: 20, samePact: 10, market: 22, marketTo: 0.75, embargo: 25, size: 0.02, sizeMax: 12, auto: 14, sec: 12, near: 14, noteGdp: 80, su: 0.25, pact: 8, weary: 12,
       on: 34, off: 24, leave: 15, up: 1.5, down: 0.8, wait: 18, stay: 60, leaveP: 0.35, away: 180, pay: 1.2, payMax: 500, payK: 14, payLen: 96, payGap: 144, trustLoose: 8
     },
-    hot: { at: 0.05, norm: 0.045, free: 120, half: 180, relAt: 0.1, relK: 0.8, relMin: 0.4 }, // V0.11.5: hızlı büyümenin yavaşlaması (World.cool): hızlı sayılan büyüme, inilen olağan hız, ilk hızlı aylar, fazlalığın yarılanma süresi (ay), gelir ABD'ye yaklaştıkça azalma — KALİBRASYON
+    hot: { at: 0.05, norm: 0.045, free: 84, half: 120, relAt: 0.1, relK: 0.8, relMin: 0.4 }, // V0.11.5: hızlı büyümenin yavaşlaması (World.cool): hızlı sayılan büyüme, inilen olağan hız, ilk hızlı aylar, fazlalığın yarılanma süresi (ay), gelir ABD'ye yaklaştıkça azalma — KALİBRASYON
     prt: { // V0.11.5: güçlenen ortak (sim/partner.js) — KALİBRASYON
       eco: 0.6, from: 0.5, ecoMin: 0.2, // büyüklük oranında ekonominin payı (kalanı güç puanı); isteğin başladığı oran; bakılacak en küçük ekonomi
       sizeK: 25, sizeMax: 40, growK: 10, growMax: 15, lead: 14, auto: 10, ind: 5, sov: 20, // iten kalemler

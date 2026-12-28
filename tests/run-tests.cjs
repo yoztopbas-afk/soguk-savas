@@ -3793,7 +3793,7 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     return { ok: a && !!c.flags.reformed && W.canReform(s, s.countries.YUG || { id: 'YUG' }), info: 'önce ' + a + ', sonra ' + c.flags.reformed };
   });
   T('V0.11.5 hızlı büyüme yıllarla ve gelirle yavaşlar, olağan büyüme değişmez, açılan kayıtta büyüklük aynı kalır', function () {
-    var W = CW.World, g = [0, 120, 240, 400].map(function (h) { return W.cool({ hot: h }, 0.09, 0.05); }), r = W.cool({ hot: 0 }, 0.09, 0.6), low = W.cool({ hot: 400 }, 0.03, 0.6), n = CW.TUNE.hot.norm;
+    var W = CW.World, g = [0, CW.TUNE.hot.free, 240, 400].map(function (h) { return W.cool({ hot: h }, 0.09, 0.05); }), r = W.cool({ hot: 0 }, 0.09, 0.6), low = W.cool({ hot: 400 }, 0.03, 0.6), n = CW.TUNE.hot.norm;
     var s = lp(7, 2); s.t = 400; var c = s.countries.CHN; c.flags.reformed = 200; c.g = 0.085; delete c.hot; var g0 = c.gdp, y = CW.Save.deserialize(CW.Save.serialize(s)).state, same = y.countries.CHN.gdp === g0; W.countries(y);
     return { ok: g[0] === 0.09 && g[1] === 0.09 && g[2] < g[1] && g[3] < g[2] && g[3] > n && r < 0.09 && r > n && low === 0.03 && same && y.countries.CHN.hot >= 200 && y.countries.CHN.gdp > g0 * 0.999, info: g.map(function (x) { return CW.pct(x, 1); }).join(' → ') };
   });
