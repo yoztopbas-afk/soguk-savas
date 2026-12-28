@@ -1,6 +1,8 @@
-# Durum (STATUS) — V0.11.4 (onay bekliyor); yayında olan V0.11.3
+# Durum (STATUS) — V0.11.4 (yayına hazır)
 
-## V0.11.4 — 28 Aralık 2026 (`v0.11.4` dalında, onay bekliyor)
+## V0.11.4 — 28 Aralık 2026 (yayın onaylandı)
+
+Yayın notu: [YAYIN_V0.11.4.md](YAYIN_V0.11.4.md).
 
 Tahmin, durgunluk dosyası ve V0.11.3'ten kalan hatalar: tahminde reform yerleşir; durgunluk hesabı parçalarla yürür (tarayıcıda en uzun duraklama 36 ms); karşı atak net kazancı sayar; yatırımda yer önce seçilir; bekleyen yasaların yükü tam. Test: 573/573, bantlar 21/21 ve 21/21, arayüz 108/108 (koşu [52271086950](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52271086950)). Yalnız ölçüm: eski Stalinist bot 1987 ve 1996'da çöküyor, tarımı ve rafları yöneten sertlik yanlısı bot iki tohumda da 2006'ya ulaşıyor.
 
