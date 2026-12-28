@@ -3776,7 +3776,7 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     s.flags.winY = { y: CW.year(s.t), n: 0 }; s.blocs.cur = { k: 'trade', cid: 'ROU', st: 1, t0: s.t - 2, at: s.t - 2, ans: 'cond', lean: 0 }; var j = JSON.stringify(s.blocs.cur);
     var t = cloneS(s); t.decisions = [{ id: 'x', kind: 'event', ev: 'bl_react', ctx: { cid: 'ROU', k: 'trade' }, t: t.t }]; P.open(t); var same = !t.blocs.pc; P.open(s); var one = s.decisions.filter(function (d) { return d.ev === 'bl_ask'; }), n = s.flags.winY.n; P.open(s); var two = s.decisions.filter(function (d) { return d.ev === 'bl_ask'; });
     CW.Events.choose(s, one[0].id, 2); s.decisions = []; P.open(s); var rest = !s.blocs.pc; s.t += CW.TUNE.prt.gap; s.flags.winY = { y: CW.year(s.t), n: 0 }; P.open(s); var b = s.blocs.pc;
-    return { ok: same && one.length === 1 && two.length === 1 && n === 1 + CW.TUNE.riv.weight && JSON.stringify(s.blocs.cur) === j && s.blocs.plog.length === 1 && s.blocs.log.length === 0 && rest && b && b.cid !== one[0].ctx.cid, info: one[0].title + ', sonra ' + (b && b.cid) };
+    return { ok: same && one.length === 1 && two.length === 1 && n === 1 + CW.TUNE.prt.load && JSON.stringify(s.blocs.cur) === j && s.blocs.plog.length === 1 && s.blocs.log.length === 0 && rest && b && b.cid !== one[0].ctx.cid, info: one[0].title + ', sonra ' + (b && b.cid) };
   });
   T('V0.11.5 ortak sırası: tempo doluyken istek bekler; önceki deneme sürümünün kaydı yeni sıraya taşınır', function () {
     var s = lp(7, 2), P = CW.Partner; strong(s, 'IND', 1.2, 5); s.decisions = []; s.blocs.prt = { IND: { lo: 1, v: 110, sig: s.t - 20 } }; s.flags.winY = { y: CW.year(s.t), n: 99 }; P.open(s); var w = !s.blocs.pc;

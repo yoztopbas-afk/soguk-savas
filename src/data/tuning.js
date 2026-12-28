@@ -45,7 +45,7 @@
       trust: 0.35, trustMax: 30, trustLow: 12, need: 0.35, tie: 0.35, tieMax: 14, dep: 0.15, plant: 3, kept: 4, // tutan kalemler
       ambK: 1.5, ambMax: 1, leadMax: 1.4, // büyüklüğün doğurduğu önderlik isteği
       gripAt: 0.8, gripK: 0.6, gripMin: 0.35, deepAt: 50, deepK: 0.6, // bizi geçen ülkede ihtiyacın ve anlaşmaların tutma gücü; 50'nin üstündeki güven ayrıca tutar
-      on: 10, up0: 3, upK: 0.3, upMax: 9, sig: 50, old: 45, regrow: 1.25, gap: 9, warn: 12, again: 60, // istek eşiği; üç aylık birikim (100'de gelir); işaretin geldiği birikim; eski kayıtta başlangıç tavanı; kapanan konuyu yeniden açan büyüme; iki istek arası, haberden sonra ve aynı ülkede en az ay
+      on: 10, up0: 3, upK: 0.3, upMax: 9, sig: 50, old: 45, regrow: 1.25, gap: 9, warn: 12, again: 96, load: 5, // load: isteğin yıllık tempoda tuttuğu ek yer; istek eşiği; üç aylık birikim (100'de gelir); işaretin geldiği birikim; eski kayıtta başlangıç tavanı; kapanan konuyu yeniden açan büyüme; iki istek arası, haberden sonra ve aynı ülkede en az ay
       stay: 0.95, stayK: 0.009, grant: 10, pres: 2, sweet: 6, market: 6, marketUS: 4, // kalma ihtimali; tanımanın ve karşılığın güven etkisi
       small: 0.4, fol: 25, folMin: 2, pull: 2, pullTie: 4, bal: 8, balOwn: 4, balK: 0.0012, balMin: 0.3, balMax: 3, // çevresi: küçük komşu, bağlı sayılan güven, yıllık çekim; dengelemenin karşılığı ve gideri (milyar ₽)
       usK: 40, usMax: 16, usEq: 8 // ABD'nin güçlü ortağı: ihtiyacı düşüren kalem; eşit sayılan ortağın pakttan ayrılma eşiği bu kadar düşer

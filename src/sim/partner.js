@@ -159,7 +159,7 @@
   // İsteği aç: aynı anda tek ortak isteği. Yıllık tempoda fazladan yer tutar, rutin dosyalar bekler
   P.start = function (s, k, id) {
     var Q = s.blocs; if (Q.pc || !P.is(s, id)) return null; var D = Q.deal[k + '|' + id], y = D && B.changed(s, k, id); Q.pc = { k: k, cid: id, t0: s.t };
-    if (D) Q.pc.prev = { res: D.res, t: D.t, n: D.n || 0, y: y ? { r: y.r, x: y.x } : null }; CW.Events.queue(s, 'bl_ask', { cid: id, k: k }); if (s.flags.winY) s.flags.winY.n += CW.TUNE.riv.weight; return Q.pc;
+    if (D) Q.pc.prev = { res: D.res, t: D.t, n: D.n || 0, y: y ? { r: y.r, x: y.x } : null }; CW.Events.queue(s, 'bl_ask', { cid: id, k: k }); if (s.flags.winY) s.flags.winY.n += T().load; return Q.pc;
   };
   // Blok krizinden sonra bakılır: süren kriz durdurmaz, ama aynı ay ikisi birden gelmez
   P.open = function (s) {
