@@ -1,4 +1,8 @@
-# Durum (STATUS) — V0.11.4 (yayında)
+# Durum (STATUS) — V0.11.5 (dalda), V0.11.4 (yayında)
+
+## V0.11.5 — 28 Aralık 2026 (`v0.11.5` dalında; birleştirilmedi, etiket ve Release yok)
+
+Hareketli blok: güçlenen ortak (`sim/partner.js`), bölgesel rekabetler (`sim/rivalry.js`), iki yeni kalıcı kural. Test: birim 591/591, bantlar 21/21 ve 21/21, arayüz 110/110 (koşu [52290258570](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52290258570)). Açık: oyuncu karışmadan bölünme ölçümde hiç olmadı; 2002 kaydı son kodla yeniden ölçülmedi. Çin'in hızlı büyümesinin nedeni yazıldı, büyüme değiştirilmedi. Ayrıntı ve tablolar: [V0.11.5_CHANGELOG.md](V0.11.5_CHANGELOG.md).
 
 ## V0.11.4 — 28 Aralık 2026 (`main`'de; yayımlandı, [Release v0.11.4](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.4))
 

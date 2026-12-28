@@ -40,11 +40,11 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 573 test (V0.11.4), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/run-tests.cjs          # 591 test (V0.11.5), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
 node tests/history.cjs            # 21 tarih bandı (GitHub'da 5,7,11 ve 3,21,33); herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (108 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (110 kontrol), JS hatası olmamalı
 python3 tests/ui-harita.py        # V0.11 harita: tıklama, küre, adlar, talep çerçevesi, yedek harita, görüntüler (41 kontrol)
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
@@ -102,6 +102,7 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10.3.1 ithalat: ithal tüketim malının satışı yalnız fazla para `TUNE.fx.cashKnee` üstündeyken para çeker; ücret artışının bedeli bununla sıfırlanmaz (testi var).
 - V0.10.3.1 çizgi hızı `Ln.speed`: yalnız yasalar başka çizgiyi belirgin farkla gösterirken artar; liderin tutumu ya da kongre tek başına hızlandırmaz.
 - Test ve ölçüm kullanıcının bilgisayarında çalıştırılmaz: güncelleme bitince bir kez GitHub Actions'ta. Commit mesajında `[olcum]` yalnız ölçer, `[kampanya]` testlerle birlikte 24 kampanyayı ve raf ölçümünü çalıştırır.
+- V0.11.5: kullanıcının bilgisayarında hiçbir test ya da simülasyon çalıştırılmaz, kısa yoklamalar da GitHub'da koşar. Hareketli blok ölçümü commit mesajında `[ortak]` ile.
 - V0.10.4 büyük anlar `CW.Moments` (`sim/moments.js`, `s.mom`, `TUNE.mom`): her an bir kez, yılda en çok bir sahne, uzayda yalnız dünyada ilk olunca. Katkı başarı ayında verilir, sahneye bağlı değildir. Hedef, ceza ya da karar eklenmez. Zaten ödül veren başarıya aynı ödül ikinci kez yazılmaz (`had` satırı). Gerçek tarih kaynaktan doğrulanır; geç kalan oyuncu önde gösterilmez. Rafların sade cümlesi yalnız `Moments.shelf`'ten gelir.
 - V0.10.5 görünüm: renkler yalnız `styles.css` başındaki değişkenlerden gelir; üstüne ikinci tema katmanı yazılmaz. Metin kontrastı en az 4,5; sarımsı zemin, altın renk, gölge yok. Büyük an sahnesi eski gazete renklerini `#scene.mom` içinde saklar. Görünüm değişince `tests/ui-tema.py` üç çözünürlükte koşulur (commit mesajında `[arayuz]`).
 - V0.10.5 üst çubuk `ui/topbar.js`: yalnız okur; ek bilgi değerin yanında, işaret her zaman yazılır. Döviz tahmini `Forecast.nextRes` (ortak `F.step` çekirdeği ve KGB gideri), ay, politika, rezerv ya da etkin anlaşma maddesi değişince hesaplanır; çizimde yeni tahmin çalıştırılmaz. Dökümler `Advisor.breakdown` içindedir.
