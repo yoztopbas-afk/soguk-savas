@@ -88,7 +88,20 @@
   // ---------- Bedeller (imzadan önce yazılır) ----------
   P.shareTxt = function (s, id) { var V = CW.Victory, c = s.countries[id], a = V.worldShare(s), b = a - c.gdp * Math.max(0, V.wt(c) - V.SPHERE.strategic) / V.worldTot(s); return Math.abs(a - b) < 0.0005 ? '' : ' Etki alanımızda stratejik ortak kadar sayılır: dünya payımız %' + CW.fmt(a * 100, 1) + ' yerine %' + CW.fmt(b * 100, 1) + '.'; };
   P.fxTxt = function (s, id, w) { var I = CW.Influence, c = s.countries[id], a = I.statFx(s, c), b = I.statFx(s, c, w); return a - b < 1 ? '' : ' Statüsünden gelen döviz yılda ' + CW.fmt(a) + ' yerine ' + CW.fmt(b) + ' milyon $.'; };
-  var balCost = function (s, L) { return CW.round(CW.clamp(CW.sum(L, function (b) { return s.countries[b].gdp; }) * T().balK, T().balMin, T().balMax) * s.econ.P, 1); };
+  // Ekonomisi bizi kaç kat geçiyor (0: geçmiyor)
+  P.over = function (s, id) { return Math.max(0, P.size(s, id).eco - 1); };
+  // Bizi geçen ülke küçük bir siparişle susmaz: karşılığa yıllık ek ödeme biner. Ölçü ihracat gelirimiz ve rezervimizdir; rezervin kaldırabileceğini aşmaz
+  P.toll = function (s, id, a) {
+    var t = T(), v = P.over(s, id); if (v <= 0) return 0; var e = s.econ, D = N.contracts(s), run = CW.sum(CW.Loop.running(s), function (i) { return i.perF * 12; }) + CW.sum(Object.keys(D), function (k) { return D[k].usd; });
+    return Math.max(0, Math.round(Math.min((((e.trade || {}).exp || 0) + Math.max(0, e.reserves) * t.tollRes) * Math.min(t.tollMax, t.tollA + v * t.tollK), Math.max(0, e.reserves - 300 - run - (a.usd || 0)) * t.tollRoom) / 10) * 10);
+  };
+  // Ortak isteğindeki somut karşılık. Olağan isteklerin ve yenilemelerin bedeli (N.ask, N.offer) değişmez
+  P.offer = function (s, id, st) {
+    var a = N.offer(s, id, st), v = a ? P.toll(s, id, a) : 0; if (!v) return a;
+    return Object.assign({}, a, { toll: v, usd: a.usd + v, txt: a.txt + ', ayrıca ' + CW.fmt(T().tollM / 12) + ' yıl boyunca yılda ' + CW.fmt(v) + ' milyon $ ek ödeme' });
+  };
+  P.later = function (s, id) { return P.over(s, id) > 0 ? 'Konu kapanmaz, ertelenir: ekonomisi bizi geçtiği için bize göre %' + CW.fmt((T().regrowBig - 1) * 100) + ' daha büyürse yıllar sonra yeniden isteyebilir.' : 'Konu kapanır. Ülke bize göre belirgin biçimde daha da büyürse ya da güveni düşerse yeniden açılabilir.'; };
+  var balCost = function (s, L, id) { var b = CW.clamp(CW.sum(L, function (b) { return s.countries[b].gdp; }) * T().balK, T().balMin, T().balMax); return CW.round(Math.max(b, Math.min(b * (1 + P.over(s, id) * T().balBig), s.econ.gdp * T().balGdp)) * s.econ.P, 1); };
 
   // ---------- Dosyalar (Bloc türleri) ----------
   var end = function (s, x, res, txt) {
@@ -106,13 +119,13 @@
     } };
   };
   var sweet = function (s, x) {
-    var id = x.cid, c = s.countries[id], st = c.suStatus === 'strategic' ? 'strategic' : 'ally', a = N.offer(s, id, st);
-    return { t: 'Somut karşılık ver' + (a ? ': ' + a.txt : ''), ok: function (s2) { var g = B.gone(s2, x); if (g) return g; var o = N.offer(s2, id, st); return o ? N.giveWhy(s2, id, o) : 'Şu an isteyeceği somut bir şey yok'; }, now: 'Moskova\'nın önderliği tartışılmaz, güven zamanla +' + T().sweet + '.', later: 'Konu kapanır. Ülke bize göre belirgin biçimde daha da büyürse ya da güveni düşerse yeniden açılabilir.', eff: function (s2) {
-      var o = N.offer(s2, id, st), r = o ? N.give(s2, id, st, o) : CW.fail(''); if (r.ok) H.rem(s2, id, 'aid', T().sweet, 'Moskova isteğimize somut karşılık verdi'); end(s2, x, r.ok ? 'cond' : 'left', r.ok ? c.name + ' somut karşılığı kabul etti: ' + o.name + '.' : c.name + ' ile konuşulan karşılık verilemedi; konu açık kaldı.');
+    var id = x.cid, c = s.countries[id], st = c.suStatus === 'strategic' ? 'strategic' : 'ally', a = P.offer(s, id, st);
+    return { t: 'Somut karşılık ver' + (a ? ': ' + a.txt : ''), ok: function (s2) { var g = B.gone(s2, x); if (g) return g; var o = P.offer(s2, id, st); return o ? N.giveWhy(s2, id, o) : 'Şu an isteyeceği somut bir şey yok'; }, now: 'Moskova\'nın önderliği tartışılmaz, güven zamanla +' + T().sweet + '.', later: P.later(s, id), eff: function (s2) {
+      var o = P.offer(s2, id, st), r = o ? N.give(s2, id, st, o) : CW.fail(''); if (r.ok) H.rem(s2, id, 'aid', T().sweet, 'Moskova isteğimize somut karşılık verdi'); end(s2, x, r.ok ? 'cond' : 'left', r.ok ? c.name + ' somut karşılığı kabul etti: ' + o.name + '.' : c.name + ' ile konuşulan karşılık verilemedi; konu açık kaldı.');
     } };
   };
   var give = function (s, x, f, mag, txt, mem) { var c = s.countries[x.cid]; c.flags = c.flags || {}; c.flags[f] = s.t; H.rem(s, x.cid, 'treaty', mag, mem); s.blocs.wide[x.k] = { cid: x.cid, t: s.t }; s.mapDirty = true; end(s, x, 'give', txt); };
-  var changed = function (s, id, d) { if (d.res !== 'cond' || !d.z) return null; var z = P.size(s, id); return z.z >= d.z * T().regrow ? { r: 'size', x: P.sizeTxt(z, 'bizimkinin') } : null; };
+  var changed = function (s, id, d) { if (d.res !== 'cond' || !d.z) return null; var z = P.size(s, id); return z.z >= d.z * (P.over(s, id) > 0 ? T().regrowBig : T().regrow) ? { r: 'size', x: P.sizeTxt(z, 'bizimkinin') } : null; };
   var sizeLead = function (c, s) { return CW.ek(c.name, 'in') + ' ' + P.sizeTxt(P.size(s, c.id), 'bizimkinin') + '. '; };
   var kind = function (k, o) {
     o.own = 1; o.def = 2; o.doneTitle = 'Ortaklık isteği kapandı'; o.press = function () { return -99; }; o.want = function () { return 0; }; o.changed = changed; o.react = o.end = o.demand; o.give = o.cond = '';
@@ -142,13 +155,13 @@
   });
   kind('centre', {
     name: 'İkinci merkez', title: 'Blok içinde ikinci bir merkez doğuyor',
-    demand: function (c, s) { var F = P.followers(s, c.id), L = F.length ? F : P.near(s, c.id); return sizeLead(c, s) + 'Bölgesinde kendi çevresini kuruyor: ' + names(s, L) + ' başkentleri önce ona danışıyor. Bu çevreyi tanımamızı bekliyor.'; },
+    demand: function (c, s) { var F = P.followers(s, c.id), L = F.length ? F : P.near(s, c.id); return sizeLead(c, s) + 'Bölgesinde kendi çevresini kuruyor' + (L.length ? ': ' + names(s, L) + (L.length > 1 ? ' başkentleri' : '') + ' önce ona danışıyor' : '') + '. Bu çevreyi tanımamızı bekliyor.'; },
     again: { cond: 'Komşularına verdiğimiz destek azaldıkça yeniden öne çıktı.', give: '', back: 'Çevresi o günden bu yana büyüdü.', force: '' },
     opts: function (s, x) {
-      var c = s.countries[x.cid], F = P.near(s, x.cid).slice(0, 3), nm = names(s, F), bn = balCost(s, F);
+      var c = s.countries[x.cid], F = P.near(s, x.cid).slice(0, 3), nm = names(s, F), bn = balCost(s, F, x.cid);
       return [
         { t: 'Merkezi tanı: bölgeyi birlikte yönetelim', ok: B.gone, now: 'Güven zamanla +' + T().grant + '. Komşularını bizden uzaklaştırmaz.' + P.shareTxt(s, x.cid), later: 'Komşuları ona bağlanır (' + nm + '). O bizden koparsa onların güveni de düşer.', eff: function (s2) { give(s2, x, 'ctrP', T().grant, 'Moskova ' + CW.ek(c.name, 'i') + ' bölgesinin önderi olarak tanıdı.', 'Moskova bölgedeki önderliğimizi tanıdı'); } },
-        { t: 'Dengele: komşularını destekle (' + CW.fmt(bn, 1) + ' milyar ₽)', ok: function (s2) { return B.gone(s2, x) || (F.length ? null : 'Destekleyecek komşu ortağımız yok'); }, now: 'Tek seferlik gider ' + CW.fmt(bn, 1) + ' milyar ₽. ' + nm + ': güven zamanla +' + T().bal + '. ' + c.name + ': −' + T().balOwn + '.', later: 'Çekimi zayıflar. Bize göre daha da büyürse yeniden dener.', eff: function (s2) {
+        { t: 'Dengele: komşularını destekle (' + CW.fmt(bn, 1) + ' milyar ₽)', ok: function (s2) { return B.gone(s2, x) || (F.length ? null : 'Destekleyecek komşu ortağımız yok'); }, now: 'Tek seferlik gider ' + CW.fmt(bn, 1) + ' milyar ₽. ' + nm + ': güven zamanla +' + T().bal + '. ' + c.name + ': −' + T().balOwn + '.', later: 'Çekimi zayıflar. ' + (P.over(s, x.cid) > 0 ? P.later(s, x.cid) : 'Bize göre daha da büyürse yeniden dener.'), eff: function (s2) {
           s2.flags.festivalCost = (s2.flags.festivalCost || 0) + bn / 2; F.forEach(function (b) { if (!s2.rel[b]) return; H.rem(s2, b, 'aid', T().bal, 'Moskova bizi güçlü komşumuza karşı destekledi'); CW.remember(s2, b, x.cid, 'snub', -T().pullTie * 2, 'Moskova\'nın desteğiyle dengelenme'); }); H.rem(s2, x.cid, 'snub', -T().balOwn, 'Moskova çevremizde bize karşı denge kurdu'); end(s2, x, 'cond', 'Moskova ' + CW.ek(c.name, 'in') + ' komşularını destekledi: ' + nm + '.'); } },
         { t: 'Kendi haline bırak', ok: B.gone, now: 'Bedeli ve cezası yok; statüsü değişmez.', later: 'Çekimi sürer: her yıl ' + nm + ' Moskova\'ya biraz daha az güvenir.', eff: function (s2) { end(s2, x, 'left', CW.ek(c.name, 'in') + ' bölgesindeki ağırlığı Moskova\'nın cevabı olmadan büyüyor.'); } }];
     }
