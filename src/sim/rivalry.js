@@ -104,7 +104,7 @@
       r.v = CW.round(CW.clamp(r.v + x, 0, t.go * 1.5), 2); if (r.v >= t.go && V.stake(s, p[0], p[1]) && (!r.n || s.t - r.t >= t.again) && V.changed(s, p[0], p[1]) && (!best || r.v > best.r.v)) best = { p: p, r: r };
     });
     if (!best || open || s.t - R.t < t.rest || CW.Events.busy(s)) return;
-    var c = V.changed(s, best.p[0], best.p[1]); best.r.v = 0; best.r.n++; best.r.t = s.t; R.t = s.t; CW.Events.queue(s, 'riv_choice', { a: best.p[0], b: best.p[1], n: best.r.n, why: c.k, who: c.x });
+    var c = V.changed(s, best.p[0], best.p[1]); best.r.v = 0; best.r.n++; best.r.t = s.t; R.t = s.t; CW.Events.queue(s, 'riv_choice', { a: best.p[0], b: best.p[1], n: best.r.n, why: c.k, who: c.x }); if (s.flags.winY) s.flags.winY.n += t.weight; // bu yıl acil olmayan öteki dosyalar daha erken bekler
   };
   // Ülke ekranı: en gergin rekabet, tek satır (yoksa null)
   V.line = function (s, id) {

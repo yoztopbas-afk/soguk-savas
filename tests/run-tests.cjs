@@ -3765,10 +3765,10 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     var a = go('none'), b = go('econ'), c = go('econ', true); return { ok: a === 0 && b === 1 && c === 0, info: [a, b, c].join(', ') };
   });
   T('V0.11.5 iç savaş: rakip isyancıya, isyancıyı silahlandıranın rakibi hükûmete silah verir; birlik göndermez, bölünme oyuncusuz olabilir', function () {
-    var s = lp(7, 2), id = 'IND', c = s.countries[id]; c.stab = 0.3; CW.Regime.civilWar(s, c); var w = s.wars[s.wars.length - 1]; if (!w || w.type !== 'civil' || w.b[0] !== id) return { ok: false, info: 'iç savaş kurulamadı' };
-    s.pairs[CW.Diplomacy.pk('IND', 'PAK')] = 80; s.pairs[CW.Diplomacy.pk('AFG', 'PAK')] = 95; s.countries.PAK.ww = s.countries.AFG.ww = 0; for (var i = 0; i < 24; i++) { s.t++; CW.Region.ext(s, w, 0.5); }
-    var p = w.ext.PAK, f = w.ext.AFG, mx = Math.max.apply(null, ['PAK', 'AFG'].map(function (k) { return w.ext[k] ? w.ext[k].lvl : 0; })); w.months = 40; w.terr.forEach(function (t) { t.ctrl = 0.5; }); var part = CW.Land.part(s, id), r = CW.Land.civil(s, w) || {};
-    return { ok: !!p && p.side === 1 && p.lvl === 3 && !!f && f.side === -1 && mx <= CW.TUNE.riv.armMax && w.suLevel === 0 && !!part && r.k === 'bolunme', info: JSON.stringify(w.ext) + ' ' + r.k };
+    var s = lp(7, 2), id = 'IDN', c = s.countries[id]; c.stab = 0.3; var K = Object.keys(s.countries).filter(function (k) { var x = s.countries[k]; return k !== id && x.alive && x.region === c.region && ['GBR', 'FRA', 'CHN', 'SU', 'USA'].indexOf(k) < 0 && !CW.Region.isRegional(s, k); }), X = K[0], Y = K[1]; CW.Regime.civilWar(s, c); var w = s.wars[s.wars.length - 1]; if (!w || w.type !== 'civil' || w.b[0] !== id) return { ok: false, info: 'iç savaş kurulamadı' };
+    s.pairs[CW.Diplomacy.pk(id, X)] = 80; s.pairs[CW.Diplomacy.pk(X, Y)] = 95; s.countries[X].ww = s.countries[Y].ww = 0; for (var i = 0; i < 24; i++) { s.t++; CW.Region.ext(s, w, 0.5); }
+    var p = w.ext[X], f = w.ext[Y], mx = Math.max.apply(null, [X, Y].map(function (k) { return w.ext[k] ? w.ext[k].lvl : 0; })); w.months = 40; w.terr.forEach(function (t) { t.ctrl = 0.5; }); var part = CW.Land.part(s, id), r = CW.Land.civil(s, w) || {};
+    return { ok: !!p && p.side === 1 && p.lvl === 3 && !!f && f.side === -1 && mx <= CW.TUNE.riv.armMax && w.suLevel === 0 && !!part && r.k === 'bolunme', info: X + ' ' + Y + ' ' + JSON.stringify(w.ext) + ' parça ' + part + ' ' + r.k };
   });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));

@@ -418,6 +418,8 @@ def run(W, H):
         check(tag + ' V0.11.1: emir ve paket ekranı seçimsiz başlar', bos == 0 and bos2 == 0, '%s %s' % (bos, bos2)); pg.evaluate("CW.UI.close()")
         nd = pg.evaluate("(function(){var U=CW.UI,s=U.s;U.side('country',{id:'EGY'});var a=document.querySelectorAll('.needline').length,t=(document.querySelector('.needline')||{}).textContent||'';U.side('country',{id:'POL'});var p=document.querySelectorAll('.needline').length;U.closeSide&&U.closeSide();return [a,t,p];})()")
         check(tag + ' V0.11.2: ülke ekranında kim kime muhtaç satırı var, uyduda yok', nd[0] == 1 and nd[1].startswith('Mısır') and nd[2] == 0, nd[1][:120])
+        bl = pg.evaluate("(function(){var U=CW.UI;U.side('country',{id:'EGY'});var a=[document.querySelectorAll('.sizeline').length,document.querySelectorAll('.rivline').length,(document.querySelector('.sizeline')||{}).textContent||''];U.closeSide&&U.closeSide();return a;})()")
+        check(tag + ' V0.11.5: ülke ekranında büyüklük ve rakip en çok birer satır', bl[0] <= 1 and bl[1] == 1, str(bl)[:200])
         # Otomatik oynatma birkaç ay
         pg.locator('#autoBtn').click(); pg.wait_for_timeout(4500); answer(); pg.locator('#autoBtn').click()
         t = pg.evaluate("CW.UI.s.t")

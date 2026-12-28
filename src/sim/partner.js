@@ -65,7 +65,7 @@
     var l = gw(s, id, 'lead'), a = gw(s, id, 'autonomy'), i = gw(s, id, 'industry'), f = fl(c), o = [];
     if (f.eqP === undefined && !P.oldChain(s, id) && (l >= 0.35 || a >= 0.8)) o.push(['equal', l + a * 0.3 + (z >= 0.9 ? 0.4 : 0)]);
     if (f.ctrP === undefined && l >= 0.35) { var n = P.near(s, id).length; if (n >= T().folMin) o.push(['centre', l * 0.8 + 0.15 * Math.min(3, P.followers(s, id).length) + (CW.Region.isRegional(s, id) ? 0.2 : 0)]); }
-    if (f.ownT === undefined && (a >= 0.35 || i >= 0.6)) o.push(['market', a * 0.7 + i * 0.6]);
+    if (f.ownT === undefined && !P.eq(c) && !(id === 'CHN' && s.flags.chnEqualPact !== undefined) /* eşit ortak zaten kendi kararını alır, yanımızda kalır */ && (a >= 0.35 || i >= 0.6)) o.push(['market', a * 0.7 + i * 0.6]);
     return o.length ? o.sort(function (x, y) { return y[1] - x[1]; })[0][0] : null;
   };
   P.WISH = { equal: 'eşit söz hakkı', centre: 'kendi çevresinde önderlik', market: 'ticaretini kendisi yürütmek' };
@@ -116,7 +116,7 @@
     again: { cond: 'Verdiğimiz karşılığın bugünkü ağırlığını yansıtmadığını söylüyor; eşit söz hakkını yeniden istiyor.', give: '', back: 'Aynı isteği şimdi daha büyük bir ekonomiyle getiriyor.', force: '' },
     opts: function (s, x) {
       var c = s.countries[x.cid], oil = CW.Influence.OIL[x.cid] && CW.Influence.oilMembers(s).indexOf(x.cid) >= 0;
-      return [{ t: 'Eşit ortaklığı tanı', ok: B.gone, now: 'Güven zamanla +' + T().grant + ', itibar −' + T().pres + '. Statüsü ve anlaşmaları sürer.' + P.shareTxt(s, x.cid) + P.fxTxt(s, x.cid, CW.Influence.STW.strategic) + (oil ? ' Petrol ambargosuna kendiliğinden katılmaz.' : ''), later: 'Yanımızda kalır, kararlarını kendi alır; on yılda bir yeni karşılık istemez. Benzer güçteki ortaklar örnek gösterebilir. Kazanılmış zafer geri alınmaz.',
+      return [{ t: 'Eşit ortaklığı tanı', ok: B.gone, now: 'Güven zamanla +' + T().grant + ', itibar −' + T().pres + '. Statüsü ve anlaşmaları sürer.' + P.shareTxt(s, x.cid) + P.fxTxt(s, x.cid, CW.Influence.STW.strategic) + (oil ? ' Petrol ambargosuna kendiliğinden katılmaz.' : ''), later: 'Yanımızda kalır, kararlarını kendi alır; on yılda bir yeni karşılık ve ayrıca ticaret serbestliği istemez. Benzer güçteki ortaklar örnek gösterebilir. Kazanılmış zafer geri alınmaz.',
         eff: function (s2) { s2.culture.prestige -= T().pres; give(s2, x, 'eqP', T().grant, 'Moskova ' + CW.ek(c.name, 'i') + ' eşit ortak olarak tanıdı.', 'Moskova eşit ortaklığımızı tanıdı'); } }, sweet(s, x), hold(s, x, 'Önderliğimizi savun')];
     }
   });

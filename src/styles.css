@@ -570,4 +570,4 @@ img.pt{display:block;object-fit:cover;object-position:50% 20%;background:#5B5659
 .invres{margin:6px 0}.needrow{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.needfix{align-items:center;gap:10px;margin-top:6px}.costline{margin:3px 0}
 
 /* V0.11.2: kim kime muhtaç */
-.needline{margin:8px 0;line-height:1.4}
+.needline,.sizeline,.rivline{margin:8px 0;line-height:1.4}

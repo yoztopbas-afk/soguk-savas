@@ -124,7 +124,7 @@
   B.start = function (s, k, cid, step, ex) { // ex: türün ek alanları (b: ikinci ülke, dir: yön)
     var P = st(s), X0 = Object.assign({ k: k, cid: cid }, ex || {}); if (P.cur || !valid(s, X0)) return null;
     var key = keyOf(X0), D = P.deal[key]; P.cur = { k: k, cid: cid, st: step || 1, t0: s.t, at: s.t, lean: 0, ans: step ? 'no' : null }; if (D) P.cur.prev = { res: D.res, t: D.t, n: D.n || 0, y: D.open ? { r: D.open.r, x: D.open.x } : null }; if (D && other(D, P.cur, ex)) delete P.cur.prev; if (ex) Object.assign(P.cur, ex); P.n++; P.press[key] = 0; [cid, X0.b].forEach(function (i) { if (i && s.sats && s.sats[i]) s.sats[i].last = s.t; });
-    if (!step) CW.Events.queue(s, 'bl_demand', { cid: cid, k: k }); return P.cur;
+    if (!step) CW.Events.queue(s, 'bl_demand', { cid: cid, k: k }); if (!step && B.KINDS[k].changed && s.flags.winY) s.flags.winY.n += CW.TUNE.riv.weight; return P.cur;
   };
   var finish = function (s, res, how, txt) {
     var P = st(s), C = P.cur; if (!C) return; var hit = how ? B.spill(s, C.k, C.cid, how) : [];
