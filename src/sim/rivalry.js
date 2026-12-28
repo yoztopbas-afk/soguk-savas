@@ -79,7 +79,7 @@
   var PAST = { tut: function (s, r) { return r.y + ' yılında ' + CW.ek(nm(s, r.side), 'i') + ' tutmuştuk' + (r.us ? '; o günden beri ' + nm(s, r.us) + ' Washington\'a daha yakın.' : '.'); }, baris: function (s, r) { return r.y + ' yılında kurduğumuz uzlaşma aşındı.'; }, bos: function (s, r) { return r.y + ' yılındaki arabuluculuğumuz sonuç vermemişti.'; }, uzak: function (s, r) { return r.y + ' yılında uzak durmuştuk; iki taraf da bu kez cevap bekliyor.'; } };
   H.def({ id: 'riv_choice', cat: 'diplomacy', critical: false, defIdx: 3, title: 'Bölgesel rekabet tırmanıyor', titleFn: function (s, x) { return nm(s, x.a) + ' ile ' + nm(s, x.b) + (x.n > 1 ? ': gerginlik geri döndü' : ' arasında gerginlik'); },
     text: function (s, x) {
-      var P = V.parts(s, x.a, x.b).filter(function (p) { return p[1] > 0; }).sort(function (p, q) { return q[1] - p[1]; }).slice(0, 3).map(function (p) { return p[0]; }), r = s.riv && s.riv.c[key(x.a, x.b)], w = function (id) { return nm(s, id) + ' (' + CW.World.statusName(s.countries[id].suStatus).toLocaleLowerCase('tr') + ', bize güveni ' + CW.fmt(tr(s, id)) + ', ABD\'ye ' + CW.fmt(tr(s, id, 'USA')) + ')'; };
+      var P = V.parts(s, x.a, x.b).filter(function (p) { return p[1] > 0; }).sort(function (p, q) { return q[1] - p[1]; }).slice(0, 3).map(function (p) { return p[0]; }), r = s.riv && s.riv.c[key(x.a, x.b)], w = function (id) { return nm(s, id) + ' (' + (rank(s, id) > 0 ? CW.World.statusName(s.countries[id].suStatus).toLocaleLowerCase('tr') : 'ortaklığımız yok') + ', bize güveni ' + CW.fmt(tr(s, id)) + ', ABD\'ye ' + CW.fmt(tr(s, id, 'USA')) + ')'; };
       return (CAUSE[x.why] ? CAUSE[x.why](s, x.who) + ' ' : '') + (r && r.ans && PAST[r.ans] ? PAST[r.ans](s, r) + ' ' : '') + 'Gerginliğin kaynağı: ' + P.join(', ') + '. Taraflar: ' + w(x.a) + ' ve ' + w(x.b) + '. İkisi de Moskova\'nın nerede duracağını soruyor.';
     },
     opts: function (s, x) {
@@ -111,6 +111,9 @@
     var L = V.pairs(s).filter(function (k) { return k.split('|').indexOf(id) >= 0 && (s.pairs[k] || 0) >= T().from + 10; }).sort(function (a, b) { return s.pairs[b] - s.pairs[a]; }); if (!L.length) return null;
     var p = L[0].split('|'), o = p[0] === id ? p[1] : p[0], r = s.riv && s.riv.c[L[0]]; return 'Rakibi: ' + nm(s, o) + ', gerginlik ' + CW.fmt(s.pairs[L[0]]) + (r && r.ans && PAST[r.ans] ? '. ' + PAST[r.ans](s, r) : '.');
   };
+
+  // İç savaşta geride kalan taraf: verilen silah ona daha çok yarar, cephe dengelenince fark kalkar
+  V.losing = function (w, side) { if (w.type !== 'civil') return false; var p = CW.Military.position(w); return (side > 0 ? p : 1 - p) < T().loseAt; };
 
   // ---------- İç savaşta silah veren rakipler ve güçlü ortaklar (Region.ext) ----------
   V.arms = function (s, w) {

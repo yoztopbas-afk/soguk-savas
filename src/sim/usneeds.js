@@ -23,7 +23,7 @@
     var us = s.us.gdp / Math.max(1, s.countries.USA ? s.countries.USA.pop : 160), pc = c.gdp / Math.max(0.1, c.pop) / us; add('Amerikan pazarı ve kredisi', CW.clamp(t.market * (1 - pc / t.marketTo), 0, t.market));
     if ((c.flags || {}).embargo_USA) add('ABD ambargo uyguluyor', -t.embargo);
     add('kendi ekonomisi güçlü', -Math.min(t.sizeMax, c.gdp * t.size));
-    var z = CW.Partner ? CW.Partner.size(s, id, 'USA') : null, p = CW.TUNE.prt; if (z && z.z > p.from) add('ekonomisi ABD\'nin ' + CW.Partner.rel(z.eco) + ', eşit söz hakkı istiyor', -Math.min(p.usMax, (z.z - p.from) * p.usK * (0.5 + 0.5 * CW.Goals.w(s, id, 'lead')))); // V0.11.5: güçlenen ortak kuralı ABD için de geçerli
+    var z = CW.Partner ? CW.Partner.size(s, id, 'USA') : null, p = CW.TUNE.prt; if (z && z.z > p.from) add('ekonomisi ABD\'nin ' + CW.Partner.rel(z.eco) + ', eşit söz hakkı istiyor', -Math.min(p.usMax, (z.z - p.from) * p.usK * (0.5 + 0.5 * Math.min(1, CW.Partner.lead(s, id, 'USA'))))); // V0.11.5: güçlenen ortak kuralı ABD için de geçerli
     var au = CW.Goals ? Math.max(CW.Goals.w(s, id, 'autonomy'), CW.Goals.w(s, id, 'nonal'), CW.Goals.w(s, id, 'lead') * 0.3) : 0, se = CW.Goals ? CW.Goals.w(s, id, 'security') : 0; add('önceliği güvenlik', t.sec * se); if (CW.neighbors(s, id).indexOf('USA') >= 0) add('ABD\'nin komşusu', t.near); add('bağımsız dış politika istiyor', -t.auto * au);
     if (R.SU.trust > 0) add('Moskova ile arası iyi', -R.SU.trust * t.su);
     if (s.treaties.some(function (x) { return x.status === 'active' && x.parties.indexOf('SU') >= 0 && x.parties.indexOf(id) >= 0 && x.clauses.some(function (k) { return k.live && (k.type === 'nonaggression' || k.type === 'security_guarantee'); }); })) add('Moskova ile saldırmazlık anlaşması', -t.pact);

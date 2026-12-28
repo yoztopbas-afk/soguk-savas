@@ -1,11 +1,12 @@
 // V0.11.5: güçlenen ortak (CW.Partner). Ortağın ekonomisi ve gücü bize göre büyüdükçe hedefleri, egemenliği, güveni, bize ihtiyacı ve bağlarımız
 // birlikte sonucu belirler: sadık kalır, eşit söz hakkı ister (equal), çevresinde nüfuz kurar (centre) ya da ticaretini ayırır (market).
-//  - Bütün yönetim türlerinde çalışır; ülke listesi yoktur. Dosyalar CW.Bloc'un akışını kullanır: aynı anda tek büyük blok krizi, geçmiş krizler eşiği yükseltir.
+//  - Bütün yönetim türlerinde çalışır; ülke listesi yoktur. İstekler kendi sırasında birikir ve gelir (V0.11.5): süren blok krizi onları durdurmaz, aynı anda tek ortak isteği olur,
+//    blok kriziyle aynı ay gelmez. Metin ve uzlaşma kaydı CW.Bloc ile ortaktır (KINDS, deal).
 //  - Tek dosyada biter: tanı, somut karşılık ver ya da önderliği savun. Reddetmenin cezası yoktur; ülke kalma ihtimaline göre kendi karar verir, sebebi yazar.
 //  - Çin'in teknoloji yardımından doğan eşitlik zinciri (cq_chn_equal) ayrı durur; o sürerken ya da kapanmışken aynı istek buradan açılmaz.
 //  - Aynı ölçü ABD'nin ortaklarında da işler (CW.UsNeeds, 'USA' tarafı); oyuncuya dosya açmaz.
 // Rastgelelik kullanmaz (tohuma bağlı sabit çekiliş). Okuma işlevleri durumu değiştirmez. Katsayılar CW.TUNE.prt.
-// Durum: s.blocs.prt = { ülke: { lo: ortaklıktaki en küçük oran, sig: haber verilen ay } }, c.flags.eqP / ctrP / ownT (tanınan haklar)
+// Durum: s.blocs.prt = { ülke: { lo: ortaklıktaki en küçük oran, v: birikim, sig: haber verilen ay } }, s.blocs.pc = açık istek { k, cid, t0, prev }, s.blocs.plog = biten istekler, c.flags.eqP / ctrP / ownT (tanınan haklar)
 (function () {
   'use strict';
   var P = CW.Partner = {}, B = CW.Bloc, H = CW.Conseq.h, Dp = CW.Diplomacy, N = CW.Needs;
@@ -31,15 +32,21 @@
   P.sizeTxt = function (z, who) { return 'ekonomisi ' + who + ' ' + P.rel(z.eco) + ', gücü ' + P.rel(z.pow); };
   var rec = function (s, id) { return s.blocs && s.blocs.prt && s.blocs.prt[id] || {}; };
 
+  // Önderlik isteği yazılı gündemden gelir, büyüklükle artar: bize yaklaşan ya da bizi geçen ülke küçük ortak kalmak istemez
+  P.amb = function (s, id, sp) { return CW.clamp((P.size(s, id, sp).z - T().from) * T().ambK, 0, T().ambMax); };
+  P.lead = function (s, id, sp) { return Math.min(T().leadMax, gw(s, id, 'lead') + P.amb(s, id, sp)); };
+  // Bizi geçen ülkeyi ihtiyaç ve anlaşma daha az tutar (1: tam); güven bundan etkilenmez
+  P.grip = function (s, id) { return CW.clamp(1 - (P.size(s, id).z - T().gripAt) * T().gripK, T().gripMin, 1); };
+
   // ---------- İten ve tutan kalemler: [metin, puan] ----------
   P.parts = function (s, id) {
-    var t = T(), c = s.countries[id], z = P.size(s, id), tr = s.rel[id].SU.trust, L = [], add = function (x, v) { if (Math.abs(v) >= 0.5) L.push([x, CW.round(v, 1)]); };
+    var t = T(), c = s.countries[id], z = P.size(s, id), tr = s.rel[id].SU.trust, gr = P.grip(s, id), L = [], add = function (x, v) { if (Math.abs(v) >= 0.5) L.push([x, CW.round(v, 1)]); };
     add('bize göre büyüklüğü', CW.clamp((z.z - t.from) * t.sizeK, 0, t.sizeMax));
     var lo = rec(s, id).lo; if (lo > 0 && z.z > lo) add('ortaklıktan bu yana bize göre büyümesi', Math.min(t.growMax, t.growK * Math.log(z.z / lo) / Math.LN2));
-    add('önderlik hedefi', gw(s, id, 'lead') * t.lead); add('bağımsızlık hedefi', gw(s, id, 'autonomy') * t.auto); add('kendi sanayisi ve pazarı', gw(s, id, 'industry') * t.ind);
+    add('önderlik hedefi', gw(s, id, 'lead') * t.lead); add('büyüklüğünün doğurduğu önderlik isteği', (P.lead(s, id) - gw(s, id, 'lead')) * t.lead); add('bağımsızlık hedefi', gw(s, id, 'autonomy') * t.auto); add('kendi sanayisi ve pazarı', gw(s, id, 'industry') * t.ind);
     add(Dp.sov(c) >= 0.5 ? 'kendi kararlarını alabilmesi' : 'karar alanının darlığı', (Dp.sov(c) - 0.5) * t.sov);
-    add(tr >= 0 ? 'Moskova\'ya güveni' : 'Moskova\'ya güvensizliği', -CW.clamp(tr * t.trust, -t.trustLow, t.trustMax));
-    add('bize ihtiyacı', -N.val(s, id) * t.need); add('anlaşmalarımız', -Math.min(t.tieMax, (Dp.depth(s, id).v || 0) * t.tie)); add('Sovyet desteğine bağlılığı', -(c.dep || 0) * t.dep);
+    add(tr >= 0 ? 'Moskova\'ya güveni' : 'Moskova\'ya güvensizliği', -CW.clamp(tr * t.trust, -t.trustLow, t.trustMax)); add('köklü dostluk', -Math.max(0, tr - t.deepAt) * t.deepK);
+    add('bize ihtiyacı', -N.val(s, id) * t.need * gr); add('anlaşmalarımız', -gr * Math.min(t.tieMax, (Dp.depth(s, id).v || 0) * t.tie)); add('Sovyet desteğine bağlılığı', -(c.dep || 0) * t.dep);
     add('çalışan tesislerimiz', -Math.min(3, N.plants(s, id)) * t.plant); var r = s.needs && s.needs.c && s.needs.c[id] || {}; if (r.kept) add('tuttuğumuz sözler', -t.kept); if (r.brk) add('tutmadığımız söz', t.kept);
     return L;
   };
@@ -62,18 +69,17 @@
   P.oldChain = function (s, id) { return id === 'CHN' && (s.flags.chnEqualPact !== undefined || !!CW.Conseq.find(s, 'chnRise', 'CHN') || !!(s.blocs && s.blocs.deal && s.blocs.deal['china|CHN']) || s.decisions.some(function (d) { return d.ev === 'cq_chn_equal'; })); };
   P.route = function (s, id) {
     if (!P.is(s, id)) return null; var c = s.countries[id]; if (c.gdp < P.base(s, 'SU').eco * T().ecoMin) return null; var z = P.size(s, id).z; if (z < T().from) return null;
-    var l = gw(s, id, 'lead'), a = gw(s, id, 'autonomy'), i = gw(s, id, 'industry'), f = fl(c), o = [];
-    if (f.eqP === undefined && !P.oldChain(s, id) && (l >= 0.35 || a >= 0.8)) o.push(['equal', l + a * 0.3 + (z >= 0.9 ? 0.4 : 0)]);
-    if (f.ctrP === undefined && l >= 0.35) { var n = P.near(s, id).length; if (n >= T().folMin) o.push(['centre', l * 0.8 + 0.15 * Math.min(3, P.followers(s, id).length) + (CW.Region.isRegional(s, id) ? 0.2 : 0)]); }
-    if (f.ownT === undefined && !P.eq(c) && !(id === 'CHN' && s.flags.chnEqualPact !== undefined) /* eşit ortak zaten kendi kararını alır, yanımızda kalır */ && (a >= 0.35 || i >= 0.6)) o.push(['market', a * 0.7 + i * 0.6]);
+    var l = P.lead(s, id), a = gw(s, id, 'autonomy'), i = gw(s, id, 'industry'), f = fl(c), o = [], shut = function (k) { return B.settled(s, k, id) && !B.changed(s, k, id); };
+    if (f.eqP === undefined && !P.oldChain(s, id) && !shut('equal') && (l >= 0.35 || a >= 0.8)) o.push(['equal', l + a * 0.3 + (z >= 0.9 ? 0.4 : 0)]);
+    if (f.ctrP === undefined && !shut('centre') && l >= 0.35) { var n = P.near(s, id).length; if (n >= T().folMin) o.push(['centre', l * 0.8 + 0.15 * Math.min(3, P.followers(s, id).length) + (CW.Region.isRegional(s, id) ? 0.2 : 0)]); }
+    if (f.ownT === undefined && !shut('market') && !P.eq(c) && !(id === 'CHN' && s.flags.chnEqualPact !== undefined) /* eşit ortak zaten kendi kararını alır, yanımızda kalır */ && (a >= 0.35 || i >= 0.6)) o.push(['market', a * 0.7 + i * 0.6]);
     return o.length ? o.sort(function (x, y) { return y[1] - x[1]; })[0][0] : null;
   };
   P.WISH = { equal: 'eşit söz hakkı', centre: 'kendi çevresinde önderlik', market: 'ticaretini kendisi yürütmek' };
-  // Aylık değil üç aylık birikim (Bloc.month): x × TUNE.bloc.up
-  var press = function (s, id) { return CW.TUNE.bloc.thr + CW.clamp((P.net(s, id) - T().on) * T().pk, -20, T().pmax); };
-  var acc = function (s, k, id) { return s.blocs && s.blocs.press && s.blocs.press[k + '|' + id] || 0; };
+  // Üç aylık birikim: iten kalemler tutanları eşik kadar aşarsa artar, aşmazsa söner
+  var rate = function (s, id) { var x = P.net(s, id) - T().on; return x >= 0 ? Math.min(T().upMax, T().up0 + x * T().upK) : -2; };
   // İsteğin açıkça gelmesine kalan ay (birikmiyorsa null)
-  P.eta = function (s, id) { var k = P.route(s, id); if (!k) return null; var x = (press(s, id) - CW.TUNE.bloc.thr) * CW.TUNE.bloc.up; return x > 0.2 ? Math.max(3, Math.ceil((CW.TUNE.bloc.thrGo - acc(s, k, id)) / x) * 3) : null; };
+  P.eta = function (s, id) { var k = P.route(s, id); if (!k) return null; var x = rate(s, id); return x > 0 ? Math.max(3, Math.ceil((100 - (rec(s, id).v || 0)) / x) * 3) : null; };
 
   // ---------- Kalma ihtimali ----------
   P.stay = function (s, id) { return CW.clamp(T().stay - (P.net(s, id) - T().on) * T().stayK, 0.1, 0.95); };
@@ -85,8 +91,12 @@
   var balCost = function (s, L) { return CW.round(CW.clamp(CW.sum(L, function (b) { return s.countries[b].gdp; }) * T().balK, T().balMin, T().balMax) * s.econ.P, 1); };
 
   // ---------- Dosyalar (Bloc türleri) ----------
-  var note = function (s, C) { var D = s.blocs.deal[C.k + '|' + C.cid]; if (D) D.z = CW.round(P.size(s, C.cid).z, 3); };
-  var end = function (s, x, res, txt) { var C = B.cur(s, x), k = { k: C.k, cid: C.cid }; B.finish(s, res, null, txt); note(s, k); };
+  var end = function (s, x, res, txt) {
+    var Q = s.blocs, C = B.cur(s, x), id = C.cid, key = C.k + '|' + id, old = Q.deal[key], c = s.countries[id], r = Q.prt && Q.prt[id];
+    Q.deal[key] = { res: res, t: s.t, ld: c.leader, tr: CW.round(s.rel[id].SU.trust, 1), n: res === 'back' ? (old && old.res === 'back' ? old.n || 1 : 0) + 1 : 0, z: CW.round(P.size(s, id).z, 3) };
+    if (r) { r.v = 0; delete r.sig; } if (Q.pc === C) delete Q.pc; else Q.cur = null; Q.pEnd = s.t; Q.plog = (Q.plog || []).concat([{ k: C.k, cid: id, t: C.t0, end: s.t, res: res }]).slice(-20);
+    CW.hist(s, txt, 2, 'diplomacy'); CW.note(s, 'diplomacy', B.KINDS[C.k].doneTitle + ': ' + c.name, txt, 'country:' + id, true);
+  };
   var cause = { equal: 'eşit söz hakkı isteği karşılanmadı', centre: '', market: 'kendi ticaretini yürütme isteği karşılanmadı' };
   var hold = function (s, x, t) {
     var id = x.cid, c = s.countries[id], to = DOWN[c.suStatus], p = P.stay(s, id);
@@ -105,9 +115,9 @@
   var changed = function (s, id, d) { if (d.res !== 'cond' || !d.z) return null; var z = P.size(s, id); return z.z >= d.z * T().regrow ? { r: 'size', x: P.sizeTxt(z, 'bizimkinin') } : null; };
   var sizeLead = function (c, s) { return CW.ek(c.name, 'in') + ' ' + P.sizeTxt(P.size(s, c.id), 'bizimkinin') + '. '; };
   var kind = function (k, o) {
-    o.calm = 1; o.def = 2; o.doneTitle = 'Ortaklık isteği kapandı'; o.press = press; o.want = function () { return 0; }; o.changed = changed; o.react = o.end = o.demand; o.give = o.cond = '';
+    o.own = 1; o.def = 2; o.doneTitle = 'Ortaklık isteği kapandı'; o.press = function () { return -99; }; o.want = function () { return 0; }; o.changed = changed; o.react = o.end = o.demand; o.give = o.cond = '';
     o.valid = function (s, C) { return P.is(s, C.cid); };
-    o.cands = function (s) { return Object.keys(s.countries).filter(function (id) { return P.route(s, id) === k; }).map(function (id) { return { cid: id }; }); };
+    o.cands = function () { return []; };
     B.KINDS[k] = o;
   };
   kind('equal', {
@@ -144,6 +154,25 @@
     }
   });
 
+  H.def({ id: 'bl_ask', cat: 'diplomacy', critical: false, defIdx: 2, title: 'Ortaklık isteği', titleFn: function (s, x) { return B.KINDS[x.k].title; },
+    text: function (s, x) { var C = B.cur(s, x); return B.ask(s, x.k, x.cid, C && C.prev); }, opts: function (s, x) { return B.KINDS[x.k].opts(s, x, 'demand'); } });
+  // İsteği aç: aynı anda tek ortak isteği. Yıllık tempoda fazladan yer tutar, rutin dosyalar bekler
+  P.start = function (s, k, id) {
+    var Q = s.blocs; if (Q.pc || !P.is(s, id)) return null; var D = Q.deal[k + '|' + id], y = D && B.changed(s, k, id); Q.pc = { k: k, cid: id, t0: s.t };
+    if (D) Q.pc.prev = { res: D.res, t: D.t, n: D.n || 0, y: y ? { r: y.r, x: y.x } : null }; CW.Events.queue(s, 'bl_ask', { cid: id, k: k }); if (s.flags.winY) s.flags.winY.n += CW.TUNE.riv.weight; return Q.pc;
+  };
+  // Blok krizinden sonra bakılır: süren kriz durdurmaz, ama aynı ay ikisi birden gelmez
+  P.open = function (s) {
+    var Q = s.blocs, t = T(), best = null; if (!Q || !Q.prt) return;
+    if (Q.pc && (!P.is(s, Q.pc.cid) || !s.decisions.some(function (d) { return /^bl_/.test(d.ev || '') && d.ctx.cid === Q.pc.cid && d.ctx.k === Q.pc.k; }))) { s.decisions = s.decisions.filter(function (d) { return d.ev !== 'bl_ask'; }); delete Q.pc; }
+    if (Q.pc || s.crisis || Q.pEnd !== undefined && s.t - Q.pEnd < t.gap || CW.Events.busy(s) || s.decisions.some(function (d) { return d.critical || d.t === s.t && /^(bl_|cq_chn|riv_)/.test(d.ev || ''); })) return;
+    Object.keys(Q.prt).sort().forEach(function (id) {
+      var r = Q.prt[id], k = (r.v || 0) >= 100 && P.is(s, id) ? P.route(s, id) : null; if (!k || r.sig === undefined || s.t - r.sig < t.warn) return;
+      var last = (Q.plog || []).filter(function (l) { return l.cid === id; }).pop(); if (last && s.t - last.end < t.again) return; if (!best || r.v > best.v) best = { v: r.v, id: id, k: k };
+    });
+    if (best) P.start(s, best.k, best.id);
+  };
+
   // ---------- Üç ayda bir: oranlar, işaret, çekim ----------
   var pull = function (s, id, sp) {
     var c = s.countries[id], t = T(); P.near(s, id, sp).slice(0, 3).forEach(function (b) {
@@ -152,6 +181,8 @@
   };
   P.month = function (s) {
     if (s.t % 3 !== 2 || !s.blocs || !s.blocs.press) return; var Q = s.blocs, first = !Q.prt, t = T(), R = Q.prt || (Q.prt = {}), sig = [], cut = P.base(s, 'SU').eco * t.ecoMin, yr = function (id) { return (CW.hashStr('cek' + id) + s.t) % 12 < 3; };
+    if (Q.cur && B.KINDS[Q.cur.k] && B.KINDS[Q.cur.k].own) { Q.pc = Q.cur; Q.cur = null; } // önceki deneme sürümünün kaydı: istek blok krizinin yerindeydi
+    ['equal', 'centre', 'market'].forEach(function (k) { Object.keys(Q.press).forEach(function (key) { var p = key.split('|'); if (p[0] !== k) return; if (Q.press[key] > 0) { var r = R[p[1]] || (R[p[1]] = { lo: 1 }); r.v = Math.max(r.v || 0, Math.min(100, Q.press[key])); } delete Q.press[key]; }); });
     Object.keys(R).forEach(function (id) {
       if (P.is(s, id)) return; var c = s.countries[id], left = c && c.alive && (Dp.RANK[c.suStatus] || 0) < 1; // tanınan merkez bizden koparsa çevresi de sarsılır
       if (left && fl(c).ctrP !== undefined) { P.near(s, id).filter(function (b) { return CW.Ties.trust(s, b, id) >= t.fol; }).slice(0, 4).forEach(function (b) { H.rem(s, b, 'snub', -t.bal, c.name + ' Moskova\'dan ayrıldı'); }); delete c.flags.ctrP; }
@@ -159,14 +190,14 @@
     });
     Object.keys(s.countries).sort().forEach(function (id) {
       if (!P.is(s, id) || s.countries[id].gdp < cut * 0.6) return; var z = P.size(s, id).z, r = R[id] || (R[id] = { lo: CW.round(z, 3) }); if (z < r.lo) r.lo = CW.round(z, 3);
-      var k = P.route(s, id), v = k ? acc(s, k, id) : 0;
-      ['equal', 'centre', 'market'].forEach(function (q) { var key = q + '|' + id, o = Q.press[key]; if (q === k || o === undefined) return; if (k && o > v) Q.press[k + '|' + id] = v = o; delete Q.press[key]; }); // hedefi değişen ülkenin birikimi yeni isteğine geçer
-      if (first && s.t > 120 && k && !v) { v = CW.round(CW.clamp(P.net(s, id) - t.on, 0, t.old), 2); if (v) Q.press[k + '|' + id] = v; } // eski kayıt: yıllardır süren büyüme sıfırdan başlamaz
+      var k = P.route(s, id), v = k ? CW.clamp((r.v || 0) + rate(s, id), 0, 130) : (r.v || 0) * 0.8;
+      if (first && s.t > 120 && k && rate(s, id) > 0) v = Math.max(v, CW.clamp(20 + (P.net(s, id) - t.on) * 1.5, 0, t.old)); // eski kayıt: yıllardır süren büyüme sıfırdan başlamaz
+      if (v >= 0.5) r.v = CW.round(v, 2); else delete r.v;
       if (r.sig === undefined && k && v >= t.sig && P.eta(s, id) !== null) { r.sig = s.t; sig.push([id, k]); } else if (r.sig !== undefined && (!k || v < t.sig - 25)) delete r.sig;
       if (yr(id) && (k === 'centre' && r.sig !== undefined || fl(s.countries[id]).ctrP !== undefined)) pull(s, id, 'SU');
     });
-    if (CW.UsNeeds) { var u = P.base(s, 'USA').eco * t.ecoMin; Object.keys(s.countries).sort().forEach(function (id) { if (s.countries[id].gdp < u || !yr(id) || !CW.UsNeeds.side(s, id) || gw(s, id, 'lead') < 0.35 || P.size(s, id, 'USA').z < t.from) return; pull(s, id, 'USA'); }); }
-    if (sig.length) CW.note(s, 'diplomacy', sig.length > 1 ? 'Güçlenen ortaklar daha çok söz istiyor' : CW.cname(s, sig[0][0]) + ' ' + P.WISH[sig[0][1]] + ' arıyor', sig.map(function (x) { var id = x[0]; return CW.cname(s, id) + ' (' + P.WISH[x[1]] + '): ' + P.sizeTxt(P.size(s, id), 'bizimkinin') + '. İten: ' + P.pushes(s, id) + '. Tutan: ' + P.holds(s, id); }).join('. ') + '. Bugünkü gidişle istek yaklaşık ' + CW.fmt(Math.max(1, Math.min.apply(null, sig.map(function (x) { return P.eta(s, x[0]); })) / 12), 1) + ' yıl sonra önünüze gelebilir; başka bir blok krizi sürüyorsa gecikir. Güven, tesis ve anlaşmalar onu geciktirir ya da önler.', sig.length === 1 ? 'country:' + sig[0][0] : 'diplomacy');
+    if (CW.UsNeeds) { var u = P.base(s, 'USA').eco * t.ecoMin; Object.keys(s.countries).sort().forEach(function (id) { if (s.countries[id].gdp < u || !yr(id) || !CW.UsNeeds.side(s, id) || P.lead(s, id, 'USA') < 0.35 || P.size(s, id, 'USA').z < t.from) return; pull(s, id, 'USA'); }); }
+    if (sig.length) CW.note(s, 'diplomacy', sig.length > 1 ? 'Güçlenen ortaklar daha çok söz istiyor' : CW.cname(s, sig[0][0]) + ' ' + P.WISH[sig[0][1]] + ' arıyor', sig.map(function (x) { var id = x[0]; return CW.cname(s, id) + ' (' + P.WISH[x[1]] + '): ' + P.sizeTxt(P.size(s, id), 'bizimkinin') + '. İten: ' + P.pushes(s, id) + '. Tutan: ' + P.holds(s, id); }).join('. ') + '. Bugünkü gidişle istek yaklaşık ' + CW.fmt(Math.max(1, Math.min.apply(null, sig.map(function (x) { return P.eta(s, x[0]); })) / 12), 1) + ' yıl sonra önünüze gelebilir. Güven, tesis ve anlaşmalar onu geciktirir ya da önler.', sig.length === 1 ? 'country:' + sig[0][0] : 'diplomacy');
   };
 
   // ---------- Ülke ekranı: tek satır ----------
@@ -174,7 +205,7 @@
     var c = s.countries[id]; if (!c || !c.alive || N.out(s, id) || !s.rel[id]) return null; var own = P.is(s, id), z = P.size(s, id); if (!own && z.z < T().from) return null;
     var h = CW.ek(c.name, 'in') + ' ' + P.sizeTxt(z, 'bizimkinin') + '. ', k = own ? P.route(s, id) : null, e = k ? P.eta(s, id) : null, f = fl(c), had = [f.eqP !== undefined || id === 'CHN' && s.flags.chnEqualPact !== undefined ? 'eşit ortağımız' : '', f.ctrP !== undefined ? 'bölgesinde tanıdığımız önder' : '', f.ownT !== undefined ? 'ticaretini kendi yürütüyor' : ''].filter(Boolean).join(', ');
     if (!own) return { k: 'far', txt: h + (c.suStatus === 'econ' ? 'Yalnız ekonomik ortağımız.' : 'Aramızda ortaklık yok.') };
-    var cur = s.blocs && s.blocs.cur; if (cur && cur.cid === id && P.WISH[cur.k]) return { k: 'ask', txt: h + 'Cevabımızı bekliyor: ' + P.WISH[cur.k] + ' istiyor.' };
+    var cur = s.blocs && s.blocs.pc; if (cur && cur.cid === id) return { k: 'ask', txt: h + 'Cevabımızı bekliyor: ' + P.WISH[cur.k] + ' istiyor.' };
     if (had) h += had.charAt(0).toLocaleUpperCase('tr') + had.slice(1) + '. ';
     if (k && e !== null) return { k: 'wish', txt: h + 'İstediği: ' + P.WISH[k] + (e <= 48 ? '; bugünkü gidişle yaklaşık ' + (e < 12 ? e + ' ay' : CW.fmt(e / 12, 0) + ' yıl') + ' sonra açıkça isteyebilir' : '; henüz uzak') + '. İten: ' + P.pushes(s, id) + '. Tutan: ' + P.holds(s, id) + '.' };
     return { k: 'loyal', txt: h + (z.z >= T().from ? 'Büyüklüğüne rağmen yeni bir isteği yok. Tutan: ' + P.holds(s, id) + '.' : 'Bizden küçük; ayrı bir isteği yok.') };

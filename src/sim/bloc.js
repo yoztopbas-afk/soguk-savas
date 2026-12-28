@@ -44,7 +44,7 @@
   B.ask = function (s, k, cid, prev) {
     var c = s.countries[cid], K = B.KINDS[k]; if (!prev || !K.again) return K.demand(c, s, (s.blocs || {}).cur || {});
     // V0.10.3.1: her dönüşün metni ayrıdır; ikinci ve sonraki dönüşte dosya önceki başvuruların dökümüyle gelir
-    var past = ((s.blocs || {}).log || []).filter(function (l) { return l.k === k && l.cid === cid && (l.b || null) === (((s.blocs || {}).cur || {}).b || null); }), core = function (r) { var a = K.again[r]; return Array.isArray(a) ? a[Math.min(a.length, Math.max(1, past.length)) - 1] : a; };
+    var past = (K.own ? (s.blocs || {}).plog || [] : (s.blocs || {}).log || []).filter(function (l) { return l.k === k && l.cid === cid && (K.own || (l.b || null) === (((s.blocs || {}).cur || {}).b || null)); }), core = function (r) { var a = K.again[r]; return Array.isArray(a) ? a[Math.min(a.length, Math.max(1, past.length)) - 1] : a; };
     var tail = past.length > 1 ? ' Aynı konudaki ' + (past.length + 1) + '. dosya: ' + past.map(function (l) { return CW.year(l.end) + ' ' + (RES[l.res] || 'sonuçsuz'); }).join(', ') + '.' : '';
     var at = CW.dateStr(prev.t), y = prev.y ? ' ' + WHY[prev.y.r](prev.y.x) : '';
     if (prev.res === 'cond') return c.name + ', ' + at + ' tarihli koşullu uzlaşmayı yeniden açıyor.' + y + ' ' + core('cond') + tail;
@@ -122,9 +122,10 @@
   // V0.10.3.1: geçim sıkıntısından doğan hareket ile Moskova'yı örnek alan ya da sınırı aşan hareket ayrı konulardır; birinin uzlaşması ötekini kapatmaz
   var other = function (D, X, ex) { var d = (ex || X).dir; return !!D.dir && !!d && (D.dir === 'home') !== (d === 'home'); };
   B.start = function (s, k, cid, step, ex) { // ex: türün ek alanları (b: ikinci ülke, dir: yön)
+    if (B.KINDS[k].own) return CW.Partner.start(s, k, cid);
     var P = st(s), X0 = Object.assign({ k: k, cid: cid }, ex || {}); if (P.cur || !valid(s, X0)) return null;
     var key = keyOf(X0), D = P.deal[key]; P.cur = { k: k, cid: cid, st: step || 1, t0: s.t, at: s.t, lean: 0, ans: step ? 'no' : null }; if (D) P.cur.prev = { res: D.res, t: D.t, n: D.n || 0, y: D.open ? { r: D.open.r, x: D.open.x } : null }; if (D && other(D, P.cur, ex)) delete P.cur.prev; if (ex) Object.assign(P.cur, ex); P.n++; P.press[key] = 0; [cid, X0.b].forEach(function (i) { if (i && s.sats && s.sats[i]) s.sats[i].last = s.t; });
-    if (!step) CW.Events.queue(s, 'bl_demand', { cid: cid, k: k }); if (!step && B.KINDS[k].changed && s.flags.winY) s.flags.winY.n += CW.TUNE.riv.weight; return P.cur;
+    if (!step) CW.Events.queue(s, 'bl_demand', { cid: cid, k: k }); return P.cur;
   };
   var finish = function (s, res, how, txt) {
     var P = st(s), C = P.cur; if (!C) return; var hit = how ? B.spill(s, C.k, C.cid, how) : [];
@@ -144,7 +145,7 @@
     if (s.t % 3 === 0) Object.keys(P.sp).forEach(function (id) { var p = P.sp[id]; p.w = CW.round(p.w * 0.96, 2); p.f = CW.round(p.f * 0.955, 2); if (p.f < 5) p.r = CW.round(p.r * 0.97, 2); if (p.w < 0.5 && p.f < 0.5 && p.r < 0.5) delete P.sp[id]; });
     if (C) {
       if (!valid(s, C)) { P.cur = null; P.lastEnd = s.t; return; }
-      if (s.decisions.some(function (d) { return /^bl_/.test(d.ev || ''); }) || busy(s) || s.t <= C.at + 1 || C.st === 1 && !C.ans) return;
+      if (s.decisions.some(function (d) { return /^bl_(demand|react|end)/.test(d.ev || ''); }) || busy(s) || s.t <= C.at + 1 || C.st === 1 && !C.ans) return;
       var c = s.countries[C.cid], r = B.resist(s);
       if (r < T().yield) {
         var K0 = B.KINDS[C.k], done = K0.settle && K0.settle(s, C, C.ans); // V0.10.3: türün kendi kapanışı: { res, how, txt }
@@ -158,7 +159,7 @@
     if (s.t % 3 !== 2) return;
     var quiet = busy(s) || (P.lastEnd !== undefined && s.t - P.lastEnd < T().rest), best = null;
     Object.keys(B.KINDS).forEach(function (k) {
-      if (k === 'china') return; var K = B.KINDS[k];
+      if (k === 'china' || B.KINDS[k].own) return; var K = B.KINDS[k]; // own: ortak istekleri kendi sırasında yürür (CW.Partner)
       (K.cands ? K.cands(s) : CW.Powers.SATS.filter(function (id) { return H.sat(s, id); }).map(function (id) { return { cid: id }; })).forEach(function (X) {
         var id = X.cid, C0 = Object.assign({ k: k }, X), key = keyOf(C0), D = P.deal[key];
         if (B.settled(s, k, id) && !other(D, X)) { var ch = B.changed(s, k, id); if (!ch) return; D.open = { r: ch.r, x: ch.x, t: s.t }; CW.hist(s, CW.ek(s.countries[id].name, 'in') + ' Moskova ile uzlaşması (' + CW.dateStr(D.t) + ') tartışmaya açıldı.', 1, 'diplomacy'); }
@@ -180,7 +181,7 @@
     H.rem(s, cid, 'visit', late ? 4 : 8, 'Moskova talebimizi kabul etti'); H.coh(s, -0.03); CW.Politics.factionShock(s, k === 'trade' ? { hard: -4, techno: 2 } : { hard: -5, sec: -2, reform: 4 }); if (late) s.culture.prestige -= 2;
     finish(s, 'give', 'give', k === 'trade' ? c.name + ' kendi dış ticaret politikasını izleme hakkını aldı.' : c.name + ' reform programını Moskova\'nın onayıyla başlattı.');
   };
-  var cur = function (s, x) { var C = s.blocs && s.blocs.cur; return C && C.cid === x.cid ? C : null; };
+  var cur = function (s, x) { var C = s.blocs && (B.KINDS[x.k] && B.KINDS[x.k].own && s.blocs.pc || s.blocs.cur); return C && C.cid === x.cid ? C : null; };
   B.cur = cur; var gone = B.gone = function (s, x) { return cur(s, x) && valid(s, cur(s, x)) ? null : 'Bu kriz artık sürmüyor'; };
   var lab = function (v, s, x) { return typeof v === 'function' ? v(cur(s, x) || {}) : v; };
   var SPILL = 'Aynı şeyi isteyen öteki başkentler bunu örnek gösterir.';

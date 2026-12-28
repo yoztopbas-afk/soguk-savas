@@ -242,7 +242,7 @@ jobs:
           name: v010-toprak-${{ matrix.tohum }}-${{ github.sha }}
           path: validation/
           retention-days: 14
-  # V0.11.5: [ortak] yazan commit hareketli blok ölçümünü yapar: önce v0.11.4, sonra bu dal. Oyuncu kaydı depoya konmaz; geç dönem bloğu araçta kurulur.
+  # V0.11.5: [ortak] yazan commit hareketli blok ölçümünü yapar: önce V0.11.5'in ilk hâli (3c0c483), sonra bu dal. Oyuncu kaydı depoya konmaz; geç dönem bloğu araçta kurulur.
   ortak:
     if: contains(github.event.head_commit.message, '[ortak]')
     name: ortak-${{ matrix.ad }}
@@ -261,6 +261,10 @@ jobs:
           - { ad: bolunme-11, k: 11, tur: bolunme }
           - { ad: bolunme-1, k: 1, tur: bolunme }
           - { ad: bolunme-2, k: 2, tur: bolunme }
+          - { ad: buyume, k: 0, tur: buyume }
+          - { ad: say-a, k: 3, tur: say }
+          - { ad: say-b, k: 21, tur: say }
+          - { ad: say-c, k: 40, tur: say }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -271,11 +275,13 @@ jobs:
       - name: Ortak olcumu
         shell: bash
         run: |
-          mkdir -p validation; git worktree add --detach ../once refs/tags/v0.11.4; V=$PWD/validation; K=${{ matrix.k }}
+          mkdir -p validation; git worktree add --detach ../once 3c0c483; V=$PWD/validation; K=${{ matrix.k }}
           for y in once sonra; do
             if [ $y = once ]; then D=../once; else D=.; fi
             case ${{ matrix.tur }} in
               blok) for b in karma guclu zayif; do node tools/measure-partner.cjs $D $K $b > $V/blok_${K}_${b}_$y.json 2>&1 || true; done ;;
+              buyume) printf '%s\n' 5 7 11 3 21 33 | xargs -P 3 -I{} sh -c "node tools/measure-growth.cjs $D {} > $V/buyume_{}_$y.json 2>&1 || true" ;;
+              say) (cd $D; seq $K $((K+5)) | xargs -P 3 -I{} sh -c "node tools/measure-split.cjs say {} pasif > $V/bolunme_{}_say_pasif_$y.txt 2>&1 || true") ;;
               bot) (cd $D; printf '%s\n' pasif diplomat teknokrat sertakilli | xargs -P 2 -I{} sh -c "node tools/measure-strategies.cjs $K {} > $V/bot_${K}_{}_$y.json 2>&1 || true") ;;
               bolunme) (cd $D; (echo say $K pasif; echo say $K toprak; echo akis $K 0) | xargs -P 3 -L 1 sh -c "node tools/measure-split.cjs \$0 \$1 \$2 > $V/bolunme_${K}_\$0_\$2_$y.txt 2>&1 || true") ;;
             esac
