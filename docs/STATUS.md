@@ -2,7 +2,7 @@
 
 ## V0.11.4 — 28 Aralık 2026 (`v0.11.4` dalında, onay bekliyor)
 
-Son dört iş: eski kayıtta verim farkı 36 ayda kapanır; ekonomik zafer ABD'nin en yüksek düzeyinin %90'ını da ister; küçülme hedefli plan başarı sayılmaz; üç yıl büyümeyen ekonomide tek dosya (`sim/stall.js`). Açık: 1984 ve 1997 kayıtlarıyla 8 yıllık ölçüm yapılmadı (kayıtlar bekleniyor).
+Son dört iş: eski kayıtta verim farkı 36 ayda kapanır; ekonomik zafer ABD'nin en yüksek düzeyinin %90'ını da ister; küçülme hedefli plan başarı sayılmaz; üç yıl büyümeyen ekonomide tek dosya (`sim/stall.js`). Test: 565/565, bantlar 21/21 ve 21/21, arayüz 108/108 (koşu [52262308154](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52262308154)). Açık: 1984 ve 1997 kayıtlarıyla 8 yıllık ölçüm yapılmadı (kayıtlar bekleniyor).
 
 Toprak, üç parça: bölge sahipliği ve iç savaşta bölünme; ülkeler arası toprak (savaş ve masa); cumhuriyeti Rusya'ya bağlamak. Ayrıntı, ölçüm tablosu ve bilinen eksikler: [V0.11.4_CHANGELOG.md](V0.11.4_CHANGELOG.md).
 
