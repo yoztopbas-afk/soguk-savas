@@ -1,4 +1,18 @@
-# Durum (STATUS) — V0.11.3 (yayına hazır)
+# Durum (STATUS) — V0.11.4 (yayına hazır)
+
+## V0.11.4 — 28 Aralık 2026 (yayın onaylandı)
+
+Yayın notu: [YAYIN_V0.11.4.md](YAYIN_V0.11.4.md).
+
+Tahmin, durgunluk dosyası ve V0.11.3'ten kalan hatalar: tahminde reform yerleşir; durgunluk hesabı parçalarla yürür (tarayıcıda en uzun duraklama 36 ms); karşı atak net kazancı sayar; yatırımda yer önce seçilir; bekleyen yasaların yükü tam. Test: 573/573, bantlar 21/21 ve 21/21, arayüz 108/108 (koşu [52271086950](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52271086950)). Yalnız ölçüm: eski Stalinist bot 1987 ve 1996'da çöküyor, tarımı ve rafları yöneten sertlik yanlısı bot iki tohumda da 2006'ya ulaşıyor.
+
+Son dört iş: eski kayıtta verim farkı 36 ayda kapanır; ekonomik zafer ABD'nin en yüksek düzeyinin %90'ını da ister; küçülme hedefli plan başarı sayılmaz; üç yıl büyümeyen ekonomide tek dosya (`sim/stall.js`). Test: 565/565, bantlar 21/21 ve 21/21, arayüz 108/108 (koşu [52262308154](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52262308154)). 1984 ve 1997 kayıtlarının 8 yıllık ölçümü ayrı bir çalışmada yapıldı, sonuç iyi.
+
+Toprak, üç parça: bölge sahipliği ve iç savaşta bölünme; ülkeler arası toprak (savaş ve masa); cumhuriyeti Rusya'ya bağlamak. Ayrıntı, ölçüm tablosu ve bilinen eksikler: [V0.11.4_CHANGELOG.md](V0.11.4_CHANGELOG.md).
+
+Koşu [52175778731](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52175778731): bütün işler geçti; birim 553/553, tarih bantları iki takımda 21/21. main'e birleştirilmedi, etiket ve Release yok.
+
+Dengeleme (aynı sürüm, üç iş): sistem tavanı ABD'nin ulaştığı en yüksek düzeye bakar; ithal tüketim malı depodan raflara çıkar; bölünmeyi imkânsız kılan iki koşul düzeltildi. Hızlı testler 560. Açık soru: ABD krizdeyken kazanç büyük (1984 kaydında ilk yıl %11, 1990'da ekonomik zafer); karar oyuncunun.
 
 ## V0.11.3, altıncı parça — 27 Aralık 2026 (`v0.11.3` dalında)
 

@@ -1,0 +1,391 @@
+AKIS|1|1968|destek 0|abd|AFG|isyancı kazandı|39 ay|en çok 4/0|-
+AKIS|1|1968|destek 0|abd|BOL|isyancı kazandı|27 ay|en çok 4/0|-
+AKIS|1|1968|destek 0|abd|CHL|hükûmet kazandı|17 ay|en çok 4/5|-
+AKIS|1|1968|destek 0|abd|COD|isyancı kazandı|22 ay|en çok 4/1|-
+AKIS|1|1968|destek 0|abd|CUB|isyancı kazandı|34 ay|en çok 4/0|-
+AKIS|1|1968|destek 0|abd|CYP|isyancı kazandı|25 ay|en çok 4/1|-
+AKIS|1|1968|destek 0|abd|ETH|isyancı kazandı|38 ay|en çok 4/2|-
+AKIS|1|1968|destek 0|abd|GUY|isyancı kazandı|22 ay|en çok 4/0|-
+AKIS|1|1968|destek 0|abd|IDN|berabere: ortak|131 ay|en çok 4/1|isyancı desteği 2, hükûmet desteği 1, cephe 0.15
+AKIS|1|1968|destek 0|abd|IRN|hükûmet kazandı|5 ay|en çok 3/4|-
+AKIS|1|1968|destek 0|abd|IRQ|hükûmet kazandı|7 ay|en çok 3/4|-
+AKIS|1|1968|destek 0|abd|JOR|hükûmet kazandı|11 ay|en çok 4/4|-
+AKIS|1|1968|destek 0|abd|LBY|hükûmet kazandı|49 ay|en çok 4/4|-
+AKIS|1|1968|destek 0|abd|LKA|hükûmet kazandı|18 ay|en çok 4/4|-
+AKIS|1|1968|destek 0|abd|MLI|hükûmet kazandı|41 ay|en çok 4/4|-
+AKIS|1|1968|destek 0|abd|MMR|isyancı kazandı|43 ay|en çok 4/1|-
+AKIS|1|1968|destek 0|abd|MYS|isyancı kazandı|22 ay|en çok 4/1|-
+AKIS|1|1968|destek 0|abd|NGA|isyancı kazandı|26 ay|en çok 4/1|-
+AKIS|1|1968|destek 0|abd|OMN|hükûmet kazandı|66 ay|en çok 4/4|-
+AKIS|1|1968|destek 0|abd|PAK|hükûmet kazandı|6 ay|en çok 3/4|-
+AKIS|1|1968|destek 0|abd|PHL|hükûmet kazandı|5 ay|en çok 3/4|-
+AKIS|1|1968|destek 0|abd|SAU|hükûmet kazandı|8 ay|en çok 3/4|-
+AKIS|1|1968|destek 0|abd|SDN|hükûmet kazandı|11 ay|en çok 3/4|-
+AKIS|1|1968|destek 0|abd|TUR|hükûmet kazandı|5 ay|en çok 3/4|-
+AKIS|1|1968|destek 0|abd|VEN|hükûmet kazandı|38 ay|en çok 4/4|-
+AKIS|1|1968|destek 0|abd|ZAF|hükûmet kazandı|12 ay|en çok 4/5|-
+AKIS|1|1968|destek 0|gerilla|AFG|hükûmet kazandı|36 ay|en çok 3/0|-
+AKIS|1|1968|destek 0|gerilla|BOL|berabere: ortak|69 ay|en çok 1/1|isyancı desteği 1, hükûmet desteği 1, cephe 0.72
+AKIS|1|1968|destek 0|gerilla|CHL|hükûmet kazandı|14 ay|en çok 1/3|-
+AKIS|1|1968|destek 0|gerilla|COD|berabere: ortak|68 ay|en çok 1/1|isyancı desteği 1, hükûmet desteği 1, cephe 0.91
+AKIS|1|1968|destek 0|gerilla|CUB|hükûmet kazandı|19 ay|en çok 1/0|-
+AKIS|1|1968|destek 0|gerilla|CYP|isyancı kazandı|30 ay|en çok 1/1|-
+AKIS|1|1968|destek 0|gerilla|ETH|hükûmet kazandı|13 ay|en çok 1/3|-
+AKIS|1|1968|destek 0|gerilla|GUY|isyancı kazandı|27 ay|en çok 1/0|-
+AKIS|1|1968|destek 0|gerilla|IDN|hükûmet kazandı|23 ay|en çok 2/1|-
+AKIS|1|1968|destek 0|gerilla|IRN|hükûmet kazandı|14 ay|en çok 1/3|-
+AKIS|1|1968|destek 0|gerilla|IRQ|hükûmet kazandı|16 ay|en çok 2/4|-
+AKIS|1|1968|destek 0|gerilla|JOR|hükûmet kazandı|22 ay|en çok 1/4|-
+AKIS|1|1968|destek 0|gerilla|LBY|hükûmet kazandı|24 ay|en çok 1/4|-
+AKIS|1|1968|destek 0|gerilla|LKA|hükûmet kazandı|55 ay|en çok 2/1|-
+AKIS|1|1968|destek 0|gerilla|MLI|hükûmet kazandı|24 ay|en çok 1/4|-
+AKIS|1|1968|destek 0|gerilla|MMR|hükûmet kazandı|26 ay|en çok 2/1|-
+AKIS|1|1968|destek 0|gerilla|MYS|isyancı kazandı|34 ay|en çok 2/1|-
+AKIS|1|1968|destek 0|gerilla|NGA|isyancı kazandı|47 ay|en çok 1/1|-
+AKIS|1|1968|destek 0|gerilla|OMN|hükûmet kazandı|24 ay|en çok 1/4|-
+AKIS|1|1968|destek 0|gerilla|PAK|hükûmet kazandı|14 ay|en çok 3/3|-
+AKIS|1|1968|destek 0|gerilla|PHL|hükûmet kazandı|15 ay|en çok 3/4|-
+AKIS|1|1968|destek 0|gerilla|SAU|hükûmet kazandı|12 ay|en çok 1/3|-
+AKIS|1|1968|destek 0|gerilla|SDN|hükûmet kazandı|21 ay|en çok 1/4|-
+AKIS|1|1968|destek 0|gerilla|TUR|hükûmet kazandı|16 ay|en çok 1/4|-
+AKIS|1|1968|destek 0|gerilla|VEN|hükûmet kazandı|14 ay|en çok 1/3|-
+AKIS|1|1968|destek 0|gerilla|ZAF|hükûmet kazandı|13 ay|en çok 1/3|-
+AKIS|1|1968|destek 3|abd|AFG|berabere: donmus|22 ay|en çok 4/3|cephe 0.19
+AKIS|1|1968|destek 3|abd|BOL|hükûmet kazandı|78 ay|en çok 4/3|-
+AKIS|1|1968|destek 3|abd|CHL|hükûmet kazandı|10 ay|en çok 4/4|-
+AKIS|1|1968|destek 3|abd|COD|hükûmet kazandı|78 ay|en çok 4/3|-
+AKIS|1|1968|destek 3|abd|CUB|hükûmet kazandı|52 ay|en çok 4/3|-
+AKIS|1|1968|destek 3|abd|CYP|hükûmet kazandı|26 ay|en çok 4/3|-
+AKIS|1|1968|destek 3|abd|ETH|berabere: donmus|18 ay|en çok 4/3|cephe 0.13
+AKIS|1|1968|destek 3|abd|GUY|berabere: bolunme|36 ay|en çok 4/3|-
+AKIS|1|1968|destek 3|abd|IDN|berabere: donmus|34 ay|en çok 4/3|cephe 0.09
+AKIS|1|1968|destek 3|abd|IRN|hükûmet kazandı|4 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|abd|IRQ|hükûmet kazandı|5 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|abd|JOR|hükûmet kazandı|6 ay|en çok 4/4|-
+AKIS|1|1968|destek 3|abd|LBY|berabere: donmus|32 ay|en çok 4/3|cephe 0.25
+AKIS|1|1968|destek 3|abd|LKA|hükûmet kazandı|22 ay|en çok 4/3|-
+AKIS|1|1968|destek 3|abd|MLI|berabere: bolunme|34 ay|en çok 4/3|-
+AKIS|1|1968|destek 3|abd|MMR|hükûmet kazandı|29 ay|en çok 4/3|-
+AKIS|1|1968|destek 3|abd|MYS|berabere: bolunme|25 ay|en çok 4/3|-
+AKIS|1|1968|destek 3|abd|NGA|hükûmet kazandı|79 ay|en çok 4/3|-
+AKIS|1|1968|destek 3|abd|OMN|hükûmet kazandı|28 ay|en çok 4/4|-
+AKIS|1|1968|destek 3|abd|PAK|hükûmet kazandı|4 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|abd|PHL|hükûmet kazandı|4 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|abd|SAU|hükûmet kazandı|11 ay|en çok 4/4|-
+AKIS|1|1968|destek 3|abd|SDN|hükûmet kazandı|9 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|abd|TUR|hükûmet kazandı|4 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|abd|VEN|hükûmet kazandı|34 ay|en çok 4/4|-
+AKIS|1|1968|destek 3|abd|ZAF|hükûmet kazandı|8 ay|en çok 4/4|-
+AKIS|1|1968|destek 3|gerilla|AFG|isyancı kazandı|34 ay|en çok 3/0|-
+AKIS|1|1968|destek 3|gerilla|BOL|isyancı kazandı|25 ay|en çok 3/1|-
+AKIS|1|1968|destek 3|gerilla|CHL|isyancı kazandı|91 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|COD|isyancı kazandı|31 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|CUB|isyancı kazandı|35 ay|en çok 3/0|-
+AKIS|1|1968|destek 3|gerilla|CYP|isyancı kazandı|21 ay|en çok 3/2|-
+AKIS|1|1968|destek 3|gerilla|ETH|berabere: donmus|37 ay|en çok 3/4|cephe 0.28
+AKIS|1|1968|destek 3|gerilla|GUY|isyancı kazandı|20 ay|en çok 3/2|-
+AKIS|1|1968|destek 3|gerilla|IDN|berabere: donmus|86 ay|en çok 3/4|hükûmet desteği 1
+AKIS|1|1968|destek 3|gerilla|IRN|berabere: donmus|86 ay|en çok 3/4|hükûmet desteği 2
+AKIS|1|1968|destek 3|gerilla|IRQ|berabere: donmus|47 ay|en çok 3/4|cephe 0.19
+AKIS|1|1968|destek 3|gerilla|JOR|isyancı kazandı|61 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|LBY|isyancı kazandı|53 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|LKA|isyancı kazandı|67 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|MLI|berabere: bolunme|37 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|MMR|isyancı kazandı|39 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|MYS|isyancı kazandı|34 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|NGA|berabere: donmus|37 ay|en çok 3/4|cephe 0.80
+AKIS|1|1968|destek 3|gerilla|OMN|berabere: bolunme|37 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|PAK|berabere: donmus|127 ay|en çok 3/4|hükûmet desteği 2
+AKIS|1|1968|destek 3|gerilla|PHL|berabere: donmus|76 ay|en çok 3/4|hükûmet desteği 2
+AKIS|1|1968|destek 3|gerilla|SAU|berabere: bolunme|22 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|SDN|isyancı kazandı|84 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|TUR|hükûmet kazandı|47 ay|en çok 3/4|-
+AKIS|1|1968|destek 3|gerilla|VEN|berabere: donmus|67 ay|en çok 3/4|hükûmet desteği 2
+AKIS|1|1968|destek 3|gerilla|ZAF|isyancı kazandı|113 ay|en çok 3/4|-
+AKIS|2|1975|destek 0|abd|AFG|hükûmet kazandı|13 ay|en çok 3/0|-
+AKIS|2|1975|destek 0|abd|BOL|isyancı kazandı|84 ay|en çok 3/0|-
+AKIS|2|1975|destek 0|abd|CHL|hükûmet kazandı|13 ay|en çok 3/1|-
+AKIS|2|1975|destek 0|abd|COD|hükûmet kazandı|21 ay|en çok 3/2|-
+AKIS|2|1975|destek 0|abd|CUB|berabere: donmus|32 ay|en çok 3/0|isyancı desteği 1, hükûmet desteği 0, cephe 0.19
+AKIS|2|1975|destek 0|abd|CYP|isyancı kazandı|38 ay|en çok 3/1|-
+AKIS|2|1975|destek 0|abd|ETH|hükûmet kazandı|17 ay|en çok 3/2|-
+AKIS|2|1975|destek 0|abd|GUY|isyancı kazandı|40 ay|en çok 3/1|-
+AKIS|2|1975|destek 0|abd|IDN|hükûmet kazandı|8 ay|en çok 3/1|-
+AKIS|2|1975|destek 0|abd|IRN|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 0|abd|IRQ|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|2|1975|destek 0|abd|JOR|berabere: donmus|65 ay|en çok 3/2|isyancı desteği 0, hükûmet desteği 0
+AKIS|2|1975|destek 0|abd|LBY|berabere: donmus|43 ay|en çok 3/1|isyancı desteği 0, hükûmet desteği 1
+AKIS|2|1975|destek 0|abd|LKA|berabere: donmus|26 ay|en çok 3/0|isyancı desteği 2, hükûmet desteği 0, cephe 0.21
+AKIS|2|1975|destek 0|abd|MLI|berabere: donmus|40 ay|en çok 3/2|isyancı desteği 0, hükûmet desteği 1
+AKIS|2|1975|destek 0|abd|MMR|hükûmet kazandı|26 ay|en çok 3/1|-
+AKIS|2|1975|destek 0|abd|MYS|isyancı kazandı|61 ay|en çok 3/1|-
+AKIS|2|1975|destek 0|abd|NGA|hükûmet kazandı|76 ay|en çok 3/2|-
+AKIS|2|1975|destek 0|abd|OMN|berabere: ortak|100 ay|en çok 3/2|isyancı desteği 0, hükûmet desteği 1, cephe 0.82
+AKIS|2|1975|destek 0|abd|PAK|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 0|abd|PHL|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 0|abd|SAU|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|2|1975|destek 0|abd|SDN|hükûmet kazandı|26 ay|en çok 3/1|-
+AKIS|2|1975|destek 0|abd|TUR|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|2|1975|destek 0|abd|VEN|hükûmet kazandı|8 ay|en çok 3/2|-
+AKIS|2|1975|destek 0|abd|ZAF|hükûmet kazandı|19 ay|en çok 3/2|-
+AKIS|2|1975|destek 0|gerilla|AFG|hükûmet kazandı|20 ay|en çok 3/0|-
+AKIS|2|1975|destek 0|gerilla|BOL|berabere: donmus|25 ay|en çok 1/0|isyancı desteği 1, hükûmet desteği 0
+AKIS|2|1975|destek 0|gerilla|CHL|hükûmet kazandı|20 ay|en çok 1/1|-
+AKIS|2|1975|destek 0|gerilla|COD|hükûmet kazandı|35 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|CUB|hükûmet kazandı|26 ay|en çok 1/0|-
+AKIS|2|1975|destek 0|gerilla|CYP|isyancı kazandı|37 ay|en çok 2/1|-
+AKIS|2|1975|destek 0|gerilla|ETH|hükûmet kazandı|22 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|GUY|isyancı kazandı|37 ay|en çok 1/1|-
+AKIS|2|1975|destek 0|gerilla|IDN|hükûmet kazandı|29 ay|en çok 2/1|-
+AKIS|2|1975|destek 0|gerilla|IRN|hükûmet kazandı|20 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|IRQ|hükûmet kazandı|16 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|JOR|berabere: donmus|40 ay|en çok 1/2|isyancı desteği 1, hükûmet desteği 1, cephe 0.24
+AKIS|2|1975|destek 0|gerilla|LBY|berabere: donmus|25 ay|en çok 1/2|isyancı desteği 1, hükûmet desteği 1, cephe 0.30
+AKIS|2|1975|destek 0|gerilla|LKA|berabere: donmus|25 ay|en çok 3/1|hükûmet desteği 1, cephe 0.12
+AKIS|2|1975|destek 0|gerilla|MLI|hükûmet kazandı|68 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|MMR|hükûmet kazandı|26 ay|en çok 2/1|-
+AKIS|2|1975|destek 0|gerilla|MYS|isyancı kazandı|38 ay|en çok 3/1|-
+AKIS|2|1975|destek 0|gerilla|NGA|hükûmet kazandı|68 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|OMN|hükûmet kazandı|77 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|PAK|hükûmet kazandı|30 ay|en çok 3/2|-
+AKIS|2|1975|destek 0|gerilla|PHL|hükûmet kazandı|25 ay|en çok 3/1|-
+AKIS|2|1975|destek 0|gerilla|SAU|hükûmet kazandı|23 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|SDN|hükûmet kazandı|46 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|TUR|hükûmet kazandı|14 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|VEN|hükûmet kazandı|20 ay|en çok 1/2|-
+AKIS|2|1975|destek 0|gerilla|ZAF|hükûmet kazandı|24 ay|en çok 1/2|-
+AKIS|2|1975|destek 3|abd|AFG|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|BOL|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|CHL|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|COD|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|CUB|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|CYP|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|ETH|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|GUY|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|IDN|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|IRN|hükûmet kazandı|3 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|IRQ|hükûmet kazandı|3 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|JOR|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|LBY|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|LKA|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|MLI|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|MMR|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|MYS|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|NGA|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|OMN|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|PAK|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|PHL|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|SAU|hükûmet kazandı|3 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|SDN|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|TUR|hükûmet kazandı|3 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|VEN|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|abd|ZAF|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|2|1975|destek 3|gerilla|AFG|isyancı kazandı|35 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|BOL|isyancı kazandı|24 ay|en çok 3/0|-
+AKIS|2|1975|destek 3|gerilla|CHL|isyancı kazandı|48 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|COD|isyancı kazandı|35 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|CUB|isyancı kazandı|36 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|CYP|isyancı kazandı|24 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|ETH|isyancı kazandı|33 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|GUY|isyancı kazandı|24 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|IDN|berabere: donmus|21 ay|en çok 3/2|hükûmet desteği 2
+AKIS|2|1975|destek 3|gerilla|IRN|berabere: donmus|25 ay|en çok 3/2|hükûmet desteği 2
+AKIS|2|1975|destek 3|gerilla|IRQ|isyancı kazandı|50 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|JOR|isyancı kazandı|31 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|LBY|isyancı kazandı|28 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|LKA|isyancı kazandı|38 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|MLI|isyancı kazandı|29 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|MMR|isyancı kazandı|39 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|MYS|isyancı kazandı|24 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|NGA|isyancı kazandı|29 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|OMN|isyancı kazandı|28 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|PAK|berabere: donmus|72 ay|en çok 3/2|hükûmet desteği 2, cephe 0.75
+AKIS|2|1975|destek 3|gerilla|PHL|isyancı kazandı|48 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|SAU|isyancı kazandı|47 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|SDN|isyancı kazandı|26 ay|en çok 3/2|-
+AKIS|2|1975|destek 3|gerilla|TUR|berabere: donmus|25 ay|en çok 3/2|hükûmet desteği 2, cephe 0.26
+AKIS|2|1975|destek 3|gerilla|VEN|berabere: donmus|25 ay|en çok 3/2|hükûmet desteği 2
+AKIS|2|1975|destek 3|gerilla|ZAF|isyancı kazandı|52 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|abd|AFG|berabere: donmus|26 ay|en çok 3/1|isyancı desteği 2, hükûmet desteği 1
+AKIS|3|1981|destek 0|abd|BOL|berabere: donmus|48 ay|en çok 3/1|isyancı desteği 0, hükûmet desteği 1, cephe 0.82
+AKIS|3|1981|destek 0|abd|CHL|hükûmet kazandı|29 ay|en çok 3/1|-
+AKIS|3|1981|destek 0|abd|COD|hükûmet kazandı|13 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|abd|CUB|hükûmet kazandı|97 ay|en çok 3/0|-
+AKIS|3|1981|destek 0|abd|ETH|hükûmet kazandı|12 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|abd|IDN|hükûmet kazandı|14 ay|en çok 3/1|-
+AKIS|3|1981|destek 0|abd|IRN|hükûmet kazandı|11 ay|en çok 3/3|-
+AKIS|3|1981|destek 0|abd|IRQ|hükûmet kazandı|9 ay|en çok 3/3|-
+AKIS|3|1981|destek 0|abd|JOR|hükûmet kazandı|18 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|abd|LBY|isyancı kazandı|32 ay|en çok 3/1|-
+AKIS|3|1981|destek 0|abd|LKA|hükûmet kazandı|25 ay|en çok 3/3|-
+AKIS|3|1981|destek 0|abd|MLI|isyancı kazandı|38 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|abd|MMR|isyancı kazandı|131 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|abd|MYS|isyancı kazandı|33 ay|en çok 3/1|-
+AKIS|3|1981|destek 0|abd|NGA|isyancı kazandı|29 ay|en çok 3/1|-
+AKIS|3|1981|destek 0|abd|OMN|hükûmet kazandı|23 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|abd|PAK|hükûmet kazandı|7 ay|en çok 3/3|-
+AKIS|3|1981|destek 0|abd|PHL|hükûmet kazandı|10 ay|en çok 3/3|-
+AKIS|3|1981|destek 0|abd|SAU|hükûmet kazandı|25 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|abd|SDN|isyancı kazandı|73 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|abd|TUR|hükûmet kazandı|9 ay|en çok 3/3|-
+AKIS|3|1981|destek 0|abd|VEN|hükûmet kazandı|12 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|abd|ZAF|hükûmet kazandı|18 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|gerilla|AFG|berabere: donmus|17 ay|en çok 3/1|hükûmet desteği 1, cephe 0.11
+AKIS|3|1981|destek 0|gerilla|BOL|hükûmet kazandı|25 ay|en çok 1/1|-
+AKIS|3|1981|destek 0|gerilla|CHL|hükûmet kazandı|10 ay|en çok 1/2|-
+AKIS|3|1981|destek 0|gerilla|COD|hükûmet kazandı|12 ay|en çok 1/2|-
+AKIS|3|1981|destek 0|gerilla|CUB|hükûmet kazandı|16 ay|en çok 1/0|-
+AKIS|3|1981|destek 0|gerilla|ETH|hükûmet kazandı|13 ay|en çok 1/2|-
+AKIS|3|1981|destek 0|gerilla|IDN|hükûmet kazandı|12 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|gerilla|IRN|hükûmet kazandı|10 ay|en çok 1/2|-
+AKIS|3|1981|destek 0|gerilla|IRQ|hükûmet kazandı|9 ay|en çok 2/3|-
+AKIS|3|1981|destek 0|gerilla|JOR|hükûmet kazandı|17 ay|en çok 1/2|-
+AKIS|3|1981|destek 0|gerilla|LBY|berabere: ortak|70 ay|en çok 1/2|isyancı desteği 1, hükûmet desteği 2
+AKIS|3|1981|destek 0|gerilla|LKA|hükûmet kazandı|25 ay|en çok 3/0|-
+AKIS|3|1981|destek 0|gerilla|MLI|hükûmet kazandı|17 ay|en çok 1/2|-
+AKIS|3|1981|destek 0|gerilla|MMR|hükûmet kazandı|20 ay|en çok 3/1|-
+AKIS|3|1981|destek 0|gerilla|MYS|isyancı kazandı|47 ay|en çok 3/1|-
+AKIS|3|1981|destek 0|gerilla|NGA|berabere: donmus|26 ay|en çok 1/1|isyancı desteği 1, hükûmet desteği 1
+AKIS|3|1981|destek 0|gerilla|OMN|hükûmet kazandı|21 ay|en çok 1/2|-
+AKIS|3|1981|destek 0|gerilla|PAK|hükûmet kazandı|13 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|gerilla|PHL|hükûmet kazandı|11 ay|en çok 3/2|-
+AKIS|3|1981|destek 0|gerilla|SAU|hükûmet kazandı|10 ay|en çok 1/2|-
+AKIS|3|1981|destek 0|gerilla|SDN|hükûmet kazandı|18 ay|en çok 1/1|-
+AKIS|3|1981|destek 0|gerilla|TUR|hükûmet kazandı|12 ay|en çok 1/2|-
+AKIS|3|1981|destek 0|gerilla|VEN|hükûmet kazandı|11 ay|en çok 1/2|-
+AKIS|3|1981|destek 0|gerilla|ZAF|hükûmet kazandı|13 ay|en çok 1/2|-
+AKIS|3|1981|destek 3|abd|AFG|hükûmet kazandı|29 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|BOL|hükûmet kazandı|20 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|CHL|hükûmet kazandı|12 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|COD|hükûmet kazandı|12 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|CUB|hükûmet kazandı|12 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|ETH|hükûmet kazandı|12 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|IDN|hükûmet kazandı|12 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|IRN|hükûmet kazandı|8 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|IRQ|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|JOR|hükûmet kazandı|10 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|LBY|hükûmet kazandı|35 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|LKA|hükûmet kazandı|14 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|MLI|hükûmet kazandı|26 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|MMR|hükûmet kazandı|11 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|MYS|berabere: donmus|21 ay|en çok 3/3|cephe 0.15
+AKIS|3|1981|destek 3|abd|NGA|hükûmet kazandı|24 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|OMN|hükûmet kazandı|7 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|PAK|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|PHL|hükûmet kazandı|7 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|SAU|hükûmet kazandı|20 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|SDN|hükûmet kazandı|18 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|TUR|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|VEN|hükûmet kazandı|9 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|abd|ZAF|hükûmet kazandı|12 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|AFG|isyancı kazandı|34 ay|en çok 3/1|-
+AKIS|3|1981|destek 3|gerilla|BOL|isyancı kazandı|36 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|CHL|isyancı kazandı|97 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|COD|berabere: bolunme|17 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|CUB|berabere: donmus|43 ay|en çok 3/3|hükûmet desteği 2, cephe 0.93
+AKIS|3|1981|destek 3|gerilla|ETH|isyancı kazandı|54 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|IDN|berabere: donmus|17 ay|en çok 3/3|hükûmet desteği 2, cephe 0.28
+AKIS|3|1981|destek 3|gerilla|IRN|berabere: donmus|45 ay|en çok 3/3|hükûmet desteği 2
+AKIS|3|1981|destek 3|gerilla|IRQ|berabere: bolunme|39 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|JOR|isyancı kazandı|53 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|LBY|berabere: bolunme|17 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|LKA|berabere: bolunme|17 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|MLI|isyancı kazandı|50 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|MMR|berabere: bolunme|17 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|MYS|isyancı kazandı|29 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|NGA|isyancı kazandı|56 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|OMN|isyancı kazandı|40 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|PAK|berabere: donmus|47 ay|en çok 3/3|hükûmet desteği 2
+AKIS|3|1981|destek 3|gerilla|PHL|berabere: donmus|84 ay|en çok 3/3|cephe 0.77
+AKIS|3|1981|destek 3|gerilla|SAU|isyancı kazandı|74 ay|en çok 3/3|-
+AKIS|3|1981|destek 3|gerilla|SDN|isyancı kazandı|27 ay|en çok 3/2|-
+AKIS|3|1981|destek 3|gerilla|TUR|berabere: donmus|58 ay|en çok 3/3|hükûmet desteği 2
+AKIS|3|1981|destek 3|gerilla|VEN|berabere: donmus|17 ay|en çok 3/3|hükûmet desteği 2
+AKIS|3|1981|destek 3|gerilla|ZAF|isyancı kazandı|72 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|abd|AFG|isyancı kazandı|68 ay|en çok 3/1|-
+AKIS|4|1962|destek 0|abd|BOL|isyancı kazandı|36 ay|en çok 3/1|-
+AKIS|4|1962|destek 0|abd|CHL|hükûmet kazandı|58 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|abd|CUB|isyancı kazandı|58 ay|en çok 3/0|-
+AKIS|4|1962|destek 0|abd|ETH|hükûmet kazandı|13 ay|en çok 3/2|-
+AKIS|4|1962|destek 0|abd|IDN|hükûmet kazandı|11 ay|en çok 3/1|-
+AKIS|4|1962|destek 0|abd|IRN|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|abd|IRQ|hükûmet kazandı|7 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|abd|JOR|isyancı kazandı|30 ay|en çok 3/0|-
+AKIS|4|1962|destek 0|abd|LBY|hükûmet kazandı|33 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|abd|LKA|hükûmet kazandı|22 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|abd|MMR|isyancı kazandı|62 ay|en çok 3/1|-
+AKIS|4|1962|destek 0|abd|OMN|isyancı kazandı|28 ay|en çok 3/1|-
+AKIS|4|1962|destek 0|abd|PAK|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|abd|PHL|hükûmet kazandı|7 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|abd|SAU|hükûmet kazandı|37 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|abd|SDN|isyancı kazandı|28 ay|en çok 3/0|-
+AKIS|4|1962|destek 0|abd|TUR|hükûmet kazandı|8 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|abd|VEN|hükûmet kazandı|11 ay|en çok 3/1|-
+AKIS|4|1962|destek 0|abd|ZAF|hükûmet kazandı|11 ay|en çok 3/2|-
+AKIS|4|1962|destek 0|gerilla|AFG|berabere: donmus|35 ay|en çok 3/1|hükûmet desteği 1, cephe 0.13
+AKIS|4|1962|destek 0|gerilla|BOL|isyancı kazandı|54 ay|en çok 1/1|-
+AKIS|4|1962|destek 0|gerilla|CHL|hükûmet kazandı|14 ay|en çok 1/2|-
+AKIS|4|1962|destek 0|gerilla|CUB|berabere: donmus|24 ay|en çok 1/0|isyancı desteği 1, hükûmet desteği 0, cephe 0.13
+AKIS|4|1962|destek 0|gerilla|ETH|hükûmet kazandı|15 ay|en çok 1/3|-
+AKIS|4|1962|destek 0|gerilla|IDN|hükûmet kazandı|20 ay|en çok 3/1|-
+AKIS|4|1962|destek 0|gerilla|IRN|hükûmet kazandı|13 ay|en çok 1/2|-
+AKIS|4|1962|destek 0|gerilla|IRQ|hükûmet kazandı|26 ay|en çok 1/3|-
+AKIS|4|1962|destek 0|gerilla|JOR|hükûmet kazandı|28 ay|en çok 1/3|-
+AKIS|4|1962|destek 0|gerilla|LBY|hükûmet kazandı|21 ay|en çok 1/3|-
+AKIS|4|1962|destek 0|gerilla|LKA|hükûmet kazandı|20 ay|en çok 3/3|-
+AKIS|4|1962|destek 0|gerilla|MMR|hükûmet kazandı|21 ay|en çok 2/1|-
+AKIS|4|1962|destek 0|gerilla|OMN|hükûmet kazandı|35 ay|en çok 1/3|-
+AKIS|4|1962|destek 0|gerilla|PAK|hükûmet kazandı|11 ay|en çok 3/2|-
+AKIS|4|1962|destek 0|gerilla|PHL|hükûmet kazandı|14 ay|en çok 3/2|-
+AKIS|4|1962|destek 0|gerilla|SAU|hükûmet kazandı|22 ay|en çok 1/3|-
+AKIS|4|1962|destek 0|gerilla|SDN|isyancı kazandı|35 ay|en çok 1/0|-
+AKIS|4|1962|destek 0|gerilla|TUR|hükûmet kazandı|15 ay|en çok 1/3|-
+AKIS|4|1962|destek 0|gerilla|VEN|hükûmet kazandı|13 ay|en çok 1/2|-
+AKIS|4|1962|destek 0|gerilla|ZAF|hükûmet kazandı|13 ay|en çok 1/2|-
+AKIS|4|1962|destek 3|abd|AFG|hükûmet kazandı|7 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|BOL|hükûmet kazandı|11 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|CHL|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|CUB|hükûmet kazandı|16 ay|en çok 4/3|-
+AKIS|4|1962|destek 3|abd|ETH|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|IDN|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|IRN|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|IRQ|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|JOR|hükûmet kazandı|13 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|LBY|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|LKA|hükûmet kazandı|7 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|MMR|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|OMN|hükûmet kazandı|7 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|PAK|hükûmet kazandı|4 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|PHL|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|SAU|hükûmet kazandı|6 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|SDN|hükûmet kazandı|9 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|TUR|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|VEN|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|abd|ZAF|hükûmet kazandı|5 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|gerilla|AFG|isyancı kazandı|44 ay|en çok 3/4|-
+AKIS|4|1962|destek 3|gerilla|BOL|isyancı kazandı|45 ay|en çok 3/4|-
+AKIS|4|1962|destek 3|gerilla|CHL|berabere: donmus|27 ay|en çok 3/3|cephe 0.29
+AKIS|4|1962|destek 3|gerilla|CUB|isyancı kazandı|32 ay|en çok 3/0|-
+AKIS|4|1962|destek 3|gerilla|ETH|berabere: bolunme|45 ay|en çok 3/4|-
+AKIS|4|1962|destek 3|gerilla|IDN|berabere: bolunme|29 ay|en çok 3/3|-
+AKIS|4|1962|destek 3|gerilla|IRN|berabere: donmus|27 ay|en çok 3/3|cephe 0.18
+AKIS|4|1962|destek 3|gerilla|IRQ|berabere: bolunme|22 ay|en çok 3/4|-
+AKIS|4|1962|destek 3|gerilla|JOR|berabere: donmus|54 ay|en çok 3/4|cephe 0.84
+AKIS|4|1962|destek 3|gerilla|LBY|isyancı kazandı|56 ay|en çok 3/4|-
+AKIS|4|1962|destek 3|gerilla|LKA|berabere: bolunme|27 ay|en çok 3/4|-
+AKIS|4|1962|destek 3|gerilla|MMR|isyancı kazandı|39 ay|en çok 3/1|-
+AKIS|4|1962|destek 3|gerilla|OMN|isyancı kazandı|52 ay|en çok 3/4|-
+AKIS|4|1962|destek 3|gerilla|PAK|berabere: donmus|41 ay|en çok 3/3|cephe 0.18
+AKIS|4|1962|destek 3|gerilla|PHL|berabere: donmus|27 ay|en çok 3/3|cephe 0.27
+AKIS|4|1962|destek 3|gerilla|SAU|berabere: bolunme|36 ay|en çok 3/4|-
+AKIS|4|1962|destek 3|gerilla|SDN|isyancı kazandı|23 ay|en çok 3/1|-
+AKIS|4|1962|destek 3|gerilla|TUR|hükûmet kazandı|80 ay|en çok 3/4|-
+AKIS|4|1962|destek 3|gerilla|VEN|berabere: donmus|27 ay|en çok 3/3|cephe 0.25
+AKIS|4|1962|destek 3|gerilla|ZAF|berabere: bolunme|37 ay|en çok 3/3|-
+SAY|1|baris|Mayıs 1992|Kuzey Vietnam (VDC) iç savaşı (ABD destekli direniş)|berabere: ortak|70 ay|ayrı bölge yok, isyancı desteği 2, hükûmet desteği 0
+SAY|2|baris|Ocak 1993|Kuzey Vietnam (VDC) iç savaşı (ABD destekli direniş)|isyancı kazandı|60 ay|ayrı bölge yok, hükûmet desteği 2, cephe 0.96
+SAY|2|pasif|Ağustos 1995|Kuzey Vietnam (VDC) iç savaşı (ABD destekli direniş)|isyancı kazandı|49 ay|ayrı bölge yok, isyancı desteği 2, hükûmet desteği 1, cephe 0.94
+SAY|2|pasif|Temmuz 1991|Kuzey Vietnam (VDC) iç savaşı (ABD destekli direniş)|berabere: donmus|25 ay|ayrı bölge yok, isyancı desteği 2, hükûmet desteği 1, cephe 0.27
+SAY|4|baris|Şubat 1991|Kuzey Vietnam (VDC) iç savaşı (ABD destekli direniş)|berabere: ortak|116 ay|ayrı bölge yok, isyancı desteği 0, hükûmet desteği 2
+SAY|5|toprak|Nisan 1984|Kuzey Vietnam (VDC) iç savaşı (ABD destekli direniş)|hükûmet kazandı|45 ay|ayrı bölge yok, isyancı desteği 2, hükûmet desteği 0, cephe 0.06
+SAY|5|toprak|Nisan 1987|Kuzey Vietnam (VDC) iç savaşı (ABD destekli direniş)|hükûmet kazandı|23 ay|ayrı bölge yok, isyancı desteği 1, hükûmet desteği 0, cephe 0.03

@@ -70,7 +70,7 @@
   // ---------- Bizim ona ihtiyacımız ----------
   N.ourParts = function (s, id) {
     if (N.out(s, id)) return []; var t = T(), c = s.countries[id], P = [], add = function (x, v) { if (v >= 0.5) P.push([x, CW.round(v, 1)]); };
-    var g = L.good(s, id), z = CW.Supply ? CW.Supply.view(s) : [], hit = z.filter(function (q) { return q.g > 0.02 && (q.k === g || L.RES[q.k] && L.RES[q.k][id] && L.RES[q.k][id] <= CW.year(s.t)); })[0];
+    var g = L.good(s, id), z = CW.Supply ? CW.Supply.view(s) : [], hit = z.filter(function (q) { return q.g > 0.02 && (q.k === g || L.RES[q.k] && L.res(s, q.k, id) && L.res(s, q.k, id) <= CW.year(s.t)); })[0];
     if (hit) add('eksik malımızı satıyor: ' + low(hit.name), Math.min(t.goodMax, t.good + hit.g * t.goodK));
     var res = s.econ.res && s.econ.res[g]; if (res && res.by && res.by[id] > 0) { var tot = (res.own || 0) + CW.sum(Object.values(res.by)) + (res.buy || 0), sh = res.by[id] / Math.max(1e-6, tot); if (sh >= 0.05) add(up1(L.GOODS[g]) + ' ihtiyacımızın %' + CW.fmt(sh * 100) + ' kadarı ondan geliyor', Math.min(t.goodMax, sh * 100)); }
     var nb = CW.neighbors(s, id); if (nb.indexOf('SU') >= 0) add('sınır komşumuz', t.border); else if (c.region === 'americas') add('ABD\'nin yakınında', t.usNear); else if (nb.some(function (x) { return s.countries[x] && s.countries[x].alive && Dp.westPacts(s, x).length; }) && !Dp.westPacts(s, id).length) add('Batı paktının komşusu', t.pactNear);

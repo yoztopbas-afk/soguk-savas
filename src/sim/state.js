@@ -99,7 +99,7 @@
     s.events = { fired: {}, sched: [], timed: [] };
     s.chron = [];
     // Başlangıç savaşları
-    CW.Military.initWars(s);
+    CW.Military.initWars(s); if (CW.Land) CW.Land.start(s); // V0.11.4: 1953'te başkasının yönettiği yerler
     CW.hist(s, 'Stalin 5 Mart 1953\'te öldü. ' + s.chars[s.leaderId].name + ' iktidar mücadelesinde öne çıktı.', 3, 'politics');
     // Başlangıç haberleri (tarihsel bağlam; Mart 1953)
     CW.news(s, 'Kore\'de cephe hattı 38. paralel çevresinde donmuş durumda; Panmunjom\'da ateşkes görüşmeleri sürüyor', { su: 'Kore halkı emperyalist saldırganlığa direniyor.', west: 'BM kuvvetleri cephede tutunuyor; esir takası tartışılıyor.', nam: 'Hindistan ateşkes için arabuluculuk öneriyor.' }, 2, 'military');
@@ -115,6 +115,7 @@
     if (CW.Leaders) Object.values(s.countries).forEach(function (c) { CW.Leaders.ensureProfile(s, c); });
     if (CW.Statesmanship) { CW.Statesmanship.init(s); Object.values(s.countries).forEach(function (c) { CW.Statesmanship.persona(s, c); }); }
     if (CW.Know) { CW.Know.seed(s); CW.Know.month(s); } // V0.9: KGB istasyonları ve ilk raporlar
+    if (CW.Surge) CW.Surge.init(s); // V0.11.4: ilk ayın yakınlaşmaları da sayılsın diye başlangıç durumu burada kaydedilir
     if (CW.KGB) CW.KGB.init(s); // V0.9: KGB politikası, programlar, CIA
     CW.Economy.computeBudget(s);
     CW.Politics.recalc(s);
@@ -173,6 +174,7 @@
   CW.neighbors = function (s, id) { // ülke düzeyinde komşular
     var set = {}, c = s.countries[id]; if (!c) return [];
     c.terr.forEach(function (t) { var md = CW.MAPIDX && CW.MAPIDX[t]; if (!md) return; md.n.forEach(function (n2) { var o = s.terr[n2]; if (o && o !== id) set[o] = 1; }); });
+    if (s.land) CW.Land.near(s, id, set); // V0.11.4: bölge sahipliğinden doğan komşuluk
     return Object.keys(set);
   };
   CW.buildMapIndex = function () { if (CW.MAPIDX || !CW.MAPDATA) return; CW.MAPIDX = {}; CW.MAPDATA.t.forEach(function (t) { CW.MAPIDX[t.id] = t; }); };

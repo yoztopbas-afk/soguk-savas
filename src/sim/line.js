@@ -47,6 +47,7 @@
     rule('stalin', 'din karşıtı baskı', L.religion === 0 ? 4 : 0);
     add('stalin', 'üst düzey tutuklamalar', Math.min(12, arrests * 5));
     add('stalin', 'müttefiklerde güç kullanımı', Math.min(8, crush * 4));
+    add('stalin', 'cumhuriyet statüsünün zorla kaldırılması', CW.Merge.line(s));
     add('stalin', 'Stalin\'in reddedilmesi', des ? -26 : par ? -8 : 0);
     add('stalin', 'liderin sert görüşü', Math.max(0, -l.reform) * 14);
     rule('kolektif', 'önderlik: ' + law('leadership'), [30, 4, 0][L.leadership]); // baskın genel sekreter kurul yönetimi değildir: asıl puanı Stalinist çizgiye gider

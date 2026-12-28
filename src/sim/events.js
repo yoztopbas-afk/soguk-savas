@@ -434,7 +434,7 @@
   };
   var EM_ANNEX = function (r) { return r.how === 'annex' || (r.econ && r.econ.how === 'annex'); };
   Ev.secede = function (s, rid, how) {
-    var r = s.reps[rid]; r.status = 'left';
+    var r = s.reps[rid]; if (r.rus) CW.Merge.restore(s, r); r.status = 'left';
     var terrs = r.terrs || [r.terr];
     // V0.5.1: sonradan katılan ülke ayrılırsa eski devlet (bölgesi, adı, liderleri) yeniden kurulur; ekonomisi zaten ayrı hesapta olduğu için Birlik sermayesi düşülmez
     if (r.econ && s.countries[rid]) {
@@ -442,7 +442,7 @@
       o.flags = o.flags || {}; o.flags.newState = s.t; o.flags.stSince = s.t; o.govSince = s.t; if (o.ldr) o.ldr.idx = 99; if (o.cp) { o.cp.str *= 0.5; o.cp.org *= 0.5; }
       s.rel[rid] = s.rel[rid] || {}; s.rel[rid].SU = { trust: -40 + r.trust / 3, econ: 10, mil: 0, threat: 60 }; s.rel[rid].USA = s.rel[rid].USA || { trust: 30, econ: 10, mil: 0, threat: 5 };
       terrs.forEach(function (t) { s.terr[t] = rid; o.terr.push(t); s.countries.SU.terr = s.countries.SU.terr.filter(function (x) { return x !== t; }); });
-      if (s.orgs.UN && s.orgs.UN.members.indexOf(rid) < 0) s.orgs.UN.members.push(rid);
+      CW.Land.follow(s, 'SU', rid, null, rid); if (s.orgs.UN && s.orgs.UN.members.indexOf(rid) < 0) s.orgs.UN.members.push(rid);
       s.flags.secessions = (s.flags.secessions || 0) + 1;
       CW.remember(s, rid, 'SU', 'occupation', EM_ANNEX(r) ? -40 : -15, 'Sovyet egemenliği dönemi');
       Object.values(s.reps).forEach(function (x) { if (x.status === 'member' && !/^R_/.test(x.id)) x.nat += 6; });
@@ -454,7 +454,7 @@
     var c = { id: id, name: r.name.replace(/ SSC$/, '').replace('RSFSR — ', ''), terr: [], region: /KAZ|UZB|TKM|KGZ|TJK|R_/.test(rid) ? 'asia' : (/GEO|ARM|AZE/.test(rid) ? 'mideast' : 'europe'), gov: 'democracy', eco: -0.1, gdp: CW.sum(['agri', 'energy', 'heavy', 'consumer'], function (k) { return r.w[k] * s.econ.sec[k].out; }) * 3.8, pop: r.pop, mil: r.pop / 10, stab: 0.5, suStatus: 'none', leader: 'Ulusal hükümet', g: 0.02, left: 0.2, debt: 0, bases: [], flags: { newState: s.t }, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
     s.countries[id] = c; s.rel[id] = { SU: { trust: -10 + r.trust / 3, econ: 40, mil: 0, threat: 30 }, USA: { trust: 20, econ: 10, mil: 0, threat: 5 } };
     terrs.forEach(function (t) { s.terr[t] = id; c.terr.push(t); s.countries.SU.terr = s.countries.SU.terr.filter(function (x) { return x !== t; }); });
-    var shareGDP = c.gdp / 3.8 / s.econ.gdp;
+    CW.Land.follow(s, 'SU', id, null, rid); var shareGDP = c.gdp / 3.8 / s.econ.gdp;
     CW.SECTORS.forEach(function (k) { s.econ.sec[k].K *= 1 - shareGDP * 0.9; });
     s.orgs.UN.members.push(id);
     s.flags.secessions = (s.flags.secessions || 0) + 1;

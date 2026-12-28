@@ -31,7 +31,7 @@
   R.seedRivals = function (s, only) {
     Object.keys(R.AGENDA).forEach(function (a) { var r = R.AGENDA[a].r || {}; Object.keys(r).forEach(function (b) { if (only && a !== only && b !== only) return; if (!real(s, a) || !real(s, b)) return; var k = pk(a, b); s.pairs[k] = Math.max(s.pairs[k] || 0, r[b]); if (CW.Ties) CW.Ties.ensure(s, a, b); }); });
   };
-  var TN = { PSE: 'Batı Şeria', BGD: 'Doğu Pakistan', ERI: 'Eritre', NAM: 'Namibya', NCY: 'Kuzey Kıbrıs', FLK: 'Falkland Adaları', ESH: 'Batı Sahra' };
+  var TN = { PSE: 'Batı Şeria', BGD: 'Doğu Pakistan', ERI: 'Eritre', NAM: 'Namibya', NCY: 'Kuzey Kıbrıs', FLK: 'Falkland Adaları', ESH: 'Batı Sahra', SVK: 'Slovakya', CZE: 'Çekya', SVN: 'Slovenya', HRV: 'Hırvatistan', BIH: 'Bosna-Hersek', SRB: 'Sırbistan', MNE: 'Karadağ', MKD: 'Makedonya', XKX: 'Kosova', PNG: 'Papua Yeni Gine', PRI: 'Porto Riko', GRL: 'Grönland', SSD: 'Güney Sudan', SML: 'Somaliland', KRM: 'Kırım', VNN: 'Kuzey Vietnam' };
   R.terrName = function (s, t) { return TN[t] || (s.colonies[t] ? s.colonies[t].name : CW.cname(s, t)); };
   // Kazanan kendi toprağını "işgal" edemez: tartışmalı kesim zaten onunsa rakibin sınır kesimini alır
   var WON = { 'EGY|ISR': 'Necef', 'SYR|ISR': 'Yukarı Celile', 'ETH|SOM': 'Hargeisa çevresi', 'DZA|MAR': 'Figuig' };
@@ -88,15 +88,18 @@
   // Etkenler: stratejik önem (ilişki, ittifak, güvenlik garantisi), ekonomik çıkar (ticaret), rakip gücün faaliyeti, başarı ihtimali,
   // lojistik (aynı bölge), iç kamuoyu (savaş yorgunluğu), süren savaşlar, savaş deneyimi, nükleer tırmanma riski.
   R.POWERS = ['GBR', 'FRA', 'CHN'];
+  // V0.11.4: silahlı hareketin devletler arası ilişkisi yoktur; komünist gerillaya yalnız oyuncu destek verebiliyordu. Komünist yönetimli güç aynı ideolojideki harekete yakındır;
+  // hükûmete güvensizliği bunu artırır; dostluğu, uzaklık, savaş yorgunluğu, kötü savaş deneyimi ve süren savaşları keser (değer Ties.trust / 25 ile aynı ölçekte).
+  R.kin = function (s, X, mov, gov) { return X.gov === 'communist' && mov.gov === 'communist' ? CW.TUNE.land.ic.yakin + Math.max(0, -CW.Ties.trust(s, X.id, gov)) / 25 : 0; };
   R.ext = function (s, w, ratio) {
     w.ext = w.ext || {};
     var cands = R.POWERS.concat(Object.keys((s.rpow || {}).reg || {})).filter(function (id, i, a) { return a.indexOf(id) === i && real(s, id) && w.a.indexOf(id) < 0 && w.b.indexOf(id) < 0; });
     cands.forEach(function (id) {
-      var X = s.countries[id], best = 0, side = 0;
+      var X = s.countries[id], best = 0, side = 0, kin = 0;
       [1, -1].forEach(function (sd) {
         var mine = sd > 0 ? w.a : w.b, them = sd > 0 ? w.b : w.a;
         var v = 0;
-        mine.forEach(function (m) { if (!s.countries[m] || m === 'SU' || m === 'USA') return; v += CW.Ties.trust(s, id, m) / 25 + (CW.Diplomacy.hasGuarantee && CW.Diplomacy.hasGuarantee(s, id, m) ? 2 : 0) + (CW.Ties.get(s, id, m) ? CW.Ties.get(s, id, m).trade / 40 : 0) + (s.colonies[m] && s.colonies[m].owner === id ? 3 : 0); });
+        mine.forEach(function (m) { if (!s.countries[m] || m === 'SU' || m === 'USA') return; if (sd > 0 && m === w.insurgent && !real(s, m)) v += kin = R.kin(s, X, s.countries[m], w.b[0]); v += CW.Ties.trust(s, id, m) / 25 + (CW.Diplomacy.hasGuarantee && CW.Diplomacy.hasGuarantee(s, id, m) ? 2 : 0) + (CW.Ties.get(s, id, m) ? CW.Ties.get(s, id, m).trade / 40 : 0) + (s.colonies[m] && s.colonies[m].owner === id ? 3 : 0); });
         them.forEach(function (m) { v += (s.pairs[pk(id, m)] || 0) / 30; });
         if (w.colTerr && s.colonies[w.colTerr] && s.colonies[w.colTerr].owner === id) v -= 10; // kendi sömürge savaşı ayrı
         if (v > best) { best = v; side = sd; }
@@ -106,6 +109,7 @@
       if (!side) best = 0;
       var tgt = Math.round(CW.clamp(best * near - busy * 1.5 - wwv * 2 + exp + (w.suSide && w.suLevel >= 5 && id !== 'CHN' ? -1 : 0), 0, 5)); // nükleer tırmanma riski: SSCB doğrudan varsa çekinir
       if (tgt >= 5 && X.mil < 20) tgt = 4;
+      if (kin && side > 0) tgt = Math.min(tgt, CW.TUNE.land.ic.yakinMax);
       var cur = w.ext[id] || { side: 0, lvl: 0 };
       if (!tgt && !cur.lvl) return;
       if (!side && cur.lvl) { cur.lvl = Math.max(0, cur.lvl - 1); if (!cur.lvl) delete w.ext[id]; else w.ext[id] = cur; return; }
@@ -134,29 +138,36 @@
   // İşgalin bedeli: kazanana işgal maliyeti ve direniş, kaybedene ekonomik kayıp ve intikam duygusu; tanınma zamanla değişir.
   R.afterWar = function (s, w, res, moved) {
     R.learn(s, w, res);
-    if (w.type !== 'interstate' || w.insurgent || res === 'ceasefire') return;
-    var win = res === 'A' ? w.a[0] : w.b[0], lose = res === 'A' ? w.b[0] : w.a[0]; if (!real(s, win) || !real(s, lose) || win === 'SU' || lose === 'SU' || win === 'USA' || lose === 'USA') return;
+    if (w.type !== 'interstate' || w.insurgent || w.goal === 'annex' || res === 'ceasefire' && !(moved || []).length) return;
+    var win = res === 'A' ? w.a[0] : res === 'B' ? w.b[0] : moved[0][1], lose = win === w.a[0] ? w.b[0] : w.a[0]; if (!real(s, win) || !real(s, lose) || win === 'SU' || lose === 'SU' || win === 'USA' || lose === 'USA') return;
     s.occ = s.occ || [];
     var zone = s.occ.some(function (o) { return !o.done && o.by === lose && o.from === win; }) ? null : R.gain(win, lose); // önce kendi kaybettiğini geri alır
-    (moved || []).forEach(function (p) { s.occ.push({ id: CW.uid(s, 'oc'), by: p[1], from: p[0] && s.countries[lose] ? lose : null, terr: p[0], name: R.terrName(s, p[0]), t: s.t, rec: 0, war: w.id }); });
-    if (!(moved || []).length && zone && !s.occ.some(function (o) { return o.by === win && o.from === lose && o.name === zone && !o.done; })) {
-      s.occ.push({ id: CW.uid(s, 'oc'), by: win, from: lose, terr: null, name: zone, t: s.t, rec: 0, war: w.id });
-      var L = s.countries[lose]; L.gdp *= 0.97; L.stab = Math.max(0.05, L.stab - 0.05);
+    (moved || []).forEach(function (p) { var rg = CW.Land.reg(p[0]); if (p[2] === 'geri' || rg && !CW.Land.at(s, p[0])) return; var o = { id: CW.uid(s, 'oc'), by: p[1], from: p[0] && s.countries[lose] ? lose : null, terr: rg ? null : p[0], name: CW.Land.name(s, p[0]), t: s.t, rec: 0, war: w.id }; if (rg) { o.r = [p[0]]; Object.keys(CW.Land.ZONE).forEach(function (z) { if (CW.Land.ZONE[z].indexOf(p[0]) >= 0) o.name = z; }); s.countries[lose].stab = Math.max(0.05, s.countries[lose].stab - 0.05); } s.occ.push(o); });
+    if (!(moved || []).length && res !== 'ceasefire' && zone && !s.occ.some(function (o) { return o.by === win && o.from === lose && o.name === zone && !o.done; })) {
+      // V0.11.4: kesimin bölge kodu varsa bölge el değiştirir (nüfusu ve üretimiyle); kodu yoksa kaybedilen üretim işgal kaydında bekler, iadede döner
+      var L = s.countries[lose], rg = (CW.Land.ZONE[zone] || []).filter(function (r) { return CW.Land.owner(s, r) === lose; }), oc = { id: CW.uid(s, 'oc'), by: win, from: lose, terr: null, name: zone, t: s.t, rec: 0, war: w.id };
+      if (rg.length) { oc.r = rg; rg.forEach(function (r) { CW.Land.move(s, r, win, { st: 'isgal', why: w.name, quiet: true }); }); } else { oc.hg = L.gdp * 0.03; L.gdp -= oc.hg; }
+      s.occ.push(oc); L.stab = Math.max(0.05, L.stab - 0.05);
       CW.hist(s, CW.cname(s, win) + ' ' + CW.ek(zone, 'i') + ' işgal etti (' + CW.cname(s, lose) + ').', 2, 'world');
     }
+    if (res === 'ceasefire') return;
     // Bir önceki işgali geri alma: kaybeden, işgalciyi yenerse bölgesini geri kazanır (ör. Mısır Sina'yı)
     s.occ.forEach(function (o) { if (!o.done && o.by === lose && o.from === win) { R.endOcc(s, o, 'savaşla geri alındı'); } });
   };
   R.endOcc = function (s, o, how) {
     o.done = s.t; o.how = how;
-    if (o.terr && s.terr[o.terr] === o.by && real(s, o.from)) CW.Military.transfer(s, o.terr, o.from, how);
+    // V0.11.4: tanınan işgal ilhaka döner, bitmeyen işgal bölgeyi nüfusu ve üretimiyle geri verir
+    var ps = (o.r || []).concat(o.terr ? [o.terr] : []).filter(function (p) { return CW.Land.owner(s, p) === o.by; });
+    if (how === 'tanındı') { ps.forEach(function (p) { var e = CW.Land.at(s, p); if (e && e.st === 'isgal') CW.Land.stage(s, p, 'ilhak'); }); if (!ps.length) (o.r || []).forEach(function (p) { CW.Land.move(s, p, o.by, { st: 'ilhak', why: how, quiet: true }); }); } else if (real(s, o.from)) ps.forEach(function (p) { CW.Land.move(s, p, o.from, { st: 'butun', why: how, quiet: !!o.r }); });
+    if (o.hg) { var H = s.countries[how === 'tanındı' ? o.by : o.from]; if (H) H.gdp += o.hg; o.hg = 0; }
     var k = pk(o.by, o.from); if (how !== 'tanındı') s.pairs[k] = Math.max(0, (s.pairs[k] || 0) - 25); else s.pairs[k] = Math.max(0, (s.pairs[k] || 0) - 15);
     CW.hist(s, o.name + ': ' + (how === 'tanındı' ? CW.cname(s, o.by) + ' yönetimi tanındı' : CW.ek(CW.cname(s, o.from), 'e') + ' iade edildi (' + how + ')') + '.', 2, 'world');
   };
   R.monthOcc = function (s) {
     (s.occ || []).forEach(function (o) {
       if (o.done) return; var B = s.countries[o.by], F = s.countries[o.from];
-      if (!B || !B.alive || !F || !F.alive) { o.done = s.t; return; }
+      if (!B || !B.alive || !F || !F.alive) { o.done = s.t; var H = B && B.alive ? B : F && F.alive ? F : null; if (o.hg && H) { H.gdp += o.hg; o.hg = 0; } return; }
+      if ((o.r || o.terr) && !o.old && !(o.r || []).concat(o.terr ? [o.terr] : []).some(function (p) { return CW.Land.owner(s, p) === o.by; })) { o.done = s.t; o.how = 'el değiştirdi'; return; }
       var k = pk(o.by, o.from); s.pairs[k] = Math.max(s.pairs[k] || 0, 55 - o.rec * 30); // intikam duygusu
       B.stab = Math.max(0.05, B.stab - 0.0008); // işgal maliyeti ve direniş
       // Tanınma: işgalcinin büyük güç desteği ile kaybedenin zayıflığı; yüksek egemenlikli kaybeden tanımaya direnir

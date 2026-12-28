@@ -12,7 +12,7 @@
       var monthly = c.from === 'SU' ? 0.15 : CW.TUNE.dip.foreignArmsMonthly;
       return duration > 0 ? CW.clamp((c.delivered || 0) / (monthly * duration), 0, 1) : 0;
     }
-    if (['tech','concession','territory','ceasefire','neutrality','org_join','reduce_presence','armscontrol','status'].indexOf(c.type) >= 0) return c.executed ? 1 : 0;
+    if (['tech','concession','territory','payment','ceasefire','neutrality','org_join','reduce_presence','armscontrol','status'].indexOf(c.type) >= 0) return c.executed ? 1 : 0;
     return duration > 0 ? CW.clamp((c.appliedMonths || 0) / duration, 0, 1) * (c.type==='org_maintain'&&c.newCoverageRatio!==undefined?c.newCoverageRatio:1) : 0;
   };
   D.TYPES.org_maintain = 'Kuruluş üyeliğini sürdürme';
@@ -133,7 +133,8 @@
     if(c.type==='base'&&f&&D.neutral(f))return 'Ev sahibi tarafsızlık yükümlülüğü taşıyor';
     var host=['base','port'].indexOf(c.type)>=0?f:['mil_aid','security_guarantee'].indexOf(c.type)>=0?x:null,partner=host===f?c.to:c.from;
     if(host&&host.milRestricted&&host.milRestricted[partner])return 'Yürürlükteki anlaşma bu askerî işbirliğini sınırlandırıyor';
-    if(c.type==='territory'&&s.terr[c.terr]!==c.from)return 'Devredilecek bölge artık yükümlü devlette değil';
+    if(c.type==='payment'&&c.from==='SU'&&s.econ.reserves<c.amt)return 'Döviz yetmediği için ödeme yapılamadı';
+    if(c.type==='territory'&&CW.Land.owner(s,c.terr)!==c.from&&CW.Land.owner(s,c.terr)!==c.to)return 'Devredilecek bölge artık yükümlü devlette değil';
     if(c.type==='concession'&&D.concDone(s,c))return 'Taviz başka bir yoldan zaten verilmiş';
     return null;
   };

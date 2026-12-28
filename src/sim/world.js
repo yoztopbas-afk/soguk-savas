@@ -319,8 +319,7 @@
       g: 0.035, left: left, from: col.owner, sov: armed ? 0.88 : 0.75, debt: 0, bases: [], flags: { newState: s.t }, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
     terrs.forEach(function (x) {
       if (s.terr[x] !== col.owner && x !== t) return;
-      var md = CW.MAPIDX[x]; var share = md ? md.a : 100;
-      c.gdp += 0.0012 * share + 0.3; c.pop += 0.003 * share + 0.4;
+      if (CW.Land) CW.Land.keep(s, x, col.owner); var q = CW.Land.col(s, x); c.gdp += q.gdp; c.pop += q.pop; // V0.11.4: elden çıkmış bölgenin payı yeni devlete yazılmaz
       s.terr[x] = id; c.terr.push(x); if (owner) owner.terr = owner.terr.filter(function (y) { return y !== x; }); delete s.colonies[x];
     });
     if (owner) { owner.gdp *= 0.995; }

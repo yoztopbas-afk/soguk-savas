@@ -145,7 +145,7 @@
     U.close(); $('review').hidden = true; U.until = { m: Pc.mark(s), n: 0, t: s.t }; U.auto = setInterval(U.untilStep, 300); U.renderTop();
   };
   U.untilStep = function () {
-    var u = U.until, s = U.s; if (!u || $('modal').classList.contains('open')) return;
+    var u = U.until, s = U.s; if (!u || $('modal').classList.contains('open') || CW.Stall.busy(s)) return;
     U.advance(); if (U.s !== s || s.phase !== 'play') return U.stopAuto();
     var R = Pc.why(s, u.m), n = s.t - u.t; if (!R.length && n < Pc.MAX && U.auto) return;
     if (!U.auto && U.momAuto) { U.momAuto = false; R.push({ k: 'mom', txt: 'Büyük bir an yaşandı' }); } // sahne kapanınca kendiliğinden sürmez

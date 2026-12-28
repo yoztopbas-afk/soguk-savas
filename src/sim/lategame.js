@@ -32,7 +32,8 @@
     var age = LG.avgAge(s);
     if (yr >= 1965 && age > 67 && (!s.flags.geroCd || s.t > s.flags.geroCd) && CW.chance(s, T.pGero)) { s.flags.geroCd = s.t + 60; CW.Events.queue(s, 'generation_change'); }
     // Durgunluk tartışması
-    if (yr >= 1968 && L.g5 < 0.025 && (!s.flags.stagCd || s.t > s.flags.stagCd) && CW.chance(s, T.pStag)) { s.flags.stagCd = s.t + 72; CW.Events.queue(s, 'stagnation_debate'); }
+    if (yr >= 1968 && L.g5 < 0.025 && (!s.flags.stagCd || s.t > s.flags.stagCd) && CW.chance(s, T.pStag) && !(CW.Stall && (CW.Stall.recent(s) || s.flags.stallQ !== undefined || CW.Stall.ripe(s)))) { s.flags.stagCd = s.t + 72; CW.Events.queue(s, 'stagnation_debate'); }
+    if (CW.Stall) CW.Stall.month(s); // V0.11.4: üç yıl büyümeyen ekonomide tek dosya; eski tartışma o sırada açılmaz
     // Alkolizm ve sağlık
     if (yr >= 1972 && !s.flags.alcohol && e.ls < 2.2 && L.g5 < 0.035 && CW.chance(s, T.pAlcohol)) { s.flags.alcohol = s.t; CW.Events.queue(s, 'alcohol_crisis'); }
     // Batı kredileri

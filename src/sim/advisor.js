@@ -29,7 +29,7 @@
     if (s.crisis) add(3, 'Süper güç krizi: ' + s.crisis.name + ' (seviye ' + s.crisis.level + '/5)', 'Alarm yüksekken kaza riski artar.', ['Kriz dosyasında KGB tahminine ve olasılıklara bakın', 'Gizli kanal ya da uzlaşma paketi'], 'military');
     else if (s.tension > 72 && !(CW.Warn && CW.Warn.active(s).some(function (w) { return w.k === 'dip:tension'; }))) add(2, 'Uluslararası gerilim yüksek (' + f0(s.tension) + ')', 'Yüksek gerilim kriz ve silahlanma yarışı ihtimalini artırır.', ['Zirve ya da silah sınırlama', 'Tehditkâr eylemlerden kaçının'], 'military');
     if (CW.Real && s.westEst && s.westEst.burden > 0.045) add(1, 'Batı dış yükümüzü ağır görüyor (GSYH\'nin %' + CW.ek(CW.fmt(s.westEst.burden * 100, 1), 'si') + ')', 'Washington bizi silahlanma yarışıyla yormaya yönelebilir.', ['Müttefik yükünü gözden geçirin', 'Silah sınırlama'], 'intel');
-    if (e.ceil && e.catchRatio > e.ceil) add(1, 'Kişi başı gelir sistemin tavanını aştı', 'Verimlilik geriliyor; tavan reformla ya da bilgisayarlaşmayla yükselir.', ['Ekonomik reform', 'Bilgisayar ve otomasyon projeleri'], 'economy');
+    if (e.ceil && CW.Economy.peakNow(s) > e.ceil) add(1, 'Kişi başı gelir sistemin tavanını aştı', 'ABD\'nin ulaştığı en yüksek düzeye göre ' + f0(CW.Economy.peakNow(s) * 100) + ', tavan ' + f0(e.ceil * 100) + '. Verimlilik geriliyor; tavan reformla ya da bilgisayarlaşmayla yükselir.', ['Ekonomik reform', 'Bilgisayar ve otomasyon projeleri'], 'economy');
     if (!out.length) add(0, 'Acil bir sorun yok', 'Durum dengeli; uzun vadeli hedeflere zaman ayırabilirsiniz.', ['Bilim projeleri', 'Diplomatik açılım'], null);
     out.sort(function (a, b) { return b.sev - a.sev; });
     return out.slice(0, max || 5);
@@ -68,7 +68,7 @@
         if (SP.variety > 0.0005) row('Azaltan: çeşit ve kalite eksiği (sabit fiyat, merkezî plan)', pt(SP.variety), 'neg');
         if (SP.metal > 0.0005) row('Azaltan: metal eksiği (elektronik ve ev aletleri az üretiliyor)', pt(SP.metal), 'neg');
         if (e.policy.wages > 0) row('Azaltan: ücret artışı', 'fazla parayı her ay büyütüyor', 'neg');
-        if (e.consImpR > 0.0005) row('Artıran: ithal tüketim malı', '+' + A.rub(e.consImpR / 12) + '/ay', 'pos');
+        if (e.consImpR > 0.0005) row('Artıran: ithal tüketim malı', '+' + A.rub(e.consImpR / 12) + '/ay', 'pos'); if (e.consStk > 0.005) row('Depodaki ithal tüketim malı', A.rub(e.consStk) + '; alım kesilirse birkaç ay yeter');
         if (e.cashBack > 0.0005) row('Artıran: ithal malın satışıyla geri çekilen para', '+' + A.rub(e.cashBack / 12) + '/ay', 'pos');
         if (e.policy.wages < 0) row('Artıran: ücretlerin tutulması', 'fazla parayı azaltıyor', 'pos');
         if (L.prices > 0) row('Artıran: esnek fiyatlar', CW.DATA.laws.prices.levels[L.prices], 'pos');
@@ -82,7 +82,7 @@
         if (e.energyCon < 1) row('Enerji kısıntısı', CW.pct(e.energyCon - 1), 'neg');
         if ((e.slackDrag || 0) > 0.002) row('Para darlığı: mal satılamıyor', CW.pct(-e.slackDrag), 'neg');
         if ((e.shortDrag || 0) > 0.002) row('Kıtlık: düşen çalışma isteği' + ((e.shortAcc || 0) > 1 ? ' (' + CW.fmt(e.shortAcc, 1) + ' yıldır kronik)' : ''), CW.pct(-e.shortDrag), 'neg');
-        if (e.ceil && e.catchRatio > e.ceil) row('Sistem tavanı aşıldı', 'verimlilik geriliyor', 'neg');
+        if (e.ceil && CW.Economy.peakNow(s) > e.ceil) row('Sistem tavanı aşıldı', 'ABD\'nin ulaştığı en yüksek düzeye göre ' + CW.fmt(CW.Economy.peakNow(s) * 100) + ', tavan ' + CW.fmt(e.ceil * 100), 'neg');
         if (CW.Cap.speed(s) < 1) row('Devlet aygıtı yavaşlığı', CW.pct(CW.Cap.speed(s) - 1), 'neg');
         note = 'Büyüme sermaye birikimi, iş gücü ve verimlilikten gelir; yukarıdakiler verimliliği aşağı çeken etkenlerdir.'; break;
       case 'sat':
@@ -290,7 +290,7 @@
 
   // ---------- Kavramlar sözlüğü ----------
   A.GLOSS = [
-    ['Sistemin tavanı', 'Ekonomik sistemin ABD\'ye göre kalıcı olarak ulaşabileceği kişi başı gelir düzeyi. Merkezî plan 45; piyasa reformları ve bilgisayar birikimi yükseltir. Aşılırsa verimlilik geriler.'],
+    ['Sistemin tavanı', 'Ekonomik sistemin, ABD\'nin ulaştığı en yüksek düzeye göre kalıcı olarak ulaşabileceği kişi başı gelir düzeyi. Merkezî plan 45; piyasa reformları ve bilgisayar birikimi yükseltir. Aşılırsa verimlilik geriler.'],
     ['Devlet aygıtı', 'Kararları uygulama kapasitesi. Yasalar, programlar, projeler ve savaşlar yük getirir; yük kapasiteyi aşarsa işler engellenmez, yavaşlar.'],
     ['Erken uyarı', 'Kurumların mevcut eğilimler sürerse ne olacağına dair uyarıları. Kesin bilgi değildir: süre ve güven düzeyi tahmindir. Dosyalar → Erken uyarı.'],
     ['Devlet kontrolü', 'Devletin kararlarını uygulatma ve açık muhalefeti sınırlama gücü. Düşükse raporlar güvenilmezleşir, ayaklanma riski artar.'],

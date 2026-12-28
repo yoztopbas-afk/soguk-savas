@@ -51,9 +51,12 @@
     return Gm;
   };
   // Toprağın bütün parçalarını saran kutu (derece)
+  // Toprağın ya da kayıtlı bölgenin parçaları ve yazı/işaret noktası
+  Gm.of = function (t) { return Gm.TP[t] || (Gm.RP[t] !== undefined ? [Gm.RP[t]] : []); };
+  Gm.at0 = function (t) { if (Gm.anc[t]) return Gm.anc[t]; var i = Gm.RP[t]; return i === undefined ? null : { lon: Gm.PC[i].lon, lat: Gm.PC[i].lat, a: Gm.PC[i].a }; };
   Gm.box = function (t) {
     var a = 999, b = 999, c = -999, d = -999;
-    (Gm.TP[t] || []).forEach(function (i) { Gm.PC[i].polys.forEach(function (P) { a = Math.min(a, P.b[0]); b = Math.min(b, P.b[1]); c = Math.max(c, P.b[2]); d = Math.max(d, P.b[3]); }); });
+    Gm.of(t).forEach(function (i) { Gm.PC[i].polys.forEach(function (P) { a = Math.min(a, P.b[0]); b = Math.min(b, P.b[1]); c = Math.max(c, P.b[2]); d = Math.max(d, P.b[3]); }); });
     return [a, b, c, d];
   };
   // Üçgenler (radyan) ve her köşenin parçası. Uzun kenar bölünür; yoksa kürede düz kesik görünür.
@@ -105,8 +108,9 @@
 
   // ---------- Sahiplik ----------
   // Haritada tek ad taşıyan birim: devlet, sömürge (kendi adıyla) ya da ana ülkeden uzak Grönland
-  Gm.key = function (s, t) { var o = s.terr[t]; if (!o) return 'x:' + t; return s.colonies[t] ? 'col:' + t : t === 'GRL' && o !== 'GRL' ? 'far:' + t : o; };
-  Gm.owners = function (s) { return Gm.PC.map(function (p) { return p.t === 'x' ? 'x:' + p.i : Gm.key(s, p.t); }); };
+  // V0.11.4: başkasının elindeki bölge yeni sahibinindir; işgal altındaki ve deniz aşırı yönetilen yer kendi adıyla yazılır (sahibinin adı oraya kaymaz)
+  Gm.key = function (s, t, r) { var o = s.terr[t], e = r && CW.Land.at(s, r), q = CW.Land.at(s, t); if (e) return e.kol || e.st === 'isgal' ? 'reg:' + r : e.o; if (q && q.st === 'isgal') return 'reg:' + t; if (!o) return 'x:' + t; return s.colonies[t] ? 'col:' + t : t === 'GRL' && o !== 'GRL' ? 'far:' + t : o; };
+  Gm.owners = function (s) { return Gm.PC.map(function (p) { return p.t === 'x' ? 'x:' + p.i : Gm.key(s, p.t, p.r); }); };
 
   // ---------- Ülke adı ----------
   // Ülkenin içine sığan en büyük yazı aranır: önce ortada olması, sonra büyüklük, sonra yataylık. Yer elle yazılmaz.
@@ -179,7 +183,7 @@
   Gm.unrot = function (l, a, b) { return [(a * l.cs - b * l.sn) / l.k, a * l.sn + b * l.cs]; };
   // İşaret yeri (savaş, üs, risk): toprağın içinde; sınırdan, ülke adından ve başkentten en uzak nokta. Sabittir, yakınlaşınca oynamaz.
   Gm.spot = function (t, l, cap) {
-    var a = Gm.anc[t], b = Gm.box(t), n = 16, k = Math.cos(a.lat * RAD), P = [], O = [], i, j, best = null, ps = Gm.TP[t];
+    var a = Gm.at0(t), b = Gm.box(t), n = 16, k = Math.cos(a.lat * RAD), P = [], O = [], i, j, best = null, ps = Gm.of(t);
     for (i = -1; i <= n; i++) for (j = -1; j <= n; j++) { var x = b[0] + (b[2] - b[0]) * (i + 0.5) / n, y = b[1] + (b[3] - b[1]) * (j + 0.5) / n; (ps.some(function (q) { return Gm.inPiece(q, x, y); }) ? P : O).push([x * k, y]); }
     P.push([a.lon * k, a.lat]);
     P.forEach(function (p) {

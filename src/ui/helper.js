@@ -99,7 +99,7 @@
   var Mp = CW.Map, MC = CW.MapColor;
   Mp.MODES.risk = 'Riskler'; Mp.riskMetric = Mp.riskMetric || 'coup';
   MC.risk = function (s, tid) {
-    var owner = s.terr[tid], m = Mp.riskMetric;
+    var owner = CW.Land.owner(s, tid), m = Mp.riskMetric;
     if (owner === 'SU') { if (m !== 'secession') return '#C9B7A6'; var r = MC.repOf(s, tid); if (!r || /^R_/.test(r.id)) return '#D2CBBB'; return MC.scale3 ? MC.scale3('#E7DFCB', '#D9A05B', '#8E1F1F', A.secRisk(r)) : '#ccc'; }
     if (m === 'secession') return '#D3CFCB';
     var v = A.risk(s, owner, m); if (v === null || v === undefined) return '#D3CFCB';
@@ -115,7 +115,7 @@
   H.riskMetric = function (el) { Mp.riskMetric = el.dataset.v; Mp.recolor(); };
   U.hook('mapInfo', function (h, tid) {
     var s = U.s; if (!s || Mp.mode !== 'risk') return h;
-    var owner = s.terr[tid], v;
+    var owner = CW.Land.owner(s, tid), v;
     if (owner === 'SU') { var r = MC.repOf(s, tid); v = r && !/^R_/.test(r.id) ? A.secRisk(r) : null; } else v = Mp.riskMetric === 'secession' ? null : A.risk(s, owner, Mp.riskMetric);
     return h + '<br><span class="tl">' + A.RISK[Mp.riskMetric] + '</span> ' + (v === null || v === undefined ? 'uygulanmaz' : '%' + CW.fmt(v * 100));
   });

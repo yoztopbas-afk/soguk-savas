@@ -41,7 +41,7 @@
       ['Dünya ekonomisi', CW.World.world], ['Sovyet ekonomisi', CW.Economy.month], ['Beş yıllık plan', function (x) { if (CW.Plan) CW.Plan.month(x); }], ['İç siyaset', CW.Politics.month], ['Prezidyum hırsları', function (x) { if (CW.Ambition) CW.Ambition.month(x); }], ['Prezidyum ittifakları', function (x) { if (CW.Alliance) CW.Alliance.month(x); }], ['Moskova\'nın çizgisi', function (x) { if (CW.Line) CW.Line.month(x); if (CW.Heritage) CW.Heritage.month(x); }], ['Bilim', CW.Science.month],
       ['ABD', CW.US.month], ['Ülkeler', CW.World.countries], ['Üçüncü ülkeler', CW.World.thirdParties], ['Liderler', CW.Leaders.month], ['Lider diplomasisi', function (x) { if (CW.Statesmanship) CW.Statesmanship.month(x); }], ['Nüfuz', CW.Influence.month], ['Dünyada iç siyaset', function (x) { if (CW.Polity) CW.Polity.month(x); }], ['Rejimler ve geçişler', function (x) { if (CW.Regime) CW.Regime.month(x); }], ['Birlik', CW.Empire.month], ['Rakipler', CW.Rivals.month], ['Geç dönem', CW.Late.month], ['Büyük aktörler', CW.Powers.month], ['ABD iç siyaseti', CW.USPol.month], ['Nükleer denge', CW.Nuke.month], ['Ekonomik katmanlar', CW.Real.month], ['Sömürgeler', CW.World.colonies], ['Savaşlar', CW.Military.month],
       ['Anlaşmalar', CW.Diplomacy.monthTreaties], ['Kuruluşlar', CW.Diplomacy.monthOrgs], ['İlişki ağı', function (x) { if (CW.Ties) CW.Ties.month(x); }], ['Tarih kancaları', function (x) { if (CW.Hooks) CW.Hooks.month(x); }], ['Ülke hedefleri', function (x) { if (CW.Goals) CW.Goals.month(x); }], ['Ülke kararları', CW.Diplomacy.countryAI], ['İlişkiler', function (x) { CW.World.updateAllRelations(x, false); }],
-      ['Talepler', CW.Diplomacy.requests], ['Bilinen dünya', function (x) { if (CW.Know) CW.Know.month(x); }], ['KGB ve yabancı servisler', function (x) { if (CW.KGB) CW.KGB.month(x); }], ['Bölgesel güçler', function (x) { if (CW.Region) CW.Region.month(x); }], ['Kuruluş gündemleri', function (x) { if (CW.Orgs) CW.Orgs.month(x); }], ['Bakanlar ve iç rekabet', function (x) { if (CW.Ministers) CW.Ministers.month(x); }], ['İstihbarat', CW.Intel.month], ['Kültür', CW.Culture.month], ['Kapasite', CW.Cap.month], ['Kararların sonuçları', function (x) { if (CW.Conseq) CW.Conseq.month(x); }], ['Blok içi krizler', function (x) { if (CW.Bloc) CW.Bloc.month(x); }], ['Olaylar', CW.Events.month]
+      ['Talepler', CW.Diplomacy.requests], ['Bilinen dünya', function (x) { if (CW.Know) CW.Know.month(x); }], ['KGB ve yabancı servisler', function (x) { if (CW.KGB) CW.KGB.month(x); }], ['Bölgesel güçler', function (x) { if (CW.Region) CW.Region.month(x); }], ['Toprak', function (x) { if (CW.Land) CW.Land.month(x); }], ['Kuruluş gündemleri', function (x) { if (CW.Orgs) CW.Orgs.month(x); }], ['Bakanlar ve iç rekabet', function (x) { if (CW.Ministers) CW.Ministers.month(x); }], ['İstihbarat', CW.Intel.month], ['Kültür', CW.Culture.month], ['Kapasite', CW.Cap.month], ['Kararların sonuçları', function (x) { if (CW.Conseq) CW.Conseq.month(x); }], ['Blok içi krizler', function (x) { if (CW.Bloc) CW.Bloc.month(x); }], ['Olaylar', CW.Events.month]
     ];
     if (CW.Guard) CW.Guard.step(s, 'Oyuncu kararları ve ay içi olaylar'); // V0.9: test modunda adım adım sınır denetimi
     for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); if (CW.Guard) CW.Guard.step(s, steps[i][0]); }
@@ -505,7 +505,16 @@
     { id: 21, ver: '0.11.2', why: 'Muhtaç sayılma ölçüsü değişti: kendi seçtiği blok üyeliği ve coğrafi yakınlık ülkeyi muhtaç yapmaz. Bu yüzden ortaklar toplu ayrılmaz', fn: function (s, fixed) {
       var N = CW.Needs; Object.keys(s.needs && s.needs.c || {}).forEach(function (id) { var r = s.needs.c[id]; if (N.out(s, id)) return; var g = N.target(s, id); if (g >= CW.TUNE.needs.off) return; if (r.v !== undefined) r.v = Math.min(r.v, CW.round(g, 1)); delete r.n; delete r.w; });
       (s.occ || []).forEach(function (o) { if (!o.done && !o.terr && o.by === 'EGY' && o.from === 'ISR' && o.name === 'Sina') { o.name = 'Necef'; if (fixed) fixed.push('Mısır\'ın İsrail\'den aldığı yer yanlış yazılmıştı: Sina değil Necef.'); } });
-    } }
+    } },
+    { id: 22, ver: '0.11.4', why: 'Bölge sahipliği tek yerden okunuyor; işgal kayıtları bölge koduna bağlandı. Haritadaki sahipler değişmez', fn: function (s, fixed) {
+      var La = CW.Land, l = La.init(s), base = {}, n = 0; CW.DATA.countries.forEach(function (c) { if (c.id !== 'SU') c.terr.forEach(function (t) { base[t] = c.id; }); });
+      // Eskiden devirde yalnız harita değişiyordu: üretim ve nüfus eski sahibinde kaldığı için payı sıfır yazılır, geri verilince hayalî üretim taşınmaz
+      Object.keys(base).forEach(function (t) { var o = s.terr[t], b = base[t]; if (!o || o === b || o === t || o === 'SU' || o === CW.Military.homeTerr(b) || l.r[t] || !s.countries[o] || t === CW.Military.homeTerr(b)) return; l.r[t] = { o: o, st: 'butun', from: b, asil: b, pl0: b, t: s.t, sp: 0, sg: 0 }; });
+      (s.occ || []).forEach(function (o) { if (o.done || o.terr || o.r || !La.ZONE[o.name]) return; var r = La.ZONE[o.name].filter(function (x) { return La.owner(s, x) === o.from; }); if (r.length) { o.r = r; o.old = 1; n++; } });
+      if (n && fixed) fixed.push('Bölge koduna bağlanan işgal: ' + n);
+    } },
+    { id: 23, ver: '0.11.4', why: 'Küçülme hedefli bitmiş planların sonuç yazısı', fn: function (s) { if (CW.Plan) CW.Plan.markShrunk(s); } },
+    { id: 24, ver: '0.11.4', why: 'Yakınlaşma takibi olmayan kayıtta bugünkü durum başlangıç sayılır', fn: function (s) { if (CW.Surge) CW.Surge.init(s); } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;
@@ -524,7 +533,7 @@
       S.runMigrations(s, fixed);
     } catch (e) { return CW.fail('Kayıt yüklenemedi (bozuk ya da eksik): ' + e.message); }
     // V0.8.2: deneme ayı — kaydın bir kopyası bir ay ilerletilir; ilerletilemeyen kayıt kabul edilmez
-    if (s.phase === 'play') { try { var c = CW.deep(s); CW.Turn.advanceMonth(c, function (x) { x.decisions = []; }); } catch (e2) { return CW.fail('Kayıt yüklenemedi: oyun bu kayıtla ilerletilemiyor (' + e2.message + ')'); } }
+    if (s.phase === 'play') { try { var c = CW.deep(s); c._trial = true; CW.Turn.advanceMonth(c, function (x) { x.decisions = []; }); } catch (e2) { return CW.fail('Kayıt yüklenemedi: oyun bu kayıtla ilerletilemiyor (' + e2.message + ')'); } }
     return CW.ok('Yüklendi' + (fixed && fixed.length ? ' (onarılan: ' + fixed.join(', ') + ')' : ''), { state: s, fixed: fixed || [] });
   };
   S.hash = function (s) { var c = CW.deep(s); delete c._rep; delete c.notes; return CW.hashStr(JSON.stringify(c)); };

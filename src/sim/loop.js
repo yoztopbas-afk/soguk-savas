@@ -19,9 +19,11 @@
   };
   L.init = function (s) { if (!s.loop || !Array.isArray(s.loop.inv)) s.loop = { t0: s.t, inv: [], us: [], n: 0 }; return s.loop; };
   L.list = function (s) { return (s.loop && s.loop.inv) || []; };
+  // V0.11.4: kaynak bölgeyle birlikte el değiştirir
+  L.res = function (s, k, id) { return CW.Land ? CW.Land.res(s, k, id) : L.RES[k][id]; };
   L.good = function (s, id) {
     var c = s.countries[id], y = CW.year(s.t); if (!c) return null;
-    var k = ['oil', 'metal', 'grain'].filter(function (r) { return L.RES[r][id] && L.RES[r][id] <= y; })[0]; if (k) return k;
+    var k = ['oil', 'metal', 'grain'].filter(function (r) { var y0 = L.res(s, r, id); return y0 && y0 <= y; })[0]; if (k) return k;
     return c.gdp / Math.max(0.1, c.pop) > 0.12 * s.us.gdp / Math.max(1, s.countries.USA ? s.countries.USA.pop : 160) * 2 ? 'mach' : 'cons';
   };
   // ---------- Ticaret ----------
@@ -114,8 +116,10 @@
     return CW.clamp(0.42 + (0.55 - st) * 0.7 - r.SU.trust / 220 + (CW.World.atWar(s, id) ? 0.3 : 0) + (r.USA.trust > 25 ? 0.08 : 0) + (d ? d.risk : 0), 0.03, 0.95);
   };
   L.riskName = function (v) { return v < 0.3 ? 'güvenli' : v < 0.55 ? 'riskli' : 'büyük kumar'; };
+  // V0.11.4: yurt içinde bölge verilmezse önce yer seçilir; teklif, denetim ve başlatma aynı yeri kullanır
+  L.place = function (s, k, id, rep) { return id ? null : rep || (CW.HomeInv ? CW.HomeInv.site(s, k) : null); };
   L.quote = function (s, k, id, big, rep) { // big: tesisin büyüklük çarpanı (V0.11.2); rep: yurt içinde bölge (V0.11.3), bedel ve getiri bölgenin büyüklüğüne göre
-    var d = id ? L.FOR[k] : L.HOME[k], e = s.econ, t = T(); if (!d) return null; var cr = L.crowd(s), n = L.same(s, k, id), dim = Math.pow(t.same, n), o = { k: k, id: id || null, name: d.name + (id ? ' (' + CW.cname(s, id) + ')' : rep ? ' (' + CW.HomeInv.place(s, rep) + ')' : ''), crowd: cr, dim: dim, months: Math.round(d.months * Math.sqrt(cr)) };
+    var d = id ? L.FOR[k] : L.HOME[k], e = s.econ, t = T(); if (!d) return null; rep = L.place(s, k, id, rep); var cr = L.crowd(s), n = L.same(s, k, id), dim = Math.pow(t.same, n), o = { k: k, id: id || null, name: d.name + (id ? ' (' + CW.cname(s, id) + ')' : rep ? ' (' + CW.HomeInv.place(s, rep) + ')' : ''), crowd: cr, dim: dim, months: Math.round(d.months * Math.sqrt(cr)) };
     if (!id) {
       big = d.res && CW.Supply ? CW.clamp(big || 1, 1, CW.TUNE.supply.homeMax) : 1; o.big = big; o.months = Math.round(o.months * (1 + CW.TUNE.supply.homeLate * (big - 1) / (CW.TUNE.supply.homeMax - 1)));
       o.sz = rep ? CW.HomeInv.size(s, rep) : 1; o.r = rep || null; var real = d.base * e.gdp / e.gdp0 * big * o.sz; o.rub = real * e.P * cr; o.usd = 0; o.dK = real * t.homeK * (d.kK || 1) * dim; o.risk = d.risk; o.q = d.q;
@@ -131,10 +135,10 @@
   L.maxSize = function (s, k, id) { var t = T(), g = s.countries[id].gdp * 1000, v = CW.clamp(g * t.size, t.sizeMin, t.sizeMax) * L.FOR[k].size; return Math.max(1, Math.min(g * t.carry, t.sizeMax) / v); };
   L.options = function (s, id) {
     if (!id) return Object.keys(L.HOME).filter(function (k) { return (!L.HOME[k].yr || CW.year(s.t) >= L.HOME[k].yr) && (!L.HOME[k].when || L.HOME[k].when(s)); });
-    var y = CW.year(s.t); return Object.keys(L.FOR).filter(function (k) { var d = L.FOR[k], c = s.countries[id]; return (!d.when || d.when(s)) && (k === 'dam' ? !L.DRY[id] : !d.dry || L.DRY[id]) && (!d.need || L.RES[d.need][id] && L.RES[d.need][id] - 6 <= y) && (!d.minGdp || c.gdp >= d.minGdp) && !(k === 'steel' && L.RES.metal[id]); });
+    var y = CW.year(s.t); return Object.keys(L.FOR).filter(function (k) { var d = L.FOR[k], c = s.countries[id]; return (!d.when || d.when(s)) && (k === 'dam' ? !L.DRY[id] : !d.dry || L.DRY[id]) && (!d.need || L.res(s, d.need, id) && L.res(s, d.need, id) - 6 <= y) && (!d.minGdp || c.gdp >= d.minGdp) && !(k === 'steel' && L.RES.metal[id]); });
   };
   L.check = function (s, k, id, big, rep) {
-    if (!id && rep && (!CW.HomeInv.ok(s, rep) || !(CW.HomeInv.fit(s, k, s.reps[rep]) > 0))) return 'Bu bölgede yapılamaz'; var q = L.quote(s, k, id, big, rep); if (!q) return 'Yatırım yok'; if (L.options(s, id || null).indexOf(k) < 0) return 'Bu yatırım burada yapılamaz';
+    var pl = L.place(s, k, id, rep); if (!id && CW.HomeInv && L.HOME[k] && !pl) return 'Buna uygun bölge yok'; if (!id && rep && (!CW.HomeInv.ok(s, rep) || !(CW.HomeInv.fit(s, k, s.reps[rep]) > 0))) return 'Bu bölgede yapılamaz'; var q = L.quote(s, k, id, big, rep); if (!q) return 'Yatırım yok'; if (L.options(s, id || null).indexOf(k) < 0) return 'Bu yatırım burada yapılamaz';
     if (L.running(s).some(function (i) { return i.k === k && (i.id || null) === (id || null) && (!rep || i.r === rep); })) return 'Aynı yatırım zaten kuruluyor';
     if (!id) return null;
     var c = s.countries[id], r = s.rel[id]; if (!c || !c.alive || !r || id === 'USA') return 'Bu ülkeye yatırım yapılamaz';
@@ -148,7 +152,7 @@
     var w = L.check(s, k, id, big, rep); if (w) return CW.fail(w); var S = L.init(s), q = L.quote(s, k, id, big, rep), d = id ? L.FOR[k] : L.HOME[k], u = CW.rng(s);
     var i = { uid: ++S.n, k: k, id: id || null, g: id ? d.g : null, t: s.t, left: q.months, months: q.months, perR: q.rub / q.months, perF: q.usd / q.months, q: CW.round(q.q[0] + (q.q[1] - q.q[0]) * u, 3), st: 'build', paidR: 0, paidF: 0, got: 0, gotG: 0 };
     i.est = id ? [(q.goods + q.fx) * q.q[0], (q.goods + q.fx) * q.q[1]] : [q.gain * q.q[0], q.gain * q.q[1]]; // başlarken yazan tahmin (dış: milyon $/yıl, iç: milyar ₽/yıl)
-    if (id) { i.v = q.v; i.goods = q.goods; i.fx = q.fx; CW.remember(s, id, 'SU', 'aid', 3, 'Sovyet yatırımı: ' + d.name.toLocaleLowerCase('tr')); } else { i.dK = q.dK; if (q.cap) i.cap = q.cap; if (q.big > 1) i.big = CW.round(q.big, 2); var HI = CW.HomeInv; if (HI && (i.r = rep || HI.site(s, k))) { if (q.sz !== 1) i.sz = q.sz; if (offer) i.ofr = 1; HI.begun(s, i); } }
+    if (id && CW.Land) { var rg = CW.Land.site(s, id, i.g); if (rg) i.rg = rg; } if (id) { i.v = q.v; i.goods = q.goods; i.fx = q.fx; CW.remember(s, id, 'SU', 'aid', 3, 'Sovyet yatırımı: ' + d.name.toLocaleLowerCase('tr')); } else { i.dK = q.dK; if (q.cap) i.cap = q.cap; if (q.big > 1) i.big = CW.round(q.big, 2); var HI = CW.HomeInv; if (HI && (i.r = q.r)) { if (q.sz !== 1) i.sz = q.sz; if (offer) i.ofr = 1; HI.begun(s, i); } }
     S.inv.push(i); E.computeBudget(s); CW.hist(s, L.name(s, i) + ' yatırımı başladı.', 1, 'economy');
     return CW.ok(L.name(s, i) + ': inşaat başladı. Bitiş: ' + CW.dateStr(s.t + (CW.Supply ? CW.Supply.eta(s, q.months, !!id, k) : q.months)) + '.');
   };

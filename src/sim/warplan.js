@@ -10,7 +10,7 @@
   var Mi = function () { return CW.Military; };
   W.GOALS = { border: 'Sınırlı toprak kazanımı', regime: 'Rejim değişikliği (uydu yönetim)', annex: 'İlhak (Birliğe katma)' };
   var FBIAS = { mil: 15, hard: 10, sec: 5, appar: 0, nat: -5, techno: -10, reform: -15 };
-  W.prep = function (s, target) { s.warPrep = s.warPrep || {}; var p = s.warPrep[target]; if (p && s.t - p.t0 > 24) { delete s.warPrep[target]; p = null; } return p || null; };
+  W.prep = function (s, target) { var p = (s.warPrep || {})[target]; return p && s.t - p.t0 <= 24 ? p : null; };
 
   // Karşı tarafa kimler katılır (savunma paktları; ABD'nin müdahale olasılığı)
   W.joiners = function (s, target) {
@@ -97,9 +97,17 @@
       { ok: yes >= need, t: 'Prezidyum çoğunluğu: ' + yes + '/' + total + ' evet (' + need + ' gerekli)', fix: 'Kararsız üyelerle görüşün, gerekçe oluşturun ya da Genelkurmay tahminini iyileştirin' }
     ];
     var force = s.power >= 70 && req[0].ok;
-    return { advice: W.advice(s, target, goal, st), target: target, goal: goal, staff: st, votes: votes, yes: yes, total: total, need: need, req: req, ok: req.every(function (r) { return r.ok; }), canForce: force && !(req[3].ok && req[1].ok && req[2].ok), prep: W.prep(s, target) };
+    return { land: W.land(s, target, goal), advice: W.advice(s, target, goal, st), target: target, goal: goal, staff: st, votes: votes, yes: yes, total: total, need: need, req: req, ok: req.every(function (r) { return r.ok; }), canForce: force && !(req[3].ok && req[1].ok && req[2].ok), prep: W.prep(s, target) };
   };
 
+  // V0.11.4: hedefin toprak sonucu ve tepkisi önceden yazılır: [metin, ...]
+  W.land = function (s, target, goal) {
+    var nm = CW.cname(s, target), La = CW.Land, F, A = []; if (goal === 'regime') return ['Toprak alınmaz: ' + nm + ' kendi sınırlarıyla kalır, yönetimi bize bağlanır.'];
+    if (goal === 'annex') return [nm + ' bütünüyle Birliğe katılır. En ağır tepki budur: bütün dünya bunu ilhak sayar, direniş en uzun burada sürer.'];
+    F = La.front(s, 'SU', target); if (!F.length) return [CW.ek(nm, 'de') + ' koparılacak ayrı bir bölge yok; zafer sınırı değiştirmez.'];
+    F.forEach(function (x) { var y = La.share(s, x.id), r = La.reg(x.id); A.push(La.name(s, x.id) + ' (' + La.WHY[x.k] + '): ' + CW.fmt(y.pop, 1) + ' milyon kişi, ülke üretiminin %' + CW.fmt(y.g * 100, 1) + ' kadarı' + (r && r.k && r.ok ? ', ' + (r.kad || { petrol: 'petrol ve gaz', demir: 'kömür ve demir', metal: 'metal', uran: 'uranyum', tahil: 'tahıl' }[r.k] || r.k).toLocaleLowerCase('tr') : '') + '. Zaferde ya da ateşkeste cephenin %' + CW.fmt(x.at * 100) + ' kadarı elimizdeyse bizde kalır.'); });
+    A.push('Bölge işgal altında başlar, az verim verir; elde tutmak yılda ~' + CW.fmt(CW.sum(F, function (x) { return La.share(s, x.id).pop; }) * CW.TUNE.land.garnizon.isgal * s.econ.P, 2) + ' milyar ₽ ve her ay kayıp ister; ' + nm + ' geri ister, komşuları ve Washington bunu tehdit sayar.'); return A;
+  };
   // V0.6: savaş kararında bakanların görüşü
   W.advice = function (s, target, goal, st) {
     var T = s.countries[target]; if (!T) return [];
@@ -120,7 +128,7 @@
   };
   W.doPrep = function (s, target, kind) {
     var T = s.countries[target]; if (!T || !T.alive) return CW.fail('Geçersiz hedef');
-    s.warPrep = s.warPrep || {}; var P = s.warPrep[target] || (s.warPrep[target] = { t0: s.t });
+    s.warPrep = s.warPrep || {}; var P = W.prep(s, target) || (s.warPrep[target] = { t0: s.t });
     if (kind === 'mob') {
       if (P.mob) return CW.fail(s.t < P.mob ? 'Seferberlik hazırlığı sürüyor (' + (P.mob - s.t) + ' ay kaldı)' : 'Seferberlik hazırlığı tamamlandı');
       if (s.econ.policy.defense < 0.06) return CW.fail('Savunma bütçesi seferberlik için çok düşük (en az %6)');

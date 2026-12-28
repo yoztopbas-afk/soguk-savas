@@ -46,7 +46,7 @@
     var by = {}, u = 1 / 1000 / E.RUB_USD; F = F || L.flows(s); if (!R.seen(s, k)) return by;
     F.rows.forEach(function (r) { if (r.k === k && !embargo(s, r.id)) by[r.id] = (by[r.id] || 0) + (k === 'grain' ? r.net : r.v * F.k * u * (r.src === 'trade' ? R.tradeK(k) : 1)); });
     if (k === 'uran') {
-      F.rows.forEach(function (r) { if (r.src === 'trade' && L.RES.uran[r.id] <= CW.year(s.t) && !embargo(s, r.id)) by[r.id] = (by[r.id] || 0) + r.v * F.k * u * T().uranTrade; });
+      F.rows.forEach(function (r) { if (r.src === 'trade' && L.res(s, 'uran', r.id) <= CW.year(s.t) && !embargo(s, r.id)) by[r.id] = (by[r.id] || 0) + r.v * F.k * u * T().uranTrade; });
       Object.keys(T().uranBloc).forEach(function (id) { var c = s.countries[id]; if (c && c.alive && c.suStatus === 'satellite') by[id] = (by[id] || 0) + T().uranBloc[id]; }); // savaş sonrası ortak madenler
     }
     return by;
@@ -61,7 +61,7 @@
       var z = Z[k] || (Z[k] = { g: 0, m: 0, t0: s.t }), by = R.from(s, k, F), need = R.need(s, k), own = R.own(s, k), im = CW.sum(Object.values(by)), miss = Math.max(0, need - own - im), buy = 0;
       if (k === 'grain') buy = Math.min(miss, (e.grainImport || 0) / 1000 / E.RUB_USD / Math.max(0.1, e.grainPrice)); // alımı economy.js yapar
       else if (miss > 0) { buy = Math.min(miss, need * R.buyCap(s)); var c$ = buy * 1000 * E.RUB_USD * t.price / 12, can = Math.max(0, e.reserves - 300) * 0.1; if (c$ > can) { buy *= can / c$; c$ = can; } pay += c$; }
-      if (k !== 'grain') { var tr = CW.sum(F.rows, function (r) { return r.src === 'trade' && by[r.id] && (k === 'uran' ? L.RES.uran[r.id] <= CW.year(s.t) : r.k === k) ? r.v * F.k / 1000 / E.RUB_USD * R.tradeK(k) : 0; }); z.used = Math.min(tr, Math.max(0, need - own - (im - tr))); }
+      if (k !== 'grain') { var tr = CW.sum(F.rows, function (r) { return r.src === 'trade' && by[r.id] && (k === 'uran' ? L.res(s, 'uran', r.id) <= CW.year(s.t) : r.k === k) ? r.v * F.k / 1000 / E.RUB_USD * R.tradeK(k) : 0; }); z.used = Math.min(tr, Math.max(0, need - own - (im - tr))); }
       z.need = need; z.own = own; z.im = im; z.buy = buy; z.by = by; // son ayın akışı
       var g = (k === 'grain' ? miss : miss - buy) / Math.max(1e-6, need); z.g += (g - z.g) / t.months; z.m = z.g >= t.big[k] ? z.m + 1 : z.g >= t.big[k] * 0.6 ? z.m : 0;
       if (k === 'metal') { var tg = z.m >= 12 ? Math.min(t.shelfMax, t.shelfK * Math.max(0, z.g - t.slack)) : 0; z.raf = (z.raf || 0) + (tg - (z.raf || 0)) / 12; if (z.raf < 1e-4) z.raf = 0; }
@@ -109,7 +109,7 @@
   R.pending = function (s, k) {
     var F = L.flows(s), u = F.k / 1000 / E.RUB_USD, A = [];
     L.running(s).forEach(function (i) { var d = L.def(i), v = i.id ? (d.g === k ? (i.est ? (i.est[0] + i.est[1]) / 2 * i.goods / Math.max(1e-6, i.goods + i.fx) : i.goods) * u : 0) : d.res === k ? (i.cap || i.dK * E_per(s, 'agri')) * (d.q[0] + d.q[1]) / 2 : 0; if (v > 0) A.push({ id: i.id || null, name: L.name(s, i), v: v, end: s.t + R.eta(s, i.left, !!i.id, i.k) }); });
-    var D = L.deals(s); Object.keys(D).forEach(function (id) { var x = D[id], on = k === 'uran' ? L.RES.uran[id] <= CW.year(s.t) : L.good(s, id) === k; if (!on || x.ripe >= 0.99) return; var v = (L.volume(s, id, x.lv, 1) - L.volume(s, id, x.lv, x.ripe)) * u * R.tradeK(k); if (v > 0) A.push({ id: id, name: CW.cname(s, id) + ' ile ticaret', v: v, end: s.t + Math.ceil((1 - x.ripe) / 0.6 * 24) }); });
+    var D = L.deals(s); Object.keys(D).forEach(function (id) { var x = D[id], on = k === 'uran' ? L.res(s, 'uran', id) <= CW.year(s.t) : L.good(s, id) === k; if (!on || x.ripe >= 0.99) return; var v = (L.volume(s, id, x.lv, 1) - L.volume(s, id, x.lv, x.ripe)) * u * R.tradeK(k); if (v > 0) A.push({ id: id, name: CW.cname(s, id) + ' ile ticaret', v: v, end: s.t + Math.ceil((1 - x.ripe) / 0.6 * 24) }); });
     return A;
   };
   var E_per = function (s, x) { var e = s.econ; return CW.ALPHA * e.sec[x].out / Math.max(1, e.sec[x].K); };
@@ -125,7 +125,7 @@
     // Ülkenin, bu çözümle birlikte ihtiyaçtaki payı. Uyarı sınırını aşan ülke yerine önce başkası önerilir: tek ambargo bütün kaynakları kesmesin
     var share = function (id, v) { return ((z.by && z.by[id] || 0) + CW.sum(way, function (p) { return p.id === id ? p.v : 0; }) + v) / z.need; }, wide = function (id, v) { return share(id, v) <= t.depWarn && v >= t.minCov * miss; };
     var dep = function (id) { return !z.lost && share(id, 0) > 0.02; }; // zaten mal aldığımız ülke sınırı aşacaksa önerilmez (tedarikçi yeni kaybedildiyse uyarıyla önerilir: önce açık kapansın); ilk kez alınacak ülke uyarıyla önerilebilir
-    var A = Object.keys(L.RES[k]).filter(function (id) { var c = s.countries[id]; return c && c.alive && s.rel[id] && L.RES[k][id] <= y && !embargo(s, id); });
+    var A = Object.keys(L.RES[k]).filter(function (id) { var c = s.countries[id]; return c && c.alive && s.rel[id] && L.res(s, k, id) <= y && !embargo(s, id); });
     var B = A.filter(function (id) { return L.options(s, id).indexOf(fk) >= 0 && !L.check(s, fk, id); }).map(function (id) { var x = L.quote(s, fk, id), c0 = x.goods * x.q[0] * u / miss, big = c0 >= t.minCov ? 1 : t.minCov / Math.max(1e-6, c0) * 1.001; if (big > 1) { if (big > L.maxSize(s, fk, id)) return null; x = L.quote(s, fk, id, big); if (L.check(s, fk, id, big)) return null; } var m = x.goods * (x.q[0] + x.q[1]) / 2; return { id: id, big: big, q: x, m: m * u, w: share(id, m * u) <= t.depWarn || !dep(id) ? 1 : 0, p: m * (1 - x.riskV * 0.5) }; }).filter(function (x) { return x && x.w; }).sort(function (a, b) { return b.p - a.p || (a.id < b.id ? -1 : 1); })[0];
     if (B) out.push({ kind: 'for', k: fk, id: B.id, big: B.big, name: B.q.name, rub: B.q.rub, usd: B.q.usd, months: B.q.months, cov: [B.q.goods * B.q.q[0] * u / miss, B.q.goods * B.q.q[1] * u / miss], risk: 'Ülke riski: ' + B.q.risk + '. ' + (share(B.id, B.m) <= t.depWarn ? 'Ülke uzaklaşırsa mal kesilebilir.' : 'Bağımlılık: ihtiyacın ' + CW.ek('%' + CW.fmt(share(B.id, B.m) * 100), 'si') + ' bu ülkeden gelir; uzaklaşırsa eksik geri döner.'), why: null });
     var D = L.deals(s), C = [];

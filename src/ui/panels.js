@@ -35,12 +35,12 @@
   };
   // V0.5.3: ABD'ye yakınlaşma ve sistemin tavanı
   U.ceilBlock = function (s) {
-    var e = s.econ, Ec = CW.Economy, c = e.ceil || Ec.ceiling(s), r = Ec.catchNow(s), dg = e.digital || 0, dT = Ec.digitalTarget(s);
-    var h = '<h3>Merkezî model: ABD ile kişi başı gelir yarışı</h3><div class="grid3">' + kpi('Kişi başı gelir (ABD = 100)', CW.fmt(r * 100), r > c ? 'neg' : '', 'Satın alma gücüyle; 1953\'te yaklaşık 30') +
+    var e = s.econ, Ec = CW.Economy, c = e.ceil || Ec.ceiling(s), r = Ec.catchNow(s), q = Ec.peakNow(s), dg = e.digital || 0, dT = Ec.digitalTarget(s);
+    var h = '<h3>Merkezî model: ABD ile kişi başı gelir yarışı</h3><div class="grid3">' + kpi('Kişi başı gelir (ABD = 100)', CW.fmt(r * 100), '', 'ABD\'nin bugünkü gelirine göre, satın alma gücüyle; 1953\'te yaklaşık 30') +
       kpi('Sistemin tavanı', CW.fmt(c * 100), '', 'Ekonomik sistem bu düzeyin üstünde kalıcı büyüme üretemez; reformlar ve bilgisayar birikimi tavanı yükseltir') +
       kpi('Bilgisayar ve otomasyon birikimi', '%' + CW.fmt(dg * 100), '', 'Hedef %' + CW.fmt(dT * 100) + '. Bilgisayar seviyesi, Endüstriyel otomasyon ve OGAS ile yükselir; yerleşmesi yıllar sürer. Verimlilik büyümesine de yılda %' + CW.fmt(dg * 0.5, 2) + ' ekler.') + '</div>';
-    h += '<table class="small">' + Ec.ceilParts(s).map(function (p) { return '<tr><td>' + E(p[0]) + '</td><td class="r">' + (p[1] > 0 ? '+' : '') + CW.fmt(p[1] * 100) + '</td></tr>'; }).join('') + '<tr><td><b>Tavan</b></td><td class="r"><b>' + CW.fmt(c * 100) + '</b></td></tr></table>';
-    h += '<div class="hint">' + (r > c ? 'Kişi başı gelir sistemin tavanını aştı: verimlilik geriliyor. Tavanı yükseltmek için reform ya da bilgisayarlaşma gerekir.' : r > c * 0.85 ? 'Tavana yaklaşıyorsunuz: büyüme yavaşlayacak. Daha yükseğe çıkmak reform ya da bilgisayarlaşma ister.' : 'Tavanın altındasınız: yakalama büyümesi sürüyor.') + '</div>';
+    h += '<table class="small">' + Ec.ceilParts(s).map(function (p) { return '<tr><td>' + E(p[0]) + '</td><td class="r">' + (p[1] > 0 ? '+' : '') + CW.fmt(p[1] * 100) + '</td></tr>'; }).join('') + '<tr><td><b>Tavan</b></td><td class="r"><b>' + CW.fmt(c * 100) + '</b></td></tr><tr><td>Bizim düzeyimiz (ABD\'nin ulaştığı en yüksek düzeye göre)</td><td class="r"><b' + (q > c ? ' class="neg"' : '') + '>' + CW.fmt(q * 100) + '</b></td></tr></table>';
+    h += '<div class="hint">' + (q > c ? 'Kişi başı gelir, ABD\'nin ulaştığı en yüksek düzeye göre sistemin tavanını aştı: verimlilik geriliyor. Tavanı yükseltmek için reform ya da bilgisayarlaşma gerekir.' : q > c * 0.85 ? 'Tavana yaklaşıyorsunuz: büyüme yavaşlayacak. Daha yükseğe çıkmak reform ya da bilgisayarlaşma ister.' : 'Tavanın altındasınız: yakalama büyümesi sürüyor.') + (r - q > 0.02 ? ' ABD küçüldüğü için bugünkü orana göre daha yakınsınız; ama teknoloji geri gitmediğinden tavan ABD\'nin ulaştığı en yüksek düzeye göre ölçülür.' : '') + '</div>';
     return h;
   };
   // V0.9.5 (E): üretim, erişilebilen refah ve memnuniyet; aralarındaki farkın nedeni tek cümleyle
@@ -57,11 +57,15 @@
     h += '<div>' + btn('Petrol silahı: Batı\'ya ambargo', 'oilWeapon', {}, why || '') + '</div>';
     return h;
   };
+  // V0.11.4: ekonomik zaferin iki şartı, ayrı çubuklarla
+  U.econVic = function (s) {
+    return CW.Victory.econConds(s).map(function (c) { return '<div class="small"><span class="' + (c[0] ? 'pos' : '') + '">' + E(c[3]) + (c[0] ? ' (tamam)' : '') + '</span> <span class="plbar"><i style="width:' + CW.clamp(c[2], 0, 1) * 100 + '%"></i></span></div>'; }).join('');
+  };
   // V0.9.6: zafer yolları, dönüm noktaları ve ABD iç krizi
   U.victoryBlock = function (s) {
     var V = CW.Victory; if (!V) return '';
     var h = '<h3>Zafer yolları</h3><table>' + V.paths(s).map(function (p) {
-      return '<tr><td><b>' + E(p.name) + '</b><div class="small muted">' + E(p.goal) + '</div>' + (!p.won && p.miss.length ? '<div class="small neg">Eksik: ' + E(p.miss.join('; ')) + '</div>' : '') + (p.id === 'v_welf' ? U.welfTable(s) : '') + '</td><td class="r">' + (p.won ? 'Kazanıldı' : '%' + CW.fmt(p.prog * 100) + (p.need > 1 && p.months ? '<div class="small">' + p.months + '/' + p.need + ' ay</div>' : '')) + '</td></tr>';
+      return '<tr><td><b>' + E(p.name) + '</b><div class="small muted">' + E(p.goal) + '</div>' + (p.id === 'v_econ' ? U.econVic(s) : '') + (!p.won && p.miss.length ? '<div class="small neg">Eksik: ' + E(p.miss.join('; ')) + '</div>' : '') + (p.id === 'v_welf' ? U.welfTable(s) : '') + '</td><td class="r">' + (p.won ? 'Kazanıldı' : '%' + CW.fmt(p.prog * 100) + (p.need > 1 && p.months ? '<div class="small">' + p.months + '/' + p.need + ' ay</div>' : '')) + '</td></tr>';
     }).join('') + '</table><div class="small muted">Bir zafer gerçekleşince kampanya tarihin hükmüyle kapanır; dilersen devam edersin. Yenilgiler: Birliğin dağılması, nükleer savaş, iktidarın devrilmesi.</div>';
     var C = s.usc || {}, why = V.kgbCheck(s);
     h += '<h3>ABD iç durumu</h3><div>Aşama: <b>' + E(V.STAGES[C.stage || 0]) + '</b>' + (C.outcome ? ' · son kriz: ' + E(V.OUT[C.outcome][0]) : '') + '</div><div class="small muted">Zincir: ekonomik kriz (iki yıl daralma) → toplumsal huzursuzluk → siyasi kriz → bir yıl içinde sonuç (en olası reform; sağcı yönetim, ayrılık, dünyadan çekilme; iç savaş ancak güçlü örgütlü bir solla ve çok nadir).</div>';
@@ -331,7 +335,7 @@
   // V0.11.3: refah karşılaştırması, kalem kalem
   U.welfTable = function (s) {
     var v = CW.Welfare.view(s), f = function (x) { return CW.fmt(x, 1); };
-    return '<details><summary class="small">Refah puanı: biz ' + f(v.su) + ', ABD ' + f(v.us) + '</summary><table class="small"><tr><th></th><th class="r">Biz</th><th class="r">ABD</th><th class="r">En çok</th></tr>' + v.rows.map(function (r) { return '<tr><td>' + E(r.name) + '</td><td class="r ' + (r.su >= r.us ? 'pos' : '') + '">' + f(r.su) + '</td><td class="r">' + f(r.us) + '</td><td class="r muted">' + r.max + '</td></tr>'; }).join('') + '</table>' + (v.bloc ? '<div class="small muted">Kişi başı gelirimiz uydularımızın ortalamasının %' + CW.fmt(v.bloc * 100) + ' kadarı.</div>' : '') + '</details>';
+    return '<details><summary class="small">Refah puanı: biz ' + f(v.su) + ', ABD ' + f(v.us) + '</summary><table class="small"><tr><th></th><th class="r">Biz</th><th class="r">ABD</th><th class="r">En çok</th></tr>' + v.rows.map(function (r) { return '<tr><td>' + E(r.name) + '</td><td class="r ' + (r.su >= r.us ? 'pos' : '') + '">' + f(r.su) + '</td><td class="r">' + f(r.us) + '</td><td class="r muted">' + r.max + '</td></tr>'; }).join('') + '</table><div class="small muted">Gelirde ABD\'yi geçersek bu kalem ' + CW.fmt(v.live) + ' puana kadar çıkabilir; ABD\'nin geliri her zaman ' + v.rows[0].max + ' puandır.</div>' + (v.bloc ? '<div class="small muted">Kişi başı gelirimiz uydularımızın ortalamasının %' + CW.fmt(v.bloc * 100) + ' kadarı.</div>' : '') + '</details>';
   };
   U.lawBack = function (s, k) {
     var w = CW.Politics.withdrawInfo(s, k); if (!w) return '';
@@ -376,7 +380,7 @@
     var reps = Object.values(s.reps), h = '<p class="muted small">16 Sovyet cumhuriyeti (1953) ve RSFSR\'nin 9 şematik bölgesi (Kırım 1953\'te RSFSR Güney bölgesine bağlı). Rusya dışındaki cumhuriyetler tek yönetim birimidir. Haritada "SSCB iç yönetimi" modu bu verileri gösterir.</p>' + U.empireBlock(s, true) + (U.demoLine ? U.demoLine(s) : '');
     h += '<table><tr><th>Bölge</th><th class="r">Nüfus</th><th class="r">Memn.</th><th class="r">Güven</th><th class="r">Ulusal</th><th class="r">Refah</th><th class="r">Protesto</th></tr>';
     reps.sort(function (a, b) { return (a.status === 'member' ? 0 : 1) - (b.status === 'member' ? 0 : 1) || a.sat - b.sat; }).forEach(function (r) {
-      h += '<tr class="click" data-a="side" data-v="republic" data-id="' + r.id + '"><td>' + E(r.name) + (r.status !== 'member' ? ' <span class="pill">ayrıldı</span>' : '') + '</td><td class="r">' + CW.fmt(r.pop, 1) + '</td><td class="r ' + (r.sat < 35 ? 'neg' : '') + '">' + CW.fmt(r.sat) + '</td><td class="r">' + CW.fmt(r.trust) + '</td><td class="r ' + (r.nat > 55 ? 'neg' : '') + '">' + CW.fmt(r.nat) + '</td><td class="r">' + CW.fmt(r.wealth * 100) + '</td><td class="r">' + CW.fmt(r.protest * 100) + '</td></tr>';
+      h += '<tr class="click" data-a="side" data-v="republic" data-id="' + r.id + '"><td>' + E(r.name) + (r.status !== 'member' ? ' <span class="pill">ayrıldı</span>' : CW.Merge.done(r) ? ' <span class="pill">Rusya\'ya bağlı</span>' : '') + '</td><td class="r">' + CW.fmt(r.pop, 1) + '</td><td class="r ' + (r.sat < 35 ? 'neg' : '') + '">' + CW.fmt(r.sat) + '</td><td class="r">' + CW.fmt(r.trust) + '</td><td class="r ' + (r.nat > 55 ? 'neg' : '') + '">' + CW.fmt(r.nat) + '</td><td class="r">' + CW.fmt(r.wealth * 100) + '</td><td class="r">' + CW.fmt(r.protest * 100) + '</td></tr>';
     });
     return { title: 'Cumhuriyetler ve Bölgeler', html: h + '</table>' };
   };
@@ -400,8 +404,9 @@
     }
     if (r.status === 'member') {
       h += '<h3>Eylemler</h3><label class="f">Bölgesel yatırım programı (yılda ~' + CW.fmt(0.25 * Math.max(0.5, r.pop / 10), 2) + ' mlr ₽ / düzey)</label><select data-c="repInv" data-id="' + r.id + '">' + [0, 1, 2, 3].map(function (i) { return '<option value="' + i + '"' + (r.invest === i ? ' selected' : '') + '>Düzey ' + i + '</option>'; }).join('') + '</select><div class="row" style="margin-top:6px">' +
-        btn('Özerkliği genişlet', 'repAut', { id: r.id }, r.autonomy >= 2 ? 'Azami' : null) + btn('Dil ve kültür hakları', 'repCul', { id: r.id }, r.lang ? 'Tanındı' : null) + (CW.Empire && !/^R_/.test(r.id) ? btn('Birlik yönetiminde temsil', 'empVoice', { id: r.id }, r.voice ? 'Temsil ediliyor' : null) : '') + btn('Protestoları bastır', 'repRep', { id: r.id }, s.laws.security >= 3 ? 'Meclis denetimi' : null, 'danger') + btn('Haritada göster', 'focus', { v: r.terr }, null, 'sec') + '</div>';
+        btn('Özerkliği genişlet', 'repAut', { id: r.id }, r.autonomy >= 2 ? 'Azami' : null) + btn('Dil ve kültür hakları', 'repCul', { id: r.id }, r.lang ? 'Tanındı' : null) + (CW.Empire && !/^R_/.test(r.id) ? btn('Birlik yönetiminde temsil', 'empVoice', { id: r.id }, r.voice ? 'Temsil ediliyor' : CW.Merge.done(r) ? 'Rusya\'ya bağlı; ayrı temsil edilmiyor' : null) : '') + btn('Protestoları bastır', 'repRep', { id: r.id }, s.laws.security >= 3 ? 'Meclis denetimi' : null, 'danger') + btn('Haritada göster', 'focus', { v: r.terr }, null, 'sec') + '</div>';
     }
+    if (U.mergeBlock) h += U.mergeBlock(s, r);
     return { title: r.name, html: h };
   };
   H.repTransfer = function (el) { U.res(CW.Union.setTransfer(U.s, el.dataset.id, +el.value)); };

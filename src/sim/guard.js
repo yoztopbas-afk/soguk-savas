@@ -37,6 +37,7 @@
     Object.keys(s.orgs || {}).forEach(function (o) { (s.orgs[o].members || []).forEach(function (m) { var c = s.countries[m]; if (!c || !c.alive) out.push({ path: 'orgs.' + o + '.members', v: m, kind: 'üye yok' }); }); });
     Object.keys(s.inst || {}).forEach(function (k) { var h = s.chars[s.inst[k].head]; if (h && h.alive === false) out.push({ path: 'inst.' + k + '.head', v: h.id, kind: 'ölmüş bakan görevde' }); });
     (s.presidium || []).forEach(function (id) { var c = s.chars[id]; if (!c || c.alive === false) out.push({ path: 'presidium', v: id, kind: 'ölmüş Prezidyum üyesi' }); });
+    var lr = s.land && s.land.r || {}; Object.keys(lr).forEach(function (k) { var e = lr[k]; if (!s.countries[e.o]) out.push({ path: 'land.' + k, v: e.o, kind: 'sahibi yok' }); ['sp', 'sg', 'hp', 'hg'].forEach(function (q) { if (e[q] !== undefined && !(e[q] >= -1e-6 && isFinite(e[q]))) out.push({ path: 'land.' + k + '.' + q, v: e[q], kind: 'sınır dışı' }); }); });
     Object.keys(s.terr || {}).forEach(function (t) { var o = s.terr[t]; if (o && !s.countries[o]) out.push({ path: 'terr.' + t, v: o, kind: 'sahibi yok' }); });
     return out;
   };

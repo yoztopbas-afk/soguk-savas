@@ -101,12 +101,13 @@
     if (t === 'support') f += '<label class="f">Destek konusu</label><select id="cbTopic"><option value="un">BM</option><option value="crisis">Mevcut kriz</option></select>';
     if (t === 'limit_cooperation') f += '<label class="f">Askerî işbirliği sınırlandırılacak devlet</label><select id="cbTarget">' + pOpts(cb.target, true) + '</select>';
     if (t === 'trade') f += '<label class="f">Düzey</label><select id="cbLvl">' + [1, 2, 3].map(function (i) { return '<option' + (cb.lvl === i ? ' selected' : '') + '>' + i + '</option>'; }).join('') + '</select>';
+    if (t === 'payment') f += '<label class="f">Tutar (milyon $, bir defada)</label><input type="number" id="cbAmt" value="' + cb.amt + '" min="10" max="5000">';
     if (t === 'credit' || t === 'aid') f += '<div class="grid3"><div><label class="f">' + (t === 'aid' ? 'Yıllık tutar' : 'Tutar') + ' (mn $)</label><input type="number" id="cbAmt" value="' + cb.amt + '" min="10" max="5000"></div>' + (t === 'credit' ? '<div><label class="f">Faiz</label><input type="number" id="cbRate" value="' + cb.rate + '" step="0.005" min="0" max="0.2"></div><div><label class="f">Vade (ay)</label><input type="number" id="cbTerm" value="' + cb.term + '" min="12" max="360"></div>' : '') + '</div>';
     if (t === 'tech') f += '<label class="f">Alan</label><select id="cbField">' + Object.keys(D.fields).map(function (k) { return '<option value="' + k + '"' + (cb.field === k ? ' selected' : '') + '>' + D.fields[k].name + '</option>'; }).join('') + '</select>';
     if (t === 'reduce_presence' || t === 'ceasefire') { var wars = s.wars.filter(function (w) { return w.active; }); f += '<label class="f">Savaş</label><select id="cbWar">' + (wars.length ? wars.map(function (w) { return '<option value="' + w.id + '">' + E(w.name) + '</option>'; }).join('') : '<option value="">Aktif savaş yok</option>') + '</select>'; }
     if (t === 'concession') f += '<label class="f">Taviz</label><select id="cbKind">' + Object.keys(Dp.CONCESSIONS).map(function (k) { return '<option value="' + k + '"' + (cb.kind === k ? ' selected' : '') + '>' + Dp.CONCESSIONS[k] + '</option>'; }).join('') + '</select>';
     if (t === 'org_join' || t === 'org_maintain') f += '<label class="f">Kuruluş</label><select id="cbOrg">' + Object.values(s.orgs).filter(function (o) { return o.active; }).map(function (o) { return '<option value="' + o.id + '">' + E(o.name) + '</option>'; }).join('') + '</select>';
-    if (t === 'territory') { var fromC = s.countries[cb.from]; f += '<label class="f">Bölge</label><select id="cbTerr">' + (fromC ? fromC.terr.map(function (x) { return '<option value="' + x + '">' + x + '</option>'; }).join('') : '') + '</select>'; }
+    if (t === 'territory') f += U.landPick(s, cb);
     if (d.clauses.length) f += '<label class="f">Önkoşul (isteğe bağlı)</label><select id="cbRequires"><option value="">Önkoşul yok</option>' + d.clauses.map(function (x, i) { return '<option value="' + i + '">' + (i + 1) + '. madde gerçekten uygulanmışsa</option>'; }).join('') + '</select>';
     f += '<label class="f">Siyasi koşul</label><select id="cbCondition"><option value="">Yok</option><option value="trust">Muhatabın Moskova güveni en az 50</option><option value="peace">İki taraf arasında savaş olmaması</option></select>';
       f += '<label class="f">Yürürlüğe giriş</label><select id="cbPhase">' + [0, 6, 12, 24].map(function (m) { return '<option value="' + m + '"' + (cb.phase === m ? ' selected' : '') + '>' + (m ? m + ' ay sonra' : 'Hemen') + '</option>'; }).join('') + '</select>';
@@ -128,6 +129,14 @@
     }
     return h;
   };
+  // V0.11.4: devredilebilir parçalar; seçilen bölgenin ne getirdiği ve sahibinin neden verip vermeyeceği
+  U.landPieces = function (s, from, to) { var L = CW.Land, A = []; L.pieces(s, from).forEach(function (p) { if (!L.reg(p) && !s.colonies[p]) { L.regs(p).forEach(function (r) { if (L.owner(s, r) === from) A.push(r); }); if (p !== CW.Military.homeTerr(from)) A.push(p); } else if (L.reg(p)) A.push(p); }); L.list(s).forEach(function (x) { if (to && x.o === to && x.e.asil === from && !x.e.riza && !x.kol) A.push(x.id); }); return A.filter(function (x) { return !L.fixed(s, x, from); }); };
+  U.landPick = function (s, cb) {
+    var L = CW.Land, A = U.landPieces(s, cb.from, cb.to), id = A.indexOf(cb.terr) >= 0 ? cb.terr : A[0], h = '<label class="f">Bölge</label>'; if (!A.length) return h + '<p class="small muted">' + E(CW.cname(s, cb.from)) + ' için devredilebilecek ayrı bölge yok; küçük ülkeler bölünmez.</p>'; cb.terr = id;
+    h += '<select id="cbTerr" data-c="cbTerr">' + A.map(function (x) { return '<option value="' + x + '"' + (x === id ? ' selected' : '') + '>' + E(L.name(s, x)) + (L.owner(s, x) === cb.to ? ' (tanıma)' : '') + '</option>'; }).join('') + '</select>';
+    var y = L.share(s, id), v = cb.from !== 'SU' && cb.to && cb.to !== cb.from ? L.deal(s, { type: 'territory', from: cb.from, to: cb.to, terr: id }, cb.from) : null; return h + '<p class="small muted" id="landWhy">' + CW.fmt(y.pop, 1) + ' milyon kişi, yılda ' + CW.fmt(y.gdp, 1) + ' milyar $ üretim. ' + (v ? E(v.why) + ' <span class="neg">' + CW.fmt(v.v) + '</span>. ' : '') + 'Devredilen bölge nüfusu, üretimi, kaynağı ve oradaki tesislerle birlikte geçer.</p>';
+  };
+  H.cbTerr = function (el) { readCb(); U.cb.terr = el.value; U.render(); };
   var readCb = function () {
     var cb = U.cb, g = function (id) { var el = document.getElementById(id); return el ? el.value : undefined; };
     if (g('cbFrom') !== undefined) cb.from = g('cbFrom'); if (g('cbTo') !== undefined) cb.to = g('cbTo');
@@ -145,7 +154,7 @@
     readCb(); var cb = U.cb, c = { type: cb.type, phase: cb.phase };
     var s = U.s;
     if (['ceasefire', 'armscontrol'].indexOf(cb.type) < 0) c.from = cb.from;
-    if (['port', 'support', 'limit_cooperation', 'trade', 'clearing', 'credit', 'aid', 'embargo_lift', 'embargo', 'tech', 'mil_aid', 'security_guarantee', 'nonaggression', 'cultural', 'territory', 'base'].indexOf(cb.type) >= 0) c.to = cb.to;
+    if (['port', 'support', 'limit_cooperation', 'trade', 'clearing', 'credit', 'aid', 'embargo_lift', 'embargo', 'tech', 'mil_aid', 'security_guarantee', 'nonaggression', 'cultural', 'territory', 'payment', 'base'].indexOf(cb.type) >= 0) c.to = cb.to;
     if (cb.type === 'concession' && cb.kind === 'recognize') c.to = cb.to;
     if (cb.type === 'concession' && cb.kind !== 'recognize') c.to = cb.to;
     if (c.from && c.to && c.from === c.to) return U.toast('Veren ve alan taraf aynı olamaz', 'bad');
@@ -153,7 +162,7 @@
     if (cb.type === 'limit_cooperation') c.target = cb.target;
     if (cb.type === 'trade') c.lvl = cb.lvl;
     if (cb.type === 'credit') { c.amt = cb.amt; c.rate = cb.rate; c.term = cb.term; }
-    if (cb.type === 'aid') c.amt = cb.amt;
+    if (cb.type === 'aid' || cb.type === 'payment') c.amt = cb.amt;
     if (cb.type === 'tech') c.field = cb.field;
     if (cb.type === 'reduce_presence' || cb.type === 'ceasefire') { if (!cb.war) return U.toast('Aktif savaş yok', 'bad'); c.war = cb.war; }
     if (cb.type === 'concession') c.kind = cb.kind;
@@ -215,7 +224,7 @@
     var pos = CW.Military.position(w);
     return '<div class="card"><div class="small"><b>' + E(nm(w.a)) + '</b>' + (w.supA.length ? ' (destek: ' + E(nm(w.supA)) + ')' : '') + '<div class="muted">karşısında</div><b>' + E(nm(w.b)) + '</b>' + (w.supB.length ? ' (destek: ' + E(nm(w.supB)) + ')' : '') + '</div><div class="small">Çatışma bölgesinde ' + E(CW.Military.sideName(s, w, 1)) + ' kontrolü: %' + CW.fmt(pos * 100) + '</div>' + bar(pos * 100, 100) + '</div>';
   };
-  U.terrName = function (s, tid) { var o = s.terr[tid]; if (o === 'SU') { var r = CW.MapColor.repOf(s, tid); return r ? r.name : 'SSCB'; } if (s.colonies[tid]) return s.colonies[tid].name; return CW.cname(s, o || tid); };
+  U.terrName = function (s, tid) { if (CW.Land.reg(tid)) return CW.Land.name(s, tid); var o = s.terr[tid]; if (o === 'SU') { var r = CW.MapColor.repOf(s, tid); return r ? r.name : 'SSCB'; } if (s.colonies[tid]) return s.colonies[tid].name; return CW.cname(s, o || tid); };
   P.war = function (s, a) {
     var w = s.wars.filter(function (x) { return x.id === a.id; })[0]; if (!w) return { title: 'Savaş', html: 'Bulunamadı' };
     var h = U.warCard(s, w), SN = CW.Military.sideName, A = E(SN(s, w, 1)), B = E(SN(s, w, -1));

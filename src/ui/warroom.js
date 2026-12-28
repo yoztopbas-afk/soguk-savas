@@ -23,6 +23,7 @@
       '<tr><td>ABD tepkisi</td><td class="r">' + ['Sözlü kınama', 'Diplomatik baskı', 'Ekonomik ve diplomatik destek', 'Silah ve ikmal yardımı', 'Danışmanlar', 'Sınırlı müdahale', 'Doğrudan savaş'][st.joiners.usLevel] + '</td></tr>' +
       '<tr><td>Uluslararası gerilim</td><td class="r neg">+' + st.tension + (st.nuclear ? ' · nükleer kriz riski' : '') + '</td></tr>' +
       '<tr><td>Halk memnuniyeti</td><td class="r neg">kayıplar arttıkça düşer</td></tr></table>';
+    h += '<h4>Kazanırsak toprak</h4><div class="small" id="warLand">' + (A.land || []).map(E).join('<br>') + '</div>';
     if (st.mobPending) h += '<div class="muted small">Seferberlik hazırlığı sürüyor; tamamlanınca güç dengesi iyileşir.</div>';
     // 2. Prezidyum
     if (A.advice && A.advice.length) h += '<h4>Bakanların görüşü</h4><table class="fc">' + A.advice.map(function (a) { return '<tr><td><b>' + E(a.inst) + '</b> <span class="muted">' + E(a.name) + '</span></td><td class="' + (a.v > 0 ? 'pos' : a.v < 0 ? 'neg' : '') + '">' + E(a.txt) + '</td></tr>'; }).join('') + '</table>';

@@ -118,6 +118,7 @@
       shelfShift: 1,       // V0.10.2: raf boşaldıkça otomatik ithalatın tüketim malı payı %60'tan bu eğimle artar (kıtlık × eğim)
       shelfMax: 0.9,       // tüketim malı payının tavanı
       shelfMonths: 8,      // raf durumunun ortalama süresi (ay): ithalat her ay yön değiştirmez
+      shelfStock: 6,       // V0.11.4: ithal tüketim malı deposu: her ay depodakinin 1/6'sı raflara çıkar (alım tek ay kesilince raf birkaç puandan fazla düşmez)
       shelfKnee: 0.04, shelfTake: 0.7, // bakanlık yönetimi: kıtlık bu eşiği aşınca öteki kanallardan en çok bu pay tüketim malına kayar
       shelfCash: 1.5, cashKnee: 0.15, // V0.10.3.1: ithal tüketim malının perakende satışı fazla parayı çeker (iç fiyatın katı); fazla para bu orandan azsa çekmez
       shelfRush: 1, rushKnee: 0.4,     // V0.10.3.1: ortalama kıtlık bu eşiği aşınca otomatik ithalatın hızı en çok (1 + shelfRush) katına çıkar
@@ -229,6 +230,9 @@
     // --- V0.10: rutin dosyaların devri (routine.js) — KALİBRASYON ---
     // KALİBRASYON: anlaşma uzatma (renew.js): rapor aralığı (ay); raporu açtıran en yakın bitiş; rapora birlikte alınan bitişler; uzatma süresi alt/üst; ülkenin kendisinin teklif ettiği güven
     renew: { every: 3, warn: 6, group: 12, min: 24, max: 120, trust: 10 },
+    sys: { settle: 36 }, // KALİBRASYON: eski kayıtta verim farkının sıfıra indiği süre (ay)
+    vic: { econPeak: 0.9 }, // KALİBRASYON: ekonomik zafer için ABD'nin ulaştığı en yüksek kişi başı gelirin en az bu kadarı
+    stall: { years: 3, flat: 0.01, gap: 60, lossMonths: 36, lawMonths: 60, minLoss: 0.005, relief: 0.1, minGain: 0.005, top: 3, early: 24, retry: 12, retryShock: 3 }, // KALİBRASYON: (early: nedene dokunmayan yasanın denemesi bu ayda kesilir; retry: önerilecek şey yoksa, retryShock: neden reform sarsıntısıysa yeniden bakma arası) durgunluk dosyası: büyümeden geçen yıl, büyüme sayılmayan toplam artış, iki dosya arası ay, neden ve yasa denemesinin süresi, sayılan en küçük kayıp, yasanın azaltması gereken pay, önerilen en az kazanç, neden sayısı
     stag: { rate: 0.004, grace: 10, max: 0.06, heal: 0.0015 }, // KALİBRASYON: bürokratik durgunluk: yıllık birikme, reformdan sonra başlamadan geçen yıl, üst sınır, reformdan sonra aylık azalma
     sci: { usFirst: 0.08 }, // KALİBRASYON: Sovyet "ilk"i başına ABD uzay araştırmasının yıllık hızlanması (seviye)
     rout: { same: 2, cap: 0.08 }, // kaç aynı cevaptan sonra devredilebilir; bakanlığın tek dosyada kullanabileceği döviz payı
@@ -277,6 +281,45 @@
       keep: 5, fix: 6, reject: 12 }, // tutumun çizgi hesabına kattığı puan
     // --- V0.10: ülkelerin stratejik hedefleri (goals.js) — KALİBRASYON ---
     goals: { min: 0.35, balance: 35, leadDrift: 1.5 }, // hedef eşiği; bağlantısız ülkenin denge aradığı güven farkı; önderlik isteyen ortağın yıllık soğuması
+    // --- V0.11.4: toprak (territory.js) — KALİBRASYON ---
+    // V0.11.4 Parça 3 (KALİBRASYON): cumhuriyeti Rusya'ya bağlamak (CW.Merge)
+    merge: {
+      // yerli: cumhuriyete adını veren halkın payı (1959 sayımına yakın); listede olmayan yeni üyede yerliYok
+      yerli: { KFS: 0.17, UKR: 0.77, BLR: 0.81, EST: 0.75, LVA: 0.62, LTU: 0.79, MDA: 0.65, GEO: 0.64, ARM: 0.88, AZE: 0.67, KAZ: 0.3, UZB: 0.62, TKM: 0.61, KGZ: 0.41, TJK: 0.53 }, yerliYok: 0.95,
+      dil: 30, nufus: 8, nat: 0.6, kadro: 60, temsil: 6, federal: 6, uzak: 6, kolay: 20, orta: 40, zor: 50, // zorluk kalemleri ve sınırları
+      iknaAy: 48, iknaZor: 2, iknaBol: 80, durGuven: 45, durNat: 65, para: 0.03, paraKisi: 0.02, retGuven: 10, sonme: 0.04, // ikna: süre, durma eşikleri, yıllık para (milyar ₽)
+      dayatAy: 6, dayatZor: 6, dayatBol: 110, dayatGuven: 20, digerNat: 2, direnNat: 12, gizli0: 0.15, gizli: 0.18, gizliTavan: 60, // dayatma: süre, bedel, gizli milliyetçiliğin başlangıcı ve aylık artışı
+      patDenetim: 45, patEsik: 15, patP: 0.03, ara: 60, kadroDus: 0.008, guc: 0.3, gucKisi: 0.03, gucTavan: 3, unutAy: 180, memDus: 6, guvDus: 12, cizgi: 6, cizgiTavan: 12, cizgiAy: 84
+    },
+    land: {
+      pay: { isgal: 0.1, ilhak: 0.5, butun: 1 }, // bölgenin nüfus ve üretiminin sahibinin hesabına geçen payı; kalanı bölgede bekler, kaybolmaz
+      ay: { isgal: 120, ilhak: 180 },            // hız 1 iken bir sonraki aşamaya kadar geçen ay
+      hiz: { taban: 0.35, eski: 0.35, bag: 0.4, rejim: 0.15, yat: 0.35, tesis: 0.2, ist: 1.6, istOrta: 0.42, istDus: 3.4, refah: 0.3, max: 2 }, // yakınlık, yatırım ve istikrarın ağırlığı
+      hizRiza: 0.45, hizTam: -0.35,             // anlaşmayla geçen bölge daha çabuk, bütünüyle ilhak edilen ülke daha yavaş bütünleşir
+      savas: { tut: { geri: 0.2, talep: 0.35, eski: 0.4, ilgi: 0.5, komsu: 0.65, uzak: 0.85 }, enCok: 2, zafer: 0.6, yutPay: 0.12, yutOrdu: 4, yutAbd: 25, yutP: 0.35 }, // bölgenin elde sayıldığı denetim oranı; bir savaşta en çok bölge; küçük komşunun bütünüyle ilhak hedefi olması
+      tepki: { sahip: -20, komsu: -6, komsuTam: -15, abd: -8, abdTam: -20, ger: 6, gerTam: 8, itibar: 2, guc: 6 }, // sınır değişikliğine tepki; tam ilhak en ağırı
+      masa: { taban: 14, uretim: 160, nufus: 50, egemen: 10, super: 60, kaynak: 4, sebep: 6, asil: 12, ayri: 5, uzak: 8, tani: 10, talep: 12, kazTavan: 22, para: 260, paraTavan: 45, zayif: 0.35, itibar: 2, cumMil: 5, cumMem: 6, isteYil: 1956, isteGuven: 0, aiGuven: 35, aiP: 0.06 }, // toprağın masadaki değeri (Diplomacy.value ölçeği)
+      garnizon: { isgal: 0.05, ilhak: 0.012 }, kayip: 0.012, // elde tutma gideri (milyon kişi başına yılda milyar ₽) ve işgalde aylık kayıp (bin asker)
+      isyan: 0.03, isyanStab: 0.03,              // bütünleşme sıfıra inmiş bölgede aylık ayaklanma payı ve istikrar bedeli
+      buyume: 0.02,                              // deniz aşırı yönetilen yerlerin yıllık nüfus ve üretim artışı
+      // Bölgenin kendi toprağı içindeki payı: [nüfus, üretim]. 1950'lerin kaba paylarıdır; ülke toplamını değiştirmez
+      rg: { TUR_S: [0.09, 0.22], NOR_F: [0.02, 0.02], POL_W: [0.25, 0.3], ROU_T: [0.32, 0.35], ITA_S: [0.095, 0.06], ITA_R: [0.006, 0.008], ESP_C: [0.115, 0.2], ESP_B: [0.05, 0.11], FRA_C: [0.004, 0.003], GBR_N: [0.027, 0.02], GBR_S: [0.1, 0.09], GRC_M: [0.25, 0.2], BEL_W: [0.34, 0.38], GIB: [0.0005, 0.0008],
+        TUR_E: [0.03, 0.015], TUR_H: [0.015, 0.018], IRN_K: [0.1, 0.2], IRN_A: [0.16, 0.13], IRQ_K: [0.17, 0.2], IRQ_B: [0.1, 0.22], SYR_G: [0.03, 0.02], EGY_S: [0.005, 0.02], EGY_K: [0.03, 0.06], SAU_E: [0.1, 0.45], YEM_S: [0.2, 0.25], OMN_D: [0.1, 0.08],
+        AFG_N: [0.3, 0.3], PAK_B: [0.035, 0.03], PAK_N: [0.17, 0.12], PAK_K: [0.03, 0.015], IND_K: [0.011, 0.009], IND_P: [0.045, 0.06], IND_E: [0.025, 0.025], IND_G: [0.0015, 0.002], LKA_N: [0.16, 0.12], MMR_S: [0.15, 0.1],
+        CHN_X: [0.009, 0.01], CHN_A: [0.00005, 0.00005], CHN_M: [0.075, 0.15], CHN_T: [0.002, 0.0015], CHN_I: [0.012, 0.015], CHN_S: [0.12, 0.12], HKG: [0.004, 0.012], JPN_H: [0.05, 0.05], JPN_O: [0.01, 0.006],
+        IDN_A: [0.015, 0.02], IDN_S: [0.16, 0.25], IDN_C: [0.075, 0.05], IDN_P: [0.008, 0.006], MYS_B: [0.15, 0.13], PHL_M: [0.17, 0.13], PNG_B: [0.03, 0.1],
+        SU_K: [0.003, 0.003], SU_S: [0.14, 0.16], SU_P: [0.055, 0.05], SU_C: [0.2, 0.15], SU_T: [0.17, 0.18], UKR_W: [0.19, 0.11], KAZ_N: [0.35, 0.35], MDA_T: [0.15, 0.3], GEO_A: [0.11, 0.12], GEO_O: [0.025, 0.015], AZE_K: [0.04, 0.025],
+        ETH_O: [0.06, 0.03], ETH_T: [0.09, 0.06], SDN_D: [0.13, 0.06], COD_K: [0.12, 0.35], COD_S: [0.16, 0.17], COD_E: [0.25, 0.13], NGA_B: [0.22, 0.25], NGA_N: [0.54, 0.35], AGO_C: [0.012, 0.04], AGO_S: [0.06, 0.03], LBY_C: [0.28, 0.3], TCD_N: [0.03, 0.01], DZA_S: [0.06, 0.12], DZA_T: [0.002, 0.004],
+        ZAF_N: [0.18, 0.16], KEN_N: [0.03, 0.01], MLI_A: [0.08, 0.04], NER_A: [0.04, 0.05], CAN_Q: [0.29, 0.26], CAN_A: [0.067, 0.08], USA_A: [0.001, 0.001], USA_T: [0.05, 0.045], MEX_C: [0.04, 0.03], PAN_K: [0.05, 0.1], VEN_Z: [0.13, 0.3], GUY_E: [0.08, 0.06], BOL_S: [0.09, 0.1], CHL_A: [0.08, 0.18], ARG_P: [0.03, 0.05], BRA_A: [0.04, 0.025], CUB_O: [0.31, 0.26] },
+      // Çok topraklı ülkede ana toprak dışındakilerin payı: [nüfus, üretim]; kalan ana topraktadır
+      tw: { PRI: [0.014, 0.003], GRL: [0.005, 0.005], SVK: [0.28, 0.2], SVN: [0.088, 0.16], HRV: [0.23, 0.26], BIH: [0.167, 0.13], MNE: [0.025, 0.02], MKD: [0.077, 0.05], XKX: [0.048, 0.02], ERI: [0.055, 0.08], NAM: [0.035, 0.05], PSE: [0.53, 0.4], BGD: [0.55, 0.45], PNG: [0.15, 0.01], KRM: [0.07, 0.06] },
+      // 1953'te başkasının yönettiği yerler: [nüfus (milyon), üretim (milyar $)]. 1953 ülke rakamları bunları içermez; ayrı hesapta durur
+      y53: { ITA_R: [0.37, 0.7], YEM_S: [0.95, 0.6], IND_G: [0.6, 0.4], HKG: [2.3, 3], JPN_O: [0.8, 0.8], IDN_P: [0.75, 0.4], PAN_K: [0.05, 0.2] },
+      // Tarihî devirler: bu yıldan sonra koşulu tutarsa aylık olasılıkla
+      dev: { ITA_R: [1954.8, 0.6], IND_G: [1961.95, 0.4], IDN_P: [1962.75, 0.3], MYS_B: [1963.7, 0.4], YEM_S: [1967.9, 0.4], JPN_O: [1972.35, 0.5], PAN_K: [1979.75, 0.3], HKG: [1997.5, 0.9] },
+      ic: { yakin: 3, yakinMax: 3, /* V0.11.4: komünist gücün komünist gerillaya yakınlığı (75 güvene denk) ve en yüksek desteği: silah ve ikmal, birlik göndermez */ firm: [0.3, 0.7], dest: 3, ay: 12, bolMin: 0.08, bolMax: 0.6, yorgun: 0.5, ortakStab: 0.12, // bölünme: iki taraf da elindekini tutuyor, ikisinin de destekçisi var; ortak hükümet: ikisi de yorgun, dış destek zayıf
+        donBekle: 36, donStab: 0.4, donP: 0.12, donBit: 0.55, donYil: 8, birBekle: 60, birP: 0.12, birGuven: 25, birZayif: 0.25 } // donmuş çatışmanın yeniden alevlenmesi (yılda), sönmesi; iki parçanın birleşmesi
+    },
     // --- V0.10: karar zincirleri (consequence.js) — KALİBRASYON ---
     conseq: {
       aidFade: 4, aidDrop: 12, aidFloor: 42, // yardımın yatıştırdığı havanın yeniden bozulmuş sayılması (0–100 ölçeği)
