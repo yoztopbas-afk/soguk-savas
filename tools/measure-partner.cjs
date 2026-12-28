@@ -1,16 +1,18 @@
-// V0.11.5 hareketli blok ölçümü; yalnız ölçer. Kullanım: node tools/measure-partner.cjs <kök> <tohum> <karma|guclu|zayif> [ay=120]
+// V0.11.5 hareketli blok ölçümü; yalnız ölçer. Kullanım: node tools/measure-partner.cjs <kök> <tohum> <karma|guclu|zayif|oturmus> [ay=120]
 // Oyuncu kaydı herkese açık depoya konmadığı için geç dönem bloğu burada kurulur: oyun 1975'e kadar varsayılan ilerler; sonra büyük ve orta ülkeler ortağımız olur,
 // Çin ve Japonya bizden büyük, Hindistan ve Brezilya bize yakın büyüklükte başlar. karma: güvenler farklı; guclu/zayif: aynı ülkelerin güveni ve bağı baştan güçlü ya da zayıf.
+// oturmus: 1995'te, yıllardır süren blok; Washington'ın toplu yakınlaşmaya karşı atağı başlamaz (Surge başlangıcı yeniden yazılır), güvenler 10–65 arası.
 'use strict';
 const path = require('path'), [kok, seed, bag, ay] = process.argv.slice(2), root = path.resolve(kok);
 const CW = require(root + '/tests/load.cjs')(), AP = require(root + '/tests/autoplay.cjs'); CW.buildMapIndex();
 const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), dec = x => AP.autoDecide(CW, x), go = () => { const r = CW.Turn.advanceMonth(s, dec); if (s.phase === 'over') CW.Turn.continueAfter(s); return r.ok; };
-while (CW.year(s.t) < 1975) if (!go()) break;
+while (CW.year(s.t) < (bag === 'oturmus' ? 1995 : 1975)) if (!go()) break;
 const su = s.econ.gdp * 3.8, BIG = { CHN: 1.6, JPN: 1.2, IND: 0.9, BRA: 0.7, FRA: 0.6, IDN: 0.4, EGY: 0.15, ISR: 0.08, PAK: 0.12, IRN: 0.15, IRQ: 0.1, ARG: 0.25, MEX: 0.2, NGA: 0.1, DZA: 0.08, SYR: 0.05 }, izle = [];
 Object.keys(BIG).forEach((id, i) => {
   const c = s.countries[id]; if (!c || !c.alive || s.sats[id]) return; c.gdp = Math.max(c.gdp, su * BIG[id]); if (id === 'ISR' || id === 'IRQ' || id === 'PAK') return; // rakip tarafta kalanlar
-  c.suStatus = i % 4 === 3 ? 'strategic' : 'ally'; const t = bag === 'guclu' ? 75 : bag === 'zayif' ? 0 : [26, 20, 66, 25, 30, 50][i % 6]; c.relBase = c.relBase || {}; c.relBase.SU = bag === 'guclu' ? 40 : bag === 'zayif' ? -30 : (c.relBase.SU || 0); s.rel[id].SU.trust = t; c.dep = bag === 'guclu' ? 50 : bag === 'zayif' ? 0 : 15; izle.push(id);
+  c.suStatus = i % 4 === 3 ? 'strategic' : 'ally'; const t = bag === 'guclu' ? 75 : bag === 'zayif' ? 0 : bag === 'oturmus' ? [40, 30, 55, 25, 65, 10][i % 6] : [26, 20, 66, 25, 30, 50][i % 6]; c.relBase = c.relBase || {}; c.relBase.SU = bag === 'guclu' ? 40 : bag === 'zayif' ? -30 : bag === 'oturmus' ? 25 : (c.relBase.SU || 0); s.rel[id].SU.trust = t; c.dep = bag === 'guclu' ? 50 : bag === 'zayif' ? 0 : bag === 'oturmus' ? 30 : 15; izle.push(id);
 });
+if (bag === 'oturmus') { s.surge = null; CW.Surge.init(s); }
 const st0 = {}, f0 = {}, ev = {}, blok = [], q = CW.Events.queue; Object.values(s.countries).forEach(c => { st0[c.id] = c.suStatus; f0[c.id] = c.suStatus; });
 let dosya = 0; const seen = new Set(s.decisions.map(d => d.id)), L0 = (s.blocs.log || []).length, riv = [];
 CW.Events.queue = function (x, id, c) { const n = x.decisions.length, r = q.apply(this, arguments); if (id === 'riv_choice' && x.decisions.length > n) riv.push(CW.year(x.t) + ' ' + c.a + '-' + c.b + ' ' + c.why); return r; };

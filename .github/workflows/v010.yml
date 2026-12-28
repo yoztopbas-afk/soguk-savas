@@ -279,7 +279,7 @@ jobs:
           for y in once sonra; do
             if [ $y = once ]; then D=../once; else D=.; fi
             case ${{ matrix.tur }} in
-              blok) for b in karma guclu zayif; do node tools/measure-partner.cjs $D $K $b > $V/blok_${K}_${b}_$y.json 2>&1 || true; done ;;
+              blok) for b in karma guclu zayif oturmus; do node tools/measure-partner.cjs $D $K $b > $V/blok_${K}_${b}_$y.json 2>&1 || true; done ;;
               buyume) printf '%s\n' 5 7 11 3 21 33 | xargs -P 3 -I{} sh -c "node tools/measure-growth.cjs $D {} > $V/buyume_{}_$y.json 2>&1 || true" ;;
               say) (cd $D; seq $K $((K+5)) | xargs -P 3 -I{} sh -c "node tools/measure-split.cjs say {} pasif > $V/bolunme_{}_say_pasif_$y.txt 2>&1 || true") ;;
               bot) (cd $D; printf '%s\n' pasif diplomat teknokrat sertakilli | xargs -P 2 -I{} sh -c "node tools/measure-strategies.cjs $K {} > $V/bot_${K}_{}_$y.json 2>&1 || true") ;;
