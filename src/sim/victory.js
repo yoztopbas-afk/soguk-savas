@@ -41,7 +41,7 @@
   };
   // need: ay sayısı (koşul kesintisiz bu kadar sürmeli); prog: 0..1 yaklaşma
   V.PATHS = [
-    { id: 'v_econ', name: 'Ekonomik zafer', need: 60, goal: 'Kişi başı gelirde ABD\'yi geçmek ve 5 yıl önde kalmak; gelir ABD\'nin bugüne kadar ulaştığı en yüksek düzeyin de en az %' + CW.fmt(CW.TUNE.vic.econPeak * 100) + '\'ı olmalı',
+    { id: 'v_econ', name: 'Ekonomik zafer', need: 60, goal: 'Kişi başı gelirde ABD\'yi geçmek ve 5 yıl önde kalmak; gelir ABD\'nin bugüne kadar ulaştığı en yüksek düzeyin de en az ' + CW.ek('%' + CW.fmt(CW.TUNE.vic.econPeak * 100), 'si') + ' olmalı',
       prog: function (s) { return CW.clamp(Math.min.apply(null, V.econConds(s).map(function (c) { return c[2]; })), 0, 1); },
       miss: function (s) { return V.econConds(s).filter(function (c) { return !c[0]; }).map(function (c) { return c[1]; }); },
       ok: function (s) { return V.econConds(s).every(function (c) { return c[0]; }); } },

@@ -993,7 +993,7 @@ T('V0.8.7: Sonuç Parti içi itibarı ve tüketim vaatleri halkı etkiler; gör�
   const s = ng(84); AP.autoDecide(CW, s); run(s, 50);
   const a = cloneS(s), b = cloneS(s);
   a.plan.cur.amb = 2; PL.KEYS.forEach(k => { a.plan.cur.tg[k] = 0.09; }); const ra = PL.finish(a);
-  PL.KEYS.forEach(k => { b.plan.cur.tg[k] = -0.01; }); const rb = PL.finish(b);
+  PL.KEYS.forEach(k => { b.plan.cur.tg[k] = 0.001; }); const rb = PL.finish(b);
   const why = CW.Politics.factionTarget(a, 'appar').why.find(w => /Beş yıllık plan/.test(w[0]));
   const sat = CW.Politics.satBreakdown(a); const satItem = JSON.stringify(sat).indexOf('Beş yıllık plan') >= 0;
   return { ok: ra.F < 0.6 && a.plan.cred < -3 && a.plan.satFx < 0 && rb.F > 1.05 && b.plan.cred > 0 && b.plan.cred <= CW.TUNE.plan.credMax && b.plan.satFx > 0 && why && why[1] < 0 && satItem,
