@@ -3740,6 +3740,36 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     [2, 2, 2, 2, 1, 2].forEach(one);
     return { ok: h.join() === '0,0,0,3uzlaşma,4uzlaşma,0' && !R.any(s), info: h.join() };
   });
+  // ---------- V0.11.5: bölgesel rekabetler (CW.Rivalry) ----------
+  var riv = function (seed, a, b, ta, tb) { var s = lp(seed, 2); s.pairs[CW.Diplomacy.pk(a, b)] = 70; s.rel[a].SU.trust = ta; s.rel[b].SU.trust = tb; CW.Events.queue(s, 'riv_choice', { a: a, b: b, n: 1, why: 'ilk' }); return { s: s, d: s.decisions.filter(function (d) { return d.ev === 'riv_choice'; })[0] }; };
+  T('V0.11.5 rekabet: çiftler gündemden gelir; bölünmüş uluslar ve bloğumuzun içi girmez; okuma durumu değiştirmez', function () {
+    var s = lp(7, 2), P = CW.Rivalry.pairs(s), j = JSON.stringify(s), has = function (a, b) { return P.indexOf(CW.Diplomacy.pk(a, b)) >= 0; }; P.forEach(function (k) { var p = k.split('|'); CW.Rivalry.parts(s, p[0], p[1]); CW.Rivalry.odds(s, p[0], p[1]); CW.Rivalry.line(s, p[0]); CW.Rivalry.changed(s, p[0], p[1]); });
+    return { ok: has('IND', 'PAK') && has('EGY', 'ISR') && has('IRN', 'IRQ') && !has('KOR', 'PRK') && !has('BRD', 'DDR') && !has('CHN', 'TWN') && JSON.stringify(s) === j, info: P.length + ' çift' };
+  });
+  T('V0.11.5 rekabet: tutulan tarafın kazancı ve ötekinin tepkisi önceden yazar ve aynen uygulanır; ABD öbür tarafa yaklaşır', function () {
+    var q = riv(7, 'IND', 'PAK', 30, 10), s = q.s, O = CW.Events.options(s, q.d), f = CW.Rivalry.plan(s, 'IND', 'PAK'), u = s.rel.PAK.USA.trust, m = s.countries.IND.mil, a = CW.Memory.sum(s, 'IND', 'SU'), b = CW.Memory.sum(s, 'PAK', 'SU'), g = s.flags.festivalCost || 0, h = s.pairs[CW.Diplomacy.pk('IND', 'PAK')];
+    var r = CW.Events.choose(s, q.d.id, 0), R = s.riv.c[CW.Diplomacy.pk('IND', 'PAK')];
+    return { ok: O.length === 4 && O.every(function (o) { return o.now && o.later; }) && O[0].now.indexOf('+' + f.gain) > 0 && O[0].now.indexOf('−' + f.loss) > 0 && O[0].later.indexOf('+' + f.us) > 0 && r.ok && CW.Memory.sum(s, 'IND', 'SU') - a > f.gain * 0.9 && CW.Memory.sum(s, 'PAK', 'SU') < b - 2 && s.rel.PAK.USA.trust === Math.min(100, u + f.us) && s.countries.IND.mil > m && (s.flags.festivalCost || 0) > g && s.pairs[CW.Diplomacy.pk('IND', 'PAK')] > h && R.side === 'IND' && R.us === 'PAK', info: O[0].now + ' ' + O[0].later };
+  });
+  T('V0.11.5 rekabet: arabuluculuk iki tarafın güvenini ister, ihtimali yazar; uzak durmak hiçbir şeyi değiştirmez', function () {
+    var q = riv(7, 'IND', 'PAK', 30, -5), bad = CW.Events.options(q.s, q.d)[2].why, win = 0, lose = 0, txt = true; for (var i = 1; i < 11; i++) { var p = riv(i, 'IND', 'PAK', 60, 55), s = p.s; if (CW.Events.options(s, p.d)[2].now.indexOf('%' + CW.fmt(CW.Rivalry.odds(s, 'IND', 'PAK') * 100)) < 0) txt = false; CW.Events.choose(s, p.d.id, 2); if (CW.Rivalry.pact(s, 'IND', 'PAK')) win++; else lose++; }
+    var z = riv(7, 'IND', 'PAK', 30, 30), s2 = z.s, k = CW.Diplomacy.pk('IND', 'PAK'), snap = function () { return [s2.pairs[k], s2.memory.length, s2.culture.prestige, s2.rel.PAK.USA.trust].join(); }, v = snap(); CW.Events.choose(s2, z.d.id, 3);
+    return { ok: /güvenmiyor/.test(bad || '') && txt && win > 0 && lose > 0 && v === snap(), info: 'on denemede başarı ' + win };
+  });
+  T('V0.11.5 rekabet: aynı ikili ancak bir şey değişince döner ve metin değişikliği anar', function () {
+    var q = riv(7, 'IND', 'PAK', 30, 10), s = q.s, a = q.d.text, V = CW.Rivalry; CW.Events.choose(s, q.d.id, 0); var R = s.riv.c[CW.Diplomacy.pk('IND', 'PAK')]; R.n = 1; R.t = s.t; var c0 = V.changed(s, 'IND', 'PAK'); s.countries.PAK.gov = s.countries.PAK.gov === 'military' ? 'democracy' : 'military'; var c1 = V.changed(s, 'IND', 'PAK') || {}, b = CW.Events.DEFS.riv_choice.text(s, { a: 'IND', b: 'PAK', n: 2, why: c1.k, who: c1.x });
+    return { ok: c0 === null && c1.k === 'yonetim' && c1.x === 'PAK' && b !== a && /yeni yönetim/.test(b) && /tutmuştuk/.test(b), info: b.slice(0, 160) };
+  });
+  T('V0.11.5 rekabet: bağımız yoksa dosya gelmez, bağ varsa gelir; yoğun yılda bekler', function () {
+    var go = function (st, busy) { var s = lp(7, 2), n = 0; for (var i = 0; i < 90 && !n; i++) { ['IND', 'PAK'].forEach(function (id) { s.countries[id].suStatus = st; s.rel[id].SU.trust = st === 'none' ? 0 : 30; }); s.pairs[CW.Diplomacy.pk('IND', 'PAK')] = 80; s.t++; s.flags.winY = { y: CW.year(s.t), n: busy ? 99 : 0 }; CW.Rivalry.month(s); n = s.decisions.filter(function (d) { return d.ev === 'riv_choice' && d.ctx.a + d.ctx.b === 'INDPAK'; }).length; } return n; };
+    var a = go('none'), b = go('econ'), c = go('econ', true); return { ok: a === 0 && b === 1 && c === 0, info: [a, b, c].join(', ') };
+  });
+  T('V0.11.5 iç savaş: rakip isyancıya, isyancıyı silahlandıranın rakibi hükûmete silah verir; birlik göndermez, bölünme oyuncusuz olabilir', function () {
+    var s = lp(7, 2), id = 'IND', c = s.countries[id]; c.stab = 0.3; CW.Regime.civilWar(s, c); var w = s.wars[s.wars.length - 1]; if (!w || w.type !== 'civil' || w.b[0] !== id) return { ok: false, info: 'iç savaş kurulamadı' };
+    s.pairs[CW.Diplomacy.pk('IND', 'PAK')] = 80; s.pairs[CW.Diplomacy.pk('AFG', 'PAK')] = 95; s.countries.PAK.ww = s.countries.AFG.ww = 0; for (var i = 0; i < 24; i++) { s.t++; CW.Region.ext(s, w, 0.5); }
+    var p = w.ext.PAK, f = w.ext.AFG, mx = Math.max.apply(null, ['PAK', 'AFG'].map(function (k) { return w.ext[k] ? w.ext[k].lvl : 0; })); w.months = 40; w.terr.forEach(function (t) { t.ctrl = 0.5; }); var part = CW.Land.part(s, id), r = CW.Land.civil(s, w) || {};
+    return { ok: !!p && p.side === 1 && p.lvl === 3 && !!f && f.side === -1 && mx <= CW.TUNE.riv.armMax && w.suLevel === 0 && !!part && r.k === 'bolunme', info: JSON.stringify(w.ext) + ' ' + r.k };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

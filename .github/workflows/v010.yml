@@ -242,6 +242,51 @@ jobs:
           name: v010-toprak-${{ matrix.tohum }}-${{ github.sha }}
           path: validation/
           retention-days: 14
+  # V0.11.5: [ortak] yazan commit hareketli blok ölçümünü yapar: önce v0.11.4, sonra bu dal. Oyuncu kaydı depoya konmaz; geç dönem bloğu araçta kurulur.
+  ortak:
+    if: contains(github.event.head_commit.message, '[ortak]')
+    name: ortak-${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: blok-7, k: 7, tur: blok }
+          - { ad: blok-11, k: 11, tur: blok }
+          - { ad: blok-21, k: 21, tur: blok }
+          - { ad: bot-7, k: 7, tur: bot }
+          - { ad: bot-11, k: 11, tur: bot }
+          - { ad: bolunme-7, k: 7, tur: bolunme }
+          - { ad: bolunme-11, k: 11, tur: bolunme }
+          - { ad: bolunme-1, k: 1, tur: bolunme }
+          - { ad: bolunme-2, k: 2, tur: bolunme }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Ortak olcumu
+        shell: bash
+        run: |
+          mkdir -p validation; git worktree add --detach ../once refs/tags/v0.11.4; V=$PWD/validation; K=${{ matrix.k }}
+          for y in once sonra; do
+            if [ $y = once ]; then D=../once; else D=.; fi
+            case ${{ matrix.tur }} in
+              blok) for b in karma guclu zayif; do node tools/measure-partner.cjs $D $K $b > $V/blok_${K}_${b}_$y.json 2>&1 || true; done ;;
+              bot) (cd $D; printf '%s\n' pasif diplomat teknokrat sertakilli | xargs -P 2 -I{} sh -c "node tools/measure-strategies.cjs $K {} > $V/bot_${K}_{}_$y.json 2>&1 || true") ;;
+              bolunme) (cd $D; (echo say $K pasif; echo say $K toprak; echo akis $K 0) | xargs -P 3 -L 1 sh -c "node tools/measure-split.cjs \$0 \$1 \$2 > $V/bolunme_${K}_\$0_\$2_$y.txt 2>&1 || true") ;;
+            esac
+          done
+          ls -la validation
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v010-ortak-${{ matrix.ad }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
   # V0.10.4: [katki] yazan commit yalnız büyük anların katkısını ölçer (açık/kapalı, 24 tohum) ve uzay oynayışını koşturur.
   katki:
     if: contains(github.event.head_commit.message, '[katki]')

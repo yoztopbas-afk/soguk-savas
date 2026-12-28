@@ -47,6 +47,13 @@
       small: 0.4, fol: 25, folMin: 2, pull: 2, pullTie: 4, bal: 8, balOwn: 4, balK: 0.0012, balMin: 0.3, balMax: 3, // çevresi: küçük komşu, bağlı sayılan güven, yıllık çekim; dengelemenin karşılığı ve gideri (milyar ₽)
       usK: 40, usMax: 16, usEq: 8 // ABD'nin güçlü ortağı: ihtiyacı düşüren kalem; eşit sayılan ortağın pakttan ayrılma eşiği bu kadar düşer
     },
+    riv: { // V0.11.5: bölgesel rekabetler (sim/rivalry.js) — KALİBRASYON
+      nation: 80, from: 30, go: 100, old0: 60, rest: 24, again: 60, know: 20, shift: 0.1, // bölünmüş uluslar sayılmaz; birikimin başladığı düşmanlık; dosya eşiği; eski kayıtta başlangıç tavanı; iki dosya ve aynı ikili arası en az ay; dengenin kayması
+      old: 0.06, zone: 1, mil: 0.8, even: 0.8, camps: 1.5, pact: 4, // üç aylık kalemler
+      gain: 8, loss: 6, lossClose: 4, heat: 6, arm: 0.06, aidK: 0.004, aidMin: 0.2, aidMax: 3, us: 6, usMin: -40, refuse: -30, // taraf tutmak
+      med: 0.35, medTr: 0.003, medH: 0.004, medSide: 0.15, calm: 25, medGain: 5, medPres: 2, // arabuluculuk
+      armFrom: 40, armAdd: 1, armMax: 3 // iç savaşta rakibe karşı silah desteği: en çok silah ve ikmal, birlik göndermez
+    },
     needs: { // V0.11.2: kim kime muhtaç (sim/needs.js), 0–100 — KALİBRASYON
       on: 35, off: 25, up: 5, down: 1.5, gap: 6, // muhtaç sayılma ve ihtiyacın bitme eşiği; aylık artış ve azalış; haberden sonra en az ay
       embargo: 25, pressMin: 15, press: 0.6, pressMax: 30, war: 30, rivMin: 30, riv: 0.4, rivMax: 24, noArms: 15, noBuy: 10, noLoan: 8, poor: 2.5, usGood: 0.6, pact: 40,

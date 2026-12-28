@@ -93,7 +93,8 @@
   R.kin = function (s, X, mov, gov) { return X.gov === 'communist' && mov.gov === 'communist' ? CW.TUNE.land.ic.yakin + Math.max(0, -CW.Ties.trust(s, X.id, gov)) / 25 : 0; };
   R.ext = function (s, w, ratio) {
     w.ext = w.ext || {};
-    var cands = R.POWERS.concat(Object.keys((s.rpow || {}).reg || {})).filter(function (id, i, a) { return a.indexOf(id) === i && real(s, id) && w.a.indexOf(id) < 0 && w.b.indexOf(id) < 0; });
+    var arms = CW.Rivalry ? CW.Rivalry.arms(s, w) : {}, core = R.POWERS.concat(Object.keys((s.rpow || {}).reg || {})); // V0.11.5: iç savaşta rakipler ve güçlü ortaklar da silah verebilir
+    var cands = core.concat(Object.keys(arms), w.type === 'civil' ? Object.keys(w.ext) : []).filter(function (id, i, a) { return a.indexOf(id) === i && real(s, id) && w.a.indexOf(id) < 0 && w.b.indexOf(id) < 0; });
     cands.forEach(function (id) {
       var X = s.countries[id], best = 0, side = 0, kin = 0;
       [1, -1].forEach(function (sd) {
@@ -101,6 +102,7 @@
         var v = 0;
         mine.forEach(function (m) { if (!s.countries[m] || m === 'SU' || m === 'USA') return; if (sd > 0 && m === w.insurgent && !real(s, m)) v += kin = R.kin(s, X, s.countries[m], w.b[0]); v += CW.Ties.trust(s, id, m) / 25 + (CW.Diplomacy.hasGuarantee && CW.Diplomacy.hasGuarantee(s, id, m) ? 2 : 0) + (CW.Ties.get(s, id, m) ? CW.Ties.get(s, id, m).trade / 40 : 0) + (s.colonies[m] && s.colonies[m].owner === id ? 3 : 0); });
         them.forEach(function (m) { v += (s.pairs[pk(id, m)] || 0) / 30; });
+        if (arms[id] && arms[id].side === sd) v = Math.max(v, arms[id].v);
         if (w.colTerr && s.colonies[w.colTerr] && s.colonies[w.colTerr].owner === id) v -= 10; // kendi sömürge savaşı ayrı
         if (v > best) { best = v; side = sd; }
       });
@@ -110,6 +112,7 @@
       var tgt = Math.round(CW.clamp(best * near - busy * 1.5 - wwv * 2 + exp + (w.suSide && w.suLevel >= 5 && id !== 'CHN' ? -1 : 0), 0, 5)); // nükleer tırmanma riski: SSCB doğrudan varsa çekinir
       if (tgt >= 5 && X.mil < 20) tgt = 4;
       if (kin && side > 0) tgt = Math.min(tgt, CW.TUNE.land.ic.yakinMax);
+      if (w.type === 'civil' && core.indexOf(id) < 0) tgt = Math.min(tgt, CW.TUNE.riv.armMax);
       var cur = w.ext[id] || { side: 0, lvl: 0 };
       if (!tgt && !cur.lvl) return;
       if (!side && cur.lvl) { cur.lvl = Math.max(0, cur.lvl - 1); if (!cur.lvl) delete w.ext[id]; else w.ext[id] = cur; return; }
