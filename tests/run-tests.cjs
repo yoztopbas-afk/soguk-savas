@@ -3728,6 +3728,18 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     s.usn.c[id] = { v: 0, low: s.t - 40, paid: s.t }; W.month(s); var r = s.usn.c[id];
     return { ok: b < a - 5 && P.length === 1 && r.loose !== undefined && r.eq !== undefined && W.side(s, id), info: a + ' → ' + b };
   });
+  // ---------- V0.11.5: tekrar eden dosyalar ----------
+  T('V0.11.5 kural: petrol gündemi ve bütçe anlaşmazlığı kurala girer; siyasi maddeler ve konular oyuncuya gelir', function () {
+    var R = CW.Rules, s = lp(7, 2), of = function (ev, k) { return R.of({ ev: ev, kind: 'event', ctx: { k: k } }); }; s.econ.reserves = 9000; R.set(s, 'org', true, 0); R.set(s, 'inst', true, 2);
+    s.decisions = []; CW.Events.queue(s, 'org_item', { org: 'COMECON', k: 'energy' }); CW.Events.queue(s, 'org_item', { org: 'WARSAW', k: 'autonomy', x: 'POL' }); s.econ.policy.defense = 0.2; s.satisfaction = 30; CW.Events.queue(s, 'inst_dispute', { k: 'guns' }); var r0 = s.econ.reserves, n0 = s.decisions.length; R.month(s);
+    var left = s.decisions.map(function (d) { return d.ctx.k; }).join(), paid = r0 - s.econ.reserves; s.econ.reserves = 500; CW.Events.queue(s, 'org_item', { org: 'COMECON', k: 'energy' }); R.month(s); var low = s.decisions.some(function (d) { return d.ctx.k === 'energy'; });
+    return { ok: of('org_item', 'energy') === 'org' && !of('org_item', 'autonomy') && !of('org_item', 'condemn') && of('inst_dispute', 'guns') === 'inst' && of('inst_dispute', 'sci') === 'inst' && !of('inst_dispute', 'detente') && !of('inst_dispute', 'covert') && n0 === 3 && left === 'autonomy' && paid === 600 && low && s.rules.log.length === 2, info: s.rules.log.map(function (l) { return l.txt; }).join('; ') };
+  });
+  T('V0.11.5 kural: üç kez aynı cevap kutuyu öne çıkarır, farklı cevap sayacı sıfırlar, kural kendiliğinden açılmaz', function () {
+    var R = CW.Rules, s = lp(7, 2), h = []; s.econ.policy.defense = 0.2; s.satisfaction = 30; var one = function (i) { s.decisions = []; CW.Events.queue(s, 'inst_dispute', { k: 'guns' }); var d = s.decisions[0], hb = R.habit(s, d), k = R.learn(s, d, i), p = R.pickOf(s, d, i); h.push(hb ? hb.n + hb.opt : 0); CW.Events.choose(s, d.id, i); R.answered(s, d, k ? p : -1); };
+    [2, 2, 2, 2, 1, 2].forEach(one);
+    return { ok: h.join() === '0,0,0,3uzlaşma,4uzlaşma,0' && !R.any(s), info: h.join() };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

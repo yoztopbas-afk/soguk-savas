@@ -33,7 +33,7 @@
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     aidCut: 18, // V0.11.1: tek taraflı feshin hafıza bedeli (Diplomacy.cancel); süren yardımı küçülten imza bunun azalan paya düşen kadarını öder
-    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3, home: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
+    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3, home: 3, orgRes: 2000, habit: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
     usn: { // V0.11.2: Washington'un ortaklarının ABD'ye ihtiyacı (sim/usneeds.js), 0–100 — KALİBRASYON
       base: 18, threat: 0.6, thMax: 30, front: 22, war: 25, riv: 0.3, rivMax: 20, samePact: 10, market: 22, marketTo: 0.75, embargo: 25, size: 0.02, sizeMax: 12, auto: 14, sec: 12, near: 14, noteGdp: 80, su: 0.25, pact: 8, weary: 12,
       on: 34, off: 24, leave: 15, up: 1.5, down: 0.8, wait: 18, stay: 60, leaveP: 0.35, away: 180, pay: 1.2, payMax: 500, payK: 14, payLen: 96, payGap: 144, trustLoose: 8
