@@ -4091,6 +4091,27 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const W = [['Belçika Kongosu', 'de', "Belçika Kongosu'nda"], ['Fransız Sudanı', 'e', "Fransız Sudanı'na"], ['Portekiz Ginesi', 'den', "Portekiz Ginesi'nden"], ['Fildişi Sahili', 'de', "Fildişi Sahili'nde"], ['İspanyol Sahrası', 'i', "İspanyol Sahrası'nı"], ['Fransız Somalisi', 'in', "Fransız Somalisi'nin"], ['Portekiz Timoru', 'de', "Portekiz Timoru'nda"], ['İngiliz Guyanası', 'e', "İngiliz Guyanası'na"], ['İngiliz Hondurası', 'de', "İngiliz Hondurası'nda"], ['Güney Sudan', 'de', "Güney Sudan'da"], ['Gine', 'de', "Gine'de"], ['Orta Kongo', 'de', "Orta Kongo'da"], ['Altın Sahil', 'de', "Altın Sahil'de"], ['Batı Sahra', 'de', "Batı Sahra'da"]];
     const bad = W.filter(x => CW.ek(x[0], x[1]) !== x[2]).map(x => x[2] + '≠' + CW.ek(x[0], x[1])); return { ok: !bad.length, info: bad.length ? bad.join(' ') : W.length + ' ad' };
   });
+  // ---------- V0.12 süren kriz tutumu ----------
+  // Aynı tohum ve aynı cevap: her = 1 eski düzen (her ay dosya), 0 yeni düzen
+  const krizOyna = (seed, neden, tutum, her, ay) => {
+    const M = CW.Military, K = CW.TUNE.krizDosya, s = lp(seed), iz = []; let dosya = 0; s.decisions = []; s.crisis = null; s.flags.hotline = 1; M.crisisCheck(s, neden); const c0 = s.crisis; K.her = her;
+    const cevap = x => { const d = x.decisions.filter(q => q.ev === 'crisis_turn')[0]; x.decisions = x.decisions.filter(q => q === d); if (d) { dosya++; const o = CW.Events.options(x, d), i = o.findIndex(q => (tutum === 'hotline' ? /^Doğrudan hattı/ : /^Tutumu koru/).test(q.t)); CW.Events.choose(x, d.id, i); } };
+    try { cevap(s); for (let i = 0; i < ay && s.phase === 'play' && s.crisis === c0; i++) { CW.Turn.advanceMonth(s, cevap); iz.push([s.rng, s.uid, s.crisis && [s.crisis.level, s.crisis.res], s.flags.winY.n, s.econ.reserves, s.econ.gdp, s.tension, s.us.gdp, CW.sum(Object.values(s.countries), c => c.gdp + c.stab)]); } } finally { K.her = 0; }
+    return { dosya, iz: JSON.stringify(iz), ay: iz.length, s, bitti: s.phase === 'over' ? 'savaş' : s.crisis === c0 ? 'sürüyor' : 'kapandı' };
+  };
+  T('V0.12 kriz dosyası: süren tutumla aynı tohum ve aynı cevap eskisiyle aynı sonucu verir, dosya azalır', () => {
+    const r = [[1240, 'base_CUB', 'hotline'], [1241, 'backyard_MEX', 'hold'], [1242, 'berlin', 'hotline'], [1243, 'base_EGY', 'hold']].map(x => { const a = krizOyna(x[0], x[1], x[2], 1, 24), b = krizOyna(x[0], x[1], x[2], 0, 24); return { ayni: a.iz === b.iz, a: a.dosya, b: b.dosya, ay: a.ay, son: b.bitti }; });
+    return { ok: r.every(x => x.ayni && x.b <= x.a) && CW.sum(r, x => x.b) < CW.sum(r, x => x.a), info: r.map(x => x.ay + ' ay: ' + x.a + '→' + x.b + (x.ayni ? '' : ' AYRILDI') + ' ' + x.son).join(' · ') };
+  });
+  T('V0.12 kriz dosyası: yalnız yeni gelişmede gelir; seviye 5\'te üç ayda bir gelir; istenen ay açılır', () => {
+    const M = CW.Military, s = lp(1244); s.decisions = []; s.crisis = null; s.flags.hotline = 1; M.crisisCheck(s, 'berlin'); s.decisions = []; const k = s.crisis, ask = f => { const x = CW.deep(s); f(x, x.crisis); return M.crisisNews(x, x.crisis); };
+    const ilk = M.crisisNews(s, k); M.crisisAct(s, 'hold'); const yok = M.crisisNews(s, k);
+    const n = [ask((x, c) => c.level++), ask((x, c) => { c.yeni = 'Kaza oldu'; }), ask((x, c) => { c.usOffer = M.usOfferFor(x, c); }), ask((x, c) => { c.usOffer = M.usOfferFor(x, c); c.ofr = 'face|eski'; }), ask((x, c) => { M.crisisAct(x, 'hotline'); delete x.flags.hotline; }), ask((x, c) => M.crisisAct(x, 'un'))];
+    const bes = m => ask((x, c) => { c.level = c.lv = 5; c.months = c.askM + m; }); const ay = [bes(1), bes(2), bes(3)];
+    k.level = k.lv = 4; M.crisisAsk(s); const sessiz = !s.decisions.length && k.wait === 1, W = s.flags.winY.n, o = M.crisisOpen(s), acik = s.decisions.length === 1 && s.flags.winY.n === W && !k.wait && /kaza riski %4/.test(s.decisions[0].text), engel = CW.Turn.advance(s).blocked;
+    CW.Events.choose(s, o.id, CW.Events.options(s, s.decisions[0]).findIndex(x => /^Tutumu koru/.test(x.t))); const ikinci = M.crisisOpen(s).ok; const j = CW.deep(s); M.crisisAsk(j); CW.Turn.advance(j);
+    return { ok: !!ilk && yok === null && n.every(x => x) && ay[0] === null && ay[1] === null && /3 aydır/.test(ay[2]) && sessiz && o.ok && acik && engel && !ikinci && M.stanceName(k) === 'Tutumu koru', info: n.join(' · ') + ' · ' + ay[2] };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

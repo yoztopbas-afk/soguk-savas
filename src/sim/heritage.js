@@ -138,7 +138,7 @@
   };
   Hr.month = function (s) {
     var h = s.her; if (!h || !h.wait || s.t <= h.t) return; if (h.id !== s.leaderId) { delete h.wait; return; }
-    if (s.decisions.some(function (d) { return d.critical; }) || CW.Events.busy(s) && s.t - h.t < 9) return; delete h.wait; // yoğun yılda bekler, dokuz ayı geçmez
+    if (s.decisions.some(function (d) { return d.critical; }) || s.crisis && s.crisis.wait || CW.Events.busy(s) && s.t - h.t < 9) return; delete h.wait; // yoğun yılda bekler, dokuz ayı geçmez
     if (h.from === 'stalin' && h.st === 'reject' && CW.year(s.t) >= 1955 && s.events.last_destalin === undefined) { CW.Events.fire(s, 'destalin', {}); return; }
     CW.Events.fire(s, 'legacy', {});
   };

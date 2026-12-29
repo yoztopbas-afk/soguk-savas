@@ -13,7 +13,7 @@
     if (s.phase !== 'play') return CW.fail('Oyun sona erdi');
     var crit = s.decisions.filter(function (d) { return d.critical; });
     if (crit.length) return { ok: false, blocked: true, msg: 'Önce kritik kararları verin (' + crit.length + ')' };
-    s.pauseReq = false;
+    s.pauseReq = false; CW.Military.crisisRun(s); // V0.12: krizde süren tutum
     // 1) Ay içi tarihli olaylar
     var due = T.dueTimed(s);
     while (due.length) {

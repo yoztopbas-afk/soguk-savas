@@ -412,7 +412,7 @@
     });
   };
   Mi.crisisCheck = function (s, cause) {
-    if (s.crisis || s.phase !== 'play') { if (s.crisis) { s.crisis.level = Math.min(5, s.crisis.level + 1); if (WARC.test(cause)) s.crisis.wc = cause; } return; }
+    if (s.crisis || s.phase !== 'play') { if (s.crisis) { s.crisis.level = Math.min(5, s.crisis.level + 1); s.crisis.yeni = 'Krize yeni bir olay eklendi'; if (WARC.test(cause)) s.crisis.wc = cause; } return; }
     var names = { guarantee: 'Tarafsızlık garantisi krizi', base: 'Füze ve üs krizi', direct: 'Süper güçlerin doğrudan çatışması', nato: 'NATO üyesine saldırı krizi', berlin: 'Berlin krizi', backyard: 'Batı Yarımküre krizi', union: 'Birliğin genişlemesi krizi' };
     var key = cause.split('_')[0];
     s.crisis = { id: CW.uid(s, 'k'), cause: cause, name: names[key] || 'Uluslararası kriz', level: key === 'nato' ? 4 : key === 'base' || key === 'guarantee' ? 3 : 2, months: 0, log: [] };
@@ -439,7 +439,7 @@
     var acc = Mi.accidentRisk(k);
     if (acc && CW.chance(s, acc)) {
       if (k.level >= 5) return Mi.nuclearWar(s, 'accident');
-      k.level++; k.log.push(CW.dateStr(s.t) + ': kaza — bir denizaltı/uçak olayı alarmı tırmandırdı');
+      k.level++; k.yeni = 'Kaza oldu'; k.log.push(CW.dateStr(s.t) + ': kaza — bir denizaltı/uçak olayı alarmı tırmandırdı');
     }
     // Uzayan kriz ABD kamuoyunda kararlılığı aşındırır
     if (k.months > 3) k.res = Math.max(0.1, k.res - 0.02);
@@ -451,7 +451,36 @@
       else if (/^(backyard|base|union)_/.test(k.cause) && s.countries[k.stake] && CW.chance(s, CW.TUNE.prot.cave * s.prot)) { Mi.endCrisis(s, 'cave'); return; } // korumamıza güvenmeyen ortak baskıya dayanamaz
       else k.log.push(CW.dateStr(s.t) + ': Washington şartında direniyor; ' + (k.stake && s.countries[k.stake] ? CW.cname(s, k.stake) + ' baskıya ne kadar dayanacağını tartışıyor' : 'kriz sürüyor'));
     }
-    CW.Events.queue(s, 'crisis_turn');
+    Mi.crisisAsk(s);
+  };
+  // ---------- Süren tutum (V0.12) ----------
+  // k.st: süren tutum ('hold' ya da 'hotline'), k.lv ve k.ofr: son cevaptan sonraki seviye ve ABD teklifi, k.askM: son dosyanın ayı, k.wait: tutum bu ayın cevabı olarak bekliyor.
+  // Tutum, oyuncunun cevabıyla aynı anda uygulanır (sonraki ayın başında); böylece aynı tohum ve aynı cevaplar aynı sonucu verir.
+  var STANCE = { hold: 'Tutumu koru', hotline: 'Doğrudan hattı kullan' }, offer = function (k) { return k.usOffer ? k.usOffer.deal + '|' + k.usOffer.text : ''; };
+  // Dosyayı getiren yeni gelişme; yoksa null
+  Mi.crisisNews = function (s, k) {
+    if (CW.TUNE.krizDosya.her) return 'Aylık dosya'; if (!STANCE[k.st]) return 'Süren bir tutum yok'; if (k.yeni) return k.yeni;
+    if (k.level > k.lv) return 'Kriz ' + k.level + '. seviyeye çıktı'; if (offer(k) !== k.ofr) return k.ofr ? 'ABD teklifini değiştirdi' : 'ABD bir teklif verdi';
+    if (k.st === 'hotline' && !s.flags.hotline) return 'Doğrudan hat artık kullanılamıyor';
+    return k.level >= 5 && k.months - k.askM >= CW.TUNE.krizDosya.bes ? 'Kriz ' + (k.months - k.askM) + ' aydır en üst seviyede' : null;
+  };
+  Mi.crisisAsk = function (s) {
+    var k = s.crisis, why = Mi.crisisNews(s, k); delete k.wait;
+    if (why) { k.neden = k.st || k.yeni ? why : null; delete k.yeni; k.askM = k.months; CW.Events.queue(s, 'crisis_turn'); return; }
+    k.wait = 1; CW.Events.silent(s, 'crisis_turn');
+  };
+  // Verilen cevap: iki tutum sürer, öteki cevapların sonucu gelecek ay dosyayla gelir
+  Mi.crisisSet = function (s, k, opt) { if (s.crisis !== k) return; if (STANCE[opt]) { k.st = opt; k.lv = k.level; k.ofr = offer(k); } else delete k.st; if (k.askM === undefined) k.askM = k.months; delete k.wait; };
+  // Sonraki ayın başı: süren tutum uygulanır
+  Mi.crisisRun = function (s) {
+    var k = s.crisis; if (!k || !k.wait) return; delete k.wait; var r = Mi.crisisAct(s, k.st); if (s.crisis === k && k.st === 'hotline') k.log.push(CW.dateStr(s.t) + ': ' + r.msg.replace(/\.$/, ''));
+  };
+  Mi.stanceName = function (k) { return k && STANCE[k.st] || null; };
+  // Oyuncu dosyayı istediği ay açar; o ayın cevabı süren tutumun yerine geçer
+  Mi.crisisOpen = function (s) {
+    var k = s.crisis, d = s.decisions.filter(function (x) { return x.ev === 'crisis_turn'; })[0]; if (!k) return CW.fail('Kriz yok'); if (d) return CW.ok('', { id: d.id });
+    if (!k.wait) return CW.fail('Tutum bu ay uygulandı; dosya ay kapanınca yeniden açılabilir');
+    delete k.wait; k.neden = null; k.askM = k.months; CW.Events.silent(s, 'crisis_turn', -1); CW.Events.queue(s, 'crisis_turn'); s.pauseReq = false; return CW.ok('', { id: s.decisions[s.decisions.length - 1].id });
   };
   // V0.6: kriz pazarlığı. Anlaşma paketleri, olasılıklar (KGB tahmininden), ABD teklifi, kaza riski.
   Mi.DEALS = {
@@ -520,7 +549,8 @@
     if (sec) out.push({ who: sec.name, inst: 'KGB', txt: 'Washington\'ın kararlılığı tahminen %' + CW.fmt(k.est * 100) + ' (hata payı ±' + CW.fmt(k.err * 100) + ').' });
     return out;
   };
-  Mi.crisisAct = function (s, opt) {
+  Mi.crisisAct = function (s, opt) { var k = s.crisis, r = Mi.crisisDo(s, opt); if (k && r && r.ok) Mi.crisisSet(s, k, opt); return r; };
+  Mi.crisisDo = function (s, opt) {
     var k = s.crisis; if (!k) return CW.fail('Kriz yok');
     var u = s.us;
     switch (opt) {

@@ -61,6 +61,8 @@
       vazA: 12, vazB: 6, dinle: 10, // vazgeçirmenin güven etkisi; bizi dinlemesi için gereken güven
       nuk: { GBR: 1952, FRA: 1960, IND: 1998, PAK: 1998 } // nükleer silahın edinildiği yıl (Çin'inki oyundan okunur)
     },
+    // V0.12: süren tutum. bes: seviye 5'te kaç ayda bir yeniden sorulur; her: 1 olursa eskisi gibi her ay sorulur (yalnız ölçüm ve test)
+    krizDosya: { bes: 3, her: 0 },
     kriz: { usCap: 2, suCap: 4 }, // V0.12: kriz uzlaşmasından sonra ABD'nin ve bizim o savaşa verebileceğimiz en yüksek destek (Military.LEVELS) — KALİBRASYON
     riv: { // V0.11.5: bölgesel rekabetler (sim/rivalry.js) — KALİBRASYON
       nation: 80, from: 30, go: 100, old0: 60, weight: 2, rest: 24, again: 60, know: 20, shift: 0.1, // bölünmüş uluslar sayılmaz; birikimin başladığı düşmanlık; dosya eşiği; eski kayıtta başlangıç tavanı; dosyanın yıllık tempoda fazladan yeri (rutin dosyalar bekler, toplam artmaz); iki dosya ve aynı ikili arası en az ay; dengenin kayması

@@ -188,6 +188,36 @@ jobs:
           name: v010-mal-${{ matrix.tohum }}-${{ github.sha }}
           path: validation/
           retention-days: 14
+  # V0.12: [v012] yazan commit sürüm ölçümlerini yapar (tools/measure-v012.cjs)
+  v012:
+    if: contains(github.event.head_commit.message, '[v012]')
+    name: v012-${{ matrix.ad }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { ad: kriz, komut: "node tools/measure-v012.cjs kriz" }
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Olcum
+        shell: bash
+        run: |
+          mkdir -p validation
+          set -o pipefail
+          ( ${{ matrix.komut }} ) 2>&1 | tee validation/${{ matrix.ad }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v012-${{ matrix.ad }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
   # V0.11.2: [muhtac] yazan commit kim kime muhtaç ölçümünü yapar (durum, kalma ihtimali, muhtaç ülke sayısı)
   muhtac:
     if: contains(github.event.head_commit.message, '[muhtac]')

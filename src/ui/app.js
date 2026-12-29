@@ -103,6 +103,8 @@
     $('bCabinet').innerHTML = '<h3>Bakanlar Kurulu<span class="more" data-a="nav" data-v="institutions">Atamalar</span></h3><div class="cab">' + cab.map(function (m) { return '<div class="mn" data-a="nav" data-v="institutions" title="' + E(m.name + ' — yetenek ' + m.skill + '/10, sadakat ' + m.loyal + ', ' + CW.DATA.factions[m.faction].name) + '"><div class="pframe">' + CW.Portrait.char(s, s.chars[m.id], 38, 46) + '</div><div style="min-width:0"><div class="mt">' + m.title + '</div><div class="mname"><span class="nfull">' + E(m.name) + '</span><span class="nshort">' + E(U.shortPerson(m.name)) + '</span></div><div class="mtxt">' + E(m.txt) + '</div></div></div>'; }).join('') + '</div>';
     var ag = [];
     s.decisions.slice().sort(function (a, b) { return (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || a.deadline - b.deadline; }).slice(0, 5).forEach(function (d) { ag.push('<div class="bn' + (d.critical ? ' crit' : '') + '" data-a="openDec" data-id="' + d.id + '"><span class="bd">' + (d.critical ? 'KRİTİK' : 'son ' + CW.MONTHS[CW.monthOf(d.deadline)].slice(0, 3)) + '</span><span class="bt"><b>' + E(d.title) + '</b></span></div>'); });
+    // V0.12: süren kriz, dosyası gelmediği ayda da gündemde durur; tıklayınca dosya açılır
+    var kz = s.crisis, Mk = CW.Military; if (kz && !s.decisions.some(function (d) { return d.ev === 'crisis_turn'; })) ag.unshift('<div class="bn crit" id="agCrisis" data-a="crisisOpen"><span class="bd">Kriz ' + kz.level + '/5</span><span class="bt"><b>' + E(kz.name) + '</b><br><span class="muted">Tutum: ' + E(Mk.stanceName(kz) || 'seçilmedi') + (Mk.accidentRisk(kz) ? ' · kaza riski ayda %' + CW.fmt(Mk.accidentRisk(kz) * 100) : '') + (kz.log.length ? ' · ' + E(kz.log[kz.log.length - 1]) : '') + '</span></span></div>');
     var B = CW.Economy.brief(s);
     var bo = B.options[0]; // V0.12: ilk öneri bir yasaysa satır yasa ekranını açar
     if (B.main && ag.length < 6) ag.push('<div class="bn" ' + (bo && bo.nav ? 'data-a="goLink" data-v="' + bo.nav + '"' : 'data-a="nav" data-v="economy"') + '><span class="bd">Ekonomi</span><span class="bt"><b>' + E(B.main.text) + '</b><br><span class="muted">' + E(bo ? bo.name : '') + (bo && bo.nav ? '' : '…') + '</span></span></div>');
@@ -354,6 +356,7 @@
     return h;
   };
   H.openDec = function (el) { U.decision(el.dataset.id); };
+  H.crisisOpen = function () { var r = CW.Military.crisisOpen(U.s); if (!r.ok) return U.res(r); U.renderTop(); U.renderBottom(); U.decision(r.id); }; // V0.12
   H.openWar = function (el) { U.open('war', { id: el.dataset.id }); };
   H.link = function (el) { var n = U.s.notes.filter(function (x) { return x.id === el.dataset.id; })[0]; if (n) { n.read = true; U.goLink(n.link); U.renderTop(); } };
   H.readAll = function () { U.s.notes.forEach(function (n) { n.read = true; }); U.renderTop(); U.render(); };
