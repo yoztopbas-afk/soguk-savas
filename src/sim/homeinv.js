@@ -7,7 +7,7 @@
   var T = function () { return CW.TUNE.home; };
   var CAP = { R_MOS: 'Moskova', R_LEN: 'Leningrad', R_NOR: 'Arhangelsk', R_VOL: 'Kuybişev', R_SOU: 'Rostov', R_URA: 'Sverdlovsk', R_WSB: 'Novosibirsk', R_ESB: 'İrkutsk', R_FEA: 'Vladivostok', KFS: 'Petrozavodsk', UKR: 'Kiev', BLR: 'Minsk', EST: 'Tallinn', LVA: 'Riga', LTU: 'Vilnius', MDA: 'Kişinev', GEO: 'Tiflis', ARM: 'Erivan', AZE: 'Bakü', KAZ: 'Alma-Ata', UZB: 'Taşkent', TKM: 'Aşkabat', KGZ: 'Frunze', TJK: 'Stalinabad' };
   // Coğrafyaya bağlı işler yalnız buralarda yapılır; değer: uygunluk
-  var ONLY = { oilfield: { AZE: 0.9, R_VOL: 1, R_WSB: 0.7, TKM: 0.6, R_NOR: 0.5 }, mining: { R_ESB: 1, KAZ: 0.9, R_URA: 0.9 }, irrig: { UZB: 1, KAZ: 0.9, R_SOU: 0.9, UKR: 0.8, TKM: 0.7 }, umine: { KAZ: 1, UZB: 0.7 } };
+  var ONLY = { oilfield: { AZE: 0.9, R_VOL: 1, R_WSB: 0.7, TKM: 0.6, R_NOR: 0.5 }, mining: { R_ESB: 1, KAZ: 0.9, R_URA: 0.9 }, irrig: { UZB: 1, KAZ: 0.9, R_SOU: 0.9, UKR: 0.8, TKM: 0.7 }, umine: { KAZ: 1, UZB: 0.7 }, coal: { R_SOU: 1, R_WSB: 1, UKR: 0.9, KAZ: 0.7 } };
   var FAR = { R_WSB: 1, R_ESB: 1, R_FEA: 1, R_NOR: 1, KAZ: 1 };
   var NM = { R_MOS: 'Moskova', R_LEN: 'Leningrad', R_NOR: 'Kuzey Rusya', R_SOU: 'Güney Rusya', KFS: 'Karelya' };
   HI.short = function (r) { return NM[r.id] || r.name.replace(/ SSC$/, '').replace(/^RSFSR — /, '').replace(/ \(.*\)$/, ''); };
@@ -15,7 +15,7 @@
   HI.capital = function (rid) { return CAP[rid] || null; };
   var reps = function (s) { return Object.values(s.reps).filter(function (r) { return r.status === 'member' && !r.econ; }); };
   HI.ok = function (s, rid) { var r = s.reps[rid]; return !!r && r.status === 'member' && !r.econ; };
-  HI.big = function (k) { return k === 'mining' ? 2 : 1; }; // maden büyük kurulur: küçüğü eksiği kapatmaz
+  HI.big = function (k) { return k === 'mining' || k === 'coal' ? 2 : 1; }; // maden büyük kurulur: küçüğü eksiği kapatmaz
   // Tesisin büyüklüğü bölgeye göredir: küçük cumhuriyete küçük fabrika kurulur
   HI.size = function (s, rid) { var r = s.reps[rid]; return r ? CW.round(CW.clamp(T().sizeMin + r.pop / T().sizePop, T().sizeMin, 1), 2) : 1; };
   HI.at = function (s, rid) { return L.list(s).filter(function (i) { return i.r === rid && !i.id && i.st !== 'gone'; }); };
@@ -32,7 +32,7 @@
   // ---------- Kim ister, kim karşı çıkar ----------
   var SIDE = {
     factory: { yes: ['reform', 'nat'], no: ['hard', 'mil'] }, housing: { yes: ['reform', 'appar'], no: ['mil'] }, elec: { yes: ['techno', 'reform'], no: ['hard'] }, rail: { yes: ['mil', 'appar'], no: [] },
-    oilfield: { yes: ['techno', 'appar'], no: [] }, mining: { yes: ['hard', 'mil'], no: ['reform'] }, irrig: { yes: ['appar', 'nat'], no: ['mil'] }, umine: { yes: ['mil', 'techno'], no: ['reform'] }
+    oilfield: { yes: ['techno', 'appar'], no: [] }, mining: { yes: ['hard', 'mil'], no: ['reform'] }, irrig: { yes: ['appar', 'nat'], no: ['mil'] }, umine: { yes: ['mil', 'techno'], no: ['reform'] }, coal: { yes: ['hard', 'appar'], no: ['reform'] }
   };
   var FN = { hard: 'sertlik yanlıları', mil: 'ordu', reform: 'reformcular', nat: 'cumhuriyet kadroları', appar: 'parti aygıtı', techno: 'teknokratlar' };
   HI.sides = function (k) { var x = SIDE[k] || { yes: [], no: [] }, f = function (A) { return A.map(function (y) { return FN[y]; }); }; return { yes: f(x.yes), no: f(x.no) }; };
@@ -61,6 +61,7 @@
     if (k === 'oilfield') return [c(0.15 + (1.04 - (e.energyBal || 1)) * 6 + (e.reserves < 1500 ? 0.2 : 0)), (e.energyBal || 1) < 1.02 ? 'enerji yetmiyor' : 'ihracat ve döviz için'];
     if (k === 'irrig') return [c((1.03 - e.foodBal) * 8 + g('grain') * 2), 'tahıl üretimi ihtiyacı zor karşılıyor'];
     if (k === 'mining') return [c(g('metal') * 12), 'metal yetmiyor: inşaatlar ve sanayi yavaşlıyor'];
+    if (k === 'coal') return [c(g('iron') * 12), 'kömür ve demir yetmiyor: ağır sanayi yavaşlıyor'];
     if (k === 'umine') return [c(g('uran') * 2), 'uranyum yetmiyor'];
     if (k === 'elec') return [c(0.2 + (P.variety || 0) * 5), 'raflarda çeşit ve kaliteli mal eksik'];
     if (k === 'factory') return [c(0.1 + ((P.money || 0) + (P.goods || 0)) * 5 + (P.variety || 0) * 2), (P.money || 0) > 0.02 ? 'halkın parasına karşılık mal az' : 'raflara daha çok mal gerekiyor'];
@@ -70,7 +71,7 @@
   var trouble = function (s, r) { return (50 - r.sat) / 25 + r.nat / 70 + (50 - r.trust) / 50 + (avgW(s) - r.wealth) * 3; };
   // En çok üç öneri: Gosplan (en büyük ihtiyaç), Parti Sekreterliği (en sorunlu bölge), Bilimler Akademisi ya da bir cumhuriyet. İş türü ve bölge yinelenmez.
   HI.offers = function (s) {
-    var K = L.options(s).filter(function (k) { return !L.running(s).some(function (i) { return !i.id && i.k === k; }) && !(CW.Supply && CW.Supply.pending && ['mining', 'irrig', 'umine'].indexOf(k) >= 0 && HI.need(s, k)[0] <= 0.05); }), out = [], used = {}, at = {};
+    var K = L.options(s).filter(function (k) { return !L.running(s).some(function (i) { return !i.id && i.k === k; }) && !(CW.Supply && CW.Supply.pending && ['mining', 'coal', 'irrig', 'umine'].indexOf(k) >= 0 && HI.need(s, k)[0] <= 0.05); }), out = [], used = {}, at = {};
     var add = function (k, rid, who, why) { if (!k || !rid || used[k] || at[rid] || L.check(s, k, null, HI.big(k), rid)) return; used[k] = 1; at[rid] = 1; out.push({ k: k, r: rid, who: who, why: why }); };
     var rank = K.map(function (k) { return { k: k, v: HI.need(s, k)[0] * Math.pow(CW.TUNE.loop.same, L.same(s, k)) }; }).sort(function (a, b) { return b.v - a.v || (a.k < b.k ? -1 : 1); });
     if (rank[0]) add(rank[0].k, HI.site(s, rank[0].k), 'Gosplan' + (head(s, 'economy') ? ' (' + head(s, 'economy') + ')' : ''), HI.need(s, rank[0].k)[1]);

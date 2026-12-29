@@ -476,7 +476,7 @@
     if (d.pre) { var x = d.pre(s); if (x === null) return; for (var k in x) ctx[k] = x[k]; }
     s.events.fired[id] = (s.events.fired[id] || 0) + 1; s.events['last_' + id] = s.t;
     if (d.eff0) d.eff0(s, ctx);
-    var text = typeof d.text === 'function' ? d.text(s, ctx) : d.text;
+    var text = CW.neg(typeof d.text === 'function' ? d.text(s, ctx) : d.text);
     if (!d.opts) { if (d.eff) d.eff(s, ctx); CW.note(s, d.cat || 'world', d.title, text, d.cat || null, false); CW.reportLine(s, d.title + ': ' + text); return; }
     var opts = typeof d.opts === 'function' ? d.opts(s, ctx) : d.opts;
     Ev.addDecision(s, { kind: 'event', ev: id, ctx: ctx, title: d.titleFn ? d.titleFn(s, ctx) : d.title, text: text, critical: !!d.critical, deadline: s.t + (d.critical ? 1 : 3), cat: d.cat, optLabels: opts.map(function (o) { return { t: o.t, danger: !!o.danger }; }) });

@@ -169,7 +169,7 @@
   var no = function () { return false; };
   var shockAll = function (s, v) { Object.values(s.reps).forEach(function (r) { if (r.status === 'member') r.shock = (r.shock || 0) + v; }); };
   def({ id: 'oil_price_collapse', defIdx: 0, cat: 'economy', critical: false, once: true, title: 'Petrol fiyatları çöktü', cond: no,
-    text: function (s) { return 'Suudi Arabistan üretimi artırdı; petrol fiyatı endeksi ' + CW.fmt(s.econ.oilIdx, 2) + ' ve düşüyor. Enerji ihracatından gelen döviz (yılda ~' + CW.fmt(s.econ.trade.energyExp || 0) + ' milyon $) birkaç yıl içinde yarıya inebilir. Dış Ticaret Bakanlığı acil plan istiyor.'; },
+    text: function (s) { return 'Dünyada petrol arzı talebi aştı; fiyat endeksi ' + CW.fmt(s.econ.oilIdx, 2) + ' ve düşüyor. Enerji ihracatından gelen döviz (yılda ~' + CW.fmt(s.econ.trade.energyExp || 0) + ' milyon $) birkaç yıl içinde yarıya inebilir. Dış Ticaret Bakanlığı acil plan istiyor.'; },
     opts: [
       { t: 'İthalatı 3 yıl kıs, döviz harcamalarını ertele', eff: function (s) { s.flags.importFreeze = s.t + CW.TUNE.fx.freezeMonths; shockAll(s, -4); CW.Economy.computeBudget(s); CW.note(s, 'economy', 'İthalat 3 yıl kısıldı', 'Makine ve tüketim malı ithalatı ' + CW.ek(CW.dateStr(s.flags.importFreeze), 'e') + ' kadar %' + Math.round((1 - CW.TUNE.fx.freezeMult) * 100) + ' azaltıldı; sonra politika eski hâline döner.', 'economy'); } }, // V0.8.3: önceden ithalat politikası kalıcı olarak kapanıyordu
       { t: 'Batı bankalarından borçlan (3.000 milyon $, %8,5)', eff: function (s) { s.econ.reserves += 3000; s.econ.debt.push({ id: CW.uid(s, 'd'), kind: 'ext', lender: 'Batı bankaları konsorsiyumu', principal: 3000, rate: 0.085, term: 96, left: 96 }); } },

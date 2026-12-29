@@ -124,7 +124,9 @@
       ['trend', 'Yeni teknoloji üretime yavaş geçiyor', Math.min(0, E.trend(s, pk))],
       ['cap', 'Yatırım, eskiyen makineleri yenilemeye yetmiyor', less / Math.max(1, K)],
       ['energy', 'Enerji üretimi ihtiyacı karşılamıyor', (e.energyCon || 1) - 1],
-      ['metal', 'Metal eksiği üretimi ve yatırımı yavaşlatıyor', R ? R.secMult(s, 'heavy') - 1 - R.goodsCut(s) : 0],
+      ['metal', R && R.slow(s, 'iron') < R.slow(s, 'metal') ? 'Kömür ve demir eksiği yatırımı yavaşlatıyor' : 'Metal eksiği üretimi ve yatırımı yavaşlatıyor', R ? R.secMult(s, 'heavy') - 1 - R.goodsCut(s) : 0],
+      ['fx', 'Döviz geliri düştü: ithal parça ve mal yetmiyor', CW.Market ? -CW.Market.fxCut(s) : 0],
+      ['debt', 'Ağır borç yatırımın parasını çekiyor', -(e.debtDrag || 0)],
       ['moral', 'Halkın çalışma isteği düşük', Math.min(0, m)],
       ['harvest', 'Zayıf hasat', Math.min(0, (e.harvest || 1) - 1)]
     ]);
@@ -227,12 +229,12 @@
     if (e.effGap) { var gl = E.gapLeft(s); if (gl > 0) eff -= gl; else { delete e.effGap; delete e.effGapT; } }
     e.sysEff = eff; if (e.off) { E.effTerms(s).forEach(function (x) { if (off[x[0]] && x[2] < 0) eff -= x[2]; }); if (off.moral) mor = { prod: Math.max(0, mor.prod), tfp: Math.max(0, mor.tfp) }; }
     e.tfp = (e.tfp || 1) * (1 + ((off.trend ? Math.max(0, E.trend(s, peak)) : E.trend(s, peak)) + 0.004 * (P.techImports && !s.us.cocom ? 1 : P.techImports ? 0.4 : 0) + 0.002 * L.foreigntrade + 0.005 * (e.digital || 0) + mor.tfp) / 12);
-    var ec = off.energy ? 1 : e.energyCon || 1;
+    var ec = off.energy ? 1 : e.energyCon || 1, fxM = CW.Market && !off.fx ? 1 - CW.Market.fxCut(s) : 1; // V0.11.6: döviz geliri düşünce ithal parça yetmez
     var LF = CW.Loop ? CW.Loop.flows(s) : null, LG = LF ? LF.g : { oil: 0, metal: 0, grain: 0, mach: 0, cons: 0 }, metalM = 1 + Math.min(CW.TUNE.loop.metalMax, LG.metal * (CW.Supply ? CW.Supply.spare(s) : 1) / Math.max(1, e.sec.heavy.out + e.sec.consumer.out)); e.loopG = LG; // V0.11.1: ticaretten ve dış tesislerden gelen mal
     var out = {};
     S.forEach(function (k) {
       var sec = e.sec[k];
-      var y = sec.A0 * e.tfp * E.techMult(s, k) * eff * (1 + mor.prod * (k === 'agri' && mor.prod < 0 ? 0.3 : 1)) * Math.pow(sec.K, CW.ALPHA) * Math.pow(e.labor * e.lab[k], 1 - CW.ALPHA);
+      var y = sec.A0 * e.tfp * E.techMult(s, k) * eff * (1 + mor.prod * (k === 'agri' && mor.prod < 0 ? 0.3 : 1)) * (k === 'energy' || k === 'agri' ? 1 : fxM) * Math.pow(sec.K, CW.ALPHA) * Math.pow(e.labor * e.lab[k], 1 - CW.ALPHA);
       if (k === 'agri') y *= harvest * (1 + TA.earlyRate * Math.min(years, TA.catchupYears) + TA.lateRate * Math.max(0, years - TA.catchupYears));
       if (k === 'energy') y *= e.oilCurve || 1; // V0.7: petrol eğrisi (Batı Sibirya ve tükenme)
       if (k === 'heavy' || k === 'consumer' || k === 'defense' || k === 'infra') y *= Math.pow(ec, 0.6) * (k === 'infra' ? 1 : metalM);
@@ -275,6 +277,7 @@
     var tradeT = E.treatyTrade(s), usT = CW.USStrat ? CW.USStrat.tradeMult(s) : 1; if (usT !== 1) tradeT = Object.assign({}, tradeT, { exp: tradeT.exp * usT }); // V0.10: ekonomik kuşatma
     var mfgExp$ = E.mfgExp(s, out.heavy) * usT / 12, big = CW.FX && CW.FX.yields ? CW.FX.yields(s) : { exp: 0, goods: 0 }; // V0.10.2: makine ve işlenmiş mal; biten büyük projeler
     var exp$ = energyExp$ + rawExp$ + grainExp$ + tradeT.exp + gold$ + (e.armsExp || 0) / 12 + mfgExp$ + big.exp / 12 + (LF ? LF.invFx / 12 : 0) + repFx;
+    if (CW.Market) { imp$ += CW.Market.fxShock(s, (exp$ - gold$) * 12); if (!s._fc) CW.Market.note(s); } // V0.11.6
     var machImp$ = (P.techImports ? 25 + 15 * L.foreigntrade : 0) * (s.us.cocom ? 0.6 : 1) * (1 + e.gdp / e.gdp0 * 0.3);
     var consImp$ = P.consumerImports * 20 * (1 + L.foreigntrade * 0.5);
     // Dış Ticaret Bakanlığı: rezerv hedefin üzerindeyse fazladan Batı malı ve makinesi ithal eder
@@ -360,7 +363,8 @@
     var entInv = 0.18 * (out.energy + out.heavy + out.consumer) * (1 - [0.8, 0.6, 0.45, 0.3][L.planning]) + 0.03 * out.agri;
     var stateInv = P.invest * e.gdp * (B.cut ? 0.85 : 1);
     var progInv = (CW.Supply ? CW.Supply.pace(s) : 1) * CW.sum(e.programs, function (p) { return p.inv || 0; });
-    var totInv = stateInv + entInv; e.totInv = totInv + progInv + (funded?CW.sum(Object.values(funded)):0);
+    e.debtDrag = CW.round((e.debtDrag || 0) + (E.debtTarget(s) - (e.debtDrag || 0)) / CW.TUNE.debt.months, 5); if (e.debtDrag < 1e-4) e.debtDrag = 0; // V0.11.6: ağır borç yatırımın parasını çeker
+    var totInv = (stateInv + entInv) * (off.debt ? 1 : 1 - e.debtDrag); e.totInv = totInv + progInv + (funded?CW.sum(Object.values(funded)):0);
     var ieff = CW.clamp(0.85 + 0.1 * eff - 0.05 * (L.planning === 0 ? 1 : 0), 0.6, 1.1);
     var wsh = CW.sum(S, function (k) { return e.inv[k]; });
     var apInv = (e.apPaid !== undefined ? e.apPaid : (e.autoProg || 0)) * e.gdp, AP = { housing: 0.5, consumer: 0.3, social: 0.2 };
@@ -430,7 +434,7 @@
     var e = s.econ, T = e.trade || {}; if (!(T.exp > 0)) return null;
     var en = T.energyExp || 0, q = s.flags.pipeline ? CW.TUNE.fx.contract * (e.oilSm === undefined ? e.oilIdx : e.oilSm) / Math.max(0.01, E.energyPrice(s)) : 0, loss = en * 0.5 * (1 - q);
     var tgt = CW.FX ? CW.FX.target(s) : 1500, free = Math.max(0, e.reserves - tgt);
-    return { share: en / T.exp, energy: en, loss: loss, imp: (T.imp || 0) > 0 ? loss / T.imp : 0, bud: loss * CW.TUNE.fx.trade, cover: loss > 0 ? free / loss : 99, contract: q, lvl: en / T.exp >= 0.6 ? 3 : en / T.exp >= 0.4 ? 2 : 1 };
+    return { share: en / T.exp, energy: en, loss: loss, imp: (T.imp || 0) > 0 ? loss / T.imp : 0, bud: loss * CW.TUNE.fx.trade, cut: CW.Market ? CW.Market.cutFor(s, loss) : 0, cover: loss > 0 ? free / loss : 99, contract: q, lvl: en / T.exp >= 0.6 ? 3 : en / T.exp >= 0.4 ? 2 : 1 };
   };
   E.foodNeed = function (s, pop) { return 39 * ((pop || E.pop(s)) / 189) * (1 + 0.25 * (s.econ.ls - 1)); };
   E.treatyTrade = function (s) {
@@ -503,6 +507,11 @@
     if (!room) tr -= 0.004; // kıtlık varsa indirim geri alınır
     e.autoProg = CW.clamp(ap, 0, 0.05); e.taxRelief = CW.clamp(tr, 0, 0.4);
   };
+  // V0.11.6: ağır iç borç. Devlet tahvili, işletmelerin ve bakanlıkların yatırıma ayıracağı parayı çeker; yeni projenin finansmanı da pahalılaşır.
+  // Eşiğin altında etkisi yoktur; etki yavaş birikir ve borç azaldıkça yavaş söner. Yatırım projesi (Loop) kesilmez: verimli yatırım borç yükünü hafifletebilir.
+  E.debtRatio = function (s) { var e = s.econ; return (e.domDebt || 0) / Math.max(1, e.gdp * e.P); };
+  E.debtTarget = function (s) { var t = CW.TUNE.debt; return CW.clamp((E.debtRatio(s) - t.knee) * t.k, 0, t.max); };
+  E.debtCost = function (s) { var t = CW.TUNE.debt; return 1 + CW.clamp((E.debtRatio(s) - t.knee) * t.cost, 0, t.costMax); }; // yeni projenin bedel çarpanı
   E.domRate = function (s) { var e = s.econ; return e.policy.rate + 0.01 + 0.05 * Math.max(0, e.domDebt / (e.gdp * e.P) - 0.25) + 0.5 * Math.max(0, e.inflY || 0); };
   E.extRate = function (s, lender) {
     var e = s.econ, ex = Math.max(1, e.trade.exp || 1);

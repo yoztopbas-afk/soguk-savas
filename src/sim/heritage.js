@@ -63,11 +63,37 @@
   // setLeader çağırır; lider değişmeden önceki kadro ve durumla hesaplanır
   Hr.before = function (s, c) { return s.line && s.t > 0 && c.id !== s.leaderId ? { o: Hr.odds(s, c), al: Hr.align(s, c), prev: s.chars[s.leaderId] ? s.chars[s.leaderId].name : '' } : null; };
   Hr.onLeader = function (s, c, B) {
-    if (!B) return; var u = Hr.draw(s, c), from = Ln.cur(s), st = u < B.o.reject ? 'reject' : u < B.o.reject + B.o.fix ? 'fix' : 'keep';
+    if (!B) return; s.devir = { t: s.t, id: c.id, prev: B.prev }; var u = Hr.draw(s, c), from = Ln.cur(s), st = u < B.o.reject ? 'reject' : u < B.o.reject + B.o.fix ? 'fix' : 'keep';
     s.her = { t: s.t, id: c.id, from: from, to: st === 'keep' ? from : toward(c, from), st: st, w: 1, prev: B.prev, why: st === 'keep' ? (B.al >= 0.5 ? 'görüşü çizgiye yakın' : 'kadro çizgiye bağlı') : B.al >= 0.6 ? 'eski bir sadık; iktidarda kendi yolunu seçti' : (B.o.why.filter(function (x) { return !/yakın|bağlı/.test(x); })[0] || 'kendi görüşü') };
     if (st === 'reject' && s.line.cong) s.line.cong = null;
     if (st === 'keep') { shock(s, (function () { var m = {}; Ln.FAC[from].forEach(function (f) { m[f] = 3; }); return m; })()); CW.hist(s, c.name + ' önceki çizgiyi (' + LINE[from] + ') sürdüreceğini açıkladı.', 2, 'politics'); } else s.her.wait = 1;
   };
+  // V0.11.6: devir özeti. Yeni lidere ne kalıyor? Yalnız okur; hepsi başka sistemlerin kendi sayılarıdır. Satır: { k, name, txt, bad 0-1, link }
+  Hr.handover = function (s) {
+    var e = s.econ, E = CW.Economy, L = CW.Loop, B = e.budget || { bal: 0, exp: {} }, g = Math.max(1, e.gdp * e.P), R = [], d = E.debtRatio(s), pc = function (v, k) { return CW.ek('%' + CW.fmt(v * 100), k); }, n = L.net(s), O = E.oilRisk(s);
+    R.push({ k: 'debt', name: 'Hazine ve borç', link: 'economy', bad: CW.clamp((d - 0.3) / 0.7 + Math.max(0, -B.bal / g - 0.02) * 8, 0, 1),
+      txt: (e.domDebt > 0.5 ? 'İç borç ' + L.rub(e.domDebt) + ' (ekonominin ' + pc(d, 'si') + '), yılda ' + L.rub(B.exp.interest || 0) + ' faiz' : 'İç borç yok, kasada ' + L.rub(Math.max(0, n))) + '. Bütçe yılda ' + L.rub(Math.abs(B.bal)) + (B.bal < 0 ? ' açık' : ' fazla') + ' veriyor. Döviz rezervi ' + L.usd(e.reserves) + (e.extDebt > 0 ? ', dış borç ' + L.usd(e.extDebt) : '') + '.' + ((e.debtDrag || 0) >= 0.005 ? ' Borç, yatırıma gidecek paranın ' + pc(e.debtDrag, 'sini') + ' çekiyor.' : '') });
+    var run = L.running(s).slice().sort(function (a, b) { return b.perR * b.left - a.perR * a.left; }), left = CW.sum(run, function (i) { return i.perR * i.left; }), P = CW.Plant.sum(s), S = L.split(s), big = S.rows.slice(0, 3);
+    R.push({ k: 'plant', name: 'Yatırımlar', link: 'invest', bad: CW.clamp((P.n ? P.old / P.n : 0) * (P.poor ? 1.2 : 0.6) + S.temp / g * 4, 0, 1),
+      txt: (big.length ? 'Sürenler: ' + big.map(function (x) { return x.name + ', bitiş ' + CW.dateStr(x.end); }).join('; ') + (S.rows.length > 3 ? ' ve ' + (S.rows.length - 3) + ' iş daha' : '') + '; yılda ' + L.rub(S.temp) + '.' : 'Süren büyük iş yok.') + (left > 0.05 ? ' Tesisler için ödenecek ' + L.rub(left) + ' kaldı.' : '') + (P.n ? ' Yurt dışında ' + P.n + ' tesis çalışıyor' + (P.old ? ', ' + P.old + ' tanesi eskidi' : '') + (P.poor && P.old ? '; bakanlık yenileyemiyor: ' + P.poor : '') + '.' : '') });
+    var V = L.supply(s), dep = Object.keys(V).filter(function (k) { return V[k].dep; }).map(function (k) { return L.GOODS[k] + ' (' + CW.cname(s, V[k].dep) + ' ' + '%' + CW.fmt(V[k].from[0].sh * 100) + ')'; }), aid = B.exp.allies || 0, open = CW.Supply.view(s).map(function (v) { return v.name.toLocaleLowerCase('tr'); });
+    R.push({ k: 'dep', say: O && O.share >= 0.6 ? 'oil' : 'dep', name: 'Bağımlılıklar', link: 'invest', bad: CW.clamp((O ? Math.max(0, O.share - 0.4) * 1.4 : 0) + dep.length * 0.1 + open.length * 0.25, 0, 1),
+      txt: (O && O.share >= 0.3 ? 'İhracatın ' + pc(O.share, 'si') + ' enerji; petrol fiyatı yarıya inerse yılda ' + L.usd(O.loss) + ' kaybederiz. ' : '') + (dep.length ? 'Tek ülkeye bağlı mallar: ' + dep.join(', ') + '. ' : 'Hiçbir malda tek ülkeye bağlı değiliz. ') + (open.length ? 'Yetmeyen mal: ' + open.join(', ') + '. ' : '') + (aid > 0.05 ? 'Müttefikler yılda ' + L.rub(aid) + ' istiyor.' : '') });
+    var W = s.wars.filter(function (w) { return w.active && ((B.warCost || 0) > 0 && CW.Military.suCost(s, w) > 0 || w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0); });
+    if (W.length) R.push({ k: 'war', name: 'Süren savaşlar', link: 'military', bad: CW.clamp(0.45 + (B.warCost || 0) / g * 10, 0, 1), txt: W.slice(0, 3).map(function (w) { return w.name; }).join(', ') + (W.length > 3 ? ' ve ' + (W.length - 3) + ' savaş daha' : '') + ((B.warCost || 0) > 0.05 ? '; yılda ' + L.rub(B.warCost) : '') + '.' });
+    return R;
+  };
+  // Yeni liderin tepkisi: en ağır kalem, görüşüne göre okunur (0 disiplin ve güç, 1 reform). Yalnız görüştür; yasa, bütçe ya da ilişki değiştirmez.
+  var SAYS = {
+    debt: ['Önce hesabı kapatacağız: herkes payına düşen fedakârlığı yapacak.', 'Borcu kemer sıkarak değil, daha verimli bir ekonomiyle eriteceğiz.'],
+    plant: ['Başlanan her iş bitecek; yarım inşaat bırakmayacağız.', 'Yeni iş açmadan önce eldekilerin ne kazandırdığına bakacağız.'],
+    oil: ['Petrol gelirini har vurup harman savurmayacağız; kötü güne rezerv ayıracağız.', 'Petrole yaslanan ülke kendi kararını veremez; sanayimiz dünyaya mal satmalı.'],
+    dep: ['Kaderimizi başkasının madenine bağlayamayız; kendi kaynağımızı açacağız.', 'Tek satıcıya bağlı kalmayacağız; daha çok ülkeyle ticaret yapacağız.'],
+    war: ['Başladığımız yerde geri çekilen taraf olmayacağız.', 'Bu savaşların bedelini halka açıkça anlatmak zorundayız.'],
+    ok: ['Sağlam bir ülke devraldık. Görevimiz onu korumak.', 'Sağlam bir ülke devraldık. Şimdi değişim için elimiz rahat.']
+  };
+  Hr.says = function (s, c, R) { var t = R.slice().sort(function (a, b) { return b.bad - a.bad; })[0], k = t && t.bad >= T().worry ? t.k : 'ok'; return { k: k, txt: SAYS[t && k === t.k && t.say || k][(c.reform || 0) >= T().open ? 1 : 0], why: CW.DATA.factions[c.faction].name + (k === 'ok' ? '' : '; en çok "' + t.name.toLocaleLowerCase('tr') + '" için kaygılı') }; };
+  Hr.seen = function (s) { delete s.devir; };
   var hw = function (s) { var h = s.her; return h ? h.w * Math.pow(0.5, (s.t - h.t) / T().half) : 0; };
   // Çizgi hesabına giren kalemler (Line.parts). XX. Kongre'nin kendi kalemi vardır; burada ikinci kez sayılmaz.
   Hr.push = function (s) {

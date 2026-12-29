@@ -35,6 +35,18 @@
   U.hook('preAdvance', function (x) { if (U.s) x.dec = CW.Legacy.init(U.s).decades.length; });
   U.hook('postAdvance', function (x) { var s = U.s; if (!s || s.phase !== 'play' || x.dec === undefined) return; var L = CW.Legacy.init(s).decades; if (L.length > x.dec) { U.stopAuto(); U.decadeScene(L[L.length - 1].k); } });
 
+  // ---------- V0.11.6: devir özeti: lider değişince bir kez kendiliğinden açılır; sonradan Prezidyum sekmesinden bakılır ----------
+  U.handoverScene = function (x) {
+    var s = U.s, Hr = CW.Heritage, c = s.chars[x ? x.id : s.leaderId], R = Hr.handover(s), v = Hr.says(s, c, R); if (!c) return false;
+    show(x ? 'Devir özeti: ' + c.name + ' göreve başladı' : 'Bugün devredilse ne kalır?', '<p class="small muted">' + (x ? E(x.prev) + ' döneminden kalanlar. Borçlar, anlaşmalar ve yatırımlar olduğu gibi sürer.' : 'Lider değişirse halefe kalacaklar.') + '</p><table class="small devir">' +
+      R.map(function (r) { return '<tr><td><b>' + E(r.name) + '</b></td><td class="' + (r.bad >= 0.6 ? 'neg' : '') + '">' + E(r.txt) + '</td><td>' + U.btn('Bak', 'handGo', { v: r.link }, null, 'sm sec') + '</td></tr>'; }).join('') + '</table>' +
+      (x ? '<div class="scm"><span class="pframe">' + CW.Portrait.char(s, c, 38, 46) + '</span><div><b>' + E(c.name) + '</b>: ' + E(v.txt) + '<br><span class="small muted">' + E(v.why) + '</span></div></div>' : '') + '<div class="row"><span class="sp"></span>' + U.btn('Oyuna dön', 'sceneClose', {}, null, 'sm') + '</div>'); return true;
+  };
+  H.handover = function () { U.handoverScene(null); };
+  H.handGo = function (el) { U.sceneClose(); U.goLink(el.dataset.v); };
+  U.handCheck = function () { var s = U.s, x = s && s.devir; if (!x || U.momentBusy(s)) return; if (x.id !== s.leaderId || s.t - x.t > 6) { CW.Heritage.seen(s); return; } U.stopAuto(); CW.Heritage.seen(s); U.handoverScene(x); };
+  U.hook('render', function () { U.handCheck(); }); U.hook('postAdvance', function () { U.handCheck(); });
+
   // ---------- Durum odası (Genel bakış sekmesi) ----------
   var KN = { crisis: 'Kriz', war: 'Savaş', bloc: 'Blok krizi', chain: 'Bekleyen sonuç' };
   U.roomBlock = function (s) {

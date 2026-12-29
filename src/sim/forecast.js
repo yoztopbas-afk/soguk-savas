@@ -17,7 +17,8 @@
     var w = c.world, e = c.econ;
     if (w) { w.cycle = 0.012 * Math.sin(2 * Math.PI * c.t / 96 + (w.phase || 0)) + (w.shock || 0); w.shock = (w.shock || 0) * 0.95; }
     if (CW.World && CW.World.oilTarget) e.oilIdx += (CW.World.oilTarget(c) - e.oilIdx) * 0.05;
-    e.grainPrice = CW.clamp(e.grainPrice + (1 - e.grainPrice) * 0.03, 0.7, 1.8);
+    e.grainPrice = CW.clamp(e.grainPrice + ((CW.Market && c.mkt && c.countries ? CW.Market.target(c, 'grain') : 1) - e.grainPrice) * 0.03, 0.6, 2.2);
+    if (CW.Market && c.mkt && c.countries) CW.Market.month(c);
     e.reserves += (e.blocFx || 0) / 12;
     var renew = c.fa && c.fa.pol && c.fa.pol.renew;
     (c.treaties || []).forEach(function (t) {

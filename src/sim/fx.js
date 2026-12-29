@@ -185,7 +185,7 @@
   FX.zoneOk = function (s, id) { var c = s.countries[id]; return !!(c && c.alive && HOST[c.suStatus] && s.rel[id] && s.rel[id].SU.trust > 0); };
   // Biten projelerin yıllık katkısı (economy.js okur; durumu değiştirmez)
   FX.yields = function (s) {
-    var o = { exp: 0, goods: 0 }; ((s.fx && s.fx.built) || []).forEach(function (b) { if (b.k === 'zone' && !FX.zoneOk(s, b.id)) return; var y = FX.bigYield(b.k, b.cost); o.exp += y.exp; o.goods += y.goods; }); return o;
+    var o = { exp: 0, goods: 0 }; ((s.fx && s.fx.built) || []).forEach(function (b) { if (b.k === 'zone' && !FX.zoneOk(s, b.id)) return; var y = FX.bigYield(b.k, b.cost), m = CW.Plant ? CW.Plant.mult(s, b) : 1; o.exp += y.exp * m; o.goods += y.goods * m; }); return o;
   };
   FX.bigName = function (s, k, id) { return k === 'zone' && s.countries[id] ? s.countries[id].name + ': sanayi bölgesi' : FX.BIG[k].name; };
   // Oyuncuya gösterilen satır: bedel, süre, getiri, risk

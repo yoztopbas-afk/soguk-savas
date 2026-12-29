@@ -24,21 +24,30 @@
     var K = L.options(s).map(function (k) { return { k: k, r: r.id, v: HI.fit(s, k, r) * (0.3 + HI.need(s, k)[0]) }; }).filter(function (o) { return o.v > 0 && !at.some(function (i) { return i.k === o.k && i.st === 'build'; }); }).sort(function (a, b) { return b.v - a.v || (a.k < b.k ? -1 : 1); }).slice(0, 3); return h + K.map(function (o) { return ofr(s, o); }).join('');
   };
   H.homeStart = function (el) { U.res(CW.HomeInv.start(U.s, { k: el.dataset.k, r: el.dataset.r })); };
-  var note = function (s) { var c = L.crowd(s), ld = L.load(s); return '<div class="small muted">Süren inşaatların yükü: ekonominin ' + CW.ek('%' + CW.fmt(ld * 100, 1), 'si') + '. ' + (c > 1.01 ? 'Aynı anda çok inşaat olduğu için yeni yatırım %' + CW.fmt((c - 1) * 100) + ' pahalı ve daha yavaş.' : 'Yeni yatırımın bedelini artırmıyor.') + ' Hazine yetmezse taksit kendiliğinden borçla ödenir.</div>'; };
+  var note = function (s) { var c = L.crowd(s), ld = L.load(s); return '<div class="small muted">Süren inşaatların yükü: ekonominin ' + CW.ek('%' + CW.fmt(ld * 100, 1), 'si') + '. ' + (c > 1.01 ? 'Aynı anda çok inşaat olduğu için yeni yatırım %' + CW.fmt((c - 1) * 100) + ' pahalı ve daha yavaş.' : 'Yeni yatırımın bedelini artırmıyor.') + (CW.Economy.debtCost(s) > 1.005 ? ' Ağır iç borç yeni yatırımı %' + CW.fmt((CW.Economy.debtCost(s) - 1) * 100) + ' pahalılaştırıyor.' : '') + ' Hazine yetmezse taksit kendiliğinden borçla ödenir.</div>'; };
+  // V0.11.6: eskiyen tesisin durumu ve elle yenileme (yurt dışı tesisler ve büyük projeler)
+  var old = function (s, o) { var x = o.id || o.cost ? CW.Plant.state(s, o) : null; return x ? ' · ' + (x.bad ? '<b class="neg">' + E(x.txt) + '</b>' : E(x.txt)) : ''; };
+  var ren = function (s, o) { var P = CW.Plant; if (o.uid !== undefined && !o.id || !(o.st === 'on' || o.st === undefined) || o.rw || P.wear(s, o) >= 0.995) return ''; var q = P.quote(s, o, 'new'); return U.btn('Yenile (' + L.rub(q.rub) + ' + ' + L.usd(q.usd) + ')', 'plantRen', { v: P.key(o) }, P.why(s, o, 'new'), 'sm sec'); };
+  H.plantRen = function (el) { var s = U.s, o = CW.Plant.get(s, el.dataset.v); U.res(o ? CW.Plant.start(s, o, 'new') : CW.fail('Tesis bulunamadı')); };
+  U.plantBlock = function (s) {
+    var S = CW.Plant.sum(s), B = ((s.fx && s.fx.built) || []).filter(function (b) { return b.k !== 'pipe'; }); if (!S.n) return '';
+    return '<div class="card small"><b>Eskime:</b> ' + S.n + ' dış tesis ve büyük projeden ' + S.old + ' tanesi eskidi, ' + S.rw + ' tanesi yenileniyor' + (S.rw ? ' (yılda ' + E(L.rub(S.rub)) + (S.usd >= 1 ? ' + ' + E(L.usd(S.usd)) : '') + ')' : '') + '. ' + (S.poor ? '<b class="neg">Bakanlık yenileme yapamıyor: ' + E(S.poor) + '.</b>' : 'Küçükleri bakanlık yeniler, büyükleri size sorulur.') + ' <span class="muted">Yurt içi tesisler olağan yatırım bütçesiyle yenilenir.</span>' +
+      B.map(function (b) { return old(s, b) || ren(s, b) ? '<div class="row"><span style="flex:1"><b>' + E(CW.Plant.name(s, b)) + '</b>' + old(s, b) + '</span>' + ren(s, b) + '</div>' : ''; }).join('') + '</div>';
+  };
   var line = function (s, i) {
     var st, d = L.def(i);
     if (i.st === 'build') st = 'inşaat, bitiş ' + date(s.t + CW.Supply.eta(s, i.left, !!i.id, i.k)) + (CW.Supply.lateTxt(i) ? ' <b class="neg">' + E(CW.Supply.lateTxt(i)) + '</b>' : '') + (i.hold ? ' <b class="neg">durdu: ' + E(i.hold) + '</b>' : '');
     else if (i.st === 'gone') st = '<span class="neg">' + E(i.why) + '</span> (' + date(i.end) + ')' + (i.sold ? ', ödenen ' + E(L.usd(i.sold)) : '');
-    else st = (i.q >= 1.1 ? 'beklenenden iyi' : i.q >= 0.75 ? 'beklendiği gibi' : i.q >= 0.5 ? 'beklenenin altında' : 'verimsiz') + (i.terms ? ' · <b class="neg">şartlar ağırlaştı</b>' : '');
+    else st = (i.q >= 1.1 ? 'beklenenden iyi' : i.q >= 0.75 ? 'beklendiği gibi' : i.q >= 0.5 ? 'beklenenin altında' : 'verimsiz') + (i.terms ? ' · <b class="neg">şartlar ağırlaştı</b>' : '') + old(s, i);
     var y = i.id ? L.yieldOf(s, i) : null, F = i.id ? L.usd : L.rub, now = i.st !== 'on' ? null : i.id ? y.goods + y.fx : L.homeNow(s, i), tot = i.id ? i.gotG + i.got : i.got;
     var est = i.est ? E(L.range(F, i.est[0], i.est[1])) : '—', got = (now === null ? '—' : '<b>' + E(F(now)) + '</b>') + (tot > 0 ? '<br><span class="muted">toplam ' + E(F(tot)) + '</span>' : '');
-    return '<tr><td><b>' + E(d.name) + '</b>' + (i.id ? '<br><span class="muted">' + E(CW.cname(s, i.id)) + '</span>' : i.r ? '<br><span class="muted">' + E(CW.HomeInv.place(s, i.r)) + '</span>' : '') + '</td><td>' + st + '</td><td class="r" style="white-space:nowrap">' + E(L.rub(i.paidR)) + (i.paidF ? '<br>' + E(L.usd(i.paidF)) : '') + '</td><td>' + est + '</td><td>' + got + '</td><td>' + (i.st === 'build' ? U.btn('Durdur', 'invStop', { v: i.uid }, null, 'sm sec') : '') + '</td></tr>';
+    return '<tr><td><b>' + E(d.name) + '</b>' + (i.id ? '<br><span class="muted">' + E(CW.cname(s, i.id)) + '</span>' : i.r ? '<br><span class="muted">' + E(CW.HomeInv.place(s, i.r)) + '</span>' : '') + '</td><td>' + st + '</td><td class="r" style="white-space:nowrap">' + E(L.rub(i.paidR)) + (i.paidF ? '<br>' + E(L.usd(i.paidF)) : '') + '</td><td>' + est + '</td><td>' + got + '</td><td>' + (i.st === 'build' ? U.btn('Durdur', 'invStop', { v: i.uid }, null, 'sm sec') : ren(s, i)) + '</td></tr>';
   };
   var table = function (s, A) { return '<table class="small"><tr><th>Yatırım</th><th>Durum</th><th class="r">Ödenen</th><th>Beklenen / yıl</th><th>Gerçekleşen / yıl</th><th></th></tr>' + A.map(function (i) { return line(s, i); }).join('') + '</table>'; };
   // Ülke dosyasının Yatırım sekmesi
   U.investCountry = function (s, c) {
     var A = L.list(s).filter(function (i) { return i.id === c.id; }).slice().reverse(), W = L.worthAll(s)[c.id] || 0, us = ((s.loop && s.loop.us) || []).filter(function (u) { return u.id === c.id; }), h = '';
-    var kinds = ['oil', 'metal', 'grain'].filter(function (k) { return L.res(s, k, c.id) && L.res(s, k, c.id) <= CW.year(s.t); });
+    var kinds = ['oil', 'metal', 'iron', 'grain'].filter(function (k) { return L.res(s, k, c.id) && L.res(s, k, c.id) <= CW.year(s.t); });
     h += '<div class="small"><span class="muted">Öne çıkan kaynağı:</span> ' + (kinds.length ? kinds.map(function (k) { return L.GOODS[k]; }).join(', ') : 'yok') + ' · <span class="muted">bize kattığı değer:</span> yılda ' + E(L.usd(W)) + '</div>';
 h += U.tradeCountry(s, c);
     if (A.length) h += '<h3>Tesislerimiz</h3>' + table(s, A);
@@ -61,11 +70,13 @@ h += U.tradeCountry(s, c);
   // Tedarik payları
   U.supplyBlock = function (s) {
     var S = L.supply(s), P = L.oilWhy(s), h = '<h3>Kaynaklar nereden geliyor?</h3><table class="small">';
-    [['oil', 'Petrol ve gaz'], ['metal', 'Metaller'], ['grain', 'Tahıl'], ['uran', 'Uranyum']].filter(function (k) { return S[k[0]]; }).forEach(function (k) {
+    [['oil', 'Petrol ve gaz'], ['metal', 'Metaller'], ['iron', 'Kömür ve demir'], ['grain', 'Tahıl'], ['uran', 'Uranyum']].filter(function (k) { return S[k[0]]; }).forEach(function (k) {
       var x = S[k[0]], top = x.from.slice(0, 3).filter(function (p) { return p.sh >= 0.0005; }), rest = CW.sum(x.from.slice(3), function (p) { return p.sh; }), pc = function (v) { return '%' + CW.fmt(v * 100, v < 0.1 || v > 0.99 && v < 1 ? 1 : 0); };
       h += '<tr><td><b>' + k[1] + '</b></td><td class="' + (x.st === 'eksik' ? 'neg' : x.st === 'fazla' ? 'pos' : '') + '">' + x.st + '</td><td>yerli ' + pc(x.own) + top.map(function (p) { return ', ' + (p.id === 'pazar' ? 'dünya pazarı' : E(CW.cname(s, p.id))) + ' ' + pc(p.sh); }).join('') + (rest > 0.0005 ? ', diğer ' + pc(rest) : '') + (x.dep ? '<br><span class="neg">Bağımlılık: ' + E(CW.cname(s, x.dep)) + ' uzaklaşırsa açık doğar.</span>' : '') + '</td></tr>';
     });
-    return h + '</table><div class="small">Dünya petrol fiyatı: <b>' + CW.fmt(P.p, 2) + '</b> (1953 = 1), ' + (P.dir > 0 ? 'yükseliyor' : P.dir < 0 ? 'düşüyor' : 'yerinde') + '. <span class="muted">Sebep: ' + E(P.why) + (P.ours > 0.02 ? '. Bizim sahaların etkisi −%' + CW.fmt(P.ours * 100) : '') + '.</span></div>';
+    // V0.11.6: malların dünya fiyatı; ekranı yok, ok ve tek cümlelik sebep
+    var V = CW.Market.view(s).map(function (x) { return '<tr><td><b>' + E(x.name) + '</b></td><td class="r"><b>' + CW.fmt(x.p, 2) + '</b></td><td>' + (x.dir > 0 ? '&#8593; yükseliyor' : x.dir < 0 ? '&#8595; düşüyor' : '&#8594; yerinde') + '</td><td class="muted">' + E(x.why) + (x.k === 'oil' && P.ours > 0.02 ? '; bizim sahaların etkisi −%' + CW.fmt(P.ours * 100) : '') + '</td></tr>'; }).join('');
+    return h + '</table><h4>Dünya fiyatları <span class="muted">(1953 = 1)</span></h4><table class="small">' + V + '</table>';
   };
   // V0.11.2: kalıcı ve büyük mal eksiği (Durum ve kararlar). Tek kart; eksik yoksa hiç çizilmez
   U.needBlock = function (s) {
@@ -86,7 +97,7 @@ h += U.tradeCountry(s, c);
     h += U.offerBlock(s); if (run.length) h += '<h3>Süren inşaatlar</h3>' + table(s, run);
     h += '<h3>Yurt içi yatırım seçenekleri</h3>' + note(s) + L.options(s).map(function (k) { return opt(s, k); }).join('');
     h += '<p class="small muted">Yurt dışı yatırım için haritada ülkeye tıklayıp Yatırım sekmesini açın. Ekonomik bağlar haritasında bu sekme doğrudan gelir.</p>';
-    if (on.length) h += '<h3>Çalışan tesisler (' + on.length + ')</h3>' + table(s, on.slice(-40).reverse());
+    if (on.length) h += '<h3>Çalışan tesisler (' + on.length + ')</h3>' + U.plantBlock(s) + table(s, on.slice(-40).reverse());
     if (gone.length) h += '<h3>Kaybedilenler</h3>' + table(s, gone);
     return h + U.bigBlock(s);
   };
@@ -94,7 +105,7 @@ h += U.tradeCountry(s, c);
   U.moneyBlock = function (s) {
     var n = L.net(s), e = s.econ, g = e.gdp * e.P, B = e.budget, r = CW.Economy.domRate(s), d = (e.domDebt || 0) / g;
     var h = '<div class="card"><div class="grid3">' + U.kpi(n < 0 ? 'Net borç' : 'Hazine', L.rub(Math.abs(n)), n < 0 ? 'neg' : 'pos', 'borç ' + L.rub(e.domDebt || 0) + ' − kasa ' + L.rub(Math.max(0, e.treasury || 0))) + U.kpi('Aylık değişim', CW.sgn(B.bal / 12, 2) + ' milyar ₽', B.bal < 0 ? 'neg' : 'pos') + U.kpi('Yıllık faiz gideri', L.rub(B.exp.interest || 0), '', 'yeni borcun faizi ' + CW.pct(r)) + '</div>';
-    h += '<div class="small">İç borç ekonominin ' + CW.ek('%' + CW.fmt(d * 100), 'si') + '. Hazine bitince harcamalar kendiliğinden borçla sürer; fazla önce borcu azaltır. ' + (d > 0.8 ? '<b class="neg">Borç piyasanın sınırında: karşılanamayan kısım para basılarak kapanıyor ve raflar boşalıyor.</b>' : d > 0.5 ? '<b class="neg">Faiz hızla büyüyor. Ekonominin %80\'inden sonra yeni borç alıcı bulmakta zorlanır ve raflar boşalır.</b>' : d > 0.25 ? 'Borç ekonominin %25\'ini geçti: yeni borç giderek pahalılaşıyor.' : 'Borç %25\'in altında: faizi artırmıyor.') + ' Dış borç ayrıdır: ' + L.usd(e.extDebt || 0) + '.</div></div>';
+    h += '<div class="small">İç borç ekonominin ' + CW.ek('%' + CW.fmt(d * 100), 'si') + '. Hazine bitince harcamalar kendiliğinden borçla sürer; fazla önce borcu azaltır. ' + (d > 0.8 ? '<b class="neg">Borç piyasanın sınırında: karşılanamayan kısım para basılarak kapanıyor ve raflar boşalıyor.</b>' : d > 0.5 ? '<b class="neg">Faiz hızla büyüyor. Ekonominin %80\'inden sonra yeni borç alıcı bulmakta zorlanır ve raflar boşalır.</b>' : d > 0.25 ? 'Borç ekonominin %25\'ini geçti: yeni borç giderek pahalılaşıyor.' : 'Borç %25\'in altında: faizi artırmıyor.') + ((e.debtDrag || 0) >= 0.005 ? ' <b class="neg">Tahviller yatırıma gidecek paranın ' + CW.ek('%' + CW.fmt(e.debtDrag * 100, 1), 'sini') + ' çekiyor: büyüme yavaşlıyor.</b>' : '') + ' Dış borç ayrıdır: ' + L.usd(e.extDebt || 0) + '.</div></div>';
     var V = U.convAmt || (U.convAmt = { rub: 100, fx: 0.5 }), a = L.convQuote(s, 'rub', V.rub), b = L.convQuote(s, 'fx', V.fx);
     var row = function (k, t, q, unit) { return '<div class="row small"><b style="min-width:110px">' + t + '</b><input type="number" min="0.1" step="0.1" value="' + V[k] + '" data-c="convAmt" data-k="' + k + '" style="width:90px"> ' + unit + '<span class="sp"></span>' + (q.get ? '<span>karşılığı <b>' + E(q.get) + '</b></span>' : '') + U.btn('Çevir', 'conv', { k: k }, q.why, 'sm') + '</div>' + (q.txt ? '<div class="small muted">' + E(q.txt) + '</div>' : ''); };
     return h + '<div class="card"><h3>Ruble ve döviz</h3>' + row('rub', 'Döviz → ruble', a, 'milyon $') + row('fx', 'Ruble → döviz', b, 'milyar ₽') + '<div class="small muted">Gidip gelmek her zaman zarardır.</div></div>';
