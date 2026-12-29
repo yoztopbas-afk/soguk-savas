@@ -3967,6 +3967,34 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     var s = ng(44), Mi = CW.Military, w = Mi.startWar(s, 'ISR', 'EGY', { goal: 'border', name: 'Deneme Savaşı' }); s.countries.EGY.suStatus = 'ally'; w.terr.forEach(function (t) { t.ctrl = 0.95; }); Mi.endWar(s, w, 'A'); var R = CW.Land.recent(s), n = mvNotes(s);
     return { ok: R.length >= 1 && R.every(function (m) { return m.from === 'EGY' && m.to === 'ISR'; }) && n.length === 1 && /Deneme Savaşı/.test(n[0].text), info: R.map(function (m) { return m.id; }).join() };
   });
+  // V0.12: geri alma savaşı
+  var geri = function (seed, f) { // Mısır Sina'yı 1953'te yitirmiş, 1970'te güçlü
+    var s = ng(seed), E = s.countries.EGY, I = s.countries.ISR; CW.Land.move(s, 'EGY_S', 'ISR', { st: 'isgal', quiet: true }); s.t = 200; s.decisions = []; s.flags.winY = null; s.pairs[CW.Diplomacy.pk('EGY', 'ISR')] = 70;
+    E.mil = 60; I.mil = 20; E.stab = I.stab = 0.6; E.ww = 0; E.suStatus = I.suStatus = 'none'; I.bases = []; I.guar = []; I.suGuarantee = false; if (f) f(s, E, I); return s;
+  }, zar = function (fn) { var L = CW.Land, r = L.roll; L.roll = function (q, k) { return /^geri/.test(k) ? 0 : r(q, k); }; try { return fn(); } finally { L.roll = r; } };
+  T('V0.12 geri alma: savaş ancak bütün koşullar tutunca istenir; her engel tek başına durdurur; SSCB\'nin toprağı ve nükleer güç dışarıda; okumak durumu değiştirmez', function () {
+    var R = CW.Reclaim, y = function (f) { var s = geri(61, f); return R.why(s, 'EGY', 'ISR', 'EGY_S'); }, s0 = geri(61), j = JSON.stringify(s0), a = R.list(s0), same = JSON.stringify(s0) === j;
+    var N = [function (s, E, I) { I.mil = 60; }, function (s) { s.pairs[CW.Diplomacy.pk('EGY', 'ISR')] = 10; }, function (s, E, I) { I.suGuarantee = true; }, function (s, E, I) { I.bases = ['USA']; }, function (s, E) { E.ww = 0.8; }, function (s, E) { E.stab = 0.1; }, function (s) { s.t = 60; }, function (s) { s.wars.push({ id: 'x', type: 'interstate', a: ['ISR'], b: ['EGY'], active: false, start: 100, end: 150, terr: [] }); }, function (s) { s.wars.push({ id: 'x', type: 'interstate', a: ['ISR'], b: ['SYR'], active: true, start: 190, terr: [], supA: [], supB: [] }); }, function (s) { CW.Diplomacy.sign(s, { parties: ['EGY', 'ISR'], clauses: [{ type: 'nonaggression', from: 'EGY', to: 'ISR' }], months: 120, proposer: 'EGY' }); }].map(y);
+    var z = geri(62); CW.Land.move(z, 'TUR_E', 'SU', { quiet: true, st: 'isgal' }); z.countries.TUR.mil = 9999; z.t = 400; var su = R.list(z).some(function (x) { return x.b === 'SU' || x.a === 'SU'; });
+    return { ok: a.length === 1 && a[0].id === 'EGY_S' && a[0].a === 'EGY' && same && y(null) === null && N.every(Boolean) && !su && R.nuc(z, 'SU') && R.nuc(z, 'FRA') && !R.nuc(z, 'ISR'), info: N.join(', ') };
+  });
+  T('V0.12 geri alma: önce uyarı, bir yıla yakın sonra sınır savaşı; kazanırsa bölge döner, kaybederse bekler; aynı anda ikincisi açılmaz; uyarı ana rastgeleliğe dokunmaz', function () {
+    return zar(function () {
+      var R = CW.Reclaim, Mi = CW.Military, go = function (res) {
+        var s = geri(63), g0 = s.rng, d0 = s.decisions.length; R.month(s); var c = s.recl.cur && CW.deep(s.recl.cur), g1 = s.rng, hab = s.news[0].text; if (!c) return {}; s.t = c.at - 1; R.month(s); var erken = !!R.war(s); s.t = c.at; R.month(s); var w = R.war(s); CW.Land.move(s, 'IRN_K', 'IRQ', { st: 'isgal', quiet: true }); s.countries.IRN.mil = 900; s.t += 1; while (s.t % 3 !== 2) s.t++; R.month(s); var iki = !!s.recl.cur;
+        w.terr[0].ctrl = res === 'A' ? 0.95 : 0.02; Mi.endWar(s, w, res); return { c: c, rng: JSON.stringify(g0) === JSON.stringify(g1), hab: hab, erken: erken, w: w, iki: iki, d: s.decisions.length - d0, own: CW.Land.owner(s, 'EGY_S'), why: R.why(s, 'EGY', 'ISR', 'EGY_S'), mv: CW.Land.recent(s).filter(function (m) { return m.id === 'EGY_S'; }).length, occ: (s.occ || []).filter(function (o) { return !o.done; }).length };
+      }, a = go('A'), b = go('B'), sure = a.c.at - a.c.t;
+      return { ok: sure >= 10 && sure <= 15 && /geri istiyor/.test(a.hab) && a.rng && !a.erken && a.w.goal === 'border' && a.w.a[0] === 'EGY' && a.w.b[0] === 'ISR' && /^Sina/.test(a.w.name) && a.w.recl === 'EGY_S' && !a.iki && a.d === 0 && a.own === 'EGY' && a.mv === 1 && a.occ === 0 && b.own === 'ISR' && b.why === 'son savaş çok yeni', info: a.hab + ' / ' + sure + ' ay / ' + a.w.name };
+    });
+  });
+  T('V0.12 geri alma dosyası: ortağımız varsa tek dosya, bedeli önceden yazar; vazgeçirince savaş açılmaz; rekabet dosyası açıkken ya da yıl yoğunken ikinci dosya açılmaz', function () {
+    return zar(function () {
+      var R = CW.Reclaim, D = CW.Events.DEFS.recl_choice, dos = function (s) { return s.decisions.filter(function (d) { return d.ev === 'recl_choice'; }); }, mk = function (f) { var s = geri(64, function (q, E, I) { E.suStatus = 'ally'; q.rel.EGY.SU.trust = 60; if (f) f(q, E, I); }); R.month(s); return s; }, s = mk(), A = dos(s), x = A[0].ctx, o = D.opts(s, x), j = JSON.stringify(s); CW.Events.options(s, A[0]); D.text(s, x); var same = j === JSON.stringify(s), p = CW.Rivalry.plan(s, 'EGY', 'ISR'), m0 = s.countries.EGY.mil, f0 = s.flags.festivalCost || 0;
+      var z = CW.deep(s); D.opts(z, x)[0].eff(z); var des = Math.abs(z.countries.EGY.mil / m0 - 1 - p.mil) < 1e-9 && Math.abs((z.flags.festivalCost || 0) - f0 - p.bn / 2) < 1e-9 && z.recl.cur.ans === 'destek'; var v = CW.deep(s); D.opts(v, x)[1].eff(v); var vaz = !v.recl.cur && R.why(v, 'EGY', 'ISR', 'EGY_S') === 'yakında vazgeçti' && dos(v).length === 0;
+      var r = mk(function (q) { q.decisions.push({ id: 'r1', ev: 'riv_choice', ctx: { a: 'ISR', b: 'EGY' }, deadline: 300 }); }), b = mk(function (q) { q.flags.winY = { y: CW.year(q.t), n: 99 }; }), i = mk(function (q, E, I) { E.suStatus = 'none'; }), k = mk(function (q) { q.rel.EGY.SU.trust = 0; }), kap = D.opts(k, x)[1].ok(k);
+      return { ok: A.length === 1 && o.length === 3 && o[0].now.indexOf(CW.fmt(p.bn, 1)) > 0 && /güven zamanla −12/.test(o[1].now) && /Bedeli yok/.test(o[2].now) && same && des && vaz && dos(r).length === 0 && !!r.recl.cur && dos(b).length === 0 && !b.recl.cur && dos(i).length === 0 && /dinlemiyor/.test(kap) && CW.Reclaim.on(s, 'ISR', 'EGY'), info: D.text(s, x).slice(0, 220) };
+    });
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

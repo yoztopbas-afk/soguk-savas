@@ -242,6 +242,37 @@ jobs:
           name: v010-toprak-${{ matrix.tohum }}-${{ github.sha }}
           path: validation/
           retention-days: 14
+  # V0.12: [geri] yazan commit geri alma savaşını ölçer: 6 tohum, 1953-1992, önce ONCE satırındaki commit, sonra bu dal
+  geri:
+    if: contains(github.event.head_commit.message, '[geri]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        tohum: [5, 7, 11, 3, 21, 33]
+    env:
+      ONCE: ec3385479851ce8d295612e0033e4c25843d0d67
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Geri alma olcumu
+        shell: bash
+        run: |
+          mkdir -p validation; git worktree add --detach ../once $ONCE; T=${{ matrix.tohum }}
+          (echo ../once once pasif; echo . sonra pasif; echo ../once once baris; echo . sonra baris) | xargs -P 4 -L 1 bash -c 'node tools/measure-land.cjs $1 '$T' $3 477 > validation/toprak_'$T'_$2_$3.json' _
+          node tools/measure-land.cjs --ozet validation
+          node -e "require('fs').readdirSync('validation').sort().forEach(f=>{const x=JSON.parse(require('fs').readFileSync('validation/'+f));console.log(f,JSON.stringify({geriler:x.geriler,donenler:x.donenler}))})"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v012-geri-${{ matrix.tohum }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
   # V0.11.5: [ortak] yazan commit hareketli blok ölçümünü yapar: önce V0.11.5'in ikinci turu (0917340), sonra bu dal. Oyuncu kaydı depoya konmaz; geç dönem bloğu araçta kurulur.
   ortak:
     if: contains(github.event.head_commit.message, '[ortak]')

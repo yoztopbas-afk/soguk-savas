@@ -50,6 +50,12 @@
       small: 0.4, fol: 25, folMin: 2, pull: 2, pullTie: 4, bal: 8, balOwn: 4, balK: 0.0012, balMin: 0.3, balMax: 3, // çevresi: küçük komşu, bağlı sayılan güven, yıllık çekim; dengelemenin karşılığı ve gideri (milyar ₽)
       usK: 40, usMax: 16, usEq: 8 // ABD'nin güçlü ortağı: ihtiyacı düşüren kalem; eşit sayılan ortağın pakttan ayrılma eşiği bu kadar düşer
     },
+    recl: { // V0.12: geri alma savaşı (sim/reclaim.js) — KALİBRASYON
+      p: 0.15, bekle: 96, ara: 24, uyari: 10, uyariEk: 5, ctrl0: 0.15, // koşulu tutan ülkenin üç ayda bir niyetlenme payı; son savaştan sonra ve boşa çıkan niyetten sonra bekleme (ay); uyarı ile savaş arası (ay)
+      oran: 1.1, dus: 35, ww: 0.25, stab: 0.35, // ordu gücü oranı, düşmanlık, savaş yorgunluğu ve istikrar eşikleri
+      vazA: 12, vazB: 6, dinle: 10, // vazgeçirmenin güven etkisi; bizi dinlemesi için gereken güven
+      nuk: { GBR: 1952, FRA: 1960, IND: 1998, PAK: 1998 } // nükleer silahın edinildiği yıl (Çin'inki oyundan okunur)
+    },
     riv: { // V0.11.5: bölgesel rekabetler (sim/rivalry.js) — KALİBRASYON
       nation: 80, from: 30, go: 100, old0: 60, weight: 2, rest: 24, again: 60, know: 20, shift: 0.1, // bölünmüş uluslar sayılmaz; birikimin başladığı düşmanlık; dosya eşiği; eski kayıtta başlangıç tavanı; dosyanın yıllık tempoda fazladan yeri (rutin dosyalar bekler, toplam artmaz); iki dosya ve aynı ikili arası en az ay; dengenin kayması
       old: 0.06, zone: 1, mil: 0.8, even: 0.8, camps: 1.5, pact: 4, // üç aylık kalemler
