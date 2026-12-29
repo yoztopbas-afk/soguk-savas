@@ -29,7 +29,7 @@
     i = Math.min(2, Math.floor(lv)); f = lv - i;
     ['hous', 'goods', 'serv'].forEach(function (x) { r[x] = now[x] * k / (1 + t[x] * lv); sum += (S.QW[x][i] + (S.QW[x][i + 1] - S.QW[x][i]) * f) * CW.clamp((r[x] - 1) * t.qualK, -1, 1); });
     // Eksi taraf gelişmişlik kazancının (gain) altında kalır: gelişmek tek başına memnuniyeti düşürmez; karşılanan beklentinin ödülü çok daha büyüktür
-    return { r: r, v: Math.max(sum * t.qualMax / 3, -t.qualMin) * lv };
+    return { r: r, raw: { hous: now.hous * k }, v: Math.max(sum * t.qualMax / 3, -t.qualMin) * lv };
   };
   // Beklenti farkının memnuniyete etkisi: kopma noktasından sonra azalan getiri
   S.gapTerm = function (x) { var t = T(); return x <= t.lsKnee ? x : t.lsKnee + (x - t.lsKnee) * t.lsSoft; };

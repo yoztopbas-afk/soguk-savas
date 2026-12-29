@@ -328,6 +328,7 @@
     var st = CW.Cap.state(s), it = CW.Cap.items(s), h = '';
     h += '<div class="grid3">' + kpi('Uygulama kapasitesi', CW.fmt(st.cap, 1)) + kpi('Mevcut yük', CW.fmt(st.load, 1), st.over ? 'neg' : '') + kpi('Uygulama hızı', '%' + CW.fmt(st.speed * 100), st.speed < 1 ? 'neg' : 'pos') + '</div>';
     h += bar(st.load, st.cap * 1.5, st.over ? '' : 'slate');
+    if (st.aged > 0) h += '<p class="small neg" id="capAged">Lider yaşlı ve hasta: kararlar onayda bekliyor, uygulamalar %' + CW.fmt(st.aged * 100) + ' yavaş. Lider değişince kalkar.</p>';
     h += '<p class="small">Devlet aygıtı aynı anda yürüttüğü işlerle yüklenir. Yük kapasiteyi aşarsa hiçbir karar engellenmez; reformlar, programlar ve projeler orantılı olarak <b>yavaşlar</b>. Diplomasi, dış yardım ve kuruluş yönetimi yük oluşturmaz. Kapasite kurumsaldır: kurumlara verilen yetki, devlet kontrolü ve bilgisayar teknolojisiyle artar (bakanın yeteneği kapasiteyi değil, tavsiye ve seçimlerin kalitesini belirler).</p>';
     h += '<h3>Devam eden işler</h3>' + (it.length ? '<table><tr><th>İş</th><th class="r">Yük</th></tr>' + it.map(function (x) { return '<tr><td>' + E(x.label) + '</td><td class="r">' + CW.fmt(x.load, 1) + '</td></tr>'; }).join('') + '</table>' : '<p class="muted">Yok.</p>');
     return h;

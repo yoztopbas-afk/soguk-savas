@@ -60,7 +60,7 @@
     s.pendingLaws.push({ law: law, to: to, left: d.months, total: d.months, forced: !!force });
     Po.controversy(s, sup.detail, Po.lawCost(s, law, to) / 10, !!force);
     if (force) { s.power = Math.max(0, s.power - 3); }
-    return CW.ok(d.name + ': "' + d.levels[to] + '" düzenlemesi ' + (force ? 'dayatıldı' : 'Merkez Komitesi\'nden geçti') + '; ' + d.months + ' ayda uygulanacak' + (CW.Cap.speed(s) < 1 ? ' (devlet aygıtı yüklü: süre uzayabilir)' : '') + '.');
+    return CW.ok(d.name + ': "' + d.levels[to] + '" düzenlemesi ' + (force ? 'dayatıldı' : 'Merkez Komitesi\'nden geçti') + '; ' + d.months + ' ayda uygulanacak' + (CW.Cap.speed(s) < 1 ? ' (' + CW.Cap.why(s) + ': süre uzayabilir)' : '') + '.');
   };
   // V0.11.3: uygulanmakta olan düzenlemeyi geri çekmek. Paket bir bütündür, birlikte düşer. Bedel: yasayı isteyenler kazanımlarını fazlasıyla geri verir ve kırılır, istemeden destekleyenler yalnız eski hâline döner, karşı çıkanlar yarı yatışır; böylece öner–geri çek döngüsü kazandırmaz.
   Po.withdrawInfo = function (s, law) {
@@ -375,6 +375,7 @@
     Object.keys(s.factions).forEach(function (f) { s.factions[f].shock = (s.factions[f].shock || 0) + (f === c.faction ? 10 : 0); });
     CW.Memory.leaderChanged(s, 'SU');
     if (CW.Heritage) CW.Heritage.onLeader(s, c, her);
+    if (CW.LeadGoal) CW.LeadGoal.start(s); // V0.12
     Po.recalc(s);
     CW.hist(s, c.name + ' Sovyetler Birliği\'nin yeni lideri oldu.', 3, 'politics');
     CW.news(s, c.name + ' Sovyet yönetiminin başına geçti', { su: 'Merkez Komitesi oybirliğiyle ' + CW.ek(c.name, 'i') + ' seçti; parti ve halk birliği sağlam.', west: 'Kremlin\'de yeni dönem: ' + c.name + ' iktidarda. Batılı analistler politika değişikliği bekliyor.', nam: 'Moskova\'da yönetim değişikliği bağlantısız ülkelerde dikkatle izleniyor.' }, 3, 'politics');

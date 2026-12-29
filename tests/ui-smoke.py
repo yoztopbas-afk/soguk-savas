@@ -313,6 +313,10 @@ def run(W, H):
         g12 = pg.evaluate("""(function(){var U=CW.UI,s=U.s,E=CW.Economy,old=E.brief;E.brief=function(){return {main:{text:'Büyüme yavaşladı'},options:[{id:'law:planning:1',nav:'laws',name:'Yasa öner: deneme (Merkez Komitesi desteği %50, 9 ay)'}],problems:[],lines:[]}};var d=s.decisions;s.decisions=[];
           try{U.renderBottom();}finally{E.brief=old;s.decisions=d;}var el=document.querySelector('#bAgenda [data-a=goLink][data-v=laws]');if(!el)return [0];var t=el.textContent;el.click();var r=[1,t.indexOf('9 ay')>0,U.cur&&U.cur.id==='politics',U.tab.pol];U.renderBottom();return r;})()""")
         check(tag + ' V0.12: gündemdeki yasa önerisi yasa ekranını açar', g12 == [1, True, True, 'laws'], str(g12))
+        # V0.12: liderin hedefi kadro kartında ve devir özetinde görünür
+        g13 = pg.evaluate("""(function(){var U=CW.UI,s=U.s,k=s.lgoal;if(!k||k.id!==s.leaderId||k.st!=='on')CW.LeadGoal.start(s);var v=CW.LeadGoal.view(s);U.tab.pol='pres';U.open('politics');var c=document.createElement('div');c.innerHTML=U.cadreBlock(s);var a=c.querySelector('#goalLine'),d=s.devir;
+          var r=[!!v,!!a&&a.textContent.indexOf(v.line)>0];U.handoverScene({id:s.leaderId,prev:'Deneme'});var g=document.querySelector('#goalScene');r.push(!!g&&g.textContent.indexOf(v.name)>0);U.sceneClose();return r;})()""")
+        check(tag + ' V0.12: liderin hedefi kartta ve devir özetinde yazar', g13 == [True, True, True], str(g13))
         pg.evaluate("CW.UI.open('save')"); pg.wait_for_timeout(300)
         ok_q3 = pg.locator('[data-a=plogCopy]').count() == 1 and pg.locator('[data-a=plogSend]').count() == 1 and 'Oynanış günlüğü' in pg.evaluate("document.body.textContent")
         pg.locator('[data-a=plogToggle]').click(); pg.wait_for_timeout(200)

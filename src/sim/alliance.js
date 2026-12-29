@@ -181,13 +181,13 @@
     var R = L.race(s); if (R) { s.flags.heirAt = s.t; CW.Events.fire(s, 'heir_race', R); }
   };
   L.race = function (s) {
-    var ld = CW.leader(s); if (!ld || ld.alive === false || s.t % 3 !== 1 || (s.flags.heirAt && s.t - s.flags.heirAt < T().raceGap)) return null;
+    var ld = CW.leader(s), ago = s.flags.heirAt ? s.t - s.flags.heirAt : 999, old = CW.Cap.aged(s) > 0; if (!ld || ld.alive === false || s.t % 3 !== 1 || ago < T().raceGap && !(old && ago >= T().raceOld && !CW.Events.busy(s))) return null; // V0.12: hasta liderde yarış daha erken döner
     var term = s.leaders[s.leaders.length - 1], ten = s.t - term.from, age = CW.age(s, ld); if (term.to !== null || ten < 36) return null; var due = ten >= T().raceTenure || age >= T().raceAge;
     var C = CW.Politics.successionCandidates(s); if (C.length < 2) return null;
     // V0.10.3: çizgiye karşı güçlü aday; aynı dosya, aynı aralık. Yoğun yılda bekler.
     var op = CW.Heritage && s.line && !CW.Events.busy(s) && CW.Heritage.odds(s, C[0].c).reject >= CW.TUNE.heritage.opAt && CW.Heritage.align(s, C[0].c) < 0.5;
     if (!op && (!due || C[0].score - C[1].score > T().raceClose) || s.decisions.some(function (d) { return d.ev === 'succession' || d.ev === 'heir_race'; })) return null;
-    return { a: C[0].c.id, b: C[1].c.id, age: age, ten: Math.floor(ten / 12), strong: s.power >= 60 ? 1 : 0, op: op ? 1 : 0 };
+    return { a: C[0].c.id, b: C[1].c.id, age: age, ten: Math.floor(ten / 12), strong: s.power >= 60 ? 1 : 0, op: op ? 1 : 0, old: old ? 1 : 0 };
   };
   var ok2 = function (s, x) { var ok = function (i) { var c = s.chars[i]; return c && c.alive && !c.retired && !c.arrested && s.presidium.indexOf(i) >= 0 && i !== s.leaderId; }; return ok(x.a) && ok(x.b) ? null : 'Adaylardan biri artık Prezidyum\'da değil'; };
   var lift = function (s, c, v) { if (c.goal) c.goal.boost = (c.goal.boost || 0) + v; };
@@ -202,7 +202,7 @@
     text: function (s, x) {
       var al = function (i) { var a = L.allies(s, i); return a.length ? ' (yanında ' + names(s, a) + ')' : ''; };
       if (x.op) return 'Sekreterlik uyarıyor: en güçlü halef adayı ' + nm(s, x.a) + al(x.a) + ' Moskova\'nın çizgisinden (' + CW.Line.NAME[CW.Line.cur(s)].toLocaleLowerCase('tr') + ') farklı düşünüyor. Neden: ' + (CW.Heritage.odds(s, s.chars[x.a]).why.slice(0, 2).join(', ') || 'kendi görüşü') + '. Başa geçerse çizgiyi reddetmesi beklenir. En yakın rakibi ' + nm(s, x.b) + al(x.b) + '.';
-      return (x.strong ? 'Liderliğiniz güçlü; tam da bu yüzden kimse sizinle değil, sizden sonrası için yarışıyor. ' : 'Prezidyum sizden sonrasını konuşuyor. ') + 'Neden şimdi: ' + (x.age >= T().raceAge ? x.age + ' yaşındasınız' : x.ten + ' yıldır görevdesiniz') + ' ve iki adayın desteği birbirine yakın. ' + nm(s, x.a) + al(x.a) + ' ile ' + nm(s, x.b) + al(x.b) + ' şimdiden taraftar topluyor.';
+      return (x.strong ? 'Liderliğiniz güçlü; tam da bu yüzden kimse sizinle değil, sizden sonrası için yarışıyor. ' : 'Prezidyum sizden sonrasını konuşuyor. ') + 'Neden şimdi: ' + (x.old ? 'sağlığınız bozuk, ' : '') + (x.age >= T().raceAge ? x.age + ' yaşındasınız' : x.ten + ' yıldır görevdesiniz') + ' ve iki adayın desteği birbirine yakın. ' + nm(s, x.a) + al(x.a) + ' ile ' + nm(s, x.b) + al(x.b) + ' şimdiden taraftar topluyor.';
     },
     opts: function (s, x) {
       return [

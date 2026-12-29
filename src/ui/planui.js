@@ -119,11 +119,19 @@
     return '<div class="card small" id="lineCard"><div class="row"><span><b>Moskova\'nın çizgisi: ' + E(V.name) + '</b> <span class="muted">— neden: ' + E(V.why.join(', ') || 'belirgin bir kalem yok') + (V.to ? '; ' + E(CW.Line.NAME[V.to.k].toLocaleLowerCase('tr')) + ' çizgiye kayıyor (' + E(V.to.why.join(', ')) + ')' : '') + '</span></span><span class="sp"></span>' + U.btn('Parti kongresini topla', 'lineCong', {}, s.decisions.some(function (d) { return d.critical; }) ? 'Önce kritik kararı verin' : null, 'sm') + '</div>' +
       '<details><summary>Artısı, eksisi ve kongrenin bedeli</summary><div><span class="pos">' + E(V.pro) + '</span> <span class="neg">' + E(V.con) + '</span></div><div class="muted">Kongre çizgiyi ve kadroyu bağlar, uyumlu müttefikleri yaklaştırır, uyumsuzları uzaklaştırır. Gideri ' + CW.fmt(I.cost, 1) + ' milyar ₽; açık tartışma çıkma ihtimali ' + pct(I.risk) + (I.echo >= 1 ? '. Son kongrenin etkisi sürüyor: yenisinin katkısı ' + pct(I.gain / (CW.TUNE.line.congMax * 0.7)) : '') + '. Çizgi menüden seçilmez; yasalarınız ve kararlarınız değiştirir.</div></details></div>';
   };
+  // V0.12: liderin hedefi (sim/leadgoal.js). full: devir özetinde neden ve ödül de yazar; kartta tek satır ve değiştirme
+  U.goalLine = function (s, full) {
+    var G = CW.LeadGoal, v = G && G.view(s); if (!v) return ''; var on = v.st === 'on', B = CW.TUNE.lgoal.bedel, no = G.swapWhy(s), A = full || !on || s.lgoal.sw ? [] : G.alts(s);
+    return '<div class="small" id="' + (full ? 'goalScene' : 'goalLine') + '" style="margin-top:4px"><b class="' + (v.st === 'ok' ? 'pos' : '') + '">Liderin hedefi:</b> ' + E(v.line) + (on && !full ? ' <span class="muted">Yolun ' + CW.ek(pct(v.p), 'si') + ' geçildi.</span>' : '') +
+      (full ? '<br><span class="muted">Neden: ' + E(v.why) + '. ' + (v.prize ? 'Tutarsa ' + E(v.prize) + '; tutmazsa cezası yok.' : 'Başlangıç hedefi: ödülü ve cezası yok.') + ' Kadro politikası kartından bir kez değiştirilebilir.</span>' : '') +
+      (A.length ? '<details><summary>Ödülü ve değiştirme</summary><div class="muted">' + (v.prize ? 'Tutarsa ' + E(v.prize) + '; tutmazsa cezası yok.' : 'Başlangıç hedefi: ödülü ve cezası yok.') + ' Bir kez değiştirilebilir; bedeli liderlik gücü −' + B + '.</div><div class="row">' + A.map(function (o) { return U.btn(G.name(s, o) + ' (' + G.KINDS[o.k].fmt(o.v1) + ')', 'goalSwap', { v: o.k }, no, 'sm sec'); }).join(' ') + '</div></details>' : '') + '</div>';
+  };
+  U.H.goalSwap = function (el) { U.res(CW.LeadGoal.swap(U.s, el.dataset.v)); };
   // Kadro politikası ve tek gösterge (sim/heritage.js)
   U.cadreBlock = function (s) {
     var Hr = CW.Heritage; if (!Hr) return ''; var k = Hr.cadre(s), O = Hr.outlook(s);
     return '<div class="card small" id="cadreCard"><div class="row"><b>Kadro politikası</b> ' + ['loyal', 'skill', 'even'].map(function (x) { return U.btn(Hr.CADRE[x].n, 'cadre', { v: x }, k === x ? 'Geçerli ayar' : null, 'sm' + (k === x ? '' : ' sec')); }).join(' ') + '</div><div class="muted">' + E(Hr.CADRE[k].d) + ' Elle yaptığınız atamalara karışmaz. ' + U.btn('Bugün devredilse ne kalır?', 'handover', {}, null, 'sm sec') + '</div>' +
-      (O ? '<div style="margin-top:4px"><b class="' + (O.pct >= 0.6 ? 'pos' : O.pct < 0.4 ? 'neg' : '') + '">Çizginin devamı: ' + pct(O.pct) + '.</b> En güçlü halef: ' + E(O.heir.name) + (O.why.length ? ' <span class="muted">(' + E(O.why.join('; ')) + ')</span>' : '') + '</div>' : '') + '</div>';
+      (O ? '<div style="margin-top:4px"><b class="' + (O.pct >= 0.6 ? 'pos' : O.pct < 0.4 ? 'neg' : '') + '">Çizginin devamı: ' + pct(O.pct) + '.</b> En güçlü halef: ' + E(O.heir.name) + (O.why.length ? ' <span class="muted">(' + E(O.why.join('; ')) + ')</span>' : '') + '</div>' : '') + U.goalLine(s) + '</div>';
   };
   U.H.cadre = function (el) { U.res(CW.Heritage.setCadre(U.s, el.dataset.v)); };
   U.H.lineCong = function () { U.res(CW.Line.holdCongress(U.s)); };

@@ -40,7 +40,7 @@
     var s = U.s, Hr = CW.Heritage, c = s.chars[x ? x.id : s.leaderId], R = Hr.handover(s), v = Hr.says(s, c, R); if (!c) return false;
     show(x ? 'Devir özeti: ' + c.name + ' göreve başladı' : 'Bugün devredilse ne kalır?', '<p class="small muted">' + (x ? E(x.prev) + ' döneminden kalanlar. Borçlar, anlaşmalar ve yatırımlar olduğu gibi sürer.' : 'Lider değişirse halefe kalacaklar.') + '</p><table class="small devir">' +
       R.map(function (r) { return '<tr><td><b>' + E(r.name) + '</b></td><td class="' + (r.bad >= 0.6 ? 'neg' : '') + '">' + E(r.txt) + '</td><td>' + U.btn('Bak', 'handGo', { v: r.link }, null, 'sm sec') + '</td></tr>'; }).join('') + '</table>' +
-      (x ? '<div class="scm"><span class="pframe">' + CW.Portrait.char(s, c, 38, 46) + '</span><div><b>' + E(c.name) + '</b>: ' + E(v.txt) + '<br><span class="small muted">' + E(v.why) + '</span></div></div>' : '') + '<div class="row"><span class="sp"></span>' + U.btn('Oyuna dön', 'sceneClose', {}, null, 'sm') + '</div>'); return true;
+      (x ? '<div class="scm"><span class="pframe">' + CW.Portrait.char(s, c, 38, 46) + '</span><div><b>' + E(c.name) + '</b>: ' + E(v.txt) + '<br><span class="small muted">' + E(v.why) + '</span></div></div>' + (x.id === s.leaderId ? U.goalLine(s, true) : '') : '') + '<div class="row"><span class="sp"></span>' + U.btn('Oyuna dön', 'sceneClose', {}, null, 'sm') + '</div>'); return true;
   };
   H.handover = function () { U.handoverScene(null); };
   H.handGo = function (el) { U.sceneClose(); U.goLink(el.dataset.v); };

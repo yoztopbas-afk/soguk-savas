@@ -50,6 +50,11 @@
       small: 0.4, fol: 25, folMin: 2, pull: 2, pullTie: 4, bal: 8, balOwn: 4, balK: 0.0012, balMin: 0.3, balMax: 3, // çevresi: küçük komşu, bağlı sayılan güven, yıllık çekim; dengelemenin karşılığı ve gideri (milyar ₽)
       usK: 40, usMax: 16, usEq: 8 // ABD'nin güçlü ortağı: ihtiyacı düşüren kalem; eşit sayılan ortağın pakttan ayrılma eşiği bu kadar düşer
     },
+    lgoal: { // V0.12: yeni liderin hedefi (sim/leadgoal.js) — KALİBRASYON
+      gorus: 2, hizip: 0.8, agir: 1.6, donem: 0.6, ihtiyac: 1.5, pay: 0.6, // hedef seçiminde görüş, hizip, devralınan en ağır sorun, dönem, ihtiyaç ve kişiye bağlı küçük pay
+      enAz: 1.15, trend: 0.06, ek: 0.01, refah: 0.07, abd: -60, bilim: 0.75, tut: 3, // büyüyen ölçülerde en az artış, sayılan en yüksek büyüme ve üstüne istenen yıllık pay; cumhuriyet refahında artış; silah anlaşması için en düşük ABD güveni; uzay projesi için gereken bilim payı; hedefin üst üste tutulacağı ay
+      guc: 6, onay: 5, itibar: 2, bedel: 8 // ödül: liderlik gücü, hizip onayı, itibar; hedefi değiştirmenin bedeli (liderlik gücü)
+    },
     recl: { // V0.12: geri alma savaşı (sim/reclaim.js) — KALİBRASYON
       p: 0.5, bekle: 96, ara: 24, uyari: 10, uyariEk: 5, ctrl0: 0.15, // koşulu tutan ülkenin üç ayda bir niyetlenme payı; son savaştan sonra ve boşa çıkan niyetten sonra bekleme (ay); uyarı ile savaş arası (ay)
       oran: 1.1, dus: 35, ww: 0.25, stab: 0.35, // ordu gücü oranı, düşmanlık, savaş yorgunluğu ve istikrar eşikleri
@@ -130,7 +135,7 @@
       plant: 0.7, // dış tesisin döviz getirisinin fiyata bağlı payı
       hab: 54, habSlack: 0.04, habKeep: 0.6, habMonths: 24, habK: 0.9, habFree: 0.01, habMax: 0.09, noteAt: 0.012 // gelire alışma süresi (ay), sayılmayan küçük düşüş, rezervin güvenlik payı ve harcanma süresi, üretime etkisi ve tavanı
     },
-    age: { from: 75, ill: 0.35, sick: 2, strain: 0.3, strainMax: 4 }, // V0.12: ağır hastalığın ölüm ihtimaline etkisi: başladığı yaş ve sağlık, en çok kat; hasta liderin göreve devam ettikçe yıpranması — KALİBRASYON
+    age: { from: 75, ill: 0.35, sick: 2, strain: 0.3, strainMax: 4, slow: 0.2, floor: 0.1, slowIn: 12 }, // slow: yaşlı ve hasta liderde devlet aygıtının en çok yavaşlaması (floor: bu sağlıkta tamamı; slowIn: yerleşme ayı). V0.12: ağır hastalığın ölüm ihtimaline etkisi: başladığı yaş ve sağlık, en çok kat; hasta liderin göreve devam ettikçe yıpranması — KALİBRASYON
     cmd: { fast: [0.25, 0.08, 0, 0], cheap: [0.12, 0.04, 0, 0], shock: [0.5, 0.8, 1.1, 1.2], profit: [0.8, 0.6, 0.45, 0.3], waste: 0.05, size: 2.2 }, // V0.12: merkezî planlamanın artıları (planlama yasasının dört düzeyi): devlet projelerinin hızı ve yurt içi yatırımın ucuzluğu, döviz ve enerji şokunun geçen payı; işletme kârından devlete kalan pay; yatırım israfı ve tam oturduğu ekonomi büyüklüğü (1953 katı) — KALİBRASYON
     debt: { knee: 0.4, k: 0.3, max: 0.3, months: 24, cost: 0.25, costMax: 0.25 }, // V0.11.6: ağır iç borç: eşik (ekonomi payı), yatırımdan çektiği pay, tavanı, yerleşme süresi (ay); yeni projenin pahalanması — KALİBRASYON
     plant: { // V0.11.6: tesis eskimesi (sim/plant.js) — KALİBRASYON
@@ -308,7 +313,7 @@
       thr: 38, up: 0.3, rest: 42, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22, breach: 5, trustDrop: 25 }, // breach: uzlaşmayı bozan Moskova adımının en az ağırlığı; trustDrop: uzlaşmayı yeniden açan güven kaybı
     // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği
     // --- V0.10: Prezidyum hafızası ve ittifakları (alliance.js) — KALİBRASYON ---
-    alli: { half: 48, memMax: 14, join: 4, stick: 1.5, leadAmb: 0.45, turnAt: 72, ally: 5, voteMax: 8, succ: 7, heir: 14, heirBoost: 6, raceGap: 96, raceTenure: 96, raceAge: 68, raceClose: 14,
+    alli: { half: 48, memMax: 14, join: 4, stick: 1.5, leadAmb: 0.45, turnAt: 72, ally: 5, voteMax: 8, succ: 7, heir: 14, heirBoost: 6, raceGap: 96, raceOld: 48, raceTenure: 96, raceAge: 68, raceClose: 14,
       // İttifakın siyasi gücü: yasa oylamasında kişi başına ağırlık ve tavan; kırgınlığın ölçüsü; atamaya itiraz eşikleri; siyasi fatura koşulları; ortak kırgınlığın meydan okumaya katkısı; yarışı kaybeden önderin yeni lidere karşı ilk desteği
       lawK: 0.018, lawMax: 0.09, lawMin: 0.15, hostAt: 60, hostSpan: 30, vetoHost: 0.35, vetoPower: 50, demGap: 48, demAge: 12, demHost: 0.3, demPart: 0.55, resentK: 0.45, resentMax: 14, loserBoost: 12 }, // hafızanın yarı ömrü (ay); ittifak eşiği; müttefik başına liderlik desteği ve halef puanı; veliaht yarışı koşulları
     // --- V0.10.4: büyük anların kalıcı katkısı (moments.js) — KALİBRASYON; oyunu kolaylaştırmayacak kadar küçük tutulur ---
