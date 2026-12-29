@@ -91,11 +91,11 @@
     e.fxUse = use * 12; return use;
   };
   // Üretimden giden pay (0–habMax)
-  M.fxCut = function (s) { return Math.min(T().habMax, T().habK * Math.max(0, (s.econ.fxGap || 0) - T().habFree)); };
+  M.fxCut = function (s) { return CW.Economy.cmd(s, 'shock') * Math.min(T().habMax, T().habK * Math.max(0, (s.econ.fxGap || 0) - T().habFree)); };
   // Gelir bir anda usd kadar düşse üretimden gidecek en büyük pay: rezervin karşıladığı kısım düşülür. Yalnız okur
   M.cutFor = function (s, usd) {
     var e = s.econ, t = T(), room = Math.max(0, e.reserves - (CW.FX ? CW.FX.target(s) : 1500) * t.habKeep) / t.habMonths * 12, g = Math.max(0, usd - (e.trade.exp || 0) * t.habSlack - room) / Math.max(1, e.gdp * 1000 * CW.Economy.RUB_USD);
-    return Math.min(t.habMax, t.habK * Math.max(0, g - t.habFree));
+    return CW.Economy.cmd(s, 'shock') * Math.min(t.habMax, t.habK * Math.max(0, g - t.habFree));
   };
   // Ayda bir haber: kayıp belirginleşince, en erken beş yılda bir
   M.note = function (s) {

@@ -6,6 +6,8 @@
   var bar = U.bar = function (v, max, cls) { return '<div class="bar ' + (cls || '') + '"><i style="width:' + CW.clamp(v / (max || 100) * 100, 0, 100) + '%"></i></div>'; };
   var whyList = U.whyList = function (arr, d) { return '<ul class="why">' + arr.filter(function (x) { return Math.abs(x[1]) >= 0.05; }).map(function (x) { return '<li><span>' + E(x[0]) + '</span><b class="' + (x[1] >= 0 ? 'pos' : 'neg') + '">' + CW.sgn(x[1], d === undefined ? 1 : d) + '</b></li>'; }).join('') + '</ul>'; };
   var btn = U.btn = function (label, a, data, dis, cls) { var at = ''; for (var k in (data || {})) at += ' data-' + k + '="' + E(data[k]) + '"'; return '<button class="btn ' + (cls || '') + '" data-a="' + a + '"' + at + (dis ? ' disabled title="' + E(dis) + '"' : '') + '>' + label + '</button>' + (dis && dis !== true ? '<span class="diswhy">' + E(dis) + '</span>' : ''); };
+  // V0.12: planlama yasasının artısı ve bedeli, bugünkü ekonomiye göre
+  U.planLaw = function (s, lv) { var v = CW.Economy.planView(s, lv); return '<div class="small">' + (v.up.length ? '<span class="pos">Artısı:</span> ' + E(v.up.join('; ')) + '. ' : '') + (v.down.length ? '<span class="neg">Bedeli:</span> ' + E(v.down.join('; ')) + '.' : '') + '</div>'; };
   // V0.12: son yılın büyümesi kalem kalem
   U.growthBlock = function (s) { var e = s.econ; if (e.history.length < 13) return ''; var w = CW.Growth.why(s); return '<h3>Son 12 ayda büyümeyi değiştirenler</h3>' + whyList(w.rows.map(function (x) { return [x[0], x[1] * 100]; }), 1) + '<div class="small">Toplam büyüme: <b class="' + (e.growth < 0 ? 'neg' : 'pos') + '">' + CW.pct(e.growth) + '</b>' + (w.law ? '. <span class="muted">Yasa değişikliğinin etkisi bir kez olur; bir yıl sonra bu listeden çıkar.</span>' : '') + '</div>'; };
   var spark = U.spark = function (s, key, mul, label) {
@@ -279,12 +281,13 @@
       h += '<p class="muted small">Aynı ay içinde istediğiniz kadar yasa önerebilirsiniz; soyut bir puan harcanmaz. Gerçek sınırlar: Merkez Komitesi desteği (%45), karşı çıkan hiziplerin tepkisi, kısa sürede çok sayıda tartışmalı reformun parti aygıtını yorması ve devlet aygıtının uygulama kapasitesi. Destek yetersizse 55+ liderlik gücüyle dayatabilirsiniz (karşı çıkanlar sert tepki verir).</p>';
       Object.keys(D.laws).forEach(function (k) {
         var d = D.laws[k], cur = s.laws[k], pend = s.pendingLaws.filter(function (p) { return p.law === k; })[0];
-        h += '<div class="card"><div class="row"><b>' + d.name + '</b><span class="sp"></span><span class="pill red">' + d.levels[cur] + '</span></div><div class="muted small">' + d.desc + '</div>';
+        h += '<div class="card"><div class="row"><b>' + d.name + '</b><span class="sp"></span><span class="pill red">' + d.levels[cur] + '</span></div><div class="muted small">' + d.desc + '</div>' + (k === 'planning' ? U.planLaw(s, cur) : '');
         if (pend) h += '<div class="small">Uygulanıyor → ' + d.levels[pend.to] + ' (' + Math.ceil(pend.left) + ' ay)</div>' + U.lawBack(s, k);
         else [cur - 1, cur + 1].forEach(function (to) {
           if (to < 0 || to >= d.levels.length) return;
           var lsp = CW.Politics.lawSupport(s, k, to), sup = lsp.total, blk = sup < 0.45 && lsp.raw >= 0.45 && lsp.bloc.by.length ? CW.Alliance.blocName(s, lsp.bloc.by[0]) + ' karşı oy veriyor' : null, cost = CW.Politics.lawCost(s, k, to);
           h += '<div class="row small" style="margin-top:4px">' + (to > cur ? '▲ ' : '▼ ') + d.levels[to] + ' — destek %' + CW.fmt(sup * 100) + ', tartışma ' + heat(cost) + ', ' + d.months + ' ay<span class="sp"></span>' + btn('Öner', 'law', { k: k, v: to }, sup < 0.45 ? blk || 'Merkez Komitesi desteği yetersiz' : null, 'sm') + (sup < 0.45 ? btn('Dayat', 'lawForce', { k: k, v: to }, s.power < 55 ? 'Liderlik gücü 55 gerekli' : null, 'sm danger') : '') + btn(U.lawPrev === k + ':' + to ? 'Gizle' : 'Etkisini gör', 'lawPrev', { v: k + ':' + to }, null, 'sm sec') + '</div>';
+          if (k === 'planning') h += U.planLaw(s, to);
           h += U.reformLine(s, [{ law: k, to: to }]);
           if (U.lawPrev === k + ':' + to) h += U.lawPreview(s, k, to) + (U.meetBtn ? U.meetBtn('law:' + k + ':' + to, 'Prezidyum bu konuda ne düşünüyor?') : '');
         });

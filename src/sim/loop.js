@@ -122,7 +122,7 @@
     var d = id ? L.FOR[k] : L.HOME[k], e = s.econ, t = T(); if (!d) return null; rep = L.place(s, k, id, rep); var cr = L.crowd(s), dc = E.debtCost(s), n = L.same(s, k, id), dim = Math.pow(t.same, n), o = { k: k, id: id || null, name: d.name + (id ? ' (' + CW.cname(s, id) + ')' : rep ? ' (' + CW.HomeInv.place(s, rep) + ')' : ''), crowd: cr, debt: dc, dim: dim, months: Math.round(d.months * Math.sqrt(cr)) };
     if (!id) {
       big = d.res && CW.Supply ? CW.clamp(big || 1, 1, CW.TUNE.supply.homeMax) : 1; o.big = big; o.months = Math.round(o.months * (1 + CW.TUNE.supply.homeLate * (big - 1) / (CW.TUNE.supply.homeMax - 1)));
-      o.sz = rep ? CW.HomeInv.size(s, rep) : 1; o.r = rep || null; var real = d.base * e.gdp / e.gdp0 * big * o.sz; o.rub = real * e.P * cr * dc; o.usd = 0; o.dK = real * t.homeK * (d.kK || 1) * dim; o.risk = d.risk; o.q = d.q;
+      o.sz = rep ? CW.HomeInv.size(s, rep) : 1; o.r = rep || null; var real = d.base * e.gdp / e.gdp0 * big * o.sz; o.rub = real * e.P * cr * dc * (1 - E.cmd(s, 'cheap')); o.usd = 0; o.dK = real * t.homeK * (d.kK || 1) * dim; o.risk = d.risk; o.q = d.q;
       var per = function (x) { return CW.ALPHA * o.dK * e.sec[x].out / Math.max(1, e.sec[x].K); }, gain = per(d.sec) * (1 - (d.cons || 0)) + per('consumer') * (d.cons || 0), top = real * t.homeMax * dim * 2 / (d.q[0] + d.q[1]); if (gain > top) { o.dK *= top / gain; gain = top; } o.gain = gain; if (d.cap) o.cap = real * d.cap * dim; // V0.11.2: çıkardığı mal
       o.gives = d.gives + (d.cap ? ' (yılda ' + L.range(L.rub, o.cap * d.q[0], o.cap * d.q[1]) + ' değerinde)' : '') + ': yılda yaklaşık ' + L.range(L.rub, gain * d.q[0], gain * d.q[1]) + ' ek üretim' + (d.fxOut ? ' ve ' + L.range(L.usd, gain * d.q[0] * 1000 * E.RUB_USD * d.fxOut, gain * d.q[1] * 1000 * E.RUB_USD * d.fxOut) + ' ihracat' : ''); o.takes = d.takes; return o;
     }
@@ -206,7 +206,7 @@
   // Bütçenin kalıcı dengesi ile süren projelerin geçici yükü (milyar ₽/yıl). end: son projenin tahminî bitişi
   L.split = function (s) {
     var e = s.econ, sp = CW.Cap ? Math.max(0.2, CW.Cap.speed(s)) : 1, mp = CW.Supply ? CW.Supply.pace(s) : 1, A = [], add = function (k, name, v, left) { if (v > 0.0005) A.push({ k: k, name: name, v: v, end: s.t + Math.max(1, Math.ceil(left)) }); };
-    L.running(s).forEach(function (i) { add('inv', L.name(s, i), i.hold ? 0 : i.perR * 12, i.left / sp / (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k))); });
+    L.running(s).forEach(function (i) { add('inv', L.name(s, i), i.hold ? 0 : i.perR * 12 * (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k)), i.left / sp / (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k))); });
     e.programs.forEach(function (p) { add('prog', E.PROG[p.id] ? E.PROG[p.id].name : p.id, p.cost, p.left / sp / mp); });
     s.sci.active.forEach(function (p) { var d = CW.DATA.projects.filter(function (x) { return x.id === p.id; })[0]; if (d) add('sci', d.name, d.cost / d.months * 12, (1 - p.prog) * d.months / sp / (CW.Supply && CW.Supply.arms(d) ? mp : 1)); });
     var temp = CW.sum(A, function (x) { return x.v; }), bal = (e.budget || {}).bal || 0, last = A.slice().sort(function (a, b) { return b.end - a.end; })[0];

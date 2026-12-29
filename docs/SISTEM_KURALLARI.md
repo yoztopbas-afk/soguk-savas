@@ -26,6 +26,7 @@ Her sistemin değişmez kuralları, konuya göre. Bir sistemi değiştirmeden ö
 - V0.11.2 ABD'nin pahalı petrole uyumu `US.oilHit` (`TUNE.usoil`): petrol fiyatının ABD'ye etkisi yalnız buradan okunur. Tarih bandı saparsa önce rastgele olayın yılına bakılır (`tools/measure-us.cjs`); bant gevşetilmez.
 - V0.8.7 beş yıllık planlar (`sim/plan.js`) gerçek bir mekaniktir (verimlilik, hizip onayı, memnuniyet) ama rastgelelik kullanmaz. Hedefler `CW.Forecast` ile hesaplanır (`fcBias` düzeltmesiyle); Gosplan varsayılanı yatırım yapısını DEĞİŞTİRMEZ (müdahalesiz oyun ve tarih bantları buna dayanır). Plan etkileri adlandırılmış kalemlerdir: hizip nedeni "Beş yıllık planın itibarı", memnuniyet kalemi "Beş yıllık plan: tutulan ve tutulmayan vaatler". Katsayılar `CW.TUNE.plan`.
 - V0.12 büyüme açıklaması `CW.Growth` (`sim/growth.js`, `e.gw`): yalnız açıklar. Son yılın değişimi (`why`, puan) ile sürekli yük (`hold`, düzey) ayrı yazılır; `effTerms` değerleri büyümeden düşen puan gibi gösterilmez.
+- V0.12 planlama yasasının artısı ve bedeli yalnız `TUNE.cmd` ve `Economy.cmd` ile okunur; ekrandaki metin `Economy.planView`. Devlet projesinin hızı `Supply.pace` içindedir (metal eksiğiyle çarpılır).
 
 ## Dış politika, anlaşmalar, blok ve ABD
 

@@ -125,6 +125,7 @@
       hab: 54, habSlack: 0.04, habKeep: 0.6, habMonths: 24, habK: 0.9, habFree: 0.01, habMax: 0.09, noteAt: 0.012 // gelire alışma süresi (ay), sayılmayan küçük düşüş, rezervin güvenlik payı ve harcanma süresi, üretime etkisi ve tavanı
     },
     age: { from: 75, ill: 0.35, sick: 2, strain: 0.3, strainMax: 4 }, // V0.12: ağır hastalığın ölüm ihtimaline etkisi: başladığı yaş ve sağlık, en çok kat; hasta liderin göreve devam ettikçe yıpranması — KALİBRASYON
+    cmd: { fast: [0.25, 0.08, 0, 0], cheap: [0.12, 0.04, 0, 0], shock: [0.5, 0.8, 1.1, 1.2], profit: [0.8, 0.6, 0.45, 0.3], waste: 0.05, size: 2.2 }, // V0.12: merkezî planlamanın artıları (planlama yasasının dört düzeyi): devlet projelerinin hızı ve yurt içi yatırımın ucuzluğu, döviz ve enerji şokunun geçen payı; işletme kârından devlete kalan pay; yatırım israfı ve tam oturduğu ekonomi büyüklüğü (1953 katı) — KALİBRASYON
     debt: { knee: 0.4, k: 0.3, max: 0.3, months: 24, cost: 0.25, costMax: 0.25 }, // V0.11.6: ağır iç borç: eşik (ekonomi payı), yatırımdan çektiği pay, tavanı, yerleşme süresi (ay); yeni projenin pahalanması — KALİBRASYON
     plant: { // V0.11.6: tesis eskimesi (sim/plant.js) — KALİBRASYON
       from: 15, rate: 0.05, min: 0.25, longLife: 2, spread: 8, last: 20, // tam verimli yıl, sonra yıllık kayıp, taban; baraj ve liman ömrü; eski kayıtta eskimenin yayıldığı yıl; yenilemenin yazılan ömrü

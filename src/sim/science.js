@@ -28,6 +28,7 @@
       var d = Sc.def(p.id); var f = Math.min(1, heavyIdx / d.ind) * Math.min(1, 3 / Math.max(1, n)) * 1.16 /* V0.9 karar A */;
       if (p.id === 'icbm' || p.id === 'sputnik' || p.id === 'manned' || p.id === 'lunar') { var kor = s.chars.korolev; if (kor && kor.alive) f *= 1.12; }
       if (CW.Supply && CW.Supply.arms(d)) { var mp = CW.Supply.pace(s); if (mp < 1) p.late = CW.round((p.late || 0) + 1 - mp, 3); f *= mp; } // V0.11.2: silah projeleri metal ister
+      else if (d.req.space) f *= 1 + CW.Economy.cmd(s, 'fast'); // V0.12
       p.prog += f / d.months * CW.Cap.speed(s);
     });
     act.filter(function (p) { return p.prog >= 1; }).forEach(function (p) { Sc.complete(s, p.id); });
