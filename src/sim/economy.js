@@ -679,7 +679,8 @@
     if (has('food')) pk.push({ id: 'grain_buy', name: 'Acil tahıl alımı', desc: 'Rezervlerden 300 milyon $ ile dış piyasadan tahıl alınır.' });
     if (has('deficit') || has('debt') || has('infl') && bigGap(e)) pk.push({ id: 'austerity', name: 'Mali disiplin', desc: 'Devlet yatırımı −2 puan, savunma −1 puan. Açık kapanır, büyüme yavaşlar.' });
     if (has('fx')) pk.push({ id: 'export_push', name: 'Döviz seferberliği', desc: '50 ton altın satışı, tüketim malı ithalatının durdurulması, enerji yatırımına öncelik.' });
-    if (has('growth') && s.laws.planning === 0) pk.push({ id: 'reform_hint', name: 'Ekonomik yönetim reformu öner', desc: 'İşletme özerkliği reformunu siyaset masasına taşı (Siyaset → Reform paketleri).' });
+    var lf = has('growth') && s.laws.planning === 0 ? E.lawFix(s) : null; // V0.12: yasa önerisi zaten planlamayı gösteriyorsa aynı öneri ikinci kez yazılmaz
+    if (has('growth') && s.laws.planning === 0 && !(lf && lf.law === 'planning')) pk.push({ id: 'reform_hint', name: 'Ekonomik yönetim reformu öner', desc: 'İşletme özerkliği reformunu siyaset masasına taşı (Siyaset → Reform paketleri).' });
     if (has('energy')) pk.push({ id: 'energy_push', name: 'Enerji önceliği', desc: 'Enerji sektörünün yatırım payı artırılır.' });
     return { problems: out, packages: pk };
   };
@@ -748,7 +749,7 @@
     } else if (pid === 'growth') {
       var lo = lawOption(s); if (lo) o.push(lo);
       o.push({ id: 'invest_up', name: 'Devlet yatırımını artır (+2 puan)', cost: 'Yılda ~' + CW.fmt(0.02 * e.gdp * e.P, 1) + ' milyar ₽', time: '12–36 ay', expect: 'Sermaye birikir; etkisi azalan getiriyle sınırlı', risk: 'Bütçe açığı ve kıtlık baskısı artar.' });
-      if (s.laws.planning === 0) { var ks = CW.Politics.packageInfo(s, 'kosygin'); if (ks && ks.changes.length) o.push({ id: 'reform', name: 'Ekonomik yönetim reformunu Merkez Komitesi\'ne sun', cost: 'Geçiş şoku (birkaç yıl)', time: ks.months + ' ay', expect: 'İşletme özerkliği verimliliği artırır', risk: 'Destek %' + CW.fmt(ks.support * 100) + '; aygıt ve sertlik yanlıları tepkili.', dis: ks.support < 0.42 ? 'Merkez Komitesi desteği yetersiz' : null }); }
+      if (s.laws.planning === 0) { var ks = CW.Politics.packageInfo(s, 'kosygin'); if (ks && ks.changes.length) o.push({ id: 'reform', name: 'Ekonomik yönetim reformunu Merkez Komitesi\'ne sun', cost: 'Geçiş şoku (birkaç yıl)', time: ks.months + ' ay', expect: lo && /^law:planning/.test(lo.id) ? 'Yukarıdaki yasayı fiyat yasasıyla birlikte tek oylamada geçirir' : 'İşletme özerkliği verimliliği artırır', risk: 'Destek %' + CW.fmt(ks.support * 100) + '; aygıt ve sertlik yanlıları tepkili.', dis: ks.support < 0.42 ? 'Merkez Komitesi desteği yetersiz' : null }); }
       if (!P.techImports) o.push({ id: 'tech_on', name: 'Batı makine ve teknoloji ithalatını aç', cost: 'Yılda döviz harcaması', time: '6–24 ay', expect: 'Teknolojik eskime yavaşlar', risk: 'Döviz rezervi; CoCom kısıtlamaları etkiyi sınırlar.' });
       o.push({ id: 'sci_up', name: 'Bilim bütçesini artır', cost: 'GSYH\'nin +%0,2\'si', time: 'Yıllar', expect: 'Verimlilik uzun vadede artar', risk: 'Kısa vadede sonuç yok.' });
       keep('Planlama yükü ve azalan getiri büyümeyi yavaşlatmaya devam eder.');
