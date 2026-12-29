@@ -1,6 +1,8 @@
-# Durum (STATUS) — V0.11.6
+# Durum (STATUS) — V0.12.0
 
-## V0.12 — sürüyor (`v0.12` dalı)
+## V0.12.0 — 30 Aralık 2026
+
+Son tur: kriz anlaşması savaşı gerçekten durdurur; toprak satıp ucuza geri alınamaz; krizde seçilen tutum sürer; Washington kuralının sınırı ihtiyaca bakar; bağımsız olan ülke yeni adını alır (`CW.Names`); geri alma savaşında bekleme 4 yıl; SSCB'nin savaşı oyuncuya sorulmadan ateşkesle bitmez. Test: birim 662/662, bantlar 21/21 ve 21/21, arayüz 116/116 (koşu [52625873585](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52625873585)).
 
 İlk iş: büyüme ekranı son yılda ne değiştiğini ve üretimi sürekli ne düşük tuttuğunu ayrı yazar (`sim/growth.js`). Ayrıntı: `docs/V0.12_CHANGELOG.md`.
 
