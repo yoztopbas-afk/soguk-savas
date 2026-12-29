@@ -4031,7 +4031,7 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
   T('V0.12 kriz: karşılıklı çekilme savaşı savaş öncesi sınırlarla bitirir; seçenek bunu önceden yazar', () => {
     const { s, w, M } = pakSavas(1210), t0 = sahip(s), k = s.crisis; k.usOffer = M.usOfferFor(s, k); const usta = w.b.indexOf('USA') >= 0, O = CW.Events.DEFS.crisis_turn.opts(s), j = JSON.stringify(s), kabul = O.filter(o => /teklifini kabul et/.test(o.t))[0], saf = j === JSON.stringify(s);
     const guv = O.filter(o => /güvencesi karşılığında/.test(o.t))[0], r0 = M.crisisAct(s, 'deal_guarantee'); const r = M.crisisAct(s, 'accept_us');
-    return { ok: usta && saf && /savaş öncesi sınırlara döner/.test(kabul.t) && !!guv.ok(s) && !r0.ok && r.ok && !s.crisis && !w.active && w.result === 'ceasefire' && sahip(s) === t0 && s.history.some(h => /Krizin sonucu: Sovyet–Pakistan Savaşı savaş öncesi/.test(h.text)), info: kabul.t.slice(-130) };
+    return { ok: usta && saf && /savaş öncesi sınırlara döner/.test(kabul.t) && !!guv.ok(s) && !r0.ok && r.ok && !s.crisis && !w.active && w.result === 'ceasefire' && sahip(s) === t0 && s.history.some(h => /Krizin sonucu: Sovyet–Pakistan Savaşı savaş öncesi/.test(h.text)), info: [usta, !!guv.ok(s), r0.ok, r.ok, !!s.crisis, w.active, w.result, sahip(s) === t0].join() + kabul.t.slice(-130) + ' | ' + s.history.slice(-4).map(h => h.text).join(' / ') };
   });
   T('V0.12 kriz: Washington çekilince ABD ve onunla girenler çıkar, asıl rakiple savaş sürer ve ABD geri dönmez', () => {
     const sonuc = how => { const { s, w, M } = pakSavas(1211); M.endCrisis(s, how); const c1 = w.active && w.b.join() === 'PAK' && w.usLevel <= CW.TUNE.kriz.usCap; s.us.posture = 'rollback'; for (let i = 0; i < 24; i++) { s.t++; M.usAI(s, w, 0.9); } return c1 && w.usLevel <= CW.TUNE.kriz.usCap && !s.crisis; };
@@ -4111,6 +4111,26 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     k.level = k.lv = 4; M.crisisAsk(s); const sessiz = !s.decisions.length && k.wait === 1, W = s.flags.winY.n, o = M.crisisOpen(s), acik = s.decisions.length === 1 && s.flags.winY.n === W && !k.wait && /kaza riski %4/.test(s.decisions[0].text), engel = CW.Turn.advance(s).blocked;
     CW.Events.choose(s, o.id, CW.Events.options(s, s.decisions[0]).findIndex(x => /^Tutumu koru/.test(x.t))); const ikinci = M.crisisOpen(s).ok; const j = CW.deep(s); M.crisisAsk(j); CW.Turn.advance(j);
     return { ok: !!ilk && yok === null && n.every(x => x) && ay[0] === null && ay[1] === null && /3 aydır/.test(ay[2]) && sessiz && o.ok && acik && engel && !ikinci && M.stanceName(k) === 'Tutumu koru', info: n.join(' · ') + ' · ' + ay[2] };
+  });
+  // ---------- V0.12 aynı cevaplanan dosyalar ----------
+  T('V0.12 Washington kuralı: önerilen sınır son iki yılın ihtiyacına ve rezerve bakar; sınırı aşan dosya sebebini yazar ve yalnız oyuncu isterse sınır yükselir', () => {
+    const s = lp(1250), R = CW.Rules, I = CW.Influence; s.decisions = []; s.crisis = null; ['IND', 'EGY', 'IDN'].forEach(id => { s.countries[id].suStatus = 'ally'; s.countries[id].gdp = 60; s.rel[id].SU.trust = 0; s.rel[id].USA.trust = 60; }); s.econ.reserves = 9000; s.t = 60; I.fa(s);
+    I.needAdd(s, 900); s.t += 12; I.needAdd(s, 500); const y = I.needYear(s), d1 = I.faDef(s); s.econ.reserves = 1000; const d2 = I.faDef(s); s.econ.reserves = 9000; const j = CW.deep(s); j.t += 40; const eski = I.needYear(j) === null;
+    R.set(s, 'rival', 260); I.fa(s); I.rivalMonth(s, ['IND', 'EGY', 'IDN']); const d = s.decisions.find(x => x.ev === 'rival_dossier'), O = CW.Events.options(s, d), i = O.findIndex(o => /yıllık sınırı .* çıkar/.test(o.t)), sebep = /yıllık sınır aşıldığı için/.test(d.text) && /260 milyon/.test(d.text), c0 = s.fa.rival.cap;
+    const red = CW.deep(s); CW.Events.choose(red, d.id, O.findIndex(o => /^Hepsine/.test(o.t))); const ayni = red.fa.rival.cap === 260; CW.Events.choose(s, d.id, i); const c1 = s.fa.rival.cap, sp = s.fa.rival.spent;
+    s.t++; s.decisions = []; CW.Events.queue(s, 'us_rival', { cid: 'IND', why: 'deneme' }); const u = CW.Events.options(s, s.decisions[0]), us = u.length === 4 ? /sınırı/.test(u[3].t) : sp + CW.USStrat.rivalCost(s.countries.IND) <= c1;
+    return { ok: y === 900 && d1 === 1000 && d2 === 250 && eski && i > 0 && i < O.length - 1 && sebep && c0 === 260 && ayni && c1 >= sp && sp > 260 && us, info: [y, d1, d2, c0, c1, sp].join(' / ') };
+  });
+  T('V0.12 kural kutusu: anlaşmazlık, eskiyen tesis ve yatırım önerisinde üçüncü aynı cevaptan sonra öne çıkar; boşa düşen dosya sayacı bozmaz; siyasi dosya kurala girmez', () => {
+    const R = CW.Rules, out = [], dene = (mk, ans, bos) => { const s = lp(1251); s.crisis = null; const L = []; for (let i = 0; i < 4; i++) { s.decisions = []; const d = mk(s), hb = R.habit(s, d); L.push(hb ? hb.n : 0); const m = R.mark(s, d, ans(s, d)); if (m) R.answered(s, m.d, m.i); if (bos && i === 1) { const x = bos(s); const n = R.mark(s, x, 0); if (n) R.answered(s, n.d, n.i); } } out.push(L.join()); };
+    const D = (ev, ctx) => ({ id: 'dn', kind: 'event', ev, ctx, title: '', text: '' }), an = s => { s.econ.policy.defense = 0.2; s.satisfaction = 30; return D('inst_dispute', { k: 'guns' }); };
+    dene(an, () => 2, s => { s.econ.policy.defense = 0.05; s.satisfaction = 80; return D('inst_dispute', { k: 'guns' }); });
+    const P = CW.Plant, g0 = P.get, q0 = CW.Events.DEFS.plant_old.opts; P.get = (s, p) => p === 'yok' ? null : { sahte: 1 }; CW.Events.DEFS.plant_old.opts = (s, x) => P.get(s, x.p) ? [{ t: 'Yenile' }, { t: 'Yerli' }, { t: 'Bırak' }] : [{ t: 'Dosyayı kapat' }];
+    try { dene(() => D('plant_old', { p: 'var' }), () => 0, () => D('plant_old', { p: 'yok' })); } finally { P.get = g0; CW.Events.DEFS.plant_old.opts = q0; }
+    const ev = s => { const A = CW.HomeInv.offers(s); return D('home_offer', { items: A }); }; [(s, d) => 0, (s, d) => CW.Events.options(s, d).length - 1, (s, d) => CW.Events.options(s, d).findIndex(o => /de başlat \(yılda/.test(o.t)), (s, d) => 1].forEach(f => dene(ev, f));
+    const siyasi = ['amb_denounce', 'heir_race', 'al_demand', 'rep_voice', 'secession', 'presidium_revolt'].filter(e => CW.Events.DEFS[e] && R.of(D(e, {})));
+    const s = lp(1252); s.decisions = []; R.set(s, 'home', true, 2); CW.Events.queue(s, 'home_offer', { items: CW.HomeInv.offers(s) }); const n = s.decisions.length; R.month(s);
+    return { ok: out.slice(0, 5).every(x => x === '0,0,0,3') && out[5] === '0,0,0,0' && !siyasi.length && n === 1 && !s.decisions.length, info: out.join(' | ') + (siyasi.length ? ' SİYASİ: ' + siyasi : '') };
   });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));

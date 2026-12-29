@@ -33,7 +33,7 @@
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     aidCut: 18, // V0.11.1: tek taraflı feshin hafıza bedeli (Diplomacy.cancel); süren yardımı küçülten imza bunun azalan paya düşen kadarını öder
-    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3, home: 3, plant: 6, orgRes: 2000, habit: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
+    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3, home: 3, plant: 6, orgRes: 2000, habit: 3, need: 24, needK: 1.1 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
     usn: { // V0.11.2: Washington'un ortaklarının ABD'ye ihtiyacı (sim/usneeds.js), 0–100 — KALİBRASYON
       base: 18, threat: 0.6, thMax: 30, front: 22, war: 25, riv: 0.3, rivMax: 20, samePact: 10, market: 22, marketTo: 0.75, embargo: 25, size: 0.02, sizeMax: 12, auto: 14, sec: 12, near: 14, noteGdp: 80, su: 0.25, pact: 8, weary: 12,
       on: 34, off: 24, leave: 15, up: 1.5, down: 0.8, wait: 18, stay: 60, leaveP: 0.35, away: 180, pay: 1.2, payMax: 500, payK: 14, payLen: 96, payGap: 144, trustLoose: 8
@@ -355,10 +355,10 @@
       hizRiza: 0.45, hizTam: -0.35,             // anlaşmayla geçen bölge daha çabuk, bütünüyle ilhak edilen ülke daha yavaş bütünleşir
       savas: { tut: { geri: 0.2, talep: 0.35, eski: 0.4, ilgi: 0.5, komsu: 0.65, uzak: 0.85 }, enCok: 2, zafer: 0.6, yutPay: 0.12, yutOrdu: 4, yutAbd: 25, yutP: 0.35 }, // bölgenin elde sayıldığı denetim oranı; bir savaşta en çok bölge; küçük komşunun bütünüyle ilhak hedefi olması
       tepki: { sahip: -20, komsu: -6, komsuTam: -15, abd: -8, abdTam: -20, ger: 6, gerTam: 8, itibar: 2, guc: 6 }, // sınır değişikliğine tepki; tam ilhak en ağırı
-      masa: { taban: 14, uretim: 160, nufus: 50, egemen: 10, super: 60, kaynak: 4, sebep: 6, asil: 12, ayri: 5, uzak: 8, tani: 10, talep: 12, kazTavan: 22, para: 260, paraTavan: 45, zayif: 0.35, itibar: 2, cumMil: 5, cumMem: 6, isteYil: 1956, isteGuven: 0, aiGuven: 35, aiP: 0.06 }, // toprağın masadaki değeri (Diplomacy.value ölçeği)
+      masa: { taban: 14, uretim: 160, nufus: 50, egemen: 10, super: 60, kaynak: 4, sebep: 6, asil: 12, ayri: 5, uzak: 8, tani: 10, talep: 12, kazTavan: 22, para: 260, paraTavan: 45, zayif: 0.35, itibar: 2, cumMil: 5, cumMem: 6, isteYil: 1956, isteGuven: 0, aiGuven: 35, aiP: 0.06, // toprağın masadaki değeri (Diplomacy.value ölçeği)
       // V0.12: anlaşmayla alınan bölgenin geri satışı: verilen her şeyin değerine eklenen bağlılık payı; kendi eski toprağını geri alanın payı ve ek isteksizliği.
       // deger: para dışı maddelerin karşılığı (milyon $). Sahibin verdiği cömertçe, bizim vereceğimiz yalnız peşin para ve bölge olarak sayılır, böylece sat-geri al turu kâr bırakmaz
-      geri: { bag: 0.25, kendi: 1, zor: 20, bolge: 250, pay: 0.5, deger: { trade: 150, clearing: 100, credit: 0.3, base: 600, tech: 300, mil_aid: 200, diger: 200 } },
+      geri: { bag: 0.25, kendi: 1, zor: 20, bolge: 250, pay: 0.5, deger: { trade: 150, clearing: 100, credit: 0.3, base: 600, tech: 300, mil_aid: 200, diger: 200 } } },
       garnizon: { isgal: 0.05, ilhak: 0.012 }, kayip: 0.012, // elde tutma gideri (milyon kişi başına yılda milyar ₽) ve işgalde aylık kayıp (bin asker)
       isyan: 0.03, isyanStab: 0.03,              // bütünleşme sıfıra inmiş bölgede aylık ayaklanma payı ve istikrar bedeli
       buyume: 0.02,                              // deniz aşırı yönetilen yerlerin yıllık nüfus ve üretim artışı

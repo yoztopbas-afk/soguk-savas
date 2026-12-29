@@ -199,6 +199,7 @@ jobs:
       matrix:
         include:
           - { ad: kriz, komut: "node tools/measure-v012.cjs kriz" }
+          - { ad: dosya, komut: "git worktree add --detach ../once 0372808; for t in 3 7 11; do echo \"../once $t\"; echo \". $t\"; done | xargs -P 4 -L 1 bash -c 'KOK=$0 node tools/measure-v012.cjs dosya $1 | sed \"s#^#$0 #\"'" }
     steps:
       - uses: actions/checkout@v4
         with:
