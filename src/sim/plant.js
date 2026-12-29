@@ -62,21 +62,27 @@
   // ---------- Aylık adım (tahminde de çalışır; bildirim, dosya ve kaza yalnız oyunda) ----------
   P.month = function (s, fc) {
     var Z = P.init(s), t = T(), e = s.econ, A = P.list(s), Y = Z.y || (Z.y = { n: 0, r: 0, f: 0 });
-    if (!A.length) return;
+    if (!A.length) return 0; var re = 0;
     A.forEach(function (o) {
-      var w = o.rw; if (!w) return; var h = P.host(o); w.hold = h && CW.World.atWar(s, h) || w.f > 0 && e.reserves < 300 + w.f ? 1 : 0; if (w.hold) return;
+      var w = o.rw; if (!w) return; var h = P.host(o); var held = w.hold; w.hold = h && CW.World.atWar(s, h) || w.f > 0 && e.reserves < 300 + 2 * w.f ? 1 : 0; if (!!held !== !!w.hold) re = 1; if (held) return; // V0.12: ödeme ile ilerleme aynı aydadır (bkz. Loop.month)
       e.reserves -= w.f; Y.r += w.r; Y.f += w.f; if (!isB(o)) { o.paidR += w.r; o.paidF += w.f; } w.left--; if (w.left > 0) return;
-      var d = w.k === 'dom'; o.ren = s.t; o.up = d ? t.domUp : t.up; if (d) o.life = t.domLife; else delete o.life; delete o.rw; Y.n++;
+      var d = w.k === 'dom'; o.ren = s.t; o.up = d ? t.domUp : t.up; if (d) o.life = t.domLife; else delete o.life; delete o.rw; Y.n++; re = 1;
       if (!fc && w.ask) CW.note(s, 'economy', P.name(s, o) + ' yenilendi', 'Tesis yılda yaklaşık ' + L.usd(P.yield(s, o)) + ' değerinde getiri sağlıyor.', 'economy');
     });
     var tot = P.total(s), old = A.filter(function (o) { return !o.rw && !o.lv && P.age(s, o) >= t.auto; }).sort(function (a, b) { return P.age(s, b) - P.age(s, a) || (P.key(a) < P.key(b) ? -1 : 1); }); // boş olsa da aşağıda kaza denetimi yapılır: olduğu gibi bırakılan tesis bu listede yoktur
     var small = old.filter(function (o) { return !P.big(s, o, tot); }), why = small.length ? P.poor(s) : null, room = t.share * e.gdp * e.P - P.budget(s);
     if (!why) small.forEach(function (o) { if (!(room > 0) || !isB(o) && o.terms || P.why(s, o, 'new')) return; if (P.start(s, o, 'new').ok) room -= o.rw.r * 12; });
-    if (fc) return;
+    if (fc) return re;
     if (why && small.length >= 3 && (Z.poorT === undefined || s.t - Z.poorT >= 48)) { Z.poorT = s.t; CW.note(s, 'economy', 'Eskiyen tesisler yenilenemiyor', 'Neden: ' + why + '. ' + small.length + ' tesis yenilenmeyi bekliyor; bekledikçe getirileri her yıl azalır, kaza riski artar.', 'economy'); }
     var big = old.filter(function (o) { return P.big(s, o, tot); }).sort(function (a, b) { return base(s, b) - base(s, a) || (P.key(a) < P.key(b) ? -1 : 1); })[0];
     if (big && !s.crisis && !CW.Events.busy(s) && (Z.askT === undefined || s.t - Z.askT >= t.gap) && !s.decisions.some(function (d) { return d.ev === 'plant_old'; }) && !(P.host(big) && CW.World.atWar(s, P.host(big)))) { Z.askT = s.t; CW.Events.queue(s, 'plant_old', { p: P.key(big) }); }
-    P.accident(s, A);
+    P.accident(s, A); return re;
+  };
+  // Süren yenilemeler, geçici yük listesi için: büyükler adıyla, küçükler tek satırda. left: kalan ay, rest: kalan ruble bedeli
+  P.rows = function (s) {
+    var R = P.list(s).filter(function (o) { return o.rw; }), tot = R.length ? P.total(s) : 0, big = [], sm = { n: 0, v: 0, left: 0, rest: 0 };
+    R.forEach(function (o) { var v = o.rw.hold ? 0 : o.rw.r * 12; if (P.big(s, o, tot)) big.push({ name: P.name(s, o) + ' yenilemesi', v: v, left: o.rw.left, rest: o.rw.r * o.rw.left }); else { sm.n++; sm.v += v; sm.left = Math.max(sm.left, o.rw.left); sm.rest += o.rw.r * o.rw.left; } });
+    if (sm.n) big.push({ name: 'Eskiyen ' + sm.n + ' küçük tesisin yenilenmesi', v: sm.v, left: sm.left, rest: sm.rest }); return big;
   };
   P.accident = function (s, A) {
     var Z = s.plant, t = T(); if (Z.accT !== undefined && s.t - Z.accT < t.accGap) return; var B = A.filter(function (o) { return !o.rw && P.wear(s, o) <= t.accWear; }).sort(function (a, b) { return P.wear(s, a) - P.wear(s, b) || (P.key(a) < P.key(b) ? -1 : 1); });

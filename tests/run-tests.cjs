@@ -3927,6 +3927,19 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     return { ok: Math.abs(a.sp / b.sp - 1 - CW.TUNE.cmd.fast[0]) < 0.02 && Math.abs(a.q / b.q - 1 + CW.TUNE.cmd.cheap[0]) < 0.001 && a.cut < b.cut * 0.6 && a.v.up.length >= 3 && b.v.down.length >= 1, info: 'hız ×' + (a.sp / b.sp).toFixed(2) + ', bedel ×' + (a.q / b.q).toFixed(2) + ', şok ' + (a.cut * 100).toFixed(1) + ' / ' + (b.cut * 100).toFixed(1) + '; ' + a.v.up.join(', ') };
   });
   T('V0.12 merkezî planlama: yatırım israfı 1953\'te yoktur, ekonomi büyüdükçe doğar; reformla kalkar', function () { var E = CW.Economy, s = lp(7, 1), a = E.planWaste(s), g = s.econ.gdp; s.econ.gdp = s.econ.gdp0 * 3; var b = E.planWaste(s); s.laws.planning = 1; var c = E.planWaste(s); s.econ.gdp = g; return { ok: a < 0.005 && Math.abs(b - CW.TUNE.cmd.waste) < 1e-9 && c === 0, info: a.toFixed(4) + ' → ' + b.toFixed(3) }; });
+  T('V0.12 yenileme gideri geçici yüktür: kalıcı denge değişmez, devir özetinde kalan ödeme yazar', function () {
+    var s = lp(7, 24), L = CW.Loop; s.econ.reserves = 9000; CW.Plant.month(s); var i = tes(s, { on: s.t - 240 }); CW.Economy.computeBudget(s); var a = L.split(s), r = CW.Plant.start(s, i, 'new'), b = L.split(s), H = CW.Heritage.handover(s).filter(function (x) { return x.k === 'plant'; })[0];
+    return { ok: r.ok && Math.abs(a.perm - b.perm) < 1e-6 && b.temp > a.temp + 0.1 && b.rows.some(function (x) { return x.k === 'ren' && /yenileme/.test(x.name); }) && /1 tanesi yenileniyor \(kalan ödeme/.test(H.txt), info: a.perm.toFixed(2) + ' → ' + b.perm.toFixed(2) + '; ' + H.txt.slice(-90) };
+  });
+  T('V0.12 biten yenileme ve biten inşaat aynı ay bütçeden çıkar', function () {
+    var s = lp(7, 24), L = CW.Loop, E = CW.Economy; s.econ.reserves = 9000; CW.Plant.month(s); var i = tes(s, { on: s.t - 240 }); CW.Plant.start(s, i, 'new'); i.rw.left = 1; L.start(s, 'factory'); var f = L.running(s).slice(-1)[0]; f.left = 0.5; E.computeBudget(s); L.month(s); var b = s.econ.budget.bal; E.computeBudget(s);
+    return { ok: !i.rw && f.st === 'on' && Math.abs(b - s.econ.budget.bal) < 1e-9 };
+  });
+  T('V0.12 duran iş: ödenen ruble ile bütçedeki ruble her ay aynıdır (yenileme ve inşaat; savaş başlar, biter)', function () {
+    var s = lp(7, 24), L = CW.Loop, E = CW.Economy; s.econ.reserves = 20000; CW.Plant.month(s); var i = tes(s, { on: s.t - 240 }), j = tes(s, { st: 'build', left: 30, months: 30, perR: 0.1, perF: 5, paidR: 0, paidF: 0 }), w0 = CW.World.atWar, bad = 0; s.rel.IRN.SU.trust = 60; var none = 0; s.rel.IRN.SU.trust = 60; var none = 0, seen = [0, 0]; CW.Plant.start(s, i, 'new'); var war = 0; CW.World.atWar = function (q, id) { return id === 'IRN' ? !!war : w0(q, id); };
+    try { for (var k = 0; k < 14; k++) { war = k >= 2 && k < 6; E.computeBudget(s); var bud = L.budget(s) / 12, tp = function () { return CW.sum(L.list(s), function (x) { return x.paidR || 0; }); }, p0 = tp(); s.t++; L.month(s); var d = tp() - p0; if (Math.abs(d - bud) > 1e-9) bad++; seen[d > 0.09 ? 1 : 0]++; } } finally { CW.World.atWar = w0; }
+    return { ok: bad === 0 && seen[0] === 4 && !i.rw, info: 'fark olan ay ' + bad + ', duran ay ' + seen[0] };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
