@@ -116,7 +116,7 @@
           if (Dp.concDone(s, cl)) { v = -40; why = 'Bu taviz zaten verildi; tekrarının değeri yok'; }
         }
         break;
-      case 'territory': return CW.Land.deal(s, cl, xid);
+      case 'territory': return CW.Land.deal(s, cl, xid, draft);
       case 'payment': v = (cl.to === xid ? 1 : -1) * CW.Land.pay(s, cl.amt, xid); why = cl.to === xid ? 'Peşin ödeme' : 'Ödeme yükü'; break;
       case 'base': v = cl.from === xid ? (cl.to === 'SU' && CW.Needs ? CW.Needs.baseBonus(s, xid) : 0) - 15 - (nato ? 35 : 0) + s.rel[xid].USA.threat / 4 + rel.trust / 5 - (nonal ? 10 : 0) : 10; why = 'Egemenlik ve güvenlik'; break;
       case 'ceasefire': var w3 = s.wars.filter(function (x) { return x.id === cl.war; })[0];
@@ -216,7 +216,7 @@
       else if (cl.type === 'concession') v = cl.from === 'SU' ? 10 : -14;
       else if (cl.type === 'nonaggression') v = 2;
       else if (Dp.involved(cl).indexOf('USA') < 0) return;
-      else if (cl.type === 'territory') { var ld = CW.Land.deal(s, cl, 'USA'); items.push({ i: i, v: ld.v, why: ld.why }); total += ld.v; return; }
+      else if (cl.type === 'territory') { var ld = CW.Land.deal(s, cl, 'USA', draft); items.push({ i: i, v: ld.v, why: ld.why }); total += ld.v; return; }
       else if (cl.type === 'payment') v = (cl.to === 'USA' ? 1 : -1) * CW.Land.pay(s, cl.amt, 'USA');
       else v = -12;
       items.push({ i: i, v: v, why: 'ABD çıkarları' }); total += v;
@@ -369,7 +369,7 @@
         if (c.kind === 'austriaNeutral' && s.countries.AUT) { s.flags.austriaFree = s.t; var A = s.countries.AUT; A.name = 'Avusturya'; A.stab += 0.15; }
         if (c.kind === 'recognize' && c.to) CW.remember(s, c.to, c.from, 'treaty', 10, CW.cname(s, c.from) + ' bizi tanıdı');
         break;
-      case 'territory': CW.Land.cede(s, c); break;
+      case 'territory': CW.Land.cede(s, c, t); break;
       case 'payment': if (c.from === 'SU') s.econ.reserves -= c.amt; else if (F && c.from !== 'USA') F.debt = (F.debt || 0) + c.amt; if (c.to === 'SU') s.econ.reserves += c.amt; else if (X && c.to !== 'USA') X.debt = Math.max(0, (X.debt || 0) - c.amt); break;
       case 'base': if (F && Dp.neutral(F)) { c.broken = true; c.live = false; CW.note(s, 'diplomacy', 'Üs hakkı yürürlüğe girmedi', F.name + ' tarafsızlık yükümlülüğü taşıyor: ' + t.name, 'treaties'); break; } if (X && F && F.bases.indexOf(c.to) < 0) F.bases.push(c.to); if (c.to === 'SU' && F.region === 'americas') CW.Military.crisisCheck(s, 'base_' + c.from); break;
       case 'ceasefire': var w = s.wars.filter(function (x) { return x.id === c.war; })[0]; if (w && w.active) CW.Military.endWar(s, w, 'ceasefire'); break;

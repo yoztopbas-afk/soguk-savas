@@ -4050,6 +4050,28 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const dokunma = X.b.indexOf('USA') >= 0; CW.Turn.advanceMonth(s, x => { x.decisions = x.decisions.filter(d => !d.critical); }); const n = s.notes.filter(z => /ABD .* çekildi/.test(z.title)).length; const j = JSON.stringify(s.wars); CW.Military.oldDeal(s);
     return { ok: dokunma && w.b.indexOf('USA') < 0 && w.b[0] === 'PAK' && (w.talks || !w.active) && n === 1 && j === JSON.stringify(s.wars), info: w.b.join() + ' / bildirim ' + n };
   });
+  // ---------- V0.12 toprak satıp geri alma ----------
+  T('V0.12 toprak: satılan bölge ucuza geri alınamaz; hiçbir sat-geri al turu para, ticaret ya da başka maddeyle kâr bırakmaz', () => {
+    const D = CW.Diplomacy, L = CW.Land, say = { deneme: 0, kabul: 0 }, kotu = [];
+    const sat = (amt, ek) => { const s = lp(1220); s.decisions = []; s.econ.reserves = 20000; s.rel.JPN.SU.trust = 60; const r = D.sign(s, { parties: ['SU', 'JPN'], clauses: [{ type: 'territory', from: 'SU', to: 'JPN', terr: 'SU_K' }, { type: 'payment', from: 'JPN', to: 'SU', amt }].concat(ek || []), months: 60 }); return r.ok ? s : null; };
+    [[500], [1500], [3000], [500, [{ type: 'trade', from: 'JPN', to: 'SU', lvl: 2 }]], [500, [{ type: 'credit', from: 'JPN', to: 'SU', amt: 1000 }]], [500, [{ type: 'aid', from: 'JPN', to: 'SU', amt: 200 }]]].forEach(a => {
+      const s = sat(a[0], a[1]); if (!s || L.owner(s, 'SU_K') !== 'JPN') { kotu.push('satış olmadı ' + a[0]); return; } const aldik = L.worth(s, s.treaties[s.treaties.length - 1].clauses, 'JPN', 'SU', 0, 60);
+      [0, 500, 1000, 2000, 3000, 4000, 5000].forEach(p => [[], [{ type: 'trade', from: 'SU', to: 'JPN', lvl: 3 }], [{ type: 'aid', from: 'SU', to: 'JPN', amt: 900 }], [{ type: 'tech', from: 'SU', to: 'JPN', field: 'industry' }, { type: 'trade', from: 'SU', to: 'JPN', lvl: 2 }], [{ type: 'credit', from: 'JPN', to: 'SU', amt: 3000 }], [{ type: 'payment', from: 'SU', to: 'JPN', amt: 4500, phase: 12 }]].forEach(ek => {
+        const cl = [{ type: 'territory', from: 'JPN', to: 'SU', terr: 'SU_K' }].concat(p && !ek.some(c => c.type === 'payment') ? [{ type: 'payment', from: 'SU', to: 'JPN', amt: p }] : [], ek), d = { parties: ['SU', 'JPN'], clauses: cl, months: 60 }; if (D.validate(s, d)) return; say.deneme++;
+        if (D.evaluate(s, d).JPN.accept) { say.kabul++; const verdik = CW.sum(cl.filter(c => c.type === 'payment' && !c.phase), c => c.amt), geri = L.worth(s, cl.filter(c => c.type !== 'territory' && c.type !== 'trade'), 'JPN', 'SU', 0, 60); if (verdik - geri < aldik * 1.25) kotu.push([a[0], p, ek.map(c => c.type).join()].join('/')); }
+      }));
+    });
+    const s = sat(3000), e = D.evaluate(s, { parties: ['SU', 'JPN'], clauses: [{ type: 'territory', from: 'JPN', to: 'SU', terr: 'SU_K' }, { type: 'payment', from: 'SU', to: 'JPN', amt: 1000 }, { type: 'trade', from: 'SU', to: 'JPN', lvl: 1 }], months: 60 }).JPN, y = sat(500), en = L.price(y, 'SU_K');
+    return { ok: !kotu.length && say.deneme > 150 && !e.accept && e.items.some(x => /en az 6\.000 milyon/.test(x.why)) && (en === null || en >= 1000) && L.bought(y, 'SU_K').k === 1, info: say.deneme + ' geri alma denemesi, ' + say.kabul + ' kabul; 500 milyon $\'lık satışın en ucuz geri alımı ' + en + (kotu.length ? ' KÂRLI: ' + kotu.slice(0, 4).join(' ; ') : '') };
+  });
+  T('V0.12 toprak: aynı kural ülkeler arasında ve ABD için geçer; bağlılık payı küçük, kendi toprağında büyüktür; yeni defter eski kaydı bozmaz', () => {
+    const D = CW.Diplomacy, L = CW.Land, G = CW.TUNE.land.masa.geri, s = lp(1221); s.decisions = []; const eski = L.bought(s, 'IND_K') === null && L.floor(s, 'IND_K') === 0;
+    D.sign(s, { parties: ['IND', 'PAK'], clauses: [{ type: 'territory', from: 'IND', to: 'PAK', terr: 'IND_K' }, { type: 'payment', from: 'PAK', to: 'IND', amt: 1000 }], months: 0, proposer: 'PAK' });
+    const f = L.floor(s, 'IND_K'), k = L.bought(s, 'IND_K').k, t = a => D.evaluate(s, { parties: ['PAK', 'IND'], proposer: 'IND', clauses: [{ type: 'territory', from: 'PAK', to: 'IND', terr: 'IND_K' }, { type: 'payment', from: 'IND', to: 'PAK', amt: a }], months: 0 }).PAK;
+    const az = t(f - 50).items.some(x => /peşin ister/.test(x.why) && x.v <= -60), tam = !t(f).items.some(x => x.v <= -60 && /Bu taslakta/.test(x.why));
+    D.sign(s, { parties: ['SU', 'USA'], clauses: [{ type: 'territory', from: 'SU', to: 'USA', terr: 'SU_K' }, { type: 'payment', from: 'USA', to: 'SU', amt: 2000 }], months: 0 }); const fu = L.floor(s, 'SU_K'), U = D.evaluate(s, { parties: ['SU', 'USA'], clauses: [{ type: 'territory', from: 'USA', to: 'SU', terr: 'SU_K' }, { type: 'payment', from: 'SU', to: 'USA', amt: 2000 }], months: 0 }).USA;
+    return { ok: eski && f === 1000 * (1 + (k ? G.kendi : G.bag)) && az && tam && L.owner(s, 'SU_K') === 'USA' && fu === 2500 && !U.accept && U.rejected.indexOf(0) >= 0, info: 'Pakistan en az ' + f + ', ABD en az ' + fu };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

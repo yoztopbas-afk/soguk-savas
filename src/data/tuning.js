@@ -354,6 +354,9 @@
       savas: { tut: { geri: 0.2, talep: 0.35, eski: 0.4, ilgi: 0.5, komsu: 0.65, uzak: 0.85 }, enCok: 2, zafer: 0.6, yutPay: 0.12, yutOrdu: 4, yutAbd: 25, yutP: 0.35 }, // bölgenin elde sayıldığı denetim oranı; bir savaşta en çok bölge; küçük komşunun bütünüyle ilhak hedefi olması
       tepki: { sahip: -20, komsu: -6, komsuTam: -15, abd: -8, abdTam: -20, ger: 6, gerTam: 8, itibar: 2, guc: 6 }, // sınır değişikliğine tepki; tam ilhak en ağırı
       masa: { taban: 14, uretim: 160, nufus: 50, egemen: 10, super: 60, kaynak: 4, sebep: 6, asil: 12, ayri: 5, uzak: 8, tani: 10, talep: 12, kazTavan: 22, para: 260, paraTavan: 45, zayif: 0.35, itibar: 2, cumMil: 5, cumMem: 6, isteYil: 1956, isteGuven: 0, aiGuven: 35, aiP: 0.06 }, // toprağın masadaki değeri (Diplomacy.value ölçeği)
+      // V0.12: anlaşmayla alınan bölgenin geri satışı: verilen her şeyin değerine eklenen bağlılık payı; kendi eski toprağını geri alanın payı ve ek isteksizliği.
+      // deger: para dışı maddelerin karşılığı (milyon $). Sahibin verdiği cömertçe, bizim vereceğimiz yalnız peşin para ve bölge olarak sayılır, böylece sat-geri al turu kâr bırakmaz
+      geri: { bag: 0.25, kendi: 1, zor: 20, bolge: 250, pay: 0.5, deger: { trade: 150, clearing: 100, credit: 0.3, base: 600, tech: 300, mil_aid: 200, diger: 200 } },
       garnizon: { isgal: 0.05, ilhak: 0.012 }, kayip: 0.012, // elde tutma gideri (milyon kişi başına yılda milyar ₽) ve işgalde aylık kayıp (bin asker)
       isyan: 0.03, isyanStab: 0.03,              // bütünleşme sıfıra inmiş bölgede aylık ayaklanma payı ve istikrar bedeli
       buyume: 0.02,                              // deniz aşırı yönetilen yerlerin yıllık nüfus ve üretim artışı
