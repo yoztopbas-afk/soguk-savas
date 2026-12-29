@@ -65,7 +65,7 @@
     krizDosya: { bes: 3, her: 0 },
     // V0.12: savaşta ateşkes teklifi (Military.offer). fark: aynı teklifin yeniden gelmesi için bölge kontrolünde ya da moralde gereken değişme; pes: ABD'den sonra onunla girenlerin çekilme süresi (ay);
     // sart: "tarafsız kal, ABD ile bağını kes" şartının ihtimali; ay: tarafsızlık süresi; ustun: başka ülkelerin savaşında ateşkesi kabul etmeyen, açıkça kazanan taraf — KALİBRASYON
-    baris: { fark: 0.12, pes: 3, ay: 120, sart: { taban: 0.05, bolge: 0.8, ordu: 0.6, moral: 0.8, esik: 0.6, az: 0.02, cok: 0.9 }, ustun: { bolge: 0.65, ordu: 0.55, moral: 0.5, once: 0.1 } },
+    baris: { fark: 0.12, pes: 3, ay: 120, sart: { taban: 0.05, bolge: 0.8, ordu: 0.6, moral: 0.8, esik: 0.6, az: 0.02, cok: 0.9 }, ustun: { bolge: 0.65, ordu: 0.55, moral: 0.5, once: 0.03 } },
     kriz: { usCap: 2, suCap: 4 }, // V0.12: kriz uzlaşmasından sonra ABD'nin ve bizim o savaşa verebileceğimiz en yüksek destek (Military.LEVELS) — KALİBRASYON
     riv: { // V0.11.5: bölgesel rekabetler (sim/rivalry.js) — KALİBRASYON
       nation: 80, from: 30, go: 100, old0: 60, weight: 2, rest: 24, again: 60, know: 20, shift: 0.1, // bölünmüş uluslar sayılmaz; birikimin başladığı düşmanlık; dosya eşiği; eski kayıtta başlangıç tavanı; dosyanın yıllık tempoda fazladan yeri (rutin dosyalar bekler, toplam artmaz); iki dosya ve aynı ikili arası en az ay; dengenin kayması

@@ -78,7 +78,9 @@
     ]],
     ['savas', 'Savaş, kriz ve nükleer denge', [
       '<b>Savaş odası:</b> bir ülkenin dosyasında Eylemler → Savaş odası. Genelkurmay planı ve tahmini, Prezidyum üyelerinin tutumu ve bakanların görüşü burada. Savaş kararı Prezidyum\'un desteğini gerektirir.',
-      '<b>Süper güç krizleri:</b> gerilim aşamalı bir merdivende yükselir. KGB, ABD\'nin kararlılığını tahmin eder (hata payıyla). Gizli kanal, uzlaşma paketleri ve BM her aşamada mümkündür. Alarm çok yükselirse kaza riski doğar.',
+      '<b>Süper güç krizleri:</b> gerilim aşamalı bir merdivende yükselir. KGB, ABD\'nin kararlılığını tahmin eder (hata payıyla). Gizli kanal, uzlaşma paketleri ve BM her aşamada mümkündür. Alarm çok yükselirse kaza riski doğar. Seçtiğiniz tutum her ay kendiliğinden sürer; dosya yalnız yeni bir gelişmede gelir. Gündem\'deki kriz satırına tıklayınca dosyayı istediğiniz ay açarsınız. Savaştan doğan krizde her seçenek savaşa ne olacağını yazar.',
+      '<b>Ateşkes teklifi (V0.12):</b> Sovyet birliklerinin savaştığı savaş size sorulmadan ateşkesle bitmez. Karşı taraf teklif edince dosya gelir: kabul edin, tarafsızlık şartı koyun ya da reddedin. Amerikan halkı yorulursa ABD savaştan çekilir, asıl rakiple savaş sürer.',
+      '<b>Geri alma savaşı (V0.12):</b> zorla toprak yitiren ülke güçlenince bölgesini geri isteyebilir. Son savaştan en az 4 yıl geçmiş olmalıdır; savaştan yaklaşık bir yıl önce haber gelir.',
       '<b>Nükleer denge:</b> stratejik başlık sayınız ABD\'ninkinin %65\'ini geçince denge kurulur ve ABD krizlerde daha temkinli olur. Kremlin–Beyaz Saray hattı kurulunca silah sınırlama anlaşmaları yapılabilir.',
       '<b>Ordunun durumu (V0.9):</b> teçhizat yaşlanır; alım kısılırsa ordu kâğıt üstünde büyük ama eski kalır. Askerî denge aleyhinize dönünce ordu hizbi hoşnutsuzlanır, müttefikler Sovyet güvencesine güvenmez. Savaşlara katılım 0–6 arası düzeydedir (danışmandan doğrudan savaşa); toprak değişikliği tanınma, direniş ve barış konferansı sorunları doğurur.',
       'Sıradan anlaşmazlıklar nükleer savaşa dönüşmez; nükleer savaş ancak krizin en üst aşamasında tırmandırma ya da kaza ile olur ve oyunu bitirir.'
@@ -93,6 +95,7 @@
     ]],
     ['yardim', 'Yardımcılar ve kısayollar', [
       '<b>Erken uyarı</b> (Dosyalar → Erken uyarı): kurumlar mevcut eğilimler sürerse ne olacağını, tahmini süreyi, risk ve tahmin güvenini, nedenleri ve uygulanabilir önerileri bakanların görüşleriyle bildirir. Dosyaları takip edebilir, 3/6/12 ay erteleyebilir ya da arşivleyebilirsiniz; sorun çözülünce kurum haber verir. Öngörüler kesin değildir. <b>Ayın öncelikleri</b> (Genel bakış) etkin uyarıların en önemlilerini gösterir; <b>"neden?" penceresi</b> (üst çubuğa tıklayın), <b>risk haritası</b> (harita modları → Riskler), <b>eğilim grafikleri</b> ve <b>tarihle karşılaştırma</b> (Genel bakış).',
+      '<b>Kalıcı kurallar:</b> aynı türden dosyaya üç kez aynı cevabı verince "bundan sonra hep böyle yap" kutusu öne çıkar. Kuralları ve yıllık sınırları Dosyalar ekranından değiştirirsiniz. Washington kuralının sınırı aşılırsa dosya sebebini yazar ve sınırı yükseltme seçeneği sunar; sınır siz istemeden yükselmez.',
       '<b>Kavramlar sözlüğü:</b> Dosyalar → Kavramlar. Ekranlardaki noktalı altı çizili başlıkların üzerine gelince açıklama çıkar.',
       '<b>İlk yıl rehberi:</b> Genel bakışta 7 adımlık liste; Kayıt ve ayarlar ekranından yeniden açılabilir.',
       '<b>Kısayollar:</b> Boşluk = ayı ilerlet · Esc = paneli ya da pencereyi kapat · fare tekerleği = yakınlaştır · çift tıklama = yakınlaştır.',
