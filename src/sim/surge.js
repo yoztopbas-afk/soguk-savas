@@ -63,7 +63,10 @@
     L.forEach(function (id) { var k = S.press(s, id), r = s.rel[id]; r.USA.trust = CW.clamp(r.USA.trust + k, -100, 100); r.SU.trust = CW.clamp(r.SU.trust - k * t.pull, -100, 100); });
     s.us.gdp *= 1 - t.cost * o.f / 12;
     // Yıllık teklif turu ve altı ay sonra sonucu
-    if ((s.t - o.t) % 12 === t.first && !s.crisis && !(o.ask && s.t - o.ask.t < 12)) {
+    // V0.11.6: sırası gelen tur kriz yüzünden bir yıl atlanmaz, kriz bitince gelir; sonraki tur ondan en az bir yıl sonradır
+    if ((s.t - o.t) % 12 === t.first) o.due = 1;
+    if (o.due && !s.crisis && !(o.ask && s.t - o.ask.t < 12)) {
+      delete o.due;
       var ask = L.filter(function (id) { return S.atRisk(s, id); }).slice(0, t.top); if (!ask.length) return;
       o.ask = { t: s.t, ids: ask }; CW.Influence.rivalMonth(s, ask);
     } else if (o.ask && !o.ask.done && s.t - o.ask.t >= t.wait) {

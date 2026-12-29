@@ -44,7 +44,7 @@
     if (q.usd && s.econ.reserves < 300 + q.usd) return 'Döviz yetmiyor (' + L.usd(300 + q.usd) + ' gerekir)'; return null;
   };
   P.start = function (s, o, kind) {
-    var w = P.why(s, o, kind); if (w) return CW.fail(w); var q = P.quote(s, o, kind); o.rw = { k: kind, left: q.months, r: q.rub / q.months, f: q.usd / q.months }; delete o.lv; return CW.ok(P.name(s, o) + ': yenileme başladı, bitiş ' + CW.dateStr(s.t + q.months) + '.');
+    var w = P.why(s, o, kind); if (w) return CW.fail(w); var q = P.quote(s, o, kind); o.rw = { k: kind, left: q.months, r: q.rub / q.months, f: q.usd / q.months }; delete o.lv; E.computeBudget(s); return CW.ok(P.name(s, o) + ': yenileme başladı, bitiş ' + CW.dateStr(s.t + q.months) + '.');
   };
   // Süren yenilemelerin yıllık bütçe yükü (milyar ₽)
   P.budget = function (s) { return CW.sum(P.list(s), function (o) { return o.rw && !o.rw.hold ? o.rw.r * 12 : 0; }); };
@@ -69,7 +69,7 @@
       var d = w.k === 'dom'; o.ren = s.t; o.up = d ? t.domUp : t.up; if (d) o.life = t.domLife; else delete o.life; delete o.rw; Y.n++;
       if (!fc && w.ask) CW.note(s, 'economy', P.name(s, o) + ' yenilendi', 'Tesis yılda yaklaşık ' + L.usd(P.yield(s, o)) + ' değerinde getiri sağlıyor.', 'economy');
     });
-    var tot = P.total(s), old = A.filter(function (o) { return !o.rw && !o.lv && P.age(s, o) >= t.auto; }).sort(function (a, b) { return P.age(s, b) - P.age(s, a) || (P.key(a) < P.key(b) ? -1 : 1); }); if (!old.length) return;
+    var tot = P.total(s), old = A.filter(function (o) { return !o.rw && !o.lv && P.age(s, o) >= t.auto; }).sort(function (a, b) { return P.age(s, b) - P.age(s, a) || (P.key(a) < P.key(b) ? -1 : 1); }); // boş olsa da aşağıda kaza denetimi yapılır: olduğu gibi bırakılan tesis bu listede yoktur
     var small = old.filter(function (o) { return !P.big(s, o, tot); }), why = small.length ? P.poor(s) : null, room = t.share * e.gdp * e.P - P.budget(s);
     if (!why) small.forEach(function (o) { if (!(room > 0) || !isB(o) && o.terms || P.why(s, o, 'new')) return; if (P.start(s, o, 'new').ok) room -= o.rw.r * 12; });
     if (fc) return;
