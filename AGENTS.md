@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 602 test (V0.11.5), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/run-tests.cjs          # 607 test (V0.11.6), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
 node tests/history.cjs            # 21 tarih bandı (GitHub'da 5,7,11 ve 3,21,33); herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -128,6 +128,7 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.11.5 büyüme: hızlı büyümenin yavaşlaması yalnız `World.cool` (`c.hot`, `TUNE.hot`) ile, her ülke için aynı kuralla yapılır; ülkeye özel fren eklenmez, kayıttaki büyüklük küçültülmez. Çin'de reform `World.canReform` olmadan başlamaz. Ölçüm: `tools/measure-growth.cjs`.
 - V0.11.5 karşı teklif bedeli yalnız `Influence.counterCost`; yetki seçeneği `Influence.fit` ile sınıra sığanı karşılar, sığmayanı sorar. İç savaşta kaybeden taraf `Rivalry.losing` ile bulunur.
 - V0.11.5 kurallar: `org` (yalnız petrol fiyatı) ve `inst` (yalnız bütçe anlaşmazlığı); siyasi konu eklenmez. Aynı cevap sayacı `Rules.answered` yalnız arayüzden çağrılır, kural kendiliğinden açılmaz.
+- V0.11.6 dünya pazarı `CW.Market` (`sim/market.js`, `s.mkt`, `TUNE.market`): fiyat yalnız `M.terms` içindeki adlı kalemlerden çıkar, sebep cümlesi de oradan gelir. Petrol hedefi `World.oilTarget` × `Market.oil`. Döviz şoku yalnız `Market.fxShock` ve `fxCut` ile üretime geçer (enerji ve tarım dışında). `view`, `cutFor` durumu değiştirmez.
 - V0.11 ülke adları ekran kartında çizilir (`ui/mapglyph.js` harf dokusu, `mapgl.js` harf tamponu): 2D canvas'a harf harf yazı eklenmez, tampon yalnız sahiplik ya da ad değişince kurulur. Ticaret hattı yalnız `live` ve bozulmamış maddeden, from/to arasında (`MapLogic.flows`); uzaktan en çok 12.
 - V0.11 harita boştayken çizim yapmaz; ay geçişinde yalnız renk ve gerekiyorsa el değiştiren toprağın adı yenilenir. Harita değişince `tests/ui-harita.py` koşulur; kare hızı GitHub'da ölçülmez. V0.11.1'de kullanıcının bilgisayarında "Harita hız testi" ile ölçüldü: adlar açık ortalama 60, en yavaş 59; adlar kapalı 60 ve 60 kare/sn (1140×788, AMD Radeon Graphics, D3D11); hedef 55/45. Harita çizimi değişirse bu değerlerle karşılaştırılır.
 - V0.11.1 tekrarı azaltan araçlar (`sim/orders.js`, `ui/ordersui.js`): `CW.Orders` yeni kural koymaz; yalnız `Dp.act`, `Dp.propose`, `Dp.proposeStatus` ile, aynı bedelle çalışır, rastgelelik kullanmaz. Yetki dışı adımlar `O.askFor` içindedir. `CW.Pace` yalnız okur: yeni önemli gelişme türü `Pace.why` içine eklenir. Kuruluş gerekçesi `Dp.orgWhy`, karar hesabı `Dp.orgUtility` ile aynı kalmalı (testi var). Hamle sınırı ya da bekleme eklenmez.

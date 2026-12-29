@@ -114,6 +114,16 @@
     lawBack: { lose: 1.3, calm: 0.5, power: 2 }, // V0.11.3: uygulanan düzenlemeyi geri çekmenin bedeli
     moral: { mid: 50, calm: 5, up: 25, down: 25, months: 36, prodUp: 0.08, prodDown: 0.03, tfp: 0.003, sci: 0.12, ctl: 8 }, // V0.11.3: çalışma isteği (Society.moral*): nötr memnuniyet, uçlara uzaklık, birikme süresi (ay), üretim payı, yıllık verim, bilim, kontrol puanı — KALİBRASYON
     usoil: { share: 0.6, months: 84 }, // V0.11.2: ABD'nin pahalı petrole uyumu: en çok bu payı, ortalama bu sürede (Moskova'nın petrol baskısındaki 0,6 tavanıyla aynı) — KALİBRASYON
+    market: { // V0.11.6: dünya pazarı (sim/market.js) — KALİBRASYON
+      norm: 0.04, trend: 96, boomMax: 0.35, dem: { oil: 1, metal: 1, uran: 0.6, grain: 0.5 }, // dünya ekonomisinin olağan büyümesi; eğilimin yumuşatma süresi (ay); talebin fiyata etkisi
+      share: { oil: { SAU: 0.17, IRN: 0.11, IRQ: 0.07, KWT: 0.07, VEN: 0.1, LBY: 0.06, DZA: 0.03, NGA: 0.05, IDN: 0.03, MEX: 0.05, AGO: 0.02, ROU: 0.01 }, metal: { CHL: 0.15, ZMB: 0.08, COD: 0.08, ZAF: 0.1, GIN: 0.05, TUR: 0.02, CUB: 0.03, PNG: 0.02 }, grain: { CAN: 0.18, AUS: 0.12, ARG: 0.1, FRA: 0.1 }, uran: { CAN: 0.25, NER: 0.08, NAM: 0.08 } }, // üreticinin dünya ticaretindeki payı
+      warCut: 0.4, war: 1.6, // savaşan üreticinin pazardan çekilen payı; fiyata etkisi
+      resp: { oil: 0.75, metal: 0.8, uran: 0.8, grain: 0.8 }, lag: 72, dry: 0.4, old: 0.5, // fiyata verilen uzun vadeli karşılık (yeni saha + tasarruf), gecikmesi (ay), düşük fiyatta alt sınır, eski kayıtta birikmiş payı
+      size: { metal: 4500, uran: 300, grain: 3000 }, grow: 0.04, buy: 0.5, buyMax: 0.35, ours: 0.6, oursMax: 0.4, tech: 0.05, arms: 0.25, speed: 0.04, lo: 0.5, hi: 3,
+      glut: 0.38, crashP: 0.014, crashFrom: 1.4, crashGap: 144, crashWar: 0.05, // fazla arz eşiği, aylık çöküş ihtimali, en düşük fiyat, iki çöküş arası (ay)
+      plant: 0.7, // dış tesisin döviz getirisinin fiyata bağlı payı
+      hab: 54, habSlack: 0.04, habKeep: 0.6, habMonths: 24, habK: 0.9, habFree: 0.01, habMax: 0.09, noteAt: 0.012 // gelire alışma süresi (ay), sayılmayan küçük düşüş, rezervin güvenlik payı ve harcanma süresi, üretime etkisi ve tavanı
+    },
     supply: { // V0.11.2: büyüyen sanayi mal ister (sim/supply.js), milyar ₽/yıl — KALİBRASYON
       heavy: 0.04, defense: 0.03, elec: 0.0055, thrift: 0.014, // metal: ağır sanayi, savunma, elektronik (tüketim sanayisi × bilgisayar düzeyi) payı; yıllık tasarruf
       metalOwn: 2.1, kaz: 0.25, deplete: 0.02, metalTrade: 0.5, machPay: 0.8, // yerli metal, 1953 (ağır sanayi sermayesiyle büyür); Kazakistan payı; yatakların yıllık fakirleşmesi; ticaretle gelen malın metal payı; karşılığında ağır sanayiden eksilen makine

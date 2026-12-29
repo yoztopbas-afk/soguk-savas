@@ -3824,6 +3824,30 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     var nr = CW.Partner.near, f = CW.Partner.followers, d = CW.Bloc.KINDS.centre.demand, c = a.s.countries.BRA, one, two; try { CW.Partner.near = function () { return ['ECU']; }; CW.Partner.followers = function () { return []; }; one = d(c, a.s); CW.Partner.near = function () { return ['ARG', 'CHL']; }; two = d(c, a.s); } finally { CW.Partner.near = nr; CW.Partner.followers = f; }
     return { ok: b.v > a.v * 1.5 && /ertelenir/.test(b.l) && !/ertelenir/.test(a.l) && /: Ekvador önce ona danışıyor\./.test(one) && /Arjantin, Şili başkentleri önce ona danışıyor\./.test(two), info: a.v + ' → ' + b.v + ' milyar ₽ · ' + one.slice(-90) };
   });
+  T('V0.11.6 dünya pazarı: uzun süre yüksek kalan petrol fiyatı arzı büyütür ve kendiliğinden düşer; düşük fiyat arzı kurutur', function () {
+    var M = CW.Market, s = lp(7, 3), k; s.econ.oilIdx = 3; for (k = 0; k < 96; k++) { s.econ.oilIdx = 3; M.month(s); } var hi = M.oil(s), r1 = s.mkt.r.oil; for (k = 0; k < 160; k++) { s.econ.oilIdx = 0.6; M.month(s); } var r2 = s.mkt.r.oil, lo = M.oil(s);
+    return { ok: r1 > 0.4 && r2 < 0 && hi < 0.7 && lo > hi * 1.5, info: 'arz etkisi ' + r1.toFixed(2) + ' → ' + r2.toFixed(2) + ', denge çarpanı ' + hi.toFixed(2) + ' → ' + lo.toFixed(2) };
+  });
+  T('V0.11.6 dünya pazarı: savaşan üretici petrolü, bizim madenlerimiz metali etkiler; sebep yazar', function () {
+    var M = CW.Market, s = lp(7, 3), a = CW.World.oilTarget(s); s.wars.push({ id: 'wx', name: 'Deneme', type: 'interstate', active: true, a: ['SAU'], b: ['KWT'], terr: [], months: 1, ext: {} }); var b = CW.World.oilTarget(s); s.wars.pop();
+    var m0 = M.target(s, 'metal'); s.loop.inv.push({ uid: 'd1', id: 'CHL', k: 'mine', g: 'metal', st: 'on', goods: 3000, fx: 100, q: 1, v: 100, on: s.t }); var m1 = M.target(s, 'metal');
+    return { ok: b > a * 1.1 && m1 < m0 * 0.85 && M.view(s).every(function (x) { return x.why.length > 5 && isFinite(x.p); }), info: a.toFixed(2) + ' → ' + b.toFixed(2) + '; metal ' + m0.toFixed(2) + ' → ' + m1.toFixed(2) };
+  });
+  T('V0.11.6 petrol çöküşü: fazla arz birikince olur, Washington gerekmez; oyunun rastgelelik akışını kaydırmaz, iki çöküş arası korunur', function () {
+    var M = CW.Market, s = lp(7, 3), r = s.rng, n = 0, t0 = null; s.econ.oilIdx = 2.5; s.mkt.r.oil = 0.1; for (var i = 0; i < 200; i++) { s.t++; if (M.crash(s)) n++; } var none = n; s.mkt.r.oil = 0.7; s.econ.trade.energyExp = 9000; s.decisions = [];
+    for (i = 0; i < 400 && t0 === null; i++) { s.t++; if (M.crash(s)) t0 = s.t; } var q = s.decisions.some(function (d) { return d.ev === 'oil_price_collapse'; }), again = 0; for (i = 0; i < CW.TUNE.market.crashGap - 1; i++) { s.t++; if (M.crash(s)) again++; }
+    return { ok: none === 0 && t0 !== null && q && again === 0 && s.rng === r, info: 'çöküş ' + CW.dateStr(t0) };
+  });
+  T('V0.11.6 döviz alışkanlığı: gelir düşünce üretim azalır, rezerv kaybı yumuşatır, ekonomi yıllar içinde uyum sağlar; artış ceza doğurmaz', function () {
+    var M = CW.Market, run = function (res, to) { var s = lp(7, 3), e = s.econ, mx = 0; e.gdp = 500; e.impSm = 4000; e.debt = []; e.reserves = res; delete e.fxHab; e.fxGap = 0; M.fxShock(s, 50000); for (var i = 0; i < 180; i++) { e.reserves -= M.fxShock(s, to); mx = Math.max(mx, M.fxCut(s)); } return { mx: mx, end: M.fxCut(s), res: e.reserves }; };
+    var a = run(2000, 30000), b = run(60000, 30000), c = run(2000, 80000);
+    return { ok: a.mx > 0.02 && a.mx <= CW.TUNE.market.habMax && a.end === 0 && b.mx < a.mx * 0.7 && b.res < 60000 && c.mx === 0, info: 'kayıp %' + (a.mx * 100).toFixed(1) + ', yüksek rezervle %' + (b.mx * 100).toFixed(1) };
+  });
+  T('V0.11.6 dış tesisin döviz getirisi dünya fiyatıyla oynar; eski kayıtta ilk ay sıçrama olmaz, tahmin ve ekran durumu değiştirmez', function () {
+    var L = CW.Loop, s = lp(7, 3), i = { uid: 'd2', id: 'IRN', k: 'refinery', g: 'oil', st: 'on', goods: 50, fx: 100, q: 1, v: 400, on: s.t, got: 0, gotG: 0 }; s.loop.inv.push(i); var y0 = L.yieldOf(s, i).fx; L.month(s, true); var p0 = i.p0, y1 = L.yieldOf(s, i).fx; s.econ.oilIdx *= 2; var y2 = L.yieldOf(s, i).fx;
+    var o = lp(7, 3); delete o.mkt; var j = JSON.stringify(o); CW.Market.view(o); CW.Loop.oilWhy(o); CW.World.oilTarget(o); var pure = JSON.stringify(o) === j; CW.Turn.advanceMonth(o); var w = s.econ.oilIdx, js = JSON.stringify(s); CW.Economy.oilRisk(s);
+    return { ok: y0 === 100 && p0 > 0 && Math.abs(y1 - 100) < 1 && y2 > 150 && pure && !!o.mkt && JSON.stringify(s) === js && w > 0, info: y1.toFixed(0) + ' → ' + y2.toFixed(0) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

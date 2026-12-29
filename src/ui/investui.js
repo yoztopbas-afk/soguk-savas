@@ -65,7 +65,9 @@ h += U.tradeCountry(s, c);
       var x = S[k[0]], top = x.from.slice(0, 3).filter(function (p) { return p.sh >= 0.0005; }), rest = CW.sum(x.from.slice(3), function (p) { return p.sh; }), pc = function (v) { return '%' + CW.fmt(v * 100, v < 0.1 || v > 0.99 && v < 1 ? 1 : 0); };
       h += '<tr><td><b>' + k[1] + '</b></td><td class="' + (x.st === 'eksik' ? 'neg' : x.st === 'fazla' ? 'pos' : '') + '">' + x.st + '</td><td>yerli ' + pc(x.own) + top.map(function (p) { return ', ' + (p.id === 'pazar' ? 'dünya pazarı' : E(CW.cname(s, p.id))) + ' ' + pc(p.sh); }).join('') + (rest > 0.0005 ? ', diğer ' + pc(rest) : '') + (x.dep ? '<br><span class="neg">Bağımlılık: ' + E(CW.cname(s, x.dep)) + ' uzaklaşırsa açık doğar.</span>' : '') + '</td></tr>';
     });
-    return h + '</table><div class="small">Dünya petrol fiyatı: <b>' + CW.fmt(P.p, 2) + '</b> (1953 = 1), ' + (P.dir > 0 ? 'yükseliyor' : P.dir < 0 ? 'düşüyor' : 'yerinde') + '. <span class="muted">Sebep: ' + E(P.why) + (P.ours > 0.02 ? '. Bizim sahaların etkisi −%' + CW.fmt(P.ours * 100) : '') + '.</span></div>';
+// V0.11.6: dört malın dünya fiyatı; ekranı yok, ok ve tek cümlelik sebep
+    var V = CW.Market.view(s).map(function (x) { return '<tr><td><b>' + E(x.name) + '</b></td><td class="r"><b>' + CW.fmt(x.p, 2) + '</b></td><td>' + (x.dir > 0 ? '&#8593; yükseliyor' : x.dir < 0 ? '&#8595; düşüyor' : '&#8594; yerinde') + '</td><td class="muted">' + E(x.why) + (x.k === 'oil' && P.ours > 0.02 ? '; bizim sahaların etkisi −%' + CW.fmt(P.ours * 100) : '') + '</td></tr>'; }).join('');
+    return h + '</table><h4>Dünya fiyatları <span class="muted">(1953 = 1)</span></h4><table class="small">' + V + '</table>';
   };
   // V0.11.2: kalıcı ve büyük mal eksiği (Durum ve kararlar). Tek kart; eksik yoksa hiç çizilmez
   U.needBlock = function (s) {

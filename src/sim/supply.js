@@ -60,7 +60,7 @@
       if (!R.seen(s, k)) { delete Z[k]; return; }
       var z = Z[k] || (Z[k] = { g: 0, m: 0, t0: s.t }), by = R.from(s, k, F), need = R.need(s, k), own = R.own(s, k), im = CW.sum(Object.values(by)), miss = Math.max(0, need - own - im), buy = 0;
       if (k === 'grain') buy = Math.min(miss, (e.grainImport || 0) / 1000 / E.RUB_USD / Math.max(0.1, e.grainPrice)); // alımı economy.js yapar
-      else if (miss > 0) { buy = Math.min(miss, need * R.buyCap(s)); var c$ = buy * 1000 * E.RUB_USD * t.price / 12, can = Math.max(0, e.reserves - 300) * 0.1; if (c$ > can) { buy *= can / c$; c$ = can; } pay += c$; }
+      else if (miss > 0) { buy = Math.min(miss, need * R.buyCap(s)); var c$ = buy * 1000 * E.RUB_USD * t.price * (CW.Market ? CW.Market.price(s, k) : 1) / 12, can = Math.max(0, e.reserves - 300) * 0.1; if (c$ > can) { buy *= can / c$; c$ = can; } pay += c$; }
       if (k !== 'grain') { var tr = CW.sum(F.rows, function (r) { return r.src === 'trade' && by[r.id] && (k === 'uran' ? L.res(s, 'uran', r.id) <= CW.year(s.t) : r.k === k) ? r.v * F.k / 1000 / E.RUB_USD * R.tradeK(k) : 0; }); z.used = Math.min(tr, Math.max(0, need - own - (im - tr))); }
       z.need = need; z.own = own; z.im = im; z.buy = buy; z.by = by; // son ayın akışı
       var g = (k === 'grain' ? miss : miss - buy) / Math.max(1e-6, need); z.g += (g - z.g) / t.months; z.m = z.g >= t.big[k] ? z.m + 1 : z.g >= t.big[k] * 0.6 ? z.m : 0;
@@ -145,6 +145,6 @@
   };
   // Karttaki mallar: kalıcı ve büyük eksikler, etkisi büyük olan önce
   R.view = function (s) {
-    var Z = s.econ.res || {}; return KEYS.filter(function (k) { return R.open(Z[k]); }).map(function (k) { var z = Z[k]; return { k: k, name: R.NAME[k], g: z.g, need: z.need, own: z.own, im: z.im, buy: z.buy, usd: z.buy * 1000 * E.RUB_USD * (k === 'grain' ? s.econ.grainPrice : T().price), hit: R.hit(s, k), why: R.why(s, k), miss: missOf(z) }; }).sort(function (a, b) { return b.hit - a.hit || b.g - a.g; });
+    var Z = s.econ.res || {}; return KEYS.filter(function (k) { return R.open(Z[k]); }).map(function (k) { var z = Z[k]; return { k: k, name: R.NAME[k], g: z.g, need: z.need, own: z.own, im: z.im, buy: z.buy, usd: z.buy * 1000 * E.RUB_USD * (k === 'grain' ? s.econ.grainPrice : T().price * (CW.Market ? CW.Market.price(s, k) : 1)), hit: R.hit(s, k), why: R.why(s, k), miss: missOf(z) }; }).sort(function (a, b) { return b.hit - a.hit || b.g - a.g; });
   };
 })();

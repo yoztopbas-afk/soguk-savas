@@ -161,14 +161,15 @@
     w.cycle = 0.012 * Math.sin(2 * Math.PI * s.t / 96 + w.phase) + w.shock; w.shock *= 0.95;
     var e = s.econ;
     e.oilIdx += (W.oilTarget(s) - e.oilIdx) * 0.05;
-    e.grainPrice = CW.clamp(e.grainPrice + 0.01 * CW.gauss(s) + (1 - e.grainPrice) * 0.03, 0.7, 1.8);
+    e.grainPrice = CW.clamp(e.grainPrice + 0.01 * CW.gauss(s) + ((CW.Market && s.mkt ? CW.Market.target(s, 'grain') : 1) - e.grainPrice) * 0.03, 0.6, 2.2);
+    if (CW.Market) { CW.Market.month(s); CW.Market.crash(s); }
   };
   // V0.9: petrol fiyatı hedefi ayrı işlev — tahmin çekirdeği (CW.Forecast.world) aynı hedefi kullanır
   W.oilTarget = function (s) {
     var oilT = (s.flags.oilShock ? 1 + 2.2 * Math.exp(-(s.t - s.flags.oilShock) / 150) : 1) * (CW.isMember(s, 'OPEC', 'SAU') ? 1.15 : 1)
       * (s.flags.oilWar !== undefined ? 1 - 0.5 * Math.exp(-(s.t - s.flags.oilWar) / 90) : 1) * (s.flags.oilShock2 !== undefined ? 1 + 1.2 * Math.exp(-(s.t - s.flags.oilShock2) / 60) : 1) * (s.flags.oilBoom !== undefined ? 1 + 0.12 * Math.min(8, (s.t - s.flags.oilBoom) / 12) : 1); // V0.6: petrol savaşı, ikinci şok, 2000'ler patlaması
     if (s.orgs.OPEC && s.orgs.OPEC.active && s.orgs.OPEC.pricePol) oilT *= 1 + s.orgs.OPEC.pricePol; // V0.9: OPEC'in fiyat politikası (kuruluş gündemi)
-    return oilT * (CW.Loop ? CW.Loop.oilMult(s) : 1);
+    return oilT * (CW.Loop ? CW.Loop.oilMult(s) : 1) * (CW.Market ? CW.Market.oil(s) : 1);
   };
 
   // ---------- Hafif ülke modelleri ----------

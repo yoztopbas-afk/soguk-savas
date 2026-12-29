@@ -165,7 +165,7 @@
   // Yurt içi tesisin bugünkü yıllık ek üretimi (milyar ₽): kattığı sermayenin aşınmadan kalan kısmı × o sektörün bugünkü verimi
   L.homeNow = function (s, i) { var d = L.def(i), e = s.econ, K = i.dK * i.q * Math.exp(-0.045 * (s.t - i.on) / 12), per = function (x) { return CW.ALPHA * K * e.sec[x].out / Math.max(1, e.sec[x].K); }; return i.st !== 'on' ? 0 : per(d.sec) * (1 - (d.cons || 0)) + per('consumer') * (d.cons || 0); };
   // Çalışan dış tesisin yıllık getirisi (milyon $)
-  L.yieldOf = function (s, i) { var m = i.q * (i.terms ? T().badTerms : 1); return { goods: (i.goods || 0) * m, fx: (i.fx || 0) * m }; };
+  L.yieldOf = function (s, i) { var m = i.q * (i.terms ? T().badTerms : 1); var p = CW.Market && i.p0 && i.g ? 1 + CW.TUNE.market.plant * (CW.clamp(CW.Market.price(s, i.g) / i.p0, 0.3, 3) - 1) : 1; return { goods: (i.goods || 0) * m, fx: (i.fx || 0) * m * p }; }; // V0.11.6: p0: tesis açıldığı günkü dünya fiyatı; döviz getirisi fiyatla oynar
 
   // ---------- Aylık adım ----------
   // fc: tahmin kopyası (rastgelelik ve bildirim yok)
@@ -182,7 +182,7 @@
         if (i.left <= 0) L.done(s, i, fc); return;
       }
       if (i.st === 'on' && !i.id) { var hn = L.homeNow(s, i) / 12; i.got += hn; Y.r += hn; if (L.def(i).fxOut) { var hx = hn * 1000 * E.RUB_USD * L.def(i).fxOut; e.reserves += hx; Y.f += hx; } return; }
-      if (i.st === 'on' && i.id) { var h = s.countries[i.id]; if (!h || !h.alive) { L.gone(s, i, 'ülke ortadan kalktı', fc); return; } var y = L.yieldOf(s, i); i.got += y.fx / 12; i.gotG += y.goods / 12; Y.f += y.fx / 12; Y.g += y.goods / 12; }
+      if (i.st === 'on' && i.id) { if (i.p0 === undefined && i.g && CW.Market && s.mkt) i.p0 = CW.round(CW.Market.price(s, i.g), 3); var h = s.countries[i.id]; if (!h || !h.alive) { L.gone(s, i, 'ülke ortadan kalktı', fc); return; } var y = L.yieldOf(s, i); i.got += y.fx / 12; i.gotG += y.goods / 12; Y.f += y.fx / 12; Y.g += y.goods / 12; }
     });
     if (fc) return;
     Y.n++; if (s.t % 12 === 0) L.yearNote(s, Y);
@@ -266,7 +266,8 @@
   L.oilWhy = function (s) {
     var e = s.econ, tg = CW.World.oilTarget(s), m = L.oilMult(s), f = s.flags, y = function (k) { return f[k] !== undefined && s.t - f[k] < 60; };
     var dir = tg > e.oilIdx * 1.02 ? 1 : tg < e.oilIdx * 0.98 ? -1 : 0, opec = s.orgs.OPEC && s.orgs.OPEC.active && s.orgs.OPEC.pricePol > 0.02;
-    var why = y('oilWar') ? 'Suudi Arabistan üretimi artırdı' : dir < 0 ? (m < 0.97 ? 'açtığımız yeni sahalar arzı büyüttü' : f.oilShock !== undefined ? 'petrol krizinin etkisi sönüyor' : 'arz talepten hızlı artıyor') : y('oilShock2') || y('oilShock') ? 'petrol krizi arzı kıstı' : opec ? 'OPEC üretimi kısıyor' : dir > 0 ? 'talep arzdan hızlı artıyor' : 'arz ve talep dengeli';
+    var K = CW.Market ? CW.Market.terms(s, 'oil') : [], big = K.slice().sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); })[0] || ['', 0], glut = big[0] === 'resp' && big[1] < -0.15, slow = big[0] === 'boom' && big[1] < -0.1, fast = big[0] === 'boom' && big[1] > 0.1, dry = big[0] === 'resp' && big[1] > 0.1, war = K.some(function (x) { return x[0] === 'war' && x[1] > 0.05; });
+    var why = y('oilWar') ? 'üreticiler kısıntıda anlaşamadı, arz talebi aştı' : dir < 0 ? (glut ? 'yüksek fiyat yeni sahalar açtırdı ve tasarrufu artırdı' : m < 0.97 ? 'açtığımız yeni sahalar arzı büyüttü' : slow ? 'dünya ekonomisi yavaşladı' : f.oilShock !== undefined ? 'petrol krizinin etkisi sönüyor' : 'arz talepten hızlı artıyor') : y('oilShock2') || y('oilShock') ? 'petrol krizi arzı kıstı' : dir > 0 && war ? 'savaş üretimin bir bölümünü durdurdu' : dir > 0 && fast ? 'dünya ekonomisi hızlı büyüyor' : dir > 0 && dry ? 'düşük fiyat yıllarında yeni saha açılmadı' : opec ? 'OPEC üretimi kısıyor' : dir > 0 ? 'talep arzdan hızlı artıyor' : 'arz ve talep dengeli';
     return { p: e.oilIdx, dir: dir, why: why, ours: 1 - m };
   };
 
