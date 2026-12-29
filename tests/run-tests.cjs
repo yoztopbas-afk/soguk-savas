@@ -4072,6 +4072,13 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     D.sign(s, { parties: ['SU', 'USA'], clauses: [{ type: 'territory', from: 'SU', to: 'USA', terr: 'SU_K' }, { type: 'payment', from: 'USA', to: 'SU', amt: 2000 }], months: 0 }); const fu = L.floor(s, 'SU_K'), U = D.evaluate(s, { parties: ['SU', 'USA'], clauses: [{ type: 'territory', from: 'USA', to: 'SU', terr: 'SU_K' }, { type: 'payment', from: 'SU', to: 'USA', amt: 2000 }], months: 0 }).USA;
     return { ok: eski && f === 1000 * (1 + (k ? G.kendi : G.bag)) && az && tam && L.owner(s, 'SU_K') === 'USA' && fu === 2500 && !U.accept && U.rejected.indexOf(0) >= 0, info: 'Pakistan en az ' + f + ', ABD en az ' + fu };
   });
+  // ---------- V0.12 küçük düzeltmeler ----------
+  T('V0.12 Prezidyum: kovulan üye kendiliğinden dönmez, oyuncu elle alırsa döner', () => {
+    const s = ng(1230), P = CW.Politics; s.presidium.slice().filter(id => id !== s.leaderId).forEach(id => P.demote(s, id, false, true)); const kov = Object.keys(s.chars).filter(id => s.chars[id].dismissed), n = s.presidium.length;
+    for (let y = 0; y < 6; y++) { s.t += 12; s.presidium = s.presidium.slice(0, 5); P.renewPresidium(s); } const donen = kov.filter(id => s.presidium.indexOf(id) >= 0), dolu = s.presidium.length;
+    const c = kov.map(id => s.chars[id]).filter(x => x.alive !== false && !x.retired && !x.arrested)[0], r = P.promote(s, c.id);
+    return { ok: kov.length >= 3 && n < 9 && !donen.length && dolu === 9 && r.ok && !c.dismissed && s.presidium.indexOf(c.id) >= 0, info: kov.length + ' kişi kovuldu, dönen ' + donen.length + '; elle: ' + r.msg };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

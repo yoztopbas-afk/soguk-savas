@@ -351,7 +351,7 @@
     var y = CW.year(s.t), R = function (x) { var b = x.sk.adm + x.amb * 4 + (x.office ? 2 : 0); return CW.Heritage ? CW.Heritage.rank(s, x, x.sk.adm, b) : b; };
     while (s.presidium.length < 9) {
       var SCI = ['keldysh', 'kurchatov', 'korolev', 'nesmeyanov', 'sakharov', 'glushkov'];
-      var cand = Po.available(s).filter(function (c) { return s.presidium.indexOf(c.id) < 0 && c.id !== s.leaderId && CW.age(s, c) >= 40 && c.from <= y && SCI.indexOf(c.id) < 0 && CW.age(s, c) < 75; })
+      var cand = Po.available(s).filter(function (c) { return s.presidium.indexOf(c.id) < 0 && !c.dismissed && c.id !== s.leaderId && CW.age(s, c) >= 40 && c.from <= y && SCI.indexOf(c.id) < 0 && CW.age(s, c) < 75; })
         .sort(function (a, b) { return R(b) - R(a); });
       var c = cand[0] || Po.genChar(s);
       s.presidium.push(c.id); if (CW.Heritage) CW.Heritage.onFill(s, c); CW.note(s, 'politics', c.name + ' Prezidyum\'a girdi', D.factions[c.faction].name, 'institutions');
@@ -417,6 +417,7 @@
     if (s.presidium.indexOf(cid) >= 0) return CW.fail('Zaten Prezidyum üyesi');
     if (s.presidium.length >= 14) return CW.fail('Prezidyum dolu (14)');
     if (CW.Alliance) CW.Alliance.onRaised(s, c);
+    delete c.dismissed; // V0.12: kovulan kişi yalnız oyuncunun eliyle döner
     s.presidium.push(cid); Object.keys(s.factions).forEach(function (f) { if (f !== c.faction) s.factions[f].shock = (s.factions[f].shock || 0) - 1; }); c.appointedBy = s.leaderId; var m = {}; m[c.faction] = 4; Po.factionShock(s, m);
     s.factions[c.faction].str += 0.01; Po.normFac(s); Po.recalc(s);
     return CW.ok(c.name + ' Prezidyum\'a alındı.');
