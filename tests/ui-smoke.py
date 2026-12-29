@@ -309,6 +309,10 @@ def run(W, H):
         nb8 = pg.locator('[data-a=ecoCmp]').count()
         if nb8: pg.locator('[data-a=ecoCmp]').first.click(); pg.wait_for_timeout(600)
         ok_q2 = nb8 == 1 and 'Seçenekler yan yana: 2 yıl sonra' in pg.evaluate("document.body.textContent") and 'Hiçbir şey yapmazsak' in pg.evaluate("document.body.textContent")
+        # V0.12: gündemin ilk önerisi bir yasaysa satır yasa ekranını açar
+        g12 = pg.evaluate("""(function(){var U=CW.UI,s=U.s,E=CW.Economy,old=E.brief;E.brief=function(){return {main:{text:'Büyüme yavaşladı'},options:[{id:'law:planning:1',nav:'laws',name:'Yasa öner: deneme (Merkez Komitesi desteği %50, 9 ay)'}],problems:[],lines:[]}};var d=s.decisions;s.decisions=[];
+          try{U.renderBottom();}finally{E.brief=old;s.decisions=d;}var el=document.querySelector('#bAgenda [data-a=goLink][data-v=laws]');if(!el)return [0];var t=el.textContent;el.click();var r=[1,t.indexOf('9 ay')>0,U.cur&&U.cur.id==='politics',U.tab.pol];U.renderBottom();return r;})()""")
+        check(tag + ' V0.12: gündemdeki yasa önerisi yasa ekranını açar', g12 == [1, True, True, 'laws'], g12)
         pg.evaluate("CW.UI.open('save')"); pg.wait_for_timeout(300)
         ok_q3 = pg.locator('[data-a=plogCopy]').count() == 1 and pg.locator('[data-a=plogSend]').count() == 1 and 'Oynanış günlüğü' in pg.evaluate("document.body.textContent")
         pg.locator('[data-a=plogToggle]').click(); pg.wait_for_timeout(200)

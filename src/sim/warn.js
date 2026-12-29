@@ -116,6 +116,7 @@
   var ecoRecs = function (s, pid) {
     return CW.Economy.options(s, pid).filter(function (o) { return o.id !== 'keep'; }).map(function (o) {
       if (o.id === 'loan') return { a: 'nav', link: 'treaties', name: o.name + ' (anlaşma masası)', cost: o.cost, gain: o.expect, risk: o.risk, time: o.time };
+      if (o.nav) return { a: 'nav', link: o.nav, id: o.id, law: 1, name: o.name, cost: o.cost, gain: o.expect, risk: o.risk, time: o.time, dis: o.busy ? 'Bu alanda bekleyen bir düzenleme var' : null }; // V0.12: yasa önerisi; karar yasa ekranında verilir
       return { a: 'eco', id: o.id, name: o.name, cost: o.cost, gain: o.expect, risk: o.risk, time: o.time, dis: o.dis || null };
     });
   };
@@ -366,9 +367,9 @@
   };
   var INSTS = ['economy', 'defense', 'foreign', 'security', 'science', 'party'];
   W.view = function (s, inst, rec) {
-    var h = W.head(s, inst); if (!h || rec.a === 'nav') return null;
+    var h = W.head(s, inst); if (!h || rec.a === 'nav' && !rec.law) return null;
     var v, loyal = h.loyal === undefined ? 60 : h.loyal, sk = h.sk ? (h.sk[SKILL[inst]] || 5) : 5;
-    if (rec.a === 'eco') { var st = CW.Politics.stance(s, inst, rec.id); v = st ? st.v : 0; }
+    if (rec.a === 'eco' || rec.law) { var st = CW.Politics.stance(s, inst, rec.id); v = st ? st.v : 0; }
     else {
       var T = W.STANCE[rec.a + ':' + rec.id] || W.STANCE[rec.a + ':*']; if (!T) return null;
       var fw = loyal < 35 ? 1.5 : 1; // sadakati düşük bakan kendi hizbinin çizgisine daha çok bakar
@@ -381,7 +382,7 @@
   W.views = function (s, rec) { return INSTS.map(function (k) { return W.view(s, k, rec); }).filter(Boolean); };
   // Sorumlu bakanın önerisi: kendi görüşüne göre en uygun uygulanabilir seçenek
   W.pick = function (s, e, inst) {
-    var best = null; (e.recs || []).forEach(function (r, i) { if (r.a === 'nav' || r.dis) return; var v = W.view(s, inst, r), sc = (v ? v.v : 0) + (r.merit ? 0.5 : 0) - i * 0.01; if (!best || sc > best.sc) best = { i: i, sc: sc, v: v }; });
+    var best = null; (e.recs || []).forEach(function (r, i) { if (r.a === 'nav' && !r.law || r.dis) return; var v = W.view(s, inst, r), sc = (v ? v.v : 0) + (r.merit ? 0.5 : 0) - i * 0.01; if (!best || sc > best.sc) best = { i: i, sc: sc, v: v }; });
     return best && best.sc > -0.5 ? best.i : null;
   };
 
@@ -457,7 +458,7 @@
       var r = fn(s); if (!r) return; (Array.isArray(r) ? r : [r]).forEach(function (x) {
         if (!x || !(x.r > 0)) return; x.r = CW.clamp(x.r, 0, 1);
         var d = W.DEPT[x.dom]; x.inst = x.inst || d[0]; x.dept = x.inst === 'security' ? W.instName(s, 'security') : d[1];
-        if (x.recs && x.recs.length) { var bi = 0; x.recs.forEach(function (rc, i) { rc.dom = x.dom; if (!rc.dis && rc.a !== 'nav' && bi === 0) { rc.merit = true; bi = 1; } }); }
+        if (x.recs && x.recs.length) { var bi = 0; x.recs.forEach(function (rc, i) { rc.dom = x.dom; if (!rc.dis && (rc.a !== 'nav' || rc.law) && bi === 0) { rc.merit = true; bi = 1; } }); }
         found[x.k] = x;
       });
     });

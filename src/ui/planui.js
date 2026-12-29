@@ -156,7 +156,7 @@
   };
   H.ecoCmp = function (el) {
     var s = U.s, B = CW.Economy.brief(s), key = el.dataset.v, opts = key !== 'gen' ? CW.Economy.options(s, key) : B.options, base = null, rows = [];
-    opts.forEach(function (o) { if (o.id === 'keep') return; var fc = CW.Forecast.option(s, o.id); if (fc.fail) { rows.push({ name: o.name, fail: fc.fail }); return; } base = base || fc.base[24]; rows.push({ name: o.name, m: fc.alt[24] }); });
+    opts.forEach(function (o) { if (o.id === 'keep' || o.nav) return; var fc = CW.Forecast.option(s, o.id); if (fc.fail) { rows.push({ name: o.name, fail: fc.fail }); return; } base = base || fc.base[24]; rows.push({ name: o.name, m: fc.alt[24] }); });
     if (!base) { var b = CW.Forecast.baseline(s); base = b[24]; }
     U.ecoCmp = { k: s.t + '|' + s.day + '|' + key + '|' + JSON.stringify(s.econ.policy) + JSON.stringify(s.econ.inv), base: base, rows: rows }; U.render();
   };

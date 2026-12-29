@@ -703,6 +703,22 @@
     var opts = main ? E.options(s, main.id) : E.options(s, 'none');
     return { tone: tone, head: head, lines: lines, main: main, problems: A.problems, options: opts };
   };
+  // V0.12: büyüme sorununda önerilecek yasa. Sebep CW.Growth'tan okunur: son yılı en çok bir yasa düşürdüyse önceki düzeye dönüş,
+  // değilse üretimi en çok plan yükü ya da durgunluk düşük tutuyorsa ilgili ekonomi yasasının sonraki düzeyi. Yoksa null.
+  E.lawFix = function (s) {
+    var b = CW.Growth.cause(s), h = CW.Growth.hold(s)[0], D = CW.DATA.laws, sup = function (k, to) { return CW.Politics.lawSupport(s, k, to).total; }, x = null;
+    if (b && b[2]) x = { law: b[3], to: s.laws[b[3]] + (b[4] > s.laws[b[3]] ? 1 : -1), back: 1, v: -b[1] };
+    else if (h && h[1] >= 0.01 && h[2] === 'drag' && s.laws.planning + 1 < D.planning.levels.length) x = { law: 'planning', to: s.laws.planning + 1, v: h[1], n: h[0] };
+    else if (h && h[1] >= 0.01 && h[2] === 'stag') E.ECOLAWS.forEach(function (k) { // görülmüş düzeye dönmek durgunluğu kırmaz (E.reformDone)
+      var to = s.laws[k] + 1, seen = (s.flags.ecoSeen || {})[k] || []; if (to >= D[k].levels.length || seen.indexOf(to) >= 0) return; var v = sup(k, to); if (!x || v > x.sup) x = { law: k, to: to, v: h[1], n: h[0], sup: v };
+    });
+    if (!x) return null; x.sup = sup(x.law, x.to); x.pend = s.pendingLaws.filter(function (p) { return p.law === x.law; })[0] || null; return x;
+  };
+  var lawOption = function (s) {
+    var x = E.lawFix(s); if (!x) return null; var d = CW.DATA.laws[x.law], ad = d.name + ' → ' + d.levels[x.pend ? x.pend.to : x.to], p = '%' + CW.fmt(x.sup * 100), left = x.pend ? Math.ceil(x.pend.left) : d.months;
+    return { id: 'law:' + x.law + ':' + x.to, nav: 'laws', busy: x.pend ? 1 : 0, name: x.pend ? 'Zaten uygulanıyor: ' + ad + ' (' + left + ' ay kaldı)' : (x.back ? 'Yasayı geri al: ' : 'Yasa öner: ') + ad + ' (Merkez Komitesi desteği ' + p + ', ' + left + ' ay)', cost: 'Para istemez; karşı çıkan hizipler tepki gösterir', time: left + ' ay (yasa)',
+      expect: x.back ? 'Son 12 ayda büyümeyi en çok bu değişiklik düşürdü (' + CW.fmt(x.v * 100, 1) + ' puan); önceki düzey bu kaybı geri alır' : x.n + ' üretimi yaklaşık %' + CW.fmt(x.v * 100, 1) + ' düşük tutuyor; bu yasa onu hafifletir', risk: 'Merkez Komitesi desteği ' + p + (x.sup < 0.45 ? ' — yetersiz (%45 gerekir); dayatmak için liderlik gücü en az 55 olmalı' : '') + '.' };
+  };
   E.options = function (s, pid) {
     var e = s.econ, P = e.policy, o = [], tot = e.totInv || (P.invest * e.gdp * 1.6);
     var keep = function (txt) { o.push({ id: 'keep', name: 'Mevcut politikayı sürdür', cost: 'Ek maliyet yok', time: '—', expect: txt, risk: 'Sorun kendiliğinden düzelmezse etkisi büyür.' }); };
@@ -730,6 +746,7 @@
       o.push({ id: 'loan', name: 'Dış kredi müzakere et', cost: 'Faiz ve vade; alacaklının şartları', time: 'Görüşmeye bağlı', expect: 'Rezerv sıkıntısı ertelenir', risk: 'Dış borç döviz rezervinden ödenir; erteleme kalıcı çözüm değildir.' });
       keep('Rezerv tükenirse borç ödemeleri gecikir ve temerrüt riski doğar.');
     } else if (pid === 'growth') {
+      var lo = lawOption(s); if (lo) o.push(lo);
       o.push({ id: 'invest_up', name: 'Devlet yatırımını artır (+2 puan)', cost: 'Yılda ~' + CW.fmt(0.02 * e.gdp * e.P, 1) + ' milyar ₽', time: '12–36 ay', expect: 'Sermaye birikir; etkisi azalan getiriyle sınırlı', risk: 'Bütçe açığı ve kıtlık baskısı artar.' });
       if (s.laws.planning === 0) { var ks = CW.Politics.packageInfo(s, 'kosygin'); if (ks && ks.changes.length) o.push({ id: 'reform', name: 'Ekonomik yönetim reformunu Merkez Komitesi\'ne sun', cost: 'Geçiş şoku (birkaç yıl)', time: ks.months + ' ay', expect: 'İşletme özerkliği verimliliği artırır', risk: 'Destek %' + CW.fmt(ks.support * 100) + '; aygıt ve sertlik yanlıları tepkili.', dis: ks.support < 0.42 ? 'Merkez Komitesi desteği yetersiz' : null }); }
       if (!P.techImports) o.push({ id: 'tech_on', name: 'Batı makine ve teknoloji ithalatını aç', cost: 'Yılda döviz harcaması', time: '6–24 ay', expect: 'Teknolojik eskime yavaşlar', risk: 'Döviz rezervi; CoCom kısıtlamaları etkiyi sınırlar.' });

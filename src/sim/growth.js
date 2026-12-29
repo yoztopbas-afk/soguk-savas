@@ -20,10 +20,10 @@
       if (n.t <= s.t - 12) return; LAWS.forEach(function (k, i) { if (n.title !== 'Yasa yürürlükte: ' + D[k].name) return; var j = D[k].levels.indexOf(String(n.text).split(' → ')[0]); if (j >= 0) a[i] = j; }); }); return a;
   };
   var LBL = { stag: ['Uzun süredir reform yok: bürokrasi ağırlaştı', 'Reform bürokrasiyi canlandırdı'], ceil: ['Sistemin gelir tavanı ağırlaştı', 'Sistemin gelir tavanı gevşedi'], shock: ['Reformun geçiş sarsıntısı', 'Reform sarsıntısı geçiyor'], short: ['Boş raflar çalışma isteğini düşürdü', 'Raflar doldu, çalışma isteği arttı'], slack: ['Para darlığı: mal satılamadı', 'Para darlığı hafifledi'], sec: ['Zorunlu çalışma düzeni', 'Zorunlu çalışma kalktı'], line: ['Yönetim çizgisi', 'Yönetim çizgisi'], gap: ['Eski kayıttan geçiş', 'Eski kayıttan geçiş'] };
-  // { g, full, rows: [[ad, pay]], law: etkisi olan yasa satırı var mı }. Pay: millî gelire oran
+  // { g, full, rows: [[ad, pay, yasa mı, yasa kodu, önceki düzey]], law: etkisi olan yasa satırı var mı }. Pay: millî gelire oran
   G.why = function (s) {
-    var e = s.econ, g = e.growth || 0, A = e.gw || [], full = A.length >= 13, R = [], D = CW.DATA.laws, add = function (n, v, law) { if (Math.abs(v) >= 0.0005) R.push([n, v, law || 0]); }, n = full ? A[A.length - 1] : G.snap(s), p = full ? A[0] : null, was = p ? p.L : fromNotes(s), e0 = p ? p.e : n.e;
-    LAWS.forEach(function (k, i) { if (was[i] === n.L[i]) return; var a = lawsOf(s, n.L); a[k] = was[i]; add(D[k].name + ': ' + D[k].levels[was[i]] + ' → ' + D[k].levels[n.L[i]], (base(s, lawsOf(s, n.L)) - base(s, a)) / e0, 1); });
+    var e = s.econ, g = e.growth || 0, A = e.gw || [], full = A.length >= 13, R = [], D = CW.DATA.laws, add = function (n, v, law, was) { if (Math.abs(v) >= 0.0005) R.push(law ? [n, v, 1, law, was] : [n, v, 0]); }, n = full ? A[A.length - 1] : G.snap(s), p = full ? A[0] : null, was = p ? p.L : fromNotes(s), e0 = p ? p.e : n.e;
+    LAWS.forEach(function (k, i) { if (was[i] === n.L[i]) return; var a = lawsOf(s, n.L); a[k] = was[i]; add(D[k].name + ': ' + D[k].levels[was[i]] + ' → ' + D[k].levels[n.L[i]], (base(s, lawsOf(s, n.L)) - base(s, a)) / e0, k, was[i]); });
     if (p) {
       var d0 = E.planDrag(s, lawsOf(s, p.L)); add(d0 + p.o.drag > 0 ? 'Ekonomi büyüdü, merkezî planın yükü arttı' : 'Merkezî planın yükü hafifledi (bilgisayar)', (-p.o.drag - d0) / e0);
       Object.keys(LBL).forEach(function (k) { var v = ((n.o[k] || 0) - (p.o[k] || 0)) / e0; add(LBL[k][v < 0 ? 0 : 1], v); });
@@ -37,9 +37,11 @@
   };
   var HOLD = { drag: 'Merkezî planlamanın yükü', stag: 'Bürokratik durgunluk (uzun süredir reform yok)', ceil: 'Gelirin sistem tavanına dayanması', shock: 'Reformun geçiş sarsıntısı (geçici)', short: 'Boş raflar', slack: 'Para darlığı', sec: 'Zorunlu çalışma düzeni', line: 'Yönetim çizgisi' };
   G.hold = function (s) { return E.effTerms(s).filter(function (x) { return HOLD[x[0]] && x[2] <= -0.0005; }).map(function (x) { return [HOLD[x[0]], -x[2], x[0]]; }).sort(function (a, b) { return b[1] - a[1]; }); };
+  // Son yılın en büyük eksi kalemi (kalan toplam hariç); yoksa null
+  G.cause = function (s) { return G.why(s).rows.slice(0, -1).filter(function (x) { return x[1] < -0.002; })[0] || null; };
   // Tek cümle: sorun kartı ve erken uyarı
   G.text = function (s) {
-    var w = G.why(s), b = w.rows.slice(0, -1).filter(function (x) { return x[1] < -0.002; })[0], h = G.hold(s).filter(function (x) { return x[2] !== 'shock'; })[0];
+    var b = G.cause(s), h = G.hold(s).filter(function (x) { return x[2] !== 'shock'; })[0];
     return (b ? 'Son 12 ayda en çok düşüren: ' + b[0] + ' (' + CW.fmt(-b[1] * 100, 1) + ' puan). ' : 'Yatırım ve iş gücü artışı yavaşladı. ') + (h && h[1] >= 0.01 ? h[0] + ' üretimi sürekli yaklaşık %' + CW.fmt(h[1] * 100, 1) + ' düşük tutuyor.' : '');
   };
 }());

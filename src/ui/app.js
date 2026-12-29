@@ -104,7 +104,8 @@
     var ag = [];
     s.decisions.slice().sort(function (a, b) { return (b.critical ? 1 : 0) - (a.critical ? 1 : 0) || a.deadline - b.deadline; }).slice(0, 5).forEach(function (d) { ag.push('<div class="bn' + (d.critical ? ' crit' : '') + '" data-a="openDec" data-id="' + d.id + '"><span class="bd">' + (d.critical ? 'KRİTİK' : 'son ' + CW.MONTHS[CW.monthOf(d.deadline)].slice(0, 3)) + '</span><span class="bt"><b>' + E(d.title) + '</b></span></div>'); });
     var B = CW.Economy.brief(s);
-    if (B.main && ag.length < 6) ag.push('<div class="bn" data-a="nav" data-v="economy"><span class="bd">Ekonomi</span><span class="bt"><b>' + E(B.main.text) + '</b><br><span class="muted">' + E(B.options[0] ? B.options[0].name : '') + '…</span></span></div>');
+    var bo = B.options[0]; // V0.12: ilk öneri bir yasaysa satır yasa ekranını açar
+    if (B.main && ag.length < 6) ag.push('<div class="bn" ' + (bo && bo.nav ? 'data-a="goLink" data-v="' + bo.nav + '"' : 'data-a="nav" data-v="economy"') + '><span class="bd">Ekonomi</span><span class="bt"><b>' + E(B.main.text) + '</b><br><span class="muted">' + E(bo ? bo.name : '') + (bo && bo.nav ? '' : '…') + '</span></span></div>');
     var cap = CW.Cap.state(s); if (cap.over && ag.length < 6) ag.push('<div class="bn" data-a="navTab" data-v="politics" data-k="pol" data-t="cap"><span class="bd">Devlet</span><span class="bt"><b>Devlet aygıtı aşırı yüklü</b><br><span class="muted">Uygulamalar %' + CW.fmt((1 - cap.speed) * 100) + ' yavaş</span></span></div>');
     s.wars.filter(function (w) { return w.active && (w.suLevel >= 2 || w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0); }).slice(0, 2).forEach(function (w) { if (ag.length < 7) ag.push('<div class="bn" data-a="openWar" data-id="' + w.id + '"><span class="bd">Savaş</span><span class="bt"><b>' + E(w.name) + '</b><br><span class="muted">' + E(CW.Military.summary(s, w)) + '</span></span></div>'); });
     $('bAgenda').innerHTML = '<h3>Gündemdeki konular (' + ag.length + ')<span class="more" data-a="nav" data-v="files">Dosyalar</span></h3><div class="blist">' + (ag.join('') || '<div class="muted">Acil bir konu yok.</div>') + '</div>';
@@ -251,6 +252,7 @@
     if (p[0] === 'treaties') { U.tab.dip = 'treaties'; return U.open('diplomacy'); }
     if (p[0] === 'orders') { U.tab.dip = 'orders'; return U.open('diplomacy'); } // V0.11.1
     if (p[0] === 'invest') { U.tab.eco = 'proj'; return U.open('economy'); }
+    if (p[0] === 'laws') { U.tab.pol = 'laws'; return U.open('politics'); } // V0.12
     if (p[0] === 'orgs') { U.tab.dip = 'orgs'; return U.open('diplomacy'); }
     if (p[0] === 'chronicle') { U.tab.power = 'leaders'; return U.open('power'); }
     if (p[0] === 'book' && U.book) return U.book(p[1]);

@@ -3940,6 +3940,18 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     try { for (var k = 0; k < 14; k++) { war = k >= 2 && k < 6; E.computeBudget(s); var bud = L.budget(s) / 12, tp = function () { return CW.sum(L.list(s), function (x) { return x.paidR || 0; }); }, p0 = tp(); s.t++; L.month(s); var d = tp() - p0; if (Math.abs(d - bud) > 1e-9) bad++; seen[d > 0.09 ? 1 : 0]++; } } finally { CW.World.atWar = w0; }
     return { ok: bad === 0 && seen[0] === 4 && !i.rw, info: 'fark olan ay ' + bad + ', duran ay ' + seen[0] };
   });
+  // V0.12: gündem önerisi
+  var flat = function (s) { var e = s.econ; e.growth = -0.02; e.drag = e.stag = e.shock = e.shortDrag = e.slackDrag = 0; delete e.gw; s.notes = []; }, eg = function (s) { return CW.Warn.DET.map(function (f) { return f(s); }).filter(function (x) { return x && x.k === 'eco:growth'; })[0]; };
+  T('V0.12 gündem: büyümeyi yasa düşürdüyse ilk öneri o yasayı önceki düzeyine döndürmektir; destek ve süre yazar, yasa ekranına götürür', function () {
+    var s = lp(7, 40), W = CW.Warn; s.laws.planning = 1; run(s, 40); s.laws.planning = 0; run(s, 3); s.econ.growth = -0.02; s.pendingLaws = []; var j = JSON.stringify(s), x = CW.Economy.lawFix(s), o = CW.Economy.options(s, 'growth'), st = CW.Politics.stances(s, o[0].id), same = JSON.stringify(s) === j, sup = CW.Politics.lawSupport(s, 'planning', 1).total;
+    s.warn.fc = null; var r = eg(s).recs[0]; s.warn.list['t:x'] = { k: 't:x', st: 'active', inst: 'economy', recs: [r] }; var L0 = JSON.stringify([s.laws, s.pendingLaws]), q = W.exec(s, 't:x', 0), L1 = JSON.stringify([s.laws, s.pendingLaws]);
+    s.pendingLaws = [{ law: 'planning', to: 1, left: 5, total: 9 }]; var b = CW.Economy.options(s, 'growth')[0];
+    return { ok: same && x.back === 1 && o[0].id === 'law:planning:1' && o[0].nav === 'laws' && o[0].name.indexOf('%' + CW.fmt(sup * 100)) > 0 && /, 9 ay\)$/.test(o[0].name) && o[1].id === 'invest_up' && st.length > 0 && r.law && r.link === 'laws' && q.ok && q.nav === 'laws' && L0 === L1 && b.busy === 1 && /Zaten uygulanıyor.*5 ay kaldı/.test(b.name), info: o[0].name + ' | ' + b.name };
+  });
+  T('V0.12 gündem: yasa değişmediyse en ağır sürekli yüke göre yasa önerilir (plan yükü, durgunluk); hiçbiri değilse eski sıra', function () {
+    var E = CW.Economy, s = lp(7, 6); s.pendingLaws = []; flat(s); var a = E.lawFix(s); s.econ.drag = 0.05; var b = E.options(s, 'growth')[0]; s.econ.stag = 0.09; s.flags.ecoSeen = { prices: [0, 1] }; var c = E.lawFix(s), d = E.options(s, 'growth')[0]; s.econ.shock = 0.2; var f = E.lawFix(s);
+    return { ok: a === null && b.id === 'law:planning:1' && /^Yasa öner/.test(b.name) && E.ECOLAWS.indexOf(c.law) >= 0 && c.law !== 'prices' && c.to === s.laws[c.law] + 1 && !c.back && /durgunluk/.test(d.expect) && f === null && E.options(s, 'growth')[0].id === 'invest_up', info: b.name + ' | ' + d.name };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

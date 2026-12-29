@@ -477,6 +477,7 @@
   };
   Po.stance = function (s, inst, opt) {
     var h = s.chars[s.inst[inst] && s.inst[inst].head]; if (!h) return null;
+    var L = /^law:(\w+):(\d)$/.exec(opt); if (L) { var lv = ((D.factions[h.faction] || { pref: {} }).pref[L[1]] || 0) * Math.sign(+L[2] - s.laws[L[1]]); return { inst: inst, name: h.name, v: lv >= 0.5 ? 1 : lv <= -0.5 ? -1 : 0 }; } // V0.12: yasa önerisinde hizbin yasadaki tercihi
     var f = (Po.OPT_FAC[opt] || {})[h.faction] || 0, b = (INST_BIAS[inst] || {})[opt] || 0;
     var v = b * 1.2 + f + (h.reform || 0) * ((Po.OPT_FAC[opt] || {}).reform || 0) * 0.5;
     return { inst: inst, name: h.name, v: v > 0.6 ? 1 : v < -0.6 ? -1 : 0 };
@@ -507,8 +508,8 @@
   Po.cabinet = function (s) {
     var out = [], e = s.econ, B = CW.Economy.brief(s);
     var add = function (k, txt) { var I = s.inst[k], h = s.chars[I.head]; if (h) out.push({ id: h.id, inst: k, title: { party: 'Parti Sekreteri', economy: 'Bakanlar Kurulu / Gosplan', foreign: 'Dışişleri', defense: 'Savunma', security: 'İçişleri / Güvenlik', science: 'Bilimler Akademisi' }[k], name: h.name, faction: h.faction, loyal: Math.round(h.loyal), skill: h.sk[D.institutions[k].skill], txt: txt }); };
-    var eopt = B.options.filter(function (o) { var st = Po.stance(s, 'economy', o.id); return st && st.v > 0 && o.id !== 'keep'; })[0];
-    add('economy', B.main ? B.main.text + (eopt ? '. Önerisi: ' + eopt.name.toLocaleLowerCase('tr') + '.' : '.') : 'Plan hedefleri tutuyor; yatırım dengesini korumayı öneriyor.');
+    var eopt = B.options.filter(function (o) { var st = Po.stance(s, 'economy', o.id); return st && st.v > 0 && o.id !== 'keep' && !o.busy; })[0];
+    add('economy', B.main ? B.main.text + (eopt ? '. Önerisi: ' + (eopt.nav ? eopt.name.charAt(0).toLocaleLowerCase('tr') + eopt.name.slice(1) : eopt.name.toLocaleLowerCase('tr')) + '.' : '.') : 'Plan hedefleri tutuyor; yatırım dengesini korumayı öneriyor.');
     var war = s.wars.filter(function (w) { return w.active && (w.suLevel >= 2 || w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0); })[0];
     var dh = s.chars[s.inst.defense.head];
     add('defense', war ? war.name + ': ' + CW.Military.summary(s, war) : (e.policy.defense < 0.08 ? 'Savunma bütçesinin düşürülmesine karşı; ABD karşısında açık oluştuğunu söylüyor.' : (s.tension > 65 ? 'Gerilim yüksek; caydırıcılığa yatırım istiyor.' : (dh && dh.faction === 'mil' ? 'Tüketime kaydırılan kaynakların savunmayı zayıflatmasından endişeli.' : 'Ordu hazır; büyük bir talep yok.'))));
