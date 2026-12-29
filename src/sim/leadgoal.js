@@ -71,7 +71,7 @@
   };
   // ---------- Ekran ----------
   G.view = function (s) {
-    var g = s.lgoal; if (!g || g.id !== s.leaderId) return null; var K = G.KINDS[g.k], v = K.val(s, g.a), n = G.name(s, g), p = g.st === 'ok' ? 1 : v === null ? 0 : CW.clamp((v - g.v0) / (g.v1 - g.v0), 0, 1), P = G.prize(s, g);
+    var g = s.lgoal; if (!g || g.id !== s.leaderId) return null; var K = G.KINDS[g.k], v = K.val(s, g.a), n = G.name(s, g), p = g.st === 'ok' ? 1 : v === null ? 0 : CW.clamp((v - g.v0) / (g.v1 - g.v0), 0, 1) || 0, P = G.prize(s, g); // V0.12: azalması istenen hedefte bölüm eksi sıfır çıkabilir
     return { name: n, st: g.st, p: p, why: g.why, end: g.end, prize: P ? P.txt : null, now: v === null ? '' : K.fmt(v), goal: K.fmt(g.v1),
       line: g.st === 'ok' ? n + ': tuttu (' + CW.dateStr(g.done) + ')' : g.st === 'no' ? n + ': tutmadı (' + CW.dateStr(g.done) + ')' : n + '. Bugün ' + (v === null ? 'ölçülemiyor' : K.fmt(v)) + '; hedef ' + K.fmt(g.v1) + '. Son tarih ' + CW.dateStr(g.end) + '.' };
   };

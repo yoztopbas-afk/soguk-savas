@@ -4079,6 +4079,10 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const c = kov.map(id => s.chars[id]).filter(x => x.alive !== false && !x.retired && !x.arrested)[0], r = P.promote(s, c.id);
     return { ok: kov.length >= 3 && n < 9 && !donen.length && dolu === 9 && r.ok && !c.dismissed && s.presidium.indexOf(c.id) >= 0, info: kov.length + ' kişi kovuldu, dönen ' + donen.length + '; elle: ' + r.msg };
   });
+  T('V0.12 lider hedefi: yolun başında "%-0" yazmaz', () => {
+    const G = CW.LeadGoal, s = ng(1231), kotu = []; let n = 0; Object.keys(G.KINDS).forEach(k => { G.list(s, CW.leader(s)).filter(o => o.k === k).forEach(o => { const v = G.KINDS[k].val(s, o.a); s.lgoal = { id: s.leaderId, k: o.k, a: o.a, v0: v, v1: v - 1, st: 'on', end: s.t + 60, why: '' }; n++; const p = G.view(s).p; if (Object.is(p, -0) || CW.fmt(p * 100) !== '0') kotu.push(k); }); });
+    return { ok: n > 0 && !kotu.length, info: n + ' hedef' + (kotu.length ? ' KÖTÜ: ' + kotu : '') };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
