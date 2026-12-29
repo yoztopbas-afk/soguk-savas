@@ -52,7 +52,7 @@
     },
     lgoal: { // V0.12: yeni liderin hedefi (sim/leadgoal.js) — KALİBRASYON
       gorus: 2, hizip: 0.8, agir: 1.1, donem: 0.6, ihtiyac: 1.5, pay: 1, tekrar: 1.5, // hedef seçiminde görüş, hizip, devralınan en ağır sorun, dönem, ihtiyaç ve kişiye bağlı küçük pay; önceki liderin hedefini yinelemenin eksisi
-      enAz: 1.15, trend: 0.06, ek: 0.01, refah: 0.07, abd: -60, bilim: 0.75, tut: 3, // büyüyen ölçülerde en az artış, sayılan en yüksek büyüme ve üstüne istenen yıllık pay; cumhuriyet refahında artış; silah anlaşması için en düşük ABD güveni; uzay projesi için gereken bilim payı; hedefin üst üste tutulacağı ay
+      enAz: 1.15, trend: 0.06, ek: 0.01, refah: 0.07, ihrYil: 1960, abd: -60, bilim: 0.75, tut: 3, // büyüyen ölçülerde en az artış, sayılan en yüksek büyüme ve üstüne istenen yıllık pay; cumhuriyet refahında artış; ihracat hedefinin başladığı yıl (1950'lerde ihracat kendiliğinden hızla büyür); silah anlaşması için en düşük ABD güveni; uzay projesi için gereken bilim payı; hedefin üst üste tutulacağı ay
       guc: 6, onay: 5, itibar: 2, bedel: 8 // ödül: liderlik gücü, hizip onayı, itibar; hedefi değiştirmenin bedeli (liderlik gücü)
     },
     recl: { // V0.12: geri alma savaşı (sim/reclaim.js) — KALİBRASYON
