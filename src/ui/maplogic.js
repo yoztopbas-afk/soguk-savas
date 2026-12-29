@@ -127,7 +127,7 @@
     bloc: [[circ(7), '#A32930', '#F4F1EE', 1.3], ['M0,-3.6V1M0,3.2V3.6', null, '#FFFFFF', 1.9]],
     chain: [[circ(3.6), '#F4F1EE', '#7A1218', 1.6]],
     risk: [['M0,-6L6,4L-6,4Z', '#8E1F1F', '#F4F1EE', 1]],
-    land: [[circ(7.5), '#34517A', '#ECE7E1', 1.3], ['M-4,-2H4M1.8,-4.2L4,-2L1.8,.2M4,2.4H-4M-1.8,.2L-4,2.4L-1.8,4.6', null, '#ECE7E1', 1.4]], // V0.12: --blue ve --bone; karşılıklı iki ok
+    land: [[circ(7.5), '#34517A', '#ECE7E1', 1.3], ['M-4,-2H4M1.8,-4.2L4,-2L1.8,.2M4,2.4H-4M-1.8,.2L-4,2.4L-1.8,4.6', null, '#ECE7E1', 1.4]], // V0.12: mavi zemin (blue), kemik rengi (bone) karşılıklı iki ok
     baseSU: [[STAR, '#A32930', '#F4F1EE', 1]],
     baseUS: [[STAR, '#405D85', '#F4F1EE', 1]]
   };
