@@ -89,6 +89,8 @@ def islev(b):
     x = pg.evaluate("[CW.Map.gl,document.querySelectorAll('#map path.t').length,document.getElementById('proj').hidden]"); check('WebGL yoksa yedek SVG harita açılır, Düz/Küre gizlenir', x[0] is False and x[1] >= 187 and x[2], x)
     F = set()
     for m in MODES: pg.evaluate("CW.Map.setMode('%s')" % m); F.add(pg.evaluate("CW.Map.el.IND.getAttribute('fill')")); pg.wait_for_timeout(40)
+    r = pg.evaluate("""(function(){var L=CW.MapLogic,h=0,n=0;Object.keys(CW.MAPDATA.cap).forEach(function(k){var a=CW.MAPDATA.cap[k],b=CW.MAPLL.cap[k];if(!b)return;var p=L.flat(b[0],b[1]);n++;h=Math.max(h,Math.hypot(p[0]-a[0],p[1]-a[1]))});var s=CW.UI.s;CW.Land.move(s,'EGY_S','ISR',{why:'savaş',st:'isgal'});CW.Map.setMode('political');CW.Map.recolor();var w=L.flatAt('EGY_S'),e=CW.MAPIDX.EGY.c,m=CW.Map.mkSpecs.filter(function(x){return x[1]==='land'})[0];return [n,h,m&&Math.hypot(m[0][0]-w[0],m[0][1]-w[1]),Math.hypot(w[0]-e[0],w[1]-e[1])]})()""")
+    check('V0.12: yedek haritada el değiştiren bölgenin işareti kendi yerinde durur', r[0] > 50 and r[1] < 2 and r[2] is not None and r[2] < 0.01 and r[3] > 5, r)
     check('yedek haritada bütün sekmeler çalışır', len(F) >= 5, len(F)); pg.evaluate("CW.Map.setMode('influence');CW.Map.click('IND');CW.Map.focus('IND',4)"); pg.wait_for_timeout(300); check('yedek haritada seçim', 'Hindistan' in pg.locator('#side').inner_text()[:200]); pg.screenshot(path=os.path.join(out, 'harita-yedek.png'))
     pg.evaluate("(function(){for(var i=0;i<3;i++){CW.UI.advanceCore();CW.UI.closeModal();}})()"); check('JavaScript hatası yok (yedek)', not errs, errs[:3]); pg.close()
     # Yazılımla taklit edilen WebGL'de oyun donmasın diye yedek harita açılır

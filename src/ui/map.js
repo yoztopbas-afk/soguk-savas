@@ -208,7 +208,7 @@
       // İlerleme/geri çekilme oku: önceki aya göre kontrol değişimi
       if (Math.abs(t.trend) > 0.004) { var dir = t.trend > 0 ? 1 : -1, proj0 = c0[0] * ux + c0[1] * uy; Mp.arrows.push({ x: c0[0] + (cut - proj0) * ux, y: c0[1] + (cut - proj0) * uy, ux: ux * dir, uy: uy * dir, col: dir > 0 ? colA : '#1E2B3A' }); }
     });
-    Lg.marks(s, Mp.mode).forEach(function (m) { var c = m.cap ? CW.MAPDATA.cap[m.cap] : ctr(m.t); if (c) Mp.mkSpecs.push([[c[0] + m.ox, c[1] + m.oy], m.kind, m.title]); });
+    Lg.marks(s, Mp.mode).forEach(function (m) { var c = m.cap ? CW.MAPDATA.cap[m.cap] : Lg.flatAt(m.t); if (c) Mp.mkSpecs.push([[c[0] + m.ox, c[1] + m.oy], m.kind, m.title]); });
   };
   Mp.ctrlTrend = function (key, v, t) { var h = Mp.prevCtrl[key]; if (!h) { Mp.prevCtrl[key] = { t: t, prev: v, cur: v }; return 0; } if (h.t !== t) { h.prev = h.cur; h.cur = v; h.t = t; } else h.cur = v; return h.cur - h.prev; };
   Mp.markers = function () {

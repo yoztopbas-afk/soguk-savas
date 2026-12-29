@@ -34,6 +34,20 @@
     var t = firstT(s, p[1]); return t ? { t: t } : null;
   };
   L.moveText = function (s, m) { return CW.Land.name(s, m.id) + ': ' + CW.cname(s, m.from) + ' → ' + CW.cname(s, m.to) + ' (' + CW.dateStr(m.t) + ')'; };
+  // V0.12: yedek haritada (SVG) bir noktanın yeri. Harita Natural Earth izdüşümüyle üretildi (tools/build-map.cjs); ölçek ve kayma, yeri bilinen iki başkentten çıkarılır.
+  var ne = function (lon, lat) {
+    var l = lon * Math.PI / 180, p = lat * Math.PI / 180, a = p * p, b = a * a;
+    return [l * (0.8707 - 0.131979 * a + b * (-0.013791 + b * (0.003971 * a - 0.001529 * b))), -p * (1.007226 + a * (0.015085 + b * (-0.044475 + 0.028874 * a - 0.005916 * b)))];
+  };
+  L.flat = function (lon, lat) {
+    var A = CW.MAPLL.cap.SU, B = CW.MAPLL.cap.USA, a = CW.MAPDATA.cap.SU, b = CW.MAPDATA.cap.USA, p = ne(A[0], A[1]), q = ne(B[0], B[1]), k = (a[0] - b[0]) / (p[0] - q[0]), r = ne(lon, lat);
+    return [a[0] + (r[0] - p[0]) * k, a[1] + (r[1] - p[1]) * k];
+  };
+  // Toprağın ya da bölgenin yedek haritadaki yeri; bölge kendi yerinde durur, ülkenin ortasında değil
+  L.flatAt = function (t) {
+    var g = t && CW.Land.reg(t) && CW.GEO ? CW.GEO.m.filter(function (m) { return m[1] === t && m[2] !== null; })[0] : null; if (g) return L.flat(g[2], g[3]);
+    t = t && CW.Land.terr(t); return t && CW.MAPIDX[t] ? CW.MAPIDX[t].c : null;
+  };
   L.marks = function (s, mode) {
     var out = [], add = function (o, kind, title, ox, oy) { out.push({ t: o.t, cap: o.cap, kind: kind, title: title, ox: ox || 0, oy: oy || 0 }); };
     s.wars.forEach(function (w) { if (w.active && w.terr[0]) add({ t: w.terr[0].id }, 'war', w.name); });
