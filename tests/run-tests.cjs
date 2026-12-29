@@ -3917,6 +3917,10 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     var s = lp(7, 30), D = CW.DATA.laws.planning; s.laws.planning = 0; CW.note(s, 'politics', 'Yasa yürürlükte: ' + D.name, D.levels[1] + ' → ' + D.levels[0], 'politics'); delete s.econ.gw; var j = JSON.stringify(s), w = CW.Growth.why(s), B = CW.Advisor.breakdown(s, 'gr'); CW.Growth.text(s); var same = JSON.stringify(s) === j; s.notes[0].t = s.t - 13; var w2 = CW.Growth.why(s);
     return { ok: same && !w.full && w.law && w.rows[0][1] < -0.05 && !w2.law && B.rows.some(function (r) { return r[0].indexOf(CW.Advisor.HEAD) === 0; }), info: w.rows[0][0] };
   });
+  T('V0.12 yaşlılık: ağır hasta liderin 79 yaşından 90\'ı görmesi çok seyrektir; göreve devam yıpratır; genç ve sağlıklı kişide hesap değişmez', function () {
+    var s = lp(7, 2), P = CW.Politics, c = CW.deep(CW.leader(s)), live = function (n) { var p = 1, t0 = s.t; c.health = 0.2; c.strain = n; for (var a = 79; a < 90; a++) { s.t = (a + c.born - 1953) * 12; c.health = Math.max(0.05, c.health - 0.05); p *= 1 - P.deathOdds(s, c); } s.t = t0; return p; }, a = live(0), b = live(4), y = CW.deep(c); y.born = 1953 - 50; y.health = 0.8; y.strain = 0; var q = P.deathOdds(s, y), old = 0.00005 * Math.exp(0.09 * CW.age(s, y)) * 0.8 * Math.max(0.6, 1 - 0.05 * (s.sci.lvl.medicine - 1)), O = CW.Events.DEFS.leader_retire;
+    return { ok: a < 0.12 && b < a * 0.6 && Math.abs(q - old) < 1e-12 && /ihtimali yaklaşık %\d/.test(O.text(s)) && !!O.opts[1].later, info: '90 yaşını görme: %' + (a * 100).toFixed(1) + ', uyarıları dinlemezse %' + (b * 100).toFixed(1) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

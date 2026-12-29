@@ -69,6 +69,7 @@ Her sistemin değişmez kuralları, konuya göre. Bir sistemi değiştirmeden ö
 - V0.10.3.1 çizgi hızı `Ln.speed`: yalnız yasalar başka çizgiyi belirgin farkla gösterirken artar; liderin tutumu ya da kongre tek başına hızlandırmaz.
 - V0.11.6 devir özeti `Heritage.handover` ve `Heritage.says` yalnız okur; `s.devir` ekran gösterilince silinir. Karar ya da ceza eklenmez.
 - V0.8.8 Prezidyum hırsları (`sim/ambition.js`), Çin kararları (`sim/chinaai.js`), 1991 sonrası olaylar (`sim/post91.js`) ve Batı'daki tarihsel liderler (`Leaders.DEMHIST`) rastgelelik kullanmaz: zamanlama tohuma bağlı sabit aydır. Kişisel hedefin sadakat etkisi `Politics.charLoyalty` içinde adlandırılmış bileşendir.
+- V0.12 ölüm ihtimali yalnız `Politics.deathOdds` ile hesaplanır (`TUNE.age`); dosyada yazan sayı aynı işlevden gelir.
 
 ## Savaş, toprak ve harita
 

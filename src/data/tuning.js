@@ -124,6 +124,7 @@
       plant: 0.7, // dış tesisin döviz getirisinin fiyata bağlı payı
       hab: 54, habSlack: 0.04, habKeep: 0.6, habMonths: 24, habK: 0.9, habFree: 0.01, habMax: 0.09, noteAt: 0.012 // gelire alışma süresi (ay), sayılmayan küçük düşüş, rezervin güvenlik payı ve harcanma süresi, üretime etkisi ve tavanı
     },
+    age: { from: 75, ill: 0.35, sick: 2, strain: 0.3, strainMax: 4 }, // V0.12: ağır hastalığın ölüm ihtimaline etkisi: başladığı yaş ve sağlık, en çok kat; hasta liderin göreve devam ettikçe yıpranması — KALİBRASYON
     debt: { knee: 0.4, k: 0.3, max: 0.3, months: 24, cost: 0.25, costMax: 0.25 }, // V0.11.6: ağır iç borç: eşik (ekonomi payı), yatırımdan çektiği pay, tavanı, yerleşme süresi (ay); yeni projenin pahalanması — KALİBRASYON
     plant: { // V0.11.6: tesis eskimesi (sim/plant.js) — KALİBRASYON
       from: 15, rate: 0.05, min: 0.25, longLife: 2, spread: 8, last: 20, // tam verimli yıl, sonra yıllık kayıp, taban; baraj ve liman ömrü; eski kayıtta eskimenin yayıldığı yıl; yenilemenin yazılan ömrü

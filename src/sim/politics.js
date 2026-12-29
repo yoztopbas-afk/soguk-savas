@@ -298,14 +298,18 @@
     I.economy.name = L.planning >= 2 ? 'Ekonomi Bakanlığı ve Merkez Bankası' : 'Bakanlar Kurulu ve Gosplan';
     I.party.name = L.participation >= 3 ? 'Parti Genel Merkezi' : (L.leadership === 2 ? 'Genel Sekreterlik' : 'Parti Merkez Komitesi Sekreterliği');
   };
+  // V0.12: bir yıl içinde ölme ihtimali (0-1). Yaş, sağlık ve tıp; 75 yaşından sonra ağır hastalık ihtimali birkaç katına çıkarır. Görevi bırakmayan hasta liderin her reddi ayrıca yıpratır.
+  Po.deathOdds = function (s, c) {
+    var t = CW.TUNE.age, age = CW.age(s, c), med = s.sci.lvl.medicine, h = c.health, q = 0.00005 * Math.exp(0.09 * age) * (1.6 - h) * Math.max(0.6, 1 - 0.05 * (med - 1));
+    if (age >= t.from && h < t.ill) q *= 1 + t.sick * (t.ill - h) / t.ill + (c.id === s.leaderId ? t.strain * Math.min(t.strainMax, c.strain || 0) : 0); return Math.min(0.95, q);
+  };
   Po.ageChars = function (s) {
     var med = s.sci.lvl.medicine;
     Object.values(s.chars).forEach(function (c) {
       if (!c.alive) return;
       var age = CW.age(s, c);
       if (age > 55) c.health = Math.max(0.05, c.health - (0.0015 + 0.0002 * (age - 55)) * (1 - 0.06 * (med - 1)));
-      var qy = 0.00005 * Math.exp(0.09 * age) * (1.6 - c.health) * Math.max(0.6, 1 - 0.05 * (med - 1));
-      if (CW.chance(s, qy / 12)) { Po.charDies(s, c); return; }
+      if (CW.chance(s, Po.deathOdds(s, c) / 12)) { Po.charDies(s, c); return; }
       if (c.id !== s.leaderId && !c.retired && age > 77 && CW.chance(s, 0.01)) { Po.retire(s, c, 'emekliye ayrıldı'); }
     });
     var L = CW.leader(s);

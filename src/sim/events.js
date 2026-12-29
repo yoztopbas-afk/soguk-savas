@@ -328,10 +328,10 @@
       return o;
     } });
   def({ id: 'leader_retire', cat: 'politics', critical: true, title: 'Liderin sağlığı',
-    text: function (s) { var L = CW.leader(s); return L.name + ' (' + CW.age(s, L) + ' yaşında) ağır sağlık sorunları yaşıyor. Doktorlar yükün azaltılmasını öneriyor; Prezidyum\'da halef konuşuluyor.'; },
+    text: function (s) { var L = CW.leader(s); return L.name + ' (' + CW.age(s, L) + ' yaşında) ağır sağlık sorunları yaşıyor. Doktorlar yükün azaltılmasını öneriyor; Prezidyum\'da halef konuşuluyor. Doktorların tahmini: bir yıl içinde ölüm ihtimali yaklaşık %' + CW.fmt(CW.Politics.deathOdds(s, L) * 100) + '.' + (L.strain ? ' Lider bu uyarıyı ' + L.strain + ' kez geri çevirdi; her seferinde daha çok yıprandı.' : ''); },
     opts: [
       { t: 'Görevi bırak ve halefi Prezidyum belirlesin', eff: function (s) { CW.Politics.endTerm(s, 'sağlık nedeniyle emekliye ayrıldı'); CW.leader(s).retired = true; CW.Politics.vacate(s, CW.leader(s)); Ev.fire(s, 'succession', { why: 'retire' }); } },
-      { t: 'Göreve devam et', eff: function (s) { s.power -= 5; } }
+      { t: 'Göreve devam et', now: 'Liderlik gücü −5.', later: 'Ağır iş yükü yıpratır: ölüm ihtimali artar. Lider görevde ölürse halefi Prezidyum seçer.', eff: function (s) { s.power -= 5; var L = CW.leader(s); L.strain = (L.strain || 0) + 1; } }
     ] });
   def({ id: 'debt_arrears', defIdx: 0, cat: 'economy', critical: true, title: 'Dış borç ödemeleri durma noktasında',
     text: 'Döviz rezervleri tükendi; dış borç taksitleri ödenemiyor. Alacaklılar yapılandırma görüşmesi istiyor.',
