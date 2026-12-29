@@ -288,7 +288,7 @@
     var held = CW.Land.held(s, w, res).filter(function (x) { return !newOwners.some(function (q) { return q[0] === CW.Land.terr(x.id) || q[0] === x.id; }) && !(s.occ || []).some(function (o) { return !o.done && o.by === x.from && o.from === x.by && (o.r || []).concat(o.terr ? [o.terr] : []).indexOf(x.id) >= 0; }); });
     held.forEach(function (x) { newOwners.push([x.id, x.by, x.k]); });
     var moved = [];
-    newOwners.forEach(function (p) { if ((w.id === 'w_indochina' && p[0] === 'LAO')) return; var kim = CW.Land.owner(s, p[0]); if (CW.Land.move(s, p[0], p[1], { why: w.name, st: w.type !== 'interstate' ? 'butun' : w.goal === 'annex' ? 'ilhak' : 'isgal', tam: tam })) { moved.push(p); p[3] = kim; } });
+    newOwners.forEach(function (p) { if ((w.id === 'w_indochina' && p[0] === 'LAO')) return; var kim = CW.Land.owner(s, p[0]); if (CW.Land.move(s, p[0], p[1], { why: w.name, st: w.type !== 'interstate' ? 'butun' : w.goal === 'annex' ? 'ilhak' : 'isgal', tam: tam, zor: w.type === 'interstate' })) { moved.push(p); p[3] = kim; } });
     if (moved.length && w.type === 'interstate' && !CW.Land.split(s, winners[0], losers[0])) { var by0 = moved[0][1], al = moved.filter(function (p) { return p[2] !== 'geri'; }); if (tam || al.length && (by0 === 'SU' || by0 === 'USA' || moved[0][3] === 'SU')) CW.Land.shock(s, by0, moved[0][3], al.map(function (p) { return CW.Land.name(s, p[0]); }), tam); }
     // Bölünmüş ülkenin iki parçası arasındaki savaşı kazanan ülkeyi birleştirir
     if (res !== 'ceasefire' && winners[0] && losers[0] && CW.Land.split(s, winners[0], losers[0])) CW.Land.unite(s, winners[0], losers[0], 'savaşla');
@@ -330,7 +330,7 @@
     return win + ' kazandı: ' + how + '. Savaş ' + yr + ' sürdü.' + (oc.length ? ' Aldığı yer: ' + oc.join(', ') + '.' : (moved || []).length ? ' Aldığı yer: ' + moved.map(function (p) { return CW.Land.name(s, p[0]); }).join(', ') + '.' : w.type === 'interstate' ? ' Sınırlar değişmedi.' : '') + (L && L.alive && !/^(INS|REB|MUJ)_/.test(L.id) && w.type === 'interstate' ? ' ' + lose + ' ayakta ama zayıfladı.' : '');
   };
   // V0.11.4: nüfus, üretim, kaynak ve yatırım da geçer (CW.Land.move). terr: toprak ya da bölge kodu; st: isgal, ilhak, butun
-  Mi.transfer = function (s, terr, to, why, st) { return CW.Land.move(s, terr, to, { why: why, st: st }); };
+  Mi.transfer = function (s, terr, to, why, st) { return CW.Land.move(s, terr, to, { why: why, st: st, zor: 1 }); };
   Mi.colonialWar = function (s, t) {
     var col = s.colonies[t];
     var id = 'INS_' + t, nm = col.name.replace(/ \(.*\)/, '') + ' Ulusal Kurtuluş Cephesi';

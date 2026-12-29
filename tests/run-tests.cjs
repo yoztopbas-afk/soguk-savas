@@ -3952,6 +3952,21 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     var E = CW.Economy, s = lp(7, 6); s.pendingLaws = []; flat(s); var a = E.lawFix(s); s.econ.drag = 0.05; var b = E.options(s, 'growth')[0]; s.econ.stag = 0.09; s.flags.ecoSeen = { prices: [0, 1] }; var c = E.lawFix(s), d = E.options(s, 'growth')[0]; s.econ.shock = 0.2; var f = E.lawFix(s);
     return { ok: a === null && b.id === 'law:planning:1' && /^Yasa öner/.test(b.name) && E.ECOLAWS.indexOf(c.law) >= 0 && c.law !== 'prices' && c.to === s.laws[c.law] + 1 && !c.back && /durgunluk/.test(d.expect) && f === null && E.options(s, 'growth')[0].id === 'invest_up', info: b.name + ' | ' + d.name };
   });
+  // V0.12: toprak değişimi görünür
+  var mvNotes = function (s) { return s.notes.filter(function (n) { return /^map:/.test(n.link || ''); }); }, isgal = { st: 'isgal', why: 'Deneme Savaşı', zor: 1 };
+  T('V0.12 toprak işareti: zorla geçen bölge haritada 24 ay durur; sessiz tarihî devir ve bağımsızlık işaretlenmez; okumak durumu değiştirmez', function () {
+    mapLoad(); var s = ng(41), L = CW.Land, M = function () { return CW.MapLogic.marks(s, 'political').filter(function (m) { return m.kind === 'land'; }); }, a = M().length; L.move(s, 'EGY_S', 'ISR', isgal); L.move(s, 'JPN_O', 'JPN', { why: 'geri verilme', st: 'butun' }); var j = JSON.stringify(s), b = M(), same = JSON.stringify(s) === j; s.t += 23; var c = M().length; s.t += 1; var d = M().length;
+    L.move(s, 'EGY_S', 'EGY', isgal); var e = M(), kayit = L.at(s, 'EGY_S'); L.move(s, 'EGY_S', 'ISR', { st: 'ilhak' }); var f = M().length, col = CW.MapLogic.SHAPE.land.every(function (g) { return [g[1], g[2]].every(function (x) { return !x || require('fs').readFileSync(__dirname + '/../src/styles.css', 'utf8').indexOf(':' + x) > 0; }); });
+    return { ok: a === 0 && b.length === 1 && b[0].t === 'EGY_S' && /Mısır → İsrail/.test(b[0].title) && same && c === 1 && d === 0 && e.length === 1 && /İsrail → Mısır/.test(e[0].title) && !kayit && f === 0 && col, info: b[0] && b[0].title };
+  });
+  T('V0.12 toprak bildirimi: yalnız biz, ortağımız ya da büyük ülke varsa; aynı savaşın bölgeleri tek bildirim; bağlantı bölgeye gider', function () {
+    var L = CW.Land, mk = function (st, f) { var s = ng(42); s.countries.EGY.suStatus = st; s.countries.ISR.suStatus = s.countries.SYR.suStatus = 'none'; f(s); return mvNotes(s); }, a = mk('none', function (s) { L.move(s, 'EGY_S', 'ISR', isgal); }), b = mk('ally', function (s) { L.move(s, 'EGY_S', 'ISR', isgal); L.move(s, 'EGY_K', 'ISR', isgal); }), c = mk('ally', function (s) { L.move(s, 'EGY_S', 'ISR', { st: 'isgal' }); }), d = mk('none', function (s) { L.move(s, 'IND_K', 'CHN', isgal); }), s2 = ng(43); L.move(s2, 'TUR_E', 'SU', { quiet: true }); s2.notes = []; L.move(s2, 'TUR_E', 'TUR', isgal); L.shock(s2, 'TUR', 'SU', ['Kars'], false); var e = s2.notes.filter(function (n) { return n.kind === 'military'; });
+    return { ok: a.length === 0 && b.length === 1 && b[0].link === 'map:EGY_S' && b[0].title.split(',').length === 2 && c.length === 0 && d.length === 1 && e.length === 1 && e[0].critical && /Toprak kaybettik/.test(e[0].title) && /^map:/.test(e[0].link), info: b[0] && b[0].title };
+  });
+  T('V0.12 toprak işareti: savaşta kazanılan bölge gerçek savaş sonundan işaretlenir', function () {
+    var s = ng(44), Mi = CW.Military, w = Mi.startWar(s, 'ISR', 'EGY', { goal: 'border', name: 'Deneme Savaşı' }); s.countries.EGY.suStatus = 'ally'; w.terr.forEach(function (t) { t.ctrl = 0.95; }); Mi.endWar(s, w, 'A'); var R = CW.Land.recent(s), n = mvNotes(s);
+    return { ok: R.length >= 1 && R.every(function (m) { return m.from === 'EGY' && m.to === 'ISR'; }) && n.length === 1 && /Deneme Savaşı/.test(n[0].text), info: R.map(function (m) { return m.id; }).join() };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

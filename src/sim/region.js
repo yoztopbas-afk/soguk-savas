@@ -152,7 +152,7 @@
     if (!(moved || []).length && res !== 'ceasefire' && zone && !s.occ.some(function (o) { return o.by === win && o.from === lose && o.name === zone && !o.done; })) {
       // V0.11.4: kesimin bölge kodu varsa bölge el değiştirir (nüfusu ve üretimiyle); kodu yoksa kaybedilen üretim işgal kaydında bekler, iadede döner
       var L = s.countries[lose], rg = (CW.Land.ZONE[zone] || []).filter(function (r) { return CW.Land.owner(s, r) === lose; }), oc = { id: CW.uid(s, 'oc'), by: win, from: lose, terr: null, name: zone, t: s.t, rec: 0, war: w.id };
-      if (rg.length) { oc.r = rg; rg.forEach(function (r) { CW.Land.move(s, r, win, { st: 'isgal', why: w.name, quiet: true }); }); } else { oc.hg = L.gdp * 0.03; L.gdp -= oc.hg; }
+      if (rg.length) { oc.r = rg; rg.forEach(function (r) { CW.Land.move(s, r, win, { st: 'isgal', why: w.name, quiet: true, zor: 1 }); }); } else { oc.hg = L.gdp * 0.03; L.gdp -= oc.hg; }
       s.occ.push(oc); L.stab = Math.max(0.05, L.stab - 0.05);
       CW.hist(s, CW.cname(s, win) + ' ' + CW.ek(zone, 'i') + ' işgal etti (' + CW.cname(s, lose) + ').', 2, 'world');
     }
@@ -164,7 +164,7 @@
     o.done = s.t; o.how = how;
     // V0.11.4: tanınan işgal ilhaka döner, bitmeyen işgal bölgeyi nüfusu ve üretimiyle geri verir
     var ps = (o.r || []).concat(o.terr ? [o.terr] : []).filter(function (p) { return CW.Land.owner(s, p) === o.by; });
-    if (how === 'tanındı') { ps.forEach(function (p) { var e = CW.Land.at(s, p); if (e && e.st === 'isgal') CW.Land.stage(s, p, 'ilhak'); }); if (!ps.length) (o.r || []).forEach(function (p) { CW.Land.move(s, p, o.by, { st: 'ilhak', why: how, quiet: true }); }); } else if (real(s, o.from)) ps.forEach(function (p) { CW.Land.move(s, p, o.from, { st: 'butun', why: how, quiet: !!o.r }); });
+    if (how === 'tanındı') { ps.forEach(function (p) { var e = CW.Land.at(s, p); if (e && e.st === 'isgal') CW.Land.stage(s, p, 'ilhak'); }); if (!ps.length) (o.r || []).forEach(function (p) { CW.Land.move(s, p, o.by, { st: 'ilhak', why: how, quiet: true }); }); } else if (real(s, o.from)) ps.forEach(function (p) { CW.Land.move(s, p, o.from, { st: 'butun', why: how, quiet: !!o.r, zor: how === 'savaşla geri alındı' }); });
     if (o.hg) { var H = s.countries[how === 'tanındı' ? o.by : o.from]; if (H) H.gdp += o.hg; o.hg = 0; }
     var k = pk(o.by, o.from); if (how !== 'tanındı') s.pairs[k] = Math.max(0, (s.pairs[k] || 0) - 25); else s.pairs[k] = Math.max(0, (s.pairs[k] || 0) - 15);
     CW.hist(s, o.name + ': ' + (how === 'tanındı' ? CW.cname(s, o.by) + ' yönetimi tanındı' : CW.ek(CW.cname(s, o.from), 'e') + ' iade edildi (' + how + ')') + '.', 2, 'world');

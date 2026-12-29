@@ -33,10 +33,12 @@
     if (p[0] === 'direct') { var w = s.wars.filter(function (x) { return x.id === p.slice(1).join('_'); })[0]; return w && w.terr[0] ? { t: w.terr[0].id } : null; }
     var t = firstT(s, p[1]); return t ? { t: t } : null;
   };
+  L.moveText = function (s, m) { return CW.Land.name(s, m.id) + ': ' + CW.cname(s, m.from) + ' → ' + CW.cname(s, m.to) + ' (' + CW.dateStr(m.t) + ')'; };
   L.marks = function (s, mode) {
     var out = [], add = function (o, kind, title, ox, oy) { out.push({ t: o.t, cap: o.cap, kind: kind, title: title, ox: ox || 0, oy: oy || 0 }); };
     s.wars.forEach(function (w) { if (w.active && w.terr[0]) add({ t: w.terr[0].id }, 'war', w.name); });
     var cw = L.crisisWhere(s); if (cw) add(cw, 'crisis', s.crisis.name);
+    CW.Land.recent(s).forEach(function (m) { add({ t: m.id }, 'land', L.moveText(s, m)); }); // V0.12: zorla el değiştiren parça, 24 ay
     // V0.10: blok içi kriz ve sonuçlanmamış kararlar (durum odası)
     if (CW.Stage) CW.Stage.room(s).filter(function (x) { return x.cid && (x.kind === 'bloc' || x.kind === 'chain'); }).slice(0, 8).forEach(function (x) { var t = firstT(s, x.cid); if (t) add({ t: t }, x.kind, x.title, 0, -8); });
     if (mode === 'military') Object.values(s.countries).forEach(function (c) { if (!c.alive || !c.terr.length) return; if (c.bases.indexOf('SU') >= 0) add({ t: c.terr[0] }, 'baseSU', '', 7, -6); if (c.bases.indexOf('USA') >= 0) add({ t: c.terr[0] }, 'baseUS', '', -7, -6); });
@@ -125,6 +127,7 @@
     bloc: [[circ(7), '#A32930', '#F4F1EE', 1.3], ['M0,-3.6V1M0,3.2V3.6', null, '#FFFFFF', 1.9]],
     chain: [[circ(3.6), '#F4F1EE', '#7A1218', 1.6]],
     risk: [['M0,-6L6,4L-6,4Z', '#8E1F1F', '#F4F1EE', 1]],
+    land: [[circ(7.5), '#34517A', '#ECE7E1', 1.3], ['M-4,-2H4M1.8,-4.2L4,-2L1.8,.2M4,2.4H-4M-1.8,.2L-4,2.4L-1.8,4.6', null, '#ECE7E1', 1.4]], // V0.12: --blue ve --bone; karşılıklı iki ok
     baseSU: [[STAR, '#A32930', '#F4F1EE', 1]],
     baseUS: [[STAR, '#405D85', '#F4F1EE', 1]]
   };

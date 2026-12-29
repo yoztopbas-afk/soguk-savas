@@ -41,7 +41,7 @@
     CW.neighbors(s, from).concat(['USA']).forEach(function (o) { if (o !== by && o !== from && o !== 'SU' && ok(s, o) && s.rel[o]) CW.remember(s, o, by, tam ? 'annex' : 'threat', o === 'USA' ? (tam ? R.abdTam : R.abd) : tam ? R.komsuTam : R.komsu, why); });
     if (ok(s, from)) CW.remember(s, from, by, 'occupation', R.sahip, why); CW.tens(s, tam ? R.gerTam : by === 'SU' || from === 'SU' ? R.ger : 1);
     if (by === 'SU') { s.culture.prestige = Math.max(0, s.culture.prestige - R.itibar); CW.Politics.factionShock(s, { mil: 4, hard: 4, reform: -5 }); }
-    if (from === 'SU') { s.power = Math.max(1, s.power - R.guc); s.culture.prestige = Math.max(0, s.culture.prestige - R.itibar); CW.Politics.factionShock(s, { mil: -8, hard: -6 }); CW.note(s, 'military', 'Toprak kaybettik: ' + names.join(', '), n + ' savaşta aldığı bölgeyi elinde tutuyor. Geri almanın yolu masa ya da yeni bir savaştır.', 'military', true); }
+    if (from === 'SU') { s.power = Math.max(1, s.power - R.guc); s.culture.prestige = Math.max(0, s.culture.prestige - R.itibar); CW.Politics.factionShock(s, { mil: -8, hard: -6 }); var tt = 'Toprak kaybettik: ' + names.join(', '), tx = n + ' savaşta aldığı bölgeyi elinde tutuyor. Geri almanın yolu masa ya da yeni bir savaştır.', N = s.notes.filter(function (x) { return x.t === s.t && x.mv === 'SU|' + by; })[0]; if (N) { N.title = tt; N.text = tx; N.critical = true; } else CW.note(s, 'military', tt, tx, 'military', true); } // V0.12: devir bildirimi varsa ikincisi açılmaz
   };
   // Yapay zekânın savaş hedefi: çok küçük, bölgesiz ve korumasız komşu bütünüyle ilhak edilmek istenebilir; ötekiler sınır savaşıdır
   L.aiGoal = function (s, c, R) {

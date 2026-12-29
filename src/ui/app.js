@@ -252,6 +252,7 @@
     if (p[0] === 'treaties') { U.tab.dip = 'treaties'; return U.open('diplomacy'); }
     if (p[0] === 'orders') { U.tab.dip = 'orders'; return U.open('diplomacy'); } // V0.11.1
     if (p[0] === 'invest') { U.tab.eco = 'proj'; return U.open('economy'); }
+    if (p[0] === 'map') { var La = CW.Land; U.close(); CW.Map.focus(p[1], 5); return CW.Map.click(La.terr(p[1]), La.reg(p[1]) ? p[1] : ''); } // V0.12: haritayı bölgeye götürür
     if (p[0] === 'laws') { U.tab.pol = 'laws'; return U.open('politics'); } // V0.12
     if (p[0] === 'orgs') { U.tab.dip = 'orgs'; return U.open('diplomacy'); }
     if (p[0] === 'chronicle') { U.tab.power = 'leaders'; return U.open('power'); }

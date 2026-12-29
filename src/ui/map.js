@@ -43,7 +43,7 @@
   Mp.fitWorld = function () { if (Mp.gl) return CW.MapGL.fit(); Mp.v = { x: 0, y: 0, k: 1 }; Mp.apply(); };
   Mp.focus = function (tid, k) {
     if (Mp.gl) return CW.MapGL.focus(tid, k);
-    var md = CW.MAPIDX[tid]; if (!md) return; var vb = Mp.svg.viewBox.baseVal;
+    var md = CW.MAPIDX[CW.Land.terr(tid)]; if (!md) return; var vb = Mp.svg.viewBox.baseVal;
     k = k || 2.5; Mp.v = { k: k, x: vb.width / 2 - md.c[0] * k, y: vb.height / 2 - md.c[1] * k }; Mp.apply();
   };
   Mp.apply = function () {
@@ -123,7 +123,7 @@
   Mp.tip = function (e, id, rid) {
     var tip = document.getElementById('tip'), s = CW.UI.s;
     if (!id || !s) { tip.style.display = 'none'; return; }
-    var rg = rid && Lg.regionLine(s, rid), id0 = id; id = CW.Land.piece(s, id, rid); tip.innerHTML = Mp.info(s, id) + (rg ? '<br><span class="tl">Bölge</span> ' + CW.esc(rg.ad) + (id !== id0 ? '<br>' + CW.esc(Lg.ownLine(s, id)) : '') : ''); tip.style.display = 'block';
+    var rg = rid && Lg.regionLine(s, rid), id0 = id, mv = CW.Land.recent(s).filter(function (m) { return m.id === id || m.id === rid; })[0]; id = CW.Land.piece(s, id, rid); tip.innerHTML = Mp.info(s, id) + (mv ? '<br><span class="tl">El değiştirdi</span> ' + CW.esc(Lg.moveText(s, mv)) : '') + (rg ? '<br><span class="tl">Bölge</span> ' + CW.esc(rg.ad) + (id !== id0 ? '<br>' + CW.esc(Lg.ownLine(s, id)) : '') : ''); tip.style.display = 'block';
     var r = document.getElementById('mapwrap').getBoundingClientRect(), w = tip.offsetWidth;
     var x = e.clientX - r.left + 14; if (x + w > r.width - 6) x = e.clientX - r.left - w - 14;
     tip.style.left = x + 'px'; tip.style.top = Math.min(r.height - tip.offsetHeight - 6, e.clientY - r.top + 12) + 'px';
@@ -302,6 +302,7 @@
       grad('#6B1C1C', '#D9A95A', '#6F8A4E', 'Kötü', 'İyi');
     }
     if (s && s.wars.some(function (w) { return w.active; }) && m !== 'military') rows.push('<div class="muted small">Daire: aktif savaş · kesikli çizgi: cephe hattı</div>');
+    if (s && CW.Land.recent(s).length) rows.push('<div class="muted small">Oklu daire: son iki yılda zorla el değiştiren toprak</div>');
     el.innerHTML = rows.join(''); if (CW.UI && CW.UI.runHooks) CW.UI.runHooks('legend');
     el.classList.toggle('min', !!Mp.legendMin);
   };

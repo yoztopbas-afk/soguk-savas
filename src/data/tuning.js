@@ -334,6 +334,7 @@
       patDenetim: 45, patEsik: 15, patP: 0.03, ara: 60, kadroDus: 0.008, guc: 0.3, gucKisi: 0.03, gucTavan: 3, unutAy: 180, memDus: 6, guvDus: 12, cizgi: 6, cizgiTavan: 12, cizgiAy: 84
     },
     land: {
+      isaret: 24, buyuk: 8,                      // V0.12 — KALİBRASYON: zorla devrin haritada işaretli kaldığı ay; üretimde ilk kaç ülke "büyük" sayılır (bildirim)
       pay: { isgal: 0.1, ilhak: 0.5, butun: 1 }, // bölgenin nüfus ve üretiminin sahibinin hesabına geçen payı; kalanı bölgede bekler, kaybolmaz
       ay: { isgal: 120, ilhak: 180 },            // hız 1 iken bir sonraki aşamaya kadar geçen ay
       hiz: { taban: 0.35, eski: 0.35, bag: 0.4, rejim: 0.15, yat: 0.35, tesis: 0.2, ist: 1.6, istOrta: 0.42, istDus: 3.4, refah: 0.3, max: 2 }, // yakınlık, yatırım ve istikrarın ağırlığı
