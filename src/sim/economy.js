@@ -383,7 +383,7 @@
     e.programs = e.programs.filter(function (p) { return p.left > 0; });
     e.shock *= 0.96; if (s.flags.festivalCost) { s.flags.festivalCost = s.flags.festivalCost * 0.5 < 0.005 ? 0 : s.flags.festivalCost * 0.5; }
     // Yıllık büyüme
-    var h = e.history; h.push(e.gdp); if (h.length > 13) h.shift();
+    var h = e.history; h.push(e.gdp); if (h.length > 13) h.shift(); if (CW.Growth && !s._fc) CW.Growth.month(s);
     e.growth = h.length >= 13 ? h[12] / h[0] - 1 : (h.length >= 4 ? Math.pow(h[h.length - 1] / h[0], 12 / (h.length - 1)) - 1 : 0.05) * (h.length >= 4 ? 1 : 1);
     if (h.length < 13) e.growth = CW.clamp(e.growth, -0.05, 0.12);
     e.inflY = Math.pow(1 + e.inflM, 12) - 1;
@@ -659,7 +659,7 @@
     if (e.foodBal < 0.98) add('food', e.foodBal < 0.9 ? 3 : 2, 'Gıda açığı (' + CW.pct(e.foodBal - 1) + ')', 'Tarım çıktısı ihtiyacın altında' + (e.harvest < 0.95 ? '; bu yıl hasat zayıf (çarpan ' + CW.fmt(e.harvest, 2) + ')' : '') + (s.laws.agri === 0 ? '; düşük alım fiyatları köylünün üretim teşvikini kırıyor' : '') + '.');
     if (B.bal < -0.03 * e.gdp * e.P) add('deficit', 2, 'Bütçe açığı ' + CW.fmt(-B.bal, 1) + ' milyar ruble', 'Harcamalar gelirleri aşıyor: en büyük kalemler yatırım (' + CW.fmt(B.exp.invest, 1) + ') ve savunma (' + CW.fmt(B.exp.defense, 1) + ').');
     if (e.reserves < 400) add('fx', 3, 'Döviz rezervleri kritik (' + CW.fmt(e.reserves) + ' milyon $)', 'İthalat ve dış borç servisi ihracat gelirlerini aşıyor.');
-    if (e.growth < 0.02) add('growth', 2, 'Büyüme yavaşladı (' + CW.pct(e.growth) + ')', 'Planlama karmaşıklığı (' + CW.pct(-e.drag) + '), bürokratik durgunluk (' + CW.pct(-e.stag) + ') ve azalan sermaye getirisi.' + (e.shock > 0.01 ? ' Reform geçiş şoku sürüyor.' : ''));
+    if (e.growth < 0.02) add('growth', 2, 'Büyüme yavaşladı (' + CW.pct(e.growth) + ')', CW.Growth.text(s));
     if (e.energyBal < 1) add('energy', 2, 'Enerji açığı', 'Sanayi talebi enerji üretimini aşıyor; sanayi çıktısı kısılıyor.');
     if (e.inflY > 0.06) add('infl', 2, 'Enflasyon ' + CW.pct(e.inflY), E.inflWhy(s) || 'Esnek fiyatlı sektörlerde para arzı mal arzından hızlı büyüyor.');
     var debtGdp = (e.domDebt) / (e.gdp * e.P); if (debtGdp > 0.5) add('debt', 2, 'İç borç GSYH\'nin ' + CW.ek(CW.pct(debtGdp, 0), 'si'), 'Faiz yükü ' + CW.fmt(B.exp.interest, 1) + ' milyar ruble.');

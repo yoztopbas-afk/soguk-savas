@@ -283,7 +283,7 @@
   };
   var SCI_FX = {
     space: 'roketler, uydular, insanlı uçuş; kıtalararası füze ve uzay projelerinin ön koşulu; prestij ve çekicilik.',
-    computing: 'merkezî planlamanın karmaşıklık yükünü azaltır (büyümeyi doğrudan artırır), otomasyon ve istihbarat; OGAS projesinin ön koşulu.',
+    computing: 'merkezî planlamanın yükünü azaltır (üretimi yükseltir), otomasyon ve istihbarat; OGAS projesinin ön koşulu.',
     energy: 'enerji sektörü verimliliği seviye başına ~%7; enerji açığını ve sanayi kısıntısını önler, ihracat dövizi; nükleer santral projeleri.',
     medicine: 'sağlık hizmetleri verimliliği (~%7/seviye, yaşam standardına katkı), nüfus artışı, liderlerin sağlığı.',
     agri: 'tarım verimi seviye başına ~%7; gıda açığını ve tahıl ithalatını azaltır, memnuniyete doğrudan yansır.',

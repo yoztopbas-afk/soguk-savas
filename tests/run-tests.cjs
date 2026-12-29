@@ -3908,6 +3908,15 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     try { for (var k = 1; k < 34; k++) { s.t++; s.crisis = k >= 3 && k < 6 ? { t: s.t } : null; if (s.surge.on.ask) s.surge.on.ask.done = 1; S.month(s); } } finally { S.targets = old[0]; S.atRisk = old[1]; I.rivalMonth = old[2]; }
     return { ok: A[0] === 6 && A[1] === 18 && A[2] === 30 && A.length === 3, info: A.join(', ') };
   });
+  // V0.12: büyüme ekranı
+  T('V0.12 büyüme: kalemlerin toplamı ekrandaki büyümeye eşittir; yasa geri alınınca sebep en üstte yazar ve bir yıl sonra listeden çıkar', function () {
+    var s = lp(7, 40), G = CW.Growth, sum = function (w) { return CW.sum(w.rows, function (x) { return x[1]; }); }, w0 = G.why(s); s.laws.planning = 1; run(s, 40); s.laws.planning = 0; run(s, 3); var w1 = G.why(s), tx = G.text(s); run(s, 14); var w2 = G.why(s);
+    return { ok: w0.full && s.econ.gw.length === 13 && [w0, w1].every(function (w) { return Math.abs(sum(w) - w.g) < 1e-9; }) && /^Planlama sistemi: İşletme özerkliği → Merkezî planlama/.test(w1.rows[0][0]) && w1.rows[0][1] < -0.05 && w1.law && /Planlama sistemi/.test(tx) && !w2.law, info: w1.rows.map(function (x) { return x[0] + ' ' + (x[1] * 100).toFixed(1); }).join(' | ') };
+  });
+  T('V0.12 büyüme: 12 aylık kaydı olmayan eski oyunda yasa bildirimden okunur; okumak durumu değiştirmez', function () {
+    var s = lp(7, 30), D = CW.DATA.laws.planning; s.laws.planning = 0; CW.note(s, 'politics', 'Yasa yürürlükte: ' + D.name, D.levels[1] + ' → ' + D.levels[0], 'politics'); delete s.econ.gw; var j = JSON.stringify(s), w = CW.Growth.why(s), B = CW.Advisor.breakdown(s, 'gr'); CW.Growth.text(s); var same = JSON.stringify(s) === j; s.notes[0].t = s.t - 13; var w2 = CW.Growth.why(s);
+    return { ok: same && !w.full && w.law && w.rows[0][1] < -0.05 && !w2.law && B.rows.some(function (r) { return r[0].indexOf(CW.Advisor.HEAD) === 0; }), info: w.rows[0][0] };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
