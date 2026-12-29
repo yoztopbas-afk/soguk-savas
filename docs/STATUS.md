@@ -1,10 +1,12 @@
 # Durum (STATUS) — V0.11.6
 
-## V0.11.6 — bitti, onay bekliyor (`v0.11.6` dalı)
+## V0.11.6 — 29 Aralık 2026 (`main`'de; yayımlandı, [Release v0.11.6](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.6))
+
+[PR 17](https://github.com/yoztopbas-afk/soguk-savas/pull/17), etiket `v0.11.6` → `93f1723`. `main` testleri: 623/623, bantlar 21/21 ve 21/21, arayüz 110/110 (koşu [52577442544](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52577442544)). HTML sha256: `f1a7898a06e7a1dd480adb39cc0eb0a89f6978673bc38d9f9d7e3ecf181ea69c`. Sıradaki: V0.12.
 
 Üç parça: dünya fiyatları ve döviz şoku (`sim/market.js`); kömür, demir ve tesis eskimesi (`sim/plant.js`); ağır borç ve devir özeti. Test: birim 623, bantlar 21/21 ve 21/21, arayüz 110. Ayrıntı ve ölçümler: `docs/V0.11.6_CHANGELOG.md`.
 
-## V0.11.5 — 29 Aralık 2026 (`main`'e birleştirildi; Release sayfası: https://github.com/yoztopbas-afk/soguk-savas/releases)
+## V0.11.5 — 29 Aralık 2026 (`main`'de; yayımlandı, [Release v0.11.5](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.5))
 
 Son tur: bizi geçen ortağa somut karşılık pahalı ve erteleyici, dengeleme bedeli büyüklükle artar. 2002 kaydı son kodla ölçüldü, üç cevap da duruma göre anlamlı (changelog, son tur). Test: birim 602/602, bantlar 21/21 ve 21/21 (koşu [52314234214](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52314234214)). Yayın notu: [YAYIN_V0.11.5.md](YAYIN_V0.11.5.md). Sıradaki: V0.11.6.
 
