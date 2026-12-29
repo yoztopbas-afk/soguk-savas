@@ -46,6 +46,7 @@
     if (CW.Guard) CW.Guard.step(s, 'Oyuncu kararları ve ay içi olaylar'); // V0.9: test modunda adım adım sınır denetimi
     for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); if (CW.Guard) CW.Guard.step(s, steps[i][0]); }
     if (s.phase === 'play') {
+      CW.Military.oldDeal(s); // V0.12: eski kayıtta kriz anlaşmasının savaşa uygulanmamış sözü
       if (CW.Routine) CW.Routine.month(s); // V0.10: devredilen rutin dosyalar
       CW.Economy.computeBudget(s);
       if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); }

@@ -157,7 +157,7 @@
     if (c) { g.lastCrisis = s.t; CW.Military.crisisCheck(s, 'regional_' + c.id); }
   };
   G.crisisTerms = function (s, k, pk, fromUS) {
-    var c = s.countries[k.stake];
+    var c = s.countries[CW.Military.friend(s, k)];
     if (k.cause.indexOf('regional_') === 0 && (pk === 'mutual' || pk === 'guarantee')) {
       var w = s.wars.filter(function (x) { return x.active && x.a.concat(x.b).indexOf(k.stake) >= 0; })[0];
       if (w) { var clauses = [{ type: 'reduce_presence', from: 'SU', to: 'USA', war: w.id }]; if (pk === 'mutual') clauses.push({ type: 'reduce_presence', from: 'USA', to: 'SU', war: w.id }); D.sign(s, { geo: true, parties: ['SU', 'USA'], clauses: clauses, months: 24, name: c.name + ' bölgesel gerilimi azaltma protokolü' }); }
