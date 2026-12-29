@@ -89,7 +89,7 @@
   E.planWaste = function (s, L) { var t = CW.TUNE.cmd, e = s.econ; return (L || s.laws).planning === 0 ? t.waste * CW.clamp(Math.log(Math.max(1, e.gdp / e.gdp0)) / Math.log(t.size), 0, 1) : 0; };
   // Yasanın bugünkü artıları ve bedeli, ekran için: { up: [..], down: [..] }
   E.planView = function (s, lv) {
-    var L = Object.assign({}, s.laws, { planning: lv }), p = function (v) { return '%' + CW.fmt(v * 100, v * 100 % 1 > 0.05 ? 1 : 0); }, up = [], dn = [], f = E.cmd(s, 'fast', L), c = E.cmd(s, 'cheap', L), k = E.cmd(s, 'shock', L), b = [0, 0.06, 0.12, 0.15][lv], d = E.planDrag(s, L), w = E.planWaste(s, L);
+    var L = Object.assign({}, s.laws, { planning: lv }), p = function (v) { v = CW.round(v * 100, 1); return '%' + CW.fmt(v, v % 1 ? 1 : 0); }, up = [], dn = [], f = E.cmd(s, 'fast', L), c = E.cmd(s, 'cheap', L), k = E.cmd(s, 'shock', L), b = [0, 0.06, 0.12, 0.15][lv], d = E.planDrag(s, L), w = E.planWaste(s, L);
     if (f) up.push('devlet programları, yurt içi yatırım, silah ve uzay projeleri ' + p(f) + ' daha hızlı'); if (c) up.push('yurt içi yatırım ' + p(c) + ' ucuz'); if (k < 1) up.push('döviz ve enerji darlığında üretim kaybı ' + p(1 - k) + ' az'); up.push('işletme kârının ' + CW.ek(p(E.cmd(s, 'profit', L)), 'si') + ' bütçeye kalır'); if (b) up.push('verim +' + p(b)); if (lv) up.push('raflarda çeşit artar, teknoloji daha hızlı yayılır');
     if (d >= 0.001) dn.push('planın yükü üretimi ' + p(d) + ' düşük tutar'); if (w >= 0.001) dn.push('yatırımın ' + CW.ek(p(w), 'si') + ' israf olur'); if (!lv) dn.push('raflarda çeşit az'); else dn.push('kârın kalanı işletmelerde yatırıma gider, bütçe geliri azalır'); if (k > 1) dn.push('döviz ve enerji darlığında üretim kaybı ' + p(k - 1) + ' çok'); return { up: up, down: dn };
   };
