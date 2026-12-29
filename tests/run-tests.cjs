@@ -4087,6 +4087,10 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const E = CW.Economy, s = ng(1232), old = E.lawFix; s.laws.planning = 0; s.econ.growth = 0.005; const bak = law => { E.lawFix = () => law && { law: law, to: 1, v: 0.02, n: 'Plan yükü', sup: 0.5, pend: null }; try { return [E.analyze(s).packages.some(p => p.id === 'reform_hint'), E.options(s, 'growth').filter(o => /özerkliği/.test(o.name + o.expect)).length]; } finally { E.lawFix = old; } };
     const a = bak('planning'), b = bak(null), c = bak('agri'); return { ok: !a[0] && a[1] <= 1 && b[0] && c[0], info: JSON.stringify([a, b, c]) };
   });
+  T('V0.12 Türkçe ekler: iyelikli sömürge adları doğru ek alır', () => {
+    const W = [['Belçika Kongosu', 'de', "Belçika Kongosu'nda"], ['Fransız Sudanı', 'e', "Fransız Sudanı'na"], ['Portekiz Ginesi', 'den', "Portekiz Ginesi'nden"], ['Fildişi Sahili', 'de', "Fildişi Sahili'nde"], ['İspanyol Sahrası', 'i', "İspanyol Sahrası'nı"], ['Fransız Somalisi', 'in', "Fransız Somalisi'nin"], ['Portekiz Timoru', 'de', "Portekiz Timoru'nda"], ['İngiliz Guyanası', 'e', "İngiliz Guyanası'na"], ['İngiliz Hondurası', 'de', "İngiliz Hondurası'nda"], ['Güney Sudan', 'de', "Güney Sudan'da"], ['Gine', 'de', "Gine'de"], ['Orta Kongo', 'de', "Orta Kongo'da"], ['Altın Sahil', 'de', "Altın Sahil'de"], ['Batı Sahra', 'de', "Batı Sahra'da"]];
+    const bad = W.filter(x => CW.ek(x[0], x[1]) !== x[2]).map(x => x[2] + '≠' + CW.ek(x[0], x[1])); return { ok: !bad.length, info: bad.length ? bad.join(' ') : W.length + ' ad' };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
