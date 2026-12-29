@@ -134,7 +134,7 @@
   L.follow = function (s, from, to, rep, was) { var l = rec(s); Object.keys(l).forEach(function (k) { var e = l[k]; if (e.o !== from || was && e.rep !== was) return; if (!L.reg(k) && s.terr[k] !== to) return; e.o = to; if (to === 'SU') e.rep = rep; else delete e.rep; tidy(s, k); }); };
 
   // ---------- Kaynak ve yatırım ----------
-  var RK = { petrol: 'oil', demir: 'metal', metal: 'metal', tahil: 'grain', uran: 'uran' };
+  var RK = { petrol: 'oil', demir: 'iron', metal: 'metal', tahil: 'grain', uran: 'uran' };
   // Ülkenin kaynağı ve üretimin başladığı yıl: kaynak bölgesini yitiren ülke, başka üretim merkezi yoksa kaynağını da yitirir; alan kazanır
   L.res = function (s, k, id) {
     var base = CW.Loop.RES[k][id], l = rec(s), ks = Object.keys(l), i, e, r, add; if (!ks.length) return base;

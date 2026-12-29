@@ -15,6 +15,7 @@
     rep: { name: 'Cumhuriyet taleplerini karşıla', unit: 'milyar ₽', done: 'cumhuriyet talebi', note: 'Bölgesel yatırım istekleri kabul edilir. Prezidyum\'da temsil isteği siyasi olduğu için yine size gelir.' },
     state: { name: 'Yeni bağımsız devletin başvurusunu kabul et', unit: 'milyar ₽', done: 'yeni devlet başvurusu', note: 'Beş yıllık kalkınma yardımı verilir.' },
     home: { name: 'İç yatırım önerilerini bakanlık seçsin', unit: 'milyar ₽', done: 'yatırım önerisi', note: 'Bakanların önerilerinden yıllık sınıra sığanlar sırayla başlatılır; hiçbiri sığmazsa dosya size gelir.' },
+    plant: { name: 'Eskiyen büyük tesisleri cevapla', unit: 'milyar ₽', done: 'eskiyen tesis', note: 'Yenilemenin ruble bedeli yıllık sınıra sığmazsa ya da döviz yetmezse dosya size gelir. Küçük tesisleri bakanlık zaten yeniler. Ülkeye satmak kurala bağlanmaz.' }, // V0.11.6
     ask: { name: 'Yakınlaşma emrinin izin sorularını cevapla', done: 'izin sorusu', note: 'Dışişleri emri yürütürken üs, güvenlik garantisi, savaştaki ülke ve komşusunu kızdıran yardım için izin ister. "İzin ver" seçilse bile müttefikimizin savaştaki düşmanı ve ABD ile kriz doğuracak ittifak yine size sorulur.' },
     org: { name: 'Comecon\'un petrol fiyatı gündemini cevapla', done: 'kuruluş gündemi', note: 'Yalnız her yıl dönen petrol fiyatı maddesi. Sübvansiyon bir seferde 600 milyon $ döviz götürür; rezerv ' + CW.fmt(CW.TUNE.rules.orgRes) + ' milyon $ altındaysa dosya size gelir. Özerklik ve kınama gibi siyasi maddeler her zaman size sorulur.' }, // V0.11.5
     inst: { name: 'Kurumlar arası bütçe anlaşmazlığını çöz', done: 'kurum anlaşmazlığı', note: 'Savunma ile tüketim ve bilim ile bütçe açığı anlaşmazlıkları. Yumuşama ve KGB operasyonları siyasi olduğu için yine size gelir.' },
@@ -22,13 +23,13 @@
     req: { name: 'Kredi, silah ve yardım isteklerini kabul et', unit: 'milyar ₽', done: 'ülke isteği', note: 'Para istemeyen ticaret teklifleri de imzalanır; bize muhtaç ülkelerin şartsız yakınlaşma başvuruları kabul edilir; on yıllık yenileme isteği sınıra ve dövize sığdıkça karşılanır, sığmayan ülke kendi karar verir. Savaşta müttefikimizin düşmanı olan ülke yine size sorulur.' }
   };
   var ROUT = { guns: 1, sci: 1 }; // bütçe anlaşmazlığı rutindir; öteki konular siyasi
-  var REQ = { aid: 1, credit: 1, arms: 1, tradeW: 1 }, OPT = { org: { 0: 'sübvansiyon sürsün', 1: 'dünya fiyatına geçilsin' }, inst: { 0: 'isteyen kurum haklı', 1: 'ekonomi yönetimi haklı', 2: 'uzlaşma' }, ask: { 0: 'izin ver', 1: 'bu adım olmadan sürdür' }, home: { 0: 'bakanlık seçer' }, renew: { 0: 'yardım da sürsün', 1: 'yardımsız uzat' }, rep: { 0: 'yatırım programı', 1: 'özerklik', 2: 'dil ve kültür hakları', 3: 'reddet' }, state: { 0: 'kalkınma yardımı', 1: 'burs ve kültür', 2: 'silah ve danışman', 3: 'ilişki kurma' } };
+  var REQ = { aid: 1, credit: 1, arms: 1, tradeW: 1 }, OPT = { org: { 0: 'sübvansiyon sürsün', 1: 'dünya fiyatına geçilsin' }, inst: { 0: 'isteyen kurum haklı', 1: 'ekonomi yönetimi haklı', 2: 'uzlaşma' }, plant: { 0: 'yenile', 1: 'yerli makineyle yenile', 2: 'olduğu gibi bırak' }, ask: { 0: 'izin ver', 1: 'bu adım olmadan sürdür' }, home: { 0: 'bakanlık seçer' }, renew: { 0: 'yardım da sürsün', 1: 'yardımsız uzat' }, rep: { 0: 'yatırım programı', 1: 'özerklik', 2: 'dil ve kültür hakları', 3: 'reddet' }, state: { 0: 'kalkınma yardımı', 1: 'burs ve kültür', 2: 'silah ve danışman', 3: 'ilişki kurma' } };
   // Bu dosya hangi kurala girer?
   R.of = function (d) {
     if (!d || d.critical) return null;
     if (d.kind === 'proposal') return d.prop && REQ[d.prop.kind] ? 'req' : null;
     if (d.ev === 'org_item') return d.ctx && d.ctx.k === 'energy' ? 'org' : null; if (d.ev === 'inst_dispute') return d.ctx && ROUT[d.ctx.k] ? 'inst' : null; // V0.11.5
-    return { treaty_renew: 'renew', rival_dossier: 'rival', rival_offer: 'rival', us_rival: 'rival', republic_demand: 'rep', africa_new_state: 'state', need_apply: 'req', need_renew: 'req', home_offer: 'home', order_ask: 'ask' }[d.ev] || null;
+    return { treaty_renew: 'renew', rival_dossier: 'rival', rival_offer: 'rival', us_rival: 'rival', republic_demand: 'rep', africa_new_state: 'state', need_apply: 'req', need_renew: 'req', home_offer: 'home', plant_old: 'plant', order_ask: 'ask' }[d.ev] || null;
   };
   var on = function (s) { return (s.rules && s.rules.on) || {}; };
   R.get = function (s, k) { if (k === 'rival') { var f = s.fa && s.fa.rival; return f && f.mode === 'auto' && f.all ? { i: 0, cap: f.cap } : null; } return on(s)[k] || null; };
@@ -42,7 +43,7 @@
     if (v === false || v === null) { if (k === 'rival') { f = I.fa(s).rival; f.mode = 'ask'; delete f.all; } delete z.on[k]; return CW.ok('Kural kapandı: ' + K.name + '. Bu dosyalar yeniden size gelecek.'); }
     var cap = v === true || v === undefined ? (old ? old.cap : R.def(s, k)) : +v; if (!isFinite(cap) || cap < 0) return CW.fail('Yıllık sınır sıfır ya da daha büyük olmalı');
     if (k === 'rival') { f = I.fa(s).rival; f.mode = 'auto'; f.all = 1; f.cap = cap; } else z.on[k] = { i: i === undefined ? (old ? old.i : k === 'renew' || k === 'ask' ? 1 : k === 'inst' ? 2 : 0) : i, cap: cap }; // uzatmada hazır seçim yardımsızdır
-    return CW.ok('Kural açık: ' + K.name + (k === 'renew' || k === 'ask' || k === 'org' || k === 'inst' ? ' (' + R.optName(s, k) + ')' : '') + (K.unit ? ', yılda en çok ' + CW.fmt(cap, k === 'rival' ? 0 : 1) + ' ' + K.unit : '') + '.');
+    return CW.ok('Kural açık: ' + K.name + (k === 'renew' || k === 'ask' || k === 'org' || k === 'inst' || k === 'plant' ? ' (' + R.optName(s, k) + ')' : '') + (K.unit ? ', yılda en çok ' + CW.fmt(cap, k === 'rival' ? 0 : 1) + ' ' + K.unit : '') + '.');
   };
   R.optName = function (s, k) { var o = R.get(s, k); return o && OPT[k] ? OPT[k][o.i] : k === 'req' && o && o.i === 1 ? 'reddet' : ''; };
   // Dosya kartındaki "Bundan sonra hep böyle yap": verilen cevabı kurala çevirir. Uygun değilse null.
@@ -78,6 +79,7 @@
       if (stay.length) { d.ctx.items = stay; rewrite(s, d); } else gone(s, d);
       count(s, 'ask', stay.length ? 0 : 1); log(s, d.title + ' (' + go.map(function (i) { return CW.cname(s, i.id); }).join(', ') + '): ' + OPT.ask[o.i]); CW.Orders.answer(s, { oid: d.ctx.oid, items: go }, o.i);
     },
+    plant: function (s, d, o, u) { var P = CW.Plant, x = P.get(s, d.ctx.p), c = x && o.i < 2 ? P.quote(s, x, o.i ? 'dom' : 'new').rub : 0; if (x && (u + c > o.cap + 1e-9 || Ev.options(s, d)[o.i].why)) return; var tx = d.title; if (!Ev.choose(s, d.id, x ? o.i : 0).ok) return; gone(s, d); count(s, 'plant', 1, c); log(s, tx + ': ' + OPT.plant[o.i]); },
     home: function (s, d, o, u) { var HI = CW.HomeInv, sum = 0, nm = []; HI.offers(s).forEach(function (x) { var v = HI.view(s, x); if (u + sum + v.year > o.cap + 1e-9 || !HI.start(s, x).ok) return; sum += v.year; nm.push(v.title); }); if (!nm.length && HI.offers(s).length) return; gone(s, d); count(s, 'home', 1, sum); log(s, d.title + ': ' + (nm.length ? nm.join(', ') + ' (yılda ' + rub(sum) + ')' : 'sınıra sığan öneri yok')); },
     renew: function (s, d, o) {
       var left = [], n = 0, names = [], cut = [], ends = [];

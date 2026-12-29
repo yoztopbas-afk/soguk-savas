@@ -1,21 +1,21 @@
 // V0.11.6: dünya pazarı (CW.Market). Tasarım: docs/TASARIM_0.11.md, bölüm 3 ve 16.3.
-// Dört malın dünya fiyatı (1953 = 1) arz ve talepten doğar: petrol ve gaz, metal, uranyum, tahıl.
+// Beş malın dünya fiyatı (1953 = 1) arz ve talepten doğar: petrol ve gaz, metal, kömür ve demir, uranyum, tahıl.
 // - Talep: dünya ekonomisi olağandan hızlı büyürse fiyat yükselir. Bizim büyük alımlarımız da talebi artırır.
 // - Arz: yüksek fiyat yıllar içinde yeni sahalar açtırır ve tasarruf doğurur, düşük fiyat yatırımı kurutur. Bu yüzden fiyat bir gün döner.
 // - Savaşan üretici az satar. Bizim açtığımız tesisler arzı büyütür. Petrol krizi, OPEC kararı gibi olaylar CW.World.oilTarget'ta çarpan olarak kalır.
 // - Uzun süre yüksek kalan petrol fiyatı fazla arz biriktirir; üreticiler anlaşamazsa fiyat çöker (M.glut). Bunun için ABD'nin kararı gerekmez.
-// Durum s.mkt içindedir: ws dünya ekonomisinin eğilimi, r arzın birikmiş karşılığı, p metal ve uranyum fiyatı. Aylık adım (M.month) rastgelelik kullanmaz ve tahminde de çalışır;
+// Durum s.mkt içindedir: ws dünya ekonomisinin eğilimi, r arzın birikmiş karşılığı, p metal, demir ve uranyum fiyatı. Aylık adım (M.month) rastgelelik kullanmaz ve tahminde de çalışır;
 // çöküş zarı oyunun akışını kaydırmasın diye Land.roll ile atılır. Katsayılar KALİBRASYON değerleridir (CW.TUNE.market).
 (function () {
   'use strict';
   var M = CW.Market = {}, T = function () { return CW.TUNE.market; };
-  M.NAME = { oil: 'Petrol ve gaz', metal: 'Metal', grain: 'Tahıl', uran: 'Uranyum' };
-  var KEYS = ['oil', 'metal', 'uran', 'grain'];
+  M.NAME = { oil: 'Petrol ve gaz', metal: 'Metal', iron: 'Kömür ve demir', grain: 'Tahıl', uran: 'Uranyum' };
+  var KEYS = ['oil', 'metal', 'iron', 'uran', 'grain'];
 
   M.price = function (s, k) { var e = s.econ, p = s.mkt && s.mkt.p; return k === 'oil' ? e.oilIdx || 1 : k === 'grain' ? e.grainPrice || 1 : p && p[k] || 1; };
   M.world = function (s) { return CW.sum(Object.values(s.countries), function (c) { return c.alive && c.id !== 'SU' && c.id !== 'USA' ? c.gdp : 0; }) + s.us.gdp + s.econ.gdp * 3.8; };
   M.init = function (s) {
-    if (s.mkt) return s.mkt; var t = T(), m = s.mkt = { ws: Math.log(M.world(s)) - t.norm * t.trend / 12, r: {}, p: { metal: 1, uran: 1 } };
+    if (s.mkt) return s.mkt; var t = T(), m = s.mkt = { ws: Math.log(M.world(s)) - t.norm * t.trend / 12, r: {}, p: { metal: 1, iron: 1, uran: 1 } };
     KEYS.forEach(function (k) { m.r[k] = 0; });
     if (s.t > 12) m.r.oil = CW.round(t.old * M.resp(s, 'oil'), 4); // eski kayıt: yıllardır yüksek olan fiyatın açtırdığı sahaların bir kısmı zaten var
     return m;
@@ -48,8 +48,9 @@
   M.resp = function (s, k) { return T().resp[k] * CW.clamp(Math.log(M.price(s, k)), -T().dry, 2); };
   M.month = function (s) {
     var m = M.init(s), t = T();
+    if (m.r.iron === undefined) { m.r.iron = 0; m.p.iron = 1; }
     KEYS.forEach(function (k) { m.r[k] = CW.round(m.r[k] + (M.resp(s, k) - m.r[k]) / t.lag, 5); });
-    ['metal', 'uran'].forEach(function (k) { m.p[k] = CW.round(m.p[k] + (M.target(s, k) - m.p[k]) * t.speed, 4); });
+    ['metal', 'iron', 'uran'].forEach(function (k) { m.p[k] = CW.round(m.p[k] + (M.target(s, k) - m.p[k]) * t.speed, 4); });
     m.ws = CW.round(m.ws + (Math.log(M.world(s)) - m.ws) / t.trend, 5);
   };
   // Biriken fazla arz: çöküş ihtimalinin ölçüsü
@@ -79,7 +80,7 @@
     var L = M.terms(s, k).filter(function (x) { return x[1] * d > 0.01 && WHY[x[0]][d > 0 ? 0 : 1]; }).sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); })[0];
     return L ? WHY[L[0]][d > 0 ? 0 : 1] : 'arz ve talep yeni dengesini buluyor';
   };
-  M.view = function (s) { return ['oil', 'metal', 'grain', 'uran'].filter(function (k) { return k !== 'uran' || CW.Supply.seen(s, 'uran'); }).map(function (k) { return { k: k, name: M.NAME[k], p: M.price(s, k), dir: M.dir(s, k), why: M.why(s, k) }; }); };
+  M.view = function (s) { return ['oil', 'metal', 'iron', 'grain', 'uran'].filter(function (k) { return k !== 'uran' || CW.Supply.seen(s, 'uran'); }).map(function (k) { return { k: k, name: M.NAME[k], p: M.price(s, k), dir: M.dir(s, k), why: M.why(s, k) }; }); };
 
   // ---------- Döviz gelirine alışan ekonomi ----------
   // Sanayi ve raflar son yılların ihracat gelirine göre kurulur. Gelir hızla düşerse ithal parça ve mal yetmez, üretim geçici olarak azalır; ekonomi yıllar içinde uyum sağlar.

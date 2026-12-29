@@ -2,7 +2,7 @@
 
 ## V0.11.6 — sürüyor (`v0.11.6` dalı)
 
-Birinci parça yazıldı: dünya fiyatları ve döviz şoku (`sim/market.js`). Sırada kömür, demir ve tesis eskimesi; sonra devir özeti ve borç. Ayrıntı: `docs/V0.11.6_CHANGELOG.md`.
+İki parça yazıldı: dünya fiyatları ve döviz şoku (`sim/market.js`); kömür, demir ve tesis eskimesi (`sim/plant.js`). Sırada devir özeti ve ağır borç. Ayrıntı: `docs/V0.11.6_CHANGELOG.md`.
 
 ## V0.11.5 — 29 Aralık 2026 (`main`'e birleştirildi; Release sayfası: https://github.com/yoztopbas-afk/soguk-savas/releases)
 

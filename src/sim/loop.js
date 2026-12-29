@@ -49,7 +49,7 @@
   };
   // Bütün akışlar: ortak başına { id, k, v }, kalem toplamı (milyar ₽/yıl net kazanç) ve döviz (milyon $/yıl)
   L.flows = function (s) {
-    var t = T(), D = L.deals(s), rows = [], out = { rows: rows, g: { oil: 0, metal: 0, grain: 0, mach: 0, cons: 0, uran: 0 }, fx: 0, invFx: 0 };
+    var t = T(), D = L.deals(s), rows = [], out = { rows: rows, g: { oil: 0, metal: 0, grain: 0, mach: 0, cons: 0, uran: 0, iron: 0 }, fx: 0, invFx: 0 };
     Object.keys(D).forEach(function (id) { var v = L.volume(s, id, D[id].lv, D[id].ripe); rows.push({ id: id, k: L.good(s, id), v: v, src: 'trade' }); out.fx += v * t.tradeFx; });
     L.list(s).forEach(function (i) { if (!i.id || i.st !== 'on') return; var y = L.yieldOf(s, i); if (y.goods > 0) rows.push({ id: i.id, k: i.g, v: y.goods, src: 'inv' }); out.invFx += y.fx; });
     if (CW.Needs) { var K = CW.Needs.contracts(s); Object.keys(K).forEach(function (id) { out.dealFx = (out.dealFx || 0) + K[id].usd; if (K[id].k === 'order') rows.push({ id: id, k: 'mach', v: K[id].goods === undefined ? K[id].usd : K[id].goods, src: 'inv' }); }); out.fx -= out.dealFx || 0; } // V0.11.2: zengin ortağın istediği mal sözleşmesi
@@ -71,8 +71,8 @@
   L.supply = function (s) {
     var e = s.econ, F = L.flows(s), own = { oil: e.sec.energy.out * T().oilOwn, metal: e.sec.heavy.out * T().metalOwn, grain: e.sec.agri.out }, out = {};
     var Z = e.res || {}, bal = { oil: e.energyBal || 1, grain: (e.sec.agri.out * 0.98 + F.g.grain) / Math.max(1, E.foodNeed ? E.foodNeed(s) : e.sec.agri.out), metal: 1 + F.g.metal / Math.max(1, own.metal) };
-    ['metal', 'uran'].forEach(function (k) { var z = Z[k]; if (z) { own[k] = z.own; bal[k] = z.g >= 0.02 ? 0.9 : (z.own + z.im) / Math.max(1e-6, z.need); } }); // V0.11.2: ihtiyaç hesabı sim/supply.js'te
-    ['oil', 'metal', 'grain'].concat(Z.uran ? ['uran'] : []).forEach(function (k) {
+    ['metal', 'uran', 'iron'].forEach(function (k) { var z = Z[k]; if (z) { own[k] = z.own; bal[k] = z.g >= 0.02 ? 0.9 : (z.own + z.im) / Math.max(1e-6, z.need); } }); // V0.11.2: ihtiyaç hesabı sim/supply.js'te
+    ['oil', 'metal', 'grain'].concat(Z.iron ? ['iron'] : [], Z.uran ? ['uran'] : []).forEach(function (k) {
       var by = {}; F.rows.forEach(function (r) { if (r.k === k) by[r.id] = (by[r.id] || 0) + r.v * F.k / 1000 / E.RUB_USD; });
       if (Z[k] && k !== 'grain') { by = Object.assign({}, Z[k].by); if (Z[k].buy > 0) by.pazar = Z[k].buy; }
       if (k === 'grain' && e.grainImport > 0) by.pazar = e.grainImport / 1000 / E.RUB_USD;
@@ -161,11 +161,11 @@
     if (i.id) CW.remember(s, i.id, 'SU', 'snub', -6, 'Moskova yatırımı yarıda bıraktı'); else if (i.r && CW.HomeInv) CW.HomeInv.stopped(s, i); E.computeBudget(s); return CW.ok(L.name(s, i) + ' durduruldu. Ödenen para geri gelmez.');
   };
   // Yıllık bütçe yükü (milyar ₽)
-  L.budget = function (s) { return CW.sum(L.running(s), function (i) { return i.hold ? 0 : i.perR * 12 * (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k)); }); };
+  L.budget = function (s) { return CW.sum(L.running(s), function (i) { return i.hold ? 0 : i.perR * 12 * (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k)); }) + (CW.Plant ? CW.Plant.budget(s) : 0); };
   // Yurt içi tesisin bugünkü yıllık ek üretimi (milyar ₽): kattığı sermayenin aşınmadan kalan kısmı × o sektörün bugünkü verimi
   L.homeNow = function (s, i) { var d = L.def(i), e = s.econ, K = i.dK * i.q * Math.exp(-0.045 * (s.t - i.on) / 12), per = function (x) { return CW.ALPHA * K * e.sec[x].out / Math.max(1, e.sec[x].K); }; return i.st !== 'on' ? 0 : per(d.sec) * (1 - (d.cons || 0)) + per('consumer') * (d.cons || 0); };
   // Çalışan dış tesisin yıllık getirisi (milyon $)
-  L.yieldOf = function (s, i) { var m = i.q * (i.terms ? T().badTerms : 1); var p = CW.Market && i.p0 && i.g ? 1 + CW.TUNE.market.plant * (CW.clamp(CW.Market.price(s, i.g) / i.p0, 0.3, 3) - 1) : 1; return { goods: (i.goods || 0) * m, fx: (i.fx || 0) * m * p }; }; // V0.11.6: p0: tesis açıldığı günkü dünya fiyatı; döviz getirisi fiyatla oynar
+  L.yieldOf = function (s, i) { var m = i.q * (i.terms ? T().badTerms : 1) * (CW.Plant && i.id ? CW.Plant.mult(s, i) : 1); var p = CW.Market && i.p0 && i.g ? 1 + CW.TUNE.market.plant * (CW.clamp(CW.Market.price(s, i.g) / i.p0, 0.3, 3) - 1) : 1; return { goods: (i.goods || 0) * m, fx: (i.fx || 0) * m * p }; }; // V0.11.6: p0: tesis açıldığı günkü dünya fiyatı; döviz getirisi fiyatla oynar
 
   // ---------- Aylık adım ----------
   // fc: tahmin kopyası (rastgelelik ve bildirim yok)
@@ -184,6 +184,7 @@
       if (i.st === 'on' && !i.id) { var hn = L.homeNow(s, i) / 12; i.got += hn; Y.r += hn; if (L.def(i).fxOut) { var hx = hn * 1000 * E.RUB_USD * L.def(i).fxOut; e.reserves += hx; Y.f += hx; } return; }
       if (i.st === 'on' && i.id) { if (i.p0 === undefined && i.g && CW.Market && s.mkt) i.p0 = CW.round(CW.Market.price(s, i.g), 3); var h = s.countries[i.id]; if (!h || !h.alive) { L.gone(s, i, 'ülke ortadan kalktı', fc); return; } var y = L.yieldOf(s, i); i.got += y.fx / 12; i.gotG += y.goods / 12; Y.f += y.fx / 12; Y.g += y.goods / 12; }
     });
+    if (CW.Plant) CW.Plant.month(s, fc); // V0.11.6: eskime ve yenileme
     if (fc) return;
     Y.n++; if (s.t % 12 === 0) L.yearNote(s, Y);
     if (s.t % 3 === 0) { L.debtMonth(s); L.hoardMonth(s); }
@@ -194,7 +195,7 @@
   L.yearTxt = function (Y) { return [Y.r > 0.005 ? L.rub(Y.r) + ' ek üretim' : '', Y.g > 0.5 ? L.usd(Y.g) + ' değerinde mal' : '', Y.f > 0.5 ? L.usd(Y.f) + ' döviz' : ''].filter(Boolean).join(', '); };
   L.yearNote = function (s, Y) {
     var S = s.loop, tx = L.yearTxt(Y), y = CW.year(s.t) - 1; S.yr = { n: 0, r: 0, g: 0, f: 0 }; if (!tx) return; S.last = { y: y, n: Y.n, r: CW.round(Y.r, 3), g: CW.round(Y.g, 1), f: CW.round(Y.f, 1) };
-    CW.note(s, 'economy', 'Tesislerimiz ' + y + ' yılında kazandırdı: ' + tx, (Y.n < 12 ? 'Hesap yılın son ' + Y.n + ' ayını kapsar. ' : '') + L.list(s).filter(function (i) { return i.st === 'on'; }).length + ' tesis çalışıyor. Ayrıntı Yatırımlar sekmesinde.', 'invest');
+    CW.note(s, 'economy', 'Tesislerimiz ' + y + ' yılında kazandırdı: ' + tx, (Y.n < 12 ? 'Hesap yılın son ' + Y.n + ' ayını kapsar. ' : '') + (CW.Plant ? CW.Plant.yearTxt(s) : '') + L.list(s).filter(function (i) { return i.st === 'on'; }).length + ' tesis çalışıyor. Ayrıntı Yatırımlar sekmesinde.', 'invest');
   };
   // Biten yatırımın sonucu: { name, uid, real, est, d: beklenenin ortasından farkı (oran), use, txt }
   L.result = function (s, i) {

@@ -124,7 +124,7 @@
       ['trend', 'Yeni teknoloji üretime yavaş geçiyor', Math.min(0, E.trend(s, pk))],
       ['cap', 'Yatırım, eskiyen makineleri yenilemeye yetmiyor', less / Math.max(1, K)],
       ['energy', 'Enerji üretimi ihtiyacı karşılamıyor', (e.energyCon || 1) - 1],
-      ['metal', 'Metal eksiği üretimi ve yatırımı yavaşlatıyor', R ? R.secMult(s, 'heavy') - 1 - R.goodsCut(s) : 0],
+      ['metal', R && R.slow(s, 'iron') < R.slow(s, 'metal') ? 'Kömür ve demir eksiği yatırımı yavaşlatıyor' : 'Metal eksiği üretimi ve yatırımı yavaşlatıyor', R ? R.secMult(s, 'heavy') - 1 - R.goodsCut(s) : 0],
       ['fx', 'Döviz geliri düştü: ithal parça ve mal yetmiyor', CW.Market ? -CW.Market.fxCut(s) : 0],
       ['moral', 'Halkın çalışma isteği düşük', Math.min(0, m)],
       ['harvest', 'Zayıf hasat', Math.min(0, (e.harvest || 1) - 1)]

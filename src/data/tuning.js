@@ -33,7 +33,7 @@
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     aidCut: 18, // V0.11.1: tek taraflı feshin hafıza bedeli (Diplomacy.cancel); süren yardımı küçülten imza bunun azalan paya düşen kadarını öder
-    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3, home: 3, orgRes: 2000, habit: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
+    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3, home: 3, plant: 6, orgRes: 2000, habit: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
     usn: { // V0.11.2: Washington'un ortaklarının ABD'ye ihtiyacı (sim/usneeds.js), 0–100 — KALİBRASYON
       base: 18, threat: 0.6, thMax: 30, front: 22, war: 25, riv: 0.3, rivMax: 20, samePact: 10, market: 22, marketTo: 0.75, embargo: 25, size: 0.02, sizeMax: 12, auto: 14, sec: 12, near: 14, noteGdp: 80, su: 0.25, pact: 8, weary: 12,
       on: 34, off: 24, leave: 15, up: 1.5, down: 0.8, wait: 18, stay: 60, leaveP: 0.35, away: 180, pay: 1.2, payMax: 500, payK: 14, payLen: 96, payGap: 144, trustLoose: 8
@@ -115,24 +115,32 @@
     moral: { mid: 50, calm: 5, up: 25, down: 25, months: 36, prodUp: 0.08, prodDown: 0.03, tfp: 0.003, sci: 0.12, ctl: 8 }, // V0.11.3: çalışma isteği (Society.moral*): nötr memnuniyet, uçlara uzaklık, birikme süresi (ay), üretim payı, yıllık verim, bilim, kontrol puanı — KALİBRASYON
     usoil: { share: 0.6, months: 84 }, // V0.11.2: ABD'nin pahalı petrole uyumu: en çok bu payı, ortalama bu sürede (Moskova'nın petrol baskısındaki 0,6 tavanıyla aynı) — KALİBRASYON
     market: { // V0.11.6: dünya pazarı (sim/market.js) — KALİBRASYON
-      norm: 0.04, trend: 96, boomMax: 0.35, dem: { oil: 1, metal: 1, uran: 0.6, grain: 0.5 }, // dünya ekonomisinin olağan büyümesi; eğilimin yumuşatma süresi (ay); talebin fiyata etkisi
-      share: { oil: { SAU: 0.17, IRN: 0.11, IRQ: 0.07, KWT: 0.07, VEN: 0.1, LBY: 0.06, DZA: 0.03, NGA: 0.05, IDN: 0.03, MEX: 0.05, AGO: 0.02, ROU: 0.01 }, metal: { CHL: 0.15, ZMB: 0.08, COD: 0.08, ZAF: 0.1, GIN: 0.05, TUR: 0.02, CUB: 0.03, PNG: 0.02 }, grain: { CAN: 0.18, AUS: 0.12, ARG: 0.1, FRA: 0.1 }, uran: { CAN: 0.25, NER: 0.08, NAM: 0.08 } }, // üreticinin dünya ticaretindeki payı
+      norm: 0.04, trend: 96, boomMax: 0.35, dem: { oil: 1, metal: 1, iron: 1.1, uran: 0.6, grain: 0.5 }, // dünya ekonomisinin olağan büyümesi; eğilimin yumuşatma süresi (ay); talebin fiyata etkisi
+      share: { oil: { SAU: 0.17, IRN: 0.11, IRQ: 0.07, KWT: 0.07, VEN: 0.1, LBY: 0.06, DZA: 0.03, NGA: 0.05, IDN: 0.03, MEX: 0.05, AGO: 0.02, ROU: 0.01 }, metal: { CHL: 0.15, ZMB: 0.08, COD: 0.08, ZAF: 0.1, GIN: 0.05, TUR: 0.02, CUB: 0.03, PNG: 0.02 }, grain: { CAN: 0.18, AUS: 0.12, ARG: 0.1, FRA: 0.1 }, uran: { CAN: 0.25, NER: 0.08, NAM: 0.08 }, iron: { AUS: 0.2, BRA: 0.15, CAN: 0.1, BRD: 0.12, POL: 0.1, IND: 0.04, CHN: 0.03 } }, // üreticinin dünya ticaretindeki payı
       warCut: 0.4, war: 1.6, // savaşan üreticinin pazardan çekilen payı; fiyata etkisi
-      resp: { oil: 0.75, metal: 0.8, uran: 0.8, grain: 0.8 }, lag: 72, dry: 0.4, old: 0.5, // fiyata verilen uzun vadeli karşılık (yeni saha + tasarruf), gecikmesi (ay), düşük fiyatta alt sınır, eski kayıtta birikmiş payı
-      size: { metal: 4500, uran: 300, grain: 3000 }, grow: 0.04, buy: 0.5, buyMax: 0.35, ours: 0.6, oursMax: 0.4, tech: 0.05, arms: 0.25, speed: 0.04, lo: 0.5, hi: 3,
+      resp: { oil: 0.75, metal: 0.8, iron: 0.9, uran: 0.8, grain: 0.8 }, lag: 72, dry: 0.4, old: 0.5, // fiyata verilen uzun vadeli karşılık (yeni saha + tasarruf), gecikmesi (ay), düşük fiyatta alt sınır, eski kayıtta birikmiş payı
+      size: { metal: 4500, iron: 5000, uran: 300, grain: 3000 }, grow: 0.04, buy: 0.5, buyMax: 0.35, ours: 0.6, oursMax: 0.4, tech: 0.05, arms: 0.25, speed: 0.04, lo: 0.5, hi: 3,
       glut: 0.38, crashP: 0.014, crashFrom: 1.4, crashGap: 144, crashWar: 0.05, // fazla arz eşiği, aylık çöküş ihtimali, en düşük fiyat, iki çöküş arası (ay)
       plant: 0.7, // dış tesisin döviz getirisinin fiyata bağlı payı
       hab: 54, habSlack: 0.04, habKeep: 0.6, habMonths: 24, habK: 0.9, habFree: 0.01, habMax: 0.09, noteAt: 0.012 // gelire alışma süresi (ay), sayılmayan küçük düşüş, rezervin güvenlik payı ve harcanma süresi, üretime etkisi ve tavanı
+    },
+    plant: { // V0.11.6: tesis eskimesi (sim/plant.js) — KALİBRASYON
+      from: 15, rate: 0.05, min: 0.25, longLife: 2, spread: 8, last: 20, // tam verimli yıl, sonra yıllık kayıp, taban; baraj ve liman ömrü; eski kayıtta eskimenin yayıldığı yıl; yenilemenin yazılan ömrü
+      auto: 17, share: 0.013, keep: 0.6, debt: 0.6, // bakanlığın yenileme yaşı; yıllık yük tavanı (ekonomi payı); rezerv ve borç sınırı
+      cost: 0.75, months: 8, up: 1.1, half: 0.5, domCost: 1.1, domMonths: 16, domUp: 0.85, domLife: 0.75, // bedel (konulan paranın payı), süre, yenilenince verim, çalışma sırasında verim; yerli makine
+      bigShare: 0.05, bigMin: 60, gap: 18, sell: 0.6, sellBond: 5, // büyük tesis: getirideki pay ve en az getiri (milyon $); iki dosya arası (ay); satış bedeli, bağ
+      acc: 0.0015, accMax: 0.01, accWear: 0.6, accGap: 36, accCut: 0.7
     },
     supply: { // V0.11.2: büyüyen sanayi mal ister (sim/supply.js), milyar ₽/yıl — KALİBRASYON
       heavy: 0.04, defense: 0.03, elec: 0.0055, thrift: 0.014, // metal: ağır sanayi, savunma, elektronik (tüketim sanayisi × bilgisayar düzeyi) payı; yıllık tasarruf
       metalOwn: 2.1, kaz: 0.25, deplete: 0.02, metalTrade: 0.5, machPay: 0.8, // yerli metal, 1953 (ağır sanayi sermayesiyle büyür); Kazakistan payı; yatakların yıllık fakirleşmesi; ticaretle gelen malın metal payı; karşılığında ağır sanayiden eksilen makine
       plant: 0.06, plantGrow: 0.08, plantMax: 4, arms: 0.04, uranOwn: 0.05, uranSeen: 0.02, uranTrade: 0.04, uranBloc: { DDR: 0.04, CSK: 0.015 }, uranEnergy: 0.5,
+      ironHeavy: 0.05, ironInfra: 0.03, ironThrift: 0.014, ironBuild: 0.1, ironOwn: 1.2, ironLag: 36, ironUkr: 0.5, ironKursk: 0.2, ironKaz: 0.12, ironTrade: 0.25, ironBloc: 0.12, ironTight: 0.97, // V0.11.6 kömür ve demir: ağır sanayi, altyapı ve inşaat payı, yıllık tasarruf; yerli üretimin ihtiyaca oranı ve gecikmesi (ay), Ukrayna payı, Kursk'un ondan aldığı, Kazakistan payı; ticaretle gelen pay, Polonya kömürü; seçeneğin göründüğü sınır
       buy: 0.11, price: 1.2, // bakanlığın olağan alımı: ihtiyacın payı; dünya fiyatı çarpanı
       months: 12, slack: 0.01, slowK: 2, slowMax: 0.3, elecSlow: 0.5, build: 0.14, paceK: 2.2, paceMax: 0.6, shelfK: 0.25, shelfMax: 0.06, // eksiğin yumuşatma süresi; yatırım verimine etkisi ve tavanı; otomasyona yansıyan payı; süren inşaatın metal payı, inşaat gecikmesi ve tavanı, raflara etkisi ve tavanı
       tradeTrust: -20, // karttaki ticaret önerisi için en az güven (altında şartlar zaten kötüleşir); anlaşmayı ülke kendisi kabul etmelidir
       homeAim: 0.75, homeMax: 3, homeLate: 0.5, // yerli tesis eksiğin bu payını hedefler (yarısı ile tamamı arası); olağan büyüklüğün en çok katı; en büyük tesiste sürenin uzaması
-      big: { metal: 0.04, grain: 0.06, uran: 0.08 }, lost: 0.03 // kartın açıldığı eksik; tedarikçi kaybı sayılan pay
+      big: { metal: 0.04, iron: 0.05, grain: 0.06, uran: 0.08 }, lost: 0.03 // kartın açıldığı eksik; tedarikçi kaybı sayılan pay
     },
     fx: {
       energyMkt0: 820,     // V0.10.2: dünya enerji pazarının Sovyet satışını emme ölçeği, 1953 (taban fiyatla milyon $/ay). Sınır satılan MİKTARDADIR:
