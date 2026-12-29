@@ -1,6 +1,8 @@
-# Durum (STATUS) — V0.11.5 (dalda), V0.11.4 (yayında)
+# Durum (STATUS) — V0.11.5
 
-## V0.11.5 — 28 Aralık 2026 (`v0.11.5` dalında; birleştirilmedi, etiket ve Release yok)
+## V0.11.5 — 29 Aralık 2026 (`main`'e birleştirildi; Release sayfası: https://github.com/yoztopbas-afk/soguk-savas/releases)
+
+Son tur: bizi geçen ortağa somut karşılık pahalı ve erteleyici, dengeleme bedeli büyüklükle artar. 2002 kaydı son kodla ölçüldü, üç cevap da duruma göre anlamlı (changelog, son tur). Test: birim 602/602, bantlar 21/21 ve 21/21 (koşu [52314234214](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52314234214)). Yayın notu: [YAYIN_V0.11.5.md](YAYIN_V0.11.5.md). Sıradaki: V0.11.6.
 
 İkinci tur: ortak istekleri kendi sırasında, büyüklükten doğan hırs, Çin'de Mao sonrası reform ve genel büyüme yavaşlaması, iç savaşta erken silah, ödenebilir karşı teklif. Test: birim 599/599, bantlar 21/21 ve 21/21, arayüz 110/110 (koşu [52304187383](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52304187383)). 2002'de Çin, altı tohumda ABD'nin %41–76'sı. Açık: 2002, 1984 ve 1977 kayıtları bu sürümle ölçülmedi; kendiliğinden çıkan iç savaşta bölünme hâlâ görülmedi.
 
