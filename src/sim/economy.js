@@ -126,6 +126,7 @@
       ['energy', 'Enerji üretimi ihtiyacı karşılamıyor', (e.energyCon || 1) - 1],
       ['metal', R && R.slow(s, 'iron') < R.slow(s, 'metal') ? 'Kömür ve demir eksiği yatırımı yavaşlatıyor' : 'Metal eksiği üretimi ve yatırımı yavaşlatıyor', R ? R.secMult(s, 'heavy') - 1 - R.goodsCut(s) : 0],
       ['fx', 'Döviz geliri düştü: ithal parça ve mal yetmiyor', CW.Market ? -CW.Market.fxCut(s) : 0],
+      ['debt', 'Ağır borç yatırımın parasını çekiyor', -(e.debtDrag || 0)],
       ['moral', 'Halkın çalışma isteği düşük', Math.min(0, m)],
       ['harvest', 'Zayıf hasat', Math.min(0, (e.harvest || 1) - 1)]
     ]);
@@ -362,7 +363,8 @@
     var entInv = 0.18 * (out.energy + out.heavy + out.consumer) * (1 - [0.8, 0.6, 0.45, 0.3][L.planning]) + 0.03 * out.agri;
     var stateInv = P.invest * e.gdp * (B.cut ? 0.85 : 1);
     var progInv = (CW.Supply ? CW.Supply.pace(s) : 1) * CW.sum(e.programs, function (p) { return p.inv || 0; });
-    var totInv = stateInv + entInv; e.totInv = totInv + progInv + (funded?CW.sum(Object.values(funded)):0);
+    e.debtDrag = CW.round((e.debtDrag || 0) + (E.debtTarget(s) - (e.debtDrag || 0)) / CW.TUNE.debt.months, 5); if (e.debtDrag < 1e-4) e.debtDrag = 0; // V0.11.6: ağır borç yatırımın parasını çeker
+    var totInv = (stateInv + entInv) * (off.debt ? 1 : 1 - e.debtDrag); e.totInv = totInv + progInv + (funded?CW.sum(Object.values(funded)):0);
     var ieff = CW.clamp(0.85 + 0.1 * eff - 0.05 * (L.planning === 0 ? 1 : 0), 0.6, 1.1);
     var wsh = CW.sum(S, function (k) { return e.inv[k]; });
     var apInv = (e.apPaid !== undefined ? e.apPaid : (e.autoProg || 0)) * e.gdp, AP = { housing: 0.5, consumer: 0.3, social: 0.2 };
@@ -505,6 +507,11 @@
     if (!room) tr -= 0.004; // kıtlık varsa indirim geri alınır
     e.autoProg = CW.clamp(ap, 0, 0.05); e.taxRelief = CW.clamp(tr, 0, 0.4);
   };
+  // V0.11.6: ağır iç borç. Devlet tahvili, işletmelerin ve bakanlıkların yatırıma ayıracağı parayı çeker; yeni projenin finansmanı da pahalılaşır.
+  // Eşiğin altında etkisi yoktur; etki yavaş birikir ve borç azaldıkça yavaş söner. Yatırım projesi (Loop) kesilmez: verimli yatırım borç yükünü hafifletebilir.
+  E.debtRatio = function (s) { var e = s.econ; return (e.domDebt || 0) / Math.max(1, e.gdp * e.P); };
+  E.debtTarget = function (s) { var t = CW.TUNE.debt; return CW.clamp((E.debtRatio(s) - t.knee) * t.k, 0, t.max); };
+  E.debtCost = function (s) { var t = CW.TUNE.debt; return 1 + CW.clamp((E.debtRatio(s) - t.knee) * t.cost, 0, t.costMax); }; // yeni projenin bedel çarpanı
   E.domRate = function (s) { var e = s.econ; return e.policy.rate + 0.01 + 0.05 * Math.max(0, e.domDebt / (e.gdp * e.P) - 0.25) + 0.5 * Math.max(0, e.inflY || 0); };
   E.extRate = function (s, lender) {
     var e = s.econ, ex = Math.max(1, e.trade.exp || 1);

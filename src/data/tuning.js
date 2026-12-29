@@ -124,6 +124,7 @@
       plant: 0.7, // dış tesisin döviz getirisinin fiyata bağlı payı
       hab: 54, habSlack: 0.04, habKeep: 0.6, habMonths: 24, habK: 0.9, habFree: 0.01, habMax: 0.09, noteAt: 0.012 // gelire alışma süresi (ay), sayılmayan küçük düşüş, rezervin güvenlik payı ve harcanma süresi, üretime etkisi ve tavanı
     },
+    debt: { knee: 0.4, k: 0.3, max: 0.3, months: 24, cost: 0.25, costMax: 0.25 }, // V0.11.6: ağır iç borç: eşik (ekonomi payı), yatırımdan çektiği pay, tavanı, yerleşme süresi (ay); yeni projenin pahalanması — KALİBRASYON
     plant: { // V0.11.6: tesis eskimesi (sim/plant.js) — KALİBRASYON
       from: 15, rate: 0.05, min: 0.25, longLife: 2, spread: 8, last: 20, // tam verimli yıl, sonra yıllık kayıp, taban; baraj ve liman ömrü; eski kayıtta eskimenin yayıldığı yıl; yenilemenin yazılan ömrü
       auto: 17, share: 0.013, keep: 0.6, debt: 0.6, // bakanlığın yenileme yaşı; yıllık yük tavanı (ekonomi payı); rezerv ve borç sınırı
@@ -314,7 +315,7 @@
       congMax: 14, congHalf: 36, congHold: 0.5, congCost: 0.6, // kongrenin en yüksek ağırlığı, yarı ömrü (ay), çizgiyi tutma payı, gideri (milyar ₽)
       schHalf: 48, schCost: 0.15, wingCost: 0.4 }, // kadro eğitiminin yarı ömrü; eğitim (ülke büyüklüğüyle artar) ve yakın kanat gideri (milyar ₽)
     // --- V0.10.3: kadro politikası ve liderin mirası (heritage.js) — KALİBRASYON ---
-    heritage: { wLine: 10, fillShock: 1.5, skillGap: 0.5, temp: 8, half: 60, opAt: 0.32, // sadık kadroda çizgi yakınlığının ağırlığı; her atamada öteki hiziplerin kırgınlığı; yetenekli kadroda adaylar arası farkın daralması; halef şansının keskinliği; tutumun yarı ömrü (ay); veliaht dosyasını açan ret ihtimali
+    heritage: { wLine: 10, fillShock: 1.5, skillGap: 0.5, temp: 8, half: 60, opAt: 0.32, worry: 0.35, open: 0.1, // sadık kadroda çizgi yakınlığının ağırlığı; her atamada öteki hiziplerin kırgınlığı; yetenekli kadroda adaylar arası farkın daralması; halef şansının keskinliği; tutumun yarı ömrü (ay); veliaht dosyasını açan ret ihtimali; devir özetinde kaygı eşiği ve reform yanlısı sayılan görüş
       r0: 0.02, rView: 0.5, rBad: 0.22, rAmb: 0.18, rCadre: 0.55, rCong: 0.12, rMin: 0.03, rMinAmb: 0.12, rMax: 0.85, // çizgiyi reddetme ihtimali: görüş farkı, kötü durum, hırs; kadro ve kongre düşürür; taban ve tavan
       k0: 0.7, kView: 0.55, kCadre: 0.5, kBad: 0.2, // reddetmeyen liderin çizgiyi aynen sürdürme payı
       keep: 5, fix: 6, reject: 12 }, // tutumun çizgi hesabına kattığı puan

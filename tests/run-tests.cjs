@@ -3878,6 +3878,24 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     var P = CW.Plant, mk = function (cap) { var s = lp(7, 24); s.decisions = []; s.econ.reserves = 9000; var i = tes(s, { on: s.t - 18 * 12 }), c = CW.Forecast.clone(s); P.month(c, true); CW.Rules.set(s, 'plant', cap, 0); P.month(s); var n = s.decisions.length; CW.Rules.month(s); return { fc: c.decisions.length, n: n, left: s.decisions.length, rw: !!i.rw }; }, a = mk(50), b = mk(0.1);
     return { ok: a.fc === 0 && a.n === 1 && a.left === 0 && a.rw && b.left === 1 && !b.rw };
   });
+  // V0.11.6 üçüncü parça: ağır borç ve devir özeti
+  T('V0.11.6 ağır borç: %40 altında etkisi yok; üstünde yatırımın parasını yavaşça çeker, borç kapanınca söner, yeni projeyi pahalılaştırır', function () {
+    var E = CW.Economy, mk = function (r, n) { var s = lp(7, 3), e = s.econ, k = []; for (var i = 0; i < n; i++) { e.debt = e.debt.filter(function (d) { return d.kind !== 'dom'; }); E.addDomestic(s, e.gdp * e.P * r, 'deneme', 240); e.domDebt = e.gdp * e.P * r; s.t++; E.month(s); k.push(e.debtDrag); } return { s: s, k: k, g: e.gdp }; };
+    var a = mk(0.35, 60), b = mk(1.2, 60), q = function (x) { return CW.Loop.quote(x.s, 'factory').rub / x.s.econ.gdp; }, e = b.s.econ, d0 = e.debtDrag; e.debt = []; e.domDebt = 0; for (var i = 0; i < 60; i++) { b.s.t++; E.month(b.s); }
+    return { ok: a.k.every(function (x) { return x === 0; }) && b.k[0] < 0.02 && d0 > 0.2 && d0 <= CW.TUNE.debt.max && b.g < a.g * 0.99 && b.g > a.g * 0.9 && q(a) > 0 && e.debtDrag < d0 * 0.2 && E.brakes(mk(1.2, 30).s).some(function (x) { return x[0] === 'debt' && x[2] < -0.1; }), info: 'kesinti ilk ay %' + (b.k[0] * 100).toFixed(1) + ', beş yılda %' + (d0 * 100).toFixed(1) + '; millî gelir ' + a.g.toFixed(0) + ' / ' + b.g.toFixed(0) };
+  });
+  T('V0.11.6 ağır borç: proje bedeli çarpanı teklif ile başlatmada aynıdır', function () {
+    var s = lp(7, 3), e = s.econ, q0 = CW.Loop.quote(s, 'rail').rub; e.domDebt = e.gdp * e.P * 0.9; var q1 = CW.Loop.quote(s, 'rail').rub, r = CW.Loop.start(s, 'rail'), i = CW.Loop.running(s).slice(-1)[0];
+    return { ok: r.ok && Math.abs(q1 / q0 - CW.Economy.debtCost(s)) < 1e-9 && q1 / q0 > 1.1 && Math.abs(i.perR * i.months - q1) < 1e-6, info: 'çarpan ' + (q1 / q0).toFixed(3) };
+  });
+  T('V0.11.6 devir özeti: lider değişince bir kez hazırlanır; borç, yatırım ve bağımlılığı yazar; okumak durumu değiştirmez', function () {
+    var H = CW.Heritage, s = lp(7, 24), none = !s.devir, c = CW.Politics.successionCandidates(s)[0].c; CW.Politics.setLeader(s, c.id, 'emekli'); var x = s.devir, j = JSON.stringify(s), R = H.handover(s), v = H.says(s, c, R), same = JSON.stringify(s) === j; H.seen(s);
+    return { ok: none && !!x && x.id === c.id && !!x.prev && same && !s.devir && ['debt', 'plant', 'dep'].every(function (k) { return R.some(function (r) { return r.k === k && r.txt.length > 20 && !/NaN|undefined/.test(r.txt) && r.bad >= 0 && r.bad <= 1; }); }) && v.txt.length > 10, info: R.map(function (r) { return r.txt; }).join(' / ').slice(0, 300) };
+  });
+  T('V0.11.6 devir özeti: tepki en ağır kaleme ve liderin görüşüne göre değişir, sağlam ülkede kaygı yazmaz', function () {
+    var H = CW.Heritage, s = lp(7, 24), c = CW.leader(s), S = function (k, r) { c.reform = r; return H.says(s, c, [{ k: 'debt', name: 'a', bad: k === 'debt' ? 0.9 : 0 }, { k: 'dep', name: 'b', bad: k === 'dep' ? 0.9 : 0 }]); }, a = S('debt', -0.6), b = S('debt', 0.6), d = S('dep', 0.6), o = S('', 0);
+    return { ok: a.k === 'debt' && b.k === 'debt' && a.txt !== b.txt && d.k === 'dep' && o.k === 'ok' && !/kaygılı/.test(o.why) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

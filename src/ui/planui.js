@@ -122,7 +122,7 @@
   // Kadro politikası ve tek gösterge (sim/heritage.js)
   U.cadreBlock = function (s) {
     var Hr = CW.Heritage; if (!Hr) return ''; var k = Hr.cadre(s), O = Hr.outlook(s);
-    return '<div class="card small" id="cadreCard"><div class="row"><b>Kadro politikası</b> ' + ['loyal', 'skill', 'even'].map(function (x) { return U.btn(Hr.CADRE[x].n, 'cadre', { v: x }, k === x ? 'Geçerli ayar' : null, 'sm' + (k === x ? '' : ' sec')); }).join(' ') + '</div><div class="muted">' + E(Hr.CADRE[k].d) + ' Elle yaptığınız atamalara karışmaz.</div>' +
+    return '<div class="card small" id="cadreCard"><div class="row"><b>Kadro politikası</b> ' + ['loyal', 'skill', 'even'].map(function (x) { return U.btn(Hr.CADRE[x].n, 'cadre', { v: x }, k === x ? 'Geçerli ayar' : null, 'sm' + (k === x ? '' : ' sec')); }).join(' ') + '</div><div class="muted">' + E(Hr.CADRE[k].d) + ' Elle yaptığınız atamalara karışmaz. ' + U.btn('Bugün devredilse ne kalır?', 'handover', {}, null, 'sm sec') + '</div>' +
       (O ? '<div style="margin-top:4px"><b class="' + (O.pct >= 0.6 ? 'pos' : O.pct < 0.4 ? 'neg' : '') + '">Çizginin devamı: ' + pct(O.pct) + '.</b> En güçlü halef: ' + E(O.heir.name) + (O.why.length ? ' <span class="muted">(' + E(O.why.join('; ')) + ')</span>' : '') + '</div>' : '') + '</div>';
   };
   U.H.cadre = function (el) { U.res(CW.Heritage.setCadre(U.s, el.dataset.v)); };
