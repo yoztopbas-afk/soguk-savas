@@ -127,7 +127,7 @@
   };
 
   // --- Ortak yardımcılar ---
-  CW.hist = function (s, text, imp, cat) { s.history.push({ t: s.t, text: text, imp: imp || 1, cat: cat || 'world' }); if (s.leaders && s.leaders.length && imp >= 2) s.leaders[s.leaders.length - 1].log.push({ t: s.t, text: text }); };
+  CW.hist = function (s, text, imp, cat) { text = CW.neg(text); s.history.push({ t: s.t, text: text, imp: imp || 1, cat: cat || 'world' }); if (s.leaders && s.leaders.length && imp >= 2) s.leaders[s.leaders.length - 1].log.push({ t: s.t, text: text }); };
   // V0.9: ortadan kalkan bir ülke kuruluş üyeliklerinden hemen düşer (ölü üye kalmaz)
   // V0.9: küresel gerilim 0–100 aralığında tutulur (eskiden olaylar 300'e kadar çıkarabiliyordu)
   // V0.9: sömürge desteği azalan getiriyle doyar (0…1); tıklama sayısı sınırsız etki üretmez
@@ -135,7 +135,7 @@
   CW.tens = function (s, d) { s.tension = CW.clamp((s.tension || 0) + (+d || 0), 0, 100); };
   CW.countryGone = function (s, id) { Object.keys(s.orgs || {}).forEach(function (k) { var o = s.orgs[k]; if (o.members && o.members.indexOf(id) >= 0) o.members = o.members.filter(function (m) { return m !== id; }); }); if (CW.Diplomacy && CW.Diplomacy.endTreaty) (s.treaties || []).forEach(function (t) { if (t.status === 'active' && t.parties.indexOf(id) >= 0) CW.Diplomacy.endTreaty(s, t, 'broken'); }); };
   CW.note = function (s, kind, title, text, link, critical) {
-    var n = { id: CW.uid(s, 'n'), t: s.t, kind: kind, title: title, text: text || '', link: link || null, read: false, critical: !!critical };
+    var n = { id: CW.uid(s, 'n'), t: s.t, kind: kind, title: CW.neg(title), text: CW.neg(text) || '', link: link || null, read: false, critical: !!critical };
     s.notes.unshift(n); if (s.notes.length > 250) s.notes.length = 250; return n;
   };
   CW.news = function (s, text, persp, imp, cat) {

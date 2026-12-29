@@ -3896,6 +3896,8 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     var H = CW.Heritage, s = lp(7, 24), c = CW.leader(s), S = function (k, r) { c.reform = r; return H.says(s, c, [{ k: 'debt', name: 'a', bad: k === 'debt' ? 0.9 : 0 }, { k: 'dep', name: 'b', bad: k === 'dep' ? 0.9 : 0 }]); }, a = S('debt', -0.6), b = S('debt', 0.6), d = S('dep', 0.6), o = S('', 0);
     return { ok: a.k === 'debt' && b.k === 'debt' && a.txt !== b.txt && d.k === 'dep' && o.k === 'ok' && !/kaygılı/.test(o.why) };
   });
+  T('V0.11.6 eksi yüzde bildirimde ve tarihte "−%0,5" yazılır', function () { var s = lp(7, 2); CW.note(s, 'economy', 'x', 'tarım %-0,5, tüketim %3'); CW.hist(s, 'hedef %-1,0', 1); return { ok: s.notes[0].text === 'tarım −%0,5, tüketim %3' && s.history[s.history.length - 1].text === 'hedef −%1,0' }; });
+  T('V0.11.6 kömür ve demir: Ukrayna geç dönemde ayrılsa da açık doğar, ama erken dönemden hafiftir', function () { var K = CW.Supply, f = function (t) { var s = lp(7, 24); s.t = t; s.reps.UKR.status = 'gone'; return K.own(s, 'iron') / K.need(s, 'iron'); }, a = f(48), b = f(400); return { ok: a < b && b < 0.85, info: a.toFixed(2) + ' / ' + b.toFixed(2) }; });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

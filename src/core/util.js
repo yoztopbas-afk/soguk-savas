@@ -32,6 +32,7 @@ var CW = (typeof CW !== 'undefined') ? CW : {};
   var NF = {};
   CW.fmt = function (v, d) { if (v === undefined || v === null || isNaN(v)) return '—'; d = d || 0; var f = NF[d] || (NF[d] = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d })); return f.format(Number(v)); };
   CW.pct = function (v, d) { return (v >= 0 ? '' : '−') + CW.fmt(Math.abs(v * 100), d === undefined ? 1 : d) + '%'; };
+  CW.neg = function (t) { return typeof t === 'string' ? t.replace(/%-(?=\d)/g, '−%') : t; }; // V0.11.6: eksi yüzde "%-0,5" değil "−%0,5" yazılır
   CW.sgn = function (v, d) { return (v >= 0 ? '+' : '−') + CW.fmt(Math.abs(v), d || 0); };
   CW.uid = function (s, p) { s.uid = (s.uid || 0) + 1; return (p || 'x') + s.uid; };
   CW.esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
