@@ -33,10 +33,30 @@
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     aidCut: 18, // V0.11.1: tek taraflı feshin hafıza bedeli (Diplomacy.cancel); süren yardımı küçülten imza bunun azalan paya düşen kadarını öder
-    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3, home: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
+    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3, home: 3, orgRes: 2000, habit: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
     usn: { // V0.11.2: Washington'un ortaklarının ABD'ye ihtiyacı (sim/usneeds.js), 0–100 — KALİBRASYON
       base: 18, threat: 0.6, thMax: 30, front: 22, war: 25, riv: 0.3, rivMax: 20, samePact: 10, market: 22, marketTo: 0.75, embargo: 25, size: 0.02, sizeMax: 12, auto: 14, sec: 12, near: 14, noteGdp: 80, su: 0.25, pact: 8, weary: 12,
       on: 34, off: 24, leave: 15, up: 1.5, down: 0.8, wait: 18, stay: 60, leaveP: 0.35, away: 180, pay: 1.2, payMax: 500, payK: 14, payLen: 96, payGap: 144, trustLoose: 8
+    },
+    hot: { at: 0.05, norm: 0.045, free: 84, half: 120, relAt: 0.1, relK: 0.8, relMin: 0.4 }, // V0.11.5: hızlı büyümenin yavaşlaması (World.cool): hızlı sayılan büyüme, inilen olağan hız, ilk hızlı aylar, fazlalığın yarılanma süresi (ay), gelir ABD'ye yaklaştıkça azalma — KALİBRASYON
+    prt: { // V0.11.5: güçlenen ortak (sim/partner.js) — KALİBRASYON
+      eco: 0.6, from: 0.5, ecoMin: 0.2, // büyüklük oranında ekonominin payı (kalanı güç puanı); isteğin başladığı oran; bakılacak en küçük ekonomi
+      sizeK: 25, sizeMax: 40, growK: 10, growMax: 15, lead: 14, auto: 10, ind: 5, sov: 20, // iten kalemler
+      trust: 0.35, trustMax: 30, trustLow: 12, need: 0.35, tie: 0.35, tieMax: 14, dep: 0.15, plant: 3, kept: 4, // tutan kalemler
+      ambK: 1.5, ambMax: 1, leadMax: 1.4, // büyüklüğün doğurduğu önderlik isteği
+      gripAt: 0.8, gripK: 0.6, gripMin: 0.35, deepAt: 50, deepK: 0.6, // bizi geçen ülkede ihtiyacın ve anlaşmaların tutma gücü; 50'nin üstündeki güven ayrıca tutar
+      on: 10, up0: 3, upK: 0.3, upMax: 9, sig: 50, old: 45, regrow: 1.25, regrowBig: 1.08, tollA: 0.02, tollK: 0.035, tollMax: 0.12, tollRes: 0.5, tollRoom: 0.6, tollM: 60, balBig: 0.8, balGdp: 0.01, /* bizi geçen ülke: konuyu yeniden açan büyüme; karşılığın yıllık ek bedeli (ihracat geliri + rezervin yarısı içinden pay, ekonomisi bizi geçtikçe artar), rezervin kaldırabileceği pay, süre (ay); Dengele çarpanı ve GSYH tavanı */ gap: 9, warn: 12, again: 96, load: 5, // load: isteğin yıllık tempoda tuttuğu ek yer; istek eşiği; üç aylık birikim (100'de gelir); işaretin geldiği birikim; eski kayıtta başlangıç tavanı; kapanan konuyu yeniden açan büyüme; iki istek arası, haberden sonra ve aynı ülkede en az ay
+      stay: 0.95, stayK: 0.009, grant: 10, pres: 2, sweet: 6, market: 6, marketUS: 4, // kalma ihtimali; tanımanın ve karşılığın güven etkisi
+      small: 0.4, fol: 25, folMin: 2, pull: 2, pullTie: 4, bal: 8, balOwn: 4, balK: 0.0012, balMin: 0.3, balMax: 3, // çevresi: küçük komşu, bağlı sayılan güven, yıllık çekim; dengelemenin karşılığı ve gideri (milyar ₽)
+      usK: 40, usMax: 16, usEq: 8 // ABD'nin güçlü ortağı: ihtiyacı düşüren kalem; eşit sayılan ortağın pakttan ayrılma eşiği bu kadar düşer
+    },
+    riv: { // V0.11.5: bölgesel rekabetler (sim/rivalry.js) — KALİBRASYON
+      nation: 80, from: 30, go: 100, old0: 60, weight: 2, rest: 24, again: 60, know: 20, shift: 0.1, // bölünmüş uluslar sayılmaz; birikimin başladığı düşmanlık; dosya eşiği; eski kayıtta başlangıç tavanı; dosyanın yıllık tempoda fazladan yeri (rutin dosyalar bekler, toplam artmaz); iki dosya ve aynı ikili arası en az ay; dengenin kayması
+      old: 0.06, zone: 1, mil: 0.8, even: 0.8, camps: 1.5, pact: 4, // üç aylık kalemler
+      gain: 8, loss: 6, lossClose: 4, heat: 6, arm: 0.06, aidK: 0.004, aidMin: 0.2, aidMax: 3, us: 6, usMin: -40, refuse: -30, // taraf tutmak
+      med: 0.35, medTr: 0.003, medH: 0.004, medSide: 0.15, calm: 25, medGain: 5, medPres: 2, // arabuluculuk
+      armFrom: 40, armAdd: 1, armMax: 3, armK: 2.5, loseAt: 0.45, // armK: kaybeden tarafa verilen silahın cephedeki etkisi; loseAt: bu payın altındaki taraf kaybediyor sayılır
+      // iç savaşta rakibe karşı silah desteği: en çok silah ve ikmal, birlik göndermez
     },
     needs: { // V0.11.2: kim kime muhtaç (sim/needs.js), 0–100 — KALİBRASYON
       on: 35, off: 25, up: 5, down: 1.5, gap: 6, // muhtaç sayılma ve ihtiyacın bitme eşiği; aylık artış ve azalış; haberden sonra en az ay
@@ -147,6 +167,7 @@
     uspres: { voteK: 0.2, voteMin: 0.505, voteMax: 0.6, again: 0.04 }, // oy payı = 0,5 + (iktidar partisinin kazanma şansı − 0,5) × voteK; yeniden seçilenin onay artışı
     // --- V0.10.2: Washington'ın ortaklarımıza teklifleri (influence.js, usstrat.js). KALİBRASYON ---
     rival: {
+      costAt: 100, costPow: 0.4, // V0.11.5: karşı teklif bedeli bu ekonomiye (milyar $) kadar doğrusal, üstünde yavaş artar
       ctrK: 0.7,           // aynı ülkeye tekrarlanan karşı teklifin etkisi: 1 / (1 + ctrK × son teklifler)
       ctrMonths: 48,       // önceki tekliflerin etkisi bu sürede unutulur (üstel)
       askGap: 12,          // toplu dosya en çok bu kadar ayda bir gelir

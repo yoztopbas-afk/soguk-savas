@@ -1,8 +1,16 @@
-# Durum (STATUS) — V0.11.4 (yayına hazır)
+# Durum (STATUS) — V0.11.5
 
-## V0.11.4 — 28 Aralık 2026 (yayın onaylandı)
+## V0.11.5 — 29 Aralık 2026 (`main`'e birleştirildi; Release sayfası: https://github.com/yoztopbas-afk/soguk-savas/releases)
 
-Yayın notu: [YAYIN_V0.11.4.md](YAYIN_V0.11.4.md).
+Son tur: bizi geçen ortağa somut karşılık pahalı ve erteleyici, dengeleme bedeli büyüklükle artar. 2002 kaydı son kodla ölçüldü, üç cevap da duruma göre anlamlı (changelog, son tur). Test: birim 602/602, bantlar 21/21 ve 21/21 (koşu [52314234214](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52314234214)). Yayın notu: [YAYIN_V0.11.5.md](YAYIN_V0.11.5.md). Sıradaki: V0.11.6.
+
+İkinci tur: ortak istekleri kendi sırasında, büyüklükten doğan hırs, Çin'de Mao sonrası reform ve genel büyüme yavaşlaması, iç savaşta erken silah, ödenebilir karşı teklif. Test: birim 599/599, bantlar 21/21 ve 21/21, arayüz 110/110 (koşu [52304187383](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52304187383)). 2002'de Çin, altı tohumda ABD'nin %41–76'sı. Açık: 2002, 1984 ve 1977 kayıtları bu sürümle ölçülmedi; kendiliğinden çıkan iç savaşta bölünme hâlâ görülmedi.
+
+İlk tur: güçlenen ortak (`sim/partner.js`), bölgesel rekabetler (`sim/rivalry.js`), iki yeni kalıcı kural. Test: birim 591/591, bantlar 21/21 ve 21/21, arayüz 110/110 (koşu [52290258570](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52290258570)). Açık: oyuncu karışmadan bölünme ölçümde hiç olmadı; 2002 kaydı son kodla yeniden ölçülmedi. Çin'in hızlı büyümesinin nedeni yazıldı, büyüme değiştirilmedi. Ayrıntı ve tablolar: [V0.11.5_CHANGELOG.md](V0.11.5_CHANGELOG.md).
+
+## V0.11.4 — 28 Aralık 2026 (`main`'de; yayımlandı, [Release v0.11.4](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.4))
+
+[PR 15](https://github.com/yoztopbas-afk/soguk-savas/pull/15), etiket `v0.11.4` → `959c019`. `main` testleri: 573/573, bantlar 21/21 ve 21/21, arayüz 108/108 (koşu [52274361504](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52274361504)). HTML sha256: `e3cbcae91281a4038470e62f78319fc5f10b649e541d3bd533204148939bea1e`. Yayın notu: [YAYIN_V0.11.4.md](YAYIN_V0.11.4.md).
 
 Tahmin, durgunluk dosyası ve V0.11.3'ten kalan hatalar: tahminde reform yerleşir; durgunluk hesabı parçalarla yürür (tarayıcıda en uzun duraklama 36 ms); karşı atak net kazancı sayar; yatırımda yer önce seçilir; bekleyen yasaların yükü tam. Test: 573/573, bantlar 21/21 ve 21/21, arayüz 108/108 (koşu [52271086950](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52271086950)). Yalnız ölçüm: eski Stalinist bot 1987 ve 1996'da çöküyor, tarımı ve rafları yöneten sertlik yanlısı bot iki tohumda da 2006'ya ulaşıyor.
 

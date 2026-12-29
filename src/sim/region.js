@@ -93,7 +93,8 @@
   R.kin = function (s, X, mov, gov) { return X.gov === 'communist' && mov.gov === 'communist' ? CW.TUNE.land.ic.yakin + Math.max(0, -CW.Ties.trust(s, X.id, gov)) / 25 : 0; };
   R.ext = function (s, w, ratio) {
     w.ext = w.ext || {};
-    var cands = R.POWERS.concat(Object.keys((s.rpow || {}).reg || {})).filter(function (id, i, a) { return a.indexOf(id) === i && real(s, id) && w.a.indexOf(id) < 0 && w.b.indexOf(id) < 0; });
+    var arms = CW.Rivalry ? CW.Rivalry.arms(s, w) : {}, core = R.POWERS.concat(Object.keys((s.rpow || {}).reg || {})); // V0.11.5: iç savaşta rakipler ve güçlü ortaklar da silah verebilir
+    var cands = core.concat(Object.keys(arms), w.type === 'civil' ? Object.keys(w.ext) : []).filter(function (id, i, a) { return a.indexOf(id) === i && real(s, id) && w.a.indexOf(id) < 0 && w.b.indexOf(id) < 0; });
     cands.forEach(function (id) {
       var X = s.countries[id], best = 0, side = 0, kin = 0;
       [1, -1].forEach(function (sd) {
@@ -101,6 +102,7 @@
         var v = 0;
         mine.forEach(function (m) { if (!s.countries[m] || m === 'SU' || m === 'USA') return; if (sd > 0 && m === w.insurgent && !real(s, m)) v += kin = R.kin(s, X, s.countries[m], w.b[0]); v += CW.Ties.trust(s, id, m) / 25 + (CW.Diplomacy.hasGuarantee && CW.Diplomacy.hasGuarantee(s, id, m) ? 2 : 0) + (CW.Ties.get(s, id, m) ? CW.Ties.get(s, id, m).trade / 40 : 0) + (s.colonies[m] && s.colonies[m].owner === id ? 3 : 0); });
         them.forEach(function (m) { v += (s.pairs[pk(id, m)] || 0) / 30; });
+        if (arms[id] && arms[id].side === sd) v = Math.max(v, arms[id].v);
         if (w.colTerr && s.colonies[w.colTerr] && s.colonies[w.colTerr].owner === id) v -= 10; // kendi sömürge savaşı ayrı
         if (v > best) { best = v; side = sd; }
       });
@@ -110,16 +112,20 @@
       var tgt = Math.round(CW.clamp(best * near - busy * 1.5 - wwv * 2 + exp + (w.suSide && w.suLevel >= 5 && id !== 'CHN' ? -1 : 0), 0, 5)); // nükleer tırmanma riski: SSCB doğrudan varsa çekinir
       if (tgt >= 5 && X.mil < 20) tgt = 4;
       if (kin && side > 0) tgt = Math.min(tgt, CW.TUNE.land.ic.yakinMax);
+      var civ = w.type === 'civil' && !!CW.Rivalry, los = civ && side && CW.Rivalry.losing(w, side); // V0.11.5: iç savaşta karar baştan verilir, kaybeden tarafa her ay ulaşır
+      if (los && tgt > 0) tgt = Math.max(tgt, Math.min(CW.TUNE.riv.armMax, tgt + 1));
+      if (civ && core.indexOf(id) < 0) tgt = Math.min(tgt, CW.TUNE.riv.armMax);
       var cur = w.ext[id] || { side: 0, lvl: 0 };
       if (!tgt && !cur.lvl) return;
       if (!side && cur.lvl) { cur.lvl = Math.max(0, cur.lvl - 1); if (!cur.lvl) delete w.ext[id]; else w.ext[id] = cur; return; }
       if (cur.side && cur.side !== side && cur.lvl) { cur.lvl = Math.max(0, cur.lvl - 1); if (!cur.lvl) delete w.ext[id]; else w.ext[id] = cur; return; }
-      if (s.t % 3 === 0 && tgt !== cur.lvl) { cur.lvl += Math.sign(tgt - cur.lvl); cur.side = side; w.ext[id] = cur; if (cur.lvl === 5) CW.hist(s, CW.cname(s, id) + ' ' + CW.ek(w.name, 'e') + ' sınırlı askerî müdahalede bulundu.', 2, 'military'); }
+      if (civ && w.months <= 1 && tgt > cur.lvl) { cur.lvl = Math.min(tgt, CW.TUNE.riv.armMax); cur.side = side; w.ext[id] = cur; return; }
+      if ((s.t % 3 === 0 || los && tgt > cur.lvl) && tgt !== cur.lvl) { cur.lvl += Math.sign(tgt - cur.lvl); cur.side = side; w.ext[id] = cur; if (cur.lvl === 5) CW.hist(s, CW.cname(s, id) + ' ' + CW.ek(w.name, 'e') + ' sınırlı askerî müdahalede bulundu.', 2, 'military'); }
       if (cur.lvl === 0) delete w.ext[id];
     });
   };
   R.warsOf = function (s, id) { var n = 0; s.wars.forEach(function (w) { if (w.active && (w.a.indexOf(id) >= 0 || w.b.indexOf(id) >= 0 || (w.ext && w.ext[id] && w.ext[id].lvl >= 4))) n++; }); return n; };
-  R.extStrength = function (s, w, side) { var st = 0; Object.keys(w.ext || {}).forEach(function (id) { var e = w.ext[id], X = s.countries[id]; if (X && e.side === side) st += CW.Military.POWER[e.lvl] * X.mil / 100; }); return st; };
+  R.extStrength = function (s, w, side) { var st = 0; Object.keys(w.ext || {}).forEach(function (id) { var e = w.ext[id], X = s.countries[id]; if (X && e.side === side) st += CW.Military.POWER[e.lvl] * X.mil / 100 * (e.lvl <= 3 && CW.Rivalry && CW.Rivalry.losing(w, side) ? CW.TUNE.riv.armK : 1); }); return st; };
 
   // ---------- Savaş deneyimi (§11.3) ----------
   R.expMod = function (s, id) { var v = (s.wexp || {})[id] || 0; return CW.clamp(v, -2, 1.5); };

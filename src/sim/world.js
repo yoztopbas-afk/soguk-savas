@@ -174,6 +174,10 @@
   // ---------- Hafif ülke modelleri ----------
   var BASEG = { europe: 0.045, asia: 0.04, mideast: 0.045, africa: 0.03, americas: 0.04, oceania: 0.035 };
   var POPG = { europe: 0.008, asia: 0.022, mideast: 0.028, africa: 0.025, americas: 0.022, oceania: 0.018 };
+  // V0.11.5: Çin'de piyasa reformu Mao hayattayken başlamaz; öteki ülkelerde sınır yok
+  W.canReform = function (s, c) { return c.id !== 'CHN' || !!s.flags.maoDead || !/Mao/.test(c.leader || ''); };
+  // V0.11.5: hızlı büyüme yıllar geçtikçe ve kişi başı gelir ABD'ye yaklaştıkça olağan hıza iner (her ülke için aynı). c.hot: hızlı büyüyerek geçen ay
+  W.cool = function (c, g, rel) { var t = CW.TUNE.hot; if (g <= t.norm) return g; return t.norm + (g - t.norm) * Math.pow(0.5, Math.max(0, (c.hot || 0) - t.free) / t.half) * CW.clamp(1 - Math.max(0, rel - t.relAt) * t.relK, t.relMin, 1); };
   W.countries = function (s) {
     var w = s.world, yr = CW.year(s.t);
     Object.values(s.countries).forEach(function (c) {
@@ -187,7 +191,7 @@
       if (CW.Polity && c.pol) { // V0.9 (§13.3): yatırım ortamı, eğitim, borç ve reformlar güç odaklarından ve yönetimden
         var bz = CW.Polity.get(c, 'biz'), rf = CW.Polity.get(c, 'reform'), mid = CW.Polity.get(c, 'mid');
         g += (bz && c.pol.coal.indexOf('biz') >= 0 ? 0.004 : 0) + (rf && c.pol.coal.indexOf('reform') >= 0 ? (c.gov === 'communist' ? 0.006 : 0.003) : 0) + (mid ? mid.sup * 0.01 : 0) - Math.min(0.01, (c.debt || 0) / Math.max(1, c.gdp) * 0.02) - (c.flags.unSanction && s.t - c.flags.unSanction < 24 ? 0.005 : 0);
-        if (c.id === 'CHN' && !c.flags.reformed && rf && c.pol.coal.indexOf('reform') >= 0 && rf.inst > 0.45 && CW.year(s.t) > 1965 && CW.chance(s, 0.01)) c.flags.reformed = s.t; // reformcular güçlenirse piyasa reformu
+        if (c.id === 'CHN' && !c.flags.reformed && rf && c.pol.coal.indexOf('reform') >= 0 && rf.inst > 0.45 && CW.year(s.t) > 1965 && CW.chance(s, 0.01) && W.canReform(s, c)) c.flags.reformed = s.t; // reformcular güçlenirse piyasa reformu
       }
       g += w.cycle * 0.6 + (c.stab - 0.6) * 0.04 + Math.min(0.015, (c.aidSU + c.aidUS) / Math.max(1, c.gdp) * 0.5) - c.warDamage * 0.1 + (c.recon > 0 ? 0.02 : 0);
       g += Math.min(0.006, 0.002 * s.treaties.filter(function (t) { return t.status === 'active' && t.parties.indexOf(c.id) >= 0; }).length);
@@ -195,9 +199,11 @@
       if (c.flags.embargo_USA) g -= 0.01;
       // V0.4: yakınsama — sınıra (ABD'nin kişi başı gelirine) yaklaştıkça büyüme yavaşlar; yoksul ama istikrarsız ülkeler yakalayamaz
       var US = s.countries.USA, pcU = s.us.gdp / Math.max(1, US ? US.pop : 160), rel = (c.gdp / Math.max(0.1, c.pop)) / pcU;
+      if (c.hot === undefined && s.t > 120 && c.g > CW.TUNE.hot.at) c.hot = c.flags.reformed ? Math.min(300, s.t - c.flags.reformed) : 60; // eski kayıt: bugünkü büyüklük değişmez, geçmiş hızlı yıllar sayılır
+      g = W.cool(c, g, rel);
       g = Math.min(g, 0.018 + 0.07 * Math.max(0, 1 - rel) * CW.clamp(c.stab / 0.6, 0.4, 1.1));
       if (rel > 1.05) g = Math.min(g, 0.015);
-      c.g = c.g + (g - c.g) * 0.1;
+      c.g = c.g + (g - c.g) * 0.1; if (c.g > CW.TUNE.hot.at) c.hot = (c.hot || 0) + 1; else if (c.hot) { c.hot--; if (!c.hot) delete c.hot; }
       c.gdp *= 1 + c.g / 12; c.pop *= 1 + (POPG[c.region] || 0.015) / 12;
       c.warDamage *= 0.97; if (c.recon) c.recon--;
       var milT = Math.sqrt(c.gdp) * (0.6 + (s.rel[c.id] ? s.rel[c.id].SU.threat / 60 : 0)) + (c.milAid || 0) + (c.foreignMilAid || 0);
@@ -220,7 +226,7 @@
       // Hükümet değişikliği
       if (c.stab < 0.3 && CW.chance(s, 0.015 + (0.3 - c.stab) * 0.08)) W.govChange(s, c);
       // Sosyalist reform (bağımsız karar)
-      if (c.gov === 'communist' && !c.flags.reformed && yr > 1960 && c.suStatus !== 'satellite' && CW.chance(s, 0.0015 * (c.id === 'CHN' && s.flags.maoDead ? 15 : 1))) {
+      if (c.gov === 'communist' && !c.flags.reformed && yr > 1960 && c.suStatus !== 'satellite' && CW.chance(s, 0.0015 * (c.id === 'CHN' && W.canReform(s, c) ? 15 : 1)) && W.canReform(s, c)) {
         c.flags.reformed = s.t; CW.news(s, c.name + ' kapsamlı ekonomik reformlara başladı', { su: c.name + ' sosyalist inşada yeni yöntemler deniyor.', west: c.name + ' piyasa mekanizmalarına kapı aralıyor.', nam: c.name + ' kendi kalkınma yolunu arıyor.' }, 2);
       }
     });

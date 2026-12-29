@@ -40,11 +40,11 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 573 test (V0.11.4), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/run-tests.cjs          # 602 test (V0.11.5), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
 node tests/history.cjs            # 21 tarih bandı (GitHub'da 5,7,11 ve 3,21,33); herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
-python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (108 kontrol), JS hatası olmamalı
+python3 tests/ui-smoke.py         # Playwright: arayüz duman testi (110 kontrol), JS hatası olmamalı
 python3 tests/ui-harita.py        # V0.11 harita: tıklama, küre, adlar, talep çerçevesi, yedek harita, görüntüler (41 kontrol)
 ```
 Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi başarılı diye raporlama.
@@ -102,6 +102,7 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.10.3.1 ithalat: ithal tüketim malının satışı yalnız fazla para `TUNE.fx.cashKnee` üstündeyken para çeker; ücret artışının bedeli bununla sıfırlanmaz (testi var).
 - V0.10.3.1 çizgi hızı `Ln.speed`: yalnız yasalar başka çizgiyi belirgin farkla gösterirken artar; liderin tutumu ya da kongre tek başına hızlandırmaz.
 - Test ve ölçüm kullanıcının bilgisayarında çalıştırılmaz: güncelleme bitince bir kez GitHub Actions'ta. Commit mesajında `[olcum]` yalnız ölçer, `[kampanya]` testlerle birlikte 24 kampanyayı ve raf ölçümünü çalıştırır.
+- V0.11.5: kullanıcının bilgisayarında hiçbir test ya da simülasyon çalıştırılmaz, kısa yoklamalar da GitHub'da koşar. Hareketli blok ölçümü commit mesajında `[ortak]` ile.
 - V0.10.4 büyük anlar `CW.Moments` (`sim/moments.js`, `s.mom`, `TUNE.mom`): her an bir kez, yılda en çok bir sahne, uzayda yalnız dünyada ilk olunca. Katkı başarı ayında verilir, sahneye bağlı değildir. Hedef, ceza ya da karar eklenmez. Zaten ödül veren başarıya aynı ödül ikinci kez yazılmaz (`had` satırı). Gerçek tarih kaynaktan doğrulanır; geç kalan oyuncu önde gösterilmez. Rafların sade cümlesi yalnız `Moments.shelf`'ten gelir.
 - V0.10.5 görünüm: renkler yalnız `styles.css` başındaki değişkenlerden gelir; üstüne ikinci tema katmanı yazılmaz. Metin kontrastı en az 4,5; sarımsı zemin, altın renk, gölge yok. Büyük an sahnesi eski gazete renklerini `#scene.mom` içinde saklar. Görünüm değişince `tests/ui-tema.py` üç çözünürlükte koşulur (commit mesajında `[arayuz]`).
 - V0.10.5 üst çubuk `ui/topbar.js`: yalnız okur; ek bilgi değerin yanında, işaret her zaman yazılır. Döviz tahmini `Forecast.nextRes` (ortak `F.step` çekirdeği ve KGB gideri), ay, politika, rezerv ya da etkin anlaşma maddesi değişince hesaplanır; çizimde yeni tahmin çalıştırılmaz. Dökümler `Advisor.breakdown` içindedir.
@@ -122,6 +123,11 @@ Yüzlerce kampanya simülasyonu çalıştırma. Çalıştırmadığın testi ba�
 - V0.11.4 raflar: ithal tüketim malı rafa yalnız `Economy.consShelf` ile çıkar (depo `e.consStk`). Döviz alımın yapıldığı ayda bir kez ödenir; toplam mal korunur.
 - V0.11.4 iç savaş: yeni kurulan hareketin (`REB_`, `MUJ_`) `Ties` ilişkisi yoktur; ona destek kararı `Region.kin` ile verilir. Bölünme ölçümü `tools/measure-split.cjs`.
 - V0.11.4 toprak ölçümü `tools/measure-land.cjs` (oynayışlar `tools/land-plays.cjs`); commit mesajında `[toprak]` V0.11.3 ile karşılaştırır.
+- V0.11.5 güçlenen ortak `CW.Partner` (`sim/partner.js`, `s.blocs.prt`, `TUNE.prt`): ülke listesi yazılmaz; iten ve tutan her etki `P.parts` içinde adlı kalemdir. İstekler `Bloc.KINDS` türüdür (`equal`, `centre`, `market`, `own: 1`) ama kendi sırasında yürür: birikim `s.blocs.prt[ülke].v`, açık istek `s.blocs.pc`, geçmiş `s.blocs.plog`, dosya `bl_ask`, açılış `P.open`. Aynı anda tek ortak isteği, blok kriziyle aynı ay gelmez. Önderlik isteği yalnız `P.lead` ile (hedef + büyüklük) okunur. Reddetmeye ceza eklenmez, uzaklaşma yalnız `Needs.drop` ile sebebi yazılarak olur. Etki ağırlığı her yerde `Influence.wt` ve `Victory.wt` ile okunur, ham `suStatus` tablosuyla değil. Çin'in eski zinciri (`P.oldChain`) varken eşitlik isteği buradan açılmaz.
+- V0.11.5 bölgesel rekabetler `CW.Rivalry` (`sim/rivalry.js`, `s.riv`, `TUNE.riv`): çiftler yalnız `Region.AGENDA`'dan gelir. Dosya bağımız yoksa ya da yıl yoğunsa açılmaz; aynı ikili yalnız `V.changed` bir neden bulursa döner. Yazılan ve uygulanan etki aynı `V.plan` hesabından gelir. İç savaşta silah desteği `V.arms` ile `Region.ext`'e girer, en çok 3. düzey; `TUNE.land.ic` eşikleri gevşetilmez.
+- V0.11.5 büyüme: hızlı büyümenin yavaşlaması yalnız `World.cool` (`c.hot`, `TUNE.hot`) ile, her ülke için aynı kuralla yapılır; ülkeye özel fren eklenmez, kayıttaki büyüklük küçültülmez. Çin'de reform `World.canReform` olmadan başlamaz. Ölçüm: `tools/measure-growth.cjs`.
+- V0.11.5 karşı teklif bedeli yalnız `Influence.counterCost`; yetki seçeneği `Influence.fit` ile sınıra sığanı karşılar, sığmayanı sorar. İç savaşta kaybeden taraf `Rivalry.losing` ile bulunur.
+- V0.11.5 kurallar: `org` (yalnız petrol fiyatı) ve `inst` (yalnız bütçe anlaşmazlığı); siyasi konu eklenmez. Aynı cevap sayacı `Rules.answered` yalnız arayüzden çağrılır, kural kendiliğinden açılmaz.
 - V0.11 ülke adları ekran kartında çizilir (`ui/mapglyph.js` harf dokusu, `mapgl.js` harf tamponu): 2D canvas'a harf harf yazı eklenmez, tampon yalnız sahiplik ya da ad değişince kurulur. Ticaret hattı yalnız `live` ve bozulmamış maddeden, from/to arasında (`MapLogic.flows`); uzaktan en çok 12.
 - V0.11 harita boştayken çizim yapmaz; ay geçişinde yalnız renk ve gerekiyorsa el değiştiren toprağın adı yenilenir. Harita değişince `tests/ui-harita.py` koşulur; kare hızı GitHub'da ölçülmez. V0.11.1'de kullanıcının bilgisayarında "Harita hız testi" ile ölçüldü: adlar açık ortalama 60, en yavaş 59; adlar kapalı 60 ve 60 kare/sn (1140×788, AMD Radeon Graphics, D3D11); hedef 55/45. Harita çizimi değişirse bu değerlerle karşılaştırılır.
 - V0.11.1 tekrarı azaltan araçlar (`sim/orders.js`, `ui/ordersui.js`): `CW.Orders` yeni kural koymaz; yalnız `Dp.act`, `Dp.propose`, `Dp.proposeStatus` ile, aynı bedelle çalışır, rastgelelik kullanmaz. Yetki dışı adımlar `O.askFor` içindedir. `CW.Pace` yalnız okur: yeni önemli gelişme türü `Pace.why` içine eklenir. Kuruluş gerekçesi `Dp.orgWhy`, karar hesabı `Dp.orgUtility` ile aynı kalmalı (testi var). Hamle sınırı ya da bekleme eklenmez.

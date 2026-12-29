@@ -78,7 +78,7 @@
     c.eco = CW.clamp((c.eco || 0) * 0.5 + T.eco * 0.5 + (gov === 'communist' ? 0.3 : 0), -1, 1);
     c.sov = CW.clamp((c.sov || 0.5) * 0.7 + T.sov * 0.3, 0.05, 0.98);
     c.leader = inner ? (lead === 'reform' ? 'Reformcu parti yönetimi' : lead === 'nat' || lead === 'reg' ? 'Milliyetçi parti yönetimi' : lead === 'cadre' ? 'Radikal parti yönetimi' : 'Yeni parti yönetimi') : c.suStatus === 'satellite' && gov === 'communist' && old === 'communist' ? 'Reformcu-milliyetçi parti yönetimi' : LEADER[gov] || 'Yeni yönetim';
-    if (inner && lead === 'reform' && c.flags && !c.flags.reformed) c.flags.reformed = s.t;
+    if (inner && lead === 'reform' && c.flags && !c.flags.reformed && CW.World.canReform(s, c)) c.flags.reformed = s.t;
     c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0) + T.pole * 35; c.relBase.USA = (c.relBase.USA || 0) - T.pole * 35;
     if (c.suStatus === 'satellite' && gov !== 'communist') { if (CW.Needs) CW.Needs.mark(s, c, 'sosyalist yönetim devrildi'); c.suStatus = 'none'; }
     if (c.suStatus === 'satellite' && old === 'communist' && gov === 'communist') c.relBase.SU -= 40;
