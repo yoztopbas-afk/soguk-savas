@@ -4147,6 +4147,34 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const x = duz(a), y = duz(n), fark = Object.keys(x).filter(k => ['notes', 'news'].indexOf(k) < 0 && JSON.stringify(x[k]) !== JSON.stringify(y[k])), M = q => Object.keys(n.countries).filter(id => n.countries[id].alive && CW.Names.match(n, id, q)).join();
     return { ok: n.countries.GHA.name === 'Gana' && n.countries.TZA.name === 'Tanzanya' && n.countries.BFA.name === 'Yukarı Volta' && !fark.length && M('altın sahil') === 'GHA' && M('gana') === 'GHA' && M('TANGANİKA') === 'TZA' && M('bamako') === 'MLI' && M('moskova olmayan') === '', info: 'farklı alan: ' + fark.join() + ' / ' + [M('altın sahil'), M('gana'), M('TANGANİKA'), M('bamako')].join(';') };
   });
+  // ---------- V0.12 ateşkes teklifi ----------
+  const atesSavas = (seed, f) => { // 55. ay: cephe bizde, rakibin morali 34, hedef rejim değişikliği
+    const s = lp(seed), M = CW.Military; s.decisions = []; s.crisis = null; s.flags.winY = null; s.countries.PAK.bases = ['USA']; const w = M.startWar(s, 'SU', 'PAK', { goal: 'regime', name: 'Sovyet–Pakistan Savaşı', ctrl0: 0.8 });
+    ['TUR', 'GBR'].forEach(x => { if (w.b.indexOf(x) < 0) w.b.push(x); }); s.decisions = []; s.crisis = null; w.months = 55; w.moraleA = 1; w.moraleB = 0.34; w.ratio = 0.62; w.cas.su = 40; s.us.weariness = 0.28; if (f) f(s, w); return { s, w, M };
+  };
+  T('V0.12 ateşkes: teklif dosyayla gelir; sebep, moral, bölge, ordu oranı ve kayıp yazar; her seçenek yazdığını yapar', () => {
+    const { s, w, M } = atesSavas(1270), q = { stale: true, tired: false, ratio: 0.62, pos: M.position(w) }; M.peaceRoll(s, w, false, q); const d = s.decisions.find(x => x.ev === 'peace_offer'), j = JSON.stringify(s), O = CW.Events.options(s, d), saf = j === JSON.stringify(s);
+    const yazi = /cephe uzun süredir/.test(d.text) && /Pakistan 34/.test(d.text) && /%80/.test(d.text) && /Ordu oranı: bizim lehimize 1,6/.test(d.text) && /Sovyet 40/.test(d.text) && /hükümeti yerinde kalır/.test(O[0].now) && /Toprak almayız/.test(O[0].now) && O[1].t.indexOf('%' + CW.fmt(M.termOdds(s, w) * 100)) > 0;
+    const red = CW.deep(s), rw = red.wars.find(x => x.id === w.id); CW.Events.choose(red, d.id, 2); for (let i = 0; i < 20; i++) M.peaceRoll(red, rw, false, q); const tek = rw.active && !red.decisions.length; rw.moraleB -= 0.2; M.peaceRoll(red, rw, false, q); const yine = red.decisions.length === 1;
+    const kab = CW.deep(s), kw = kab.wars.find(x => x.id === w.id); CW.Events.choose(kab, d.id, 0); const bitti = !kw.active && kw.result === 'ceasefire' && kab.countries.PAK.suStatus !== 'satellite';
+    let ev = 0, hay = 0, dogru = true; for (let k = 1; k <= 24; k++) { const z = CW.deep(s); z.rng = k * 7919; const zw = z.wars.find(x => x.id === w.id); CW.Events.choose(z, d.id, 1); const P = z.countries.PAK; if (zw.active) hay++; else { ev++; if (!CW.Diplomacy.neutral(P) || P.bases.length || M.usProtects(z, 'PAK') || CW.isMember(z, 'SEATO', 'PAK') || CW.isMember(z, 'CENTO', 'PAK')) dogru = false; } }
+    const defa = CW.Events.defaultIdx(s, d), zayif = CW.deep(w); zayif.moraleB = 0.9; const p1 = M.termOdds(s, w), p2 = M.termOdds(s, zayif);
+    return { ok: saf && yazi && tek && yine && bitti && ev > 0 && hay > 0 && dogru && defa === 2 && p2 < p1, info: d.text.slice(0, 420) + ' | ' + O[1].t.slice(-28) + ' | ' + O[1].why + ' | ' + [saf, yazi, tek, yine, bitti, ev, hay, dogru, defa].join() };
+  });
+  T('V0.12 ateşkes: SSCB\'nin savaşı oyuncu seçmeden ateşkesle bitmez; ABD yorulunca çekilir, asıl rakip kalır; kaydet-aç aynı sonucu verir', () => {
+    let ates = 0, dosya = 0, cik = 0, kal = true, ayni = true; for (let k = 0; k < 8; k++) {
+      const { s, w, M } = atesSavas(1271 + k, (x, y) => { y.terr.forEach(t => { t.ctrl = 0.5; }); y.moraleA = y.moraleB = 0.44; x.us.weariness = 0.9; }); s.flags.winY = null; let z = null;
+      const adim = q => { const x = q.wars.find(a => a.id === w.id); q.t++; x.moraleA = x.moraleB = 0.44; x.terr.forEach(t => { t.ctrl = 0.5; }); M.month(q); q.crisis = null; return x; };
+      for (let i = 0; i < 60; i++) { const x = adim(s); if (z) adim(z); if (i === 20) z = CW.Save.deserialize(CW.Save.serialize(s)).state; s.decisions.concat(z ? z.decisions : []).filter(d => d.ev === 'peace_offer').length && dosya++; [s, z].forEach(q => { if (q) { q.decisions = []; q.flags.winY = null; } }); if (x.result === 'ceasefire') ates++; if (!x.active) break; }
+      if (w.b.indexOf('USA') < 0) { cik++; if (w.b[0] !== 'PAK' || w.b.indexOf('GBR') >= 0 && w.usGone === undefined) kal = false; } const zw = z && z.wars.find(a => a.id === w.id); if (z && (z.rng !== s.rng || JSON.stringify(zw) !== JSON.stringify(w))) ayni = false;
+    }
+    return { ok: ates === 0 && dosya > 0 && cik >= 6 && kal && ayni, info: [ates, dosya, cik, kal, ayni].join() };
+  });
+  T('V0.12 ateşkes: süren kriz teklife karışmaz; başka ülkelerin savaşında açıkça kazanan taraf ateşkesi kabul etmez, dengedeki savaş biter', () => {
+    const { s, w, M } = atesSavas(1290); M.crisisCheck(s, 'direct_PAK'); s.decisions = []; const q = { ratio: 0.62, pos: 0.8, stale: true }; M.peaceRoll(s, w, false, q); M.peaceRoll(s, w, true, q); const kriz = !!s.crisis && w.active && w.b.indexOf('USA') >= 0 && !s.decisions.some(d => d.ev === 'peace_offer');
+    const u = (pos, r, a, b) => { const z = lp(1291); const x = M.startWar(z, 'EGY', 'ISR', { ctrl0: pos, noDec: 1 }); x.moraleA = a; x.moraleB = b; M.peaceRoll(z, x, false, { ratio: r, pos }); return x.active; };
+    return { ok: kriz && u(0.8, 0.6, 0.7, 0.4) && u(0.2, 0.4, 0.4, 0.7) && !u(0.5, 0.5, 0.5, 0.5) && !u(0.8, 0.6, 0.4, 0.38), info: 'kriz: ' + kriz };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

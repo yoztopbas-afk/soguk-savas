@@ -32,5 +32,22 @@ M.dosya = seed => {
   let ay = 0; for (; ay < 360 && s.phase === 'play'; ay++) { k = D[ay < 180 ? 0 : 1]; cevap(s); P.baris(ay + 1); CW.Turn.advanceMonth(s, cevap); isle(); }
   const top = o => Object.values(o).reduce((a, b) => a + b, 0); console.log(JSON.stringify({ surum: CW.VERSION, tohum: +seed, ay, son: CW.dateStr(s.t), rezerv: Math.round(s.econ.reserves), donem: D.map(d => ({ elle: top(d.el), kuralla: d.kural, acilan: d.acilan, turler: Object.fromEntries(Object.entries(d.el).sort((a, b) => b[1] - a[1]).slice(0, 14)) })) }));
 };
+// 40 yıl: ülkeler arası savaşların sayısı, süresi, sonucu; SSCB'nin savaşları ayrı; dosya sayısı. Oyuncu: pasif ya da toprak (savaş açan)
+M.savas = (seed, oyun) => {
+  const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), play = require('./land-plays.cjs')(CW, s)[oyun], AP = require(R + '/tests/autoplay.cjs'); let dosya = 0, teklif = 0, abd = 0, ay = 0; const gor = new Set();
+  const say = () => s.decisions.forEach(d => { if (gor.has(d.id)) return; gor.add(d.id); dosya++; if (d.ev === 'peace_offer') teklif++; }), dec = x => { say(); AP.autoDecide(CW, x); };
+  for (; ay < 480 && s.phase === 'play'; ay++) { dec(s); if (play) play(ay + 1); CW.Turn.advanceMonth(s, dec); }
+  s.history.forEach(h => { if (/^ABD .* çekildi: Amerikan halkı/.test(h.text)) abd++; });
+  const W = s.wars.filter(w => w.type === 'interstate' && !w.insurgent), oz = L => { const b = L.filter(w => !w.active), son = {}; b.forEach(w => { son[w.result] = (son[w.result] || 0) + 1; }); return { sayi: L.length, suren: L.length - b.length, sure: b.length ? Math.round(b.reduce((a, w) => a + w.months, 0) / b.length * 10) / 10 : 0, A: son.A || 0, B: son.B || 0, ates: son.ceasefire || 0 }; };
+  const biz = w => w.a.includes('SU') || w.b.includes('SU'); console.log(JSON.stringify({ tohum: +seed, oyun, ay, bitis: s.over ? String(s.over.type || s.over.id || JSON.stringify(s.over)).slice(0, 40) : '', dosya, teklif, abdCekildi: abd, oteki: oz(W.filter(w => !biz(w))), biz: oz(W.filter(biz)) }));
+};
+// Uzun koşu: verilen yıla kadar oynanmış durumdan 10 yıl daha; bekçi açık, bozuk sayı aranır, kaydet-aç aynı sonucu vermeli
+M.uzun = (yil, seed, oyun) => {
+  const AP = require(R + '/tests/autoplay.cjs'); CW.Guard.test = true; CW.Guard.reset(); const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), dec = x => AP.autoDecide(CW, x), P = require('./land-plays.cjs')(CW, s)[oyun]; let g = 0;
+  while (s.phase === 'play' && CW.year(s.t) < +yil) { dec(s); if (P) P(++g); CW.Turn.advanceMonth(s, dec); }
+  const r = CW.Save.deserialize(CW.Save.serialize(s)), z = r.state, t0 = CW.dateStr(s.t); let i = 0; const git = x => { for (i = 0; i < 120 && x.phase === 'play'; i++) CW.Turn.advanceMonth(x, dec); }; git(s); const n = i; git(z);
+  const duz = x => { const y = JSON.parse(JSON.stringify(x)); delete y._rep; return y; }, a = duz(s), b = duz(z), fark = Object.keys(Object.assign({}, a, b)).filter(k => JSON.stringify(a[k]) !== JSON.stringify(b[k])), bad = AP.badNumbers(s).concat(AP.badNumbers(z)), e = CW.Guard.errors;
+  const ok = r.ok && CW.year(CW.Save.deserialize(CW.Save.serialize(s)).state.t) >= +yil && n > 0 && !fark.length && !bad.length && !e.length; console.log((ok ? 'GEÇTİ ' : 'KALDI ') + JSON.stringify({ yil: +yil, tohum: +seed, oyun, baslangic: t0, ay: n, son: CW.dateStr(s.t), evre: s.phase, fark, bozuk: bad.slice(0, 4), bekci: CW.Guard.report(4) })); if (!ok) process.exitCode = 1;
+};
 if (!M[process.argv[2]]) { console.error('Ölçüm adı: ' + Object.keys(M).join(', ')); process.exit(2); }
 M[process.argv[2]](...process.argv.slice(3));

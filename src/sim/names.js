@@ -36,7 +36,7 @@
   // Arama: bugünkü ad, eski ad ve başkent adı; büyük küçük harf ve şapka ayırmaz
   var low = function (t) { return String(t).toLocaleLowerCase('tr').replace(/â/g, 'a').replace(/î/g, 'i').replace(/û/g, 'u').replace(/ı/g, 'i'); };
   N.match = function (s, id, q) {
-    q = low(q).trim(); if (!q) return true; var x = CW.NAMES[id], A = [CW.cname(s, id)]; if (x) A = A.concat([x[0], x[1], x[3][2], x[3][3]]); else if (CW.MAPLL && CW.MAPLL.cap[id]) A.push(CW.MAPLL.cap[id][2]);
+    q = low(q).trim(); if (!q) return true; var x = CW.NAMES[id], A = [CW.cname(s, id)]; if (x) A = A.concat([x[0], x[1], x[3][2], x[3][3]]);
     return A.some(function (a) { return low(a).indexOf(q) >= 0; });
   };
 })();

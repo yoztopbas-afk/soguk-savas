@@ -199,6 +199,9 @@ jobs:
       matrix:
         include:
           - { ad: kriz, komut: "node tools/measure-v012.cjs kriz" }
+          - { ad: savas-pasif, komut: "git worktree add --detach ../once d354f2c41a63ab0b044d871745653da926906486; for t in 3 5 7 11 21 33; do echo \"../once $t\"; echo \". $t\"; done | xargs -P 4 -L 1 bash -c 'KOK=$0 node tools/measure-v012.cjs savas $1 pasif | sed \"s#^#$0 #\"'" }
+          - { ad: savas-toprak, komut: "git worktree add --detach ../once d354f2c41a63ab0b044d871745653da926906486; for t in 3 5 7 11 21 33; do echo \"../once $t\"; echo \". $t\"; done | xargs -P 4 -L 1 bash -c 'KOK=$0 node tools/measure-v012.cjs savas $1 toprak | sed \"s#^#$0 #\"'" }
+          - { ad: uzun, komut: "for y in 1979 1992 2007; do for t in 7 11; do echo \"$y $t pasif\"; echo \"$y $t baris\"; done; done | xargs -P 4 -L 1 node tools/measure-v012.cjs uzun" }
           - { ad: dosya, komut: "git worktree add --detach ../once 0372808; for t in 3 7 11; do echo \"../once $t\"; echo \". $t\"; done | xargs -P 4 -L 1 bash -c 'KOK=$0 node tools/measure-v012.cjs dosya $1 | sed \"s#^#$0 #\"'" }
     steps:
       - uses: actions/checkout@v4

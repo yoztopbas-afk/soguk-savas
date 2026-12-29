@@ -288,6 +288,23 @@
       { t: 'Kemer sıkma ve plan disiplini talep et', eff: function (s, x) { var c = C(s, x.c); c.stab = Math.max(0, c.stab - 0.05); CW.remember(s, x.c, 'SU', 'snub', -6, 'Moskova kemer sıkma dayattı'); } },
       { t: 'Batılı kredilere izin ver', eff: function (s, x) { var c = C(s, x.c); c.stab += 0.06; s.rel[x.c].USA.trust += 5; c.debt += 300; } }
     ] });
+  // V0.12: savaşta karşı taraftan ateşkes teklifi (Military.offer). Süre dolarsa teklif reddedilmiş sayılır; savaş oyuncunun kararı olmadan bitmez
+  var offerWar = function (s, x) { return s.wars.filter(function (w) { return w.id === x.w && w.active && CW.Military.suIn(w); })[0] || null; };
+  def({ id: 'peace_offer', cat: 'military', critical: false, repeat: true, defIdx: 2, title: 'Ateşkes teklifi', cond: function () { return false; },
+    titleFn: function (s, x) { var w = offerWar(s, x); return w ? w.name + ': ateşkes teklifi' : 'Ateşkes teklifi'; },
+    text: function (s, x) {
+      var w = offerWar(s, x), M = CW.Military; if (!w) return 'Savaş bitti; karar gerekmiyor.';
+      var me = M.suIn(w), biz = M.sideName(s, w, me), foe = M.sideName(s, w, -me), pos = M.position(w), r = w.ratio === undefined ? 0.5 : w.ratio, ma = w.moraleA, mb = w.moraleB, ca = w.cas.a, cb = w.cas.b; if (me < 0) { pos = 1 - pos; r = 1 - r; ma = w.moraleB; mb = w.moraleA; ca = w.cas.b; cb = w.cas.a; }
+      return foe + ' ateşkes istiyor. Sebep: ' + ((x.why || []).join('; ') || 'savaş uzadı') + '. Savaşın ' + w.months + '. ayı. Moral: ' + biz + ' ' + CW.fmt(ma * 100) + ', ' + foe + ' ' + CW.fmt(mb * 100) + '. Çatışma bölgesinin %' + CW.fmt(pos * 100) + ' kadarı bizim tarafta. Ordu oranı: ' + (r >= 0.5 ? 'bizim lehimize ' + CW.fmt(r / Math.max(0.01, 1 - r), 1) : foe + ' lehine ' + CW.fmt((1 - r) / Math.max(0.01, r), 1)) + '\'e 1. Bugüne kadarki kayıp: Sovyet ' + CW.fmt(w.cas.su, 1) + ' bin, ' + (biz === 'SSCB' ? '' : biz + ' tarafı ' + CW.fmt(ca, 1) + ' bin, ') + foe + ' tarafı ' + CW.fmt(cb, 1) + ' bin.';
+    },
+    opts: function (s, x) {
+      var M = CW.Military, w = offerWar(s, x); if (!w) return [{ t: 'Dosyayı kapat', now: 'Bir şey değişmez.', eff: function () { } }]; var foe = M.sideName(s, w, -M.suIn(w)), p = M.termOdds(s, w), son = M.peaceTxt(s, w), yil = CW.TUNE.baris.ay / 12;
+      return [
+        { t: 'Kabul et: savaş bugünkü hatlarda biter', now: son, later: 'Askerler döner, savaş gideri biter. ' + foe + ' istediği blokta kalır.', eff: function (s2) { var w2 = offerWar(s2, x); if (w2) M.makePeace(s2, w2, false); } },
+        { t: 'Şart koş: ' + foe + ' tarafsız kalsın ve ABD ile askerî bağını kessin (kabul ihtimali %' + CW.fmt(p * 100) + ')', ok: function (s2) { var w2 = offerWar(s2, x); return w2 ? M.termWhy(s2, w2) : null; }, now: 'Kabul ederse savaş biter: ' + foe + ' ' + yil + ' yıl tarafsız kalır, Batı paktından çıkar, Amerikan üsleri kapanır. ' + son, later: 'Reddederse savaş sürer ve bu teklif düşer.',
+          eff: function (s2) { var w2 = offerWar(s2, x); if (!w2) return; if (CW.chance(s2, M.termOdds(s2, w2))) { CW.hist(s2, foe + ' tarafsızlık şartını kabul etti.', 3, 'military'); M.makePeace(s2, w2, true); CW.note(s2, 'military', foe + ' şartı kabul etti', w2.name + ' bitti; ' + foe + ' ' + yil + ' yıl tarafsız kalacak ve ABD ile askerî bağını kesti.', 'war:' + w2.id, true); } else CW.note(s2, 'military', foe + ' şartı reddetti', w2.name + ' sürüyor. Cephe ya da moral belirgin değişince yeni teklif gelebilir.', 'war:' + w2.id); } },
+        { t: 'Reddet: savaş sürer', now: 'Bir şey değişmez.', later: 'Cephe ya da moral belirgin değişmeden yeni teklif gelmez.', eff: function () { } }];
+    } });
   def({ id: 'republic_demand', cat: 'politics', critical: false, title: 'Cumhuriyetten talep',
     text: function (s, x) { var r = s.reps[x.rep]; if (!r) return ''; var w = r.sat < 38 ? 'halk memnuniyeti çok düşük' : r.nat > 55 ? 'yerel kimlik talepleri güçleniyor' : 'bölge diğerlerinden yoksul kalıyor'; return r.name + ' parti yönetimi Moskova\'ya başvurdu: ' + w + '. Daha fazla yatırım, yetki ve kültürel haklar isteniyor.'; },
     opts: [

@@ -19,7 +19,7 @@
   Mi.position = function (w) { return w.terr.length ? CW.sum(w.terr, function (t) { return t.ctrl; }) / w.terr.length : 0.5; };
   // V0.5.1: ABD'nin ikili savunma anlaşmaları (yıl aralığı) ve ABD üsleri; Sovyet saldırısında ABD doğrudan savaşa girer
   Mi.US_PACT = { KOR: [1953, 9999], JPN: [1951, 9999], PHL: [1951, 9999], TWN: [1954, 1979], AUS: [1951, 9999], NZL: [1951, 9985] };
-  Mi.usProtects = function (s, id) { var c = s.countries[id], p = s.flags.usIsolation ? null : Mi.US_PACT[id], y = CW.year(s.t); return !!(c && ((p && y >= p[0] && y <= p[1]) || (c.bases && c.bases.indexOf('USA') >= 0) || (c.guar && c.guar.indexOf('USA') >= 0))); };
+  Mi.usProtects = function (s, id) { var c = s.countries[id], p = s.flags.usIsolation || c && c.flags && c.flags.neutralTr !== undefined ? null : Mi.US_PACT[id], y = CW.year(s.t); return !!(c && ((p && y >= p[0] && y <= p[1]) || (c.bases && c.bases.indexOf('USA') >= 0) || (c.guar && c.guar.indexOf('USA') >= 0))); };
   // V0.5.1: Batı'nın garanti ettiği tarafsızlar (Avusturya 1955 Devlet Antlaşması) ve Batı Avrupa'nın NATO dışı demokrasileri: saldırı uluslararası kriz doğurur
   Mi.guaranteed = function (s, id) { var c = s.countries[id]; if (!c) return false; if (id === 'AUT') return CW.year(s.t) >= 1955 || !!s.flags.austriaTreaty; return c.region === 'europe' && c.gov === 'democracy' && ['FIN'].indexOf(id) < 0; };
   // V0.5.1: işgale direnç (arazi, ulusal birlik, gerilla geleneği); Sovyet kayıplarını ve savaş süresini belirler
@@ -66,9 +66,9 @@
       if (pos <= 0.06 || w.moraleA < 0.1) return Mi.endWar(s, w, 'B');
       var stale = Math.abs(ratio - 0.5) < 0.1 && w.months > 15;
       var tired = w.moraleA < 0.45 && w.moraleB < 0.45;
-      var p = (stale ? 0.02 : 0) + (tired ? 0.03 : 0) + (w.talks ? 0.02 : 0) + (w.b.indexOf('USA') >= 0 ? s.us.weariness * 0.03 : 0);
-      if (w.noCeasefire) p *= 0.2;
-      if (CW.chance(s, p)) Mi.endWar(s, w, 'ceasefire');
+      var f = w.noCeasefire ? 0.2 : 1, pB = ((stale ? 0.02 : 0) + (tired ? 0.03 : 0) + (w.talks ? 0.02 : 0)) * f, pU = w.b.indexOf('USA') >= 0 ? s.us.weariness * 0.03 * f : 0, zar = CW.rng(s);
+      if (zar < pB + pU) Mi.peaceRoll(s, w, zar >= pB, { stale: stale, tired: tired, ratio: ratio, pos: pos }); // V0.12: tek zar; sonucu savaşın taraflarına göre değişir
+      if (w.active && w.usGone !== undefined && s.t - w.usGone >= CW.TUNE.baris.pes) Mi.usFollow(s, w);
       if (w.months % 6 === 0 && w.active && w.suSide) CW.note(s, 'military', 'Savaş raporu: ' + w.name, Mi.summary(s, w), 'war:' + w.id);
     });
     // Kayıpların toplumsal etkisi (12 aylık hareketli toplam, bin kişi)
@@ -77,6 +77,69 @@
     // Gerilim kendiliğinden azalır
     s.tension = CW.clamp(s.tension + (35 + (s.us.posture === 'rollback' ? 15 : s.us.posture === 'detente' ? -10 : 0) - s.tension) * 0.02 + (s.crisis ? s.crisis.level * 1.5 : 0), 0, 100);
     if (s.crisis) Mi.crisisMonth(s);
+  };
+  // ---------- V0.12: ateşkes teklifi ----------
+  // SSCB doğrudan taraf mı: cephedeki yönü (1 ya da -1), değilse 0
+  Mi.suIn = function (w) { return Mi.side(w, 'SU') || (w.suSide && w.suLevel >= Mi.DIRECT ? w.suSide : 0); };
+  // Ateşkes zarı tuttu. abd: sebep Amerikan halkının yorgunluğu
+  Mi.peaceRoll = function (s, w, abd, q) {
+    var me = Mi.suIn(w), asil = w.b[0] === 'USA';
+    if (me && s.crisis && Mi.crisisWar(s, s.crisis) === w) return; // sonucu süren kriz belirler
+    if (abd && !asil) return Mi.usLeave(s, w);
+    if (me) return Mi.offer(s, w, me, abd, q);
+    if (Mi.winning(w, q)) return; // açıkça kazanan taraf ateşkesi kabul etmez
+    Mi.endWar(s, w, 'ceasefire');
+  };
+  // Ülkeler arası savaşta bölge kontrolü ve ordusu üstün, morali yüksek taraf var mı
+  Mi.winning = function (w, q) {
+    var U = CW.TUNE.baris.ustun; if (w.type !== 'interstate' || w.insurgent) return false;
+    return [[q.pos, q.ratio, w.moraleA, w.moraleB], [1 - q.pos, 1 - q.ratio, w.moraleB, w.moraleA]].some(function (x) { return x[0] >= U.bolge && x[1] >= U.ordu && x[2] >= U.moral && x[2] - x[3] >= U.once; });
+  };
+  // ABD halkı yoruldu: ABD savaştan çıkar, asıl rakip kalır; onunla girenler birkaç ay sonra çekilir
+  Mi.usLeave = function (s, w) {
+    [w.b, w.supB].forEach(function (A) { var i = A.indexOf('USA'); if (i >= 0) A.splice(i, 1); }); if (w.ext) delete w.ext.USA;
+    w.usCap = CW.TUNE.kriz.usCap; w.usLevel = Math.min(w.usLevel || 0, w.usCap); w.usGone = s.t; var foe = Mi.sideName(s, w, -1);
+    CW.hist(s, 'ABD ' + CW.ek(w.name, 'den') + ' çekildi: Amerikan halkı savaştan yoruldu.', 3, 'military');
+    CW.note(s, 'military', 'ABD ' + CW.ek(w.name, 'den') + ' çekildi', 'Amerikan halkı savaştan yoruldu. ' + foe + ' savaşı sürdürüyor; Washington bundan sonra en çok ekonomik destek verir.' + (w.b.length > 1 ? ' ABD ile birlikte girenler de birkaç ay içinde çekilebilir.' : ''), 'war:' + w.id, !!Mi.suIn(w));
+  };
+  Mi.usFollow = function (s, w) {
+    var n = w.b.concat(w.supB); usOut(s, w, 1); delete w.usGone; var kalan = w.b.concat(w.supB), L = n.filter(function (x) { return kalan.indexOf(x) < 0; }); if (!L.length) return;
+    var t = L.map(function (x) { return CW.cname(s, x); }).join(', ') + ' ' + CW.ek(w.name, 'den') + ' çekildi'; CW.hist(s, t + '.', 2, 'military'); if (Mi.suIn(w)) CW.note(s, 'military', t, 'ABD çekildikten sonra onunla girenler de savaştan ayrıldı. ' + Mi.sideName(s, w, -1) + ' ile savaş sürüyor.', 'war:' + w.id);
+  };
+  // Karşı taraftan ateşkes teklifi: dosya açılır, kararı oyuncu verir. Cephe, moral ya da ABD'nin durumu belirgin değişmeden aynı teklif yeniden gelmez
+  Mi.offer = function (s, w, me, abd, q) {
+    var o = w.offer, d = CW.TUNE.baris.fark, us = w.b.concat(w.a).indexOf('USA') >= 0 ? 1 : 0;
+    if (o && o.us === us && Math.abs(o.pos - q.pos) < d && Math.abs(o.a - w.moraleA) < d && Math.abs(o.b - w.moraleB) < d) return;
+    if (CW.Events.busy(s) || s.decisions.some(function (x) { return x.ev === 'peace_offer'; })) return; // kalabalık yılda dosya açılmaz, savaş sürer
+    w.offer = { pos: CW.round(q.pos, 3), a: CW.round(w.moraleA, 3), b: CW.round(w.moraleB, 3), us: us, t: s.t };
+    CW.Events.queue(s, 'peace_offer', { w: w.id, n: s.t, why: [abd ? 'Amerikan halkı savaştan yoruldu' : '', q.tired ? 'iki tarafın da morali tükendi' : '', q.stale ? 'cephe uzun süredir yerinden oynamıyor' : '', w.talks ? 'ateşkes masası açık' : ''].filter(Boolean) });
+  };
+  // Bugün ateşkes olursa el değiştirecek yerler: [{ id, by, from }]. Yalnız okur
+  Mi.peaceMoves = function (s, w) {
+    if (w.type !== 'interstate' || w.goal === 'regime' && !w.insurgent) return []; var L = CW.Land.held(s, w, 'ceasefire').map(function (x) { return { id: x.id, by: x.by, from: x.from }; });
+    if (w.a[0] !== 'SU' && !w.insurgent) w.terr.forEach(function (t) { var o = CW.Land.owner(s, t.id); if (t.ctrl > 0.5 && o !== w.a[0] && t.id !== Mi.homeTerr(o) && !L.some(function (x) { return x.id === t.id; })) L.push({ id: t.id, by: w.a[0], from: o }); });
+    return L;
+  };
+  Mi.peaceTxt = function (s, w) {
+    var me = Mi.suIn(w), M = Mi.peaceMoves(s, w), foe = Mi.sideName(s, w, -me), nm = function (L) { return L.map(function (x) { return CW.Land.name(s, x.id); }).join(', '); }, al = M.filter(function (x) { return x.by === 'SU'; }), ver = M.filter(function (x) { return x.from === 'SU'; }), oth = M.filter(function (x) { return x.by !== 'SU' && x.from !== 'SU'; });
+    return (al.length ? 'Alacağımız yer: ' + nm(al) + '.' : 'Toprak almayız.') + (ver.length ? ' Yitireceğimiz yer: ' + nm(ver) + '.' : '') + (oth.length ? ' ' + CW.ek(nm(oth), 'i') + ' ' + CW.cname(s, oth[0].by) + ' alır.' : '') + (w.a[0] === 'SU' && w.goal === 'regime' ? ' ' + foe + ' hükümeti yerinde kalır; rejim değişmez.' : w.a[0] === 'SU' && w.goal === 'annex' ? ' ' + foe + ' bağımsız kalır; Birliğe katılmaz.' : '');
+  };
+  // Şartlı ateşkes: rakip tarafsız kalır, ABD ile askerî bağını keser. İhtimal cephedeki üstünlüğe ve rakibin moraline bağlıdır
+  Mi.termOdds = function (s, w) {
+    var K = CW.TUNE.baris.sart, me = Mi.suIn(w), pos = Mi.position(w), r = w.ratio === undefined ? 0.5 : w.ratio, foe = me > 0 ? w.moraleB : w.moraleA; if (me < 0) { pos = 1 - pos; r = 1 - r; }
+    return CW.clamp(K.taban + (pos - 0.5) * K.bolge + (r - 0.5) * K.ordu + (K.esik - foe) * K.moral, K.az, K.cok);
+  };
+  var draftOf = function (s, w, sart) { var foe = (Mi.suIn(w) > 0 ? w.b : w.a)[0], D = { parties: ['SU', foe], clauses: [{ type: 'ceasefire', from: 'SU', war: w.id }], months: 0, name: w.name + ' ateşkes anlaşması' }; if (sart) { D.clauses.push({ type: 'neutrality', from: foe }); D.months = CW.TUNE.baris.ay; } return D; };
+  Mi.termWhy = function (s, w) {
+    var foe = (Mi.suIn(w) > 0 ? w.b : w.a)[0], F = s.countries[foe]; if (foe === 'USA' || !F || !F.alive || /^(INS|REB|MUJ)_/.test(foe)) return 'Bu şart yalnız bağımsız bir devlete konabilir'; if (CW.Diplomacy.neutral(F)) return F.name + ' zaten tarafsız';
+    return CW.Diplomacy.validate(s, draftOf(s, w, true), true) || null;
+  };
+  // Teklifin kabulü: sart ise tarafsızlık anlaşması da imzalanır ve ABD ile askerî bağ kesilir
+  Mi.makePeace = function (s, w, sart) {
+    var foe = (Mi.suIn(w) > 0 ? w.b : w.a)[0], F = s.countries[foe], r = CW.Diplomacy.sign(s, draftOf(s, w, sart)); if (w.active) Mi.endWar(s, w, 'ceasefire'); if (!sart) return r;
+    F.guar = (F.guar || []).filter(function (x) { return x !== 'USA'; });
+    s.treaties.forEach(function (t) { if (t.status !== 'active' || t.parties.indexOf('USA') < 0 || t.parties.indexOf(foe) < 0) return; var n = 0; t.clauses.forEach(function (c) { if (!c.broken && ['mil_aid', 'arms', 'base', 'security_guarantee'].indexOf(c.type) >= 0) { c.broken = true; c.live = false; c.reason = F.name + ' tarafsızlığını ilan etti'; n++; } }); if (n && t.clauses.every(function (c) { return c.broken; })) CW.Diplomacy.endTreaty(s, t, 'cancelled'); });
+    return r;
   };
   // V0.10: savaşın tarafı ekranda harfle değil adla yazılır. side: 1 (a) ya da -1 (b); all: bütün taraf ülkeler
   Mi.sideName = function (s, w, side, all) {
