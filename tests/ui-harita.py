@@ -50,7 +50,11 @@ def islev(b):
     m = pg.evaluate("""(function(){var U=CW.UI,s=U.s,L=CW.Land,o={};L.move(s,'TUR_E','SU',{quiet:true});CW.Map.recolor();U.closeModal();CW.Map.click('TUR','TUR_E');o.dugme=!!document.querySelector('[data-a=landAsk]');U.H.landAsk({dataset:{v:'TUR_E'}});U.closeModal();o.metin=document.body.innerText;o.liste=U.landPieces(s,'SU','POL').indexOf('BLR')<0;U.draft=null;U.closeModal();L.move(s,'TUR_E','TUR',{quiet:true});CW.Map.recolor();return o})()""")
     check('bölge masada istenir ve anlaşma adıyla açılır', m['dugme'] and 'Kars' in m['metin'] and 'Anlaşma masası' in m['metin'] and m['liste'], [m['dugme'], m['liste'], len(m['metin'])])
     r = pg.evaluate("(function(){var v=CW.MapGL.view(),a=v.now.lon;return a})()"); pg.mouse.move(q[0], q[1]); pg.mouse.down(); pg.mouse.move(q[0] - 60, q[1], steps=4); pg.mouse.up(); pg.wait_for_timeout(200); check('sürükleyince harita kayar', pg.evaluate("CW.MapGL.view().now.lon") > r + 0.01)
-    k0 = pg.evaluate("CW.MapGL.k()"); pg.mouse.wheel(0, -300); pg.wait_for_timeout(1200); check('tekerlek yakınlaştırır', pg.evaluate("CW.MapGL.k()") > k0 * 1.1)
+    k0 = pg.evaluate("CW.MapGL.k()"); pg.mouse.wheel(0, -300)
+    for _ in range(40): # V0.12: GitHub makinesi saniyede 1 kare çizebiliyor; sınır aynı, bekleme en çok 10 sn
+        pg.wait_for_timeout(250)
+        if pg.evaluate("CW.MapGL.k()") > k0 * 1.1: break
+    check('tekerlek yakınlaştırır', pg.evaluate("CW.MapGL.k()") > k0 * 1.1, [k0, pg.evaluate("CW.MapGL.k()")])
     # Adlar
     r = pg.evaluate(NAMES); check('ülke adları yerleşti', r['n'] >= 140, r['n']); print('BİLGİ harfi sınırdan taşan adlar: %d / %d — %s' % (len(r['out']), r['n'], ', '.join('%s %d/%d' % tuple(x) for x in r['out'])), flush=True)
     check('adların en az %95\'i tamamen kendi sınırında', len(r['out']) <= r['n'] * 0.05, len(r['out']))

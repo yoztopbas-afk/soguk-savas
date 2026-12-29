@@ -266,7 +266,7 @@ jobs:
           mkdir -p validation; git worktree add --detach ../once $ONCE; T=${{ matrix.tohum }}
           (echo ../once once pasif; echo . sonra pasif; echo ../once once baris; echo . sonra baris) | xargs -P 4 -L 1 bash -c 'node tools/measure-land.cjs $1 '$T' $3 477 > validation/toprak_'$T'_$2_$3.json' _
           node tools/measure-land.cjs --ozet validation
-          node -e "require('fs').readdirSync('validation').sort().forEach(f=>{const x=JSON.parse(require('fs').readFileSync('validation/'+f));console.log(f,JSON.stringify({geriler:x.geriler,donenler:x.donenler}))})"
+          node -e "require('fs').readdirSync('validation').sort().forEach(f=>{const x=JSON.parse(require('fs').readFileSync('validation/'+f));console.log(f,JSON.stringify({geriler:x.geriler,donenler:x.donenler,engel:x.engel}))})"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
