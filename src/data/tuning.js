@@ -56,7 +56,7 @@
       guc: 6, onay: 5, itibar: 2, bedel: 8 // ödül: liderlik gücü, hizip onayı, itibar; hedefi değiştirmenin bedeli (liderlik gücü)
     },
     recl: { // V0.12: geri alma savaşı (sim/reclaim.js) — KALİBRASYON
-      p: 0.5, bekle: 96, ara: 24, uyari: 10, uyariEk: 5, ctrl0: 0.15, // koşulu tutan ülkenin üç ayda bir niyetlenme payı; son savaştan sonra ve boşa çıkan niyetten sonra bekleme (ay); uyarı ile savaş arası (ay)
+      p: 0.5, bekle: 48, ara: 24, uyari: 10, uyariEk: 5, ctrl0: 0.15, // koşulu tutan ülkenin üç ayda bir niyetlenme payı; son savaştan sonra ve boşa çıkan niyetten sonra bekleme (ay); uyarı ile savaş arası (ay)
       oran: 1.1, dus: 35, ww: 0.25, stab: 0.35, // ordu gücü oranı, düşmanlık, savaş yorgunluğu ve istikrar eşikleri
       vazA: 12, vazB: 6, dinle: 10, // vazgeçirmenin güven etkisi; bizi dinlemesi için gereken güven
       nuk: { GBR: 1952, FRA: 1960, IND: 1998, PAK: 1998 } // nükleer silahın edinildiği yıl (Çin'inki oyundan okunur)

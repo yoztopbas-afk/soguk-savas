@@ -309,7 +309,7 @@ jobs:
       matrix:
         tohum: [5, 7, 11, 3, 21, 33]
     env:
-      ONCE: ec3385479851ce8d295612e0033e4c25843d0d67
+      ONCE: a0b56b5828957484e3e9190157aade76d405b0e0
     steps:
       - uses: actions/checkout@v4
         with:
@@ -321,9 +321,9 @@ jobs:
         shell: bash
         run: |
           mkdir -p validation; git worktree add --detach ../once $ONCE; T=${{ matrix.tohum }}
-          (echo ../once once pasif; echo . sonra pasif; echo ../once once baris; echo . sonra baris) | xargs -P 4 -L 1 bash -c 'node tools/measure-land.cjs $1 '$T' $3 477 > validation/toprak_'$T'_$2_$3.json' _
+          (echo ../once once pasif; echo . sonra pasif; echo ../once once baris; echo . sonra baris) | xargs -P 4 -L 1 bash -c 'node tools/measure-land.cjs $1 '$T' $3 480 > validation/toprak_'$T'_$2_$3.json' _
           node tools/measure-land.cjs --ozet validation
-          node -e "require('fs').readdirSync('validation').sort().forEach(f=>{const x=JSON.parse(require('fs').readFileSync('validation/'+f));console.log(f,JSON.stringify({geriler:x.geriler,donenler:x.donenler,engel:x.engel}))})"
+          node -e "require('fs').readdirSync('validation').sort().forEach(f=>{const x=JSON.parse(require('fs').readFileSync('validation/'+f));console.log(f,JSON.stringify({uyari:x.uyari,geriler:x.geriler,donenler:x.donenler,engel:x.engel}))})"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
