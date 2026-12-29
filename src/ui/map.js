@@ -43,7 +43,7 @@
   Mp.fitWorld = function () { if (Mp.gl) return CW.MapGL.fit(); Mp.v = { x: 0, y: 0, k: 1 }; Mp.apply(); };
   Mp.focus = function (tid, k) {
     if (Mp.gl) return CW.MapGL.focus(tid, k);
-    var md = CW.MAPIDX[tid]; if (!md) return; var vb = Mp.svg.viewBox.baseVal;
+    var md = CW.MAPIDX[CW.Land.terr(tid)]; if (!md) return; var vb = Mp.svg.viewBox.baseVal;
     k = k || 2.5; Mp.v = { k: k, x: vb.width / 2 - md.c[0] * k, y: vb.height / 2 - md.c[1] * k }; Mp.apply();
   };
   Mp.apply = function () {
@@ -123,7 +123,7 @@
   Mp.tip = function (e, id, rid) {
     var tip = document.getElementById('tip'), s = CW.UI.s;
     if (!id || !s) { tip.style.display = 'none'; return; }
-    var rg = rid && Lg.regionLine(s, rid), id0 = id; id = CW.Land.piece(s, id, rid); tip.innerHTML = Mp.info(s, id) + (rg ? '<br><span class="tl">Bölge</span> ' + CW.esc(rg.ad) + (id !== id0 ? '<br>' + CW.esc(Lg.ownLine(s, id)) : '') : ''); tip.style.display = 'block';
+    var rg = rid && Lg.regionLine(s, rid), id0 = id, mv = CW.Land.recent(s).filter(function (m) { return m.id === id || m.id === rid; })[0]; id = CW.Land.piece(s, id, rid); tip.innerHTML = Mp.info(s, id) + (mv ? '<br><span class="tl">El değiştirdi</span> ' + CW.esc(Lg.moveText(s, mv)) : '') + (rg ? '<br><span class="tl">Bölge</span> ' + CW.esc(rg.ad) + (id !== id0 ? '<br>' + CW.esc(Lg.ownLine(s, id)) : '') : ''); tip.style.display = 'block';
     var r = document.getElementById('mapwrap').getBoundingClientRect(), w = tip.offsetWidth;
     var x = e.clientX - r.left + 14; if (x + w > r.width - 6) x = e.clientX - r.left - w - 14;
     tip.style.left = x + 'px'; tip.style.top = Math.min(r.height - tip.offsetHeight - 6, e.clientY - r.top + 12) + 'px';
@@ -208,7 +208,7 @@
       // İlerleme/geri çekilme oku: önceki aya göre kontrol değişimi
       if (Math.abs(t.trend) > 0.004) { var dir = t.trend > 0 ? 1 : -1, proj0 = c0[0] * ux + c0[1] * uy; Mp.arrows.push({ x: c0[0] + (cut - proj0) * ux, y: c0[1] + (cut - proj0) * uy, ux: ux * dir, uy: uy * dir, col: dir > 0 ? colA : '#1E2B3A' }); }
     });
-    Lg.marks(s, Mp.mode).forEach(function (m) { var c = m.cap ? CW.MAPDATA.cap[m.cap] : ctr(m.t); if (c) Mp.mkSpecs.push([[c[0] + m.ox, c[1] + m.oy], m.kind, m.title]); });
+    Lg.marks(s, Mp.mode).forEach(function (m) { var c = m.cap ? CW.MAPDATA.cap[m.cap] : Lg.flatAt(m.t); if (c) Mp.mkSpecs.push([[c[0] + m.ox, c[1] + m.oy], m.kind, m.title]); });
   };
   Mp.ctrlTrend = function (key, v, t) { var h = Mp.prevCtrl[key]; if (!h) { Mp.prevCtrl[key] = { t: t, prev: v, cur: v }; return 0; } if (h.t !== t) { h.prev = h.cur; h.cur = v; h.t = t; } else h.cur = v; return h.cur - h.prev; };
   Mp.markers = function () {
@@ -273,7 +273,7 @@
     var s = CW.UI.s; if (!s || !Mp.gC) return; clear(Mp.gC);
     var k = Mp.v.k, px = 1 / (k * Mp.rootScale()), caps = CW.MAPDATA.cap || {}, r = 2.8 * px, fs = 10.5 * px;
     Lg.caps(s, k).forEach(function (c) {
-      var id = c.id, p = caps[id], label = c.name; if (!p) return;
+      var id = c.id, p = caps[id] || Lg.flat(c.lon, c.lat), label = c.name; if (!p) return;
       var dot = id === 'BERLIN' ? mk('rect', { x: p[0] - r, y: p[1] - r, width: r * 2, height: r * 2, class: 'cap' }, Mp.gC) : mk('circle', { cx: p[0], cy: p[1], r: id === 'SU' ? r * 1.3 : r, class: 'cap' }, Mp.gC);
       if (c.flag) { var fw = 13 * px, fh = fw * 2 / 3, fg = mk('svg', { x: p[0] - fw - r * 1.6, y: p[1] - fh / 2, width: fw, height: fh, viewBox: '0 0 30 20', preserveAspectRatio: 'none', class: 'mflag' }, Mp.gC); fg.innerHTML = CW.FLAG.body(s, id) + '<rect x="0" y="0" width="30" height="20" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1"/>'; }
       if (c.label) { var t = mk('text', { x: p[0] + r * 1.7, y: p[1] + fs * 0.35, class: 'capl', 'font-size': fs.toFixed(3) }, Mp.gC); t.style.strokeWidth = (2.4 * px).toFixed(3); t.textContent = label; }
@@ -302,6 +302,7 @@
       grad('#6B1C1C', '#D9A95A', '#6F8A4E', 'Kötü', 'İyi');
     }
     if (s && s.wars.some(function (w) { return w.active; }) && m !== 'military') rows.push('<div class="muted small">Daire: aktif savaş · kesikli çizgi: cephe hattı</div>');
+    if (s && CW.Land.recent(s).length) rows.push('<div class="muted small">Oklu daire: son iki yılda zorla el değiştiren toprak</div>');
     el.innerHTML = rows.join(''); if (CW.UI && CW.UI.runHooks) CW.UI.runHooks('legend');
     el.classList.toggle('min', !!Mp.legendMin);
   };

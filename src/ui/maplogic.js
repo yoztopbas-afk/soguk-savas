@@ -33,10 +33,26 @@
     if (p[0] === 'direct') { var w = s.wars.filter(function (x) { return x.id === p.slice(1).join('_'); })[0]; return w && w.terr[0] ? { t: w.terr[0].id } : null; }
     var t = firstT(s, p[1]); return t ? { t: t } : null;
   };
+  L.moveText = function (s, m) { return CW.Land.name(s, m.id) + ': ' + CW.cname(s, m.from) + ' → ' + CW.cname(s, m.to) + ' (' + CW.dateStr(m.t) + ')'; };
+  // V0.12: yedek haritada (SVG) bir noktanın yeri. Harita Natural Earth izdüşümüyle üretildi (tools/build-map.cjs); ölçek ve kayma, yeri bilinen iki başkentten çıkarılır.
+  var ne = function (lon, lat) {
+    var l = lon * Math.PI / 180, p = lat * Math.PI / 180, a = p * p, b = a * a;
+    return [l * (0.8707 - 0.131979 * a + b * (-0.013791 + b * (0.003971 * a - 0.001529 * b))), -p * (1.007226 + a * (0.015085 + b * (-0.044475 + 0.028874 * a - 0.005916 * b)))];
+  };
+  L.flat = function (lon, lat) {
+    var A = CW.MAPLL.cap.SU, B = CW.MAPLL.cap.USA, a = CW.MAPDATA.cap.SU, b = CW.MAPDATA.cap.USA, p = ne(A[0], A[1]), q = ne(B[0], B[1]), k = (a[0] - b[0]) / (p[0] - q[0]), r = ne(lon, lat);
+    return [a[0] + (r[0] - p[0]) * k, a[1] + (r[1] - p[1]) * k];
+  };
+  // Toprağın ya da bölgenin yedek haritadaki yeri; bölge kendi yerinde durur, ülkenin ortasında değil
+  L.flatAt = function (t) {
+    var g = t && CW.Land.reg(t) && CW.GEO ? CW.GEO.m.filter(function (m) { return m[1] === t && m[2] !== null; })[0] : null; if (g) return L.flat(g[2], g[3]);
+    t = t && CW.Land.terr(t); return t && CW.MAPIDX[t] ? CW.MAPIDX[t].c : null;
+  };
   L.marks = function (s, mode) {
     var out = [], add = function (o, kind, title, ox, oy) { out.push({ t: o.t, cap: o.cap, kind: kind, title: title, ox: ox || 0, oy: oy || 0 }); };
     s.wars.forEach(function (w) { if (w.active && w.terr[0]) add({ t: w.terr[0].id }, 'war', w.name); });
     var cw = L.crisisWhere(s); if (cw) add(cw, 'crisis', s.crisis.name);
+    CW.Land.recent(s).forEach(function (m) { add({ t: m.id }, 'land', L.moveText(s, m)); }); // V0.12: zorla el değiştiren parça, 24 ay
     // V0.10: blok içi kriz ve sonuçlanmamış kararlar (durum odası)
     if (CW.Stage) CW.Stage.room(s).filter(function (x) { return x.cid && (x.kind === 'bloc' || x.kind === 'chain'); }).slice(0, 8).forEach(function (x) { var t = firstT(s, x.cid); if (t) add({ t: t }, x.kind, x.title, 0, -8); });
     if (mode === 'military') Object.values(s.countries).forEach(function (c) { if (!c.alive || !c.terr.length) return; if (c.bases.indexOf('SU') >= 0) add({ t: c.terr[0] }, 'baseSU', '', 7, -6); if (c.bases.indexOf('USA') >= 0) add({ t: c.terr[0] }, 'baseUS', '', -7, -6); });
@@ -125,6 +141,7 @@
     bloc: [[circ(7), '#A32930', '#F4F1EE', 1.3], ['M0,-3.6V1M0,3.2V3.6', null, '#FFFFFF', 1.9]],
     chain: [[circ(3.6), '#F4F1EE', '#7A1218', 1.6]],
     risk: [['M0,-6L6,4L-6,4Z', '#8E1F1F', '#F4F1EE', 1]],
+    land: [[circ(7.5), '#34517A', '#ECE7E1', 1.3], ['M-4,-2H4M1.8,-4.2L4,-2L1.8,.2M4,2.4H-4M-1.8,.2L-4,2.4L-1.8,4.6', null, '#ECE7E1', 1.4]], // V0.12: mavi zemin (blue), kemik rengi (bone) karşılıklı iki ok
     baseSU: [[STAR, '#A32930', '#F4F1EE', 1]],
     baseUS: [[STAR, '#405D85', '#F4F1EE', 1]]
   };
@@ -138,7 +155,9 @@
       else if (id === 'VNS' || id === 'DDR') show = false;
       else show = c && c.alive && k >= 1.6;
       return show ? { id: id, lon: p[0], lat: p[1], name: name, sq: id === 'BERLIN', flag: k >= 2.4 && id !== 'BERLIN' && !!c, label: k >= 2.4 || (id === 'SU' && k >= 1.3) } : null;
-    }).filter(Boolean);
+    }).concat(k < 2.4 ? [] : Object.keys(CW.NAMES).map(function (id) { // V0.12: adı değişen yeni devletlerin başkentleri
+      var q = CW.Names.capital(s, id); return q ? { id: id, lon: q.lon, lat: q.lat, name: q.name, flag: true, label: true } : null;
+    })).filter(Boolean);
   };
   // Savaş bölgeleri: kontrol oranı (ctrl) kadar alan A tarafının yönünden boyanır; cephe bu sınırdır, uydurulmuş çizgi değildir.
   // from/to: tarafların en büyük toprağı (yön için); from yoksa A kuzeyden ilerler.

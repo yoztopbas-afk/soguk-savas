@@ -33,7 +33,7 @@
     },
     // --- Döviz ve dış ticaret (economy.js, influence.js) ---
     aidCut: 18, // V0.11.1: tek taraflı feshin hafıza bedeli (Diplomacy.cancel); süren yardımı küçülten imza bunun azalan paya düşen kadarını öder
-    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3, home: 3, plant: 6, orgRes: 2000, habit: 3 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
+    rules: { rivalRes: 0.25, rep: 1, state: 0.5, req: 3, home: 3, plant: 6, orgRes: 2000, habit: 3, need: 24, needK: 1.1 }, // V0.11.1: kalıcı dosya kurallarının ilk yıllık sınırı (milyar ₽) — KALİBRASYON
     usn: { // V0.11.2: Washington'un ortaklarının ABD'ye ihtiyacı (sim/usneeds.js), 0–100 — KALİBRASYON
       base: 18, threat: 0.6, thMax: 30, front: 22, war: 25, riv: 0.3, rivMax: 20, samePact: 10, market: 22, marketTo: 0.75, embargo: 25, size: 0.02, sizeMax: 12, auto: 14, sec: 12, near: 14, noteGdp: 80, su: 0.25, pact: 8, weary: 12,
       on: 34, off: 24, leave: 15, up: 1.5, down: 0.8, wait: 18, stay: 60, leaveP: 0.35, away: 180, pay: 1.2, payMax: 500, payK: 14, payLen: 96, payGap: 144, trustLoose: 8
@@ -50,6 +50,23 @@
       small: 0.4, fol: 25, folMin: 2, pull: 2, pullTie: 4, bal: 8, balOwn: 4, balK: 0.0012, balMin: 0.3, balMax: 3, // çevresi: küçük komşu, bağlı sayılan güven, yıllık çekim; dengelemenin karşılığı ve gideri (milyar ₽)
       usK: 40, usMax: 16, usEq: 8 // ABD'nin güçlü ortağı: ihtiyacı düşüren kalem; eşit sayılan ortağın pakttan ayrılma eşiği bu kadar düşer
     },
+    lgoal: { // V0.12: yeni liderin hedefi (sim/leadgoal.js) — KALİBRASYON
+      gorus: 2, hizip: 0.8, agir: 1.1, donem: 0.6, ihtiyac: 1.5, pay: 1, tekrar: 1.5, // hedef seçiminde görüş, hizip, devralınan en ağır sorun, dönem, ihtiyaç ve kişiye bağlı küçük pay; önceki liderin hedefini yinelemenin eksisi
+      enAz: 1.15, trend: 0.06, ek: 0.01, refah: 0.07, ihrYil: 1960, abd: -60, bilim: 0.75, tut: 3, // büyüyen ölçülerde en az artış, sayılan en yüksek büyüme ve üstüne istenen yıllık pay; cumhuriyet refahında artış; ihracat hedefinin başladığı yıl (1950'lerde ihracat kendiliğinden hızla büyür); silah anlaşması için en düşük ABD güveni; uzay projesi için gereken bilim payı; hedefin üst üste tutulacağı ay
+      guc: 6, onay: 5, itibar: 2, bedel: 8 // ödül: liderlik gücü, hizip onayı, itibar; hedefi değiştirmenin bedeli (liderlik gücü)
+    },
+    recl: { // V0.12: geri alma savaşı (sim/reclaim.js) — KALİBRASYON
+      p: 0.5, bekle: 48, ara: 24, uyari: 10, uyariEk: 5, ctrl0: 0.15, // koşulu tutan ülkenin üç ayda bir niyetlenme payı; son savaştan sonra ve boşa çıkan niyetten sonra bekleme (ay); uyarı ile savaş arası (ay)
+      oran: 1.1, dus: 35, ww: 0.25, stab: 0.35, // ordu gücü oranı, düşmanlık, savaş yorgunluğu ve istikrar eşikleri
+      vazA: 12, vazB: 6, dinle: 10, // vazgeçirmenin güven etkisi; bizi dinlemesi için gereken güven
+      nuk: { GBR: 1952, FRA: 1960, IND: 1998, PAK: 1998 } // nükleer silahın edinildiği yıl (Çin'inki oyundan okunur)
+    },
+    // V0.12: süren tutum. bes: seviye 5'te kaç ayda bir yeniden sorulur; her: 1 olursa eskisi gibi her ay sorulur (yalnız ölçüm ve test)
+    krizDosya: { bes: 3, her: 0 },
+    // V0.12: savaşta ateşkes teklifi (Military.offer). fark: aynı teklifin yeniden gelmesi için bölge kontrolünde ya da moralde gereken değişme; pes: ABD'den sonra onunla girenlerin çekilme süresi (ay);
+    // sart: "tarafsız kal, ABD ile bağını kes" şartının ihtimali; ay: tarafsızlık süresi; ustun: başka ülkelerin savaşında ateşkesi kabul etmeyen, açıkça kazanan taraf — KALİBRASYON
+    baris: { fark: 0.12, pes: 3, ay: 120, sart: { taban: 0.05, bolge: 0.8, ordu: 0.6, moral: 0.8, esik: 0.6, az: 0.02, cok: 0.9 }, ustun: { bolge: 0.65, ordu: 0.55, moral: 0.5, once: 0.03 } },
+    kriz: { usCap: 2, suCap: 4 }, // V0.12: kriz uzlaşmasından sonra ABD'nin ve bizim o savaşa verebileceğimiz en yüksek destek (Military.LEVELS) — KALİBRASYON
     riv: { // V0.11.5: bölgesel rekabetler (sim/rivalry.js) — KALİBRASYON
       nation: 80, from: 30, go: 100, old0: 60, weight: 2, rest: 24, again: 60, know: 20, shift: 0.1, // bölünmüş uluslar sayılmaz; birikimin başladığı düşmanlık; dosya eşiği; eski kayıtta başlangıç tavanı; dosyanın yıllık tempoda fazladan yeri (rutin dosyalar bekler, toplam artmaz); iki dosya ve aynı ikili arası en az ay; dengenin kayması
       old: 0.06, zone: 1, mil: 0.8, even: 0.8, camps: 1.5, pact: 4, // üç aylık kalemler
@@ -124,6 +141,8 @@
       plant: 0.7, // dış tesisin döviz getirisinin fiyata bağlı payı
       hab: 54, habSlack: 0.04, habKeep: 0.6, habMonths: 24, habK: 0.9, habFree: 0.01, habMax: 0.09, noteAt: 0.012 // gelire alışma süresi (ay), sayılmayan küçük düşüş, rezervin güvenlik payı ve harcanma süresi, üretime etkisi ve tavanı
     },
+    age: { from: 75, ill: 0.35, sick: 2, strain: 0.3, strainMax: 4, slow: 0.2, floor: 0.1, slowIn: 12 }, // slow: yaşlı ve hasta liderde devlet aygıtının en çok yavaşlaması (floor: bu sağlıkta tamamı; slowIn: yerleşme ayı). V0.12: ağır hastalığın ölüm ihtimaline etkisi: başladığı yaş ve sağlık, en çok kat; hasta liderin göreve devam ettikçe yıpranması — KALİBRASYON
+    cmd: { fast: [0.25, 0.08, 0, 0], cheap: [0.12, 0.04, 0, 0], shock: [0.5, 0.8, 1.1, 1.2], profit: [0.8, 0.6, 0.45, 0.3], waste: 0.05, size: 2.2 }, // V0.12: merkezî planlamanın artıları (planlama yasasının dört düzeyi): devlet projelerinin hızı ve yurt içi yatırımın ucuzluğu, döviz ve enerji şokunun geçen payı; işletme kârından devlete kalan pay; yatırım israfı ve tam oturduğu ekonomi büyüklüğü (1953 katı) — KALİBRASYON
     debt: { knee: 0.4, k: 0.3, max: 0.3, months: 24, cost: 0.25, costMax: 0.25 }, // V0.11.6: ağır iç borç: eşik (ekonomi payı), yatırımdan çektiği pay, tavanı, yerleşme süresi (ay); yeni projenin pahalanması — KALİBRASYON
     plant: { // V0.11.6: tesis eskimesi (sim/plant.js) — KALİBRASYON
       from: 15, rate: 0.05, min: 0.25, longLife: 2, spread: 8, last: 20, // tam verimli yıl, sonra yıllık kayıp, taban; baraj ve liman ömrü; eski kayıtta eskimenin yayıldığı yıl; yenilemenin yazılan ömrü
@@ -300,7 +319,7 @@
       thr: 38, up: 0.3, rest: 42, give: 14, fear: 28, resent: 9, noAdd: 8, condCut: 8, yield: 22, breach: 5, trustDrop: 25 }, // breach: uzlaşmayı bozan Moskova adımının en az ağırlığı; trustDrop: uzlaşmayı yeniden açan güven kaybı
     // baskının birikme eşiği ve hızı; iki kriz arası sakin süre (ay); yayılma: örnek, korku, kırgınlık; ret/koşul etkisi; geri adım eşiği
     // --- V0.10: Prezidyum hafızası ve ittifakları (alliance.js) — KALİBRASYON ---
-    alli: { half: 48, memMax: 14, join: 4, stick: 1.5, leadAmb: 0.45, turnAt: 72, ally: 5, voteMax: 8, succ: 7, heir: 14, heirBoost: 6, raceGap: 96, raceTenure: 96, raceAge: 68, raceClose: 14,
+    alli: { half: 48, memMax: 14, join: 4, stick: 1.5, leadAmb: 0.45, turnAt: 72, ally: 5, voteMax: 8, succ: 7, heir: 14, heirBoost: 6, raceGap: 96, raceOld: 48, raceTenure: 96, raceAge: 68, raceClose: 14,
       // İttifakın siyasi gücü: yasa oylamasında kişi başına ağırlık ve tavan; kırgınlığın ölçüsü; atamaya itiraz eşikleri; siyasi fatura koşulları; ortak kırgınlığın meydan okumaya katkısı; yarışı kaybeden önderin yeni lidere karşı ilk desteği
       lawK: 0.018, lawMax: 0.09, lawMin: 0.15, hostAt: 60, hostSpan: 30, vetoHost: 0.35, vetoPower: 50, demGap: 48, demAge: 12, demHost: 0.3, demPart: 0.55, resentK: 0.45, resentMax: 14, loserBoost: 12 }, // hafızanın yarı ömrü (ay); ittifak eşiği; müttefik başına liderlik desteği ve halef puanı; veliaht yarışı koşulları
     // --- V0.10.4: büyük anların kalıcı katkısı (moments.js) — KALİBRASYON; oyunu kolaylaştırmayacak kadar küçük tutulur ---
@@ -332,13 +351,17 @@
       patDenetim: 45, patEsik: 15, patP: 0.03, ara: 60, kadroDus: 0.008, guc: 0.3, gucKisi: 0.03, gucTavan: 3, unutAy: 180, memDus: 6, guvDus: 12, cizgi: 6, cizgiTavan: 12, cizgiAy: 84
     },
     land: {
+      isaret: 24, buyuk: 8,                      // V0.12 — KALİBRASYON: zorla devrin haritada işaretli kaldığı ay; üretimde ilk kaç ülke "büyük" sayılır (bildirim)
       pay: { isgal: 0.1, ilhak: 0.5, butun: 1 }, // bölgenin nüfus ve üretiminin sahibinin hesabına geçen payı; kalanı bölgede bekler, kaybolmaz
       ay: { isgal: 120, ilhak: 180 },            // hız 1 iken bir sonraki aşamaya kadar geçen ay
       hiz: { taban: 0.35, eski: 0.35, bag: 0.4, rejim: 0.15, yat: 0.35, tesis: 0.2, ist: 1.6, istOrta: 0.42, istDus: 3.4, refah: 0.3, max: 2 }, // yakınlık, yatırım ve istikrarın ağırlığı
       hizRiza: 0.45, hizTam: -0.35,             // anlaşmayla geçen bölge daha çabuk, bütünüyle ilhak edilen ülke daha yavaş bütünleşir
       savas: { tut: { geri: 0.2, talep: 0.35, eski: 0.4, ilgi: 0.5, komsu: 0.65, uzak: 0.85 }, enCok: 2, zafer: 0.6, yutPay: 0.12, yutOrdu: 4, yutAbd: 25, yutP: 0.35 }, // bölgenin elde sayıldığı denetim oranı; bir savaşta en çok bölge; küçük komşunun bütünüyle ilhak hedefi olması
       tepki: { sahip: -20, komsu: -6, komsuTam: -15, abd: -8, abdTam: -20, ger: 6, gerTam: 8, itibar: 2, guc: 6 }, // sınır değişikliğine tepki; tam ilhak en ağırı
-      masa: { taban: 14, uretim: 160, nufus: 50, egemen: 10, super: 60, kaynak: 4, sebep: 6, asil: 12, ayri: 5, uzak: 8, tani: 10, talep: 12, kazTavan: 22, para: 260, paraTavan: 45, zayif: 0.35, itibar: 2, cumMil: 5, cumMem: 6, isteYil: 1956, isteGuven: 0, aiGuven: 35, aiP: 0.06 }, // toprağın masadaki değeri (Diplomacy.value ölçeği)
+      masa: { taban: 14, uretim: 160, nufus: 50, egemen: 10, super: 60, kaynak: 4, sebep: 6, asil: 12, ayri: 5, uzak: 8, tani: 10, talep: 12, kazTavan: 22, para: 260, paraTavan: 45, zayif: 0.35, itibar: 2, cumMil: 5, cumMem: 6, isteYil: 1956, isteGuven: 0, aiGuven: 35, aiP: 0.06, // toprağın masadaki değeri (Diplomacy.value ölçeği)
+      // V0.12: anlaşmayla alınan bölgenin geri satışı: verilen her şeyin değerine eklenen bağlılık payı; kendi eski toprağını geri alanın payı ve ek isteksizliği.
+      // deger: para dışı maddelerin karşılığı (milyon $). Sahibin verdiği cömertçe, bizim vereceğimiz yalnız peşin para ve bölge olarak sayılır, böylece sat-geri al turu kâr bırakmaz
+      geri: { bag: 0.25, kendi: 1, zor: 20, bolge: 250, pay: 0.5, deger: { trade: 150, clearing: 100, credit: 0.3, base: 600, tech: 300, mil_aid: 200, diger: 200 } } },
       garnizon: { isgal: 0.05, ilhak: 0.012 }, kayip: 0.012, // elde tutma gideri (milyon kişi başına yılda milyar ₽) ve işgalde aylık kayıp (bin asker)
       isyan: 0.03, isyanStab: 0.03,              // bütünleşme sıfıra inmiş bölgede aylık ayaklanma payı ve istikrar bedeli
       buyume: 0.02,                              // deniz aşırı yönetilen yerlerin yıllık nüfus ve üretim artışı

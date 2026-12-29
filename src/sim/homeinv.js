@@ -81,7 +81,7 @@
     return out.slice(0, 3);
   };
   HI.view = function (s, o) {
-    var q = L.quote(s, o.k, null, HI.big(o.k), o.r), y = q.rub / q.months * 12, sd = HI.sides(o.k), c = CAP[o.r], loc = c && !/^R_/.test(o.r) ? c : null;
+    var q = L.quote(s, o.k, null, HI.big(o.k), o.r), y = q.rub / q.months * 12 * (CW.Supply ? CW.Supply.pace(s, o.k) : 1), sd = HI.sides(o.k), c = CAP[o.r], loc = c && !/^R_/.test(o.r) ? c : null;
     return { q: q, year: y, title: CW.ek(HI.place(s, o.r), 'de') + ' ' + low(L.HOME[o.k].name), who: o.who ? o.who + (loc && o.who.indexOf(loc) < 0 ? ' ve ' + loc : '') + ' istiyor: ' + o.why : '', yes: sd.yes, no: sd.no, sides: 'Destekleyen: ' + (sd.yes.join(', ') || 'yok') + '. Karşı çıkan: ' + (sd.no.join(', ') || 'yok') + '.', local: HI.localTxt(s, o.k, o.r), end: s.t + (CW.Supply ? CW.Supply.eta(s, q.months, false, o.k) : q.months) };
   };
   HI.start = function (s, o) { return L.start(s, o.k, null, HI.big(o.k), o.r, 1); };

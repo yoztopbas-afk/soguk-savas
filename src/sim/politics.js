@@ -60,7 +60,7 @@
     s.pendingLaws.push({ law: law, to: to, left: d.months, total: d.months, forced: !!force });
     Po.controversy(s, sup.detail, Po.lawCost(s, law, to) / 10, !!force);
     if (force) { s.power = Math.max(0, s.power - 3); }
-    return CW.ok(d.name + ': "' + d.levels[to] + '" düzenlemesi ' + (force ? 'dayatıldı' : 'Merkez Komitesi\'nden geçti') + '; ' + d.months + ' ayda uygulanacak' + (CW.Cap.speed(s) < 1 ? ' (devlet aygıtı yüklü: süre uzayabilir)' : '') + '.');
+    return CW.ok(d.name + ': "' + d.levels[to] + '" düzenlemesi ' + (force ? 'dayatıldı' : 'Merkez Komitesi\'nden geçti') + '; ' + d.months + ' ayda uygulanacak' + (CW.Cap.speed(s) < 1 ? ' (' + CW.Cap.why(s) + ': süre uzayabilir)' : '') + '.');
   };
   // V0.11.3: uygulanmakta olan düzenlemeyi geri çekmek. Paket bir bütündür, birlikte düşer. Bedel: yasayı isteyenler kazanımlarını fazlasıyla geri verir ve kırılır, istemeden destekleyenler yalnız eski hâline döner, karşı çıkanlar yarı yatışır; böylece öner–geri çek döngüsü kazandırmaz.
   Po.withdrawInfo = function (s, law) {
@@ -298,14 +298,18 @@
     I.economy.name = L.planning >= 2 ? 'Ekonomi Bakanlığı ve Merkez Bankası' : 'Bakanlar Kurulu ve Gosplan';
     I.party.name = L.participation >= 3 ? 'Parti Genel Merkezi' : (L.leadership === 2 ? 'Genel Sekreterlik' : 'Parti Merkez Komitesi Sekreterliği');
   };
+  // V0.12: bir yıl içinde ölme ihtimali (0-1). Yaş, sağlık ve tıp; 75 yaşından sonra ağır hastalık ihtimali birkaç katına çıkarır. Görevi bırakmayan hasta liderin her reddi ayrıca yıpratır.
+  Po.deathOdds = function (s, c) {
+    var t = CW.TUNE.age, age = CW.age(s, c), med = s.sci.lvl.medicine, h = c.health, q = 0.00005 * Math.exp(0.09 * age) * (1.6 - h) * Math.max(0.6, 1 - 0.05 * (med - 1));
+    if (age >= t.from && h < t.ill) q *= 1 + t.sick * (t.ill - h) / t.ill + (c.id === s.leaderId ? t.strain * Math.min(t.strainMax, c.strain || 0) : 0); return Math.min(0.95, q);
+  };
   Po.ageChars = function (s) {
     var med = s.sci.lvl.medicine;
     Object.values(s.chars).forEach(function (c) {
       if (!c.alive) return;
       var age = CW.age(s, c);
       if (age > 55) c.health = Math.max(0.05, c.health - (0.0015 + 0.0002 * (age - 55)) * (1 - 0.06 * (med - 1)));
-      var qy = 0.00005 * Math.exp(0.09 * age) * (1.6 - c.health) * Math.max(0.6, 1 - 0.05 * (med - 1));
-      if (CW.chance(s, qy / 12)) { Po.charDies(s, c); return; }
+      if (CW.chance(s, Po.deathOdds(s, c) / 12)) { Po.charDies(s, c); return; }
       if (c.id !== s.leaderId && !c.retired && age > 77 && CW.chance(s, 0.01)) { Po.retire(s, c, 'emekliye ayrıldı'); }
     });
     var L = CW.leader(s);
@@ -347,7 +351,7 @@
     var y = CW.year(s.t), R = function (x) { var b = x.sk.adm + x.amb * 4 + (x.office ? 2 : 0); return CW.Heritage ? CW.Heritage.rank(s, x, x.sk.adm, b) : b; };
     while (s.presidium.length < 9) {
       var SCI = ['keldysh', 'kurchatov', 'korolev', 'nesmeyanov', 'sakharov', 'glushkov'];
-      var cand = Po.available(s).filter(function (c) { return s.presidium.indexOf(c.id) < 0 && c.id !== s.leaderId && CW.age(s, c) >= 40 && c.from <= y && SCI.indexOf(c.id) < 0 && CW.age(s, c) < 75; })
+      var cand = Po.available(s).filter(function (c) { return s.presidium.indexOf(c.id) < 0 && !c.dismissed && c.id !== s.leaderId && CW.age(s, c) >= 40 && c.from <= y && SCI.indexOf(c.id) < 0 && CW.age(s, c) < 75; })
         .sort(function (a, b) { return R(b) - R(a); });
       var c = cand[0] || Po.genChar(s);
       s.presidium.push(c.id); if (CW.Heritage) CW.Heritage.onFill(s, c); CW.note(s, 'politics', c.name + ' Prezidyum\'a girdi', D.factions[c.faction].name, 'institutions');
@@ -371,6 +375,7 @@
     Object.keys(s.factions).forEach(function (f) { s.factions[f].shock = (s.factions[f].shock || 0) + (f === c.faction ? 10 : 0); });
     CW.Memory.leaderChanged(s, 'SU');
     if (CW.Heritage) CW.Heritage.onLeader(s, c, her);
+    if (CW.LeadGoal) CW.LeadGoal.start(s); // V0.12
     Po.recalc(s);
     CW.hist(s, c.name + ' Sovyetler Birliği\'nin yeni lideri oldu.', 3, 'politics');
     CW.news(s, c.name + ' Sovyet yönetiminin başına geçti', { su: 'Merkez Komitesi oybirliğiyle ' + CW.ek(c.name, 'i') + ' seçti; parti ve halk birliği sağlam.', west: 'Kremlin\'de yeni dönem: ' + c.name + ' iktidarda. Batılı analistler politika değişikliği bekliyor.', nam: 'Moskova\'da yönetim değişikliği bağlantısız ülkelerde dikkatle izleniyor.' }, 3, 'politics');
@@ -412,6 +417,7 @@
     if (s.presidium.indexOf(cid) >= 0) return CW.fail('Zaten Prezidyum üyesi');
     if (s.presidium.length >= 14) return CW.fail('Prezidyum dolu (14)');
     if (CW.Alliance) CW.Alliance.onRaised(s, c);
+    delete c.dismissed; // V0.12: kovulan kişi yalnız oyuncunun eliyle döner
     s.presidium.push(cid); Object.keys(s.factions).forEach(function (f) { if (f !== c.faction) s.factions[f].shock = (s.factions[f].shock || 0) - 1; }); c.appointedBy = s.leaderId; var m = {}; m[c.faction] = 4; Po.factionShock(s, m);
     s.factions[c.faction].str += 0.01; Po.normFac(s); Po.recalc(s);
     return CW.ok(c.name + ' Prezidyum\'a alındı.');
@@ -473,6 +479,7 @@
   };
   Po.stance = function (s, inst, opt) {
     var h = s.chars[s.inst[inst] && s.inst[inst].head]; if (!h) return null;
+    var L = /^law:(\w+):(\d)$/.exec(opt); if (L) { var lv = ((D.factions[h.faction] || { pref: {} }).pref[L[1]] || 0) * Math.sign(+L[2] - s.laws[L[1]]); return { inst: inst, name: h.name, v: lv >= 0.5 ? 1 : lv <= -0.5 ? -1 : 0 }; } // V0.12: yasa önerisinde hizbin yasadaki tercihi
     var f = (Po.OPT_FAC[opt] || {})[h.faction] || 0, b = (INST_BIAS[inst] || {})[opt] || 0;
     var v = b * 1.2 + f + (h.reform || 0) * ((Po.OPT_FAC[opt] || {}).reform || 0) * 0.5;
     return { inst: inst, name: h.name, v: v > 0.6 ? 1 : v < -0.6 ? -1 : 0 };
@@ -503,8 +510,8 @@
   Po.cabinet = function (s) {
     var out = [], e = s.econ, B = CW.Economy.brief(s);
     var add = function (k, txt) { var I = s.inst[k], h = s.chars[I.head]; if (h) out.push({ id: h.id, inst: k, title: { party: 'Parti Sekreteri', economy: 'Bakanlar Kurulu / Gosplan', foreign: 'Dışişleri', defense: 'Savunma', security: 'İçişleri / Güvenlik', science: 'Bilimler Akademisi' }[k], name: h.name, faction: h.faction, loyal: Math.round(h.loyal), skill: h.sk[D.institutions[k].skill], txt: txt }); };
-    var eopt = B.options.filter(function (o) { var st = Po.stance(s, 'economy', o.id); return st && st.v > 0 && o.id !== 'keep'; })[0];
-    add('economy', B.main ? B.main.text + (eopt ? '. Önerisi: ' + eopt.name.toLocaleLowerCase('tr') + '.' : '.') : 'Plan hedefleri tutuyor; yatırım dengesini korumayı öneriyor.');
+    var eopt = B.options.filter(function (o) { var st = Po.stance(s, 'economy', o.id); return st && st.v > 0 && o.id !== 'keep' && !o.busy; })[0];
+    add('economy', B.main ? B.main.text + (eopt ? '. Önerisi: ' + (eopt.nav ? eopt.name.charAt(0).toLocaleLowerCase('tr') + eopt.name.slice(1) : eopt.name.toLocaleLowerCase('tr')) + '.' : '.') : 'Plan hedefleri tutuyor; yatırım dengesini korumayı öneriyor.');
     var war = s.wars.filter(function (w) { return w.active && (w.suLevel >= 2 || w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0); })[0];
     var dh = s.chars[s.inst.defense.head];
     add('defense', war ? war.name + ': ' + CW.Military.summary(s, war) : (e.policy.defense < 0.08 ? 'Savunma bütçesinin düşürülmesine karşı; ABD karşısında açık oluştuğunu söylüyor.' : (s.tension > 65 ? 'Gerilim yüksek; caydırıcılığa yatırım istiyor.' : (dh && dh.faction === 'mil' ? 'Tüketime kaydırılan kaynakların savunmayı zayıflatmasından endişeli.' : 'Ordu hazır; büyük bir talep yok.'))));

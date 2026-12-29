@@ -41,9 +41,10 @@
   // Ruble yazımı: 1 milyarın altı milyonla
   A.rub = function (v, sg) { var a = Math.abs(v), z = a < 0.0005; return (z ? '' : v < 0 ? '−' : sg ? '+' : '') + (a < 0.9995 ? CW.fmt(a * 1000) + ' mn ₽' : CW.fmt(a, 1) + ' mlr ₽'); };
   A.KEYS = { res: 'Döviz', gr: 'Büyüme', sat: 'Memnuniyet', ps: 'Parti desteği', ctl: 'Devlet kontrolü', ten: 'Gerilim', soft: 'Çekicilik', bal: 'Hazine ve bütçe (aylık)', shelf: 'Raf doluluğu', cap: 'Devlet aygıtı' };
+  A.HEAD = '# '; // satır başında bu işaret varsa ara başlıktır
   A.breakdown = function (s, key) {
     var e = s.econ, B = e.budget, rows = [], note = '', lead = '', link = 'economy';
-    var row = function (l, v, cls) { rows.push([l, v, cls || '']); };
+    var G0; var row = function (l, v, cls) { rows.push([l, v, cls || '']); };
     switch (key) {
       case 'bal': // V0.10.5: aylık, bütün kalemler
         var RN = { turnover: 'Dolaylı vergiler (devir vergisi)', profit: 'İşletme kârları', income: 'Gelir vergisi', socialIns: 'Sosyal sigorta', private: 'Özel sektör', trade: 'Dış ticaret', defTax: 'Savunma ek vergisi (tüketimden)', republics: 'Yeni cumhuriyetler' };
@@ -76,15 +77,13 @@
         lead = sh.now.charAt(0).toLocaleUpperCase('tr') + sh.now.slice(1) + '. ' + sh.how; note = 'Doluluk yüzden bu kayıplar düşülerek bulunur.'; break;
       case 'gr':
         if (e.history.length < 13) lead = 'Son 12 ayın büyümesi henüz ölçülemiyor: ilk yıl dolmadı. ' + CW.fmt(13 - e.history.length) + ' ay sonra görünür.'; else lead = 'Son 12 ayın reel büyümesi ' + CW.pct(e.growth) + '.';
-        row('Planlama karmaşıklığı', CW.pct(-(e.drag || 0)), 'neg'); row('Bürokratik durgunluk', CW.pct(-(e.stag || 0)), 'neg');
-        row('Sistem verimliliği', CW.fmt(e.sysEff || 1, 2)); row('Yatırım payı', CW.pct(e.policy.invest + 0.2, 0)); var mo = CW.Society.moralFx(s).prod; if (Math.abs(mo) >= 0.002) row('Halkın çalışma isteği (memnuniyetten)', CW.pct(mo), mo > 0 ? 'pos' : 'neg'); if (Math.abs((e.harvest || 1) - 1) >= 0.03) row(e.harvest < 1 ? 'Zayıf hasat' : 'İyi hasat', 'tarım ' + CW.pct(e.harvest - 1), e.harvest < 1 ? 'neg' : 'pos');
-        if ((e.shock || 0) > 0.005) row('Reform geçiş şoku', CW.pct(-e.shock), 'neg');
-        if (e.energyCon < 1) row('Enerji kısıntısı', CW.pct(e.energyCon - 1), 'neg');
-        if ((e.slackDrag || 0) > 0.002) row('Para darlığı: mal satılamıyor', CW.pct(-e.slackDrag), 'neg');
-        if ((e.shortDrag || 0) > 0.002) row('Kıtlık: düşen çalışma isteği' + ((e.shortAcc || 0) > 1 ? ' (' + CW.fmt(e.shortAcc, 1) + ' yıldır kronik)' : ''), CW.pct(-e.shortDrag), 'neg');
-        if (e.ceil && CW.Economy.peakNow(s) > e.ceil) row('Sistem tavanı aşıldı', 'ABD\'nin ulaştığı en yüksek düzeye göre ' + CW.fmt(CW.Economy.peakNow(s) * 100) + ', tavan ' + CW.fmt(e.ceil * 100), 'neg');
-        if (CW.Cap.speed(s) < 1) row('Devlet aygıtı yavaşlığı', CW.pct(CW.Cap.speed(s) - 1), 'neg');
-        note = 'Büyüme sermaye birikimi, iş gücü ve verimlilikten gelir; yukarıdakiler verimliliği aşağı çeken etkenlerdir.'; break;
+        // V0.12: iki ayrı soru: son yılda ne değişti (puan), üretimi sürekli ne düşük tutuyor (düzey)
+        var GW = CW.Growth.why(s), pu = function (v) { return CW.sgn(v * 100, 1) + ' puan'; };
+        if (e.history.length >= 13) { row(A.HEAD + 'Son 12 ayda büyümeyi değiştirenler', ''); GW.rows.forEach(function (x) { row(x[0], pu(x[1]), x[1] < 0 ? 'neg' : 'pos'); }); row('Toplam: büyüme', pu(e.growth), e.growth < 0 ? 'neg' : 'pos'); }
+        row(A.HEAD + 'Üretimi sürekli düşük tutanlar', ''); G0 = CW.Growth.hold(s).slice(0, 4); G0.forEach(function (x) { row(x[0], '%' + CW.fmt(x[1] * 100, 1) + ' düşük', 'neg'); });
+        if (e.energyCon < 1) row('Enerji kısıntısı (sanayide)', '%' + CW.fmt((1 - Math.pow(e.energyCon, 0.6)) * 100, 1) + ' düşük', 'neg');
+        if (!G0.length && !(e.energyCon < 1)) row('Belirgin bir yük yok', '');
+        note = 'İkinci bölümdeki paylar her yıl yeniden düşülmez: üretim o kadar aşağıda durur, yük kalkınca bir kez yükselir.' + (G0[0] && G0[0][2] === 'drag' ? ' Plan yükünü planlama reformu, bilgisayar ve OGAS azaltır.' : ''); break;
       case 'sat':
         var SB = CW.Politics.satBreakdown(s); SB.parts.slice().sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); }).slice(0, 8).forEach(function (p) { row(p[0], CW.sgn(p[1], 0), p[1] >= 0 ? 'pos' : 'neg'); });
         note = 'Hedef ' + f0(SB.target) + '; memnuniyet her ay hedefe doğru kayar.'; link = 'people'; break;

@@ -1,4 +1,14 @@
-# Durum (STATUS) — V0.11.6
+# Durum (STATUS) — V0.12.0
+
+## V0.12.0 — 30 Aralık 2026
+
+Son tur: kriz anlaşması savaşı gerçekten durdurur; toprak satıp ucuza geri alınamaz; krizde seçilen tutum sürer; Washington kuralının sınırı ihtiyaca bakar; bağımsız olan ülke yeni adını alır (`CW.Names`); geri alma savaşında bekleme 4 yıl; SSCB'nin savaşı oyuncuya sorulmadan ateşkesle bitmez. Test: birim 662/662, bantlar 21/21 ve 21/21, arayüz 116/116 (koşu [52625873585](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52625873585)).
+
+İlk iş: büyüme ekranı son yılda ne değiştiğini ve üretimi sürekli ne düşük tuttuğunu ayrı yazar (`sim/growth.js`). Ayrıntı: `docs/V0.12_CHANGELOG.md`.
+
+Gündem önerisi: büyümeyi bir yasa düşürdüyse ilk öneri o yasayı geri almaktır (`Economy.lawFix`). Zorla el değiştiren toprak haritada iki yıl işaretli kalır, bildirim oraya götürür (`Land.recent`). Toprağını zorla yitiren ülke, güçlenince geri alma savaşı açabilir (`CW.Reclaim`). Her yeni Sovyet lideri tek bir hedefle gelir (`CW.LeadGoal`); yaşlı ve hasta liderde devlet aygıtı yavaşlar (`Cap.aged`).
+
+Testler: birim 643/643, bantlar 21/21 ve 21/21, arayüz 114/114 (koşu [52613681369](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52613681369)). Ölçümler ve bilinen eksikler changelog'dadır.
 
 ## V0.11.6 — 29 Aralık 2026 (`main`'de; yayımlandı, [Release v0.11.6](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.6))
 

@@ -65,13 +65,21 @@
   };
   var bump = function (s, a, b, d) { var k = key(a, b); s.pairs[k] = CW.clamp((s.pairs[k] || 0) + d, 0, 100); };
   var gone = function (s, x) { return !alive(s, x.a) || !alive(s, x.b) ? 'Taraflardan biri artık yok' : V.war(s, x.a, x.b) ? 'İki ülke artık savaşta; savaş dosyasından karar verilir' : null; };
-  var back = function (s, x, f, o) {
+  // Bir tarafa silah ve malzeme vermenin yazısı ve uygulaması (geri alma dosyası da kullanır: reclaim.js)
+  V.aidText = function (s, f, o) {
     var p = V.plan(s, f, o), F = nm(s, f), O = nm(s, o);
+    return { bn: p.bn, now: 'Tek seferlik gider ' + CW.fmt(p.bn, 1) + ' milyar ₽. ' + F + ': güven zamanla +' + p.gain + ', ordusu %' + CW.fmt(p.mil * 100) + ' güçlenir. ' + O + ': güven zamanla −' + p.loss + (p.close ? ' (ortağımız olduğu için daha ağır)' : '') + '.', us: p.us ? 'Washington ' + CW.ek(O, 'e') + ' yaklaşır (araları +' + p.us + '). ' : 'Washington\'ın ' + CW.ek(O, 'e') + ' yaklaşması beklenmez. ' };
+  };
+  V.aid = function (s, f, o) {
+    var q = V.plan(s, f, o), F = nm(s, f), O = nm(s, o); s.flags.festivalCost = (s.flags.festivalCost || 0) + q.bn / 2; H.rem(s, f, 'aid', q.gain, 'Moskova ' + CW.ek(O, 'e') + ' karşı yanımızda durdu'); H.rem(s, o, 'snub', -q.loss, 'Moskova rakibimiz ' + CW.ek(F, 'i') + ' tuttu');
+    s.countries[f].mil *= 1 + q.mil; if (q.us) s.rel[o].USA.trust = CW.clamp(tr(s, o, 'USA') + q.us, -100, 100); return q;
+  };
+  var back = function (s, x, f, o) {
+    var p = V.aidText(s, f, o), F = nm(s, f), O = nm(s, o);
     return { t: CW.ek(F, 'i') + ' tut (' + CW.fmt(p.bn, 1) + ' milyar ₽ silah ve malzeme)', ok: function (s2) { return gone(s2, x) || (tr(s2, f) <= T().refuse ? F + ' desteğimizi istemiyor (güven ' + CW.fmt(tr(s2, f)) + ')' : null); },
-      now: 'Tek seferlik gider ' + CW.fmt(p.bn, 1) + ' milyar ₽. ' + F + ': güven zamanla +' + p.gain + ', ordusu %' + CW.fmt(p.mil * 100) + ' güçlenir. ' + O + ': güven zamanla −' + p.loss + (p.close ? ' (ortağımız olduğu için daha ağır)' : '') + '.',
-      later: (p.us ? 'Washington ' + CW.ek(O, 'e') + ' yaklaşır (araları +' + p.us + '). ' : 'Washington\'ın ' + CW.ek(O, 'e') + ' yaklaşması beklenmez. ') + 'İki ülke arasındaki gerginlik +' + T().heat + '; sonraki arabuluculuğumuz zorlaşır.', eff: function (s2) {
-        var q = V.plan(s2, f, o); s2.flags.festivalCost = (s2.flags.festivalCost || 0) + q.bn / 2; H.rem(s2, f, 'aid', q.gain, 'Moskova ' + CW.ek(O, 'e') + ' karşı yanımızda durdu'); H.rem(s2, o, 'snub', -q.loss, 'Moskova rakibimiz ' + CW.ek(F, 'i') + ' tuttu');
-        s2.countries[f].mil *= 1 + q.mil; bump(s2, f, o, T().heat); if (q.us) s2.rel[o].USA.trust = CW.clamp(tr(s2, o, 'USA') + q.us, -100, 100);
+      now: p.now,
+      later: p.us + 'İki ülke arasındaki gerginlik +' + T().heat + '; sonraki arabuluculuğumuz zorlaşır.', eff: function (s2) {
+        var q = V.aid(s2, f, o); bump(s2, f, o, T().heat);
         put(s2, x, 'tut', f, q.us ? o : null, 'Moskova ' + CW.ek(O, 'e') + ' karşı ' + CW.ek(F, 'i') + ' tuttu.' + (q.us ? ' Washington ' + CW.ek(O, 'e') + ' yaklaştı.' : ''));
       } };
   };
@@ -101,7 +109,7 @@
     V.pairs(s).forEach(function (k) {
       var p = k.split('|'), r = R.c[k], x = V.rate(s, p[0], p[1]); if (V.war(s, p[0], p[1])) { if (r) r.v = 0; return; }
       if (!r) { if (x <= 0) return; r = R.c[k] = { v: s.t > 120 && fresh ? CW.round(CW.clamp(x * 8, 0, t.old0), 2) : 0, n: 0 }; } // eski kayıt: yıllanmış rekabet sıfırdan başlamaz
-      r.v = CW.round(CW.clamp(r.v + x, 0, t.go * 1.5), 2); if (r.v >= t.go && V.stake(s, p[0], p[1]) && (!r.n || s.t - r.t >= t.again) && V.changed(s, p[0], p[1]) && (!best || r.v > best.r.v)) best = { p: p, r: r };
+      r.v = CW.round(CW.clamp(r.v + x, 0, t.go * 1.5), 2); if (r.v >= t.go && V.stake(s, p[0], p[1]) && (!r.n || s.t - r.t >= t.again) && V.changed(s, p[0], p[1]) && !(CW.Reclaim && CW.Reclaim.on(s, p[0], p[1])) && (!best || r.v > best.r.v)) best = { p: p, r: r };
     });
     if (!best || open || s.t - R.t < t.rest || CW.Events.busy(s)) return;
     var c = V.changed(s, best.p[0], best.p[1]); best.r.v = 0; best.r.n++; best.r.t = s.t; R.t = s.t; CW.Events.queue(s, 'riv_choice', { a: best.p[0], b: best.p[1], n: best.r.n, why: c.k, who: c.x }); if (s.flags.winY) s.flags.winY.n += t.weight; // bu yıl acil olmayan öteki dosyalar daha erken bekler

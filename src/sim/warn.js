@@ -116,6 +116,7 @@
   var ecoRecs = function (s, pid) {
     return CW.Economy.options(s, pid).filter(function (o) { return o.id !== 'keep'; }).map(function (o) {
       if (o.id === 'loan') return { a: 'nav', link: 'treaties', name: o.name + ' (anlaşma masası)', cost: o.cost, gain: o.expect, risk: o.risk, time: o.time };
+      if (o.nav) return { a: 'nav', link: o.nav, id: o.id, law: 1, name: o.name, cost: o.cost, gain: o.expect, risk: o.risk, time: o.time, dis: o.busy ? 'Bu alanda bekleyen bir düzenleme var' : null }; // V0.12: yasa önerisi; karar yasa ekranında verilir
       return { a: 'eco', id: o.id, name: o.name, cost: o.cost, gain: o.expect, risk: o.risk, time: o.time, dis: o.dis || null };
     });
   };
@@ -145,7 +146,7 @@
   };
   det(function (s) { var e = s.econ, eta = ecoEta(s, 'sh', 'sh', e.shortage, 0.35, 1); return mkEco(s, { k: 'eco:short', dom: 'eco', sev: 0.85, eta: eta, over: (e.shortage - 0.35) / 0.4, title: eta && eta.m === 0 ? 'Tüketim mallarında ağır kıtlık (endeks ' + f0(e.shortage * 100) + ')' : 'Kıtlık ağırlaşıyor (endeks ' + f0(e.shortage * 100) + ' → 35 eşiği)', causes: analyzeCause(s, 'short').concat(e.policy.emission > 0.4 ? ['Bütçe açığının %' + CW.ek(f0(e.policy.emission * 100), 'si') + ' para basılarak kapanıyor.'] : []), recs: ecoRecs(s, 'short') }); });
   det(function (s) { var e = s.econ, eta = ecoEta(s, 'inf', 'inf', e.inflY || 0, 0.07, 1); return mkEco(s, { k: 'eco:infl', dom: 'eco', sev: 0.55, eta: eta, title: 'Enflasyon yükseliyor (' + CW.pct(e.inflY || 0) + ' → ' + CW.pct(0.07) + ')', causes: analyzeCause(s, 'infl').concat(['Esnek fiyatlı sektörlerde para arzı mal arzından hızlı büyüyor.']).slice(0, 2), recs: ecoRecs(s, 'infl') }); });
-  det(function (s) { var e = s.econ, eta = ecoEta(s, 'gr', 'gr', e.growth, 0.015, -1); return mkEco(s, { k: 'eco:growth', dom: 'eco', sev: 0.5, eta: eta, title: 'Büyüme yavaşlıyor (' + CW.pct(e.growth) + ' → ' + CW.pct(0.015) + ')', causes: analyzeCause(s, 'growth').length ? analyzeCause(s, 'growth') : ['Planlama karmaşıklığı (' + CW.pct(-e.drag) + '), bürokratik durgunluk (' + CW.pct(-e.stag) + ') ve azalan sermaye getirisi.'], recs: ecoRecs(s, 'growth') }); });
+  det(function (s) { var e = s.econ, eta = ecoEta(s, 'gr', 'gr', e.growth, 0.015, -1); return mkEco(s, { k: 'eco:growth', dom: 'eco', sev: 0.5, eta: eta, title: 'Büyüme yavaşlıyor (' + CW.pct(e.growth) + ' → ' + CW.pct(0.015) + ')', causes: analyzeCause(s, 'growth').length ? analyzeCause(s, 'growth') : [CW.Growth.text(s)], recs: ecoRecs(s, 'growth') }); });
   det(function (s) { // bütçe açığı / GSYH
     var e = s.econ, gp = e.gdp * e.P, cur = e.budget.bal / gp, fc = s.warn.fc, eta = null;
     var fcOk = false; if (fc) { var o = s.t - fc.t; if (o >= 0 && o < fc.tr.length - 1) { fcOk = true; if (cur <= -0.03) eta = { m: 0, src: 'fc' }; else for (var m = 1; o + m < fc.tr.length; m++) { var v = cur + (fc.tr[o + m].bal / fc.tr[o + m].gp - fc.tr[o].bal / fc.tr[o].gp); if (v <= -0.03) { eta = { m: m, lo: Math.max(1, Math.round(m * 0.7)), hi: Math.round(m * 1.6) + 1, noise: 1, src: 'fc' }; break; } } } }
@@ -366,9 +367,9 @@
   };
   var INSTS = ['economy', 'defense', 'foreign', 'security', 'science', 'party'];
   W.view = function (s, inst, rec) {
-    var h = W.head(s, inst); if (!h || rec.a === 'nav') return null;
+    var h = W.head(s, inst); if (!h || rec.a === 'nav' && !rec.law) return null;
     var v, loyal = h.loyal === undefined ? 60 : h.loyal, sk = h.sk ? (h.sk[SKILL[inst]] || 5) : 5;
-    if (rec.a === 'eco') { var st = CW.Politics.stance(s, inst, rec.id); v = st ? st.v : 0; }
+    if (rec.a === 'eco' || rec.law) { var st = CW.Politics.stance(s, inst, rec.id); v = st ? st.v : 0; }
     else {
       var T = W.STANCE[rec.a + ':' + rec.id] || W.STANCE[rec.a + ':*']; if (!T) return null;
       var fw = loyal < 35 ? 1.5 : 1; // sadakati düşük bakan kendi hizbinin çizgisine daha çok bakar
@@ -381,7 +382,7 @@
   W.views = function (s, rec) { return INSTS.map(function (k) { return W.view(s, k, rec); }).filter(Boolean); };
   // Sorumlu bakanın önerisi: kendi görüşüne göre en uygun uygulanabilir seçenek
   W.pick = function (s, e, inst) {
-    var best = null; (e.recs || []).forEach(function (r, i) { if (r.a === 'nav' || r.dis) return; var v = W.view(s, inst, r), sc = (v ? v.v : 0) + (r.merit ? 0.5 : 0) - i * 0.01; if (!best || sc > best.sc) best = { i: i, sc: sc, v: v }; });
+    var best = null; (e.recs || []).forEach(function (r, i) { if (r.a === 'nav' && !r.law || r.dis) return; var v = W.view(s, inst, r), sc = (v ? v.v : 0) + (r.merit ? 0.5 : 0) - i * 0.01; if (!best || sc > best.sc) best = { i: i, sc: sc, v: v }; });
     return best && best.sc > -0.5 ? best.i : null;
   };
 
@@ -457,7 +458,7 @@
       var r = fn(s); if (!r) return; (Array.isArray(r) ? r : [r]).forEach(function (x) {
         if (!x || !(x.r > 0)) return; x.r = CW.clamp(x.r, 0, 1);
         var d = W.DEPT[x.dom]; x.inst = x.inst || d[0]; x.dept = x.inst === 'security' ? W.instName(s, 'security') : d[1];
-        if (x.recs && x.recs.length) { var bi = 0; x.recs.forEach(function (rc, i) { rc.dom = x.dom; if (!rc.dis && rc.a !== 'nav' && bi === 0) { rc.merit = true; bi = 1; } }); }
+        if (x.recs && x.recs.length) { var bi = 0; x.recs.forEach(function (rc, i) { rc.dom = x.dom; if (!rc.dis && (rc.a !== 'nav' || rc.law) && bi === 0) { rc.merit = true; bi = 1; } }); }
         found[x.k] = x;
       });
     });

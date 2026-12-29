@@ -24,7 +24,7 @@
   L.all = function () { return CW.REGIONS || []; };
   L.colony = function (s, id) { var r = L.reg(id), e = L.at(s, id); return r && e ? null : s.colonies[r ? r.t : id] || null; };
   L.list = function (s) { return Object.keys(rec(s)).map(function (id) { var e = rec(s)[id]; return { id: id, o: L.owner(s, id), st: e.st, from: e.from, kol: e.kol, e: e }; }); };
-  L.name = function (s, id) { var r = L.reg(id); return r ? r.ad : CW.Region ? CW.Region.terrName(s, id) : id; };
+  L.name = function (s, id) { var r = L.reg(id), o = r && CW.Names ? CW.Names.old(s, r.t) : ''; return r ? (o ? r.ad.replace(o, CW.NAMES[r.t][1]) : r.ad) : CW.Region ? CW.Region.terrName(s, id) : id; };
   // Ülkenin elindeki bütün parçalar: toprakları ve başka topraktan aldığı bölgeler
   L.pieces = function (s, id) { var c = s.countries[id], a = c && c.terr ? c.terr.slice() : [], l = rec(s); Object.keys(l).forEach(function (k) { if (l[k].o === id && L.reg(k) && s.terr[L.reg(k).t] !== id) a.push(k); }); return a; };
   // Bölgesi başkasında olan toprağın sahibi ile bölgeyi tutan komşudur; yalnız bölgesi olan devletin komşusu o toprağın sahibi ve çevresidir
@@ -113,8 +113,27 @@
     if (s.colonies[r.t]) return; if (pe) { if (ekey(pe) !== ekey(e)) return; pe.sp = Math.min(1, pe.sp + e.sp); pe.sg = Math.min(1, pe.sg + e.sg); } delete s.land.r[id];
   };
 
+  // ---------- Zorla devrin izi (V0.12) ----------
+  // s.land.mv: son iki yılda savaş, çıkarma ya da geri almayla geçen parçalar [{id, from, to, t}]. Harita işareti ve bildirim buradan; hesaba girmez.
+  // Kayıt ayrı tutulur, çünkü eski sahibine dönen bölgenin toprak kaydı silinir.
+  L.recent = function (s) {
+    var l = s.land, A = [], seen = {}, on = function (t) { return s.t - t < T().isaret; }; if (!l) return A;
+    (l.mv || []).forEach(function (m) { if (on(m.t) && L.owner(s, m.id) === m.to) { A.push(m); seen[m.id] = 1; } });
+    L.list(s).forEach(function (x) { if (!seen[x.id] && x.st === 'isgal' && !x.e.riza && !x.kol && x.from && on(x.e.t)) A.push({ id: x.id, from: x.from, to: x.o, t: x.e.t }); }); // bu kaydı tutmayan eski oyun
+    return A;
+  };
+  L.big = function (s, id) { if (id === 'SU' || id === 'USA' || CW.Region.POWERS.indexOf(id) >= 0) return true; var c = s.countries[id]; return !!c && Object.keys(s.countries).filter(function (k) { var o = s.countries[k]; return o.alive && o.gdp > c.gdp; }).length < T().buyuk; };
+  // Bizi ilgilendiren devir: biz, ortağımız ya da büyük bir ülke
+  L.cares = function (s, id) { var c = s.countries[id]; return !!c && (L.big(s, id) || (CW.Diplomacy.RANK[c.suStatus] || 0) >= 2); };
+  var mark = function (s, id, from, to, why, st) {
+    var l = L.init(s), k = from + '|' + to, A, n, tt; l.mv = (l.mv || []).filter(function (m) { return m.id !== id && s.t - m.t < T().isaret; }); l.mv.push({ id: id, from: from, to: to, t: s.t }); if (!L.cares(s, from) && !L.cares(s, to)) return;
+    A = l.mv.filter(function (m) { return m.t === s.t && m.from === from && m.to === to; }); tt = A.map(function (m) { return L.name(s, m.id); }).join(', ') + ': ' + CW.cname(s, from) + ' → ' + CW.cname(s, to);
+    n = s.notes.filter(function (x) { return x.t === s.t && x.mv === k; })[0]; if (n) { n.title = tt; return; } // aynı savaşta geçen bölgeler tek bildirimdir
+    n = CW.note(s, 'military', tt, (why ? why + '. ' : '') + (st === 'butun' ? 'Bölge eski sahibine döndü.' : 'Bölge zorla el değiştirdi.') + ' Haritada iki yıl işaretli kalır.', 'map:' + id); n.mv = k;
+  };
+
   // ---------- Devir ----------
-  // o: { st: aşama, why: sebep, quiet: tarihe yazma, rep: SSCB'de yöneten cumhuriyet }. Nüfus, üretim, kaynak ve yatırım birlikte geçer.
+  // o: { st: aşama, why: sebep, quiet: tarihe yazma, zor: zorla devir (haritada işaret, bizi ilgilendiriyorsa bildirim), rep: SSCB'de yöneten cumhuriyet }. Nüfus, üretim, kaynak ve yatırım birlikte geçer.
   L.move = function (s, id, to, o) {
     o = o || {}; var r = L.reg(id), from = L.owner(s, id); if (from === undefined || from === to || !s.countries[to] || !s.countries[to].alive && to !== 'SU') return false; if (r && !T().rg[id]) return false;
     var pe = L.at(s, id), t = L.terr(id), home = pe && !pe.kol ? pe.asil : from, nm = L.name(s, id), first = !r && (id === CW.Military.homeTerr(to) || !L.pieces(s, to).length), x = take(s, id), F = s.countries[from], X = s.countries[to];
@@ -128,7 +147,7 @@
     else give(s, id, to, x, e); tidy(s, id); L.regs(id).forEach(function (k) { tidy(s, k); }); moveInv(s, id, from, to);
     if (F && F.alive && from !== 'SU' && !L.pieces(s, from).length) { F.alive = false; CW.countryGone(s, from); if (!o.quiet) CW.hist(s, CW.cname(s, from) + ' devlet olarak varlığını yitirdi.', 3, 'world'); }
     if (!o.quiet) CW.hist(s, nm + ': yönetim ' + CW.ek(CW.cname(s, from), 'den') + ' ' + CW.ek(CW.cname(s, to), 'e') + ' geçti (' + (o.why || L.ST[st]) + ').', 2, 'world');
-    s.mapDirty = true; if (CW.Ties && s.ties) CW.Ties.onEvent(s, 'terr', [from, to]); return true;
+    if (o.zor) mark(s, id, from, to, o.why, st); s.mapDirty = true; if (CW.Ties && s.ties) CW.Ties.onEvent(s, 'terr', [from, to]); return true;
   };
   // Hesabı bütün hâlde el değiştiren ülkenin (Birliğe katılma, ayrılma) başka topraktaki bölgeleri de onunla gider
   L.follow = function (s, from, to, rep, was) { var l = rec(s); Object.keys(l).forEach(function (k) { var e = l[k]; if (e.o !== from || was && e.rep !== was) return; if (!L.reg(k) && s.terr[k] !== to) return; e.o = to; if (to === 'SU') e.rep = rep; else delete e.rep; tidy(s, k); }); };
@@ -225,7 +244,7 @@
   };
   // Birinin bütün toprağı ötekine geçer; hesap, ordu ve başka topraktaki bölgeler de
   L.unite = function (s, a, b, why) {
-    var A = s.countries[a], B = s.countries[b]; if (!ok(s, a) || !ok(s, b)) return false; var m = B.mil, p = B.pop, q = A.pop; L.pieces(s, b).forEach(function (k) { L.move(s, k, a, { st: 'butun', quiet: true, why: 'birleşme' }); });
+    var A = s.countries[a], B = s.countries[b]; if (!ok(s, a) || !ok(s, b)) return false; var m = B.mil, p = B.pop, q = A.pop; L.pieces(s, b).forEach(function (k) { L.move(s, k, a, { st: 'butun', quiet: true, why: 'birleşme', zor: why === 'savaşla' }); });
     A.mil += m * 0.8; A.stab = CW.clamp((A.stab * q + B.stab * p) / Math.max(0.1, p + q) - 0.05, 0.05, 1); A.left = CW.clamp((A.left * q + B.left * p) / Math.max(0.1, p + q), 0, 1); if (s.land) s.land.sp = s.land.sp.filter(function (x) { return x.b !== b && x.a !== b; });
     CW.hist(s, A.name + ' ile ' + B.name + ' birleşti (' + why + ').', 3, 'world'); CW.news(s, B.name + ' ile ' + A.name + ' birleşti', null, 3, 'world'); return true;
   };

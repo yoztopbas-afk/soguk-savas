@@ -122,7 +122,7 @@
     var d = id ? L.FOR[k] : L.HOME[k], e = s.econ, t = T(); if (!d) return null; rep = L.place(s, k, id, rep); var cr = L.crowd(s), dc = E.debtCost(s), n = L.same(s, k, id), dim = Math.pow(t.same, n), o = { k: k, id: id || null, name: d.name + (id ? ' (' + CW.cname(s, id) + ')' : rep ? ' (' + CW.HomeInv.place(s, rep) + ')' : ''), crowd: cr, debt: dc, dim: dim, months: Math.round(d.months * Math.sqrt(cr)) };
     if (!id) {
       big = d.res && CW.Supply ? CW.clamp(big || 1, 1, CW.TUNE.supply.homeMax) : 1; o.big = big; o.months = Math.round(o.months * (1 + CW.TUNE.supply.homeLate * (big - 1) / (CW.TUNE.supply.homeMax - 1)));
-      o.sz = rep ? CW.HomeInv.size(s, rep) : 1; o.r = rep || null; var real = d.base * e.gdp / e.gdp0 * big * o.sz; o.rub = real * e.P * cr * dc; o.usd = 0; o.dK = real * t.homeK * (d.kK || 1) * dim; o.risk = d.risk; o.q = d.q;
+      o.sz = rep ? CW.HomeInv.size(s, rep) : 1; o.r = rep || null; var real = d.base * e.gdp / e.gdp0 * big * o.sz; o.rub = real * e.P * cr * dc * (1 - E.cmd(s, 'cheap')); o.usd = 0; o.dK = real * t.homeK * (d.kK || 1) * dim; o.risk = d.risk; o.q = d.q;
       var per = function (x) { return CW.ALPHA * o.dK * e.sec[x].out / Math.max(1, e.sec[x].K); }, gain = per(d.sec) * (1 - (d.cons || 0)) + per('consumer') * (d.cons || 0), top = real * t.homeMax * dim * 2 / (d.q[0] + d.q[1]); if (gain > top) { o.dK *= top / gain; gain = top; } o.gain = gain; if (d.cap) o.cap = real * d.cap * dim; // V0.11.2: çıkardığı mal
       o.gives = d.gives + (d.cap ? ' (yılda ' + L.range(L.rub, o.cap * d.q[0], o.cap * d.q[1]) + ' değerinde)' : '') + ': yılda yaklaşık ' + L.range(L.rub, gain * d.q[0], gain * d.q[1]) + ' ek üretim' + (d.fxOut ? ' ve ' + L.range(L.usd, gain * d.q[0] * 1000 * E.RUB_USD * d.fxOut, gain * d.q[1] * 1000 * E.RUB_USD * d.fxOut) + ' ihracat' : ''); o.takes = d.takes; return o;
     }
@@ -170,21 +170,23 @@
   // ---------- Aylık adım ----------
   // fc: tahmin kopyası (rastgelelik ve bildirim yok)
   L.month = function (s, fc) {
-    var S = fc ? s.loop : L.init(s); if (!S) return; var e = s.econ, sp = CW.Cap ? CW.Cap.speed(s) : 1, Y = fc ? {} : S.yr || (S.yr = { n: 0, r: 0, g: 0, f: 0 });
+    var S = fc ? s.loop : L.init(s); if (!S) return; var re = 0, e = s.econ, sp = CW.Cap ? CW.Cap.speed(s) : 1, Y = fc ? {} : S.yr || (S.yr = { n: 0, r: 0, g: 0, f: 0 });
     S.inv.forEach(function (i) {
       if (i.st === 'build') {
         var c = i.id && s.countries[i.id];
         if (i.id && (!c || !c.alive)) { L.gone(s, i, 'ülke ortadan kalktı', fc); return; }
-        i.hold = i.id && CW.World.atWar(s, i.id) ? 'ülke savaşta' : i.perF > 0 && e.reserves < 300 + i.perF ? 'taksit için döviz yok' : null; if (i.hold) return;
+        // V0.12: bu ayın bütçesi durma bilgisine göre ay başında hesaplandı. Ödenen ay ilerler, ödenmeyen ay ilerlemez; durum gelecek ay için burada yenilenir
+        var held = i.hold; i.hold = i.id && CW.World.atWar(s, i.id) ? 'ülke savaşta' : i.perF > 0 && e.reserves < 300 + 2 * i.perF ? 'taksit için döviz yok' : null; if (!!held !== !!i.hold) re = 1; if (held) return;
         var mp = i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k); if (mp < 1) i.late = CW.round((i.late || 0) + 1 - mp, 3); // V0.11.2: metal eksiği
         e.reserves -= i.perF; i.paidF += i.perF; i.paidR += i.perR * mp; i.left = CW.round(i.left - sp * mp, 2);
         if (c && !fc) CW.FX.invest(s, c, i.v / i.months, 0.5);
-        if (i.left <= 0) L.done(s, i, fc); return;
+        if (i.left <= 0) { L.done(s, i, fc); re = 1; } return;
       }
       if (i.st === 'on' && !i.id) { var hn = L.homeNow(s, i) / 12; i.got += hn; Y.r += hn; if (L.def(i).fxOut) { var hx = hn * 1000 * E.RUB_USD * L.def(i).fxOut; e.reserves += hx; Y.f += hx; } return; }
       if (i.st === 'on' && i.id) { if (i.p0 === undefined && i.g && CW.Market && s.mkt) i.p0 = CW.round(CW.Market.price(s, i.g), 3); var h = s.countries[i.id]; if (!h || !h.alive) { L.gone(s, i, 'ülke ortadan kalktı', fc); return; } var y = L.yieldOf(s, i); i.got += y.fx / 12; i.gotG += y.goods / 12; Y.f += y.fx / 12; Y.g += y.goods / 12; }
     });
-    if (CW.Plant) CW.Plant.month(s, fc); // V0.11.6: eskime ve yenileme
+    if (CW.Plant && CW.Plant.month(s, fc)) re = 1; // V0.11.6: eskime ve yenileme
+    if (re) E.computeBudget(s); // V0.12: biten ya da duran iş bütçede bir ay daha gider görünmez
     if (fc) return;
     Y.n++; if (s.t % 12 === 0) L.yearNote(s, Y);
     if (s.t % 3 === 0) { L.debtMonth(s); L.hoardMonth(s); }
@@ -206,7 +208,8 @@
   // Bütçenin kalıcı dengesi ile süren projelerin geçici yükü (milyar ₽/yıl). end: son projenin tahminî bitişi
   L.split = function (s) {
     var e = s.econ, sp = CW.Cap ? Math.max(0.2, CW.Cap.speed(s)) : 1, mp = CW.Supply ? CW.Supply.pace(s) : 1, A = [], add = function (k, name, v, left) { if (v > 0.0005) A.push({ k: k, name: name, v: v, end: s.t + Math.max(1, Math.ceil(left)) }); };
-    L.running(s).forEach(function (i) { add('inv', L.name(s, i), i.hold ? 0 : i.perR * 12, i.left / sp / (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k))); });
+    L.running(s).forEach(function (i) { add('inv', L.name(s, i), i.hold ? 0 : i.perR * 12 * (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k)), i.left / sp / (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k))); });
+    if (CW.Plant) CW.Plant.rows(s).forEach(function (x) { add('ren', x.name, x.v, x.left); }); // V0.12: yenileme de geçici yüktür
     e.programs.forEach(function (p) { add('prog', E.PROG[p.id] ? E.PROG[p.id].name : p.id, p.cost, p.left / sp / mp); });
     s.sci.active.forEach(function (p) { var d = CW.DATA.projects.filter(function (x) { return x.id === p.id; })[0]; if (d) add('sci', d.name, d.cost / d.months * 12, (1 - p.prog) * d.months / sp / (CW.Supply && CW.Supply.arms(d) ? mp : 1)); });
     var temp = CW.sum(A, function (x) { return x.v; }), bal = (e.budget || {}).bal || 0, last = A.slice().sort(function (a, b) { return b.end - a.end; })[0];

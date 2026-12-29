@@ -309,6 +309,18 @@ def run(W, H):
         nb8 = pg.locator('[data-a=ecoCmp]').count()
         if nb8: pg.locator('[data-a=ecoCmp]').first.click(); pg.wait_for_timeout(600)
         ok_q2 = nb8 == 1 and 'Seçenekler yan yana: 2 yıl sonra' in pg.evaluate("document.body.textContent") and 'Hiçbir şey yapmazsak' in pg.evaluate("document.body.textContent")
+        # V0.12: gündemin ilk önerisi bir yasaysa satır yasa ekranını açar
+        g12 = pg.evaluate("""(function(){var U=CW.UI,s=U.s,E=CW.Economy,old=E.brief;E.brief=function(){return {main:{text:'Büyüme yavaşladı'},options:[{id:'law:planning:1',nav:'laws',name:'Yasa öner: deneme (Merkez Komitesi desteği %50, 9 ay)'}],problems:[],lines:[]}};var d=s.decisions;s.decisions=[];
+          try{U.renderBottom();}finally{E.brief=old;s.decisions=d;}var el=document.querySelector('#bAgenda [data-a=goLink][data-v=laws]');if(!el)return [0];var t=el.textContent;el.click();var r=[1,t.indexOf('9 ay')>0,U.cur&&U.cur.id==='politics',U.tab.pol];U.renderBottom();return r;})()""")
+        check(tag + ' V0.12: gündemdeki yasa önerisi yasa ekranını açar', g12 == [1, True, True, 'laws'], str(g12))
+        # V0.12: süren kriz gündemde satır olarak durur, tıklayınca dosyası açılır
+        g14 = pg.evaluate("""(function(){var U=CW.UI,o=U.s,s=CW.deep(o);U.s=s;s.decisions=[];s.crisis=null;CW.Military.crisisCheck(s,'berlin');s.decisions=[];CW.Military.crisisAct(s,'hold');CW.Military.crisisAsk(s);U.renderBottom();var el=document.querySelector('#agCrisis'),r=[!!el,!!el&&el.textContent.indexOf('Tutumu koru')>0];
+          if(el)el.click();r.push(s.decisions.length===1&&document.body.textContent.indexOf('Nükleer kriz: karar anı')>=0);U.closeModal();U.s=o;U.renderTop();U.renderBottom();return r;})()""")
+        check(tag + ' V0.12: süren kriz gündemde durur ve dosyası açılır', g14 == [True, True, True], str(g14))
+        # V0.12: liderin hedefi kadro kartında ve devir özetinde görünür
+        g13 = pg.evaluate("""(function(){var U=CW.UI,s=U.s,k=s.lgoal;if(!k||k.id!==s.leaderId||k.st!=='on')CW.LeadGoal.start(s);var v=CW.LeadGoal.view(s);U.tab.pol='pres';U.open('politics');var c=document.createElement('div');c.innerHTML=U.cadreBlock(s);var a=c.querySelector('#goalLine'),d=s.devir;
+          var r=[!!v,!!a&&a.textContent.indexOf(v.line)>0];U.handoverScene({id:s.leaderId,prev:'Deneme'});var g=document.querySelector('#goalScene');r.push(!!g&&g.textContent.indexOf(v.name)>0);U.sceneClose();return r;})()""")
+        check(tag + ' V0.12: liderin hedefi kartta ve devir özetinde yazar', g13 == [True, True, True], str(g13))
         pg.evaluate("CW.UI.open('save')"); pg.wait_for_timeout(300)
         ok_q3 = pg.locator('[data-a=plogCopy]').count() == 1 and pg.locator('[data-a=plogSend]').count() == 1 and 'Oynanış günlüğü' in pg.evaluate("document.body.textContent")
         pg.locator('[data-a=plogToggle]').click(); pg.wait_for_timeout(200)

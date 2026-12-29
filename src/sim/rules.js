@@ -11,7 +11,7 @@
   // unit: yıllık sınırın birimi; not: ekranda kuralın altına yazılan açıklama
   R.K = {
     renew: { name: 'Biten anlaşmaları uzat', done: 'anlaşma dosyası', note: 'Biten anlaşma ve üç aylık anlaşma raporu. Yıllık bedel hiçbir zaman artmaz. Yardımsız uzatmada para ve silah yardımı kendi süresinde biter, öteki maddeler sürer; yardım olmadan uzatmayan ya da ek karşılık isteyen ülke size sorulur.' },
-    rival: { name: 'Washington\'un ortaklara teklifini karşıla', unit: 'milyon $', done: 'Washington teklifi', note: 'Sınıra kadar karşı teklif verilir, sınırı aşan ülke size sorulur. Önerilen sınır döviz rezervinin dörtte birini aşmaz. Dosyadaki "Bakanlığa yetki ver" seçeneği bu kuralı açar.' },
+    rival: { name: 'Washington\'un ortaklara teklifini karşıla', unit: 'milyon $', done: 'Washington teklifi', note: 'Sınıra kadar karşı teklif verilir, sınırı aşan ülke size sorulur. Önerilen sınır son iki yılda gereken paraya göre hesaplanır ve döviz rezervinin dörtte birini aşmaz. Dosyadaki "Bakanlığa yetki ver" seçeneği bu kuralı açar.' },
     rep: { name: 'Cumhuriyet taleplerini karşıla', unit: 'milyar ₽', done: 'cumhuriyet talebi', note: 'Bölgesel yatırım istekleri kabul edilir. Prezidyum\'da temsil isteği siyasi olduğu için yine size gelir.' },
     state: { name: 'Yeni bağımsız devletin başvurusunu kabul et', unit: 'milyar ₽', done: 'yeni devlet başvurusu', note: 'Beş yıllık kalkınma yardımı verilir.' },
     home: { name: 'İç yatırım önerilerini bakanlık seçsin', unit: 'milyar ₽', done: 'yatırım önerisi', note: 'Bakanların önerilerinden yıllık sınıra sığanlar sırayla başlatılır; hiçbiri sığmazsa dosya size gelir.' },
@@ -23,7 +23,7 @@
     req: { name: 'Kredi, silah ve yardım isteklerini kabul et', unit: 'milyar ₽', done: 'ülke isteği', note: 'Para istemeyen ticaret teklifleri de imzalanır; bize muhtaç ülkelerin şartsız yakınlaşma başvuruları kabul edilir; on yıllık yenileme isteği sınıra ve dövize sığdıkça karşılanır, sığmayan ülke kendi karar verir. Savaşta müttefikimizin düşmanı olan ülke yine size sorulur.' }
   };
   var ROUT = { guns: 1, sci: 1 }; // bütçe anlaşmazlığı rutindir; öteki konular siyasi
-  var REQ = { aid: 1, credit: 1, arms: 1, tradeW: 1 }, OPT = { org: { 0: 'sübvansiyon sürsün', 1: 'dünya fiyatına geçilsin' }, inst: { 0: 'isteyen kurum haklı', 1: 'ekonomi yönetimi haklı', 2: 'uzlaşma' }, plant: { 0: 'yenile', 1: 'yerli makineyle yenile', 2: 'olduğu gibi bırak' }, ask: { 0: 'izin ver', 1: 'bu adım olmadan sürdür' }, home: { 0: 'bakanlık seçer' }, renew: { 0: 'yardım da sürsün', 1: 'yardımsız uzat' }, rep: { 0: 'yatırım programı', 1: 'özerklik', 2: 'dil ve kültür hakları', 3: 'reddet' }, state: { 0: 'kalkınma yardımı', 1: 'burs ve kültür', 2: 'silah ve danışman', 3: 'ilişki kurma' } };
+  var REQ = { aid: 1, credit: 1, arms: 1, tradeW: 1 }, OPT = { org: { 0: 'sübvansiyon sürsün', 1: 'dünya fiyatına geçilsin' }, inst: { 0: 'isteyen kurum haklı', 1: 'ekonomi yönetimi haklı', 2: 'uzlaşma' }, plant: { 0: 'yenile', 1: 'yerli makineyle yenile', 2: 'olduğu gibi bırak' }, ask: { 0: 'izin ver', 1: 'bu adım olmadan sürdür' }, home: { 0: 'bakanlık seçer', 1: 'sınıra sığanların hepsi başlar', 2: 'yatırım yapma' }, renew: { 0: 'yardım da sürsün', 1: 'yardımsız uzat' }, rep: { 0: 'yatırım programı', 1: 'özerklik', 2: 'dil ve kültür hakları', 3: 'reddet' }, state: { 0: 'kalkınma yardımı', 1: 'burs ve kültür', 2: 'silah ve danışman', 3: 'ilişki kurma' } };
   // Bu dosya hangi kurala girer?
   R.of = function (d) {
     if (!d || d.critical) return null;
@@ -43,16 +43,24 @@
     if (v === false || v === null) { if (k === 'rival') { f = I.fa(s).rival; f.mode = 'ask'; delete f.all; } delete z.on[k]; return CW.ok('Kural kapandı: ' + K.name + '. Bu dosyalar yeniden size gelecek.'); }
     var cap = v === true || v === undefined ? (old ? old.cap : R.def(s, k)) : +v; if (!isFinite(cap) || cap < 0) return CW.fail('Yıllık sınır sıfır ya da daha büyük olmalı');
     if (k === 'rival') { f = I.fa(s).rival; f.mode = 'auto'; f.all = 1; f.cap = cap; } else z.on[k] = { i: i === undefined ? (old ? old.i : k === 'renew' || k === 'ask' ? 1 : k === 'inst' ? 2 : 0) : i, cap: cap }; // uzatmada hazır seçim yardımsızdır
-    return CW.ok('Kural açık: ' + K.name + (k === 'renew' || k === 'ask' || k === 'org' || k === 'inst' || k === 'plant' ? ' (' + R.optName(s, k) + ')' : '') + (K.unit ? ', yılda en çok ' + CW.fmt(cap, k === 'rival' ? 0 : 1) + ' ' + K.unit : '') + '.');
+    return CW.ok('Kural açık: ' + K.name + (k === 'renew' || k === 'ask' || k === 'org' || k === 'inst' || k === 'plant' || k === 'home' ? ' (' + R.optName(s, k) + ')' : '') + (K.unit ? ', yılda en çok ' + CW.fmt(cap, k === 'rival' ? 0 : 1) + ' ' + K.unit : '') + '.');
   };
   R.optName = function (s, k) { var o = R.get(s, k); return o && OPT[k] ? OPT[k][o.i] : k === 'req' && o && o.i === 1 ? 'reddet' : ''; };
+  // V0.12: "Bakanların yatırım önerileri" cevabı: 0 bakanlığa bırak, 1 hepsini başlat, 2 yatırım yapma; tek bir önerinin seçimi kural olmaz (null)
+  var homePick = function (s, d, idx) { var O = Ev.options(s, d); return idx === 0 ? 0 : idx === O.length - 1 ? 2 : O[idx] && /de başlat \(yılda/.test(O[idx].t) ? 1 : null; };
+  // Kararı gerektirmeyen dosya (yatışmış anlaşmazlık, elden çıkmış tesis, geçersiz öneri): cevabı alışkanlık sayacını bozmaz
+  var stale = function (s, d) { return d.ev === 'inst_dispute' ? Ev.options(s, d).length < 3 : d.ev === 'plant_old' ? !CW.Plant.get(s, d.ctx.p) : d.ev === 'home_offer' ? Ev.options(s, d).length < 3 : false; };
+  // Dosya kapanmadan önce okunur: { d, i } — i -1 ise bu cevap kural olamaz; dosya kurala girmiyorsa ya da karar gerektirmiyorsa null
+  R.mark = function (s, d, idx) { if (!d || !R.of(d) || stale(s, d)) return null; return { d: d, i: R.learn(s, d, idx) ? R.pickOf(s, d, idx) : -1 }; };
+  // Kural açıkken yine de oyuncuya gelen dosyanın sebebi (Washington dosyası sebebi kendi metninde yazar)
+  R.openWhy = function (s, d) { var k = R.of(d), o = k && R.get(s, k); return !o || k === 'rival' ? '' : 'Bu dosya için kalıcı kural açık' + (R.K[k].unit ? ' (yılda en çok ' + CW.fmt(o.cap, 1) + ' ' + R.K[k].unit + ', bu yıl kullanılan ' + CW.fmt(R.used(s, k).v, 1) + ')' : '') + ', ama dosya kurala sığmadığı için size geldi.'; };
   // Dosya kartındaki "Bundan sonra hep böyle yap": verilen cevabı kurala çevirir. Uygun değilse null.
   R.learn = function (s, d, idx) {
     var k = R.of(d); if (!k) return null; idx = +idx;
     if (k === 'renew') { var o = Ev.options(s, d)[idx]; return o && /^(Uzat|Hepsini uzat|Yardımsız uzat)/.test(o.t) ? k : null; }
     if (k === 'rival') { var p = Ev.options(s, d)[idx]; return p && /karşı teklif|karşıla|yetki ver/i.test(p.t) ? k : null; }
     if (k === 'req') return idx === 0 || idx === 1 && d.kind === 'proposal' ? k : null; // kısmi cevap "hep reddet" kuralına dönüşmez
-    if (k === 'inst' && Ev.options(s, d).length < 3) return null; // anlaşmazlık yatışmış
+    if (stale(s, d)) return null; if (k === 'home') return homePick(s, d, idx) === null ? null : k;
     return OPT[k][idx] ? k : null;
   };
   // V0.11.5: oyuncunun aynı tür dosyaya üst üste verdiği aynı cevap. Üçüncüden sonra kutu öne çıkar; kural kendiliğinden açılmaz.
@@ -60,7 +68,7 @@
   R.answered = function (s, d, i) { if (!R.of(d)) return; var key = kind(d); var z = st(s), m = z.same || (z.same = {}), o = m[key]; if (o && o.i === i) o.n++; else m[key] = { i: i, n: 1 }; };
   R.habit = function (s, d) { var k = R.of(d), o = k && s.rules && s.rules.same && s.rules.same[kind(d)]; return o && o.i >= 0 && o.n >= T().habit ? { n: o.n, opt: OPT[k] ? OPT[k][o.i] : k === 'rival' ? 'karşı teklif ver' : o.i === 1 ? 'reddet' : 'kabul et' } : null; };
   // Verilen cevabın kuraldaki karşılığı (dosya kapanmadan önce okunur)
-  R.pickOf = function (s, d, idx) { var k = R.of(d), o; if (k === 'renew') { o = Ev.options(s, d)[+idx]; return o && /^Yardımsız/.test(o.t) ? 1 : 0; } return k === 'rival' ? 0 : +idx; };
+  R.pickOf = function (s, d, idx) { var k = R.of(d), o; if (k === 'renew') { o = Ev.options(s, d)[+idx]; return o && /^Yardımsız/.test(o.t) ? 1 : 0; } if (k === 'home') return homePick(s, d, +idx) || 0; return k === 'rival' ? 0 : +idx; };
   R.teach = function (s, d, idx) { var k = R.learn(s, d, idx); if (!k) return CW.fail('Bu cevap kural olamaz: yalnız bu dosya kapandı.'); return R.set(s, k, true, R.pickOf(s, d, idx)); };
 
   // ---------- Dosyayı kuralla kapatma ----------
@@ -80,7 +88,7 @@
       count(s, 'ask', stay.length ? 0 : 1); log(s, d.title + ' (' + go.map(function (i) { return CW.cname(s, i.id); }).join(', ') + '): ' + OPT.ask[o.i]); CW.Orders.answer(s, { oid: d.ctx.oid, items: go }, o.i);
     },
     plant: function (s, d, o, u) { var P = CW.Plant, x = P.get(s, d.ctx.p), c = x && o.i < 2 ? P.quote(s, x, o.i ? 'dom' : 'new').rub : 0; if (x && (u + c > o.cap + 1e-9 || Ev.options(s, d)[o.i].why)) return; var tx = d.title; if (!Ev.choose(s, d.id, x ? o.i : 0).ok) return; gone(s, d); count(s, 'plant', 1, c); log(s, tx + ': ' + OPT.plant[o.i]); },
-    home: function (s, d, o, u) { var HI = CW.HomeInv, sum = 0, nm = []; HI.offers(s).forEach(function (x) { var v = HI.view(s, x); if (u + sum + v.year > o.cap + 1e-9 || !HI.start(s, x).ok) return; sum += v.year; nm.push(v.title); }); if (!nm.length && HI.offers(s).length) return; gone(s, d); count(s, 'home', 1, sum); log(s, d.title + ': ' + (nm.length ? nm.join(', ') + ' (yılda ' + rub(sum) + ')' : 'sınıra sığan öneri yok')); },
+    home: function (s, d, o, u) { var HI = CW.HomeInv, sum = 0, nm = []; if (o.i === 2) { gone(s, d); count(s, 'home', 1); log(s, d.title + ': ' + OPT.home[2]); return; } HI.offers(s).forEach(function (x) { var v = HI.view(s, x); if (u + sum + v.year > o.cap + 1e-9 || !HI.start(s, x).ok) return; sum += v.year; nm.push(v.title); }); if (!nm.length && HI.offers(s).length) return; gone(s, d); count(s, 'home', 1, sum); log(s, d.title + ': ' + (nm.length ? nm.join(', ') + ' (yılda ' + rub(sum) + ')' : 'sınıra sığan öneri yok')); },
     renew: function (s, d, o) {
       var left = [], n = 0, names = [], cut = [], ends = [];
       N.items(s, d.ctx).forEach(function (i) {
@@ -101,7 +109,7 @@
       var r = I.fa(s).rival;
       if (d.ev === 'rival_dossier') { var ids = (d.ctx.ids || []).filter(function (id) { return s.countries[id] && s.countries[id].alive; }), left = I.cover(s, ids); if (!left.length) gone(s, d); else if (left.length < ids.length) { d.ctx.ids = left; rewrite(s, d); } return; }
       var c = s.countries[d.ctx.cid], cost = c ? (d.ev === 'us_rival' ? CW.USStrat.rivalCost(c) : I.counterCost(c)) : 0; if (r.spent + cost > r.cap || !Ev.choose(s, d.id, 0).ok) return;
-      gone(s, d); r.spent += cost; count(s, 'rival', 1); log(s, d.title + ': ' + (c ? c.name + ' için ' : '') + CW.fmt(cost) + ' milyon $');
+      gone(s, d); r.spent += cost; s.rules.y.usd = (s.rules.y.usd || 0) + cost; count(s, 'rival', 1); log(s, d.title + ': ' + (c ? c.name + ' için ' : '') + CW.fmt(cost) + ' milyon $');
     },
     rep: function (s, d, o, u) {
       var r = s.reps[d.ctx.rep], P = s.econ.P, v = o.i === 0 && r && r.invest < 3 ? 0.25 * Math.max(0.5, r.pop / 10) * P : 0; if (u + v > o.cap + 1e-9 || !Ev.choose(s, d.id, o.i).ok) return;

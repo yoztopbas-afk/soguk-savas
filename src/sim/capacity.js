@@ -43,18 +43,24 @@
   };
   C.load = function (s) { return CW.round(CW.sum(C.items(s), function (x) { return x.load; }), 1); };
   // Uygulama hızı: yük kapasiteyi aşarsa orantılı yavaşlama (en az %40).
-  C.speed = function (s) { var cap = C.capacity(s), ld = C.load(s); return ld <= cap ? 1 : CW.clamp(cap / ld, 0.4, 1); };
+  C.loadSpeed = function (s) { var cap = C.capacity(s), ld = C.load(s); return ld <= cap ? 1 : CW.clamp(cap / ld, 0.4, 1); };
+  // V0.12: 75 yaşını geçmiş ve sağlığı bozuk lider: işler onayda bekler. Etki bir yılda yerleşir (s.aged), eski kayıt açılınca hız sıçramaz.
+  C.agedTo = function (s) { var t = CW.TUNE.age, c = CW.leader(s); return c && c.alive !== false && CW.age(s, c) >= t.from && c.health < t.ill ? t.slow * CW.clamp((t.ill - c.health) / (t.ill - t.floor), 0, 1) : 0; };
+  C.aged = function (s) { var a = s.aged; return a && a.id === s.leaderId ? CW.round(C.agedTo(s) * Math.min(1, a.n / CW.TUNE.age.slowIn), 4) : 0; };
+  C.speed = function (s) { return C.loadSpeed(s) * (1 - C.aged(s)); };
+  C.why = function (s) { var L = [], a = C.aged(s); if (C.loadSpeed(s) < 1) L.push('devlet aygıtı aşırı yüklü'); if (a > 0) L.push('lider yaşlı ve hasta (%' + CW.fmt(a * 100) + ' yavaş)'); return L.join(', '); };
   C.state = function (s) {
     var cap = C.capacity(s), ld = C.load(s), sp = C.speed(s);
-    return { cap: cap, load: ld, speed: sp, over: ld > cap, ratio: ld / cap };
+    return { cap: cap, load: ld, speed: sp, over: ld > cap, ratio: ld / cap, aged: C.aged(s) };
   };
   // Aylık: aşırı yük uyarısı (yarım yılda bir) ve ölçülebilir kayıt.
   C.month = function (s) {
-    var st = C.state(s); s.capLast = { cap: st.cap, load: st.load, speed: CW.round(st.speed, 2) };
+    if (C.agedTo(s) > 0) { if (!s.aged || s.aged.id !== s.leaderId) s.aged = { id: s.leaderId, n: 0 }; s.aged.n = Math.min(CW.TUNE.age.slowIn, s.aged.n + 1); } else if (s.aged) delete s.aged;
+    var st = C.state(s), ls = C.loadSpeed(s); s.capLast = { cap: st.cap, load: st.load, speed: CW.round(st.speed, 2) };
     if (st.over && (!s.flags.capWarn || s.t - s.flags.capWarn >= 6)) {
       s.flags.capWarn = s.t;
-      CW.note(s, 'politics', 'Devlet aygıtı aşırı yüklü', 'Aynı anda yürütülen işler (' + CW.fmt(st.load, 1) + ') uygulama kapasitesini (' + CW.fmt(st.cap, 1) + ') aşıyor. Reformlar, programlar ve projeler yaklaşık %' + CW.fmt((1 - st.speed) * 100) + ' daha yavaş ilerliyor. Kapasite; yetenekli kurum başkanları, yetki devri, bilgisayar teknolojisi ve devlet kontrolüyle artar.', 'institutions');
-      CW.reportLine(s, 'Devlet aygıtı aşırı yüklü: uygulamalar %' + CW.fmt((1 - st.speed) * 100) + ' yavaş.');
+      CW.note(s, 'politics', 'Devlet aygıtı aşırı yüklü', 'Aynı anda yürütülen işler (' + CW.fmt(st.load, 1) + ') uygulama kapasitesini (' + CW.fmt(st.cap, 1) + ') aşıyor. Reformlar, programlar ve projeler yaklaşık %' + CW.fmt((1 - ls) * 100) + ' daha yavaş ilerliyor. Kapasite; yetenekli kurum başkanları, yetki devri, bilgisayar teknolojisi ve devlet kontrolüyle artar.', 'institutions');
+      CW.reportLine(s, 'Devlet aygıtı aşırı yüklü: uygulamalar %' + CW.fmt((1 - ls) * 100) + ' yavaş.');
     }
   };
 })();

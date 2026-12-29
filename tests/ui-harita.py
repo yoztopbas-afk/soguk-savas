@@ -41,11 +41,20 @@ def islev(b):
     t = pg.evaluate("""(function(){var s=CW.UI.s,L=CW.Land,M=CW.MapGeo,G=CW.MapGL,o={};L.move(s,'EGY_S','ISR',{quiet:true});L.move(s,'IND_K','PAK',{st:'butun',quiet:true});CW.Map.recolor();var i=M.RP.EGY_S,j=M.RP.IND_K,k=G.keys();o.key=k[i]+' '+k[j];o.renk=CW.MapColor.color(s,'IND_K','political')===CW.MapColor.color(s,'PAK','political');
  var q=M.inside(i);CW.Map.focus('ISR',5);G.jump();var a=G.prj(q[0],q[1]);o.pick=G.pick(a[0],a[1])===i;CW.Map.click('EGY','EGY_S');o.sel=CW.Map.sel;o.satir=(document.getElementById('regLine')||{}).innerText||'';o.ad=document.getElementById('side').innerText.slice(0,40);L.move(s,'EGY_S','EGY',{quiet:true});L.move(s,'IND_K','IND',{quiet:true});CW.Map.recolor();o.geri=G.keys()[i]+' '+G.keys()[j];return o})()""")
     check('devredilen bölgenin adı, rengi, tıklaması ve satırı doğru', t['key'] == 'reg:EGY_S PAK' and t['renk'] and t['pick'] and t['sel'] == 'EGY_S' and 'İsrail' in t['ad'] and 'işgal altında' in t['satir'] and t['geri'] == 'EGY IND', t)
+    # V0.12: zorla el değiştiren bölge haritada işaretlidir; bildirimdeki bağlantı haritayı oraya götürür
+    k = pg.evaluate("""(function(){var U=CW.UI,s=U.s,L=CW.Land,G=CW.MapGL,o={},st=s.countries.EGY.suStatus;s.countries.EGY.suStatus='ally';G.fit();G.jump();var once=G.markAt.length;L.move(s,'EGY_S','ISR',{st:'isgal',zor:1,why:'Deneme'});CW.Map.recolor();CW.Map.focus('EGY_S',5);G.jump();
+ o.isaret=CW.MapLogic.marks(s,'political').filter(function(m){return m.kind==='land'&&m.t==='EGY_S'}).length;var n=s.notes.filter(function(x){return x.link==='map:EGY_S'})[0];o.bildirim=!!n;G.fit();G.jump();U.open('notes');var b=document.querySelector('#pbody [data-a=link][data-id="'+(n&&n.id)+'"]');o.dugme=b?b.textContent:'';if(b)b.click();G.jump();
+ var a=CW.MapGeo.at0('EGY_S'),v=G.view().to;o.git=Math.abs(v.lon*180/Math.PI-a.lon)<3&&G.k()>3;o.kapali=!document.querySelector('#panel.open');o.sel=CW.Map.sel;o.cizim=G.markAt.length;L.move(s,'EGY_S','EGY',{quiet:true});s.countries.EGY.suStatus=st;s.land.mv=[];s.notes=s.notes.filter(function(x){return x!==n});CW.Map.recolor();G.fit();G.jump();return o})()""")
+    check('V0.12: zorla geçen bölge işaretlenir, bildirim haritayı oraya götürür', k['isaret'] == 1 and k['bildirim'] and k['dugme'] == 'Haritada göster' and k['git'] and k['kapali'] and k['sel'] == 'EGY_S' and k['cizim'] >= 1, k)
     # V0.11.4 Parça 2: bölge masada istenir; anlaşma masası bölgenin adıyla açılır, cumhuriyet listede yoktur
     m = pg.evaluate("""(function(){var U=CW.UI,s=U.s,L=CW.Land,o={};L.move(s,'TUR_E','SU',{quiet:true});CW.Map.recolor();U.closeModal();CW.Map.click('TUR','TUR_E');o.dugme=!!document.querySelector('[data-a=landAsk]');U.H.landAsk({dataset:{v:'TUR_E'}});U.closeModal();o.metin=document.body.innerText;o.liste=U.landPieces(s,'SU','POL').indexOf('BLR')<0;U.draft=null;U.closeModal();L.move(s,'TUR_E','TUR',{quiet:true});CW.Map.recolor();return o})()""")
     check('bölge masada istenir ve anlaşma adıyla açılır', m['dugme'] and 'Kars' in m['metin'] and 'Anlaşma masası' in m['metin'] and m['liste'], [m['dugme'], m['liste'], len(m['metin'])])
     r = pg.evaluate("(function(){var v=CW.MapGL.view(),a=v.now.lon;return a})()"); pg.mouse.move(q[0], q[1]); pg.mouse.down(); pg.mouse.move(q[0] - 60, q[1], steps=4); pg.mouse.up(); pg.wait_for_timeout(200); check('sürükleyince harita kayar', pg.evaluate("CW.MapGL.view().now.lon") > r + 0.01)
-    k0 = pg.evaluate("CW.MapGL.k()"); pg.mouse.wheel(0, -300); pg.wait_for_timeout(1200); check('tekerlek yakınlaştırır', pg.evaluate("CW.MapGL.k()") > k0 * 1.1)
+    k0 = pg.evaluate("CW.MapGL.k()"); pg.mouse.wheel(0, -300)
+    for _ in range(40): # V0.12: GitHub makinesi saniyede 1 kare çizebiliyor; sınır aynı, bekleme en çok 10 sn
+        pg.wait_for_timeout(250)
+        if pg.evaluate("CW.MapGL.k()") > k0 * 1.1: break
+    check('tekerlek yakınlaştırır', pg.evaluate("CW.MapGL.k()") > k0 * 1.1, [k0, pg.evaluate("CW.MapGL.k()")])
     # Adlar
     r = pg.evaluate(NAMES); check('ülke adları yerleşti', r['n'] >= 140, r['n']); print('BİLGİ harfi sınırdan taşan adlar: %d / %d — %s' % (len(r['out']), r['n'], ', '.join('%s %d/%d' % tuple(x) for x in r['out'])), flush=True)
     check('adların en az %95\'i tamamen kendi sınırında', len(r['out']) <= r['n'] * 0.05, len(r['out']))
@@ -80,6 +89,8 @@ def islev(b):
     x = pg.evaluate("[CW.Map.gl,document.querySelectorAll('#map path.t').length,document.getElementById('proj').hidden]"); check('WebGL yoksa yedek SVG harita açılır, Düz/Küre gizlenir', x[0] is False and x[1] >= 187 and x[2], x)
     F = set()
     for m in MODES: pg.evaluate("CW.Map.setMode('%s')" % m); F.add(pg.evaluate("CW.Map.el.IND.getAttribute('fill')")); pg.wait_for_timeout(40)
+    r = pg.evaluate("""(function(){var L=CW.MapLogic,h=0,n=0;Object.keys(CW.MAPDATA.cap).forEach(function(k){var a=CW.MAPDATA.cap[k],b=CW.MAPLL.cap[k];if(!b)return;var p=L.flat(b[0],b[1]);n++;h=Math.max(h,Math.hypot(p[0]-a[0],p[1]-a[1]))});var s=CW.UI.s;CW.Land.move(s,'EGY_S','ISR',{why:'savaş',st:'isgal'});CW.Map.setMode('political');CW.Map.recolor();var w=L.flatAt('EGY_S'),e=CW.MAPIDX.EGY.c,m=CW.Map.mkSpecs.filter(function(x){return x[1]==='land'})[0];return [n,h,m&&Math.hypot(m[0][0]-w[0],m[0][1]-w[1]),Math.hypot(w[0]-e[0],w[1]-e[1])]})()""")
+    check('V0.12: yedek haritada el değiştiren bölgenin işareti kendi yerinde durur', r[0] > 50 and r[1] < 2 and r[2] is not None and r[2] < 0.01 and r[3] > 5, r)
     check('yedek haritada bütün sekmeler çalışır', len(F) >= 5, len(F)); pg.evaluate("CW.Map.setMode('influence');CW.Map.click('IND');CW.Map.focus('IND',4)"); pg.wait_for_timeout(300); check('yedek haritada seçim', 'Hindistan' in pg.locator('#side').inner_text()[:200]); pg.screenshot(path=os.path.join(out, 'harita-yedek.png'))
     pg.evaluate("(function(){for(var i=0;i<3;i++){CW.UI.advanceCore();CW.UI.closeModal();}})()"); check('JavaScript hatası yok (yedek)', not errs, errs[:3]); pg.close()
     # Yazılımla taklit edilen WebGL'de oyun donmasın diye yedek harita açılır

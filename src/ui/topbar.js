@@ -67,7 +67,7 @@
     var still = key === 'bal' ? Math.abs(tr) < 0.0005 : key === 'gr' ? Math.abs(tr) < 0.0005 : Math.abs(tr) < 0.05;
     var trTxt = key === 'cap' ? '' : still ? 'Son 3 ayda değişmedi.' : 'Son 3 ayda ' + amt + (tr > 0 ? ' arttı.' : ' azaldı.');
     pop.innerHTML = '<b>' + E(B.title) + ': neden bu değer?</b>' + (B.lead ? '<div class="small">' + E(B.lead) + '</div>' : '') + (trTxt ? '<div class="small muted">' + trTxt + '</div>' : '') +
-      '<table class="small">' + B.rows.map(function (r) { return '<tr><td>' + E(r[0]) + '</td><td class="r ' + r[2] + '">' + E(r[1]) + '</td></tr>'; }).join('') + '</table>' + (B.note ? '<div class="small muted">' + E(B.note) + '</div>' : '');
+      '<table class="small">' + B.rows.map(function (r) { return r[0].indexOf(A.HEAD) === 0 ? '<tr><td colspan="2"><b>' + E(r[0].slice(A.HEAD.length)) + '</b></td></tr>' : '<tr><td>' + E(r[0]) + '</td><td class="r ' + r[2] + '">' + E(r[1]) + '</td></tr>'; }).join('') + '</table>' + (B.note ? '<div class="small muted">' + E(B.note) + '</div>' : '');
     pop.dataset.k = key; pop.hidden = false;
     var r = el.getBoundingClientRect(); pop.style.left = Math.max(8, Math.min(window.innerWidth - pop.offsetWidth - 8, r.left)) + 'px'; pop.style.top = (r.bottom + 4) + 'px';
   };

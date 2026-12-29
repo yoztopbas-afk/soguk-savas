@@ -288,6 +288,23 @@
       { t: 'Kemer sıkma ve plan disiplini talep et', eff: function (s, x) { var c = C(s, x.c); c.stab = Math.max(0, c.stab - 0.05); CW.remember(s, x.c, 'SU', 'snub', -6, 'Moskova kemer sıkma dayattı'); } },
       { t: 'Batılı kredilere izin ver', eff: function (s, x) { var c = C(s, x.c); c.stab += 0.06; s.rel[x.c].USA.trust += 5; c.debt += 300; } }
     ] });
+  // V0.12: savaşta karşı taraftan ateşkes teklifi (Military.offer). Süre dolarsa teklif reddedilmiş sayılır; savaş oyuncunun kararı olmadan bitmez
+  var offerWar = function (s, x) { return s.wars.filter(function (w) { return w.id === x.w && w.active && CW.Military.suIn(w); })[0] || null; };
+  def({ id: 'peace_offer', cat: 'military', critical: false, repeat: true, defIdx: 2, title: 'Ateşkes teklifi', cond: function () { return false; },
+    titleFn: function (s, x) { var w = offerWar(s, x); return w ? w.name + ': ateşkes teklifi' : 'Ateşkes teklifi'; },
+    text: function (s, x) {
+      var w = offerWar(s, x), M = CW.Military; if (!w) return 'Savaş bitti; karar gerekmiyor.';
+      var me = M.suIn(w), biz = M.sideName(s, w, me), foe = M.sideName(s, w, -me), pos = M.position(w), r = w.ratio === undefined ? 0.5 : w.ratio, ma = w.moraleA, mb = w.moraleB, ca = w.cas.a, cb = w.cas.b; if (me < 0) { pos = 1 - pos; r = 1 - r; ma = w.moraleB; mb = w.moraleA; ca = w.cas.b; cb = w.cas.a; }
+      return foe + ' ateşkes istiyor. Sebep: ' + ((x.why || []).join('; ') || 'savaş uzadı') + '. Savaşın ' + w.months + '. ayı. Moral: ' + biz + ' ' + CW.fmt(ma * 100) + ', ' + foe + ' ' + CW.fmt(mb * 100) + '. Çatışma bölgesinin %' + CW.fmt(pos * 100) + ' kadarı bizim tarafta. Ordu oranı: ' + (r >= 0.5 ? 'bizim lehimize ' + CW.fmt(r / Math.max(0.01, 1 - r), 1) : foe + ' lehine ' + CW.fmt((1 - r) / Math.max(0.01, r), 1)) + ' kat. Bugüne kadarki kayıp: Sovyet ' + CW.fmt(w.cas.su, 1) + ' bin, ' + (biz === 'SSCB' ? '' : biz + ' tarafı ' + CW.fmt(ca, 1) + ' bin, ') + foe + ' tarafı ' + CW.fmt(cb, 1) + ' bin.';
+    },
+    opts: function (s, x) {
+      var M = CW.Military, w = offerWar(s, x); if (!w) return [{ t: 'Dosyayı kapat', now: 'Bir şey değişmez.', eff: function () { } }]; var foe = M.sideName(s, w, -M.suIn(w)), p = M.termOdds(s, w), son = M.peaceTxt(s, w), yil = CW.TUNE.baris.ay / 12;
+      return [
+        { t: 'Kabul et: savaş bugünkü hatlarda biter', now: son, later: 'Askerler döner, savaş gideri biter. ' + foe + ' istediği blokta kalır.', eff: function (s2) { var w2 = offerWar(s2, x); if (w2) M.makePeace(s2, w2, false); } },
+        { t: 'Şart koş: ' + foe + ' tarafsız kalsın ve ABD ile askerî bağını kessin (kabul ihtimali %' + CW.fmt(p * 100) + ')', ok: function (s2) { var w2 = offerWar(s2, x); return w2 ? M.termWhy(s2, w2) : null; }, now: 'Kabul ederse savaş biter: ' + foe + ' ' + yil + ' yıl tarafsız kalır, Batı paktından çıkar, Amerikan üsleri kapanır. ' + son, later: 'Reddederse savaş sürer ve bu teklif düşer.',
+          eff: function (s2) { var w2 = offerWar(s2, x); if (!w2) return; if (CW.chance(s2, M.termOdds(s2, w2))) { CW.hist(s2, foe + ' tarafsızlık şartını kabul etti.', 3, 'military'); M.makePeace(s2, w2, true); CW.note(s2, 'military', foe + ' şartı kabul etti', w2.name + ' bitti; ' + foe + ' ' + yil + ' yıl tarafsız kalacak ve ABD ile askerî bağını kesti.', 'war:' + w2.id, true); } else CW.note(s2, 'military', foe + ' şartı reddetti', w2.name + ' sürüyor. Cephe ya da moral belirgin değişince yeni teklif gelebilir.', 'war:' + w2.id); } },
+        { t: 'Reddet: savaş sürer', now: 'Bir şey değişmez.', later: 'Cephe ya da moral belirgin değişmeden yeni teklif gelmez.', eff: function () { } }];
+    } });
   def({ id: 'republic_demand', cat: 'politics', critical: false, title: 'Cumhuriyetten talep',
     text: function (s, x) { var r = s.reps[x.rep]; if (!r) return ''; var w = r.sat < 38 ? 'halk memnuniyeti çok düşük' : r.nat > 55 ? 'yerel kimlik talepleri güçleniyor' : 'bölge diğerlerinden yoksul kalıyor'; return r.name + ' parti yönetimi Moskova\'ya başvurdu: ' + w + '. Daha fazla yatırım, yetki ve kültürel haklar isteniyor.'; },
     opts: [
@@ -328,10 +345,10 @@
       return o;
     } });
   def({ id: 'leader_retire', cat: 'politics', critical: true, title: 'Liderin sağlığı',
-    text: function (s) { var L = CW.leader(s); return L.name + ' (' + CW.age(s, L) + ' yaşında) ağır sağlık sorunları yaşıyor. Doktorlar yükün azaltılmasını öneriyor; Prezidyum\'da halef konuşuluyor.'; },
+    text: function (s) { var L = CW.leader(s); return L.name + ' (' + CW.age(s, L) + ' yaşında) ağır sağlık sorunları yaşıyor. Doktorlar yükün azaltılmasını öneriyor; Prezidyum\'da halef konuşuluyor. Doktorların tahmini: bir yıl içinde ölüm ihtimali yaklaşık %' + CW.fmt(CW.Politics.deathOdds(s, L) * 100) + '.' + (L.strain ? ' Lider bu uyarıyı ' + L.strain + ' kez geri çevirdi; her seferinde daha çok yıprandı.' : ''); },
     opts: [
       { t: 'Görevi bırak ve halefi Prezidyum belirlesin', eff: function (s) { CW.Politics.endTerm(s, 'sağlık nedeniyle emekliye ayrıldı'); CW.leader(s).retired = true; CW.Politics.vacate(s, CW.leader(s)); Ev.fire(s, 'succession', { why: 'retire' }); } },
-      { t: 'Göreve devam et', eff: function (s) { s.power -= 5; } }
+      { t: 'Göreve devam et', now: 'Liderlik gücü −5.', later: 'Ağır iş yükü yıpratır: ölüm ihtimali artar. Lider görevde ölürse halefi Prezidyum seçer.', eff: function (s) { s.power -= 5; var L = CW.leader(s); L.strain = (L.strain || 0) + 1; } }
     ] });
   def({ id: 'debt_arrears', defIdx: 0, cat: 'economy', critical: true, title: 'Dış borç ödemeleri durma noktasında',
     text: 'Döviz rezervleri tükendi; dış borç taksitleri ödenemiyor. Alacaklılar yapılandırma görüşmesi istiyor.',
@@ -343,19 +360,20 @@
 
   // ---------------- Kriz, bilim, kültür ----------------
   def({ id: 'crisis_turn', defIdx: 0, cat: 'military', critical: true, repeat: true, title: 'Nükleer kriz: karar anı',
-    text: function (s) { var k = s.crisis; if (!k) return 'Kriz sona erdi.'; return k.name + ' — seviye ' + k.level + '/5: ' + CW.Military.CRISIS_LVL[k.level] + '. ' + (k.log.length ? 'Son gelişme: ' + k.log[k.log.length - 1] + '. ' : '') + 'KGB tahmini: Washington\'ın kararlılığı %' + CW.fmt((k.est !== undefined ? k.est : 0.5) * 100) + ' (±' + CW.fmt((k.err || 0.2) * 100) + ').' + ((s.prot || 0) > 0.05 ? ' Savunmamız zayıf olduğu için Washington daha zor geri adım atıyor; pazarlık şansımız ' + CW.fmt(CW.TUNE.prot.crisis * s.prot * 100) + ' puan daha az ve krizi taviz almadan kapatmak istemeyebilir.' : '') + (CW.Military.accidentRisk(k) ? ' Bu alarm düzeyinde her ay kaza riski %' + CW.fmt(CW.Military.accidentRisk(k) * 100) + (k.level >= 5 ? ' — kaza nükleer savaşa dönüşebilir.' : '.') : '') + ' ' + CW.Military.crisisAdvice(s).map(function (a) { return a.inst + ' (' + a.who + '): ' + a.txt; }).join(' '); },
+    text: function (s) { var k = s.crisis; if (!k) return 'Kriz sona erdi.'; return (k.neden ? 'Yeni gelişme: ' + k.neden + '. ' + (CW.Military.stanceName(k) ? 'Süren tutum: ' + CW.Military.stanceName(k) + '. ' : '') : '') + k.name + ' — seviye ' + k.level + '/5: ' + CW.Military.CRISIS_LVL[k.level] + '. ' + (k.log.length ? 'Son gelişme: ' + k.log[k.log.length - 1] + '. ' : '') + 'KGB tahmini: Washington\'ın kararlılığı %' + CW.fmt((k.est !== undefined ? k.est : 0.5) * 100) + ' (±' + CW.fmt((k.err || 0.2) * 100) + ').' + ((s.prot || 0) > 0.05 ? ' Savunmamız zayıf olduğu için Washington daha zor geri adım atıyor; pazarlık şansımız ' + CW.fmt(CW.TUNE.prot.crisis * s.prot * 100) + ' puan daha az ve krizi taviz almadan kapatmak istemeyebilir.' : '') + (CW.Military.accidentRisk(k) ? ' Bu alarm düzeyinde her ay kaza riski %' + CW.fmt(CW.Military.accidentRisk(k) * 100) + (k.level >= 5 ? ' — kaza nükleer savaşa dönüşebilir.' : '.') : '') + ' ' + CW.Military.crisisAdvice(s).map(function (a) { return a.inst + ' (' + a.who + '): ' + a.txt; }).join(' '); },
     opts: function (s) {
       var k = s.crisis; if (!k) return [{ t: 'Tamam', eff: function () { } }];
+      var war = function (kind) { var F = CW.Military.fate(s, k, kind); return F ? ' — ' + F.txt : ''; }; // V0.12: savaşa ne olacağı seçenekte yazar
       var o = [
-        { t: 'Gerilimi düşür ve geri adım at (kesin çözüm; prestij ve ordu desteği kaybı)' + (CW.Military.crisisConcession(s, k) ? ' — ' + CW.Military.crisisConcession(s, k) : ''), eff: function (s2) { CW.Military.crisisAct(s2, 'deescalate'); } }];
+        { t: 'Gerilimi düşür ve geri adım at (kesin çözüm; prestij ve ordu desteği kaybı)' + (CW.Military.crisisConcession(s, k) ? ' — ' + CW.Military.crisisConcession(s, k) : '') + war('su_backdown'), eff: function (s2) { CW.Military.crisisAct(s2, 'deescalate'); } }];
       var Mi = CW.Military, pc = function (op) { return ' (KGB tahminiyle ~%' + CW.fmt(Mi.crisisOdds(s, op).p * 100) + ')'; };
-      if (k.usOffer) o.push({ t: 'ABD\'nin teklifini kabul et: ' + k.usOffer.text + (!k.usOffer.hard && k.usOffer.deal !== 'face' && Mi.crisisConcession(s, k) ? ' — ' + Mi.crisisConcession(s, k) : ''), eff: function (s2) { Mi.crisisAct(s2, 'accept_us'); } });
+      if (k.usOffer) o.push({ t: 'ABD\'nin teklifini kabul et: ' + k.usOffer.text + (!k.usOffer.hard && k.usOffer.deal !== 'face' && Mi.crisisConcession(s, k) ? ' — ' + Mi.crisisConcession(s, k) : '') + war(k.usOffer.deal), eff: function (s2) { Mi.crisisAct(s2, 'accept_us'); } });
       if (!k.back) o.push({ t: 'Gizli kanal aç (ABD\'nin gerçek kararlılığını öğren, anlaşma şansı artar)', eff: function (s2) { Mi.crisisAct(s2, 'backchannel'); } });
-      Object.keys(Mi.DEALS).forEach(function (pk) { if (k.tried && k.tried[pk]) return; o.push({ t: 'Öneri: ' + Mi.DEALS[pk].name + pc('deal_' + pk) + (Mi.crisisConcession(s, k) ? ' — ' + (pk === 'face' ? (k.cause.indexOf('union') === 0 ? 'Katılım korunur.' : k.cause.indexOf('backyard') === 0 ? 'İttifak korunur, ABD ülkeye ambargo koyar.' : 'Mevcut üs hakları korunur.') : Mi.crisisConcession(s, k)) : ''), eff: function (s2) { Mi.crisisAct(s2, 'deal_' + pk); } }); });
+      Object.keys(Mi.DEALS).forEach(function (pk) { if (k.tried && k.tried[pk]) return; o.push({ t: 'Öneri: ' + Mi.DEALS[pk].name + pc('deal_' + pk) + (Mi.crisisConcession(s, k) ? ' — ' + (pk === 'face' ? (k.cause.indexOf('union') === 0 ? 'Katılım korunur.' : k.cause.indexOf('backyard') === 0 ? 'İttifak korunur, ABD ülkeye ambargo koyar.' : 'Mevcut üs hakları korunur.') : Mi.crisisConcession(s, k)) : '') + war(pk), ok: function (s2) { return s2.crisis ? Mi.dealWhy(s2, s2.crisis, pk) : null; }, eff: function (s2) { Mi.crisisAct(s2, 'deal_' + pk); } }); });
       if (!k.un) o.push({ t: 'Krizi BM\'ye taşı' + pc('un'), eff: function (s2) { Mi.crisisAct(s2, 'un'); } });
-      o.push({ t: 'Tutumu koru' + (Mi.accidentRisk(k) ? ' (kaza riski ayda %' + CW.fmt(Mi.accidentRisk(k) * 100) + ')' : ''), eff: function (s2) { Mi.crisisAct(s2, 'hold'); } });
-      if (s.flags.hotline) o.push({ t: 'Doğrudan hattı kullan' + (Mi.hotOdds(s) < 1 ? ' (~%' + CW.fmt(Mi.hotOdds(s) * 100) + ')' : ''), eff: function (s2) { CW.Military.crisisAct(s2, 'hotline'); } });
-      o.push(k.level >= 5 ? { t: 'Nükleer saldırı emri ver', danger: true, eff: function (s2) { CW.Military.crisisAct(s2, 'strike'); } } : { t: 'Tırmandır: kuvvetleri alarma geçir — ABD geri adım atarsa zafer' + pc('escalate'), danger: k.level >= 4, eff: function (s2) { CW.Military.crisisAct(s2, 'escalate'); } });
+      o.push({ t: 'Tutumu koru' + (Mi.accidentRisk(k) ? ' (kaza riski ayda %' + CW.fmt(Mi.accidentRisk(k) * 100) + ')' : ''), now: 'Yeni bir gelişme olana kadar her ay kendiliğinden sürer.', eff: function (s2) { Mi.crisisAct(s2, 'hold'); } });
+      if (s.flags.hotline) o.push({ t: 'Doğrudan hattı kullan' + (Mi.hotOdds(s) < 1 ? ' (~%' + CW.fmt(Mi.hotOdds(s) * 100) + ')' : ''), now: 'Yeni bir gelişme olana kadar her ay kendiliğinden yinelenir; her görüşmede ihtimal azalır.', eff: function (s2) { CW.Military.crisisAct(s2, 'hotline'); } });
+      o.push(k.level >= 5 ? { t: 'Nükleer saldırı emri ver', danger: true, eff: function (s2) { CW.Military.crisisAct(s2, 'strike'); } } : { t: 'Tırmandır: kuvvetleri alarma geçir — ABD geri adım atarsa zafer' + pc('escalate') + war('us_backdown'), danger: k.level >= 4, eff: function (s2) { CW.Military.crisisAct(s2, 'escalate'); } });
       return o;
     } });
   def({ id: 'hotline_offer', cat: 'diplomacy', critical: false, once: true, title: 'Doğrudan iletişim hattı önerisi',
@@ -469,6 +487,11 @@
     if (s.decisions.some(function (d) { return d.ev === id && JSON.stringify(d.ctx || {}) === JSON.stringify(ctx || {}); })) return;
     if (id === 'crisis_turn' && s.decisions.some(function (d) { return d.ev === 'crisis_turn'; })) return;
     Ev.fire(s, id, ctx);
+  };
+  // V0.12: dosyası oyuncuya gelmeyen ay da sayaçlarda dosya gibi yer tutar; yoksa aynı tohum başka sonuç verirdi. n -1 olursa sayım geri alınır (kimlik sayacı geri alınmaz)
+  Ev.silent = function (s, id, n) {
+    var W = s.flags.winY, y = CW.year(s.t); n = n || 1; s.events.fired[id] = (s.events.fired[id] || 0) + n; if (n > 0) { s.events['last_' + id] = s.t; CW.uid(s); CW.uid(s); }
+    if (!W || W.y !== y) W = s.flags.winY = { y: y, n: 0 }; W.n = Math.max(0, W.n + n);
   };
   Ev.fire = function (s, id, ctx) {
     var d = Ev.DEFS[id]; if (!d) return;

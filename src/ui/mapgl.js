@@ -103,7 +103,7 @@
   G.prj = prj; G.inv = inv; G.view = function () { return { now: now, to: to, w: vw, h: vh, k: G.k() }; };
   G.k = function () { return now.R / minR(0); };
   var stop = function () { spin.x = spin.y = 0; };
-  G.focus = function (t, k) { var a = Gm.anc[t]; if (!a) return; to.lon = now.lon + wrap(a.lon * RAD - now.lon); to.lat = a.lat * RAD; to.R = minR(0) * (k || 2.5); stop(); fix(to); redraw(); };
+  G.focus = function (t, k) { var a = Gm.at0(t); if (!a) return; to.lon = now.lon + wrap(a.lon * RAD - now.lon); to.lat = a.lat * RAD; to.R = minR(0) * (k || 2.5); stop(); fix(to); redraw(); };
   G.fit = function () { stop(); to.lon = now.lon + wrap(0.55 - now.lon); to.lat = 0.6; to.R = minR(to.T) * (to.T > 0.5 ? 1.04 : 1); fix(to); redraw(); };
   G.jump = function () { eco = Mp.mode === 'economic' ? 1 : 0; now.lon = to.lon; now.lat = to.lat; now.R = to.R; now.T = to.T; for (var i = 0; i < Gm.PC.length; i++) for (var j = 0; j < 3; j++) tex[i * 4 + j] = goal[i * 3 + j]; G.names(); redraw(); G.drawNow(); }; // testler: hareketi beklemeden son hâl
   G.zoomAt = function (px, py, f) { var a = inv(px, py), R = to.R; to.R *= f; fix(to); if (a && f > 1) { var g = 1 - R / to.R; to.lon += wrap(a[0] * RAD - to.lon) * g; to.lat += (a[1] * RAD - to.lat) * g; fix(to); } redraw(); };

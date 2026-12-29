@@ -94,7 +94,7 @@
   // Eksiği ticaretle kapatmanın bedeli: karşılığında verilen makine ağır sanayinin yatırımından eksilir (milyar ₽/yıl)
   R.machPay = function (s) { var Z = s.econ.res || {}; return T().machPay * ((Z.metal && Z.metal.used || 0) + (Z.uran && Z.uran.used || 0) + (Z.iron && Z.iron.used || 0)); };
   // İnşaat hızı (0,4–1): metal eksiği büyüdükçe yurt içi inşaat, program ve silah projesi yavaşlar, hiç durmaz. Metal madeni önceliklidir, yarı gecikir (yoksa eksik kendi çözümünü boğar). Taksit de aynı oranda yavaşlar; toplam bedel artmaz.
-  R.pace = function (s, k) { var z = s.econ.res && s.econ.res.metal; return z ? 1 - Math.min(T().paceMax, T().paceK * Math.max(0, z.g - T().slack)) * (k && L.HOME[k] && L.HOME[k].res === 'metal' ? 0.5 : 1) : 1; };
+  R.pace = function (s, k) { var z = s.econ.res && s.econ.res.metal; return (1 + E.cmd(s, 'fast')) * (z ? 1 - Math.min(T().paceMax, T().paceK * Math.max(0, z.g - T().slack)) * (k && L.HOME[k] && L.HOME[k].res === 'metal' ? 0.5 : 1) : 1); }; // V0.12: merkezî plan devlet projesini hızlandırır
   // Kalan ayın takvimdeki karşılığı; yeni inşaat için de aynı hesap (dış tesis metal eksiğimizden etkilenmez)
   R.eta = function (s, left, abroad, k) { return Math.ceil(left / (abroad ? 1 : R.pace(s, k))); };
   R.lateTxt = function (x) { var n = Math.floor(x && x.late || 0); return n >= 1 ? n + ' ay gecikti: metal yetmiyor' : ''; };
