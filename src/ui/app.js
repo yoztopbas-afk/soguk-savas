@@ -22,7 +22,7 @@
     ['files', 'files', 'Dosyalar ve haberler'], ['power', 'history', 'Güç dengesi ve tarihçe']
   ];
   U.govName = function (g) { return { natleft: 'Milliyetçi-solcu yönetim', relnat: 'Dinî-milliyetçi yönetim', communist: 'Sosyalist (tek parti)', democracy: 'Parlamenter demokrasi', monarchy: 'Monarşi', military: 'Askerî yönetim', authoritarian: 'Otoriter rejim', colonial: 'Sömürge' }[g] || g; };
-  U.shortName = function (s, id) { var n = CW.cname(s, id); return n.replace(/ \(.*\)/, '').replace('Amerika Birleşik Devletleri', 'ABD').replace('Birleşik Krallık', 'İngiltere').replace('Çin Halk Cumhuriyeti', 'Çin').replace('Demokratik Cumhuriyeti', 'DC'); };
+  U.shortName = function (s, id) { var n = CW.cname(s, id); if (CW.NAMES[id] && n === CW.NAMES[id][1]) return n; return n.replace(/ \(.*\)/, '').replace('Amerika Birleşik Devletleri', 'ABD').replace('Birleşik Krallık', 'İngiltere').replace('Çin Halk Cumhuriyeti', 'Çin').replace('Demokratik Cumhuriyeti', 'DC'); };
   // V0.8.3: dar ekranlar için kısa ad (ilk harf + soyadı): 'Nikolay Bulganin' → 'N. Bulganin'
   U.shortPerson = function (name) { var w = String(name || '').split(/\s+/).filter(Boolean); return w.length < 2 ? w.join('') : w[0][0] + '. ' + w[w.length - 1]; };
   U.initials = function (name) { return String(name || '?').split(/[\s.]+/).filter(Boolean).slice(-2).map(function (w) { return w[0]; }).join('').toUpperCase(); };

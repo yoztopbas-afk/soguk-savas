@@ -324,6 +324,7 @@
     var char = gov || (armed && sup > 0.4 && left >= 0.35 ? 'communist' : (sup > 0.25 || armed) && ideo > -0.1 ? 'natleft' : ideo > 0.35 ? 'natleft' : (COLREG[t] === 'mideast' && CW.rng(s) < 0.4 ? 'monarchy' : CW.rng(s) < 0.6 ? 'democracy' : 'authoritarian'));
     var c = { id: id, name: col.name.replace(/ \(.*\)/, ''), terr: [], region: COLREG[t] || 'africa', gov: char, eco: char === 'communist' ? Math.max(ideo, 0.6) : ideo, gdp: 0, pop: 0, mil: 0.5, stab: 0.5, suStatus: 'none', leader: 'Bağımsızlık önderleri',
       g: 0.035, left: left, from: col.owner, sov: armed ? 0.88 : 0.75, debt: 0, bases: [], flags: { newState: s.t }, aidSU: 0, aidUS: 0, warDamage: 0, alive: true, govSince: s.t, cul: 0 };
+    var eski = c.name; if (CW.Names) c.name = CW.Names.due(s, c, armed) || eski; // V0.12: bağımsızlıkta ad değişimi (tarihte tek satır)
     terrs.forEach(function (x) {
       if (s.terr[x] !== col.owner && x !== t) return;
       if (CW.Land) CW.Land.keep(s, x, col.owner); var q = CW.Land.col(s, x); c.gdp += q.gdp; c.pop += q.pop; // V0.11.4: elden çıkmış bölgenin payı yeni devlete yazılmaz
@@ -338,7 +339,7 @@
     if (owner) CW.remember(s, id, col.owner, col.war ? 'war' : 'occupation', col.war ? -30 : -12, 'Sömürge yönetimi');
     if (col.suSupport) CW.remember(s, id, 'SU', 'aid', 15, 'Bağımsızlık mücadelesine Sovyet desteği');
     if (s.orgs.UN) CW.Diplomacy.joinOrg(s, 'UN', id, true);
-    CW.hist(s, c.name + ' bağımsızlığını kazandı.', 2, 'world');
+    CW.hist(s, (eski !== c.name ? eski + ', ' + c.name + ' adıyla' : c.name) + ' bağımsızlığını kazandı.', 2, 'world');
     CW.news(s, c.name + ' bağımsız oldu', { su: c.name + ' halkı sömürgecilik zincirini kırdı. Sovyet halkı yeni devleti selamlıyor.', west: c.name + ' bağımsızlığa kavuştu; Batı ile bağların sürmesi bekleniyor.', nam: 'Bağlantısız dünyaya yeni bir üye: ' + c.name + '.' }, 2, 'world');
     CW.note(s, 'world', c.name + ' bağımsız oldu', 'Yeni devletle ilişki kurma fırsatı.', 'country:' + id);
     return c;

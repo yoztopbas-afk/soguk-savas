@@ -24,7 +24,7 @@
   L.all = function () { return CW.REGIONS || []; };
   L.colony = function (s, id) { var r = L.reg(id), e = L.at(s, id); return r && e ? null : s.colonies[r ? r.t : id] || null; };
   L.list = function (s) { return Object.keys(rec(s)).map(function (id) { var e = rec(s)[id]; return { id: id, o: L.owner(s, id), st: e.st, from: e.from, kol: e.kol, e: e }; }); };
-  L.name = function (s, id) { var r = L.reg(id); return r ? r.ad : CW.Region ? CW.Region.terrName(s, id) : id; };
+  L.name = function (s, id) { var r = L.reg(id), o = r && CW.Names ? CW.Names.old(s, r.t) : ''; return r ? (o ? r.ad.replace(o, CW.NAMES[r.t][1]) : r.ad) : CW.Region ? CW.Region.terrName(s, id) : id; };
   // Ülkenin elindeki bütün parçalar: toprakları ve başka topraktan aldığı bölgeler
   L.pieces = function (s, id) { var c = s.countries[id], a = c && c.terr ? c.terr.slice() : [], l = rec(s); Object.keys(l).forEach(function (k) { if (l[k].o === id && L.reg(k) && s.terr[L.reg(k).t] !== id) a.push(k); }); return a; };
   // Bölgesi başkasında olan toprağın sahibi ile bölgeyi tutan komşudur; yalnız bölgesi olan devletin komşusu o toprağın sahibi ve çevresidir

@@ -46,6 +46,7 @@
     if (CW.Guard) CW.Guard.step(s, 'Oyuncu kararları ve ay içi olaylar'); // V0.9: test modunda adım adım sınır denetimi
     for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); if (CW.Guard) CW.Guard.step(s, steps[i][0]); }
     if (s.phase === 'play') {
+      if (CW.Names) CW.Names.month(s); // V0.12: yönetim değişince değişen ülke adları
       CW.Military.oldDeal(s); // V0.12: eski kayıtta kriz anlaşmasının savaşa uygulanmamış sözü
       if (CW.Routine) CW.Routine.month(s); // V0.10: devredilen rutin dosyalar
       CW.Economy.computeBudget(s);
@@ -515,7 +516,8 @@
       if (n && fixed) fixed.push('Bölge koduna bağlanan işgal: ' + n);
     } },
     { id: 23, ver: '0.11.4', why: 'Küçülme hedefli bitmiş planların sonuç yazısı', fn: function (s) { if (CW.Plan) CW.Plan.markShrunk(s); } },
-    { id: 24, ver: '0.11.4', why: 'Yakınlaşma takibi olmayan kayıtta bugünkü durum başlangıç sayılır', fn: function (s) { if (CW.Surge) CW.Surge.init(s); } }
+    { id: 24, ver: '0.11.4', why: 'Yakınlaşma takibi olmayan kayıtta bugünkü durum başlangıç sayılır', fn: function (s) { if (CW.Surge) CW.Surge.init(s); } },
+    { id: 25, ver: '0.12', why: 'Bağımsız olmuş ülkeler sömürge adını taşıyordu. Yalnız ad değişir', fn: function (s, fixed) { var A = CW.Names ? CW.Names.sync(s) : []; if (A.length && fixed) fixed.push('Yeni adını alan ülke: ' + A.map(function (x) { return x[1] + ' → ' + x[2]; }).join(', ')); } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

@@ -281,7 +281,8 @@
   U.factTable = function (s, c) {
     var orgs = Object.values(s.orgs).filter(function (o) { return o.active && o.ben && o.ben.defense && o.members.indexOf(c.id) >= 0; }).map(function (o) { return o.name.replace(/ \(.*\)/, ''); });
     var o = CW.orient(s, c.id), line = o > 0.35 ? 'Moskova yanlısı' : o > 0.1 ? 'Moskova\'ya yakın' : o < -0.35 ? 'Batı yanlısı' : o < -0.1 ? 'Batı\'ya yakın' : 'Tarafsız';
-    var rows = [['Yönetim', U.govName(c.gov) + (c.leader ? ' — ' + c.leader : '')], ['Nüfus', CW.fmt(c.pop, 1) + ' milyon'], ['Ekonomi', ECO(c, s) + ' (' + CW.fmt(c.gdp) + ' mlr $)'], ['İttifak', orgs.length ? orgs.join(', ') : 'yok'], ['Siyasi çizgi', line], ['Moskova ile', CW.World.statusName(c.suStatus)]];
+    var rows = [['Yönetim', U.govName(c.gov) + (c.leader ? ' — ' + c.leader : '')], ['Nüfus', CW.fmt(c.pop, 1) + ' milyon'], ['Ekonomi', ECO(c, s) + ' (' + CW.fmt(c.gdp) + ' mlr $)'], ['İttifak', orgs.length ? orgs.join(', ') : 'yok'], ['Siyasi çizgi', line], ['Moskova ile', CW.World.statusName(c.suStatus)]], eski = CW.Names.old(s, c.id), bas = CW.Names.capital(s, c.id);
+    if (bas) rows.splice(1, 0, ['Başkent', bas.name]); if (eski) rows.unshift(['Eski adı', eski]);
     return '<table class="facts">' + rows.map(function (r) { return '<tr><th>' + r[0] + '</th><td>' + E(r[1]) + '</td></tr>'; }).join('') + '</table>';
   };
   U.actionBtns = function (s, c) {

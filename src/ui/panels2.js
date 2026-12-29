@@ -11,8 +11,8 @@
     var T = U.tabs('dip', [['list', 'Ülkeler'], ['leaders', 'Lider görüşmeleri'], ['editor', 'Anlaşma masası'], ['orders', 'Emirler'], ['packs', 'Paketler'], ['treaties', 'Anlaşmalar'], ['orgs', 'Kuruluşlar'], ['req', 'Gelen talepler']]), h = T.html;
     if (T.cur === 'list') {
       var sort = U.dipSort || 'trust';
-      h += '<div class="row small">Sırala: ' + [['trust', 'Güven'], ['econ', 'Ekonomik'], ['threat', 'Tehdit'], ['gdp', 'GSYH']].map(function (x) { return btn(x[1], 'dipSort', { v: x[0] }, null, 'sm ' + (sort === x[0] ? '' : 'sec')); }).join('') + '</div>';
-      var list = alive(s).filter(function (c) { return s.rel[c.id]; }).sort(function (a, b) { return sort === 'gdp' ? b.gdp - a.gdp : s.rel[b.id].SU[sort] - s.rel[a.id].SU[sort]; });
+      h += '<div class="row small">Sırala: ' + [['trust', 'Güven'], ['econ', 'Ekonomik'], ['threat', 'Tehdit'], ['gdp', 'GSYH']].map(function (x) { return btn(x[1], 'dipSort', { v: x[0] }, null, 'sm ' + (sort === x[0] ? '' : 'sec')); }).join('') + ' <input type="text" id="dipFind" data-c="dipFind" value="' + E(U.dipQ || '') + '" placeholder="Ülke ara" aria-label="Ülke ara (eski adla da bulur)" style="width:140px">' + (U.dipQ ? btn('Temizle', 'dipClear', {}, null, 'sm sec') : '') + '</div>';
+      var list = alive(s).filter(function (c) { return s.rel[c.id] && (!U.dipQ || CW.Names.match(s, c.id, U.dipQ)); }).sort(function (a, b) { return sort === 'gdp' ? b.gdp - a.gdp : s.rel[b.id].SU[sort] - s.rel[a.id].SU[sort]; });
       h += '<table><tr><th>Ülke</th><th>Statü</th><th class="r">Güven</th><th class="r">Ekon.</th><th class="r">Askerî</th><th class="r">Tehdit</th></tr>' + list.map(function (c) { var R = s.rel[c.id].SU; return '<tr class="click" data-a="side" data-v="country" data-id="' + c.id + '"><td>' + CW.FLAG.svg(s, c.id, 18, 12, 'fi') + E(c.name) + (CW.Portrait.leaderId && CW.Portrait.leaderId(s, c.id) ? ' <span class="ptin ptxs" title="' + E(c.leader) + '">' + CW.Portrait.leader(s, c.id, 16, 20) + '</span>' : '') + '</td><td class="small">' + CW.World.statusName(c.suStatus) + '</td><td class="r ' + (R.trust < 0 ? 'neg' : 'pos') + '">' + CW.fmt(R.trust) + '</td><td class="r">' + CW.fmt(R.econ) + '</td><td class="r">' + CW.fmt(R.mil) + '</td><td class="r">' + CW.fmt(R.threat) + '</td></tr>'; }).join('') + '</table>';
     }
     if (T.cur === 'leaders') h += U.leaderDesk(s);
@@ -73,6 +73,7 @@
   };
   H.treatyRespond = function (el) { var a = document.getElementById('breach_' + el.dataset.v + '_' + el.dataset.k).value; if (a === 'cancel' && !U.conf('Erken fesih ilişkileri etkiler. Devam edilsin mi?')) return; U.res(Dp.respond(U.s, el.dataset.v, +el.dataset.k, a)); };
   H.dipSort = function (el) { U.dipSort = el.dataset.v; U.render(); };
+  H.dipFind = function (el) { U.dipQ = el.value.trim(); U.render(); }; H.dipClear = function () { U.dipQ = ''; U.render(); }; // V0.12: ülke arama
   H.cancelTreaty = function (el) { if (!U.conf('Erken fesih, ortakların hafızasına söz ihlali olarak kaydedilir. Devam edilsin mi?')) return; U.res(Dp.cancel(U.s, el.dataset.v)); };
   H.orgBen = function (el) { U.res(Dp.setBenefit(U.s, el.dataset.k, el.dataset.v, el.checked)); };
   H.orgDissolve = function (el) { if (!U.conf('Kuruluş dağıtılsın mı?')) return; Dp.dissolve(U.s, el.dataset.v); U.res(CW.ok('Kuruluş dağıtıldı.')); };

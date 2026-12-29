@@ -155,7 +155,9 @@
       else if (id === 'VNS' || id === 'DDR') show = false;
       else show = c && c.alive && k >= 1.6;
       return show ? { id: id, lon: p[0], lat: p[1], name: name, sq: id === 'BERLIN', flag: k >= 2.4 && id !== 'BERLIN' && !!c, label: k >= 2.4 || (id === 'SU' && k >= 1.3) } : null;
-    }).filter(Boolean);
+    }).concat(k < 2.4 ? [] : Object.keys(CW.NAMES).map(function (id) { // V0.12: adı değişen yeni devletlerin başkentleri
+      var q = CW.Names.capital(s, id); return q ? { id: id, lon: q.lon, lat: q.lat, name: q.name, flag: true, label: true } : null;
+    })).filter(Boolean);
   };
   // Savaş bölgeleri: kontrol oranı (ctrl) kadar alan A tarafının yönünden boyanır; cephe bu sınırdır, uydurulmuş çizgi değildir.
   // from/to: tarafların en büyük toprağı (yön için); from yoksa A kuzeyden ilerler.

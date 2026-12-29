@@ -4030,8 +4030,8 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
   const sahip = s => JSON.stringify([s.terr, (CW.REGIONS || []).map(r => CW.Land.owner(s, r.id))]);
   T('V0.12 kriz: karşılıklı çekilme savaşı savaş öncesi sınırlarla bitirir; seçenek bunu önceden yazar', () => {
     const { s, w, M } = pakSavas(1210), t0 = sahip(s), k = s.crisis; k.usOffer = M.usOfferFor(s, k); const usta = w.b.indexOf('USA') >= 0, O = CW.Events.DEFS.crisis_turn.opts(s), j = JSON.stringify(s), kabul = O.filter(o => /teklifini kabul et/.test(o.t))[0], saf = j === JSON.stringify(s);
-    const guv = O.filter(o => /güvencesi karşılığında/.test(o.t))[0], r0 = M.crisisAct(s, 'deal_guarantee'); const r = M.crisisAct(s, 'accept_us');
-    return { ok: usta && saf && /savaş öncesi sınırlara döner/.test(kabul.t) && !!guv.ok(s) && !r0.ok && r.ok && !s.crisis && !w.active && w.result === 'ceasefire' && sahip(s) === t0 && s.history.some(h => /Krizin sonucu: Sovyet–Pakistan Savaşı savaş öncesi/.test(h.text)), info: [usta, !!guv.ok(s), r0.ok, r.ok, !!s.crisis, w.active, w.result, sahip(s) === t0].join() + kabul.t.slice(-130) + ' | ' + s.history.slice(-4).map(h => h.text).join(' / ') };
+    const guv = O.filter(o => /güvencesi karşılığında/.test(o.t))[0], kapali = !!guv.ok(s), r0 = M.crisisAct(s, 'deal_guarantee'); const r = M.crisisAct(s, 'accept_us');
+    return { ok: usta && saf && /savaş öncesi sınırlara döner/.test(kabul.t) && kapali && !r0.ok && r.ok && !s.crisis && !w.active && w.result === 'ceasefire' && sahip(s) === t0 && s.history.some(h => /Krizin sonucu: Sovyet–Pakistan Savaşı savaş öncesi/.test(h.text)), info: kabul.t.slice(-130) };
   });
   T('V0.12 kriz: Washington çekilince ABD ve onunla girenler çıkar, asıl rakiple savaş sürer ve ABD geri dönmez', () => {
     const sonuc = how => { const { s, w, M } = pakSavas(1211); M.endCrisis(s, how); const c1 = w.active && w.b.join() === 'PAK' && w.usLevel <= CW.TUNE.kriz.usCap; s.us.posture = 'rollback'; for (let i = 0; i < 24; i++) { s.t++; M.usAI(s, w, 0.9); } return c1 && w.usLevel <= CW.TUNE.kriz.usCap && !s.crisis; };
@@ -4115,7 +4115,7 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
   // ---------- V0.12 aynı cevaplanan dosyalar ----------
   T('V0.12 Washington kuralı: önerilen sınır son iki yılın ihtiyacına ve rezerve bakar; sınırı aşan dosya sebebini yazar ve yalnız oyuncu isterse sınır yükselir', () => {
     const s = lp(1250), R = CW.Rules, I = CW.Influence; s.decisions = []; s.crisis = null; ['IND', 'EGY', 'IDN'].forEach(id => { s.countries[id].suStatus = 'ally'; s.countries[id].gdp = 60; s.rel[id].SU.trust = 0; s.rel[id].USA.trust = 60; }); s.econ.reserves = 9000; s.t = 60; I.fa(s);
-    I.needAdd(s, 900); s.t += 12; I.needAdd(s, 500); const y = I.needYear(s), d1 = I.faDef(s); s.econ.reserves = 1000; const d2 = I.faDef(s); s.econ.reserves = 9000; const j = CW.deep(s); j.t += 40; const eski = I.needYear(j) === null;
+    I.needAdd(s, 900); s.t += 23; I.needAdd(s, 500); const y = I.needYear(s), d1 = I.faDef(s); s.econ.reserves = 1000; const d2 = I.faDef(s); s.econ.reserves = 9000; const j = CW.deep(s); j.t += 40; const eski = I.needYear(j) === null;
     R.set(s, 'rival', 260); I.fa(s); I.rivalMonth(s, ['IND', 'EGY', 'IDN']); const d = s.decisions.find(x => x.ev === 'rival_dossier'), O = CW.Events.options(s, d), i = O.findIndex(o => /yıllık sınırı .* çıkar/.test(o.t)), sebep = /yıllık sınır aşıldığı için/.test(d.text) && /260 milyon/.test(d.text), c0 = s.fa.rival.cap;
     const red = CW.deep(s); CW.Events.choose(red, d.id, O.findIndex(o => /^Hepsine/.test(o.t))); const ayni = red.fa.rival.cap === 260; CW.Events.choose(s, d.id, i); const c1 = s.fa.rival.cap, sp = s.fa.rival.spent;
     s.t++; s.decisions = []; CW.Events.queue(s, 'us_rival', { cid: 'IND', why: 'deneme' }); const u = CW.Events.options(s, s.decisions[0]), us = u.length === 4 ? /sınırı/.test(u[3].t) : sp + CW.USStrat.rivalCost(s.countries.IND) <= c1;
@@ -4131,6 +4131,21 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const siyasi = ['amb_denounce', 'heir_race', 'al_demand', 'rep_voice', 'secession', 'presidium_revolt'].filter(e => CW.Events.DEFS[e] && R.of(D(e, {})));
     const s = lp(1252); s.decisions = []; R.set(s, 'home', true, 2); CW.Events.queue(s, 'home_offer', { items: CW.HomeInv.offers(s) }); const n = s.decisions.length; R.month(s);
     return { ok: out.slice(0, 5).every(x => x === '0,0,0,3') && out[5] === '0,0,0,0' && !siyasi.length && n === 1 && !s.decisions.length, info: out.join(' | ') + (siyasi.length ? ' SİYASİ: ' + siyasi : '') };
+  });
+  // ---------- V0.12 ülke adları ----------
+  T('V0.12 adlar: sömürge yeni adıyla bağımsız olur, tarihe tek satır düşer, dosya açılmaz; Rodezya azınlık yönetiminde adını korur', () => {
+    const N = CW.NAMES, s = lp(1260), D = CW.DATA.colonies, bad = Object.keys(N).filter(id => (D[id] ? D[id][1].replace(/ \(.*\)/, '') : CW.DATA.countries.find(c => c.id === id).name) !== N[id][0]); s.decisions = [];
+    const h0 = s.history.length, g = CW.World.independence(s, 'GHA', 'democracy'), h = s.history.slice(h0), k = CW.World.independence(s, 'COD', 'authoritarian'), z = CW.World.independence(s, 'ZWE', 'authoritarian'), b = CW.World.independence(s, 'BEN', 'democracy');
+    const ilk = [g.name, k.name, z.name, b.name].join() === 'Gana,Kongo (Kinşasa),Güney Rodezya,Dahomey', az = CW.Names.capital(s, 'ZWE').name; s.treaties.push({ id: 'ad1', status: 'active', parties: ['SU', 'BEN'], clauses: [], name: 'Sovyet–Dahomey Ticaret Anlaşması', start: s.t }, { id: 'ad2', status: 'ended', parties: ['SU', 'BEN'], clauses: [], name: 'Sovyet–Dahomey Kültür Anlaşması', start: s.t });
+    const l0 = JSON.stringify(s); CW.Names.month(s); const dur = JSON.stringify(s) === l0; z.gov = 'natleft'; b.gov = 'military'; s.countries.LKA.gov = 'natleft'; const h1 = s.history.length; CW.Names.month(s); const yeni = s.history.slice(h1).map(x => x.text); CW.Names.month(s);
+    const tr = s.treaties.filter(t => /^ad/.test(t.id)).map(t => t.name).join('|');
+    return { ok: !bad.length && ilk && az === 'Salisbury' && dur && h.length === 1 && h[0].text === 'Altın Sahil, Gana adıyla bağımsızlığını kazandı.' && !s.decisions.length && z.name === 'Zimbabve' && CW.Names.capital(s, 'ZWE').name === 'Harare' && CW.Names.capital(s, 'COD').name === 'Kinşasa' && b.name === 'Benin' && s.countries.LKA.name === 'Sri Lanka' && yeni.length === 3 && s.history.length === h1 + 3 && tr === 'Sovyet–Benin Ticaret Anlaşması|Sovyet–Dahomey Kültür Anlaşması' && /Sri Lanka/.test(CW.Land.name(s, 'LKA_N')) && CW.ek(k.name, 'de') === "Kongo'da (Kinşasa)", info: [bad.join(), yeni.join(' '), tr, h.map(x => x.text)].join(' / ') };
+  });
+  T('V0.12 adlar: eski kayıt açılışta yalnız adları değiştirir; arama eski adla ve başkentle de bulur', () => {
+    const s = lp(1261, 6); ['GHA', 'MLI', 'TZA', 'BFA'].forEach(id => CW.World.independence(s, id, 'democracy')); ['GHA', 'MLI', 'TZA'].forEach(id => { s.countries[id].name = CW.NAMES[id][0]; }); s.mig = 24;
+    const txt = CW.Save.serialize(s), r = CW.Save.deserialize(txt), n = r.state || r.s || r, a = JSON.parse(txt).state, duz = x => { const y = CW.deep(x); delete y.mig; delete y._rep; Object.keys(CW.NAMES).forEach(id => { if (y.countries[id]) y.countries[id].name = ''; }); return y; };
+    const x = duz(a), y = duz(n), fark = Object.keys(x).filter(k => ['notes', 'news'].indexOf(k) < 0 && JSON.stringify(x[k]) !== JSON.stringify(y[k])), M = q => Object.keys(n.countries).filter(id => n.countries[id].alive && CW.Names.match(n, id, q)).join();
+    return { ok: n.countries.GHA.name === 'Gana' && n.countries.TZA.name === 'Tanzanya' && n.countries.BFA.name === 'Yukarı Volta' && !fark.length && M('altın sahil') === 'GHA' && M('gana') === 'GHA' && M('TANGANİKA') === 'TZA' && M('bamako') === 'MLI' && M('moskova olmayan') === '', info: 'farklı alan: ' + fark.join() + ' / ' + [M('altın sahil'), M('gana'), M('TANGANİKA'), M('bamako')].join(';') };
   });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));

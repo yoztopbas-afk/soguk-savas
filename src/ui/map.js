@@ -273,7 +273,7 @@
     var s = CW.UI.s; if (!s || !Mp.gC) return; clear(Mp.gC);
     var k = Mp.v.k, px = 1 / (k * Mp.rootScale()), caps = CW.MAPDATA.cap || {}, r = 2.8 * px, fs = 10.5 * px;
     Lg.caps(s, k).forEach(function (c) {
-      var id = c.id, p = caps[id], label = c.name; if (!p) return;
+      var id = c.id, p = caps[id] || Lg.flat(c.lon, c.lat), label = c.name; if (!p) return;
       var dot = id === 'BERLIN' ? mk('rect', { x: p[0] - r, y: p[1] - r, width: r * 2, height: r * 2, class: 'cap' }, Mp.gC) : mk('circle', { cx: p[0], cy: p[1], r: id === 'SU' ? r * 1.3 : r, class: 'cap' }, Mp.gC);
       if (c.flag) { var fw = 13 * px, fh = fw * 2 / 3, fg = mk('svg', { x: p[0] - fw - r * 1.6, y: p[1] - fh / 2, width: fw, height: fh, viewBox: '0 0 30 20', preserveAspectRatio: 'none', class: 'mflag' }, Mp.gC); fg.innerHTML = CW.FLAG.body(s, id) + '<rect x="0" y="0" width="30" height="20" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="1"/>'; }
       if (c.label) { var t = mk('text', { x: p[0] + r * 1.7, y: p[1] + fs * 0.35, class: 'capl', 'font-size': fs.toFixed(3) }, Mp.gC); t.style.strokeWidth = (2.4 * px).toFixed(3); t.textContent = label; }
