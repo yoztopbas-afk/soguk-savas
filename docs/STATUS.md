@@ -6,6 +6,8 @@
 
 Gündem önerisi: büyümeyi bir yasa düşürdüyse ilk öneri o yasayı geri almaktır (`Economy.lawFix`). Zorla el değiştiren toprak haritada iki yıl işaretli kalır, bildirim oraya götürür (`Land.recent`). Toprağını zorla yitiren ülke, güçlenince geri alma savaşı açabilir (`CW.Reclaim`). Her yeni Sovyet lideri tek bir hedefle gelir (`CW.LeadGoal`); yaşlı ve hasta liderde devlet aygıtı yavaşlar (`Cap.aged`).
 
+Testler: birim 643/643, bantlar 21/21 ve 21/21, arayüz 114/114 (koşu [52613681369](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52613681369)). Ölçümler ve bilinen eksikler changelog'dadır.
+
 ## V0.11.6 — 29 Aralık 2026 (`main`'de; yayımlandı, [Release v0.11.6](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.11.6))
 
 [PR 17](https://github.com/yoztopbas-afk/soguk-savas/pull/17), etiket `v0.11.6` → `93f1723`. `main` testleri: 623/623, bantlar 21/21 ve 21/21, arayüz 110/110 (koşu [52577442544](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52577442544)). HTML sha256: `f1a7898a06e7a1dd480adb39cc0eb0a89f6978673bc38d9f9d7e3ecf181ea69c`. Sıradaki: V0.12.
