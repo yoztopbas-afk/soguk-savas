@@ -124,7 +124,7 @@
     });
     trouble(s, C); if (s.t % 12 === 9) axis(s, C);
     // V0.12.2: parası yettikçe hamle yapar; blokunu tutmanın birkaç aylık giderini kenarda bırakır
-    if (s.t % 3 === 0 || C.sh === undefined) C.sh = CW.round(Po.blocs(s).po, 3);
+    if (s.t % 3 === 0 || C.sh === undefined) { var W = Po.blocs(s, true); C.sh = CW.round(W.gain, 3); } // blokuna kattığı ülkelerin dünya ekonomisindeki payı
     var keep = CW.sum(Po.list(s), function (x) { return Po.cost(s, s.countries[x]); }) * t.upkeep / 12 * t.keepM, least = 60;
     if (C.cash - keep >= least) Po.rank(s, C).some(function (id) { if (C.cash - keep < least) return true; if (C.cash - keep < Po.cost(s, s.countries[id]) || Po.near(s, id)) return false; s.countries[id].poleT = s.t; Po.move(s, C, id); return false; });
     orgUp(s, C);
@@ -136,10 +136,10 @@
     CW.note(s, 'world', n + ', yılın özeti: ' + (y.ins.length ? y.ins.length + ' ülke ona geçti' : y.m ? y.m + ' hamle, geçen ülke yok' : 'yeni hamle yok'), [y.m ? 'Hamleleri: ' + y.m + ', tutan ' + y.ok + ', harcadığı ' + CW.Loop.usd(y.usd) + '.' : '', y.ins.length ? 'Blokuna geçenler: ' + nm(y.ins) + '.' : '', (y.su || []).length ? 'Bizden kopanlar: ' + y.su.length + ' ülke.' : '', y.out.length ? 'Ayrılanlar: ' + nm(y.out) + '.' : '', y.def ? 'Yarış bütçemizle karşıladığımız: ' + y.def + ' teklif, ' + CW.fmt(C.used || 0) + ' milyon $.' : '', y.sl ? 'Büyümesi yavaşladı.' : '', 'Dünya ekonomisinde blokunun payı %' + CW.fmt(B.po * 100) + ', bizimkinin %' + CW.fmt(B.su * 100) + ', Washington\'unkinin %' + CW.fmt(B.us * 100) + '.'].filter(Boolean).join(' '), C.id === Po.EU ? 'diplomacy' : 'country:' + C.id);
   };
   // Üç blokun dünya ekonomisindeki payı: her ülke tek blokta sayılır
-  Po.blocs = function (s) {
+  Po.blocs = function (s, more) {
     var o = { su: s.econ.gdp * 3.8, us: s.us.gdp, po: 0, free: 0 }, tot = 0, k;
     Object.keys(s.countries).forEach(function (id) { var c = s.countries[id]; if (!c.alive || id === 'SU' || id === 'USA') return; o[Po.has(s, id) || Po.near(s, id) ? 'po' : (Dp.RANK[c.suStatus] || 0) >= 1 ? 'su' : CW.UsNeeds.side(s, id) ? 'us' : 'free'] += c.gdp; });
-    for (k in o) tot += o[k]; for (k in o) o[k] = tot ? o[k] / tot : 0; return o;
+    for (k in o) tot += o[k]; for (k in o) o[k] = tot ? o[k] / tot : 0; if (more) o.gain = Math.max(0, o.po - (tot ? Po.gdp(s, Po.cur(s).id) / tot : 0)); return o;
   };
   Po.alLine = function (s, id) {
     var a = Po.al(s, id), C = Po.cur(s); if (!a) return null; var n = Po.name(s, C.id); if (a.on !== undefined) return { k: 'in', txt: CW.cname(s, id) + ' ' + CW.dateStr(a.on) + ' tarihinden beri ' + n + ' blokunda.' };

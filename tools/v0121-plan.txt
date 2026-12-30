@@ -1,38 +1,34 @@
 node tests/dosya.cjs 480 7
 node tests/dosya.cjs 640 11
-node tests/run-tests.cjs --ad "V0.12.1|V0.12.2|V0.11.5"
 node tools/measure-v0122.cjs cag 3 yok
 KOK=../once node tools/measure-v0122.cjs cag 3 yok
-node tools/measure-v0122.cjs cag 7 yok
-KOK=../once node tools/measure-v0122.cjs cag 7 yok
-node tools/measure-v0122.cjs cag 11 yok
-node tools/measure-v0122.cjs cag 3 share
-KOK=../once node tools/measure-v0122.cjs cag 3 share
-node tools/measure-v0122.cjs cag 7 share
-KOK=../once node tools/measure-v0122.cjs cag 7 share
-node tools/measure-v0122.cjs cag 11 share
 node tools/measure-v0122.cjs cag 3 race
 KOK=../once node tools/measure-v0122.cjs cag 3 race
-node tools/measure-v0122.cjs cag 7 race
-KOK=../once node tools/measure-v0122.cjs cag 7 race
-node tools/measure-v0122.cjs cag 11 race
 node tools/measure-v0122.cjs cag 3 us
 KOK=../once node tools/measure-v0122.cjs cag 3 us
-node tools/measure-v0122.cjs cag 7 us
-KOK=../once node tools/measure-v0122.cjs cag 7 us
-node tools/measure-v0122.cjs cag 11 us
 node tools/measure-v0122.cjs cag 3 split
 KOK=../once node tools/measure-v0122.cjs cag 3 split
+node tools/measure-v0122.cjs cag 3 share
+KOK=../once node tools/measure-v0122.cjs cag 3 share
+AYAR='{"hit":22,"spread":3,"upkeep":0.6,"wary":3}' node tools/measure-v0122.cjs cag 3 yok
+AYAR='{"hit":30,"spread":2,"upkeep":0.5,"wary":3}' node tools/measure-v0122.cjs cag 3 yok
+AYAR='{"hit":22,"spread":3,"upkeep":0.6,"wary":3}' node tools/measure-v0122.cjs cag 3 race
+AYAR='{"hit":30,"spread":2,"upkeep":0.5,"wary":3}' node tools/measure-v0122.cjs cag 3 race
+AYAR='{"hit":22,"spread":3,"upkeep":0.6,"wary":3}' node tools/measure-v0122.cjs cag 3 us
+AYAR='{"hit":30,"spread":2,"upkeep":0.5,"wary":3}' node tools/measure-v0122.cjs cag 3 us
+node tools/measure-v0122.cjs cag 7 yok
+KOK=../once node tools/measure-v0122.cjs cag 7 yok
+node tools/measure-v0122.cjs cag 7 race
+KOK=../once node tools/measure-v0122.cjs cag 7 race
+node tools/measure-v0122.cjs cag 7 us
+KOK=../once node tools/measure-v0122.cjs cag 7 us
 node tools/measure-v0122.cjs cag 7 split
 KOK=../once node tools/measure-v0122.cjs cag 7 split
-node tools/measure-v0122.cjs cag 11 split
-node tools/measure-v0122.cjs cag 3 raceY
-node tools/measure-v0121.cjs sure 3
-node tools/measure-v0122.cjs cag 7 raceY
-node tools/measure-v0121.cjs sure 7
-node tools/measure-v0121.cjs kutup 3 pasif
-node tools/measure-v0121.cjs kutup 5 pasif
-node tools/measure-v0121.cjs kutup 7 pasif
-node tools/measure-v0121.cjs kutup 11 pasif
-node tools/measure-v0121.cjs kutup 21 pasif
-node tools/measure-v0121.cjs kutup 33 pasif
+node tools/measure-v0122.cjs cag 7 share
+KOK=../once node tools/measure-v0122.cjs cag 7 share
+AYAR='{"hit":22,"spread":3,"upkeep":0.6,"wary":3}' node tools/measure-v0122.cjs cag 7 yok
+AYAR='{"hit":30,"spread":2,"upkeep":0.5,"wary":3}' node tools/measure-v0122.cjs cag 7 yok
+AYAR='{"hit":22,"spread":3,"upkeep":0.6,"wary":3}' node tools/measure-v0122.cjs cag 7 race
+AYAR='{"hit":30,"spread":2,"upkeep":0.5,"wary":3}' node tools/measure-v0122.cjs cag 7 race
+AYAR='{"hit":22,"spread":3,"upkeep":0.6,"wary":3}' node tools/measure-v0122.cjs cag 7 us
+AYAR='{"hit":30,"spread":2,"upkeep":0.5,"wary":3}' node tools/measure-v0122.cjs cag 7 us
