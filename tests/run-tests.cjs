@@ -4188,10 +4188,10 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
   });
   T('V0.12.1 savaşla ilgisiz füze krizi anlaşmayla kapanınca süren savaşta ABD yerinde kalır', () => {
     const { s, w2, M } = ikiSavas(1301); s.crisis = null; M.crisisCheck(s, 'base_CUB'); s.decisions = []; const baska = M.crisisWar(s, s.crisis) === null; M.applyDeal(s, s.crisis, 'mutual'); const yaz = s.flags.dealWar === null; s.us.weariness = 0; ayIler(s);
-    return { ok: baska && yaz && s.wars.filter(w => w.active && w.b.indexOf('USA') >= 0).length === 2 && w2.active, info: s.wars.filter(w => w.active).map(w => w.name + ':' + w.b.join()).join(' / ') };
+    return { ok: baska && yaz && s.wars.filter(w => w.active && w.a.indexOf('SU') >= 0 && w.b.indexOf('USA') >= 0).length === 2 && w2.active, info: s.wars.filter(w => w.active).map(w => w.name + ':' + w.b.join()).join(' / ') };
   });
   T('V0.12.1 eski kayıt: ABD ile karşılıklı iki savaş varsa kriz anlaşması hiçbirine uygulanmaz, V0.12.0 kaydına da dokunulmaz', () => {
-    const ac = q => CW.Save.deserialize(CW.Save.serialize(q)).state, us = q => q.wars.filter(w => w.active && w.b.indexOf('USA') >= 0).length;
+    const ac = q => CW.Save.deserialize(CW.Save.serialize(q)).state, us = q => q.wars.filter(w => w.active && w.a.indexOf('SU') >= 0 && w.b.indexOf('USA') >= 0).length;
     const { s } = ikiSavas(1302); s.crisis = null; s.flags.crisisDeal = s.t; s.mig = 24; const a = us(ac(s)); const p = pakSavas(1303).s; p.crisis = null; p.flags.crisisDeal = p.t; p.mig = 25; const b = us(ac(p)); p.mig = 24; const c = us(ac(p));
     return { ok: a === 2 && b === 1 && c === 0, info: [a, b, c].join() };
   });
