@@ -135,7 +135,7 @@
       cutDefense: 0.02, cutAid: 0.65, cutMonths: 60,
       slackKnee: 0.08, slackMax: 0.7, slackEff: 0.06, slackTfp: 0.012, slackTax: 0.7, // para darlığı: halkın elindeki para malın bu kadar altına inince satışlar, vergi ve verimlilik düşer
       hoard: 0.08, hoardGap: 60, hoardKeep: 0.03, // hazine ekonominin bu payını aşınca ve para darsa Maliye Bakanı sorar
-      varPrices: [0.06, 0.03, 0], varPlan: [0.05, 0.03, 0.01, 0], varStag: 0.5, // çeşit ve kalite eksiği: sabit fiyat + merkezî plan rafları en çok ~%86–89 doldurur
+      varPrices: [0.06, 0.03, 0], varPlan: [0.05, 0.03, 0.01, 0], varStag: 0.5, varLeft: 0.35, vary: { ref: 0.0108, cons: 0.25, plant: 0.06, plantMax: 0.2, imp: 0.2, impRef: 0.25, dig: 0.3, min: -0.25, max: 0.6, up: 48, down: 96 }, /* V0.12.1: çabanın çeşit açığına etkisi: kalem ağırlıkları, sınırlar, yerleşme ve gerileme süresi (ay); açığın kapanmayan payı */ // çeşit ve kalite eksiği: sabit fiyat + merkezî plan rafları en çok ~%86–89 doldurur
       wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
     },
     home: { sizeMin: 0.35, sizePop: 25, again: 0.6, wealth: 0.035, trust: 6, natUp: 2, natDown: 2, migNat: 45, vary: 0.012, varMax: 0.03, shock: 1.5, stop: 6, gap: 24, first: 15, minBal: -0.01, maxDebt: 0.4 }, // V0.11.3: iç yatırımın yeri ve önerileri (sim/homeinv.js) — KALİBRASYON

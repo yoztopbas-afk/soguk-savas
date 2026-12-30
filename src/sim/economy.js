@@ -152,7 +152,21 @@
   // V0.11.1: para darlığı (0–0,7). Bütçe fazlası hazinede birikince halkın elindeki para malı almaya yetmez.
   E.slack = function (e) { var T = CW.TUNE.loop; return CW.clamp(-(e.overhang || 0) - T.slackKnee, 0, T.slackMax); };
   // Çeşit ve kalite eksiği: kuyruk olmasa da sabit fiyat ve merkezî planla raflar tam dolmaz
-  E.variety = function (s) { var T = CW.TUNE.loop, L = s.laws; return Math.max(0, T.varPrices[L.prices] + T.varPlan[L.planning] + T.varStag * (T.varPrices[L.prices] + T.varPlan[L.planning]) / 0.11 * (s.econ.stag || 0) - (CW.HomeInv ? CW.HomeInv.varCut(s) : 0)); };
+  // V0.12.1: açığın büyüklüğünü yasa belirler; tüketim yatırımı, otomobil ve elektronik fabrikaları, ithal mal ve bilgisayar birikimi (e.vary) onu yıllar içinde daraltır, ihmal genişletir.
+  // Çaba yasanın açığını bütünüyle kapatamaz (varLeft): aynı çabayla reform her zaman daha dolu raf verir.
+  E.varLaw = function (s, L) { var T = CW.TUNE.loop; L = L || s.laws; var g = T.varPrices[L.prices] + T.varPlan[L.planning]; return g + T.varStag * g / 0.11 * (s.econ.stag || 0); };
+  E.variety = function (s) { var T = CW.TUNE.loop, g = E.varLaw(s); return Math.max(0, g * T.varLeft, g * (1 - (s.econ.vary || 0)) - (CW.HomeInv ? CW.HomeInv.varCut(s) : 0)); };
+  // Çabanın kalemleri: [ad, hedefe katkısı]
+  E.varParts = function (s) {
+    var e = s.econ, T = CW.TUNE.loop.vary, tot = CW.sum(S, function (k) { return e.inv[k]; }) || 1, rel = e.inv.consumer / tot * e.policy.invest / T.ref, im = (e.consImpR || 0) / Math.max(1, e.sec.consumer.out), L = CW.Loop, f = L ? L.force(s, 'auto') + L.force(s, 'elec') + L.force(s, 'factory') * 0.5 : 0;
+    return [['tüketim sanayisine yatırım', T.cons * CW.clamp(rel - 1, -1, 1.5)], ['otomobil, elektronik ve tüketim malı fabrikaları', Math.min(T.plantMax, f * T.plant)], ['ithal tüketim malı', T.imp * CW.clamp(im / T.impRef, 0, 1)], ['bilgisayar birikimi', T.dig * (e.digital || 0)]];
+  };
+  E.varTarget = function (s) { return CW.clamp(CW.sum(E.varParts(s), function (x) { return x[1]; }), CW.TUNE.loop.vary.min, CW.TUNE.loop.vary.max); };
+  E.varMonth = function (s) { var e = s.econ, v = e.vary || 0, g = E.varTarget(s), T = CW.TUNE.loop.vary; e.vary = CW.round(v + (g - v) / (g > v ? T.up : T.down), 5); };
+  E.varTxt = function (s) {
+    var g = E.varLaw(s), v = s.econ.vary || 0, P = E.varParts(s).sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]); }), t = E.varTarget(s), p = P[0]; if (g < 0.005) return 'Raflarda çeşit eksiği yok: fiyatlar ve planlama serbest.';
+    return 'Raflarda çeşit eksiği %' + CW.fmt(E.variety(s) * 100, 1) + '. Bunun kaynağı fiyat ve planlama yasası (%' + CW.fmt(g * 100, 1) + '); ' + (v >= 0 ? 'çabanız bunun ' + CW.ek('%' + CW.fmt(Math.max(0, 1 - E.variety(s) / g) * 100), 'i') + ' kapattı' : 'ihmal açığı büyüttü') + '. ' + (Math.abs(t - v) < 0.01 ? 'Şimdilik değişmiyor' : t > v ? 'Yavaş yavaş azalıyor' : 'Yavaş yavaş artıyor') + (Math.abs(p[1]) > 0.005 ? '; en büyük etki: ' + p[0] + (p[1] < 0 ? ' az' : '') : '') + '.';
+  };
   E.difRate = function (s) {
     var e = s.econ, P = e.policy, L = s.laws, dig = e.digital || 0;
     var inv = Math.sqrt(Math.max(0.02, P.invest) / 0.12), soc = 0.85 + 0.15 * Math.sqrt(Math.max(0.01, P.social) / 0.06);
@@ -357,7 +371,7 @@
     e.inflM = e.P / Pprev - 1;
     e.shortParts = { money: (1 - f) * Math.max(0, e.overhang) * 2.2, food: Math.max(0, 1 - e.foodBal) * 1.5, goods: Math.max(0, 1 - e.energyCon) * 0.5 }; // V0.9.5 (E4)
     e.queue = CW.clamp(e.shortParts.money + e.shortParts.food + e.shortParts.goods, 0, 1); // kuyruk: para, gıda ve enerjiden
-    e.shortParts.variety = Math.max(0, E.variety(s) - e.queue); e.shortParts.metal = CW.Supply ? CW.Supply.goodsCut(s) : 0; e.shortage = Math.min(1, e.queue + e.shortParts.variety + e.shortParts.metal);
+    E.varMonth(s); e.shortParts.variety = Math.max(0, E.variety(s) - e.queue); e.shortParts.metal = CW.Supply ? CW.Supply.goodsCut(s) : 0; e.shortage = Math.min(1, e.queue + e.shortParts.variety + e.shortParts.metal);
     if (!off.slack) e.tfp *= 1 - CW.TUNE.loop.slackTfp * E.slack(e) / 12;
     e.shortAcc = CW.clamp((e.shortAcc || 0) + (e.shortage > 0.4 ? 1 : e.shortage < 0.25 ? -1.5 : -0.5) / 12, 0, 8); // kronik kıtlık (yıl)
     e.blackMkt = 0.35 * Math.max(0, e.shortage - 0.25); // karaborsaya kaçan tüketim malı payı
