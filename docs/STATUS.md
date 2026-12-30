@@ -1,4 +1,10 @@
-# Durum (STATUS) — V0.12.0
+# Durum (STATUS) — V0.12.1
+
+## V0.12.1 — 30 Aralık 2026
+
+Kriz anlaşması yalnız kendi savaşını etkiler; liderin barış hedefi savaş bitince tutar. Üçüncü güç merkezi (`sim/pole.js`, `poleact.js`, `polepath.js`), makine bağı (`machine.js`), beş yaşam göstergesi (`living.js`), dört büyük ulusal iş (`grand.js`), geç dönemin beş konusu (`era.js`); yurt içi yatırıma üç tür, rafta değişen çeşit.
+
+Testler: birim 688/688, bantlar 21/21 ve 21/21, arayüz 116/116 (koşu [52719954044](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52719954044)). Ölçümler ve bilinen eksikler: [V0.12.1_CHANGELOG.md](V0.12.1_CHANGELOG.md). Açık: ortak toplayan oyuncuda ilk güç merkezi hep Avrupa Topluluğu; ABD ile yakınlaşma yolu hiçbir ölçüde birinci değil.
 
 ## V0.12.0 — 30 Aralık 2026
 
