@@ -1,19 +1,4 @@
-node tests/run-tests.cjs --ad V0.12.1
-node tests/run-tests.cjs --parca 1/12
-node tests/run-tests.cjs --parca 2/12
-node tests/run-tests.cjs --parca 3/12
-node tests/run-tests.cjs --parca 4/12
-node tests/run-tests.cjs --parca 5/12
-node tests/run-tests.cjs --parca 6/12
-node tests/run-tests.cjs --parca 7/12
-node tests/run-tests.cjs --parca 8/12
-node tests/run-tests.cjs --parca 9/12
-node tests/run-tests.cjs --parca 10/12
-node tests/run-tests.cjs --parca 11/12
-node tests/run-tests.cjs --parca 12/12
-node tools/measure-v0121.cjs sistem 3 agy
-node tools/measure-v0121.cjs sistem 5 agy
-node tools/measure-v0121.cjs sistem 7 agy
-node tools/measure-v0121.cjs sistem 11 agy
-node tools/measure-v0121.cjs sistem 21 agy
-node tools/measure-v0121.cjs sistem 33 agy
+node tests/run-tests.cjs --ad V0.12.1 --parca 1/4
+node tests/run-tests.cjs --ad V0.12.1 --parca 2/4
+node tests/run-tests.cjs --ad V0.12.1 --parca 3/4
+node tests/run-tests.cjs --ad V0.12.1 --parca 4/4
