@@ -78,7 +78,20 @@
     pole: { // V0.12.1: üçüncü güç merkezi (sim/pole.js, poleact.js, polepath.js) — KALİBRASYON
       pow: 0.6, sov: 0.6, fol: 25, folMin: 3, // süper güçlerden küçüğüne oranla güç puanı; egemenlik (toplulukta uyum); ona güvenen ülke sayılacak güven ve en az sayısı
       keep: 0.8, warn: 12, fade: 60, // süren güç merkezinde eşiklerin gevşemesi; doğuştan önceki haber (ay); koşulsuz geçince sönen süre (ay)
-      join: 100 // yakınlığın kendi blokuna geçiş eşiği
+      join: 100, hit: 34, risk: 60, answer: 45, cool: 0.4, // yakınlığın kendi blokuna geçiş eşiği; tutan hamlenin payı; "kaybedilebilir" sayılan yakınlık; karşı teklifin geri aldığı; aylık kendiliğinden sönme
+      aid: 0.002, carry: 12, step: 4, upkeep: 0.25, fadeAl: 3, off: 50, orgMin: 4, // yıllık bütçe (ekonomisinin payı, ABD yardım bütçesiyle aynı ölçek), birikebilecek ay, hamle aralığı (ay), bloktaki ülkenin yıllık gideri (teklif bedelinin payı), parasız kalınca aylık gevşeme, ayrılma eşiği, kuruluş için ülke
+      base: 0.42, need: 0.3, trust: 0.3, region: 0.12, hold: 0.35, plant: 0.05, dep: 0.15, mach: 0.25, usHold: 0.5, axP: 0.06, // hamlenin tutma ihtimali
+      pull: 3, leave: 8, wtAl: 0.4, axAt: 15, usNear: 8, // tutan teklifin ve geçişin güven bedeli; onun blokundaki ortağın dünya payımızdaki ağırlığı; eksen eşiği; Washington'a ihtiyacı azaltması
+      slumpAt: 0.08, slumpLen: 36, slumpGap: 72, slumpG: 0.002, slumpP: 0.12, machPush: 0.08, // iç sorun: yıllık ihtimal, süre, en az ara (ay), aylık büyüme kaybı, hamleye etkisi; ucuz makinenin pay kazancı
+      shareP: 0.12, shareCost: 0.6, shareTrust: 12, sharePres: 4, raceTrust: 10, racePres: 3, raceTens: 4,
+      usTens1: 8, usCalm: 0.05, usTrust: 12, usPole: 10, usRed: 5, usHard: 0.12, usP: 0.15, usBack: 8, usTens: 4,
+      splitTens: 4, splitTrust: 14, splitMem: 14, splitBack: 12 // dört yolun kazancı ve bedeli
+    },
+    mach: { // V0.12.1: ortağın fabrikalarındaki makine payı (sim/machine.js) — KALİBRASYON
+      st: { satellite: 0.8, soviet: 0.8, dependent: 0.6, ally: 0.45, strategic: 0.25, econ: 0.1 }, deal: 0.3, plant: 0.1, // Sovyet payını kuran kalemler: statü, ticaret anlaşması, çalışan tesis
+      q: 0.07, qMin: 0.6, qMax: 1.25, tool: 0.04, toolMax: 0.25, // satıcının niteliği: sanayi düzeyi farkı, takım tezgâhı fabrikası
+      usBase: 0.12, usSide: 0.35, usLean: 0.3, poNear: 0.2, poIn: 0.6, own: 1, own0: 0.12, // Amerikan, üçüncü güç ve kendi üretimi
+      rate: 0.12, step: 0.02, from: 0.3, need: 18, stay: 0.15, vote: 0.12, org: 15, show: 0.15 // üç aylık değişim ve sınırı; bağ sayılmaya başlayan pay; ihtiyaca, kalmaya, oylara ve kuruluşlara etkisi
     },
     needs: { // V0.11.2: kim kime muhtaç (sim/needs.js), 0–100 — KALİBRASYON
       on: 35, off: 25, up: 5, down: 1.5, gap: 6, // muhtaç sayılma ve ihtiyacın bitme eşiği; aylık artış ve azalış; haberden sonra en az ay

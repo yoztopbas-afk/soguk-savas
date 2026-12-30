@@ -10,11 +10,11 @@
   // Etki alanı: müttefik ve daha yakın ülkelerin ekonomisi bütünüyle, stratejik ve ekonomik ortaklar kısmen sayılır (blok göstergesinin ağırlıklarından ayrı; GPT ölçümü %40 bu ağırlıklarla)
   V.SPHERE = { soviet: 1, satellite: 1, dependent: 1, ally: 1, strategic: 0.6, econ: 0.25 };
   // V0.11.5: eşit ortak ve tanınan merkez stratejik ortak kadar sayılır (CW.Partner)
-  V.wt = function (c) { var w = V.SPHERE[c.suStatus] || 0; return CW.Partner && CW.Partner.eq(c) ? Math.min(w, V.SPHERE.strategic) : w; };
+  V.wt = function (c, s) { var w = V.SPHERE[c.suStatus] || 0; if (s && w && CW.Pole && CW.Pole.near(s, c.id)) w *= CW.TUNE.pole.wtAl; /* V0.12.1: üçüncü güç merkezinin blokuna geçmiş ortak */ return CW.Partner && CW.Partner.eq(c) ? Math.min(w, V.SPHERE.strategic) : w; };
   V.worldTot = function (s) { return s.econ.gdp * 3.8 + s.us.gdp + CW.sum(Object.values(s.countries), function (c) { return c.alive && c.id !== 'USA' && c.id !== 'SU' ? c.gdp : 0; }); };
   V.worldShare = function (s) {
     var su$ = s.econ.gdp * 3.8, us$ = s.us.gdp, tot = su$ + us$, mine = su$;
-    Object.values(s.countries).forEach(function (c) { if (!c.alive || c.id === 'USA' || c.id === 'SU') return; tot += c.gdp; mine += c.gdp * V.wt(c); });
+    Object.values(s.countries).forEach(function (c) { if (!c.alive || c.id === 'USA' || c.id === 'SU') return; tot += c.gdp; mine += c.gdp * V.wt(c, s); });
     return tot ? mine / tot : 0;
   };
   V.init = function (s) {

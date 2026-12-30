@@ -4218,6 +4218,20 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const X = CW.Pole, s = buyut(lp(1406), 'CHN', 1.6, 'ally', 94); s.blocs = s.blocs || { deal: {}, press: {}, wide: {} }; s.blocs.pc = { k: 'equal', cid: 'CHN', t0: s.t }; CW.Events.queue(s, 'bl_ask', { cid: 'CHN', k: 'equal' }); kutupYurut(s, 18); const C = X.cur(s), c = s.countries.CHN;
     const esit = C && C.eq === 1 && c.suStatus === 'ally' && CW.Partner.eq(c), tek = !s.decisions.some(d => d.ev === 'bl_ask') && !s.blocs.pc && CW.Partner.route(s, 'CHN') === null; c.gdp /= 4; kutupYurut(s, 45); const dur = !!X.cur(s); kutupYurut(s, 24); return { ok: !!esit && tek && dur && !X.cur(s) && s.pole.past[0].t1 > 0, info: [esit, tek, dur, !!X.cur(s)].join() };
   });
+  // Doğmuş bir güç merkezi: ülke, büyüklük, statü
+  const kutupta = (seed, id, k, st, tr) => { const s = buyut(lp(seed), id, k || 1.6, st, tr); for (let i = 0; i < 40 && !CW.Pole.cur(s); i++) { s.t++; CW.Pole.month(s); } s.decisions = []; s.crisis = null; return s; };
+  const pay = s => CW.Victory.worldShare(s);
+  T('V0.12.1 güç merkezinin bütçesi ekonomisinden gelir ve sınırlıdır; hamleleri bazen tutmaz, hem bizim hem ABD\'nin ortaklarına gider', () => {
+    const s = kutupta(1410, 'CHN', 1.6), P = CW.Pole, C = P.cur(s); let en = 0; const y0 = P.budget(s, C); for (let i = 0; i < 180; i++) { s.t++; P.month(s); en = Math.max(en, C.cash); s.decisions = []; } const y = s.t / 12, top = Object.keys(C.al).length;
+    const bizim = lp(1411); const h = kutupta(1411, 'CHN', 1.6), hC = P.cur(h); let tut = 0, tutmaz = 0; for (let i = 0; i < 40; i++) { h.t += 4; hC.cash = 5000; const id = P.pick(h, hC); if (!id) break; const r = P.move(h, hC, id); if (r) r.ok ? tut++ : tutmaz++; h.decisions = []; }
+    const can = Object.keys(h.countries).filter(id => P.can(h, hC, id)); return { ok: en <= y0 / 12 * CW.TUNE.pole.carry * 1.6 && C.spent <= y0 * 16 && top > 0 && tut > 3 && tutmaz > 1 && can.some(id => ['econ', 'strategic', 'ally'].includes(h.countries[id].suStatus)) && can.some(id => CW.UsNeeds.side(h, id)) && !can.some(id => h.countries[id].suStatus === 'satellite'), info: JSON.stringify({ en, yil: y0, harcanan: C.spent, top, tut, tutmaz }) };
+  });
+  T('V0.12.1 ortağımız onun blokuna geçince dünya payımız düşer, sebebi yazılır; önemli ortak giderken dosya Washington dosyasıyla birleşir', () => {
+    const s = kutupta(1412, 'CHN', 1.6), P = CW.Pole, C = P.cur(s), c = s.countries.IND; c.suStatus = 'strategic'; s.rel.IND.SU.trust = 10; c.gdp = 300; C.path = 'race'; C.cap = 0; const w0 = pay(s); C.al.IND = { v: 40, t: s.t }; let d = null, g = 0;
+    while (c.suStatus === 'strategic' && g++ < 200) { s.t++; C.cash = 5000; P.move(s, C, 'IND'); d = d || s.decisions.find(x => x.ev === 'rival_dossier'); } const w1 = pay(s);
+    const e = kutupta(1412, 'CHN', 1.6), ec = P.cur(e); e.countries.IND.suStatus = 'strategic'; ec.al.IND = { v: 70, t: e.t }; CW.Influence.rivalMonth(e, ['IND', 'EGY'].filter(x => e.countries[x])); const m = e.decisions.find(x => x.ev === 'rival_dossier'); const once = ec.al.IND.v; e.econ.reserves = 9000; CW.Influence.counter(e, e.countries.IND, false);
+    return { ok: !!d && /Çin/.test(d.title) && c.suStatus === 'none' && w1 < w0 && /blokuna/.test((c.flags.lostWhy || {}).why) && !!m && /Washington ve Çin/.test(m.title) && (ec.al.IND ? ec.al.IND.v : 0) < once, info: JSON.stringify([d && d.title, m && m.title, w0, w1]) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

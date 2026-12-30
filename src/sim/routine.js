@@ -7,8 +7,8 @@
   var R = CW.Routine = {};
   // Devredilebilen dosyalar: kurum ve (varsa) döviz maliyeti
   R.EV = {
-    rival_dossier: { who: 'Dışişleri', cost: function (s, x) { return CW.sum((x.ids || []).filter(function (id) { return s.countries[id]; }), function (id) { return CW.Influence.counterCost(s.countries[id]); }); } },
-    rival_offer: { who: 'Dışişleri', cost: function (s, x) { return s.countries[x.cid] ? CW.Influence.counterCost(s.countries[x.cid]) : 0; } },
+    rival_dossier: { who: 'Dışişleri', cost: function (s, x) { return CW.sum((x.ids || []).filter(function (id) { return s.countries[id]; }), function (id) { return CW.Influence.counterCost(s.countries[id], s); }); } },
+    rival_offer: { who: 'Dışişleri', cost: function (s, x) { return s.countries[x.cid] ? CW.Influence.counterCost(s.countries[x.cid], s) : 0; } },
     republic_demand: { who: 'Parti Sekreterliği' },
     // Askerî ve siyasi yükümlülük içeren anlaşma devredilse de oyuncuya gelir
     treaty_renew: { who: 'Dışişleri', keep: function (s, x) { return CW.Renew.strategic(s, x) ? 'askerî ya da siyasi yükümlülük içeriyor' : null; } }

@@ -116,6 +116,7 @@
   X.press = function (s, U) {
     var e = X.line(s, 'econ'), b = X.line(s, 'bloc'), t = T(); if (!e && !b || s.crisis || s.t % 3 !== 0 || (U.evT !== undefined && s.t - U.evT < t.evGap) || s.decisions.some(function (d) { return /^us_(rival|sanction)$/.test(d.ev || ''); })) return;
     if (e && (e.lvl || 1) >= 2 && !U.shield && (U.sancN || 0) < 2 && (U.sancT === undefined || s.t - U.sancT >= t.evGap * 3)) { U.evT = U.sancT = s.t; U.sancN = (U.sancN || 0) + 1; CW.Events.queue(s, 'us_sanction', { why: e.why }); return; }
+    if (CW.Pole && CW.Pole.path(s) === 'us') return; // V0.12.1: yeni güce karşı birlikte dengeliyoruz
     var c = X.targets(s).filter(function (k) { return !U.rv || U.rv[k] === undefined || s.t - U.rv[k] >= 96; })[0]; if (!c) return;
     U.evT = s.t; U.rv = U.rv || {}; U.rv[c] = s.t; CW.Events.queue(s, 'us_rival', { cid: c, why: (e || b).why });
   };
