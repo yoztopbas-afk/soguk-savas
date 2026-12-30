@@ -4278,6 +4278,11 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     a.s.econ.inv.consumer *= 0.15; a.s.econ.consImpR = 0; a.s.econ.digital = 0; const once = E.variety(a.s); for (let i = 0; i < 120; i++) E.varMonth(a.s); const geri = E.variety(a.s);
     return { ok: saf && a.iz[0] > a.iz[2] && a.iz[2] < v0 * 0.75 && a.iz[2] >= v0 * CW.TUNE.loop.varLeft - 1e-9 && b.iz[2] > v0 && c.iz[2] < a.iz[2] && geri > once, info: JSON.stringify([v0, a.iz, b.iz, c.iz, once, geri].map(x => Array.isArray(x) ? x.map(y => CW.round(y, 4)) : CW.round(x, 4))) };
   });
+  // 10: yaşam standardı göstergeleri
+  T('V0.12.1 yaşam standardı: beş gösterge yalnız okur, her birinin sebebi yazar, raf ve gıda bozulunca düşer', () => {
+    const s = oz(), h = JSON.stringify(s), V = CW.Living.view(s), saf = JSON.stringify(s) === h; const z = CW.deep(s); z.econ.foodBal = 0.8; z.econ.queue = 0.3; z.econ.vary = -0.25; z.econ.stag = 0.06; const W = CW.Living.view(z);
+    return { ok: saf && V.length === 5 && V.every(x => x.v >= 0 && x.v <= 100 && /^(En çok|Belirgin)/.test(x.why) && !/undefined|NaN/.test(x.why)) && W[0].v < V[0].v && W[2].v < V[2].v && /gıda|kuyruk|parası/.test(W[0].why), info: JSON.stringify([V.map(x => [x.name, x.v, x.why]), W.map(x => x.v)]) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

@@ -87,6 +87,7 @@
       usTens1: 8, usCalm: 0.05, usTrust: 12, usPole: 10, usRed: 5, usHard: 0.12, usP: 0.15, usBack: 8, usTens: 4,
       splitTens: 8, splitCalm: 0.13, splitTrust: 14, splitMem: 14, splitBack: 12 // dört yolun kazancı ve bedeli
     },
+    living: { trans: 0.6, car: 0.05, carMax: 0.15 }, // V0.12.1: yaşam standardı göstergeleri: ulaşım beklentisi, otomobilin payı (sim/living.js)
     mach: { // V0.12.1: ortağın fabrikalarındaki makine payı (sim/machine.js) — KALİBRASYON
       st: { satellite: 0.8, soviet: 0.8, dependent: 0.6, ally: 0.45, strategic: 0.25, econ: 0.1 }, deal: 0.3, plant: 0.1, // Sovyet payını kuran kalemler: statü, ticaret anlaşması, çalışan tesis
       q: 0.07, qMin: 0.6, qMax: 1.25, tool: 0.04, toolMax: 0.25, // satıcının niteliği: sanayi düzeyi farkı, takım tezgâhı fabrikası
