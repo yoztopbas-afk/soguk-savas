@@ -4,6 +4,8 @@
 const AP = require('./autoplay.cjs');
 const ST = ['none', 'econ', 'partner', 'strategic', 'ally', 'dependent', 'satellite', 'soviet', undefined];
 const kotu = t => typeof t !== 'string' || /undefined|NaN|\[object/.test(t);
+// Örnek durum: haberler ve bildirimler bırakılır, denemeler hızlanır
+const ince = z => JSON.stringify(Object.assign({}, z, { news: [], notes: z.notes.slice(0, 5), history: z.history.slice(-40) }));
 // Hiç çıkmayan tür için bağlam: ülke alanları türün kaynağından okunur
 function baglam(CW, s, ev) {
   const su = 'POL', o = { cid: su, c: su, id: su, a: 'IND', b: 'PAK', by: 'CSK', tgt: null, from: s.t - 60, t: s.t - 60, lvl: 1, ids: ['IND', 'POL'], items: [], tids: [], kind: 'strikes', k: 'equal', why: 'Deneme', who: 'IND', yr: 1980, ref: 0.12, amt: 200, exp: 0, wave: [], usd: 0, rub: 0 };
@@ -14,7 +16,8 @@ function baglam(CW, s, ev) {
   if (ev === 'org_item') Object.assign(o, { k: 'autonomy', x: 'POL' }); if (ev === 'recl_choice') o.id = 'KAS';
   if (/^bl_(demand|react|end)/.test(ev)) { o.k = 'trade'; s.blocs = s.blocs || {}; s.blocs.cur = { k: 'trade', cid: su, st: 1, t0: s.t, at: s.t, lean: 0, ans: null }; }
   if (ev === 'bl_ask') { o.cid = 'IND'; s.countries.IND.suStatus = 'strategic'; s.blocs = s.blocs || {}; s.blocs.pc = { k: 'equal', cid: 'IND', t0: s.t }; }
-  if (ev === 'pole_birth') { o.id = 'CHN'; s.pole = Object.assign(s.pole || {}, { cur: { id: 'CHN', t: s.t } }); }
+  if (ev === 'pole_birth') { o.id = 'CHN'; s.pole = Object.assign(s.pole || {}, { cur: { id: 'CHN', t0: s.t, lo: 0, al: {} } }); }
+  if (ev === 'stall_report') Object.assign(o, { was: 100, now: 99, C: [{ n: 'Deneme', loss: 0.05 }], L: [], inv: 0 });
   if (ev === 'riv_choice') o.why = 'border'; if (/^era_/.test(ev)) o.cid = 'IND'; if (ev === 'fx_surplus') o.p = []; if (/^(debt|hoard)_plan/.test(ev)) return null;
   return o;
 }
@@ -22,7 +25,7 @@ module.exports = function (CW, ay, tohum) {
   const Ev = CW.Events, DEF = Ev.DEFS, ornek = {}, hata = [], err = (ev, ne, m) => { const k = ev + ' [' + ne + '] ' + m; if (hata.length < 400 && hata.indexOf(k) < 0) hata.push(k); };
   const s = CW.newGame({ seed: tohum || 7, leader: 'malenkov' }); let orta = null;
   // 1) Oyunda çıkan dosyalar, çıktıkları andaki durumla
-  const al = z => z.decisions.forEach(d => { const k = d.ev || d.kind; if (!ornek[k]) ornek[k] = { t: JSON.stringify(z), id: d.id }; });
+  const al = z => z.decisions.forEach(d => { const k = d.ev || d.kind; if (!ornek[k]) ornek[k] = { t: ince(z), id: d.id }; });
   for (let i = 0; i < ay && s.phase === 'play'; i++) { CW.Turn.advanceMonth(s, z => { al(z); AP.autoDecide(CW, z); }); al(s); if (i === Math.min(ay - 1, 330)) orta = JSON.stringify(s); }
   const cikan = Object.keys(ornek).length;
   // 2) Çıkmayan türler hazır bağlamla
@@ -30,7 +33,7 @@ module.exports = function (CW, ay, tohum) {
   Object.keys(DEF).forEach(ev => {
     if (ornek[ev] || !DEF[ev].opts) return; const z = JSON.parse(orta || JSON.stringify(s)); z.decisions = [];
     try { const x = baglam(CW, z, ev); if (!x) { kurulamayan.push(ev); return; } if (DEF[ev].pre) { const p = DEF[ev].pre(z); if (p) Object.assign(x, p); } const d = { id: 'zz1', kind: 'event', ev, ctx: x, t: z.t, day: 1, deadline: z.t + 3, title: DEF[ev].title, text: '', cat: DEF[ev].cat };
-      z.decisions.push(d); if (typeof DEF[ev].text === 'function') DEF[ev].text(z, x); if (typeof DEF[ev].opts === 'function') DEF[ev].opts(z, x); ornek[ev] = { t: JSON.stringify(z), id: 'zz1', hazir: 1 }; } catch (e) { kurulamayan.push(ev + ': ' + e.message); }
+      z.decisions.push(d); if (typeof DEF[ev].text === 'function') DEF[ev].text(z, x); if (typeof DEF[ev].opts === 'function') DEF[ev].opts(z, x); ornek[ev] = { t: ince(z), id: 'zz1', hazir: 1 }; } catch (e) { kurulamayan.push(ev + ': ' + e.message); }
   });
   // 3) Ülke değişince
   let say = 0, tur = 0;

@@ -5,29 +5,34 @@ node tools/measure-v0122.cjs cag 3 share
 node tools/measure-v0122.cjs cag 3 race
 node tools/measure-v0122.cjs cag 3 us
 node tools/measure-v0122.cjs cag 3 split
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 3 yok
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 3 share
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 3 race
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 3 us
+AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 3 yok
+AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 3 share
+AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 3 us
 node tools/measure-v0122.cjs cag 7 yok
 node tools/measure-v0122.cjs cag 7 share
 node tools/measure-v0122.cjs cag 7 race
 node tools/measure-v0122.cjs cag 7 us
 node tools/measure-v0122.cjs cag 7 split
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 7 yok
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 7 share
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 7 race
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 7 us
+AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 7 yok
+AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 7 share
+AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 7 us
 node tools/measure-v0122.cjs cag 11 yok
 node tools/measure-v0122.cjs cag 11 share
 node tools/measure-v0122.cjs cag 11 race
 node tools/measure-v0122.cjs cag 11 us
 node tools/measure-v0122.cjs cag 11 split
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 11 yok
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 11 share
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 11 race
-AYAR='{"coolGrip":2.6,"hit":24}' node tools/measure-v0122.cjs cag 11 us
-node tools/measure-v0122.cjs cag 3 raceY
-node tools/measure-v0122.cjs cag 3 race0
-node tools/measure-v0122.cjs cag 7 raceY
-node tools/measure-v0122.cjs cag 7 race0
+AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 11 yok
+AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 11 share
+AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 11 us
+node tools/measure-v0121.cjs kutup 3 pasif
+node tools/measure-v0121.cjs kutup 3 topla
+node tools/measure-v0121.cjs kutup 5 pasif
+node tools/measure-v0121.cjs kutup 5 topla
+node tools/measure-v0121.cjs kutup 7 pasif
+node tools/measure-v0121.cjs kutup 7 topla
+node tools/measure-v0121.cjs kutup 11 pasif
+node tools/measure-v0121.cjs kutup 11 topla
+node tools/measure-v0121.cjs kutup 21 pasif
+node tools/measure-v0121.cjs kutup 21 topla
+node tools/measure-v0121.cjs kutup 33 pasif
+node tools/measure-v0121.cjs kutup 33 topla
