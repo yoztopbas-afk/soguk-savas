@@ -24,18 +24,20 @@
   // Nüfuz kategorisi (simülasyon durumundan)
   MC.bloc = function (s, id) {
     if (id === 'SU') return 'su'; if (id === 'USA') return 'us';
-    var c = s.countries[id]; if (!c) return 'none';
+    var c = s.countries[id], Po = CW.Pole, third = Po && Po.cur(s); if (!c) return 'none';
+    if (third) { if (Po.has(s, id)) return 'china'; if (Po.near(s, id)) return 'chinaLean'; } // V0.12.1: üçüncü güç merkezi hangi ülkeyse o renkte
     if (c.suStatus === 'satellite') return 'sat';
     if (c.suStatus === 'ally' || c.suStatus === 'dependent') return 'ally';
     if (c.suStatus === 'strategic' || c.suStatus === 'econ' || c.suStatus === 'partner') return 'partner';
-    if (id === 'CHN' && s.flags.chinaPole) return 'china';
-    if (c.flags && c.flags.chinaAligned && s.flags.chinaPole) return 'chinaLean';
+    if (id === 'CHN' && s.flags.chinaPole && !third) return 'china';
+    if (c.flags && c.flags.chinaAligned && s.flags.chinaPole && !third) return 'chinaLean';
     if (WEST_MIL.some(function (o) { return CW.isMember(s, o, id); })) return 'west';
     if (c.gov === 'communist') return 'redOther';
     if (CW.orient(s, id) < -0.3) return 'westLean';
     return 'none';
   };
   MC.BLOC_NAMES = { su: 'Sovyetler Birliği', sat: 'Sovyet uydu devletleri', ally: 'Sovyet müttefikleri', partner: 'Stratejik / ekonomik ortaklar', redOther: 'Bağımsız sosyalist yönetimler', china: 'Çin (bağımsız kutup)', chinaLean: 'Çin\'e yakın ülkeler', us: 'ABD', west: 'Batı askerî ittifakları', westLean: 'Batı\'ya yakın', none: 'Bağlantısız / tarafsız' };
+  MC.blocName = function (s, k) { var P = CW.Pole, C = s && P && P.cur(s); return C && k === 'china' ? P.name(s, C.id) + ' (üçüncü güç merkezi)' : C && k === 'chinaLean' ? CW.ek(P.name(s, C.id), 'e') + ' yakın ülkeler' : MC.BLOC_NAMES[k]; };
   MC.influence = function (s, tid) {
     var owner = own(s, tid) || tid; if (owner === 'SU') return MC.C.su;
     var c = s.countries[owner]; if (!c) return MC.C.none;

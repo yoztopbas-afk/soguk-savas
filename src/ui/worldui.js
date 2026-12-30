@@ -101,7 +101,7 @@
   var dec = function (t) { var y = CW.year(t); return Math.floor(y / 10) * 10; };
   var PAT = [
     ['regime', /darbe|devrim|yönetim değişti|rejim|iktidara|devrildi|cunta|seçimleri kazandı|iç savaş/i, 'Rejim değişiklikleri'],
-    ['power', /kutup|bölgesel güç/i, 'Yeni güç merkezleri'],
+    ['power', /kutup|güç merkezi|bölgesel güç/i, 'Yeni güç merkezleri'],
     ['war', /savaş|ateşkes|barış|işgal|konferans/i, 'Savaşlar ve barışlar'],
     ['org', /kuruldu|dağıldı|üye oldu|ayrıldı|ittifak/i, 'Kuruluşlar ve ittifaklar'],
     ['indep', /bağımsız/i, 'Bağımsızlıklar']

@@ -4243,6 +4243,10 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const P = CW.Pole, s = kutupta(1414, 'CHN', 1.6), C = P.cur(s); s.econ.reserves = 90000; P.setPath(s, 'race', 1000); ['IND', 'EGY'].forEach(id => { s.countries[id].suStatus = 'strategic'; s.rel[id].SU.trust = 0; }); let en = 0; for (let i = 0; i < 96; i++) { s.t++; C.cash = 5000; P.move(s, C, i % 2 ? 'IND' : 'EGY'); en = Math.max(en, C.used || 0); s.decisions = []; }
     P.setCap(s, 0); const bos = P.capLeft(s) === 0; const q = kutupta(1415, 'CHN', 1.6); q.countries.EGY.suStatus = 'strategic'; P.setPath(q, 'split'); return { ok: en > 0 && en <= 1000 && bos && !P.can(q, P.cur(q), 'EGY'), info: en };
   });
+  T('V0.12.1 harita ve paylar: güç merkezi hangi ülkeyse üçüncü renk ve adı onundur; blok payları toplamı 1', () => {
+    if (!CW.MapColor) require('vm').runInNewContext(require('fs').readFileSync(__dirname + '/../src/ui/mapcolor.js', 'utf8'), { CW, Math, console }); const s = kutupta(1416, 'IND', 1.6), M = CW.MapColor, P = CW.Pole; P.cur(s).al.NPL = { v: 100, t: s.t, on: s.t }; const B = P.blocs(s), top = Object.values(B).reduce((a, b) => a + b, 0);
+    return { ok: M.bloc(s, 'IND') === 'china' && M.bloc(s, 'NPL') === 'chinaLean' && /^Hindistan/.test(M.blocName(s, 'china')) && Math.abs(top - 1) < 1e-9 && B.po > 0, info: JSON.stringify(B) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

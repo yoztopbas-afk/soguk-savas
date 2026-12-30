@@ -552,6 +552,7 @@
     if (T.cur === 'bal') {
       var pw = CW.Turn.power(s), su = CW.Turn.suStages(s), us = CW.Turn.usStages(s), k = s.collapse || { su: 0, us: 0, lead: 0 };
       var nm = { econ: 'Ekonomik bunalım', fiscal: 'Mali kriz', influence: 'Nüfuz kaybı', social: 'Toplumsal huzursuzluk', political: 'Siyasi çözülme', central: 'Merkezî kapasite kaybı' };
+      if (U.blocBar) h += U.blocBar(s); // V0.12.1
       h += '<div class="card"><b>Kapsamlı güç endeksi</b><div class="small">SSCB / ABD oranı: <b>' + CW.fmt(pw.ratio, 2) + '</b> · ABD finansal hegemonyası: ' + CW.fmt(s.us.hegemony * 100) + '/100</div>' + bar(pw.ratio, 2) + '<div class="muted small">Barışçıl üstünlük: oran 1,15\'in üzerinde ve ABD hegemonyası 42\'nin altında 10 yıl sürerse (' + Math.min(120, k.lead) + '/120 ay).</div></div>';
       h += '<div class="grid2"><div><h4>SSCB kriz aşamaları</h4>' + Object.keys(su).map(function (x) { return '<div class="small">' + nm[x] + '</div>' + bar(su[x], 1); }).join('') + '<div class="muted small">4+ aşama kritik: ' + k.su + '/18 ay</div></div><div><h4>ABD kriz aşamaları</h4>' + Object.keys(us).map(function (x) { return '<div class="small">' + nm[x] + '</div>' + bar(us[x], 1, 'slate'); }).join('') + '<div class="muted small">4+ aşama kritik: ' + k.us + '/18 ay</div></div></div>';
       h += '<div class="card small">Aşamaların sabit bir sırası yoktur; her iki ülke de krizden kurtulabilir. Rejim değişikliği tek başına yenilgi değildir. Nükleer savaş ayrı bir ortak felaket sonudur.</div>';

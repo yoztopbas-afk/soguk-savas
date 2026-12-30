@@ -10,6 +10,7 @@
   P.diplomacy = function (s) {
     var T = U.tabs('dip', [['list', 'Ülkeler'], ['leaders', 'Lider görüşmeleri'], ['editor', 'Anlaşma masası'], ['orders', 'Emirler'], ['packs', 'Paketler'], ['treaties', 'Anlaşmalar'], ['orgs', 'Kuruluşlar'], ['req', 'Gelen talepler']]), h = T.html;
     if (T.cur === 'list') {
+      if (U.poleBlock) h += U.poleBlock(s); // V0.12.1
       var sort = U.dipSort || 'trust';
       h += '<div class="row small">Sırala: ' + [['trust', 'Güven'], ['econ', 'Ekonomik'], ['threat', 'Tehdit'], ['gdp', 'GSYH']].map(function (x) { return btn(x[1], 'dipSort', { v: x[0] }, null, 'sm ' + (sort === x[0] ? '' : 'sec')); }).join('') + ' <input type="text" id="dipFind" data-c="dipFind" value="' + E(U.dipQ || '') + '" placeholder="Ülke ara" aria-label="Ülke ara (eski adla da bulur)" style="width:140px">' + (U.dipQ ? btn('Temizle', 'dipClear', {}, null, 'sm sec') : '') + '</div>';
       var list = alive(s).filter(function (c) { return s.rel[c.id] && (!U.dipQ || CW.Names.match(s, c.id, U.dipQ)); }).sort(function (a, b) { return sort === 'gdp' ? b.gdp - a.gdp : s.rel[b.id].SU[sort] - s.rel[a.id].SU[sort]; });
