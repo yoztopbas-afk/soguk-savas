@@ -4356,6 +4356,26 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
       require('child_process').execFileSync(process.execPath, [P.join(d, 'tools/build.cjs')]); const o = fs.readFileSync(P.join(d, 'dist/soguk-savas.html')); return [require('crypto').createHash('sha256').update(o).digest('hex'), o.includes(13)]; });
     return { ok: H[0][0] === H[1][0] && !H[0][1] && !H[1][1] && /eol=lf/.test(fs.readFileSync(P.join(kok, '.gitattributes'), 'utf8')), info: H[0][0].slice(0, 12) };
   });
+  T('V0.12.2 güç merkezi: hamle sayısını bütçesi belirler; parası varsa aynı ay birden çok ülkeye gider, yetmezse borçlanmaz', () => {
+    const P = CW.Pole, ay = nakit => { const s = kutupta(1420, 'CHN', 1.6), C = P.cur(s); C.cash = nakit; C.sh = 0; delete C.y; const m0 = C.spent || 0; s.t++; P.month(s); return { m: (P.cur(s).y || {}).m || 0, para: C.cash, gider: (C.spent || 0) - m0 }; };
+    const az = ay(0), cok = ay(1e5), s = kutupta(1420, 'CHN', 1.6), C = P.cur(s), b = P.budget(s, C); return { ok: cok.m > az.m && cok.m >= 2 && az.para >= 0 && cok.para >= 0 && cok.gider <= b + 1 && Math.abs(b - P.gdp(s, 'CHN') * 1000 * CW.TUNE.pole.aid) < 1, info: JSON.stringify([az, cok, Math.round(b)]) };
+  });
+  T('V0.12.2 geçiş için gereken hamle: büyük paket ve muhtaç ülkede az, sadık, bize muhtaç ve makinemize bağlı ülkede çok', () => {
+    const P = CW.Pole, kur = f => { const s = kutupta(1421, 'CHN', 1.6), c = s.countries.EGY; c.suStatus = 'strategic'; s.rel.EGY.SU.trust = 20; s.needs = s.needs || { c: {} }; s.needs.c = s.needs.c || {}; s.needs.c.EGY = Object.assign(s.needs.c.EGY || {}, { v: 10 }); s.mach = s.mach || {}; s.mach.EGY = { su: 0.1, us: 0.1, po: 0 }; f && f(s, c); return s; }, g = (f, k, b) => { const s = kur(f); return P.gain(s, 'EGY', k || 'credit', b); };
+    const orta = g(), sadik = g(s => { s.rel.EGY.SU.trust = 90; }), muhtac = g(s => { s.needs.c.EGY.v = 90; }), makine = g(s => { s.mach.EGY.su = 0.9; }), zengin = g((s, c) => { c.gdp = c.pop * 7; }), buyuk = g(null, 'credit', true), us = g(null, 'base'), A = kur(), B = kur(s => { s.rel.EGY.SU.trust = 90; s.needs.c.EGY.v = 90; s.mach.EGY.su = 0.9; });
+    return { ok: sadik < orta && muhtac < orta && makine < orta && zengin < orta && buyuk > orta && us > orta && P.p(B, 'EGY') < P.p(A, 'EGY') && P.gain(B, 'EGY', 'credit') * 2 <= P.gain(A, 'EGY', 'credit'), info: JSON.stringify({ orta, sadik, muhtac, makine, zengin, buyuk, us }) };
+  });
+  T('V0.12.2 çevre koşulu: ekonomisi iki süper gücü de geçen ülkede daha az çevre yeter; geçen ülke komşusunu yaklaştırır ama kendiliğinden geçirmez', () => {
+    const P = CW.Pole, s = buyut(lp(1422), 'CHN', 1.6), mx = Math.max(s.econ.gdp * 3.8, s.us.gdp), n = k => { s.countries.CHN.gdp = mx * k; return P.folNeed(s, 'CHN'); }, L = [0.9, 1, 1.3, 1.6, 2.2].map(n);
+    const h = kutupta(1423, 'CHN', 1.6), C = P.cur(h); h.countries.IND.suStatus = 'econ'; h.countries.IND.gdp = 20; h.rel.IND.SU.trust = 0; C.al = { IND: { v: 99, t: h.t } }; C.cash = 1e5; let g = 0; while (!P.near(h, 'IND') && g++ < 40) { h.t++; P.move(h, C, 'IND'); } const kom = Object.keys(C.al).filter(b => b !== 'IND'), nb = CW.neighbors(h, 'IND');
+    return { ok: L[0] === 3 && L[1] === 3 && L[4] === 1 && L.every((x, i) => !i || x <= L[i - 1]) && P.near(h, 'IND') && kom.length > 0 && kom.every(b => nb.includes(b) && C.al[b].v < CW.TUNE.pole.join && C.al[b].on === undefined), info: JSON.stringify([L, kom]) };
+  });
+  T('V0.12.2 kayıplar yıllık özette: küçük ortağın gidişi dosya açmaz, önemli ortak dosyasız gitmez', () => {
+    const P = CW.Pole, s = kutupta(1424, 'CHN', 1.6), C = P.cur(s); s.decisions = []; const kucuk = Object.keys(s.countries).filter(id => P.can(s, C, id) && s.countries[id].gdp < 20 && !(s.countries[id].bases || []).includes('SU')).slice(0, 5); kucuk.forEach(id => { s.countries[id].suStatus = 'strategic'; s.rel[id].SU.trust = 0; }); let g = 0;
+    while (kucuk.some(id => !P.near(s, id)) && g++ < 400) { s.t++; C.cash = 1e5; const id = kucuk.find(x => !P.near(s, x)); P.move(s, C, id); } const sessiz = !s.decisions.length && kucuk.every(id => P.near(s, id)); P.year(s, C); const ozet = s.notes.find(n => /yılın özeti/.test(n.title));
+    const h = kutupta(1424, 'CHN', 1.6), hC = P.cur(h), c = h.countries.IND; h.decisions = []; c.suStatus = 'strategic'; c.gdp = 400; h.rel.IND.SU.trust = 0; g = 0; while (!h.decisions.length && !P.near(h, 'IND') && g++ < 200) { h.t++; hC.cash = 1e6; P.move(h, hC, 'IND'); }
+    return { ok: sessiz && !!ozet && /Bizden kopanlar/.test(ozet.text) && h.decisions.some(d => d.ev === 'rival_dossier') && !P.near(h, 'IND'), info: JSON.stringify([kucuk, sessiz, ozet && ozet.text]) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

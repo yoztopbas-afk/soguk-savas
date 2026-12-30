@@ -23,7 +23,7 @@
   Po.can = function (s, C, id) {
     var c = s.countries[id], L = Po.lead(s, C.id); if (!L || !c || !c.alive || !s.rel[id] || id === 'USA' || id === 'SU' || Po.has(s, id) || !CW.Polity.real(c) || foe(s, id, L)) return false;
     if (['satellite', 'soviet', 'dependent', 'annexed'].indexOf(c.suStatus) >= 0) return false; if (CW.UsNeeds.side(s, id) && !CW.UsNeeds.loose(s, id) && C.ax === 'us') return false;
-    return !(C.path === 'split' && c.region !== Po.region(s, C)); // bölge anlaşması: kendi çevresinin dışında rekabet yok
+    return !(C.path === 'split' && NEAR[c.suStatus] && c.region !== Po.region(s, C)); // bölge anlaşması: çevresinin dışındaki ortaklarımıza dokunmaz; Washington'un ortaklarına ve bağlantısızlara gider
   };
   // V0.12.2: ülkenin bugünkü hamisine bağı, 0–1. Bizim ortaklarımızda ve Washington'un ortaklarında aynı hesap
   Po.grip = function (s, id) {
@@ -118,7 +118,7 @@
     // Bloktaki ülkeleri tutmanın gideri: para yetmezse bağ gevşer
     Object.keys(C.al).sort().forEach(function (id) {
       var a = C.al[id], c = s.countries[id]; if (!c || !c.alive || !Po.can(s, C, id) && a.on === undefined || ['satellite', 'soviet', 'dependent'].indexOf((c || {}).suStatus) >= 0) { Po.leave(s, C, id, true); return; }
-      if (a.on === undefined) { a.v = CW.round(a.v - t.cool, 2); if (a.v <= 0) delete C.al[id]; return; }
+      if (a.on === undefined) { a.v = CW.round(a.v - t.cool - t.coolGrip * Po.grip(s, id), 2); if (a.v <= 0) delete C.al[id]; return; }
       var u = Po.cost(s, c) * t.upkeep / 12; if (C.cash >= u) { C.cash -= u; a.v = Math.min(t.join, a.v + 1); } else a.v = CW.round(a.v - t.fadeAl, 2);
       var su = Dp.RANK[c.suStatus] || 0; if (C.path !== 'share' && su >= 1 && s.t - a.on > 3) { Po.leave(s, C, id); return; } if (a.v < t.off) Po.leave(s, C, id); // yeniden bizimle ortaklık kuran ülke o bloktan çıkar
     });

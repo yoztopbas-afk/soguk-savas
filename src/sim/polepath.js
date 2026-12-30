@@ -35,7 +35,7 @@
     if (k === 'split') {
       if (first) { CW.tens(s, -t.splitTens); H.rem(s, L, 'treaty', t.splitTrust, 'Moskova çevremizdeki önderliğimizi kabul etti'); }
       ced.forEach(function (id) { var c = s.countries[id]; H.rem(s, id, 'snub', -t.splitMem, 'Moskova bizi ' + CW.ek(n, 'e') + ' bıraktı'); CW.Needs.drop(s, c, 'none', 'bölge anlaşmasıyla ' + CW.ek(n, 'e') + ' bırakıldı'); C.al[id] = { v: t.join, t: s.t, on: s.t }; });
-      Object.keys(C.al).forEach(function (id) { if (C.al[id].on === undefined && s.countries[id] && s.countries[id].region !== Po.region(s, C)) delete C.al[id]; }); F(s, { hard: -2, mil: -2, techno: 1 });
+      Object.keys(C.al).forEach(function (id) { if (C.al[id].on === undefined && !Po.can(s, C, id)) delete C.al[id]; }); F(s, { hard: -2, mil: -2, techno: 1 });
     }
     s.mapDirty = true; var txt = 'Moskova\'nın ' + CW.ek(n, 'e') + ' karşı yolu: ' + low(Po.PATHS[k]).replace('abd', 'ABD') + (ced.length ? '. Bırakılan ortaklar: ' + nm(s, ced) : '') + '.'; CW.hist(s, txt, 2, 'diplomacy'); return CW.ok(txt);
   };
