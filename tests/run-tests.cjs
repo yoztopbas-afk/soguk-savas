@@ -4349,6 +4349,13 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
   T('V0.12.2 her dosya türü: ülkenin statüsü, yönetimi, toprağı ya da varlığı değişince metin, seçenek ve etki hata vermez', () => {
     const r = require('./dosya.cjs')(CW, 480, 7); return { ok: !r.hata.length && !r.kurulamayan.filter(x => /:/.test(x)).length, info: r.tur + '/' + r.toplam + ' tür (' + r.cikan + ' oyunda çıktı), ' + r.say + ' durum' + (r.hata.length ? '; ' + r.hata.length + ' hata: ' + r.hata.slice(0, 12).join(' · ') : '') + (r.kurulamayan.length ? '; kurulamayan: ' + r.kurulamayan.join(', ') : '') };
   });
+  T('V0.12.2 derleme satır sonundan bağımsız: CRLF kaynak da LF kaynak da aynı dosyayı verir', () => {
+    const fs = require('fs'), os = require('os'), P = require('path'), kok = P.join(__dirname, '..'), H = ['lf', 'crlf'].map(ad => {
+      const d = fs.mkdtempSync(P.join(os.tmpdir(), 'derle-')); fs.cpSync(P.join(kok, 'src'), P.join(d, 'src'), { recursive: true }); fs.mkdirSync(P.join(d, 'tools')); fs.copyFileSync(P.join(kok, 'tools/build.cjs'), P.join(d, 'tools/build.cjs'));
+      const gez = k => fs.readdirSync(k, { withFileTypes: true }).forEach(e => { const f = P.join(k, e.name); if (e.isDirectory()) return gez(f); if (/\.(js|css|html)$/.test(f)) { const t = fs.readFileSync(f, 'utf8').replace(/\r\n?/g, '\n'); fs.writeFileSync(f, ad === 'crlf' ? t.replace(/\n/g, '\r\n') : t); } }); gez(P.join(d, 'src'));
+      require('child_process').execFileSync(process.execPath, [P.join(d, 'tools/build.cjs')]); const o = fs.readFileSync(P.join(d, 'dist/soguk-savas.html')); return [require('crypto').createHash('sha256').update(o).digest('hex'), o.includes(13)]; });
+    return { ok: H[0][0] === H[1][0] && !H[0][1] && !H[1][1] && /eol=lf/.test(fs.readFileSync(P.join(kok, '.gitattributes'), 'utf8')), info: H[0][0].slice(0, 12) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
