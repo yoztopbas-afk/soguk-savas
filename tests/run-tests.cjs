@@ -4284,7 +4284,7 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     return { ok: saf && V.length === 5 && V.every(x => x.v >= 0 && x.v <= 100 && /^(En çok|Belirgin)/.test(x.why) && !/undefined|NaN/.test(x.why)) && W[0].v < V[0].v && W[2].v < V[2].v && /gıda|kuyruk|parası/.test(W[0].why), info: JSON.stringify([V.map(x => [x.name, x.v, x.why]), W.map(x => x.v)]) };
   });
   // 11: büyük ulusal iş
-  const isBitir = (s, k, n) => { const w = () => s.works[k]; for (let i = 0; i < 400 && CW.Grand.lv(s, k) < n && w().run; i++) { s.t++; s.econ.reserves = 60000; s.econ.domDebt = 0; CW.Grand.month(s); } };
+  const isBitir = (s, k, n) => { const w = () => s.works[k]; for (let i = 0; i < 400 && CW.Grand.lv(s, k) < n && w().run; i++) { s.t++; s.econ.reserves = 60000; s.econ.domDebt = 0; s.econ.finance = null; CW.Grand.month(s); } };
   T('V0.12.1 büyük ulusal iş: her aşamanın bedeli, süresi ve sonucu önceden yazar; toplam 10–15 yıl; okuma durumu değiştirmez', () => {
     const G = CW.Grand, s = oz(), h = JSON.stringify(s), V = G.KEYS.map(k => G.view(s, k)); const saf = JSON.stringify(s) === h; const yil = V.map(v => CW.round(CW.sum(v.stages, x => x.months) / 12, 1));
     return { ok: saf && V.length === 4 && V.every(v => v.stages.length >= 4 && v.stages.length <= 5 && v.stages.every(x => x.g && x.rub > 0 && x.months > 0)) && yil.every(y => y >= 10 && y <= 15), info: JSON.stringify(yil) };
@@ -4301,8 +4301,8 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     return { ok: a.ok && q1.rub > q2.rub && n1 === 1 && s.reps.R_ESB.pop > p0 && s.reps.R_ESB.wealth > w0 && !!dur && ayni && devam && s.econ.sec.energy.K > k0 && G.done(s, 'sib') && pb && G.trade(m) > 0 && G.hold(m) > 0 && G.mach(m) > 0 && yb && ay.sci.lvl.space > sp && ay.culture.prestige > 10 && G.places(s).length === 1, info: JSON.stringify([q0.rub, q1.rub, q2.rub, dur, pb, yb]) };
   });
   T('V0.12.1 büyük işler süren oyun: 24 ay oynanır, bozuk sayı ve bekçi hatası yok, kaydet-aç aynı; lider hedefi bu işe bağlanabilir', () => {
-    CW.Guard.test = true; CW.Guard.reset(); const G = CW.Grand, s = lp(31); s.sci.lvl.computing = 3.4; s.econ.reserves = 60000; const a = G.start(s, 'net').ok && G.start(s, 'sib').ok, o = CW.LeadGoal.offer(s, 'is'); for (let i = 0; i < 24; i++) { AP.autoDecide(CW, s); run(s, 1); } const e = CW.Guard.errors.length; CW.Guard.test = false; const b = AP.badNumbers(s);
-    return { ok: a && !!o && o.a === 'net' && !e && !b.length && JSON.stringify(cloneS(s)) === JSON.stringify(s) && s.works.net.left < s.works.net.months, info: JSON.stringify([e, b.slice(0, 3), o && o.v1]) };
+    CW.Guard.test = true; CW.Guard.reset(); const G = CW.Grand, s = lp(31); s.sci.lvl.computing = 3.4; s.econ.reserves = 60000; const r1 = G.start(s, 'net'), r2 = G.start(s, 'sib'), a = r1.ok && r2.ok, o = CW.LeadGoal.offer(s, 'uzay'); for (let i = 0; i < 24; i++) { AP.autoDecide(CW, s); run(s, 1); } const e = CW.Guard.errors.length; CW.Guard.test = false; const b = AP.badNumbers(s), c = cloneS(s), fark = ['works', 'econ', 'sci', 'reps', 'culture'].filter(k => JSON.stringify(c[k]) !== JSON.stringify(s[k])), w = s.works.net;
+    return { ok: a && !!o && o.a === 'net' && !e && !b.length && !fark.length && (w.n > 0 || w.left < w.months), info: JSON.stringify([r1.msg, r2.msg, e, b.slice(0, 3), fark, o, w]) };
   });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));

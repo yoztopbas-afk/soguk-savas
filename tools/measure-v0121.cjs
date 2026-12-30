@@ -41,14 +41,17 @@ M.yol = (seed, yol) => {
   const o1 = yakin(s); yaz({ tohum: +seed, yol, pay0: +p0.toFixed(3), pay: +CW.Victory.worldShare(s).toFixed(3), payOrt: +pay.toFixed(3), gelir: +(s.econ.gdp / g0).toFixed(3), rezerv: [Math.round(r0), Math.round(s.econ.reserves)], ihracat: Math.round(xp), memnun: +mem.toFixed(1), gerilim: +ger.toFixed(1), itibar: +(s.culture.prestige - pr).toFixed(1), hizip: ['hard', 'mil', 'reform'].map(f => +(s.factions[f].app || 0).toFixed(0)).join('/'), kaybedilen: o0.filter(x => !o1.includes(x)), kazanilan: o1.filter(x => !o0.includes(x)).length, blok: CW.Pole.cur(s) ? CW.Pole.list(s) : 'söndü', dosya, bekci: CW.Guard.errors.length });
 };
 // C: reformsuz merkezci (ağ kuran ve kurmayan) ile reformcu oyuncu, 1953-2006: gelir, raf, memnuniyet
-M.sistem = (seed, tip) => {
+// Bütçesini yöneten oyuncu (adın sonunda y): para basmaz, açıkta savunmayı kısar, fazla para birikince ücreti tutar, dövizi varsa tüketim malı alır. İki sürümde ve üç oyuncuda aynı kural.
+const yonet = s => { const E = CW.Economy, e = s.econ, P = e.policy, b = (e.budget ? e.budget.bal : 0) / (e.gdp * e.P); E.setPolicy(s, 'emission', 0); E.setPolicy(s, 'wages', e.overhang > 0.03 ? -1 : 0); if (b < -0.005 && P.defense > 0.08) E.setPolicy(s, 'defense', P.defense - 0.005); E.setPolicy(s, 'consumerImports', e.shortage > 0.08 && e.reserves > 1.5 * CW.FX.target(s) ? 3 : 2); };
+M.sistem = (seed, tam) => {
+  const yon = /y$/.test(tam), tip = tam.replace(/y$/, ''), kal = {}; let bitis = null;
   const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), iz = {}, L = tip === 'reform' ? [[1961, 'prices', 1], [1964, 'planning', 1], [1972, 'prices', 2], [1975, 'planning', 2], [1984, 'planning', 3], [1984, 'foreigntrade', 1]] : []; CW.Economy.setPolicy(s, 'invest', 0.14); let rs = 0, mem = 0, n = 0;
   while (CW.year(s.t) < 2007) {
     L.forEach(x => { if (CW.year(s.t) >= x[0] && s.t % 6 === 0 && s.laws[x[1]] < x[2] && !(s.pendingLaws || []).some(p => p.law === x[1])) { const p = s.power; s.power = 90; CW.Politics.proposeLaw(s, x[1], s.laws[x[1]] + 1, true); s.power = p; } });
     if (tip === 'merkez' && CW.Grand && s.t % 6 === 0) ['net', 'sib'].forEach(k => { if (!CW.Grand.check(s, k)) CW.Grand.start(s, k); });
     if (s.t % 24 === 3 && s.econ.budget && s.econ.budget.bal > 0) { const o = CW.HomeInv.offers(s)[0]; if (o) CW.HomeInv.start(s, o); }
-    if (!ilerle(s)) break; rs += 1 - s.econ.shortage; mem += s.satisfaction; n++; const y = CW.year(s.t); if ([1970, 1980, 1990, 2000, 2006].includes(y) && s.t % 12 === 9) { iz[y] = { gelir: Math.round(s.econ.gdp * 3.8 / CW.Economy.pop(s) * 1000), raf: +((rs / n) * 100).toFixed(1), memnun: +(mem / n).toFixed(1), plan: s.laws.planning, fiyat: s.laws.prices, ag: CW.Grand ? CW.Grand.lv(s, 'net') : +s.sci.done.includes('ogas') }; rs = mem = n = 0; } }
-  yaz({ tohum: +seed, tip, iz, borc: +((s.econ.domDebt || 0) / (s.econ.gdp * s.econ.P)).toFixed(2) });
+    if (yon && s.t % 6 === 1) yonet(s); const r = CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x)); if (s.phase === 'over') { bitis = CW.year(s.t) + ' ' + s.over.title; CW.Turn.continueAfter(s); } if (!r.ok) { if (s.phase === 'over') break; bitis = CW.year(s.t) + ' ' + r.msg; break; } const sp = s.econ.shortParts; Object.keys(sp).forEach(k => { kal[k] = (kal[k] || 0) + sp[k]; }); rs += 1 - s.econ.shortage; mem += s.satisfaction; n++; const y = CW.year(s.t); if ([1970, 1980, 1990, 2000, 2006].includes(y) && s.t % 12 === 9) { iz[y] = { gelir: Math.round(s.econ.gdp * 3.8 / CW.Economy.pop(s) * 1000), raf: +((rs / n) * 100).toFixed(1), memnun: +(mem / n).toFixed(1), plan: s.laws.planning, fiyat: s.laws.prices, ag: CW.Grand ? CW.Grand.lv(s, 'net') : +s.sci.done.includes('ogas'), kalem: Object.keys(kal).map(k => k + ' ' + (kal[k] / n * 100).toFixed(1)).join(', ') }; Object.keys(kal).forEach(k => { kal[k] = 0; }); rs = mem = n = 0; } }
+  yaz({ tohum: +seed, tip: tam, bitis, iz, borc: +((s.econ.domDebt || 0) / (s.econ.gdp * s.econ.P)).toFixed(2) });
 };
 // D: onyıl başına dosya, gerçek seçim (en az üç açık seçenek) ve önemli olay
 M.donem = seed => {

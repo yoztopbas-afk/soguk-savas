@@ -1,39 +1,32 @@
 node tests/run-tests.cjs --ad V0.12.1
-node tests/run-tests.cjs --quick --parca 1/4
-node tests/run-tests.cjs --quick --parca 2/4
-node tests/run-tests.cjs --quick --parca 3/4
-node tests/run-tests.cjs --quick --parca 4/4
+node tests/run-tests.cjs --ad 'kuruluş: gerekçe|lider hedefi'
 node tools/measure-v0121.cjs sistem 3 merkez
-node tools/measure-v0121.cjs sistem 3 merkez0
-node tools/measure-v0121.cjs sistem 3 reform
-KOK=../once node tools/measure-v0121.cjs sistem 3 merkez
-KOK=../once node tools/measure-v0121.cjs sistem 3 reform
+node tools/measure-v0121.cjs sistem 3 merkezy
+node tools/measure-v0121.cjs sistem 3 merkez0y
+node tools/measure-v0121.cjs sistem 3 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 3 merkezy
 node tools/measure-v0121.cjs sistem 5 merkez
-node tools/measure-v0121.cjs sistem 5 merkez0
-node tools/measure-v0121.cjs sistem 5 reform
-KOK=../once node tools/measure-v0121.cjs sistem 5 merkez
-KOK=../once node tools/measure-v0121.cjs sistem 5 reform
+node tools/measure-v0121.cjs sistem 5 merkezy
+node tools/measure-v0121.cjs sistem 5 merkez0y
+node tools/measure-v0121.cjs sistem 5 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 5 merkezy
 node tools/measure-v0121.cjs sistem 7 merkez
-node tools/measure-v0121.cjs sistem 7 merkez0
-node tools/measure-v0121.cjs sistem 7 reform
-KOK=../once node tools/measure-v0121.cjs sistem 7 merkez
-KOK=../once node tools/measure-v0121.cjs sistem 7 reform
+node tools/measure-v0121.cjs sistem 7 merkezy
+node tools/measure-v0121.cjs sistem 7 merkez0y
+node tools/measure-v0121.cjs sistem 7 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 7 merkezy
 node tools/measure-v0121.cjs sistem 11 merkez
-node tools/measure-v0121.cjs sistem 11 merkez0
-node tools/measure-v0121.cjs sistem 11 reform
-KOK=../once node tools/measure-v0121.cjs sistem 11 merkez
-KOK=../once node tools/measure-v0121.cjs sistem 11 reform
+node tools/measure-v0121.cjs sistem 11 merkezy
+node tools/measure-v0121.cjs sistem 11 merkez0y
+node tools/measure-v0121.cjs sistem 11 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 11 merkezy
 node tools/measure-v0121.cjs sistem 21 merkez
-node tools/measure-v0121.cjs sistem 21 merkez0
-node tools/measure-v0121.cjs sistem 21 reform
-KOK=../once node tools/measure-v0121.cjs sistem 21 merkez
-KOK=../once node tools/measure-v0121.cjs sistem 21 reform
+node tools/measure-v0121.cjs sistem 21 merkezy
+node tools/measure-v0121.cjs sistem 21 merkez0y
+node tools/measure-v0121.cjs sistem 21 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 21 merkezy
 node tools/measure-v0121.cjs sistem 33 merkez
-node tools/measure-v0121.cjs sistem 33 merkez0
-node tools/measure-v0121.cjs sistem 33 reform
-KOK=../once node tools/measure-v0121.cjs sistem 33 merkez
-KOK=../once node tools/measure-v0121.cjs sistem 33 reform
-node tools/measure-v0121.cjs yol 3 share
-node tools/measure-v0121.cjs yol 5 share
-node tools/measure-v0121.cjs yol 7 share
-node tools/measure-v0121.cjs yol 21 share
+node tools/measure-v0121.cjs sistem 33 merkezy
+node tools/measure-v0121.cjs sistem 33 merkez0y
+node tools/measure-v0121.cjs sistem 33 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 33 merkezy

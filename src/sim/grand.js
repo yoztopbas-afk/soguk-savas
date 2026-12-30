@@ -55,8 +55,8 @@
     var D = G.DEFS[k], w = G.of(s, k); if (!D) return 'Böyle bir iş yok'; if (G.done(s, k)) return 'Tamamlandı'; if (w && w.run) return 'Zaten sürüyor'; var r = D.req(s); if (r) return r;
     return G.stop(s, G.quote(s, k, G.lv(s, k), w && w.fast));
   };
-  // Para yetmiyorsa nedeni: döviz taksidi ya da ağır iç borç
-  G.stop = function (s, q, perF) { var e = s.econ, f = q ? q.usd / q.months : perF || 0; return f > 0 && e.reserves < 300 + (q ? 6 : 2) * f ? 'taksit için döviz yok' : (e.domDebt || 0) > T().maxDebt * e.gdp * e.P ? 'iç borç çok ağır, bütçe kaldırmıyor' : null; };
+  // Para yetmiyorsa nedeni: döviz taksidi, ağır iç borç ya da satılamayan tahvil (iş ancak para basarak sürerdi, raflar boşalırdı). Duran iş, tahvil pazarı taksiti yeniden kaldırınca sürer.
+  G.stop = function (s, q, perF, wait) { var e = s.econ, F = e.finance, f = q ? q.usd / q.months : perF || 0; return f > 0 && e.reserves < 300 + (q ? 6 : 2) * f ? 'taksit için döviz yok' : (e.domDebt || 0) > T().maxDebt * e.gdp * e.P ? 'iç borç çok ağır, bütçe kaldırmıyor' : F && (F.forcedEmission > 0 || wait && F.capacity - F.bonds < wait) ? 'devlet tahvili satılamıyor, iş ancak para basarak sürer' : null; };
   var open = function (s, w, k) { var q = G.quote(s, k, w.n, w.fast); w.left = w.months = q.months; w.perR = q.rub / q.months; w.perF = q.usd / q.months; w.hold = null; };
   G.start = function (s, k, fast) {
     var why = G.check(s, k); if (why) return CW.fail(why); var W = s.works || (s.works = {}), w = W[k] || (W[k] = { n: G.lv(s, k), t0: s.t, paidR: 0, paidF: 0, d: [] }), back = w.left > 0 && !w.run && w.perR;
@@ -70,7 +70,7 @@
   // Loop.month içinde, ödemelerle birlikte; fc: tahmin kopyası (bildirim yok). Bütçe değiştiyse 1 döner
   G.month = function (s, fc) {
     var re = 0; G.running(s).forEach(function (k) {
-      var w = s.works[k], held = w.hold; w.hold = G.stop(s, null, w.perF); if (!!held !== !!w.hold) { re = 1; if (!fc && w.hold && (w.hT === undefined || s.t - w.hT >= 12)) { w.hT = s.t; CW.note(s, 'economy', G.DEFS[k].name + ' durdu', 'Neden: ' + w.hold + '. Biten aşamalar kalır; para bulununca kaldığı yerden sürer.', 'invest'); } } if (held) return;
+      var w = s.works[k], held = w.hold; w.hold = G.stop(s, null, w.perF, held && w.perR); if (!!held !== !!w.hold) { re = 1; if (!fc && w.hold && (w.hT === undefined || s.t - w.hT >= 12)) { w.hT = s.t; CW.note(s, 'economy', G.DEFS[k].name + ' durdu', 'Neden: ' + w.hold + '. Biten aşamalar kalır; para bulununca kaldığı yerden sürer.', 'invest'); } } if (held) return;
       s.econ.reserves -= w.perF; w.paidF = CW.round(w.paidF + w.perF, 2); w.paidR = CW.round(w.paidR + w.perR, 3); w.left = CW.round(w.left - G.speed(s), 2); if (w.left > 0) return;
       var d = G.DEFS[k].stages[w.n]; w.n++; w.d.push(s.t); re = 1; if (!fc || !d.eff || k !== 'net') { if (d.eff) d.eff(s); }
       if (!fc) { CW.note(s, 'economy', G.DEFS[k].name + ': ' + d.n + ' bitti', 'Sonucu: ' + d.g + '. ' + (G.done(s, k) ? 'İş tamamlandı.' : 'Sıradaki aşama: ' + G.DEFS[k].stages[w.n].n + '.'), 'invest', true); CW.hist(s, G.DEFS[k].name + ': ' + d.n + ' tamamlandı.', G.done(s, k) ? 3 : 2, 'economy'); }

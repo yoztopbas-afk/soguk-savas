@@ -54,7 +54,7 @@
   MC.poles = function (s, tid) {
     var o = ownerOf(s, tid); if (o === 'SU') return MC.C.su; if (o === 'USA') return MC.C.us;
     var c = s.countries[o]; if (!c) return MC.C.none;
-    var b = MC.bloc(s, o), P = MC.poleOf(s, o);
+    var b = MC.bloc(s, o), P = MC.poleOf(s, o); if (b === 'china' || b === 'chinaLean') return MC.C[b]; // V0.12.1: üçüncü güç merkezi iki haritada da aynı renkte
     if (P && P.core) return POLEC[P.i % POLEC.length];
     if (b === 'sat' || b === 'ally') return MC.C[b];
     if (b === 'west') return MC.C.west;
@@ -74,9 +74,9 @@
         '<div class="muted small">SSCB ve ABD, seçili ülkenin onlara güvenine göre renklenir (mavi-gri: güvensiz, yeşil: güvenli).</div>');
     }
     if (Mp.mode === 'poles') {
-      var P = s.rpow ? s.rpow.poles : [];
-      el.insertAdjacentHTML('beforeend', [[MC.C.su, 'Sovyetler Birliği'], [MC.C.sat, 'Sovyet uyduları ve müttefikleri'], [MC.C.us, 'ABD'], [MC.C.west, 'Batı ittifakları']].map(function (r) { return '<div class="row"><span class="sw" style="background:' + r[0] + '"></span>' + r[1] + '</div>'; }).join('') +
-        P.map(function (p, i) { return '<div class="row"><span class="sw" style="background:' + POLEC[i % POLEC.length] + '"></span>' + E(CW.cname(s, p)) + ' (bağımsız kutup) ve etki alanı</div>'; }).join('') +
+      var P = s.rpow ? s.rpow.poles : [], T3 = CW.Pole && CW.Pole.cur(s);
+      el.insertAdjacentHTML('beforeend', [[MC.C.su, 'Sovyetler Birliği'], [MC.C.sat, 'Sovyet uyduları ve müttefikleri'], [MC.C.us, 'ABD'], [MC.C.west, 'Batı ittifakları']].concat(T3 ? ['china', 'chinaLean'].map(function (k) { return [MC.C[k], E(MC.blocName(s, k))]; }) : []).map(function (r) { return '<div class="row"><span class="sw" style="background:' + r[0] + '"></span>' + r[1] + '</div>'; }).join('') +
+        P.map(function (p, i) { return MC.bloc(s, p) === 'china' ? '' : '<div class="row"><span class="sw" style="background:' + POLEC[i % POLEC.length] + '"></span>' + E(CW.cname(s, p)) + ' (bağımsız kutup) ve etki alanı</div>'; }).join('') +
         '<div class="row"><span class="sw" style="background:#A39C8C"></span>Bölgesel güç</div>' +
         '<div class="muted small">' + (P.length ? 'Kutup: yüksek güç puanı, yüksek egemenlik ve kendisine güvenen, ticaretle bağlı en az üç ülke.' : 'Şu an iki kutup dışında bağımsız bir güç merkezi yok; koşullar oluşursa (güç, egemenlik, etki alanı) yenileri doğar.') + '</div>');
     }
