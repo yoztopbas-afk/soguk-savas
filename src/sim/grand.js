@@ -8,11 +8,11 @@
   var up = function (s, ids, f) { ids.forEach(function (id) { var r = s.reps[id]; if (r && r.status === 'member') f(r); }); };
   // r: 1953 ekonomisine göre bedel (milyar ₽), f: döviz (milyon $), m: süre (ay), g: sonucu, eff: bitince bir kez
   G.DEFS = {
-    net: { name: 'Ulusal bilgisayar ağı', where: 'R_MOS', why: 'Merkezî planın yükünü reformsuz azaltan yol.', stages: [
-      { n: 'Bölge hesap merkezleri', r: 3, f: 60, m: 30, g: 'merkezî planın yükü azalır' },
-      { n: 'Bakanlıkların ortak ağı', r: 3.4, f: 90, m: 30, g: 'plan yükü azalır, yatırım israfı düşer' },
-      { n: 'Fabrikaların ağa bağlanması', r: 4.2, f: 120, m: 36, g: 'plan yükü azalır, bilgisayar birikimi hızlanır' },
-      { n: 'Tek planlama sistemi', r: 4.2, f: 120, m: 36, g: 'plan yükü en düşük düzeye iner, sistemin gelir tavanı yükselir; bilgisayar ağı yarışında yerimizi alırız', eff: function (s) { if (s.sci.done.indexOf('ogas') < 0) CW.Science.complete(s, 'ogas'); } }
+    net: { name: 'Ulusal bilgisayar ağı', where: 'R_MOS', why: 'Merkezî planın yükünü ve mal kuyruklarını reformsuz azaltan yol. Bedelinin çoğu dövizdir.', stages: [
+      { n: 'Bölge hesap merkezleri', r: 1.2, f: 120, m: 30, g: 'merkezî planın yükü ve mal kuyruğu azalır' },
+      { n: 'Bakanlıkların ortak ağı', r: 1.4, f: 180, m: 30, g: 'plan yükü ve kuyruk azalır, yatırım israfı düşer' },
+      { n: 'Fabrikaların ağa bağlanması', r: 1.7, f: 240, m: 36, g: 'plan yükü ve kuyruk azalır, bilgisayar birikimi hızlanır' },
+      { n: 'Tek planlama sistemi', r: 1.7, f: 240, m: 36, g: 'plan yükü ve kuyruk en düşük düzeye iner, sistemin gelir tavanı yükselir; bilgisayar ağı yarışında yerimizi alırız', eff: function (s) { if (s.sci.done.indexOf('ogas') < 0) CW.Science.complete(s, 'ogas'); } }
     ], req: function (s) { return s.sci.lvl.computing < T().comp ? 'Bilgisayar düzeyi yetersiz: ' + CW.fmt(s.sci.lvl.computing, 1) + '/' + CW.fmt(T().comp, 1) : null; } },
     sib: { name: 'Sibirya\'nın kalkındırılması', where: 'R_ESB', why: 'Boş ve zengin toprakları şehir ve sanayiyle doldurur.', stages: [
       { n: 'Yollar ve yeni şehirler', r: 3.6, f: 0, m: 36, g: 'Sibirya\'ya ve Uzak Doğu\'ya nüfus gelir, bölge refahı artar', eff: function (s) { up(s, ['R_WSB', 'R_ESB', 'R_FEA'], function (r) { r.pop += T().pop; r.wealth = Math.min(1.5, r.wealth + 0.04); }); } },

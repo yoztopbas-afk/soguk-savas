@@ -78,7 +78,7 @@
       el.insertAdjacentHTML('beforeend', [[MC.C.su, 'Sovyetler Birliği'], [MC.C.sat, 'Sovyet uyduları ve müttefikleri'], [MC.C.us, 'ABD'], [MC.C.west, 'Batı ittifakları']].concat(T3 ? ['china', 'chinaLean'].map(function (k) { return [MC.C[k], E(MC.blocName(s, k))]; }) : []).map(function (r) { return '<div class="row"><span class="sw" style="background:' + r[0] + '"></span>' + r[1] + '</div>'; }).join('') +
         P.map(function (p, i) { return MC.bloc(s, p) === 'china' ? '' : '<div class="row"><span class="sw" style="background:' + POLEC[i % POLEC.length] + '"></span>' + E(CW.cname(s, p)) + ' (bağımsız kutup) ve etki alanı</div>'; }).join('') +
         '<div class="row"><span class="sw" style="background:#A39C8C"></span>Bölgesel güç</div>' +
-        '<div class="muted small">' + (P.length ? 'Kutup: yüksek güç puanı, yüksek egemenlik ve kendisine güvenen, ticaretle bağlı en az üç ülke.' : 'Şu an iki kutup dışında bağımsız bir güç merkezi yok; koşullar oluşursa (güç, egemenlik, etki alanı) yenileri doğar.') + '</div>');
+        '<div class="muted small">' + (P.length || T3 ? 'Kutup: yüksek güç puanı, yüksek egemenlik ve kendisine güvenen, ticaretle bağlı en az üç ülke.' : 'Şu an iki kutup dışında bağımsız bir güç merkezi yok; koşullar oluşursa (güç, egemenlik, etki alanı) yenileri doğar.') + '</div>');
     }
   });
   U.hook('mapInfo', function (h, tid) {
