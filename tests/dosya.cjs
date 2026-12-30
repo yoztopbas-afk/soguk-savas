@@ -20,7 +20,7 @@ function baglam(CW, s, ev) {
 }
 module.exports = function (CW, ay, tohum) {
   const Ev = CW.Events, DEF = Ev.DEFS, ornek = {}, hata = [], err = (ev, ne, m) => { const k = ev + ' [' + ne + '] ' + m; if (hata.length < 400 && hata.indexOf(k) < 0) hata.push(k); };
-  const s = CW.newGame({ seed: tohum || 7, leader: 'kolektif' }); let orta = null;
+  const s = CW.newGame({ seed: tohum || 7, leader: 'malenkov' }); let orta = null;
   // 1) Oyunda çıkan dosyalar, çıktıkları andaki durumla
   const al = z => z.decisions.forEach(d => { const k = d.ev || d.kind; if (!ornek[k]) ornek[k] = { t: JSON.stringify(z), id: d.id }; });
   for (let i = 0; i < ay && s.phase === 'play'; i++) { CW.Turn.advanceMonth(s, z => { al(z); AP.autoDecide(CW, z); }); al(s); if (i === Math.min(ay - 1, 330)) orta = JSON.stringify(s); }
