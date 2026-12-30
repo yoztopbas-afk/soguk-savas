@@ -28,8 +28,8 @@
   Po.least = function (s) { var a = s.econ.gdp * 3.8, b = s.us.gdp; return a <= b ? { id: 'SU', eco: a } : { id: 'USA', eco: b }; };
   Po.circle = function (s, id) {
     var L = Po.lead(s, id), me = Po.ids(s, id); if (!L) return []; if (id === EU) return me.filter(function (m) { return m !== L; });
-    var rg = s.countries[L].region, nb = CW.neighbors(s, L);
-    return Object.keys(s.countries).filter(function (b) { return b !== L && real(s, b) && (s.countries[b].region === rg || nb.indexOf(b) >= 0) && CW.Ties.trust(s, b, L) >= T().fol; }).sort(function (a, b) { return CW.Ties.trust(s, b, L) - CW.Ties.trust(s, a, L) || (a < b ? -1 : 1); });
+    var rg = s.countries[L].region, nb = CW.neighbors(s, L), t = T(), need = Math.max(t.folMin0, t.fol - t.folEco * Math.log(Math.max(1, Po.gdp(s, id) / Math.max(1, Po.least(s).eco))) / Math.LN2), al = Po.has(s, id) ? s.pole.cur.al : {}; // ekonomik ağırlığı büyüyen ülkenin çevresi ona daha az güvenle de yönelir; kendi blokundaki ülke zaten çevresidir
+    return Object.keys(s.countries).filter(function (b) { return b !== L && real(s, b) && (s.countries[b].region === rg || nb.indexOf(b) >= 0 || al[b]) && (CW.Ties.trust(s, b, L) >= need || al[b] && al[b].on !== undefined); }).sort(function (a, b) { return CW.Ties.trust(s, b, L) - CW.Ties.trust(s, a, L) || (a < b ? -1 : 1); });
   };
   // Kendi başına karar verebiliyor mu: Washington'un paktına bağlı ya da bize bağımlı ülke güç merkezi olamaz
   var bound = function (s, m) { return ['satellite', 'soviet', 'dependent', 'annexed'].indexOf(s.countries[m].suStatus) >= 0 || !!(CW.UsNeeds && CW.UsNeeds.side(s, m) && !CW.UsNeeds.loose(s, m)); };
@@ -40,7 +40,7 @@
     var o = { gdp: g, least: z.id, eco: g / Math.max(1, z.eco), pow: (sc + 2 * (Math.sqrt(g) - Math.sqrt(c.gdp))) / Math.max(1, b.pow), sov: id === EU ? s.orgs.EEC.cohesion : Dp.sov(c), free: Po.freeShare(s, id), miss: [] };
     if (o.eco < k) o.miss.push('ekonomisi ' + (z.id === 'SU' ? 'bizimkinin' : 'ABD\'ninkinin') + ' gerisinde'); if (o.eco < k) return Object.assign(o, { ok: false }); // pahalı komşu taraması yalnız büyük ekonomide
     if (o.pow < t.pow * k) o.miss.push('gücü yetmiyor'); if (o.sov < t.sov * k) o.miss.push(id === EU ? 'üyeleri dağınık' : 'kararlarında bağımsız değil');
-    if (o.free < 0.5) o.miss.push('Washington\'un paktına bağlı'); o.circle = Po.circle(s, id); if (o.circle.length < (keep ? 1 : t.folMin)) o.miss.push('çevresinde ona güvenen ülke az');
+    if (o.free < (id === EU ? t.freeEU : 0.5) * k) o.miss.push('Washington\'un paktına bağlı'); o.circle = Po.circle(s, id); if (o.circle.length < (keep ? 1 : t.folMin)) o.miss.push('çevresinde ona güvenen ülke az');
     o.ok = !o.miss.length; return o;
   };
   Po.cands = function (s) { var z = Po.least(s).eco; return Object.keys(s.countries).filter(function (id) { return real(s, id) && s.countries[id].gdp >= z; }).concat(s.orgs.EEC && s.orgs.EEC.active ? [EU] : []); };

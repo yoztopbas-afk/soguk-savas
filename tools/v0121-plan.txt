@@ -1,6 +1,10 @@
-node tools/measure-v0121.cjs tani 3 pasif
-node tools/measure-v0121.cjs tani 11 pasif
-node tools/measure-v0121.cjs tani 5 topla
-node tools/measure-v0121.cjs tani 21 topla
-TANI=1 node tools/measure-v0121.cjs yol 7 share
-TANI=1 node tools/measure-v0121.cjs yol 21 us
+node tests/run-tests.cjs --ad V0.12.1
+for t in 3 5; do node tools/measure-v0121.cjs kutup $t pasif; done
+for t in 7 11; do node tools/measure-v0121.cjs kutup $t pasif; done
+for t in 21 33; do node tools/measure-v0121.cjs kutup $t pasif; done
+for t in 3 5; do node tools/measure-v0121.cjs kutup $t topla; done
+for t in 7 11; do node tools/measure-v0121.cjs kutup $t topla; done
+for t in 21 33; do node tools/measure-v0121.cjs kutup $t topla; done
+for y in yok share race us split; do node tools/measure-v0121.cjs yol 3 $y; done
+for y in yok share race us split; do node tools/measure-v0121.cjs yol 7 $y; done
+for y in yok share race us split; do node tools/measure-v0121.cjs yol 21 $y; done

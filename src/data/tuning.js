@@ -76,7 +76,7 @@
       // iç savaşta rakibe karşı silah desteği: en çok silah ve ikmal, birlik göndermez
     },
     pole: { // V0.12.1: üçüncü güç merkezi (sim/pole.js, poleact.js, polepath.js) — KALİBRASYON
-      pow: 0.6, sov: 0.6, fol: 25, folMin: 3, // süper güçlerden küçüğüne oranla güç puanı; egemenlik (toplulukta uyum); ona güvenen ülke sayılacak güven ve en az sayısı
+      pow: 0.6, sov: 0.6, fol: 25, folMin: 3, folEco: 10, folMin0: 8, freeEU: 0.6, /* ekonomisi küçük süper gücün iki katı olan ülkede güven eşiği folEco puan düşer, folMin0'ın altına inmez; topluluğun Washington'dan kopmuş ekonomi payı */ // süper güçlerden küçüğüne oranla güç puanı; egemenlik (toplulukta uyum); ona güvenen ülke sayılacak güven ve en az sayısı
       keep: 0.8, warn: 12, fade: 60, // süren güç merkezinde eşiklerin gevşemesi; doğuştan önceki haber (ay); koşulsuz geçince sönen süre (ay)
       join: 100, hit: 34, risk: 60, answer: 45, cool: 0.4, // yakınlığın kendi blokuna geçiş eşiği; tutan hamlenin payı; "kaybedilebilir" sayılan yakınlık; karşı teklifin geri aldığı; aylık kendiliğinden sönme
       aid: 0.002, carry: 12, step: 4, upkeep: 0.25, fadeAl: 3, off: 50, orgMin: 4, // yıllık bütçe (ekonomisinin payı, ABD yardım bütçesiyle aynı ölçek), birikebilecek ay, hamle aralığı (ay), bloktaki ülkenin yıllık gideri (teklif bedelinin payı), parasız kalınca aylık gevşeme, ayrılma eşiği, kuruluş için ülke

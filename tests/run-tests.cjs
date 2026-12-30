@@ -4256,6 +4256,10 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const s = kutupta(1418, 'CHN', 1.6, 'ally', 80), P = CW.Pole; CW.Pole.setPath(s, 'share'); CW.Guard.test = true; CW.Guard.reset(); for (let i = 0; i < 24; i++) CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x)); const hata = CW.Guard.errors.slice(0, 3).map(x => x.step + ' ' + x.path + '=' + x.v), G = CW.Guard.errors.length; CW.Guard.test = false; const bad = AP.badNumbers(s), a = CW.Save.deserialize(CW.Save.serialize(s)); const e = a.ok && JSON.stringify(a.state.pole) === JSON.stringify(s.pole) && JSON.stringify(a.state.mach) === JSON.stringify(s.mach);
     return { ok: !!P.cur(s) && !G && !bad.length && e, info: JSON.stringify([G, bad.slice(0, 3), e, hata]) };
   });
+  T('V0.12.1 güç merkezinin çevresi: ekonomisi büyüdükçe gereken güven azalır, kendi blokundaki ülke sayılır; topluluk için kopmuş payı ayrı ölçülür', () => {
+    const P = CW.Pole, s = buyut(lp(5), 'CHN', 1.05), set = v => Object.keys(s.countries).filter(b => b !== 'CHN' && s.countries[b].alive && s.rel[b] && (s.countries[b].region === s.countries.CHN.region || CW.neighbors(s, 'CHN').includes(b))).forEach(b => { const r = CW.Ties.ensure(s, b, 'CHN'); if (r) r.tr = [v, v]; }); set(18); const a = P.circle(s, 'CHN').length; s.countries.CHN.gdp *= 2.2; const b = P.circle(s, 'CHN').length; set(0); const c = P.circle(s, 'CHN').length;
+    s.pole = { past: [], cur: { id: 'CHN', t0: s.t, lo: 0, al: { MMR: { v: 100, on: s.t }, EGY: { v: 100, on: s.t } } } }; const d = P.circle(s, 'CHN'); return { ok: a < b && c === 0 && d.length === 2 && d.includes('EGY'), info: JSON.stringify([a, b, c, d]) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

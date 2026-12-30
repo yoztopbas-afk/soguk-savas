@@ -207,7 +207,7 @@
     var c = s.countries.CHN; if (!c || !c.alive) return;
     var tr = s.rel.CHN.SU.trust, yr = CW.year(s.t);
     // Bağımsızlık eğilimi: Çin, gücü arttıkça eşit ortaklık ister. Vesayetçi tutum güveni aşındırır.
-    var eq = s.flags.chinaEqual ? 1 : 0;
+    var eq = s.flags.chinaEqual || CW.Pole && CW.Pole.has(s, 'CHN') && CW.Pole.cur(s).eq ? 1 : 0; // V0.12.1: eşit önder olan Çin'e vesayet tutumu sürmez
     if (yr >= 1956 && !s.flags.sinoSplit && s.t % 6 === 0 && !eq && c.gdp > 320) CW.remember(s, 'CHN', 'SU', 'snub', -1.5, 'Moskova\'nın "ağabey" tutumu');
     // Kutup: ayrılık olduysa ya da Çin güçlüyse kendi nüfuz alanını kurar
     var pole = s.flags.sinoSplit || (c.gdp > s.econ.gdp * 2.4 && tr < 20);
