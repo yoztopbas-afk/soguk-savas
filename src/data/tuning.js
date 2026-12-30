@@ -94,7 +94,7 @@
     },
     era: { // V0.12.1: geç dönemin beş konusu (sim/era.js) — KALİBRASYON
       from: 4.2, media: 4.8, atom: 3.2, // konuların açıldığı dünya düzeyi: bilgisayar, kitle yayını, nükleer teknoloji (ABD'nin bilim düzeyi)
-      gap: 18, topic: 60, same: 120, hold: 5, // iki konu, aynı konu ve aynı konu+ülke arası (ay); konu masadayken rutin dosyaların beklediği süre
+      gap: 18, topic: 60, same: 120, hold: 7, // iki konu, aynı konu ve aynı konu+ülke arası (ay); konu masadayken rutin dosyaların beklediği süre
       strain: 0.45, owe: 4, foe: 40, nukeGdp: 30, air: 0.42, old: 0.45, splitStab: 0.34 // ödeme sıkıntısı, borcun ekonomiye oranı (milyon $ / milyar $), düşmanlık, ekonomi, yayın etkisi, yaşlanma yükü, istikrar eşikleri
     },
     living: { trans: 0.6, car: 0.05, carMax: 0.15 }, // V0.12.1: yaşam standardı göstergeleri: ulaşım beklentisi, otomobilin payı (sim/living.js)
