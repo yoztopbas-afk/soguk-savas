@@ -85,7 +85,7 @@
       slumpAt: 0.08, slumpLen: 36, slumpGap: 72, slumpG: 0.002, slumpP: 0.12, machPush: 0.08, // iç sorun: yıllık ihtimal, süre, en az ara (ay), aylık büyüme kaybı, hamleye etkisi; ucuz makinenin pay kazancı
       shareP: 0.12, shareCost: 0.6, shareTrust: 12, sharePres: 4, raceTrust: 10, racePres: 3, raceTens: 4,
       usTens1: 8, usCalm: 0.05, usTrust: 12, usPole: 10, usRed: 5, usHard: 0.12, usP: 0.15, usBack: 8, usTens: 4,
-      splitTens: 4, splitTrust: 14, splitMem: 14, splitBack: 12 // dört yolun kazancı ve bedeli
+      splitTens: 8, splitCalm: 0.13, splitTrust: 14, splitMem: 14, splitBack: 12 // dört yolun kazancı ve bedeli
     },
     mach: { // V0.12.1: ortağın fabrikalarındaki makine payı (sim/machine.js) — KALİBRASYON
       st: { satellite: 0.8, soviet: 0.8, dependent: 0.6, ally: 0.45, strategic: 0.25, econ: 0.1 }, deal: 0.3, plant: 0.1, // Sovyet payını kuran kalemler: statü, ticaret anlaşması, çalışan tesis
