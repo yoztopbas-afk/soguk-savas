@@ -586,7 +586,7 @@
     if (p > 0) p += CW.TUNE.prot.strong * CW.Influence.shield(s) - CW.TUNE.prot.crisis * (s.prot || 0); // V0.11.2: gerilim yüksekken zayıf savunma masadaki eli zayıflatır
     if (CW.Statesmanship && (opt === 'un' || opt === 'negotiate' || opt.indexOf('deal_') === 0)) {
       var votes = CW.Statesmanship.support(s, 'SU', 'crisis') - CW.Statesmanship.support(s, 'USA', 'crisis');
-      if (opt === 'un') votes += CW.Statesmanship.support(s, 'SU', 'un') - CW.Statesmanship.support(s, 'USA', 'un');
+      if (opt === 'un') votes += (CW.Mach ? CW.Mach.votes(s) : 0) + CW.Statesmanship.support(s, 'SU', 'un') - CW.Statesmanship.support(s, 'USA', 'un');
       p += CW.clamp(votes * CW.TUNE.geo.supportStep, -CW.TUNE.geo.supportCap, CW.TUNE.geo.supportCap);
     }
     return { p: CW.clamp(p, 0.02, 0.95) };

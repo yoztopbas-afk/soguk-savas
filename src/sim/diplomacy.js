@@ -1036,7 +1036,7 @@
     if (b.customs) v += 4 + 4 * need; if (b.clearing) v += 2 + 8 * need - (CW.isMember(s, 'BW', xid) ? 5 : 0); if (b.bank) v += 4 + 6 * need; if (b.devfund) v += 8 * need; if (b.science) v += 3; if (b.culture) v += 1;
     if (b.cartel) v += 15;
     var lead = o.leader;
-    if (lead === 'SU') v += CW.orient(s, xid) * 22 + s.rel[xid].SU.trust / 6;
+    if (lead === 'SU') v += CW.orient(s, xid) * 22 + s.rel[xid].SU.trust / 6 + (CW.Mach ? CW.Mach.bond(s, xid) * CW.TUNE.mach.org : 0);
     if (lead === 'USA') v += -CW.orient(s, xid) * 22 + s.rel[xid].USA.trust / 6;
     if (b.defense) {
       v += (lead === 'SU' ? s.rel[xid].USA.threat : lead ? s.rel[xid].SU.threat : 10) / 3;

@@ -4247,6 +4247,15 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     if (!CW.MapColor) require('vm').runInNewContext(require('fs').readFileSync(__dirname + '/../src/ui/mapcolor.js', 'utf8'), { CW, Math, console }); const s = kutupta(1416, 'IND', 1.6), M = CW.MapColor, P = CW.Pole; P.cur(s).al.NPL = { v: 100, t: s.t, on: s.t }; const B = P.blocs(s), top = Object.values(B).reduce((a, b) => a + b, 0);
     return { ok: M.bloc(s, 'IND') === 'china' && M.bloc(s, 'NPL') === 'chinaLean' && /^Hindistan/.test(M.blocName(s, 'china')) && Math.abs(top - 1) < 1e-9 && B.po > 0, info: JSON.stringify(B) };
   });
+  T('V0.12.1 makine bağı: yavaş değişir, ortakta yüksek; ihtiyacı ve kalmayı artırır, ucuz satıcı çıkınca zayıflar', () => {
+    const M = CW.Mach, s = lp(1417); for (let i = 0; i < 3; i++) M.month(s); const uydu = M.of(s, 'POL').su, abd = M.of(s, 'GBR').su, id = 'EGY', c = s.countries[id]; c.suStatus = 'ally'; const a0 = M.of(s, id).su; let adim = 0, once = a0; for (let i = 0; i < 120; i++) { s.t++; M.month(s); const v = M.of(s, id).su; adim = Math.max(adim, Math.abs(v - once)); once = v; }
+    const a1 = M.of(s, id).su, st1 = CW.Needs.stay(s, id), n1 = CW.Needs.target(s, id); const z = CW.deep(s); z.mach[id].su = 0; const st0 = CW.Needs.stay(z, id), n0 = CW.Needs.target(z, id); M.push(s, id, 'po', 0.3); const a2 = M.of(s, id).su; s.mach[id].su = 0.6; const L = M.line(s, id);
+    return { ok: uydu > 0.5 && abd < 0.2 && a1 > a0 && adim <= CW.TUNE.mach.step + 0.001 && st1 >= st0 && n1 >= n0 && (a1 <= CW.TUNE.mach.from || st1 > st0) && a2 < a1 && L === 'Fabrikalarının %60\'ı Sovyet makinesiyle çalışıyor.', info: JSON.stringify([uydu, abd, a0, a1, a2, st0, st1, L]) };
+  });
+  T('V0.12.1 güç merkezi olan oyun: 24 ay oynanır, bozuk sayı ve bekçi hatası yok, kaydet-aç aynı', () => {
+    const s = kutupta(1418, 'CHN', 1.6, 'ally', 80), P = CW.Pole; CW.Pole.setPath(s, 'share'); CW.Guard.test = true; CW.Guard.reset(); for (let i = 0; i < 24; i++) CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x)); const hata = CW.Guard.errors.slice(0, 3).map(x => x.step + ' ' + x.path + '=' + x.v), G = CW.Guard.errors.length; CW.Guard.test = false; const bad = AP.badNumbers(s), a = CW.Save.deserialize(CW.Save.serialize(s)); const e = a.ok && JSON.stringify(a.state.pole) === JSON.stringify(s.pole) && JSON.stringify(a.state.mach) === JSON.stringify(s.mach);
+    return { ok: !!P.cur(s) && !G && !bad.length && e, info: JSON.stringify([G, bad.slice(0, 3), e, hata]) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

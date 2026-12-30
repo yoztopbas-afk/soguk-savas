@@ -1,2 +1,12 @@
 node tests/run-tests.cjs --ad V0.12.1
-for t in 3 5 7 11 21 33; do node tools/measure-v0121.cjs hedef $t; KOK=../once node tools/measure-v0121.cjs hedef $t; done
+for t in 3 5; do node tools/measure-v0121.cjs kutup $t pasif; done
+for t in 7 11; do node tools/measure-v0121.cjs kutup $t pasif; done
+for t in 21 33; do node tools/measure-v0121.cjs kutup $t pasif; done
+for t in 3 5; do node tools/measure-v0121.cjs kutup $t topla; done
+for t in 7 11; do node tools/measure-v0121.cjs kutup $t topla; done
+for t in 21 33; do node tools/measure-v0121.cjs kutup $t topla; done
+for y in yok share race us split; do node tools/measure-v0121.cjs yol 3 $y; done
+for y in yok share race us split; do node tools/measure-v0121.cjs yol 7 $y; done
+for y in yok share race us split; do node tools/measure-v0121.cjs yol 21 $y; done
+for t in 3 5; do KOK=../once node tools/measure-v0121.cjs kutup $t pasif; KOK=../once node tools/measure-v0121.cjs kutup $t topla; done
+for t in 7 11; do KOK=../once node tools/measure-v0121.cjs kutup $t pasif; KOK=../once node tools/measure-v0121.cjs kutup $t topla; done
