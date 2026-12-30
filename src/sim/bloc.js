@@ -181,7 +181,7 @@
     H.rem(s, cid, 'visit', late ? 4 : 8, 'Moskova talebimizi kabul etti'); H.coh(s, -0.03); CW.Politics.factionShock(s, k === 'trade' ? { hard: -4, techno: 2 } : { hard: -5, sec: -2, reform: 4 }); if (late) s.culture.prestige -= 2;
     finish(s, 'give', 'give', k === 'trade' ? c.name + ' kendi dış ticaret politikasını izleme hakkını aldı.' : c.name + ' reform programını Moskova\'nın onayıyla başlattı.');
   };
-  var cur = function (s, x) { var C = s.blocs && (B.KINDS[x.k] && B.KINDS[x.k].own && s.blocs.pc || s.blocs.cur); return C && C.cid === x.cid ? C : null; };
+  var cur = function (s, x) { var C = s.blocs && (B.KINDS[x.k] && B.KINDS[x.k].own && s.blocs.pc || s.blocs.cur); return C && C.cid === x.cid && C.k === x.k ? C : null; };
   B.cur = cur; var gone = B.gone = function (s, x) { return cur(s, x) && valid(s, cur(s, x)) ? null : 'Bu kriz artık sürmüyor'; };
   var lab = function (v, s, x) { return typeof v === 'function' ? v(cur(s, x) || {}) : v; };
   var SPILL = 'Aynı şeyi isteyen öteki başkentler bunu örnek gösterir.';

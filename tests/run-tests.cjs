@@ -4326,6 +4326,29 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const X = CW.Era, s = cag(), p = (us, su) => { s.rel.USA.SU.trust = us; s.rel.IND.SU.trust = su; return ['us', 'su'].map(k => X.stopP(s, 'IND', k)); }, a = p(45, -10), b = p(-45, 80); s.flags.winY = { y: CW.year(s.t), n: 0 }; const once = CW.Events.busy(s); s.era = { t: s.t - 1 }; const sonra = CW.Events.busy(s); s.era.t = s.t - CW.TUNE.era.hold - 1;
     return { ok: a[0] > a[1] && b[1] > b[0] && !once && sonra && !CW.Events.busy(s), info: JSON.stringify([a, b]) };
   });
+  // ---------- V0.12.2 ----------
+  const ISTEK = (k, st) => { const s = ng(7); AP.autoDecide(CW, s); run(s, 6); s.decisions = []; const c = s.countries.IND; c.suStatus = 'strategic'; s.blocs = s.blocs || {}; CW.Bloc.month(s); s.blocs.deal = s.blocs.deal || {}; delete s.blocs.pc; CW.Partner.start(s, k, 'IND'); if (st !== null) c.suStatus = st; return s; };
+  T('V0.12.2 bekleyen istek: statü değişince dosya sessizce kapanır, metin her statüde okunur', () => {
+    const bad = []; ['equal', 'market', 'centre'].forEach(k => {
+      const a = ISTEK(k, null); if (!a.decisions.length || !a.blocs.pc || CW.Events.options(a, a.decisions[0]).length !== 3) bad.push(k + ' açılmadı');
+      ['none', 'econ', 'partner', 'satellite', 'soviet', 'annexed', undefined].forEach(st => {
+        const s = ISTEK(k, st), d = s.decisions[0], f = CW.Events.DEFS.bl_ask, n = s.history.length, pr = s.culture.prestige, tr = s.rel.IND.SU.trust;
+        try { const x = f.text(s, d.ctx) + f.opts(s, d.ctx).map(o => o.t + o.now + o.later).join(' '); if (/undefined|NaN/.test(x)) bad.push(k + st + ' yazı'); } catch (e) { bad.push(k + st + ' ' + e.message); }
+        CW.Stale.sweep(s); if (s.decisions.length || s.blocs.pc || s.notes.some(q => q.link === 'decision:' + d.id)) bad.push(k + st + ' kaldı');
+        if (s.history.length !== n || s.culture.prestige !== pr || s.rel.IND.SU.trust !== tr) bad.push(k + st + ' iz bıraktı');
+      });
+      const b = ISTEK(k, 'econ'), r = CW.Events.choose(b, b.decisions[0].id, 2); if (!r.ok || b.decisions.length || b.countries.IND.suStatus !== 'econ') bad.push(k + ' cevap');
+    });
+    return { ok: !bad.length, info: bad.join('; ') || '3 istek × 7 statü' };
+  });
+  T('V0.12.2 eski kayıtta takılı dosya açılışta temizlenir, sağlam dosya kalır', () => {
+    const s = ISTEK('equal', 'econ'), k = ISTEK('market', null); [s, k].forEach(z => { z.mig = 27; });
+    const a = CW.Save.deserialize(CW.Save.serialize(s)), b = CW.Save.deserialize(CW.Save.serialize(k));
+    return { ok: a.ok && b.ok && !a.state.decisions.length && !a.state.blocs.pc && /Konusu kalmayan dosya/.test(a.msg) && b.state.decisions.length === 1 && !!b.state.blocs.pc, info: a.msg };
+  });
+  T('V0.12.2 her dosya türü: ülkenin statüsü, yönetimi, toprağı ya da varlığı değişince metin, seçenek ve etki hata vermez', () => {
+    const r = require('./dosya.cjs')(CW, 480, 7); return { ok: !r.hata.length && !r.kurulamayan.filter(x => /:/.test(x)).length, info: r.tur + '/' + r.toplam + ' tür (' + r.cikan + ' oyunda çıktı), ' + r.say + ' durum' + (r.hata.length ? '; ' + r.hata.length + ' hata: ' + r.hata.slice(0, 12).join(' · ') : '') + (r.kurulamayan.length ? '; kurulamayan: ' + r.kurulamayan.join(', ') : '') };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

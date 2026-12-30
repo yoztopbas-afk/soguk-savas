@@ -266,7 +266,7 @@
   U.onClick = function (e) {
     var el = e.target.closest('[data-a]'); if (!el) return;
     var a = el.dataset.a, h = U.H[a];
-    if (h) { e.preventDefault(); U._cur = { a: a, el: el }; try { h(el, e); } finally { U._cur = null; } }
+    if (h) { e.preventDefault(); U._cur = { a: a, el: el }; try { h(el, e); if (U.s && CW.Stale && CW.Stale.sweep(U.s)) { U.renderTop(); U.render(); } /* V0.12.2: eylem bir dosyanın konusunu kaldırmış olabilir */ } finally { U._cur = null; } }
   };
   U.onChange = function (e) {
     var el = e.target;
