@@ -53,6 +53,7 @@
       if (CW.HomeInv) CW.HomeInv.month(s); // V0.11.3
       if (CW.Loop) CW.Loop.month(s); // V0.11.1 // V0.9.7: rapor ve istatistik bakanlık harcamasından sonra
       if (CW.Needs) CW.Needs.month(s); // V0.11.2: kim kime muhtaç
+      if (CW.Pole) CW.Pole.month(s); // V0.12.1: üçüncü güç merkezi
       if (CW.UsNeeds) CW.UsNeeds.month(s); // V0.11.2: ABD tarafında aynı kural
       if (CW.Orders) CW.Orders.month(s); // V0.11.1: yakınlaşma emirleri
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);

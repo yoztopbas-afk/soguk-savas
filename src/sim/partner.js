@@ -68,7 +68,7 @@
   // Çin'in eski zinciri: teknoloji desteğinin hesabı açıksa, eşitlik tanındıysa ya da o kriz yaşandıysa eşitlik isteği yalnız oradan gelir
   P.oldChain = function (s, id) { return id === 'CHN' && (s.flags.chnEqualPact !== undefined || !!CW.Conseq.find(s, 'chnRise', 'CHN') || !!(s.blocs && s.blocs.deal && s.blocs.deal['china|CHN']) || s.decisions.some(function (d) { return d.ev === 'cq_chn_equal'; })); };
   P.route = function (s, id) {
-    if (!P.is(s, id)) return null; var c = s.countries[id]; if (c.gdp < P.base(s, 'SU').eco * T().ecoMin) return null; var z = P.size(s, id).z; if (z < T().from) return null;
+    if (!P.is(s, id) || CW.Pole && CW.Pole.holds(s, id)) return null; /* V0.12.1: güç merkeziyle ilişki tek dosyada konuşulur */ var c = s.countries[id]; if (c.gdp < P.base(s, 'SU').eco * T().ecoMin) return null; var z = P.size(s, id).z; if (z < T().from) return null;
     var l = P.lead(s, id), a = gw(s, id, 'autonomy'), i = gw(s, id, 'industry'), f = fl(c), o = [], shut = function (k) { return B.settled(s, k, id) && !B.changed(s, k, id); };
     if (f.eqP === undefined && !P.oldChain(s, id) && !shut('equal') && (l >= 0.35 || a >= 0.8)) o.push(['equal', l + a * 0.3 + (z >= 0.9 ? 0.4 : 0)]);
     if (f.ctrP === undefined && !shut('centre') && l >= 0.35) { var n = P.near(s, id).length; if (n >= T().folMin) o.push(['centre', l * 0.8 + 0.15 * Math.min(3, P.followers(s, id).length) + (CW.Region.isRegional(s, id) ? 0.2 : 0)]); }

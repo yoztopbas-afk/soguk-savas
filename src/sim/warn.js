@@ -327,6 +327,11 @@
     });
     return out;
   });
+  // V0.12.1: üçüncü güç merkezi doğmadan önce ve ortaklarımızı çekerken
+  det(function (s) {
+    var P = s.pole, w = P && P.w, X = CW.Pole; if (!X || !w || !X.ids(s, w.id).length) return null; var m = Math.max(1, w.t + CW.TUNE.pole.warn - s.t), id = w.id === X.EU ? null : w.id;
+    return { k: 'dip:pole', dom: 'dip', kind: 'risk', title: X.name(s, w.id) + ' üçüncü güç merkezi olmaya yaklaşıyor', r: 0.6, eta: { m: m, lo: m, hi: m + 6 }, src: 'now', conf: mkConf(s, 'diplomacy', 0.7, null), causes: ['Sebep: ' + X.why(s, w.id) + '.', 'Doğunca kendi kredisi ve yatırımıyla ortaklarımıza da gider.'], recs: id ? [dipRec(s, 'visit', id, 'Güven artar; güvenen güç bizimle daha kolay uzlaşır')] : [], link: id ? 'country:' + id : 'diplomacy' };
+  });
   // Bilim
   det(function (s) {
     var out = [], H = horizon(s, 'science');

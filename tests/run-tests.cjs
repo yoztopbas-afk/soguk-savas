@@ -4201,6 +4201,23 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const v = lp(1305), vw = M.startWar(v, 'EGY', 'ISR', { noDec: 1 }); v.wars.forEach(x => { if (x !== vw) x.active = false; }); vw.suSide = 1; vw.suLevel = 4; vw.talks = true; const d1 = G.KINDS.baris.val(v); vw.suLevel = 1; const d0 = G.KINDS.baris.val(v);
     return { ok: masa && z.lgoal.st === 'ok' && d1 === 1 && d0 === 0, info: [masa, z.lgoal.st, d1, d0].join() };
   });
+  // Üçüncü güç merkezi: bir ülkeyi ABD'nin k katı büyüklüğe getirir, çevresinde ona güvenen ülkeler kurar
+  const buyut = (s, id, k, st, tr) => { const c = s.countries[id], X = CW.Ties; s.crisis = null; s.decisions = []; c.gdp = Math.min(s.us.gdp, s.econ.gdp * 3.8) * k; c.sov = 0.85; c.mil = 90; if (st) { c.suStatus = st; c.flags.stSince = s.t; } s.rel[id].SU.trust = tr === undefined ? 20 : tr; if (s.rpow) delete s.rpow.sc[id];
+    Object.keys(s.countries).filter(b => b !== id && s.rel[b] && s.countries[b].alive && s.countries[b].region === c.region && CW.Polity.real(s.countries[b]) && s.countries[b].gdp < c.gdp / 3).slice(0, 5).forEach(b => { const r = X.ensure(s, b, id); if (r) r.tr = [60, 60]; }); return s; };
+  const kutupYurut = (s, ay) => { for (let i = 0; i < ay; i++) { s.t++; CW.Pole.month(s); } return s; };
+  T('V0.12.1 güç merkezi: ülke listesi yok; büyüyen her bağımsız ülke en az bir yıl önce haber vererek doğar, aynı anda tek olur', () => {
+    const X = CW.Pole, sonuc = [['CHN', 1400], ['IND', 1401], ['BRA', 1402]].map(q => { const s = buyut(lp(q[1]), q[0], 1.6); kutupYurut(s, 3); const w = s.pole && s.pole.w, haber = s.notes.some(n => /olmaya yaklaşıyor/.test(n.title)), uyari = w && s.t; let ay = 0; while (!X.cur(s) && ay++ < 40) kutupYurut(s, 1); const d = s.decisions.filter(x => x.ev === 'pole_birth'); return [q[0], w && w.id === q[0], haber, X.cur(s) && X.cur(s).id === q[0] && s.t - w.t >= 12, d.length === 1 && d[0].critical, X.line(s, q[0]) && /güvenenler/.test(X.line(s, q[0]).txt), !!uyari]; });
+    const s = buyut(buyut(lp(1403), 'CHN', 1.6), 'IND', 1.4); kutupYurut(s, 40); const tek = X.cur(s).id === 'CHN' && !s.pole.w && s.decisions.filter(x => x.ev === 'pole_birth').length === 1; return { ok: sonuc.every(r => r.slice(1).every(Boolean)) && tek, info: JSON.stringify(sonuc) };
+  });
+  T('V0.12.1 güç merkezi: ekonomi, egemenlik ya da çevre eksikse doğmaz; Washington\'un paktındaki ülke ve topluluk ancak kopunca aday olur', () => {
+    const X = CW.Pole, a = buyut(lp(1404), 'CHN', 0.9), b = buyut(lp(1404), 'IND', 1.5); b.countries.IND.sov = 0.4; const c = buyut(lp(1404), 'IND', 1.5); Object.values(c.ties).forEach(r => { r.tr = [0, 0]; }); const d = buyut(lp(1404), 'GBR', 1.5), dk = X.check(d, 'GBR');
+    const e = lp(1405); CW.Diplomacy.foundOrg(e, 'EEC', null, ['FRA', 'BRD', 'ITA', 'BEL', 'NLD']); const o = e.orgs.EEC; if (o) { o.cohesion = 0.8; ['FRA', 'BRD', 'ITA', 'BEL', 'NLD'].forEach(m => { e.countries[m].gdp *= 6; }); } const bagli = X.check(e, 'EEC').ok; e.usn = { c: {} }; (o ? o.members : []).forEach(m => { e.usn.c[m] = { v: 5, loose: e.t }; }); const kop = X.check(e, 'EEC');
+    return { ok: !X.check(a, 'CHN').ok && !X.check(b, 'IND').ok && !X.check(c, 'IND').ok && !dk.ok && !bagli && kop.ok, info: JSON.stringify([dk.miss, bagli, kop.miss, kop.eco]) };
+  });
+  T('V0.12.1 güç merkezi: sadık ortak kopmadan eşit önder olur, eşitlik isteği ayrıca sorulmaz; koşulu uzun süre kaybeden söner', () => {
+    const X = CW.Pole, s = buyut(lp(1406), 'CHN', 1.6, 'ally', 94); s.blocs = s.blocs || { deal: {}, press: {}, wide: {} }; s.blocs.pc = { k: 'equal', cid: 'CHN', t0: s.t }; CW.Events.queue(s, 'bl_ask', { cid: 'CHN', k: 'equal' }); kutupYurut(s, 18); const C = X.cur(s), c = s.countries.CHN;
+    const esit = C && C.eq === 1 && c.suStatus === 'ally' && CW.Partner.eq(c), tek = !s.decisions.some(d => d.ev === 'bl_ask') && !s.blocs.pc && CW.Partner.route(s, 'CHN') === null; c.gdp /= 4; kutupYurut(s, 45); const dur = !!X.cur(s); kutupYurut(s, 24); return { ok: !!esit && tek && dur && !X.cur(s) && s.pole.past[0].t1 > 0, info: [esit, tek, dur, !!X.cur(s)].join() };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

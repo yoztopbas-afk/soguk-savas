@@ -75,6 +75,11 @@
       armFrom: 40, armAdd: 1, armMax: 3, armK: 2.5, loseAt: 0.45, // armK: kaybeden tarafa verilen silahın cephedeki etkisi; loseAt: bu payın altındaki taraf kaybediyor sayılır
       // iç savaşta rakibe karşı silah desteği: en çok silah ve ikmal, birlik göndermez
     },
+    pole: { // V0.12.1: üçüncü güç merkezi (sim/pole.js, poleact.js, polepath.js) — KALİBRASYON
+      pow: 0.6, sov: 0.6, fol: 25, folMin: 3, // süper güçlerden küçüğüne oranla güç puanı; egemenlik (toplulukta uyum); ona güvenen ülke sayılacak güven ve en az sayısı
+      keep: 0.8, warn: 12, fade: 60, // süren güç merkezinde eşiklerin gevşemesi; doğuştan önceki haber (ay); koşulsuz geçince sönen süre (ay)
+      join: 100 // yakınlığın kendi blokuna geçiş eşiği
+    },
     needs: { // V0.11.2: kim kime muhtaç (sim/needs.js), 0–100 — KALİBRASYON
       on: 35, off: 25, up: 5, down: 1.5, gap: 6, // muhtaç sayılma ve ihtiyacın bitme eşiği; aylık artış ve azalış; haberden sonra en az ay
       embargo: 25, pressMin: 15, press: 0.6, pressMax: 30, war: 30, rivMin: 30, riv: 0.4, rivMax: 24, noArms: 15, noBuy: 10, noLoan: 8, poor: 2.5, usGood: 0.6, pact: 40,
