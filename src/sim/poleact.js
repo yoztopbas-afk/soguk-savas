@@ -50,6 +50,8 @@
   Po.p = function (s, id, nb) { return CW.clamp(T().base + CW.sum(Po.parts(s, id, nb), function (x) { return x[1]; }), 0.05, 0.9); };
   Po.cost = function (s, c) { return CW.Influence.counterCost(c, s, true); };
   Po.budget = function (s, C) { return Po.gdp(s, C.id) * 1000 * T().aid * (C.slump > s.t ? 0.5 : 1); }; // yılda milyon $
+  // V0.12.2: bloktaki bir ülkeyi tutmanın aylık gideri; blok kalabalıklaştıkça her üye daha çok ister
+  Po.keepUp = function (s, id, n) { return Po.cost(s, s.countries[id]) * T().upkeep / 12 * (1 + (n === undefined ? Po.list(s).length : n) / T().crowd); };
   // Ülkenin ihtiyacına uygun hamle
   var kind = function (s, C, id) {
     var c = s.countries[id], a = C.al[id], pc = c.gdp / Math.max(0.1, c.pop), rv = CW.Needs.rival(s, id); if (a && a.v >= 50 && !a.base && rv && rv.v >= 50) return 'base'; if (C.org && a && a.v >= 60 && !CW.isMember(s, C.org, id)) return 'org';
@@ -116,16 +118,17 @@
   Po.act = function (s, C) {
     var t = T(), B = Po.budget(s, C) / 12; C.cash = CW.round(Math.min((C.cash || 0) + B, B * t.carry), 2);
     // Bloktaki ülkeleri tutmanın gideri: para yetmezse bağ gevşer
+    var many = Po.list(s).length;
     Object.keys(C.al).sort().forEach(function (id) {
       var a = C.al[id], c = s.countries[id]; if (!c || !c.alive || !Po.can(s, C, id) && a.on === undefined || ['satellite', 'soviet', 'dependent'].indexOf((c || {}).suStatus) >= 0) { Po.leave(s, C, id, true); return; }
       if (a.on === undefined) { a.v = CW.round(a.v - t.cool - t.coolGrip * Po.grip(s, id), 2); if (a.v <= 0) delete C.al[id]; return; }
-      var u = Po.cost(s, c) * t.upkeep / 12; if (C.cash >= u) { C.cash -= u; a.v = Math.min(t.join, a.v + 1); } else a.v = CW.round(a.v - t.fadeAl, 2);
+      var u = Po.keepUp(s, id, many); if (C.cash >= u) { C.cash -= u; a.v = Math.min(t.join, a.v + 1); } else a.v = CW.round(a.v - t.fadeAl, 2);
       var su = Dp.RANK[c.suStatus] || 0; if (C.path !== 'share' && su >= 1 && s.t - a.on > 3) { Po.leave(s, C, id); return; } if (a.v < t.off) Po.leave(s, C, id); // yeniden bizimle ortaklık kuran ülke o bloktan çıkar
     });
     trouble(s, C); if (s.t % 12 === 9) axis(s, C);
     // V0.12.2: parası yettikçe hamle yapar; blokunu tutmanın birkaç aylık giderini kenarda bırakır
     if (s.t % 3 === 0 || C.sh === undefined) { var W = Po.blocs(s, true); C.sh = CW.round(W.gain, 3); } // blokuna kattığı ülkelerin dünya ekonomisindeki payı
-    var keep = CW.sum(Po.list(s), function (x) { return Po.cost(s, s.countries[x]); }) * t.upkeep / 12 * t.keepM, least = 60;
+    var B0 = Po.list(s), keep = CW.sum(B0, function (x) { return Po.keepUp(s, x, B0.length); }) * t.keepM, least = 60;
     if (C.cash - keep >= least) Po.rank(s, C).some(function (id) { if (C.cash - keep < least) return true; if (C.cash - keep < Po.cost(s, s.countries[id]) || Po.near(s, id)) return false; s.countries[id].poleT = s.t; Po.move(s, C, id); return false; });
     orgUp(s, C);
     if (Po.pathMonth) Po.pathMonth(s, C); if (CW.monthOf(s.t) === 11 && s.t - C.t0 >= 3) Po.year(s, C);

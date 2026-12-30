@@ -4376,6 +4376,10 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const h = kutupta(1424, 'CHN', 1.6), hC = P.cur(h), c = h.countries.IND; h.decisions = []; c.suStatus = 'strategic'; c.gdp = 400; h.rel.IND.SU.trust = 0; g = 0; while (!h.decisions.length && !P.near(h, 'IND') && g++ < 200) { h.t++; hC.cash = 1e6; P.move(h, hC, 'IND'); }
     return { ok: sessiz && !!ozet && /Bizden kopanlar/.test(ozet.text) && h.decisions.some(d => d.ev === 'rival_dossier') && !P.near(h, 'IND'), info: JSON.stringify([kucuk, sessiz, ozet && ozet.text]) };
   });
+  T('V0.12.2 rakibin bloku sınırsız büyümez: kota yok, ama kalabalık blokta üye başına gider artar; para yetmeyince üyeler ayrılır', () => {
+    const P = CW.Pole, s = kutupta(1425, 'CHN', 1.6), C = P.cur(s), L = Object.keys(s.countries).filter(id => P.can(s, C, id)); C.al = {}; L.slice(0, 5).forEach(id => { C.al[id] = { v: 100, t: s.t, on: s.t }; }); const az = P.keepUp(s, L[0]); L.forEach(id => { C.al[id] = { v: 100, t: s.t, on: s.t }; }); const cok = P.keepUp(s, L[0]), n0 = P.list(s).length; C.cash = 0; const h = s.countries.CHN.gdp; for (let i = 0; i < 36; i++) { s.countries.CHN.gdp = h / 4; s.t++; P.month(s); s.decisions = []; } const n1 = P.cur(s) ? P.list(s).length : 0;
+    return { ok: cok > az * 1.2 && n1 < n0 && n1 > 0 && C.cash >= 0, info: JSON.stringify([az, cok, n0, n1]) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

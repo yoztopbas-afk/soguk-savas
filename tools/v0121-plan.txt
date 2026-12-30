@@ -1,38 +1,87 @@
-node tests/dosya.cjs 480 7
-node tests/run-tests.cjs --ad "V0.12.1|V0.12.2"
 node tools/measure-v0122.cjs cag 3 yok
+KOK=../once node tools/measure-v0122.cjs cag 3 yok
 node tools/measure-v0122.cjs cag 3 share
+KOK=../once node tools/measure-v0122.cjs cag 3 share
 node tools/measure-v0122.cjs cag 3 race
+KOK=../once node tools/measure-v0122.cjs cag 3 race
 node tools/measure-v0122.cjs cag 3 us
+KOK=../once node tools/measure-v0122.cjs cag 3 us
 node tools/measure-v0122.cjs cag 3 split
-AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 3 yok
-AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 3 share
-AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 3 us
+KOK=../once node tools/measure-v0122.cjs cag 3 split
+node tools/measure-v0122.cjs cag 3 race0
+node tools/measure-v0122.cjs cag 3 raceY
+node tools/measure-v0122.cjs cag 5 yok
+KOK=../once node tools/measure-v0122.cjs cag 5 yok
+node tools/measure-v0122.cjs cag 5 share
+KOK=../once node tools/measure-v0122.cjs cag 5 share
+node tools/measure-v0122.cjs cag 5 race
+KOK=../once node tools/measure-v0122.cjs cag 5 race
+node tools/measure-v0122.cjs cag 5 us
+KOK=../once node tools/measure-v0122.cjs cag 5 us
+node tools/measure-v0122.cjs cag 5 split
+KOK=../once node tools/measure-v0122.cjs cag 5 split
+node tools/measure-v0122.cjs cag 5 race0
+node tools/measure-v0122.cjs cag 5 raceY
 node tools/measure-v0122.cjs cag 7 yok
+KOK=../once node tools/measure-v0122.cjs cag 7 yok
 node tools/measure-v0122.cjs cag 7 share
+KOK=../once node tools/measure-v0122.cjs cag 7 share
 node tools/measure-v0122.cjs cag 7 race
+KOK=../once node tools/measure-v0122.cjs cag 7 race
 node tools/measure-v0122.cjs cag 7 us
+KOK=../once node tools/measure-v0122.cjs cag 7 us
 node tools/measure-v0122.cjs cag 7 split
-AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 7 yok
-AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 7 share
-AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 7 us
+KOK=../once node tools/measure-v0122.cjs cag 7 split
+node tools/measure-v0122.cjs cag 7 race0
+node tools/measure-v0122.cjs cag 7 raceY
 node tools/measure-v0122.cjs cag 11 yok
+KOK=../once node tools/measure-v0122.cjs cag 11 yok
 node tools/measure-v0122.cjs cag 11 share
+KOK=../once node tools/measure-v0122.cjs cag 11 share
 node tools/measure-v0122.cjs cag 11 race
+KOK=../once node tools/measure-v0122.cjs cag 11 race
 node tools/measure-v0122.cjs cag 11 us
+KOK=../once node tools/measure-v0122.cjs cag 11 us
 node tools/measure-v0122.cjs cag 11 split
-AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 11 yok
-AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 11 share
-AYAR='{"upkeep":0.75}' node tools/measure-v0122.cjs cag 11 us
+KOK=../once node tools/measure-v0122.cjs cag 11 split
+node tools/measure-v0122.cjs cag 11 race0
+node tools/measure-v0122.cjs cag 11 raceY
+node tools/measure-v0122.cjs cag 21 yok
+KOK=../once node tools/measure-v0122.cjs cag 21 yok
+node tools/measure-v0122.cjs cag 21 share
+KOK=../once node tools/measure-v0122.cjs cag 21 share
+node tools/measure-v0122.cjs cag 21 race
+KOK=../once node tools/measure-v0122.cjs cag 21 race
+node tools/measure-v0122.cjs cag 21 us
+KOK=../once node tools/measure-v0122.cjs cag 21 us
+node tools/measure-v0122.cjs cag 21 split
+KOK=../once node tools/measure-v0122.cjs cag 21 split
+node tools/measure-v0122.cjs cag 21 race0
+node tools/measure-v0122.cjs cag 21 raceY
 node tools/measure-v0121.cjs kutup 3 pasif
 node tools/measure-v0121.cjs kutup 3 topla
+node tools/measure-v0121.cjs donem 3
+KOK=../once node tools/measure-v0121.cjs donem 3
 node tools/measure-v0121.cjs kutup 5 pasif
 node tools/measure-v0121.cjs kutup 5 topla
+node tools/measure-v0121.cjs donem 5
+KOK=../once node tools/measure-v0121.cjs donem 5
 node tools/measure-v0121.cjs kutup 7 pasif
 node tools/measure-v0121.cjs kutup 7 topla
+node tools/measure-v0121.cjs donem 7
+KOK=../once node tools/measure-v0121.cjs donem 7
 node tools/measure-v0121.cjs kutup 11 pasif
 node tools/measure-v0121.cjs kutup 11 topla
+node tools/measure-v0121.cjs donem 11
+KOK=../once node tools/measure-v0121.cjs donem 11
 node tools/measure-v0121.cjs kutup 21 pasif
 node tools/measure-v0121.cjs kutup 21 topla
+node tools/measure-v0121.cjs donem 21
+KOK=../once node tools/measure-v0121.cjs donem 21
 node tools/measure-v0121.cjs kutup 33 pasif
 node tools/measure-v0121.cjs kutup 33 topla
+node tools/measure-v0121.cjs donem 33
+KOK=../once node tools/measure-v0121.cjs donem 33
+node tools/measure-v0121.cjs sure 3
+node tools/measure-v0121.cjs sure 7
+node tools/measure-v0121.cjs sure 11
