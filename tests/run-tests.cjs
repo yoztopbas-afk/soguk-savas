@@ -4232,6 +4232,17 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const e = kutupta(1412, 'CHN', 1.6), ec = P.cur(e); e.countries.IND.suStatus = 'strategic'; ec.al.IND = { v: 70, t: e.t }; CW.Influence.rivalMonth(e, ['IND', 'EGY'].filter(x => e.countries[x])); const m = e.decisions.find(x => x.ev === 'rival_dossier'); const once = ec.al.IND.v; e.econ.reserves = 9000; CW.Influence.counter(e, e.countries.IND, false);
     return { ok: !!d && /Çin/.test(d.title) && c.suStatus === 'none' && w1 < w0 && /blokuna/.test((c.flags.lostWhy || {}).why) && !!m && /Washington ve Çin/.test(m.title) && (ec.al.IND ? ec.al.IND.v : 0) < once, info: JSON.stringify([d && d.title, m && m.title, w0, w1]) };
   });
+  T('V0.12.1 dört yol: bedeli ve kazancı önceden yazar, kazanç bir kez alınır; okuma durumu değiştirmez; hiçbiri kendiliğinden seçilmez', () => {
+    const P = CW.Pole, K = Object.keys(P.PATHS), yeni = () => { const s = kutupta(1413, 'CHN', 1.6, 'ally', 60); ['IND', 'IRN', 'EGY'].forEach(id => { s.countries[id].suStatus = 'strategic'; s.countries[id].flags.stSince = s.t; }); s.econ.reserves = 9000; return s; };
+    const s = yeni(), j = JSON.stringify(s), O = CW.Events.DEFS.pole_birth.opts(s, { id: 'CHN' }), t = CW.Events.DEFS.pole_birth.text(s, { id: 'CHN' }), saf = j === JSON.stringify(s) && !P.path(s); const met = O.length === 4 && O.every(o => o.now && o.later && !/undefined|NaN/.test(o.t + o.now + o.later + t));
+    const R = {}; K.forEach(k => { const q = yeni(), a = { pay: pay(q), ger: q.tension, itibar: q.culture.prestige }; P.setPath(q, k); R[k] = { pay: +(pay(q) - a.pay).toFixed(4), ger: q.tension - a.ger, it: q.culture.prestige - a.itibar, bedel: CW.Influence.counterCost(q.countries.EGY, q) }; });
+    const g = yeni(); P.setPath(g, 'us'); const g1 = g.tension; P.setPath(g, 'share'); P.setPath(g, 'us'); const tekrar = g.tension >= g1; const v = yeni(), ortak = P.ceded(v); P.setPath(v, 'split'); const birak = ortak.every(id => v.countries[id].suStatus === 'none' && P.near(v, id) && v.memory.some(m => m.a === id && m.mag < 0 && /bıraktı/.test(m.text)));
+    return { ok: saf && met && R.split.pay < 0 && R.us.ger < 0 && R.race.ger > 0 && R.share.bedel < R.race.bedel && R.share.it < 0 && tekrar && birak && ortak.length > 0, info: JSON.stringify(R) };
+  });
+  T('V0.12.1 yarış bütçesi: sınır oyuncunundur, aşılmaz; bölge anlaşması dışarıdaki ortaklara rekabeti kapatır', () => {
+    const P = CW.Pole, s = kutupta(1414, 'CHN', 1.6), C = P.cur(s); s.econ.reserves = 90000; P.setPath(s, 'race', 1000); ['IND', 'EGY'].forEach(id => { s.countries[id].suStatus = 'strategic'; s.rel[id].SU.trust = 0; }); let en = 0; for (let i = 0; i < 96; i++) { s.t++; C.cash = 5000; P.move(s, C, i % 2 ? 'IND' : 'EGY'); en = Math.max(en, C.used || 0); s.decisions = []; }
+    P.setCap(s, 0); const bos = P.capLeft(s) === 0; const q = kutupta(1415, 'CHN', 1.6); q.countries.EGY.suStatus = 'strategic'; P.setPath(q, 'split'); return { ok: en > 0 && en <= 1000 && bos && !P.can(q, P.cur(q), 'EGY'), info: en };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
