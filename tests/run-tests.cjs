@@ -4045,10 +4045,11 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const v = vek('interstate')(); v.M.applyDeal(v.s, v.s.crisis, 'guarantee');
     return { ok: A.every(Boolean) && B.every(Boolean) && C && v.s.countries.EGY.flags.usGuarantee !== undefined, info: bak.join(', ') };
   });
-  T('V0.12 kriz: eski kayıtta anlaşmaya rağmen süren ABD savaşı ilk ay sonunda biter, asıl rakiple masa açılır', () => {
-    const { s, w } = pakSavas(1215); s.crisis = null; s.flags.crisisDeal = s.t; const o = CW.deep(s); o.flags.crisisDeal = w.start - 5; const X = o.wars.filter(x => x.id === w.id)[0]; CW.Military.oldDeal(o);
-    const dokunma = X.b.indexOf('USA') >= 0; CW.Turn.advanceMonth(s, x => { x.decisions = x.decisions.filter(d => !d.critical); }); const n = s.notes.filter(z => /ABD .* çekildi/.test(z.title)).length; const j = JSON.stringify(s.wars); CW.Military.oldDeal(s);
-    return { ok: dokunma && w.b.indexOf('USA') < 0 && w.b[0] === 'PAK' && (w.talks || !w.active) && n === 1 && j === JSON.stringify(s.wars), info: w.b.join() + ' / bildirim ' + n };
+  T('V0.12 kriz: eski kayıtta anlaşmaya rağmen süren ABD savaşı kayıt açılınca biter, asıl rakiple masa açılır', () => {
+    const ac = q => CW.Save.deserialize(CW.Save.serialize(q)).state, sv = (q, id) => q.wars.find(x => x.id === id);
+    const { s, w } = pakSavas(1215); s.crisis = null; s.flags.crisisDeal = s.t; s.mig = 24; const o = CW.deep(s); o.flags.crisisDeal = w.start - 5; const dokunma = sv(ac(o), w.id).b.indexOf('USA') >= 0;
+    const z = ac(s), x = sv(z, w.id), n = z.notes.filter(q => /ABD .* çekildi/.test(q.title)).length, j = JSON.stringify(z.wars); z.mig = 24; const iki = JSON.stringify(ac(z).wars) === j;
+    return { ok: dokunma && x.b.indexOf('USA') < 0 && x.b[0] === 'PAK' && (x.talks || !x.active) && n === 1 && iki, info: x.b.join() + ' / bildirim ' + n };
   });
   // ---------- V0.12 toprak satıp geri alma ----------
   T('V0.12 toprak: satılan bölge ucuza geri alınamaz; hiçbir sat-geri al turu para, ticaret ya da başka maddeyle kâr bırakmaz', () => {
@@ -4174,6 +4175,25 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const { s, w, M } = atesSavas(1290); M.crisisCheck(s, 'direct_PAK'); s.decisions = []; const q = { ratio: 0.62, pos: 0.8, stale: true }; M.peaceRoll(s, w, false, q); M.peaceRoll(s, w, true, q); const kriz = !!s.crisis && w.active && w.b.indexOf('USA') >= 0 && !s.decisions.some(d => d.ev === 'peace_offer');
     const u = (pos, r, a, b) => { const z = lp(1291); const x = M.startWar(z, 'EGY', 'ISR', { ctrl0: pos, noDec: 1 }); x.moraleA = a; x.moraleB = b; M.peaceRoll(z, x, false, { ratio: r, pos }); return x.active; };
     return { ok: kriz && u(0.8, 0.6, 0.7, 0.4) && u(0.2, 0.4, 0.4, 0.7) && !u(0.5, 0.5, 0.5, 0.5) && !u(0.8, 0.6, 0.4, 0.38), info: 'kriz: ' + kriz };
+  });
+  // ---------- V0.12.1 ----------
+  const ikiSavas = seed => { // SSCB hem Pakistan hem İran'la savaşta, ABD ikisinde de karşımızda
+    const o = pakSavas(seed), s = o.s; s.countries.IRN.bases = ['USA']; const k = s.crisis; s.crisis = null; const w2 = o.M.startWar(s, 'SU', 'IRN', { goal: 'border', name: 'Sovyet–İran Savaşı', ctrl0: 0.6 }); s.crisis = k; s.decisions = [];
+    [o.w, w2].forEach(w => { if (w.b.indexOf('USA') < 0) w.b.push('USA'); }); s.us.weariness = 0; return Object.assign(o, { w2 });
+  };
+  const ayIler = s => CW.Turn.advanceMonth(s, x => { x.decisions = x.decisions.filter(d => !d.critical); });
+  T('V0.12.1 kriz anlaşması yalnız kendi savaşına uygulanır: Pakistan krizi kapanınca ABD İran savaşında kalır', () => {
+    const { s, w, w2, M } = ikiSavas(1300), k = s.crisis; k.usOffer = M.usOfferFor(s, k); M.applyDeal(s, k, 'mutual', true); const yaz = s.flags.dealWar === w.id && !w.active; s.us.weariness = 0; ayIler(s); s.us.weariness = 0; ayIler(s);
+    return { ok: yaz && w2.active && w2.b.indexOf('USA') >= 0 && !s.notes.some(n => /kriz anlaşması uygulandı/.test(n.text || '')), info: w.result + ' / ' + w2.b.join() };
+  });
+  T('V0.12.1 savaşla ilgisiz füze krizi anlaşmayla kapanınca süren savaşta ABD yerinde kalır', () => {
+    const { s, w2, M } = ikiSavas(1301); s.crisis = null; M.crisisCheck(s, 'base_CUB'); s.decisions = []; const baska = M.crisisWar(s, s.crisis) === null; M.applyDeal(s, s.crisis, 'mutual'); const yaz = s.flags.dealWar === null; s.us.weariness = 0; ayIler(s);
+    return { ok: baska && yaz && s.wars.filter(w => w.active && w.b.indexOf('USA') >= 0).length === 2 && w2.active, info: s.wars.filter(w => w.active).map(w => w.name + ':' + w.b.join()).join(' / ') };
+  });
+  T('V0.12.1 eski kayıt: ABD ile karşılıklı iki savaş varsa kriz anlaşması hiçbirine uygulanmaz, V0.12.0 kaydına da dokunulmaz', () => {
+    const ac = q => CW.Save.deserialize(CW.Save.serialize(q)).state, us = q => q.wars.filter(w => w.active && w.b.indexOf('USA') >= 0).length;
+    const { s } = ikiSavas(1302); s.crisis = null; s.flags.crisisDeal = s.t; s.mig = 24; const a = us(ac(s)); const p = pakSavas(1303).s; p.crisis = null; p.flags.crisisDeal = p.t; p.mig = 25; const b = us(ac(p)); p.mig = 24; const c = us(ac(p));
+    return { ok: a === 2 && b === 1 && c === 0, info: [a, b, c].join() };
   });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
