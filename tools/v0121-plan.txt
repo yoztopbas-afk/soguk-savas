@@ -1,6 +1,35 @@
 node tests/run-tests.cjs --ad V0.12.1
-for y in share race us split; do node tools/measure-v0121.cjs yol 3 $y; done
-for y in share race us split; do node tools/measure-v0121.cjs yol 7 $y; done
-for y in share race us split; do node tools/measure-v0121.cjs yol 21 $y; done
-for y in share race us split; do node tools/measure-v0121.cjs yol 5 $y; done
-for y in share race us split; do node tools/measure-v0121.cjs yol 11 $y; done
+node tests/run-tests.cjs --quick --parca 1/4
+node tests/run-tests.cjs --quick --parca 2/4
+node tests/run-tests.cjs --quick --parca 3/4
+node tests/run-tests.cjs --quick --parca 4/4
+node tools/measure-v0121.cjs sistem 3 merkez
+node tools/measure-v0121.cjs sistem 3 merkez0
+node tools/measure-v0121.cjs sistem 3 reform
+KOK=../once node tools/measure-v0121.cjs sistem 3 merkez
+KOK=../once node tools/measure-v0121.cjs sistem 3 reform
+node tools/measure-v0121.cjs sistem 5 merkez
+node tools/measure-v0121.cjs sistem 5 merkez0
+node tools/measure-v0121.cjs sistem 5 reform
+KOK=../once node tools/measure-v0121.cjs sistem 5 merkez
+KOK=../once node tools/measure-v0121.cjs sistem 5 reform
+node tools/measure-v0121.cjs sistem 7 merkez
+node tools/measure-v0121.cjs sistem 7 merkez0
+node tools/measure-v0121.cjs sistem 7 reform
+KOK=../once node tools/measure-v0121.cjs sistem 7 merkez
+KOK=../once node tools/measure-v0121.cjs sistem 7 reform
+node tools/measure-v0121.cjs sistem 11 merkez
+node tools/measure-v0121.cjs sistem 11 merkez0
+node tools/measure-v0121.cjs sistem 11 reform
+KOK=../once node tools/measure-v0121.cjs sistem 11 merkez
+KOK=../once node tools/measure-v0121.cjs sistem 11 reform
+node tools/measure-v0121.cjs sistem 21 merkez
+node tools/measure-v0121.cjs sistem 21 merkez0
+node tools/measure-v0121.cjs sistem 21 reform
+KOK=../once node tools/measure-v0121.cjs sistem 21 merkez
+KOK=../once node tools/measure-v0121.cjs sistem 21 reform
+node tools/measure-v0121.cjs sistem 33 merkez
+node tools/measure-v0121.cjs sistem 33 merkez0
+node tools/measure-v0121.cjs sistem 33 reform
+KOK=../once node tools/measure-v0121.cjs sistem 33 merkez
+KOK=../once node tools/measure-v0121.cjs sistem 33 reform

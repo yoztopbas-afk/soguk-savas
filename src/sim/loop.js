@@ -45,7 +45,7 @@
     var c = s.countries[id], r = s.rel[id]; if (!c) return 0; var t = T();
     var term = r ? (NEAR[c.suStatus] ? 1 : 0.8) * (r.SU.trust < -20 ? 0.6 : 1) : 1;
     var k = L.good(s, id), size = t.tradeRef * Math.pow(c.gdp / t.tradeRef, t.tradePow) * (k === 'oil' || k === 'metal' || k === 'grain' ? t.tradeRes : 1); // büyük ülke daha çok satar ama orantılı değil; kaynak ülkesi kaynağını daha çok satar
-    return size * 1000 * t.trade[CW.clamp(lv, 1, 3) - 1] * (ripe === undefined ? 1 : ripe) * term * (CW.Needs && CW.Needs.cheap(s, id) ? CW.TUNE.needs.cheap : 1); // V0.11.1: ittifak ya da Comecon üyeliği hacmi de dövizi de azaltmaz
+    return size * 1000 * t.trade[CW.clamp(lv, 1, 3) - 1] * (ripe === undefined ? 1 : ripe) * term * (CW.Needs && CW.Needs.cheap(s, id) ? CW.TUNE.needs.cheap : 1) * (CW.Grand && NEAR[c.suStatus] ? 1 + CW.Grand.trade(s) : 1); // V0.11.1: ittifak ya da Comecon üyeliği hacmi de dövizi de azaltmaz
   };
   // Bütün akışlar: ortak başına { id, k, v }, kalem toplamı (milyar ₽/yıl net kazanç) ve döviz (milyon $/yıl)
   L.flows = function (s) {
@@ -173,7 +173,7 @@
     if (i.id) CW.remember(s, i.id, 'SU', 'snub', -6, 'Moskova yatırımı yarıda bıraktı'); else if (i.r && CW.HomeInv) CW.HomeInv.stopped(s, i); E.computeBudget(s); return CW.ok(L.name(s, i) + ' durduruldu. Ödenen para geri gelmez.');
   };
   // Yıllık bütçe yükü (milyar ₽)
-  L.budget = function (s) { return CW.sum(L.running(s), function (i) { return i.hold ? 0 : i.perR * 12 * (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k)); }) + (CW.Plant ? CW.Plant.budget(s) : 0); };
+  L.budget = function (s) { return CW.sum(L.running(s), function (i) { return i.hold ? 0 : i.perR * 12 * (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k)); }) + (CW.Plant ? CW.Plant.budget(s) : 0) + (CW.Grand ? CW.Grand.budget(s) : 0); };
   // Yurt içi tesisin bugünkü yıllık ek üretimi (milyar ₽): kattığı sermayenin aşınmadan kalan kısmı × o sektörün bugünkü verimi
   L.homeNow = function (s, i) { var d = L.def(i), e = s.econ, K = i.dK * i.q * Math.exp(-0.045 * (s.t - i.on) / 12), per = function (x) { return CW.ALPHA * K * e.sec[x].out / Math.max(1, e.sec[x].K); }; return i.st !== 'on' ? 0 : per(d.sec) * (1 - (d.cons || 0)) + per('consumer') * (d.cons || 0); };
   // Çalışan dış tesisin yıllık getirisi (milyon $)
@@ -198,6 +198,7 @@
       if (i.st === 'on' && i.id) { if (i.p0 === undefined && i.g && CW.Market && s.mkt) i.p0 = CW.round(CW.Market.price(s, i.g), 3); var h = s.countries[i.id]; if (!h || !h.alive) { L.gone(s, i, 'ülke ortadan kalktı', fc); return; } var y = L.yieldOf(s, i); i.got += y.fx / 12; i.gotG += y.goods / 12; Y.f += y.fx / 12; Y.g += y.goods / 12; }
     });
     if (CW.Plant && CW.Plant.month(s, fc)) re = 1; // V0.11.6: eskime ve yenileme
+    if (CW.Grand) { if (CW.Grand.month(s, fc)) re = 1; if (!fc) CW.Grand.tell(s); } // V0.12.1: büyük ulusal işler
     if (re) E.computeBudget(s); // V0.12: biten ya da duran iş bütçede bir ay daha gider görünmez
     if (fc) return;
     Y.n++; if (s.t % 12 === 0) L.yearNote(s, Y);
@@ -222,6 +223,7 @@
     var e = s.econ, sp = CW.Cap ? Math.max(0.2, CW.Cap.speed(s)) : 1, mp = CW.Supply ? CW.Supply.pace(s) : 1, A = [], add = function (k, name, v, left) { if (v > 0.0005) A.push({ k: k, name: name, v: v, end: s.t + Math.max(1, Math.ceil(left)) }); };
     L.running(s).forEach(function (i) { add('inv', L.name(s, i), i.hold ? 0 : i.perR * 12 * (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k)), i.left / sp / (i.id || !CW.Supply ? 1 : CW.Supply.pace(s, i.k))); });
     if (CW.Plant) CW.Plant.rows(s).forEach(function (x) { add('ren', x.name, x.v, x.left); }); // V0.12: yenileme de geçici yüktür
+    if (CW.Grand) CW.Grand.rows(s).forEach(function (x) { add('grand', x.name, x.v, x.left); });
     e.programs.forEach(function (p) { add('prog', E.PROG[p.id] ? E.PROG[p.id].name : p.id, p.cost, p.left / sp / mp); });
     s.sci.active.forEach(function (p) { var d = CW.DATA.projects.filter(function (x) { return x.id === p.id; })[0]; if (d) add('sci', d.name, d.cost / d.months * 12, (1 - p.prog) * d.months / sp / (CW.Supply && CW.Supply.arms(d) ? mp : 1)); });
     var temp = CW.sum(A, function (x) { return x.v; }), bal = (e.budget || {}).bal || 0, last = A.slice().sort(function (a, b) { return b.end - a.end; })[0];

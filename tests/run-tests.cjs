@@ -4283,6 +4283,27 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const s = oz(), h = JSON.stringify(s), V = CW.Living.view(s), saf = JSON.stringify(s) === h; const z = CW.deep(s); z.econ.foodBal = 0.8; z.econ.queue = 0.3; z.econ.vary = -0.25; z.econ.stag = 0.06; const W = CW.Living.view(z);
     return { ok: saf && V.length === 5 && V.every(x => x.v >= 0 && x.v <= 100 && /^(En çok|Belirgin)/.test(x.why) && !/undefined|NaN/.test(x.why)) && W[0].v < V[0].v && W[2].v < V[2].v && /gıda|kuyruk|parası/.test(W[0].why), info: JSON.stringify([V.map(x => [x.name, x.v, x.why]), W.map(x => x.v)]) };
   });
+  // 11: büyük ulusal iş
+  const isBitir = (s, k, n) => { const w = () => s.works[k]; for (let i = 0; i < 400 && CW.Grand.lv(s, k) < n && w().run; i++) { s.t++; s.econ.reserves = 60000; s.econ.domDebt = 0; CW.Grand.month(s); } };
+  T('V0.12.1 büyük ulusal iş: her aşamanın bedeli, süresi ve sonucu önceden yazar; toplam 10–15 yıl; okuma durumu değiştirmez', () => {
+    const G = CW.Grand, s = oz(), h = JSON.stringify(s), V = G.KEYS.map(k => G.view(s, k)); const saf = JSON.stringify(s) === h; const yil = V.map(v => CW.round(CW.sum(v.stages, x => x.months) / 12, 1));
+    return { ok: saf && V.length === 4 && V.every(v => v.stages.length >= 4 && v.stages.length <= 5 && v.stages.every(x => x.g && x.rub > 0 && x.months > 0)) && yil.every(y => y >= 10 && y <= 15), info: JSON.stringify(yil) };
+  });
+  T('V0.12.1 bilgisayar ağı aşama aşama plan yükünü ve israfı azaltır, tavanı yükseltir; tek adımlı proje açılmaz, eski kayıtta biten bitmiş, süren aşamalı sayılır', () => {
+    const G = CW.Grand, E = CW.Economy, s = oz(); s.sci.lvl.computing = 3.4; s.econ.gdp = s.econ.gdp0 * 4; s.econ.reserves = 60000; const d = [E.planDrag(s, s.laws)], ce = () => CW.sum(E.ceilParts(s), x => x[1]), c0 = ce(), r = G.start(s, 'net'); if (!r.ok) return { ok: false, info: r.msg };
+    for (let n = 1; n <= 4; n++) { isBitir(s, 'net', n); d.push(E.planDrag(s, s.laws)); } const ref = CW.deep(s); ref.laws.planning = 2; const bit = s.sci.done.includes('ogas') && G.done(s, 'net'), c1 = ce();
+    const old = oz(); old.sci.done.push('ogas'); const old2 = oz(); old2.sci.active.push({ id: 'ogas', prog: 0.6, started: 10 }); G.fromOld(old2);
+    return { ok: d.every((x, i) => !i || x < d[i - 1]) && bit && c1 > c0 && E.planDrag(ref, ref.laws) < d[4] && G.done(old, 'net') && old2.works.net.n === 2 && old2.works.net.run === 1 && !old2.sci.active.some(p => p.id === 'ogas') && !!CW.Science.canStart(oz(), 'ogas'), info: JSON.stringify([d.map(x => CW.round(x, 4)), CW.round(c0, 3), CW.round(c1, 3)]) };
+  });
+  T('V0.12.1 büyük iş: para bitince durur, biten aşama kalır, ceza yok; aynı anda iki iş pahalıdır; dört işin sonucu gerçekten uygulanır', () => {
+    const G = CW.Grand, s = oz(); s.econ.reserves = 60000; const q0 = G.quote(s, 'sib', 0), a = G.start(s, 'sib'); s.sci.lvl.computing = 3.4; const q1 = G.quote(s, 'net', 0), z = oz(); z.sci.lvl.computing = 3.4; const q2 = G.quote(z, 'net', 0), p0 = s.reps.R_ESB.pop, w0 = s.reps.R_ESB.wealth; isBitir(s, 'sib', 1); const n1 = G.lv(s, 'sib'), pr = s.culture.prestige; s.econ.reserves = 0; G.month(s); G.month(s); const dur = G.view(s, 'sib').hold, left = s.works.sib.left; G.month(s); const ayni = s.works.sib.left === left && s.culture.prestige === pr; s.econ.reserves = 60000; G.month(s); G.month(s); const devam = s.works.sib.left < left;
+    const k0 = s.econ.sec.energy.K; isBitir(s, 'sib', 4); const m = oz(); m.econ.reserves = 60000; m.laws.planning = 1; const pb = G.partners(m).length >= CW.TUNE.grand.minP && G.start(m, 'pazar').ok; if (pb) isBitir(m, 'pazar', 4); const ay = oz(); ay.econ.reserves = 60000; ay.sci.done.push('lunar'); ay.sci.lvl.space = 6; const yb = G.start(ay, 'ay').ok, sp = ay.sci.lvl.space; if (yb) isBitir(ay, 'ay', 4);
+    return { ok: a.ok && q1.rub > q2.rub && n1 === 1 && s.reps.R_ESB.pop > p0 && s.reps.R_ESB.wealth > w0 && !!dur && ayni && devam && s.econ.sec.energy.K > k0 && G.done(s, 'sib') && pb && G.trade(m) > 0 && G.hold(m) > 0 && G.mach(m) > 0 && yb && ay.sci.lvl.space > sp && ay.culture.prestige > 10 && G.places(s).length === 1, info: JSON.stringify([q0.rub, q1.rub, q2.rub, dur, pb, yb]) };
+  });
+  T('V0.12.1 büyük işler süren oyun: 24 ay oynanır, bozuk sayı ve bekçi hatası yok, kaydet-aç aynı; lider hedefi bu işe bağlanabilir', () => {
+    CW.Guard.test = true; CW.Guard.reset(); const G = CW.Grand, s = lp(31); s.sci.lvl.computing = 3.4; s.econ.reserves = 60000; const a = G.start(s, 'net').ok && G.start(s, 'sib').ok, o = CW.LeadGoal.offer(s, 'is'); for (let i = 0; i < 24; i++) { AP.autoDecide(CW, s); run(s, 1); } const e = CW.Guard.errors.length; CW.Guard.test = false; const b = AP.badNumbers(s);
+    return { ok: a && !!o && o.a === 'net' && !e && !b.length && JSON.stringify(cloneS(s)) === JSON.stringify(s) && s.works.net.left < s.works.net.months, info: JSON.stringify([e, b.slice(0, 3), o && o.v1]) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

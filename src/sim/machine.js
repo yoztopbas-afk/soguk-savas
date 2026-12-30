@@ -14,7 +14,7 @@
   M.ctx = function (s) { var us = {}; ((s.loop || {}).us || []).forEach(function (x) { if (x.ok) us[x.id] = (us[x.id] || 0) + 1; }); return { d: L.deals(s), us: us, q: M.quality(s), pc: s.us.gdp / Math.max(1, s.countries.USA ? s.countries.USA.pop : 160) }; };
   M.target = function (s, id, x) {
     x = x || M.ctx(s); var t = T(), c = s.countries[id], d = x.d[id], P = CW.Pole, a = P && P.al(s, id), side = CW.UsNeeds.side(s, id);
-    var su = ((t.st[c.suStatus] || 0) + (d ? d.lv / 3 * t.deal : 0) + Math.min(3, CW.Needs.plants(s, id)) * t.plant) * x.q;
+    var su = ((t.st[c.suStatus] || 0) + (d ? d.lv / 3 * t.deal : 0) + Math.min(3, CW.Needs.plants(s, id)) * t.plant) * x.q * (1 + (t.st[c.suStatus] && CW.Grand ? CW.Grand.mach(s) : 0));
     var us = t.usBase + (side ? t.usSide : 0) + Math.max(0, -CW.orient(s, id)) * t.usLean + Math.min(3, x.us[id] || 0) * t.plant; if (c.suStatus === 'satellite') us *= 0.2;
     var po = a ? (a.on !== undefined ? t.poIn : a.v / 100 * t.poNear) : 0, ownW = CW.clamp(c.gdp / Math.max(0.1, c.pop) / x.pc, 0, 1) * t.own + t.own0, sum = su + us + po + ownW;
     return { su: su / sum, us: us / sum, po: po / sum };

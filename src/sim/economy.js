@@ -50,7 +50,7 @@
       ['Fiyat reformu', [0, 0.03, 0.05][L.prices]],
       ['Dış ticaretin açılması', [0, 0.02, 0.05][L.foreigntrade]],
       ['Bilgisayar ve otomasyon birikimi', 0.3 * dg]
-    ].concat(CW.Late && CW.Late.infoGap(s) > 0 ? [['Bilgi devriminden geri kalma (ABD bilgisayarda önde)', -CW.Late.infoGap(s)]] : []);
+    ].concat(CW.Grand && CW.Grand.of(s, 'net') && CW.Grand.lv(s, 'net') ? [['Ulusal bilgisayar ağı (merkezî planda)', CW.TUNE.grand.ceil * CW.Grand.share(s, 'net') * [1, 0.6, 0.3, 0][L.planning]]] : []).concat(CW.Late && CW.Late.infoGap(s) > 0 ? [['Bilgi devriminden geri kalma (ABD bilgisayarda önde)', -CW.Late.infoGap(s)]] : []);
   };
   E.catchNow = function (s) { var e = s.econ; if (e.catchRatio) return e.catchRatio; return (e.gdp * 3.8 / Math.max(50, E.pop(s))) / E.usPc(s); };
   // V0.11.4: ABD'nin ulaştığı en yüksek kişi başı gelir. Teknoloji sınırı krizle geri gitmez: tavan, sistem verimi ve yakalama hızı bu zirveye bakar;
@@ -63,7 +63,7 @@
   // Dijital birikim: bilgisayar seviyesi, otomasyon ve OGAS ile hedeflenir; yerleşmesi yıllar sürer (yarı ömür ~5 yıl).
   E.digitalTarget = function (s) {
     var d = s.sci.done, c = CW.clamp((s.sci.lvl.computing - 1.5) / 6, 0, 1);
-    return CW.clamp(c * (0.45 + (d.indexOf('automation') >= 0 ? 0.25 : 0) + (d.indexOf('ogas') >= 0 ? 0.3 : 0) + (s.flags.microelec ? 0.15 : 0)), 0, 1);
+    return CW.clamp(c * (0.45 + (d.indexOf('automation') >= 0 ? 0.25 : 0) + 0.3 * E.netShare(s) + (s.flags.microelec ? 0.15 : 0)), 0, 1);
   };
   // Bürokratik durgunluk: son ekonomi reformundan sonra birikir. V0.10.1: reform onu bir ayda silmez; reform anındaki
   // düzeyden (flags.stagFrom) kademeli iner. Aya bağlı saf hesap olduğu için önizleme ve tahmin de aynı sonucu görür.
@@ -80,13 +80,16 @@
     L.push(to); s.flags.stagFrom = E.stagAt(s); s.flags.lastReform = s.t; return true;
   };
   // Planlama karmaşıklığı: ekonomi büyüdükçe merkezî planın yükü artar; bilgisayar ve reform azaltır
+  // V0.12.1: ulusal bilgisayar ağının biten payı 0–1 (sim/grand.js); eski kayıtta biten OGAS 1 sayılır
+  E.netShare = function (s) { return CW.Grand ? CW.Grand.share(s, 'net') : s.sci.done.indexOf('ogas') >= 0 ? 1 : 0; };
+  E.addK = function (s, k, v) { s.econ.sec[k].K += v * s.econ.gdp / s.econ.gdp0; };
   E.planDrag = function (s, L) {
-    var e = s.econ, og = s.sci.done.indexOf('ogas') >= 0, compL = Math.min(s.sci.lvl.computing, s.sci.us.computing + 1), comp = Math.max(og ? 0.35 : 0.55, 1 - 0.05 * (compL - 0.5) - (og ? 0.25 : 0));
+    var e = s.econ, og = E.netShare(s), G = CW.TUNE.grand, compL = Math.min(s.sci.lvl.computing, s.sci.us.computing + 1), comp = Math.max(0.55 - G.floor * og, 1 - 0.05 * (compL - 0.5) - G.drag * og);
     return 0.17 * [1, 0.65, 0.35, 0.1][L.planning] * Math.log(Math.max(1, e.gdp / e.gdp0)) * comp;
   };
   // V0.12: merkezî planlamanın karşılığı. Devlet kaynağı tek emirle kaydırır: büyük projeler hızlanır, dış şok yumuşar. Yatırım israfı ekonomi büyüdükçe doğar (sanayileşme yıllarında yoktur).
   E.cmd = function (s, k, L) { return CW.TUNE.cmd[k][(L || s.laws).planning]; };
-  E.planWaste = function (s, L) { var t = CW.TUNE.cmd, e = s.econ; return (L || s.laws).planning === 0 ? t.waste * CW.clamp(Math.log(Math.max(1, e.gdp / e.gdp0)) / Math.log(t.size), 0, 1) : 0; };
+  E.planWaste = function (s, L) { var t = CW.TUNE.cmd, e = s.econ; return (L || s.laws).planning === 0 ? t.waste * CW.clamp(Math.log(Math.max(1, e.gdp / e.gdp0)) / Math.log(t.size), 0, 1) * (1 - CW.TUNE.grand.waste * E.netShare(s)) : 0; };
   // Yasanın bugünkü artıları ve bedeli, ekran için: { up: [..], down: [..] }
   E.planView = function (s, lv) {
     var L = Object.assign({}, s.laws, { planning: lv }), p = function (v) { v = CW.round(v * 100, 1); return '%' + CW.fmt(v, v % 1 ? 1 : 0); }, up = [], dn = [], f = E.cmd(s, 'fast', L), c = E.cmd(s, 'cheap', L), k = E.cmd(s, 'shock', L), b = [0, 0.06, 0.12, 0.15][lv], d = E.planDrag(s, L), w = E.planWaste(s, L);

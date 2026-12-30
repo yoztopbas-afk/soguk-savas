@@ -28,7 +28,7 @@
   Po.parts = function (s, id) {
     var C = Po.cur(s), t = T(), c = s.countries[id], L = Po.lead(s, C.id), P = [], add = function (x, v) { if (Math.abs(v) >= 0.01) P.push([x, CW.round(v, 3)]); }, own = NEAR[c.suStatus], R = s.rel[id];
     add('ihtiyacı', (Dp.need(c) - 0.4) * t.need); add(CW.ek(Po.name(s, C.id), 'e') + ' güveni', CW.clamp(CW.Ties.trust(s, id, L) / 100, -0.5, 0.8) * t.trust); if (c.region === Po.region(s, C)) add('aynı bölgede', t.region);
-    if (own) { add('bize güveni', -Math.max(0, R.SU.trust) / 100 * t.hold); add('çalışan tesislerimiz', -Math.min(3, CW.Needs.plants(s, id)) * t.plant); add('bize ihtiyacı', -CW.Needs.val(s, id) / 100 * t.dep); if (CW.Mach) add('Sovyet makineleri', -CW.Mach.of(s, id).su * t.mach); }
+    if (own) { add('bize güveni', -Math.max(0, R.SU.trust) / 100 * t.hold); add('çalışan tesislerimiz', -Math.min(3, CW.Needs.plants(s, id)) * t.plant); add('bize ihtiyacı', -CW.Needs.val(s, id) / 100 * t.dep); if (CW.Mach) add('Sovyet makineleri', -CW.Mach.of(s, id).su * t.mach); if (CW.Grand) add('ortak pazarımız', -CW.Grand.hold(s)); }
     else if (CW.UsNeeds.side(s, id)) add('Washington\'a ihtiyacı', -CW.UsNeeds.val(s, id) / 100 * t.usHold); else if (R.USA.trust > 20) add('Washington\'a güveni', -R.USA.trust / 100 * t.hold);
     if (C.slump > s.t) add('kendi iç sorunları', -t.slumpP); if (own && C.path === 'share') add('onunla önderliği paylaştık', t.shareP); if (C.path === 'us') add('Washington ile birlikte dengeliyoruz', -t.usP); if (own && C.ax === 'us') add('Washington onu destekliyor', t.axP);
     return P;

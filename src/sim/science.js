@@ -38,7 +38,7 @@
   Sc.canStart = function (s, id) {
     var d = Sc.def(id); if (!d) return 'Proje yok';
     if (s.sci.done.indexOf(id) >= 0) return 'Tamamlandı';
-    if (s.sci.active.some(function (p) { return p.id === id; })) return 'Yürütülüyor';
+    if (s.sci.active.some(function (p) { return p.id === id; })) return 'Yürütülüyor'; if (id === 'ogas' && CW.Grand) return 'Aşama aşama yapılır: Ekonomi → Yatırımlar → Büyük ulusal işler'; // V0.12.1
     var miss = Object.keys(d.req).filter(function (f) { return s.sci.lvl[f] < d.req[f]; });
     if (miss.length) return 'Bilimsel seviye yetersiz: ' + miss.map(function (f) { return D.fields[f].name + ' ' + CW.fmt(s.sci.lvl[f], 1) + '/' + d.req[f]; }).join(', ');
     if (d.after && d.after.some(function (a) { return s.sci.done.indexOf(a) < 0; })) return 'Önce: ' + d.after.map(function (a) { return Sc.def(a).name; }).join(', ');

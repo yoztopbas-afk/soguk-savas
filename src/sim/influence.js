@@ -238,6 +238,7 @@
   I.science = function (s) {
     var Sc = CW.Science; if (!Sc || !CW.DATA.projects) return;
     var avail = CW.DATA.projects.filter(function (p) { return s.sci.done.indexOf(p.id) < 0 && !s.sci.active.some(function (a) { return a.id === p.id; }) && !Sc.canStart(s, p.id); });
+    if (CW.Grand && s.flags.sciAuto && s.sci.active.length < 3 && s.t % 3 === 0 && !CW.Grand.of(s, 'net') && !CW.Grand.check(s, 'net')) { CW.Grand.start(s, 'net'); return; } // V0.12.1: Akademi'nin eskiden tek adımda başlattığı iş
     if (s.flags.sciAuto && s.sci.active.length < 3 && avail.length && s.t % 3 === 0) {
       var pick = avail.sort(function (a, b) { return (a.race ? -1 : 0) - (b.race ? -1 : 0) || a.cost - b.cost; })[0];
       var r = Sc.start(s, pick.id); if (r && r.ok) CW.news(s, 'Bilimler Akademisi yeni bir devlet projesi başlattı: ' + pick.name, null, 1, 'science');

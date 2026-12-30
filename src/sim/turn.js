@@ -519,7 +519,8 @@
     { id: 23, ver: '0.11.4', why: 'Küçülme hedefli bitmiş planların sonuç yazısı', fn: function (s) { if (CW.Plan) CW.Plan.markShrunk(s); } },
     { id: 24, ver: '0.11.4', why: 'Yakınlaşma takibi olmayan kayıtta bugünkü durum başlangıç sayılır', fn: function (s) { if (CW.Surge) CW.Surge.init(s); } },
     { id: 25, ver: '0.12', why: 'Bağımsız olmuş ülkeler sömürge adını taşıyordu. Yalnız ad değişir', fn: function (s, fixed) { var A = CW.Names ? CW.Names.sync(s) : []; if (A.length && fixed) fixed.push('Yeni adını alan ülke: ' + A.map(function (x) { return x[1] + ' → ' + x[2]; }).join(', ')); } },
-    { id: 26, ver: '0.12.1', why: 'Kriz anlaşmasına rağmen süren ABD savaşı (V0.12.0 öncesi kayıt)', fn: function (s) { if ((s.mig || 0) < 25) CW.Military.oldDeal(s); } }
+    { id: 26, ver: '0.12.1', why: 'Kriz anlaşmasına rağmen süren ABD savaşı (V0.12.0 öncesi kayıt)', fn: function (s) { if ((s.mig || 0) < 25) CW.Military.oldDeal(s); } },
+    { id: 27, ver: '0.12.1', why: 'Süren tek adımlı bilgisayar ağı projesi aşamalı işe geçer', fn: function (s) { if (CW.Grand) CW.Grand.fromOld(s); } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

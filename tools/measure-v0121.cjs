@@ -40,5 +40,26 @@ M.yol = (seed, yol) => {
   for (let i = 0; i < 180; i++) { if (process.env.TANI && i % 6 === 0) console.log(seed + ' ' + yol + ' ' + CW.dateStr(s.t) + ' lo' + ((CW.Pole.cur(s) || {}).lo) + ' güven' + Math.round(s.rel.CHN.SU.trust) + ' ' + P1(s, 'CHN')); ilerle(s, x => { x.decisions.forEach(d => { if (!seen.has(d.id)) { seen.add(d.id); dosya++; } }); AP.autoDecide(CW, x); }); mem += s.satisfaction / 180; ger += s.tension / 180; pay += CW.Victory.worldShare(s) / 180; xp += ((s.econ.trade || {}).exp || 0) / 180; }
   const o1 = yakin(s); yaz({ tohum: +seed, yol, pay0: +p0.toFixed(3), pay: +CW.Victory.worldShare(s).toFixed(3), payOrt: +pay.toFixed(3), gelir: +(s.econ.gdp / g0).toFixed(3), rezerv: [Math.round(r0), Math.round(s.econ.reserves)], ihracat: Math.round(xp), memnun: +mem.toFixed(1), gerilim: +ger.toFixed(1), itibar: +(s.culture.prestige - pr).toFixed(1), hizip: ['hard', 'mil', 'reform'].map(f => +(s.factions[f].app || 0).toFixed(0)).join('/'), kaybedilen: o0.filter(x => !o1.includes(x)), kazanilan: o1.filter(x => !o0.includes(x)).length, blok: CW.Pole.cur(s) ? CW.Pole.list(s) : 'söndü', dosya, bekci: CW.Guard.errors.length });
 };
+// C: reformsuz merkezci (ağ kuran ve kurmayan) ile reformcu oyuncu, 1953-2006: gelir, raf, memnuniyet
+M.sistem = (seed, tip) => {
+  const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), iz = {}, L = tip === 'reform' ? [[1961, 'prices', 1], [1964, 'planning', 1], [1972, 'prices', 2], [1975, 'planning', 2], [1984, 'planning', 3], [1984, 'foreigntrade', 1]] : []; CW.Economy.setPolicy(s, 'invest', 0.14); let rs = 0, mem = 0, n = 0;
+  while (CW.year(s.t) < 2007) {
+    L.forEach(x => { if (CW.year(s.t) >= x[0] && s.t % 6 === 0 && s.laws[x[1]] < x[2] && !(s.pendingLaws || []).some(p => p.law === x[1])) { const p = s.power; s.power = 90; CW.Politics.proposeLaw(s, x[1], s.laws[x[1]] + 1, true); s.power = p; } });
+    if (tip === 'merkez' && CW.Grand && s.t % 6 === 0) ['net', 'sib'].forEach(k => { if (!CW.Grand.check(s, k)) CW.Grand.start(s, k); });
+    if (s.t % 24 === 3 && s.econ.budget && s.econ.budget.bal > 0) { const o = CW.HomeInv.offers(s)[0]; if (o) CW.HomeInv.start(s, o); }
+    if (!ilerle(s)) break; rs += 1 - s.econ.shortage; mem += s.satisfaction; n++; const y = CW.year(s.t); if ([1970, 1980, 1990, 2000, 2006].includes(y) && s.t % 12 === 9) { iz[y] = { gelir: Math.round(s.econ.gdp * 3.8 / CW.Economy.pop(s) * 1000), raf: +((rs / n) * 100).toFixed(1), memnun: +(mem / n).toFixed(1), plan: s.laws.planning, fiyat: s.laws.prices, ag: CW.Grand ? CW.Grand.lv(s, 'net') : +s.sci.done.includes('ogas') }; rs = mem = n = 0; } }
+  yaz({ tohum: +seed, tip, iz, borc: +((s.econ.domDebt || 0) / (s.econ.gdp * s.econ.P)).toFixed(2) });
+};
+// D: onyıl başına dosya, gerçek seçim (en az üç açık seçenek) ve önemli olay
+M.donem = seed => {
+  const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), D = {}, seen = new Set(), konu = {}, bak = x => { const y = Math.floor(CW.year(x.t) / 10) * 10, d = D[y] = D[y] || { dosya: 0, secim: 0, olay: 0 }; x.decisions.forEach(q => { if (seen.has(q.id)) return; seen.add(q.id); d.dosya++; if (CW.Events.options(x, q).filter(o => !o.why).length >= 3) d.secim++; if (/^era_/.test(q.ev || '')) { konu[q.ev] = konu[q.ev] || []; konu[q.ev].push(CW.year(x.t) + ' ' + q.ctx.cid); } }); };
+  while (CW.year(s.t) < 2010) if (!ilerle(s, x => { bak(x); AP.autoDecide(CW, x); })) break; s.history.forEach(h => { const y = Math.floor(CW.year(h.t) / 10) * 10; if (h.imp >= 3 && D[y]) D[y].olay++; }); yaz({ tohum: +seed, D, konu, basarisiz: AP.failures.length });
+};
+// Ay ilerletme süresi: eski ve yeni sürüm aynı süreçte, on ikişer ay sırayla
+M.sure = seed => {
+  const E = require('path').resolve(__dirname, '../../once'), CE = require(E + '/tests/load.cjs')(); CE.buildMapIndex(); const X = [['once', CE], ['sonra', CW]].map(([ad, C]) => ({ ad, C, s: C.newGame({ seed: +seed, leader: 'malenkov' }), ms: {} })), hr = () => Number(process.hrtime.bigint()) / 1e6;
+  for (let b = 0; b < 57; b++) (b % 2 ? X.slice().reverse() : X).forEach(o => { for (let i = 0; i < 12; i++) { const t0 = hr(); o.C.Turn.advanceMonth(o.s, x => AP.autoDecide(o.C, x)); const y = Math.floor(o.C.year(o.s.t) / 10) * 10; (o.ms[y] = o.ms[y] || []).push(hr() - t0); if (o.s.phase === 'over') o.C.Turn.continueAfter(o.s); } });
+  const md = a => a.sort((x, y) => x - y)[Math.floor(a.length / 2)], r = {}; Object.keys(X[0].ms).forEach(y => { r[y] = X.map(o => +md(o.ms[y]).toFixed(1)); }); const tum = X.map(o => { const a = Object.values(o.ms).map(md); return a.reduce((p, q) => p + q, 0) / a.length; }); console.log(JSON.stringify({ tohum: +seed, onyil: r, ort: tum.map(x => +x.toFixed(1)), artis: +((tum[1] / tum[0] - 1) * 100).toFixed(1) + '%' }));
+};
 if (!M[process.argv[2]]) { console.error('Ölçüm adı: ' + Object.keys(M).join(', ')); process.exit(2); }
 M[process.argv[2]](...process.argv.slice(3));
