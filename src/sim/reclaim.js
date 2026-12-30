@@ -11,7 +11,7 @@
   var alive = function (s, id) { return !!(s.countries[id] && s.countries[id].alive && s.rel[id]); }, rank = function (s, id) { return Dp.RANK[s.countries[id].suStatus] || 0; }, tr = function (s, id) { return s.rel[id].SU.trust; };
   var ally = function (s, id) { return rank(s, id) >= 2; };
   // Nükleer silahı olan ülke: saldırılmaz
-  R.nuc = function (s, id) { var y = T().nuk[id]; return id === 'SU' || id === 'USA' || id === 'CHN' && !!(s.flags.cnai && s.flags.cnai.bomb) || !!y && CW.year(s.t) >= y; };
+  R.nuc = function (s, id) { var y = T().nuk[id]; return id === 'SU' || id === 'USA' || !!(((s.countries[id] || {}).flags || {}).nuke) || id === 'CHN' && !!(s.flags.cnai && s.flags.cnai.bomb) || !!y && CW.year(s.t) >= y; };
   // Elinde tutanın arkasında bir büyük güç var mı
   R.guard = function (s, b) {
     var c = s.countries[b], big = ['SU', 'USA'].concat(CW.Region.POWERS); if (c.suGuarantee || rank(s, b) >= 4 || CW.Military.usProtects(s, b) || (c.guar || []).length || (c.bases || []).indexOf('SU') >= 0) return true;

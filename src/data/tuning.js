@@ -92,6 +92,11 @@
       drag: 0.25, floor: 0.2, waste: 0.5, ceil: 0.1, dist: 0.25, // bilgisayar ağının plan yüküne, en düşük yüke, israfa, merkezî sistemin gelir tavanına ve (fazla paradan doğan) mal kuyruğuna etkisi
       pop: 0.6, kEn: 6, kHv: 6, kIn: 6, trade: 0.25, mach: 0.2, hold: 0.12 // Sibirya'ya gelen nüfus (milyon), eklenen sermaye; ortak pazarın ticarete, makine bağına ve ortağı tutmaya etkisi
     },
+    era: { // V0.12.1: geç dönemin beş konusu (sim/era.js) — KALİBRASYON
+      from: 4.2, media: 4.8, atom: 3.2, // konuların açıldığı dünya düzeyi: bilgisayar, kitle yayını, nükleer teknoloji (ABD'nin bilim düzeyi)
+      gap: 18, topic: 60, same: 120, hold: 5, // iki konu, aynı konu ve aynı konu+ülke arası (ay); konu masadayken rutin dosyaların beklediği süre
+      strain: 0.45, owe: 4, foe: 40, nukeGdp: 30, air: 0.42, old: 0.45, splitStab: 0.34 // ödeme sıkıntısı, borcun ekonomiye oranı (milyon $ / milyar $), düşmanlık, ekonomi, yayın etkisi, yaşlanma yükü, istikrar eşikleri
+    },
     living: { trans: 0.6, car: 0.05, carMax: 0.15 }, // V0.12.1: yaşam standardı göstergeleri: ulaşım beklentisi, otomobilin payı (sim/living.js)
     mach: { // V0.12.1: ortağın fabrikalarındaki makine payı (sim/machine.js) — KALİBRASYON
       st: { satellite: 0.8, soviet: 0.8, dependent: 0.6, ally: 0.45, strategic: 0.25, econ: 0.1 }, deal: 0.3, plant: 0.1, // Sovyet payını kuran kalemler: statü, ticaret anlaşması, çalışan tesis

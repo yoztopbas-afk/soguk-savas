@@ -1,4 +1,23 @@
-node tests/run-tests.cjs --ad V0.12.1 --parca 1/4
-node tests/run-tests.cjs --ad V0.12.1 --parca 2/4
-node tests/run-tests.cjs --ad V0.12.1 --parca 3/4
-node tests/run-tests.cjs --ad V0.12.1 --parca 4/4
+node tests/run-tests.cjs --ad V0.12.1 --parca 1/3
+node tests/run-tests.cjs --ad V0.12.1 --parca 2/3
+node tests/run-tests.cjs --ad V0.12.1 --parca 3/3
+node tests/run-tests.cjs --quick --parca 1/8
+node tests/run-tests.cjs --quick --parca 2/8
+node tests/run-tests.cjs --quick --parca 3/8
+node tests/run-tests.cjs --quick --parca 4/8
+node tests/run-tests.cjs --quick --parca 5/8
+node tests/run-tests.cjs --quick --parca 6/8
+node tests/run-tests.cjs --quick --parca 7/8
+node tests/run-tests.cjs --quick --parca 8/8
+node tools/measure-v0121.cjs donem 3
+KOK=../once node tools/measure-v0121.cjs donem 3
+node tools/measure-v0121.cjs donem 5
+KOK=../once node tools/measure-v0121.cjs donem 5
+node tools/measure-v0121.cjs donem 7
+KOK=../once node tools/measure-v0121.cjs donem 7
+node tools/measure-v0121.cjs donem 11
+KOK=../once node tools/measure-v0121.cjs donem 11
+node tools/measure-v0121.cjs donem 21
+KOK=../once node tools/measure-v0121.cjs donem 21
+node tools/measure-v0121.cjs donem 33
+KOK=../once node tools/measure-v0121.cjs donem 33

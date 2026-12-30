@@ -512,7 +512,7 @@
     return dec;
   };
   // V0.10.2: yıl zaten kalabalıksa aciliyeti olmayan ülke talepleri ertesi yıla kalır
-  Ev.busy = function (s) { var W = s.flags.winY; return !!W && W.y === CW.year(s.t) && W.n >= CW.TUNE.pace.quiet; };
+  Ev.busy = function (s) { var W = s.flags.winY; return !!W && W.y === CW.year(s.t) && W.n >= CW.TUNE.pace.quiet || !!CW.Era && CW.Era.holds(s); }; // V0.12.1: geç dönem konusu açıkken de bekler
   Ev.options = function (s, dec) {
     if (dec.kind === 'event') { var d = Ev.DEFS[dec.ev]; var o = typeof d.opts === 'function' ? d.opts(s, dec.ctx) : d.opts; return o.map(function (x, i) { return { t: x.t, who: CW.Alliance ? CW.Alliance.optLine(s, dec, i) : '', danger: x.danger, now: x.now || null, later: x.later || null, why: x.ok ? x.ok(s, dec.ctx) : null }; }); }
     if (dec.kind === 'proposal') { var bad = CW.Diplomacy.validate(s, dec.prop); return [{ t: 'Kabul et ve imzala', why: bad }, { t: 'Reddet', now: bad ? 'Teklif artık imzalanamadığı için güven kaybı olmaz.' : null }, { t: 'Müzakere masasına taşı (düzenle)' }]; }

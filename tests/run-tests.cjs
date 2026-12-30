@@ -4305,6 +4305,27 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     CW.Guard.test = true; CW.Guard.reset(); const G = CW.Grand, s = lp(31); s.sci.lvl.computing = 3.4; s.econ.reserves = 60000; const r1 = G.start(s, 'net'), r2 = G.start(s, 'sib'), a = r1.ok && r2.ok, o = CW.LeadGoal.offer(s, 'uzay'); for (let i = 0; i < 24; i++) { AP.autoDecide(CW, s); run(s, 1); } const e = CW.Guard.errors.length; CW.Guard.test = false; const b = AP.badNumbers(s), c = cloneS(s), fark = ['works', 'econ', 'sci', 'reps', 'culture'].filter(k => JSON.stringify(c[k]) !== JSON.stringify(s[k])), w = s.works.net;
     return { ok: a && !!o && o.a === 'net' && !e && !b.length && !fark.length && (w.n > 0 || w.left < w.months), info: JSON.stringify([r1.msg, r2.msg, e, b.slice(0, 3), fark, o, w]) };
   });
+  // 12: geç dönemin beş konusu
+  const cag = seed => { const s = lp(seed || 9); s.t = 12 * 32; s.crisis = null; s.decisions = []; s.sci.us.computing = 6; s.sci.us.energy = 5; s.econ.reserves = 9000; Object.keys(s.sci.lvl).forEach(k => { s.sci.lvl[k] = 4; }); return s; };
+  T('V0.12.1 geç dönem: beş konu duruma bağlı doğar, ülke listesi yoktur, 1950\'lerde açılmaz; aynı konu başka ülkede yinelenir', () => {
+    const X = CW.Era, bos = lp(9), erken = X.pick(bos), s = cag(), out = {}, R = (id, f) => { const z = cag(); f(z, z.countries[id]); return X.TOPICS; };
+    const dene = (k, ids, f) => { out[k] = ids.map(id => { const z = cag(); Object.values(z.countries).forEach(c => { c.stab = 0.8; c.g = 0.05; }); f(z, z.countries[id], id); const p = X.TOPICS[k](z); return p ? p.id : null; }); };
+    dene('era_debt', ['IND', 'EGY'], (z, c) => { c.suStatus = 'strategic'; c.loansFromSU = 3; c.g = -0.02; c.stab = 0.3; });
+    dene('era_nuke', ['IRN', 'BRA'], (z, c, id) => { Object.keys(z.countries).forEach(x => { if (x !== id) z.countries[x].gdp = Math.min(20, z.countries[x].gdp); }); c.gdp = 60; c.sov = 0.8; const nb = CW.neighbors(z, id).filter(x => x !== 'SU' && z.countries[x] && z.countries[x].alive)[0]; z.pairs[CW.Diplomacy.pk(id, nb)] = 80; });
+    dene('era_split', ['NGA', 'IDN'], (z, c) => { c.stab = 0.12; }); dene('era_old', ['SU'], z => { z.econ.ls = 2.3; }); dene('era_air', ['SU'], z => { z.laws.press = 0; z.info.eff = 0.7; });
+    const canli = id => s.countries[id] && s.countries[id].alive; return { ok: erken === null && out.era_debt.join() === 'IND,EGY' && out.era_nuke.join() === 'IRN,BRA' && out.era_split.every((x, i) => x === ['NGA', 'IDN'][i] || !canli(['NGA', 'IDN'][i])) && out.era_split.some(Boolean) && out.era_old[0] === 'SU' && out.era_air[0] === 'SU', info: JSON.stringify([erken, out]) };
+  });
+  T('V0.12.1 geç dönem: her konuda en az üç gerçek seçenek, bedeli ve sonucu yazılı; seçenekler farklı sonuç verir, yazılanı uygular, bozuk sayı üretmez', () => {
+    const bad = [], K = { era_debt: 'IND', era_nuke: 'IND', era_air: 'SU', era_old: 'SU', era_split: 'IND' }, say = {};
+    Object.keys(K).forEach(k => { const kur = () => { const z = cag(); const c = z.countries.IND; c.suStatus = 'strategic'; c.loansFromSU = 3; c.stab = 0.25; z.rel.IND.SU.trust = 40; z.decisions = []; CW.Events.queue(z, k, { cid: K[k] }); return z; }, z0 = kur(), d0 = z0.decisions[0], O = CW.Events.options(z0, d0), iz = new Set(); if (O.length < 3) bad.push(k + ' az'); say[k] = O.length;
+      O.forEach((o, i) => { if (!o.now || !o.later || /undefined|NaN/.test(o.now + o.later + o.t)) bad.push(k + i + ' yazı'); if (o.why) { bad.push(k + i + ' kapalı: ' + o.why); return; } const z = kur(), r = CW.Events.choose(z, z.decisions[0].id, i); if (!r.ok) bad.push(k + i + ' ' + r.msg); for (let m = 0; m < 40; m++) { z.t++; const p = z.sci.us.computing; z.sci.us.computing = 0; CW.Era.month(z); z.sci.us.computing = p; } if (AP.badNumbers(z).length) bad.push(k + i + ' sayı'); iz.add([Math.round(z.econ.reserves), z.rel.IND.SU.trust.toFixed(1), z.dissent, z.satisfaction, z.econ.tfp, z.econ.policy.social, z.econ.digital, z.tension, CW.sum(z.econ.debt, x => x.principal).toFixed(2), Object.keys(z.countries).length, z.countries.IND.stab.toFixed(3)].join('|')); if ((z.era || {}).w && z.era.w.length) bad.push(k + i + ' sonuç gelmedi'); });
+      if (iz.size < O.length) bad.push(k + ' aynı sonuç ' + iz.size + '/' + O.length); });
+    return { ok: !bad.length, info: JSON.stringify([say, bad]) };
+  });
+  T('V0.12.1 geç dönem: aynı cevap her durumda en iyisi değildir; konu masadayken rutin dosyalar bekler', () => {
+    const X = CW.Era, s = cag(), p = (us, su) => { s.rel.USA.SU.trust = us; s.rel.IND.SU.trust = su; return ['us', 'su'].map(k => X.stopP(s, 'IND', k)); }, a = p(45, -10), b = p(-45, 80); s.flags.winY = { y: CW.year(s.t), n: 0 }; const once = CW.Events.busy(s); s.era = { t: s.t - 1 }; const sonra = CW.Events.busy(s); s.era.t = s.t - CW.TUNE.era.hold - 1;
+    return { ok: a[0] > a[1] && b[1] > b[0] && !once && sonra && !CW.Events.busy(s), info: JSON.stringify([a, b]) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');
