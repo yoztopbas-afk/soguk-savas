@@ -83,7 +83,7 @@
       base: 0.42, need: 0.3, trust: 0.3, region: 0.12, hold: 0.35, plant: 0.05, dep: 0.15, mach: 0.25, usHold: 0.5, axP: 0.06, // hamlenin tutma ihtimali
       pull: 3, leave: 8, wtAl: 0.4, axAt: 15, usNear: 8, // tutan teklifin ve geçişin güven bedeli; onun blokundaki ortağın dünya payımızdaki ağırlığı; eksen eşiği; Washington'a ihtiyacı azaltması
       slumpAt: 0.08, slumpLen: 36, slumpGap: 72, slumpG: 0.002, slumpP: 0.12, machPush: 0.08, // iç sorun: yıllık ihtimal, süre, en az ara (ay), aylık büyüme kaybı, hamleye etkisi; ucuz makinenin pay kazancı
-      shareP: 0.12, shareCost: 0.6, shareTrust: 12, sharePres: 4, raceTrust: 10, racePres: 3, raceTens: 4,
+      shareP: 0.12, shareGrow: 0.0012, shareCost: 0.6, shareTrust: 12, sharePres: 4, raceTrust: 10, racePres: 3, raceTens: 4,
       usTens1: 8, usCalm: 0.05, usTrust: 12, usPole: 10, usRed: 5, usHard: 0.12, usP: 0.15, usBack: 8, usTens: 4,
       splitTens: 8, splitCalm: 0.13, splitTrust: 14, splitMem: 14, splitBack: 12 // dört yolun kazancı ve bedeli
     },
