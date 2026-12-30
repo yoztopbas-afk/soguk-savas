@@ -1,7 +1,7 @@
 name: V0.10 dogrulama
 on:
   push:
-    branches: [main, v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5', 'v0.11', 'v0.11.1', 'v0.11.2', 'v0.11.2-devam', 'v0.11.3', 'v0.11.4', 'v0.11.5', 'v0.11.6', 'v0.12']
+    branches: [main, v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5', 'v0.11', 'v0.11.1', 'v0.11.2', 'v0.11.2-devam', 'v0.11.3', 'v0.11.4', 'v0.11.5', 'v0.11.6', 'v0.12', 'v0.12.1']
 permissions:
   contents: read
 concurrency:
@@ -220,6 +220,36 @@ jobs:
         if: always()
         with:
           name: v012-${{ matrix.ad }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
+  # V0.12.1: [v0121] yazan commit tools/v0121-plan.txt içindeki satırları altı makineye bölüp koşar; ../once = v0.12.0
+  v0121:
+    if: contains(github.event.head_commit.message, '[v0121]')
+    name: v0121-${{ matrix.no }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        no: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Olcum
+        shell: bash
+        run: |
+          mkdir -p validation; git worktree add --detach ../once refs/tags/v0.12.0
+          awk 'NF && !/^#/ && n++ % 6 == ${{ matrix.no }} { print NR "\t" $0 }' tools/v0121-plan.txt > benim.txt
+          tr '\n' '\0' < benim.txt | xargs -0 -r -P 4 -I{} bash -c 'n="${1%%$(printf "\t")*}"; k="${1#*$(printf "\t")}"; bash -c "$k" > validation/satir_$n.txt 2>&1 || { echo "satır $n KALDI" >> validation/hata.txt; }' _ {}
+          for f in validation/satir_*.txt; do [ -f "$f" ] && { echo "== $f"; tail -c 6000 "$f"; }; done; test ! -f validation/hata.txt || { cat validation/hata.txt; exit 1; }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v0121-${{ matrix.no }}-${{ github.sha }}
           path: validation/
           retention-days: 14
   # V0.11.2: [muhtac] yazan commit kim kime muhtaç ölçümünü yapar (durum, kalma ihtimali, muhtaç ülke sayısı)

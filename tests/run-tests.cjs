@@ -4195,6 +4195,12 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const { s } = ikiSavas(1302); s.crisis = null; s.flags.crisisDeal = s.t; s.mig = 24; const a = us(ac(s)); const p = pakSavas(1303).s; p.crisis = null; p.flags.crisisDeal = p.t; p.mig = 25; const b = us(ac(p)); p.mig = 24; const c = us(ac(p));
     return { ok: a === 2 && b === 1 && c === 0, info: [a, b, c].join() };
   });
+  T('V0.12.1 lider hedefi: ateşkes masası açık savaş bitmiş sayılmaz; savaş bitince ya da biz çekilince sayılır', () => {
+    const G = CW.LeadGoal, { s, w, M } = pakSavas(1304); s.crisis = null; s.wars.forEach(x => { if (x !== w) x.active = false; }); s.lgoal = { id: s.leaderId, k: 'baris', a: null, v0: 1, v1: 0, t: s.t, end: s.t + 72, h: 0, st: 'on', why: 'deneme' };
+    w.talks = true; for (let i = 0; i < 6; i++) G.month(s); const masa = s.lgoal.st === 'on' && G.KINDS.baris.val(s) === 1; const z = CW.deep(s), y = z.wars.find(x => x.id === w.id); M.endWar(z, y, 'ceasefire'); for (let i = 0; i < 6; i++) G.month(z);
+    const v = lp(1305), vw = M.startWar(v, 'EGY', 'ISR', { noDec: 1 }); v.wars.forEach(x => { if (x !== vw) x.active = false; }); vw.suSide = 1; vw.suLevel = 4; vw.talks = true; const d1 = G.KINDS.baris.val(v); vw.suLevel = 1; const d0 = G.KINDS.baris.val(v);
+    return { ok: masa && z.lgoal.st === 'ok' && d1 === 1 && d0 === 0, info: [masa, z.lgoal.st, d1, d0].join() };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

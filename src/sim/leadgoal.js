@@ -11,8 +11,8 @@
   var member = function (r) { return r && r.status === 'member' && !r.econ && !/^R_/.test(r.id); };
   var proj = function (id) { return CW.DATA.projects.filter(function (p) { return p.id === id; })[0]; };
   var lack = function (s, p) { return Object.keys(p.req).reduce(function (m, f) { return Math.min(m, (s.sci.lvl[f] || 0) / p.req[f]); }, 1); };
-  // Ağır yük olan savaşlar: kendimiz savaşıyoruz ya da kapsamlı destek veriyoruz; ateşkes masasındaki savaş zaten bitiyor sayılır
-  var ours = function (s) { return s.wars.filter(function (w) { return w.active && !w.talks && (w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0 || (w.suLevel || 0) >= 3); }).length; };
+  // Ağır yük olan savaşlar: kendimiz savaşıyoruz ya da kapsamlı destek veriyoruz. V0.12.1: ateşkes masası savaşı bitirmez; savaş bitince ya da biz çekilince düşer
+  var ours = function (s) { return s.wars.filter(function (w) { return w.active && (w.a.indexOf('SU') >= 0 || w.b.indexOf('SU') >= 0 || (w.suLevel || 0) >= 3); }).length; };
   var nonoil = function (s) { var x = s.econ.trade || {}; return x.exp > 0 ? Math.max(0, x.exp - (x.energyExp || 0)) : null; };
   // Bugünkü büyüme sürerse varılacak yerin biraz ötesi
   var ahead = function (s, v, yrs) { return v * Math.max(T().enAz, Math.pow(1 + CW.clamp(s.econ.growth || 0, 0, T().trend) + T().ek, yrs)); };

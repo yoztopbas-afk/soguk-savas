@@ -1,0 +1,2 @@
+node tests/run-tests.cjs --ad V0.12.1
+for t in 3 5 7 11 21 33; do node tools/measure-v0121.cjs hedef $t; KOK=../once node tools/measure-v0121.cjs hedef $t; done
