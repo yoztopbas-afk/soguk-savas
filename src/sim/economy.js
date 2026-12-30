@@ -169,7 +169,7 @@
     var m = 1 + 0.07 * (lv - st);
     var gap = Math.max(0, us - lv - 0.5); m *= (1 - 0.05 * gap);
     var d = s.sci.done;
-    if (k === 'agri' && d.indexOf('agrochem') >= 0) m *= 1.1;
+    if (k === 'agri' && d.indexOf('agrochem') >= 0) m *= 1.1; if (k === 'agri' && CW.Loop) m *= 1 + CW.Loop.fert(s); // V0.12.1: kimya tesisinin gübresi
     if ((k === 'heavy' || k === 'consumer') && d.indexOf('automation') >= 0) m *= 1.08;
     if ((k === 'heavy' || k === 'consumer') && d.indexOf('micro') >= 0) m *= 1.05;
     if (k === 'energy') { if (d.indexOf('npp') >= 0) m *= 1.08; if (d.indexOf('hydro') >= 0) m *= 1.06; if (d.indexOf('fusion') >= 0) m *= 1.1; }
@@ -283,7 +283,7 @@
     var energyExp$ = energySold$ * E.energyPrice(s);
     var rawExp$ = out.heavy * 0.02 * 1000 * E.RUB_USD / 12;
     var gold$ = P.gold > 0 ? Math.min(P.gold, e.gold) * 1.15 : 0; if (gold$) { e.gold -= Math.min(P.gold, e.gold); P.gold = 0; }
-    var tradeT = E.treatyTrade(s), usT = CW.USStrat ? CW.USStrat.tradeMult(s) : 1; if (usT !== 1) tradeT = Object.assign({}, tradeT, { exp: tradeT.exp * usT }); // V0.10: ekonomik kuşatma
+    var tradeT = E.treatyTrade(s), usT = (CW.USStrat ? CW.USStrat.tradeMult(s) : 1) * (1 + (CW.Loop ? CW.Loop.port(s) : 0)); if (usT !== 1) tradeT = Object.assign({}, tradeT, { exp: tradeT.exp * usT }); // V0.10: ekonomik kuşatma
     var mfgExp$ = E.mfgExp(s, out.heavy) * usT / 12, big = CW.FX && CW.FX.yields ? CW.FX.yields(s) : { exp: 0, goods: 0 }; // V0.10.2: makine ve işlenmiş mal; biten büyük projeler
     var exp$ = energyExp$ + rawExp$ + grainExp$ + tradeT.exp + gold$ + (e.armsExp || 0) / 12 + mfgExp$ + big.exp / 12 + (LF ? LF.invFx / 12 : 0) + repFx;
     if (CW.Market) { imp$ += CW.Market.fxShock(s, (exp$ - gold$) * 12); if (!s._fc) CW.Market.note(s); } // V0.11.6
@@ -639,7 +639,7 @@
       start: function (s) { s.reps.KAZ.w.agri += 0.03; s.reps.R_WSB.w.agri += 0.015; s.reps.KAZ.pop += 0.4; s.flags.virgin = s.t; } },
     housing: { name: 'Kitlesel konut programı', months: 60, cost: 3, sec: 'housing', inv: 4, desc: 'Prefabrik apartmanlarla şehirlerdeki konut sıkıntısını azaltır.' },
     consumer: { name: 'Tüketim malları seferberliği', months: 24, cost: 1.5, sec: 'consumer', inv: 3, desc: 'Hafif sanayiye ek yatırım; kıtlıkları hızla azaltır.' },
-    chem: { name: 'Kimya sanayisi programı', months: 48, cost: 2, sec: 'heavy', inv: 3, desc: 'Gübre, plastik, sentetik elyaf.', done: function (s) { s.sci.lvl.agri += 0.15; s.sci.lvl.industry += 0.1; } },
+    chem: { name: 'Kimya sanayisi programı', months: 48, cost: 2, sec: 'heavy', inv: 3, desc: 'Gübre, plastik ve sentetik elyaf teknolojisi: tarım ve sanayi bilgisini ilerletir, tesis kurmaz. Kimya tesisi yapıldıysa kazancı azalır.', done: function (s) { var k = CW.Loop ? CW.Loop.kinDim(s, 'chem') : 1; s.sci.lvl.agri += 0.15 * k; s.sci.lvl.industry += 0.1 * k; } },
     rail: { name: 'Demiryolu elektrifikasyonu ve BAM', months: 60, cost: 2.5, sec: 'infra', inv: 3.5, desc: 'Ulaşım verimliliği, Sibirya kalkınması.', done: function (s) { s.sci.lvl.transport += 0.2; s.reps.R_ESB.wealth += 0.05; s.reps.R_FEA.wealth += 0.05; } },
     // V0.9 (§13.8): geç dönem kaynak kullanımları — biriken gücü harcamanın yolları
     pipeline: { name: 'Avrupa\'ya doğal gaz boru hattı', months: 54, cost: 2.5, sec: 'energy', inv: 4, desc: 'Batı Avrupa\'ya uzun vadeli gaz ihracatı: enerji pazarını genişletir, Avrupa ile bağımlılığı karşılıklı hale getirir. ABD itiraz eder.', req: function (s) { return CW.year(s.t) >= 1968 && !!s.flags.wsib; }, start: function (s) { s.us.hawk = Math.min(0.8, s.us.hawk + 0.02); }, done: function (s) { s.flags.pipeline = s.t; ['BRD', 'FRA', 'ITA', 'AUT'].forEach(function (id) { var c = s.countries[id]; if (c && c.alive && s.rel[id]) { s.rel[id].SU.econ = Math.min(100, s.rel[id].SU.econ + 8); CW.remember && CW.remember(s, id, 'SU', 'aid', 3, 'Uzun vadeli gaz anlaşması'); } }); } },

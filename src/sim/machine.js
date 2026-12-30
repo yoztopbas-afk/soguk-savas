@@ -8,7 +8,7 @@
   var T = function () { return CW.TUNE.mach; };
   M.out = function (s, id) { var c = s.countries[id]; return !c || !c.alive || id === 'SU' || id === 'USA' || !s.rel[id] || !CW.Polity.real(c); };
   // Takım tezgâhı fabrikalarımızın sayısı (büyüklükleriyle)
-  M.tools = function (s) { return CW.sum(L.list(s).filter(function (i) { return !i.id && i.k === 'tool' && i.st === 'on'; }), function (i) { return i.sz || 1; }); };
+  M.tools = function (s) { return L.force(s, 'tool'); };
   // Sovyet makinesinin niteliği: 1 = Amerikan malına denk
   M.quality = function (s) { return CW.clamp(1 + (s.sci.lvl.industry - s.sci.us.industry) * T().q + Math.min(T().toolMax, M.tools(s) * T().tool), T().qMin, T().qMax); };
   M.ctx = function (s) { var us = {}; ((s.loop || {}).us || []).forEach(function (x) { if (x.ok) us[x.id] = (us[x.id] || 0) + 1; }); return { d: L.deals(s), us: us, q: M.quality(s), pc: s.us.gdp / Math.max(1, s.countries.USA ? s.countries.USA.pop : 160) }; };
@@ -35,7 +35,6 @@
   M.bond = function (s, id) { return Math.max(0, M.of(s, id).su - T().from); };
   M.need = function (s, id) { return M.bond(s, id) * T().need; };
   M.votes = function (s) { return CW.sum(Object.keys(s.mach || {}), function (id) { return CW.isMember(s, 'UN', id) ? M.bond(s, id) : 0; }) * T().vote; };
-  // Ortaklara makine ihracatından yıllık ek döviz (milyon $): takım tezgâhı fabrikaları büyütür
   M.NAME = { su: 'Sovyet', us: 'Amerikan' };
   M.line = function (s, id) {
     if (M.out(s, id)) return null; var r = M.of(s, id), P = CW.Pole, C = P && P.cur(s), k = r.su >= T().show ? 'su' : ['su', 'us', 'po'].sort(function (a, b) { return r[b] - r[a]; })[0]; if (r[k] < 0.1) return null;

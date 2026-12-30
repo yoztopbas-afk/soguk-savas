@@ -22,7 +22,7 @@
   P.wear = function (s, o) { return s.plant ? P.wearAt(P.age(s, o)) : 1; };
   P.mult = function (s, o) { return P.wear(s, o) * (o.up || 1) * (o.rw ? T().half : 1); };
   // Yıllık getiri (milyon $, mal ve döviz); w: istenen verim çarpanı
-  var base = function (s, o) { if (isB(o)) { var y = FX.bigYield(o.k, o.cost); return o.k === 'zone' && !FX.zoneOk(s, o.id) ? 0 : y.exp + y.goods * 1000 * E.RUB_USD; } var z = L.yieldOf(s, o), m = P.mult(s, o); return (z.goods + z.fx) / Math.max(1e-6, m); };
+  var base = function (s, o) { if (isB(o)) { var y = FX.bigYield(o.k, o.cost); return o.k === 'zone' && !FX.zoneOk(s, o.id) ? 0 : (y.exp + y.goods * 1000 * E.RUB_USD) * (o.dim || 1); } var z = L.yieldOf(s, o), m = P.mult(s, o); return (z.goods + z.fx) / Math.max(1e-6, m); };
   P.yield = function (s, o) { return base(s, o) * P.mult(s, o); };
   P.total = function (s) { return CW.sum(P.list(s), function (o) { return base(s, o); }); };
   P.big = function (s, o, tot) { var b = base(s, o); return b >= T().bigMin && b >= T().bigShare * (tot || P.total(s)); };

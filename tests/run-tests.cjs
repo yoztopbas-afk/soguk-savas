@@ -4260,6 +4260,17 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
     const P = CW.Pole, s = buyut(lp(5), 'CHN', 1.05), set = v => Object.keys(s.countries).filter(b => b !== 'CHN' && s.countries[b].alive && s.rel[b] && (s.countries[b].region === s.countries.CHN.region || CW.neighbors(s, 'CHN').includes(b))).forEach(b => { const r = CW.Ties.ensure(s, b, 'CHN'); if (r) r.tr = [v, v]; }); set(18); const a = P.circle(s, 'CHN').length; s.countries.CHN.gdp *= 2.2; const b = P.circle(s, 'CHN').length; set(0); const c = P.circle(s, 'CHN').length;
     s.pole = { past: [], cur: { id: 'CHN', t0: s.t, lo: 0, al: { MMR: { v: 100, on: s.t }, EGY: { v: 100, on: s.t } } } }; const d = P.circle(s, 'CHN'); return { ok: a < b && c === 0 && d.length === 2 && d.includes('EGY'), info: JSON.stringify([a, b, c, d]) };
   });
+  // 8: iç yatırımın üç yeni türü
+  T('V0.12.1 iç yatırım: takım tezgâhı, kimya ve otomobil fabrikasının yeri, isteyeni, karşı çıkanı ve bölge etkisi var; bitince işini yapar', () => {
+    const HI = CW.HomeInv, L = CW.Loop, s = oz(), out = []; s.t = 120; s.econ.treasury = 200; s.econ.reserves = 60000;
+    const ok = ['tool', 'chem', 'auto'].every(k => { const F = Object.values(s.reps).filter(r => r.status === 'member').map(r => HI.fit(s, k, r)), z = HI.sides(k), rid = HI.site(s, k), q = L.quote(s, k, null, 1, rid), t0 = s.reps[rid].trust, e0 = { tfp: s.econ.tfp, fert: L.fert(s), car: HI.varCut(s), fx: L.invFx ? L.invFx(s) : 0 }, g = HI.start(s, { k, r: rid }), i = L.list(s)[L.list(s).length - 1]; if (!g.ok) { out.push(k + ' ' + g.msg); return false; } i.q = 1; i.left = 0.01; L.month(s); out.push([k, rid, q && q.r, i.st, z.yes.length, z.no.length]);
+      return Math.max(...F) > Math.min(...F) + 0.05 && z.yes.length && z.no.length && i.st === 'on' && s.reps[rid].trust > t0 && (k === 'tool' ? CW.Mach.tools(s) > 0 : k === 'chem' ? L.fert(s) > e0.fert : HI.varCut(s) > e0.car); });
+    return { ok, info: JSON.stringify(out) };
+  });
+  T('V0.12.1 aynı iş iki kez kazandırmaz: kimya ve otomobilde yurt içi tesis ile Batı lisanslı tesis birbirinin kazancını azaltır, ekranda yazar', () => {
+    const HI = CW.HomeInv, L = CW.Loop, F = CW.FX, s = oz(); s.t = 200; s.econ.treasury = 200; s.econ.reserves = 90000; const r = ['chem', 'auto'].map(k => { const rid = HI.site(s, k), y0 = F.bigInfo(s, k).gain, d0 = L.kinDim(s, k), a = L.same(s, k); HI.start(s, { k, r: rid }); const i = L.list(s)[L.list(s).length - 1]; i.q = 1; i.left = 0.01; L.month(s); const d1 = L.kinDim(s, k), y1 = F.bigInfo(s, k).gain; const z = oz(); CW.FX.init(z).built = [{ k, id: 'ITA', t: z.t, cost: 500 }]; return [d0, d1, a, L.same(z, k), / az\./.test(y1) && !/ az\./.test(y0)]; });
+    const m = oz(), p0 = L.port(m); m.flags.prog_rail = m.t - 1; m.econ.programs = m.econ.programs.filter(p => p.id !== 'rail'); return { ok: r.every(x => x[0] === 1 && x[1] < 1 && x[3] > x[2] && x[4]) && L.port(m) > p0 && L.port(m) <= CW.TUNE.loop.portMax, info: JSON.stringify([r, p0, L.port(m)]) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

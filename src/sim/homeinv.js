@@ -23,6 +23,7 @@
   // Bölgenin bu işe uygunluğu 0–1,5; son on yılda aynı bölgeye yapılan yatırım azaltır
   HI.fit = function (s, k, r) {
     var v; if (ONLY[k]) { v = ONLY[k][r.id]; if (!v) return 0; if (k === 'oilfield' && r.id === 'R_WSB' && CW.year(s.t) >= 1960) v = 1.3; }
+    else if (k === 'tool') v = 0.3 + Math.min(0.5, (r.w.heavy || 0) * 3) + r.wealth * 0.5; else if (k === 'chem') v = 0.35 + Math.min(0.4, ((r.w.heavy || 0) + (r.w.energy || 0)) * 2) + r.wealth * 0.3; else if (k === 'auto') v = 0.3 + r.wealth * 0.6 + Math.min(0.4, r.pop / 50);
     else if (k === 'elec') v = r.wealth * 1.7; else if (k === 'factory') v = 0.5 + r.wealth * 0.5 + Math.min(0.3, r.pop / 60);
     else if (k === 'housing') v = 0.4 + (50 - r.sat) / 40 + Math.min(0.4, r.pop / 50); else if (k === 'rail') v = 0.5 + (0.6 - r.wealth) + (FAR[r.id] ? 0.4 : 0); else v = 0.5;
     var n = HI.at(s, r.id).filter(function (i) { return s.t - i.t < 120; }).length; return CW.clamp(v, 0.05, 1.5) * Math.pow(T().again, n);
@@ -32,18 +33,19 @@
   // ---------- Kim ister, kim karşı çıkar ----------
   var SIDE = {
     factory: { yes: ['reform', 'nat'], no: ['hard', 'mil'] }, housing: { yes: ['reform', 'appar'], no: ['mil'] }, elec: { yes: ['techno', 'reform'], no: ['hard'] }, rail: { yes: ['mil', 'appar'], no: [] },
-    oilfield: { yes: ['techno', 'appar'], no: [] }, mining: { yes: ['hard', 'mil'], no: ['reform'] }, irrig: { yes: ['appar', 'nat'], no: ['mil'] }, umine: { yes: ['mil', 'techno'], no: ['reform'] }, coal: { yes: ['hard', 'appar'], no: ['reform'] }
+    oilfield: { yes: ['techno', 'appar'], no: [] }, mining: { yes: ['hard', 'mil'], no: ['reform'] }, irrig: { yes: ['appar', 'nat'], no: ['mil'] }, umine: { yes: ['mil', 'techno'], no: ['reform'] }, coal: { yes: ['hard', 'appar'], no: ['reform'] },
+    tool: { yes: ['hard', 'techno'], no: ['reform'] }, chem: { yes: ['techno', 'appar'], no: ['nat'] }, auto: { yes: ['reform', 'techno'], no: ['hard', 'mil'] }
   };
   var FN = { hard: 'sertlik yanlıları', mil: 'ordu', reform: 'reformcular', nat: 'cumhuriyet kadroları', appar: 'parti aygıtı', techno: 'teknokratlar' };
   HI.sides = function (k) { var x = SIDE[k] || { yes: [], no: [] }, f = function (A) { return A.map(function (y) { return FN[y]; }); }; return { yes: f(x.yes), no: f(x.no) }; };
   // Dışarıdan işçi getiren büyük fabrika, ulusal kimliği güçlü ve özerkliği dar cumhuriyette tepki doğurur
-  HI.migr = function (s, k, r) { return (k === 'factory' || k === 'elec' || k === 'mining') && !/^R_/.test(r.id) && r.nat > T().migNat && !r.autonomy; };
+  HI.migr = function (s, k, r) { return ['factory', 'elec', 'mining', 'tool', 'chem', 'auto'].indexOf(k) >= 0 && !/^R_/.test(r.id) && r.nat > T().migNat && !r.autonomy; };
   HI.local = function (s, k, rid) {
-    var r = s.reps[rid], t = T(), w = k === 'housing' ? t.wealth * 1.4 : k === 'rail' ? t.wealth * 1.2 : t.wealth, m = HI.migr(s, k, r), nat = /^R_/.test(rid) ? 0 : m ? t.natUp : -t.natDown; return { wealth: w, trust: t.trust, nat: nat, migr: m };
+    var r = s.reps[rid], t = T(), w = k === 'housing' ? t.wealth * 1.4 : k === 'rail' || k === 'auto' ? t.wealth * 1.2 : t.wealth, m = HI.migr(s, k, r), nat = /^R_/.test(rid) ? 0 : m ? t.natUp : -t.natDown; return { wealth: w, trust: t.trust, nat: nat, migr: m };
   };
   HI.localTxt = function (s, k, rid) { var x = HI.local(s, k, rid), n = HI.place(s, rid); return CW.ek(n, 'de') + ' refah +' + CW.fmt(x.wealth * 100, 1) + ', merkeze güven +' + CW.fmt(x.trust) + (x.nat ? ', ulusal hareket ' + CW.sgn(x.nat, 0) : '') + (x.migr ? ' (dışarıdan işçi gelir; özerklik verilirse tepki doğmaz)' : ''); };
-  // Çalışan elektronik ve tüketim malı tesisleri raflardaki çeşit eksiğini azaltır (fiyat ve planlama reformunun yerini tutmaz)
-  HI.varCut = function (s) { var t = T(); return Math.min(t.varMax, CW.sum(L.list(s), function (i) { return i.st === 'on' && !i.id && (i.k === 'elec' || i.k === 'factory') ? t.vary * (i.sz || 1) * i.q * Math.exp(-0.04 * (s.t - i.on) / 12) : 0; })); };
+  // Çalışan elektronik, otomobil ve tüketim malı tesisleri raflardaki çeşit eksiğini azaltır (fiyat ve planlama reformunun yerini tutmaz)
+  HI.varCut = function (s) { var t = T(); return Math.min(t.varMax, CW.sum(L.list(s), function (i) { return i.st === 'on' && !i.id && (i.k === 'elec' || i.k === 'factory' || i.k === 'auto') ? t.vary * (i.sz || 1) * i.q * Math.exp(-0.04 * (s.t - i.on) / 12) : 0; })); };
 
   // ---------- Loop'un çağırdığı adımlar ----------
   HI.begun = function (s, i) { var x = SIDE[i.k], o = {}, r = s.reps[i.r]; if (r) r.trust = Math.min(100, r.trust + 1); if (!x || !i.ofr) return; x.yes.forEach(function (f) { o[f] = T().shock; }); x.no.forEach(function (f) { o[f] = -T().shock; }); CW.Politics.factionShock(s, o); };
@@ -64,6 +66,9 @@
     if (k === 'coal') return [c(g('iron') * 12), 'kömür ve demir yetmiyor: ağır sanayi yavaşlıyor'];
     if (k === 'umine') return [c(g('uran') * 2), 'uranyum yetmiyor'];
     if (k === 'elec') return [c(0.2 + (P.variety || 0) * 5), 'raflarda çeşit ve kaliteli mal eksik'];
+    if (k === 'tool') return [c(0.1 + (s.sci.us.industry - s.sci.lvl.industry) * 0.08 + (0.045 - e.growth) * 2), 'makineler eskiyor, sanayi verimi geride'];
+    if (k === 'chem') return [c(0.1 + (1.03 - e.foodBal) * 6 + (P.variety || 0) * 1.5), 'tarlalar gübre, dükkânlar plastik ve deterjan bekliyor'];
+    if (k === 'auto') return [c((P.variety || 0) * 4.5 + (e.ls - 1.1) * 0.15), 'halk otomobil istiyor, raflarda çeşit az'];
     if (k === 'factory') return [c(0.1 + ((P.money || 0) + (P.goods || 0)) * 5 + (P.variety || 0) * 2), (P.money || 0) > 0.02 ? 'halkın parasına karşılık mal az' : 'raflara daha çok mal gerekiyor'];
     if (k === 'housing') return [c(0.2 + (55 - s.satisfaction) / 40), 'konut yetersiz, memnuniyet düşük'];
     return [c(0.3 + (0.04 - e.growth) * 3), 'taşıma büyümeyi sınırlıyor'];
@@ -77,7 +82,7 @@
     if (rank[0]) add(rank[0].k, HI.site(s, rank[0].k), 'Gosplan' + (head(s, 'economy') ? ' (' + head(s, 'economy') + ')' : ''), HI.need(s, rank[0].k)[1]);
     var R = reps(s).filter(function (r) { return !at[r.id]; }).sort(function (a, b) { return trouble(s, b) * Math.pow(T().again, HI.at(s, b.id).length) - trouble(s, a) * Math.pow(T().again, HI.at(s, a.id).length) || (a.id < b.id ? -1 : 1); })[0];
     if (R) { var w = R.wealth < avgW(s) - 0.05 ? ['rail', 'housing', 'factory'] : R.nat > T().migNat ? ['elec', 'housing', 'factory'] : ['housing', 'factory', 'rail'], kk = w.filter(function (k) { return K.indexOf(k) >= 0 && !used[k]; })[0]; add(kk, R.id, 'Parti Sekreterliği' + (head(s, 'party') ? ' (' + head(s, 'party') + ')' : ''), R.wealth < avgW(s) - 0.05 ? 'bölge ötekilerden yoksul' : R.nat > T().migNat ? 'ulusal hareket güçleniyor' : 'bölgede memnuniyet düşük'); }
-    rank.slice(1).forEach(function (x) { if (out.length >= 3 || used[x.k]) return; var rid = HI.site(s, x.k, at); if (rid) add(x.k, rid, x.k === 'elec' ? 'Bilimler Akademisi' : x.k === 'rail' || x.k === 'mining' ? 'Savunma Bakanlığı' : CAP[rid] && !/^R_/.test(rid) ? CAP[rid] + ' yönetimi' : 'Bölge parti örgütü', HI.need(s, x.k)[1]); });
+    rank.slice(1).forEach(function (x) { if (out.length >= 3 || used[x.k]) return; var rid = HI.site(s, x.k, at); if (rid) add(x.k, rid, x.k === 'elec' ? 'Bilimler Akademisi' : x.k === 'tool' ? 'Ağır sanayi müdürleri' : x.k === 'chem' ? 'Tarım yönetimi' : x.k === 'rail' || x.k === 'mining' ? 'Savunma Bakanlığı' : CAP[rid] && !/^R_/.test(rid) ? CAP[rid] + ' yönetimi' : 'Bölge parti örgütü', HI.need(s, x.k)[1]); });
     return out.slice(0, 3);
   };
   HI.view = function (s, o) {

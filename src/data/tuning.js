@@ -124,6 +124,7 @@
       machK: 0.6,           // makine kazancının sermayeye dönüşen payı
       metalOwn: 0.12, metalMax: 0.03,
       depWarn: 0.15,       // tek ülkenin tedarik payı bunu aşarsa uyarılır
+      fert: 0.02, fertMax: 0.05, port: 0.008, portMax: 0.04, toolTfp: 0.003, // V0.12.1: kimya tesisinin hasada, demiryolunun dış ticarete, takım tezgâhının sanayi verimine katkısı
       homeK: 3.2, homeMax: 0.32, /* yurt içi yatırımın ortalama yıllık getirisi bedelin bu payını aşamaz */ same: 0.82, crowd: 14, crowdKnee: 0.02,
       size: 0.03, sizeMin: 60, sizeMax: 1800, carry: 0.08, minCov: 0.25, /* eksik kartının dış önerisi: ülkenin taşıyabileceği en büyük tesis (GSYH payı), kapatması gereken en az pay */ usdShare: 0.35,
       badTerms: 0.6, terms: 0, buy: -15, seize: -40, buyout: 0.6,

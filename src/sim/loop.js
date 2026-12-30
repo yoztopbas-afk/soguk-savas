@@ -89,9 +89,13 @@
     oilfield: { met: 0.6, name: 'Petrol ve gaz sahası', sec: 'energy', base: 2.4, months: 42, q: [0.4, 1.7], risk: 'riskli', gives: 'enerji üretimi ve ihracat', takes: 'Çok saha açılırsa dünya petrol fiyatı düşer.' },
     factory: { met: 0.3, name: 'Tüketim malı fabrikaları', sec: 'consumer', base: 2, months: 30, q: [0.8, 1.25], risk: 'güvenli', gives: 'raflara mal', takes: 'Enerji ve metal ihtiyacı artar.' },
     housing: { met: 0.15, name: 'Konut programı', sec: 'housing', kK: 2.5, base: 2.2, months: 36, q: [0.85, 1.15], risk: 'güvenli', gives: 'yaşam standardı ve memnuniyet', takes: 'Para kazandırmaz.' },
-    rail: { met: 0.6, name: 'Demiryolu hattı', sec: 'infra', cons: 0.3, base: 2.4, months: 48, q: [0.6, 1.3], risk: 'riskli', gives: 'taşıma, kalıcı verimlilik ve malın dükkâna ulaşması', takes: 'Getirisi yavaş gelir.' },
+    rail: { met: 0.6, name: 'Demiryolu hattı', sec: 'infra', cons: 0.3, base: 2.4, months: 48, q: [0.6, 1.3], risk: 'riskli', gives: 'taşıma, kalıcı verimlilik, malın dükkâna ve limana ucuz ulaşması', takes: 'Getirisi yavaş gelir.' },
     elec: { met: 0.25, name: 'Elektronik kombinası', sec: 'heavy', cons: 0.4, base: 3, months: 48, q: [0.2, 1.9], yr: 1956, fxOut: 0.12, risk: 'büyük kumar', gives: 'teknolojinin yayılması ve raflara radyo, televizyon', takes: 'Teknoloji geriyse fabrika atıl kalabilir.' }
   };
+  // V0.12.1: üç yeni tür
+  L.HOME.tool = { met: 0.35, name: 'Takım tezgâhı fabrikası', sec: 'heavy', base: 2.8, months: 42, q: [0.6, 1.35], fxOut: 0.1, risk: 'riskli', gives: 'sanayinin kalıcı verimi ve makine ihracatı; ortakların Sovyet makinesine bağı güçlenir', takes: 'Raflara mal getirmez.' };
+  L.HOME.chem = { met: 0.3, name: 'Kimya tesisi', sec: 'heavy', cons: 0.35, base: 2.6, months: 42, q: [0.6, 1.3], yr: 1955, fxOut: 0.08, risk: 'riskli', gives: 'gübreyle daha iyi hasat, raflara plastik ve deterjan', takes: 'Batıdan alınmış kimya tesisi ya da kimya programı varsa kazancı azalır.' };
+  L.HOME.auto = { met: 0.45, name: 'Yerli otomobil fabrikası', sec: 'consumer', base: 3, months: 48, q: [0.45, 1.5], yr: 1957, fxOut: 0.06, risk: 'riskli', gives: 'raflarda çeşit, ulaşım ve yaşam standardı', takes: 'Metal ve yakıt ihtiyacı artar; Batı lisanslı otomobil fabrikası varsa kazancı azalır.' };
   L.FOR = {
     refinery: { name: 'Rafineri ve petrol sahası', g: 'oil', need: 'oil', size: 1, months: 36, ret: 0.17, fx: 0.06, risk: 0 },
     mine: { name: 'Maden ve izabe tesisi', g: 'metal', need: 'metal', size: 0.9, months: 36, ret: 0.17, fx: 0.04, risk: 0 },
@@ -109,7 +113,15 @@
   L.load = function (s) { var g = s.econ.gdp * s.econ.P; return CW.sum(L.running(s), function (i) { return i.perR * 12 + i.perF * 12 / 1000 / E.RUB_USD * 0.5; }) / Math.max(1, g); };
   L.crowd = function (s) { return 1 + T().crowd * Math.max(0, L.load(s) - T().crowdKnee); };
   // Aynı alana yığılma: son on yılın aynı türdeki (yurt dışında aynı ülkedeki) yatırımları getiriyi düşürür
-  L.same = function (s, k, id) { return CW.sum(L.list(s).filter(function (i) { return (id ? i.id === id : !i.id && i.k === k) && s.t - i.t < 120 && i.st !== 'gone'; }), function (i) { return i.id ? 1 : i.sz || 1; }); }; // küçük tesis küçük sayılır
+  // V0.12.1: aynı işin başka yoldan yapılmış hali (döviz projesi ya da devlet programı) da yığılma sayılır; iki kez tam kazanç vermez
+  L.kin = function (s, k) { var f = s.fx || {}, n = k === 'chem' || k === 'auto' ? (f.projects || []).concat(f.built || []).filter(function (p) { return p.k === k; }).length : 0; return n + (k === 'chem' && s.flags.prog_chem !== undefined ? 0.5 : 0); };
+  L.kinDim = function (s, k) { return CW.round(Math.pow(T().same, CW.sum(L.list(s), function (i) { return !i.id && i.k === k && i.st !== 'gone' ? i.sz || 1 : 0; })), 3); };
+  // Çalışan yurt içi tesislerin yaşlanarak azalan gücü (büyüklük × verim)
+  L.force = function (s, k) { return CW.sum(L.list(s), function (i) { return i.st === 'on' && !i.id && i.k === k ? (i.sz || 1) * i.q * Math.exp(-0.04 * (s.t - i.on) / 12) : 0; }); };
+  L.fert = function (s) { return Math.min(T().fertMax, L.force(s, 'chem') * T().fert); };
+  // Demiryolu ve altyapı programı limana taşımayı ucuzlatır: dış ticaretin net dövizine küçük pay
+  L.port = function (s) { return Math.min(T().portMax, (L.force(s, 'rail') + (s.flags.prog_rail !== undefined && !s.econ.programs.some(function (p) { return p.id === 'rail'; }) ? 1 : 0)) * T().port); };
+  L.same = function (s, k, id) { return (id ? 0 : L.kin(s, k)) + CW.sum(L.list(s).filter(function (i) { return (id ? i.id === id : !i.id && i.k === k) && s.t - i.t < 120 && i.st !== 'gone'; }), function (i) { return i.id ? 1 : i.sz || 1; }); }; // küçük tesis küçük sayılır
   // Ülke riski 0–1: istikrar, Moskova'ya güven, savaş, Amerikan ilgisi
   L.hostRisk = function (s, id, d) {
     var c = s.countries[id], r = s.rel[id], ks = CW.Know ? CW.Know.num(s, id, 'stab') : null, st = ks && !ks.hidden ? ks.v : CW.Intel.public(s, id).stab;
@@ -219,7 +231,7 @@
   L.done = function (s, i, fc) {
     i.st = 'on'; i.on = s.t; i.left = 0; var e = s.econ, d = L.def(i), good = i.q >= 1.1 ? 'Beklenenden iyi çalışıyor.' : i.q >= 0.75 ? 'Beklendiği gibi çalışıyor.' : i.q >= 0.5 ? 'Beklenenin altında kaldı.' : 'Hayal kırıklığı: tesis kapasitesinin çok altında çalışıyor.', tx;
     if (!i.id) {
-      e.sec[d.sec].K += i.dK * i.q * (1 - (d.cons || 0)); if (d.cons) e.sec.consumer.K += i.dK * i.q * d.cons; if (i.k === 'rail') e.tfp *= 1 + 0.002 * i.q; if (i.k === 'elec' && s.sci.dif) ['industry', 'computing'].forEach(function (f) { if (s.sci.dif[f] !== undefined) s.sci.dif[f] = Math.min(s.sci.lvl[f], s.sci.dif[f] + 0.08 * i.q); });
+      e.sec[d.sec].K += i.dK * i.q * (1 - (d.cons || 0)); if (d.cons) e.sec.consumer.K += i.dK * i.q * d.cons; if (i.k === 'rail') e.tfp *= 1 + 0.002 * i.q; if (i.k === 'tool') e.tfp *= 1 + T().toolTfp * i.q * (i.sz || 1); if (i.k === 'elec' && s.sci.dif) ['industry', 'computing'].forEach(function (f) { if (s.sci.dif[f] !== undefined) s.sci.dif[f] = Math.min(s.sci.lvl[f], s.sci.dif[f] + 0.08 * i.q); });
       i.real = L.homeNow(s, i); tx = 'Yılda ' + L.rub(i.real) + ' ek üretim' + (i.est ? ' (beklenen ' + L.range(L.rub, i.est[0], i.est[1]) + ')' : '') + ': ' + d.gives + '.'; if (i.r && CW.HomeInv) tx += ' ' + CW.HomeInv.done(s, i);
     } else {
       var c = s.countries[i.id], y = L.yieldOf(s, i); if (!fc) { c.dep = CW.clamp((c.dep || 0) + 4 * (d.bond || 1), 0, 100); s.rel[i.id].SU.econ = Math.min(100, s.rel[i.id].SU.econ + 5 * (d.bond || 1)); CW.remember(s, i.id, 'SU', 'aid', CW.round(4 * (d.bond || 1), 1), d.name + ' açıldı'); }
