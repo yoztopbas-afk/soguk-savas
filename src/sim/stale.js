@@ -28,6 +28,9 @@
     crisis_turn: function (s) { return s.crisis ? null : 'Kriz sona erdi'; },
     org_item: function (s, x) { if (x.x && !lives(s, x.x)) return GONE; if (x.k === 'autonomy') return sat('x')(s, x); return x.k === 'condemn' && x.w && !s.wars.some(function (w) { return w.id === x.w && w.active; }) ? 'Savaş sona erdi' : null; }
   };
+  // Cumhuriyet dosyaları: Birlik'ten ayrılmış cumhuriyetin talebi kalmaz
+  var mem = function (s, id) { var r = s.reps && s.reps[id]; return !!r && r.status === 'member'; }, rep = function (s, x) { return mem(s, x.rep) ? null : 'Cumhuriyet artık Birlik üyesi değil'; };
+  ['rep_insurgency', 'rep_voice', 'secession', 'republic_demand'].forEach(function (k) { RULE[k] = rep; }); RULE.rep_dispute = function (s, x) { return mem(s, x.a) && mem(s, x.b) ? null : 'Cumhuriyet artık Birlik üyesi değil'; };
   S.RULE = RULE; S.NAMED = NAMED;
   // Dosyanın konusu olan ülkeler (test ve arayüz de buradan okur)
   S.who = function (dec) { var x = dec.ctx || {}, o = []; if (dec.kind === 'proposal') o = (dec.prop && dec.prop.parties || []).filter(function (i) { return i !== 'SU'; }); else { if (x.cid) o.push(x.cid); (F[dec.ev] || []).forEach(function (k) { if (x[k]) o.push(x[k]); }); o = o.concat(NAMED[dec.ev] || []); } return o.filter(function (i, n) { return o.indexOf(i) === n; }); };

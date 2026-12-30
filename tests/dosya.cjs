@@ -7,7 +7,7 @@ const kotu = t => typeof t !== 'string' || /undefined|NaN|\[object/.test(t);
 // Hiç çıkmayan tür için bağlam: ülke alanları türün kaynağından okunur
 function baglam(CW, s, ev) {
   const su = 'POL', o = { cid: su, c: su, id: su, a: 'IND', b: 'PAK', by: 'CSK', tgt: null, from: s.t - 60, t: s.t - 60, lvl: 1, ids: ['IND', 'POL'], items: [], tids: [], kind: 'strikes', k: 'equal', why: 'Deneme', who: 'IND', yr: 1980, ref: 0.12, amt: 200, exp: 0, wave: [], usd: 0, rub: 0 };
-  const P = s.presidium.filter(i => i !== s.leaderId), rep = s.republics && (Array.isArray(s.republics) ? s.republics[0].id : Object.keys(s.republics)[0]);
+  const P = s.presidium.filter(i => i !== s.leaderId), rep = Object.keys(s.reps).filter(i => s.reps[i].status === 'member')[1];
   if (/^amb_|^al_|^heir/.test(ev)) Object.assign(o, { c: P[0], tgt: P[1], lead: P[0], who: P[1], a: P[0], b: P[1], k: 'office', inst: 'defense', age: 70, ten: 9 });
   if (/^rep_dispute/.test(ev)) Object.assign(o, { a: 'ARM', b: 'AZE' }); if (/^(rep_|republic_|secession)/.test(ev)) o.rep = rep;
   if (ev === 'succession') o.why = 'death'; if (ev === 'minister_retire') Object.assign(o, { id: s.inst.defense.head, inst: 'defense' });
@@ -46,6 +46,7 @@ module.exports = function (CW, ay, tohum) {
       D.push([id + ' ABD müttefiki', z => { z.countries[id].suStatus = 'none'; if (z.orgs.NATO && z.orgs.NATO.members.indexOf(id) < 0) z.orgs.NATO.members.push(id); if (z.rel[id]) { z.rel[id].SU.trust = -80; z.rel[id].USA.trust = 90; } }, 0]);
       D.push([id + ' isteği düştü', z => { if (z.blocs) { delete z.blocs.pc; z.blocs.cur = null; } }, /^bl_/.test(ev)]);
     });
+    (d0.ctx ? ['rep', 'a', 'b'] : []).map(k => d0.ctx[k]).filter((i, n, L) => i && z0.reps[i] && L.indexOf(i) === n).forEach(i => D.push([i + ' Birlik\'ten ayrıldı', z => { z.reps[i].status = 'left'; }, 1]));
     D.forEach(([ne, deg, etki]) => {
       const kur = () => { const z = JSON.parse(O.t); deg(z); return [z, z.decisions.find(d => d.id === O.id)]; }; let z, d, L; say++;
       try { [z, d] = kur(); } catch (e) { err(ev, ne, 'kurulamadı ' + e.message); return; }
