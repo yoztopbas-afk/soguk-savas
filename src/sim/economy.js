@@ -372,7 +372,7 @@
     e.costPush = (e.costPush || 0) * 0.9;
     e.overhang = e.M / (e.kM * G * e.P) - 1;
     e.inflM = e.P / Pprev - 1;
-    e.shortParts = { money: (1 - f) * Math.max(0, e.overhang) * 2.2, food: Math.max(0, 1 - e.foodBal) * 1.5, goods: Math.max(0, 1 - e.energyCon) * 0.5 }; // V0.9.5 (E4)
+    e.shortParts = { money: (1 - f) * Math.max(0, e.overhang) * 2.2 * (1 - CW.TUNE.grand.dist * E.netShare(s) * [1, 0.6, 0.3, 0][s.laws.planning]), food: Math.max(0, 1 - e.foodBal) * 1.5, goods: Math.max(0, 1 - e.energyCon) * 0.5 }; // V0.9.5 (E4)
     e.queue = CW.clamp(e.shortParts.money + e.shortParts.food + e.shortParts.goods, 0, 1); // kuyruk: para, gıda ve enerjiden
     E.varMonth(s); e.shortParts.variety = Math.max(0, E.variety(s) - e.queue); e.shortParts.metal = CW.Supply ? CW.Supply.goodsCut(s) : 0; e.shortage = Math.min(1, e.queue + e.shortParts.variety + e.shortParts.metal);
     if (!off.slack) e.tfp *= 1 - CW.TUNE.loop.slackTfp * E.slack(e) / 12;

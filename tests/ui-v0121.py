@@ -32,7 +32,7 @@ with sync_playwright() as p:
     ekran('gucler: üç blokun payı', "CW.UI.tab.power='bal';CW.UI.open('power')", '#pbody', ['Çin'])
     pg.evaluate("CW.UI.close&&CW.UI.close()")
     for kip in ['influence', 'poles']:
-        pg.evaluate("(m)=>CW.Map.setMode(m)", kip); pg.wait_for_timeout(400); lg = TXT('#legend'); f = pg.evaluate("[CW.Map.fillOf('CHN'),CW.Map.fillOf('MMR'),CW.MapColor?CW.MapColor.C.china:0]"); check('harita ' + kip + ': lejantta ad, güç merkezi kendi renginde', 'Çin (üçüncü güç merkezi)' in lg and 'Çin\'e yakın ülkeler' in lg and f[0] != f[1], '%s %s' % (f, lg[-160:])); shot('harita-' + kip)
+        pg.evaluate("(m)=>CW.Map.setMode(m)", kip); pg.wait_for_timeout(400); lg = TXT('#legend'); f = pg.evaluate("[CW.Map.fillOf('CHN'),CW.Map.fillOf('MMR'),CW.MapColor?CW.MapColor.C.china:0]"); check('harita ' + kip + ': lejantta ad, güç merkezi kendi renginde', 'Çin Halk Cumhuriyeti (üçüncü güç merkezi)' in lg and 'yakın ülkeler' in lg and f[0] != f[1], '%s %s' % (f, lg[-160:])); shot('harita-' + kip)
     pg.evaluate("CW.Map.click('IND')"); pg.wait_for_timeout(300); t = TXT('#sbody'); x = pg.evaluate(tas, '#sbody'); check('ulke: makine satırı', 'makinesiyle çalışıyor' in t and x <= 2, 'taşma %s' % x); shot('ulke-hindistan')
     pg.evaluate("CW.Map.click('CHN')"); pg.wait_for_timeout(300); t = TXT('#sbody'); check('ulke: güç merkezinin sebebi tek satır', 'eşit önder' in t or 'üçüncü güç merkezi' in t); shot('ulke-cin'); pg.evaluate("CW.UI.sideClose&&CW.UI.sideClose()")
     for ev, cid in [x for x in [('era_debt', 'IND'), ('era_nuke', 'IND'), ('era_air', 'SU'), ('era_old', 'SU'), ('era_split', 'IND'), ('pole_birth', 'CHN')] if pg.evaluate("e=>!!CW.Events.DEFS[e]", x[0])]:

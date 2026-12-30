@@ -231,7 +231,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        no: [0, 1, 2, 3, 4, 5]
+        no: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -243,7 +243,7 @@ jobs:
         shell: bash
         run: |
           mkdir -p validation; git worktree add --detach ../once refs/tags/v0.12.0
-          awk 'NF && !/^#/ && n++ % 6 == ${{ matrix.no }} { print NR "\t" $0 }' tools/v0121-plan.txt > benim.txt
+          awk 'NF && !/^#/ && n++ % 12 == ${{ matrix.no }} { print NR "\t" $0 }' tools/v0121-plan.txt > benim.txt
           tr '\n' '\0' < benim.txt | xargs -0 -r -P 4 -I{} bash -c 'n="${1%%$(printf "\t")*}"; k="${1#*$(printf "\t")}"; bash -c "$k" > validation/satir_$n.txt 2>&1 || { echo "satır $n KALDI" >> validation/hata.txt; }' _ {}
           for f in validation/satir_*.txt; do [ -f "$f" ] && { echo "== $f"; tail -c 6000 "$f"; }; done; test ! -f validation/hata.txt || { cat validation/hata.txt; exit 1; }
       - uses: actions/upload-artifact@v4

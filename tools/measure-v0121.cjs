@@ -1,6 +1,8 @@
 // V0.12.1 ölçümleri; yalnız GitHub'da koşar. Kullanım: node tools/measure-v0121.cjs <ad> [...]; KOK=<klasör> eski sürümü ölçer. Koşulacak satırlar tools/v0121-plan.txt içindedir.
 'use strict';
 const R = require('path').resolve(process.env.KOK || require('path').join(__dirname, '..')), CW = require(R + '/tests/load.cjs')(); CW.buildMapIndex(); const AP = require(R + '/tests/autoplay.cjs');
+// AYAR='{"r":0.5,"f":2,"dist":0.25}': bilgisayar ağının ruble ve döviz bedeli çarpanı, öteki alanlar CW.TUNE.grand (ayar denemesi)
+if (process.env.AYAR && CW.Grand) { const a = JSON.parse(process.env.AYAR); CW.Grand.DEFS.net.stages.forEach(x => { x.r *= a.r || 1; x.f *= a.f || 1; }); Object.keys(a).forEach(k => { if (k !== 'r' && k !== 'f') CW.TUNE.grand[k] = a[k]; }); }
 const M = {}, yaz = o => console.log(JSON.stringify(Object.assign({ surum: process.env.KOK ? 'once' : 'sonra' }, o)));
 // A2: ilk liderin 1953 hedefi ve barış hedefinin savaş sürerken tutup tutmadığı
 M.hedef = seed => {
@@ -48,10 +50,10 @@ M.sistem = (seed, tam) => {
   const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), iz = {}, L = tip === 'reform' ? [[1961, 'prices', 1], [1964, 'planning', 1], [1972, 'prices', 2], [1975, 'planning', 2], [1984, 'planning', 3], [1984, 'foreigntrade', 1]] : []; CW.Economy.setPolicy(s, 'invest', 0.14); let rs = 0, mem = 0, n = 0;
   while (CW.year(s.t) < 2007) {
     L.forEach(x => { if (CW.year(s.t) >= x[0] && s.t % 6 === 0 && s.laws[x[1]] < x[2] && !(s.pendingLaws || []).some(p => p.law === x[1])) { const p = s.power; s.power = 90; CW.Politics.proposeLaw(s, x[1], s.laws[x[1]] + 1, true); s.power = p; } });
-    if (tip === 'merkez' && CW.Grand && s.t % 6 === 0) ['net', 'sib'].forEach(k => { if (!CW.Grand.check(s, k)) CW.Grand.start(s, k); });
+    if ((tip === 'merkez' || tip === 'ag') && CW.Grand && s.t % 6 === 0) (tip === 'ag' ? ['net'] : ['net', 'sib']).forEach(k => { if (!CW.Grand.check(s, k)) CW.Grand.start(s, k); });
     if (s.t % 24 === 3 && s.econ.budget && s.econ.budget.bal > 0) { const o = CW.HomeInv.offers(s)[0]; if (o) CW.HomeInv.start(s, o); }
     if (yon && s.t % 6 === 1) yonet(s); const r = CW.Turn.advanceMonth(s, x => AP.autoDecide(CW, x)); if (s.phase === 'over') { bitis = CW.year(s.t) + ' ' + s.over.title; CW.Turn.continueAfter(s); } if (!r.ok) { if (s.phase === 'over') break; bitis = CW.year(s.t) + ' ' + r.msg; break; } const sp = s.econ.shortParts; Object.keys(sp).forEach(k => { kal[k] = (kal[k] || 0) + sp[k]; }); rs += 1 - s.econ.shortage; mem += s.satisfaction; n++; const y = CW.year(s.t); if ([1970, 1980, 1990, 2000, 2006].includes(y) && s.t % 12 === 9) { iz[y] = { gelir: Math.round(s.econ.gdp * 3.8 / CW.Economy.pop(s) * 1000), raf: +((rs / n) * 100).toFixed(1), memnun: +(mem / n).toFixed(1), plan: s.laws.planning, fiyat: s.laws.prices, ag: CW.Grand ? CW.Grand.lv(s, 'net') : +s.sci.done.includes('ogas'), kalem: Object.keys(kal).map(k => k + ' ' + (kal[k] / n * 100).toFixed(1)).join(', ') }; Object.keys(kal).forEach(k => { kal[k] = 0; }); rs = mem = n = 0; } }
-  yaz({ tohum: +seed, tip: tam, bitis, iz, borc: +((s.econ.domDebt || 0) / (s.econ.gdp * s.econ.P)).toFixed(2) });
+  yaz({ tohum: +seed, tip: tam + (process.env.AYAR || ''), bitis, iz, borc: +((s.econ.domDebt || 0) / (s.econ.gdp * s.econ.P)).toFixed(2) });
 };
 // D: onyıl başına dosya, gerçek seçim (en az üç açık seçenek) ve önemli olay
 M.donem = seed => {

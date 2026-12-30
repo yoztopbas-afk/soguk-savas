@@ -1,32 +1,30 @@
-node tests/run-tests.cjs --ad V0.12.1
-node tests/run-tests.cjs --ad 'kuruluş: gerekçe|lider hedefi'
-node tools/measure-v0121.cjs sistem 3 merkez
-node tools/measure-v0121.cjs sistem 3 merkezy
-node tools/measure-v0121.cjs sistem 3 merkez0y
-node tools/measure-v0121.cjs sistem 3 reformy
-KOK=../once node tools/measure-v0121.cjs sistem 3 merkezy
-node tools/measure-v0121.cjs sistem 5 merkez
-node tools/measure-v0121.cjs sistem 5 merkezy
-node tools/measure-v0121.cjs sistem 5 merkez0y
-node tools/measure-v0121.cjs sistem 5 reformy
-KOK=../once node tools/measure-v0121.cjs sistem 5 merkezy
-node tools/measure-v0121.cjs sistem 7 merkez
-node tools/measure-v0121.cjs sistem 7 merkezy
-node tools/measure-v0121.cjs sistem 7 merkez0y
-node tools/measure-v0121.cjs sistem 7 reformy
-KOK=../once node tools/measure-v0121.cjs sistem 7 merkezy
-node tools/measure-v0121.cjs sistem 11 merkez
-node tools/measure-v0121.cjs sistem 11 merkezy
-node tools/measure-v0121.cjs sistem 11 merkez0y
-node tools/measure-v0121.cjs sistem 11 reformy
-KOK=../once node tools/measure-v0121.cjs sistem 11 merkezy
-node tools/measure-v0121.cjs sistem 21 merkez
-node tools/measure-v0121.cjs sistem 21 merkezy
-node tools/measure-v0121.cjs sistem 21 merkez0y
-node tools/measure-v0121.cjs sistem 21 reformy
-KOK=../once node tools/measure-v0121.cjs sistem 21 merkezy
-node tools/measure-v0121.cjs sistem 33 merkez
-node tools/measure-v0121.cjs sistem 33 merkezy
-node tools/measure-v0121.cjs sistem 33 merkez0y
-node tools/measure-v0121.cjs sistem 33 reformy
-KOK=../once node tools/measure-v0121.cjs sistem 33 merkezy
+node tools/measure-v0121.cjs sistem 3 agy
+AYAR='{"r":0.4,"f":2}' node tools/measure-v0121.cjs sistem 3 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 3 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25,"drag":0.3,"ceil":0.14}' node tools/measure-v0121.cjs sistem 3 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 3 ag
+node tools/measure-v0121.cjs sistem 5 agy
+AYAR='{"r":0.4,"f":2}' node tools/measure-v0121.cjs sistem 5 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 5 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25,"drag":0.3,"ceil":0.14}' node tools/measure-v0121.cjs sistem 5 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 5 ag
+node tools/measure-v0121.cjs sistem 7 agy
+AYAR='{"r":0.4,"f":2}' node tools/measure-v0121.cjs sistem 7 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 7 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25,"drag":0.3,"ceil":0.14}' node tools/measure-v0121.cjs sistem 7 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 7 ag
+node tools/measure-v0121.cjs sistem 11 agy
+AYAR='{"r":0.4,"f":2}' node tools/measure-v0121.cjs sistem 11 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 11 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25,"drag":0.3,"ceil":0.14}' node tools/measure-v0121.cjs sistem 11 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 11 ag
+node tools/measure-v0121.cjs sistem 21 agy
+AYAR='{"r":0.4,"f":2}' node tools/measure-v0121.cjs sistem 21 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 21 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25,"drag":0.3,"ceil":0.14}' node tools/measure-v0121.cjs sistem 21 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 21 ag
+node tools/measure-v0121.cjs sistem 33 agy
+AYAR='{"r":0.4,"f":2}' node tools/measure-v0121.cjs sistem 33 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 33 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25,"drag":0.3,"ceil":0.14}' node tools/measure-v0121.cjs sistem 33 agy
+AYAR='{"r":0.4,"f":2,"dist":0.25}' node tools/measure-v0121.cjs sistem 33 ag

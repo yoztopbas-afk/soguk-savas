@@ -89,7 +89,7 @@
     },
     grand: { // V0.12.1: büyük ulusal işler (sim/grand.js) — KALİBRASYON
       comp: 3, space: 4.5, minP: 4, crowd: 0.25, fastCost: 1.45, fastTime: 0.7, fxPow: 0.7, maxDebt: 0.9, // koşullar; aynı anda süren her iş için bedel artışı; hızlı yürütme; dövizin ekonomiyle büyümesi; durma sınırı (iç borç / ekonomi)
-      drag: 0.25, floor: 0.2, waste: 0.5, ceil: 0.1, // bilgisayar ağının plan yüküne, en düşük yüke, israfa ve merkezî sistemin gelir tavanına etkisi
+      drag: 0.25, floor: 0.2, waste: 0.5, ceil: 0.1, dist: 0, // bilgisayar ağının plan yüküne, en düşük yüke, israfa ve merkezî sistemin gelir tavanına etkisi
       pop: 0.6, kEn: 6, kHv: 6, kIn: 6, trade: 0.25, mach: 0.2, hold: 0.12 // Sibirya'ya gelen nüfus (milyon), eklenen sermaye; ortak pazarın ticarete, makine bağına ve ortağı tutmaya etkisi
     },
     living: { trans: 0.6, car: 0.05, carMax: 0.15 }, // V0.12.1: yaşam standardı göstergeleri: ulaşım beklentisi, otomobilin payı (sim/living.js)
