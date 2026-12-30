@@ -28,6 +28,9 @@ Her sistemin değişmez kuralları, konuya göre. Bir sistemi değiştirmeden ö
 - V0.12 büyüme önerisi `Economy.lawFix`: sebep `Growth.cause`, sürekli yük `Growth.hold`; yeni hesap yok. Yasa önerisi (`law:yasa:düzey`, `nav: 'laws'`) hiçbir zaman kendiliğinden uygulanmaz, yalnız yasa ekranını açar; destek `lawSupport`, süre yasanın `months` değeridir.
 - V0.12 büyüme açıklaması `CW.Growth` (`sim/growth.js`, `e.gw`): yalnız açıklar. Son yılın değişimi (`why`, puan) ile sürekli yük (`hold`, düzey) ayrı yazılır; `effTerms` değerleri büyümeden düşen puan gibi gösterilmez.
 - V0.12 planlama yasasının artısı ve bedeli yalnız `TUNE.cmd` ve `Economy.cmd` ile okunur; ekrandaki metin `Economy.planView`. Devlet projesinin hızı `Supply.pace` içindedir (metal eksiğiyle çarpılır).
+- V0.12.1 raflarda çeşit: yasanın açığı `Economy.varLaw`, çabanın payı `s.econ.vary` (yalnız `varMonth` yazar, hedefi `varTarget`, kalemleri `varParts`). Çaba açığın `TUNE.loop.varLeft` payını kapatamaz; aynı çabayla reform her zaman daha dolu raf vermelidir (testi var).
+- V0.12.1 aynı işi yapan iki yol (yurt içi `tool/chem/auto`, Batı lisanslı `FX.BIG`, `E.PROG.chem`): azalma yalnız `Loop.kin` ve `Loop.kinDim` ile okunur. Çalışan tesislerin gücü `Loop.force`, gübre `Loop.fert`, demiryolunun dış ticaret payı `Loop.port`.
+- V0.12.1 büyük ulusal iş (`CW.Grand`, `sim/grand.js`, `TUNE.grand`, `s.works`): işler `G.DEFS` içindedir; her aşamada bedel, süre ve sonuç yazar. Sürekli etki ilgili hesapta `G.share` / `G.lv` ile okunur, bir kezlik etki `eff` içindedir. Ceza yazılmaz. `ogas` bilim projesi doğrudan başlatılamaz; biten ağ `Grand.lv` ile okunur. İş para basılarak sürmez: `G.stop` tahvil satılamadığında da durdurur (ruble yükü ağır bir iş merkezci oyuncunun rafını boşaltıyordu; bedel değişirse `measure-v0121 sistem` yeniden ölçülür).
 
 ## Dış politika, anlaşmalar, blok ve ABD
 
@@ -57,6 +60,9 @@ Her sistemin değişmez kuralları, konuya göre. Bir sistemi değiştirmeden ö
 - V0.11.1 Washington kuralının önerilen sınırı `Influence.faDef`; uzatma kuralında hazır seçim yardımsızdır (`i: 1`), eski kayıttaki `i: 0` yardımlı kalır.
 - V0.11.1 düşük savunma `Influence.prot` (`s.prot`, `TUNE.prot`): alan yalnız eşiğin altında oluşur; varsayılan oyunda hiç oluşmaz (testi var).
 - V0.11.2 kim kime muhtaç `CW.Needs` (`sim/needs.js`, `s.needs`, `TUNE.needs`): sabit ülke listesi yazılmaz, ihtiyaç yalnız durumdan adlandırılmış kalemlerle çıkar; uydular girmez; rastgelelik kullanmaz. Ekonomik, stratejik ortaklık ve ittifak oyuncu için `Needs.propose` ile istenir (isteği karşılar, sonra `Dp.proposeStatus`). Yeni istek türü mevcut `Loop` yatırımı ya da `Diplomacy` maddesidir. Statüyü düşüren her yeni kod önce `Needs.mark` ile sebep yazar; sebepsiz ayrılık hatadır (testi var). İstenen şeyin bedeli `Needs.costTxt` ile imzadan önce yazılır; reddetmeye ceza eklenmez. Ölçüm: `tools/measure-needs.cjs`, commit mesajında `[muhtac]`.
+- V0.12.1 üçüncü güç merkezi (`CW.Pole`: `sim/pole.js` doğuş ve sönme, `poleact.js` hamleler, `polepath.js` dört yol; `TUNE.pole`, `s.pole`): ülke listesi yazılmaz, koşullar yalnız `Po.check` içindedir, aynı anda en çok bir tane. Gereken komşu güveni ekonomik ağırlıkla azalır (`Po.circle`). Blokuna giren ülke `Po.near`, dünya payındaki ağırlığı `Victory.wt(c, s)`, karşı teklifin bedeli `Influence.counterCost(c, s)`. Bir ülke merkez ya da adaysa (`Po.holds`) `CW.Partner` ona eşitlik ve önderlik sormaz.
+- V0.12.1 makine bağı (`CW.Mach`, `sim/machine.js`, `TUNE.mach`, `s.mach`): ortağın fabrikalarındaki Sovyet, ABD ve güç merkezi payı. Yavaş değişir; ihtiyaca `Needs` kalemi olarak, oylara `Mach.votes` ile girer.
+- V0.12.1 geç dönem konuları (`CW.Era`, `sim/era.js`, `TUNE.era`, `s.era`): beş konu `X.TOPICS` içinde duruma göre doğar, ülke ve yıl yazılmaz. Konu masadayken rutin dosya bekler (`X.holds`, `Events.busy` okur); yeni konu eklenirse yıllık dosya sayısı yeniden ölçülür. Gecikmeli sonuç `s.era.w` içinde durur.
 
 ## İç siyaset, liderler ve toplum
 
@@ -76,6 +82,8 @@ Her sistemin değişmez kuralları, konuya göre. Bir sistemi değiştirmeden ö
 - V0.11.6 devir özeti `Heritage.handover` ve `Heritage.says` yalnız okur; `s.devir` ekran gösterilince silinir. Karar ya da ceza eklenmez.
 - V0.8.8 Prezidyum hırsları (`sim/ambition.js`), Çin kararları (`sim/chinaai.js`), 1991 sonrası olaylar (`sim/post91.js`) ve Batı'daki tarihsel liderler (`Leaders.DEMHIST`) rastgelelik kullanmaz: zamanlama tohuma bağlı sabit aydır. Kişisel hedefin sadakat etkisi `Politics.charLoyalty` içinde adlandırılmış bileşendir.
 - V0.12 ölüm ihtimali yalnız `Politics.deathOdds` ile hesaplanır (`TUNE.age`); dosyada yazan sayı aynı işlevden gelir.
+- V0.12.1 yaşam standardı göstergeleri (`CW.Living`, `sim/living.js`) yalnız okur: oyunun hesapladığı sayılardan türer, durumu ve başka hesabı değiştirmez. Raf ve hizmet ölçüleri `CW.Welfare` ile aynı kaynaktan gelir.
+- V0.12.1 lider hedefinde "barış": savaş gerçekten bitince ya da Sovyet katılımı kesilince sayılır; açık ateşkes masası sayılmaz. Hedef türü en çok 10'dur (testi var); büyük ulusal iş ayrı tür değil, `uzay` türünün seçeneğidir.
 
 ## Savaş, toprak ve harita
 
@@ -91,6 +99,7 @@ Her sistemin değişmez kuralları, konuya göre. Bir sistemi değiştirmeden ö
 - V0.11 ülke adları ekran kartında çizilir (`ui/mapglyph.js` harf dokusu, `mapgl.js` harf tamponu): 2D canvas'a harf harf yazı eklenmez, tampon yalnız sahiplik ya da ad değişince kurulur. Ticaret hattı yalnız `live` ve bozulmamış maddeden, from/to arasında (`MapLogic.flows`); uzaktan en çok 12.
 - V0.11 harita boştayken çizim yapmaz; ay geçişinde yalnız renk ve gerekiyorsa el değiştiren toprağın adı yenilenir. Harita değişince `tests/ui-harita.py` koşulur; kare hızı GitHub'da ölçülmez. V0.11.1'de kullanıcının bilgisayarında "Harita hız testi" ile ölçüldü: adlar açık ortalama 60, en yavaş 59; adlar kapalı 60 ve 60 kare/sn (1140×788, AMD Radeon Graphics, D3D11); hedef 55/45. Harita çizimi değişirse bu değerlerle karşılaştırılır.
 - Devletlerarası sınır savaşı bir devleti haritadan silemez; tam ilhak yalnızca ilhak hedefli savaşta.
+- V0.12.1 kriz anlaşmasının savaşı `s.flags.dealWar` içindedir. `Military.oldDeal` yalnız V0.12.0 öncesi kayıtta, onarım adımında bir kez çalışır; karşılıklı birden çok savaş varsa dokunmaz.
 
 ## KGB, kurallar ve otomasyon
 

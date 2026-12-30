@@ -1,23 +1,72 @@
-node tests/run-tests.cjs --ad V0.12.1 --parca 1/3
-node tests/run-tests.cjs --ad V0.12.1 --parca 2/3
-node tests/run-tests.cjs --ad V0.12.1 --parca 3/3
-node tests/run-tests.cjs --quick --parca 1/8
-node tests/run-tests.cjs --quick --parca 2/8
-node tests/run-tests.cjs --quick --parca 3/8
-node tests/run-tests.cjs --quick --parca 4/8
-node tests/run-tests.cjs --quick --parca 5/8
-node tests/run-tests.cjs --quick --parca 6/8
-node tests/run-tests.cjs --quick --parca 7/8
-node tests/run-tests.cjs --quick --parca 8/8
-node tools/measure-v0121.cjs donem 3
-KOK=../once node tools/measure-v0121.cjs donem 3
-node tools/measure-v0121.cjs donem 5
-KOK=../once node tools/measure-v0121.cjs donem 5
-node tools/measure-v0121.cjs donem 7
-KOK=../once node tools/measure-v0121.cjs donem 7
-node tools/measure-v0121.cjs donem 11
-KOK=../once node tools/measure-v0121.cjs donem 11
-node tools/measure-v0121.cjs donem 21
-KOK=../once node tools/measure-v0121.cjs donem 21
-node tools/measure-v0121.cjs donem 33
-KOK=../once node tools/measure-v0121.cjs donem 33
+node tests/run-tests.cjs --ad "V0.12.1 geç"
+node tools/measure-v0121.cjs kutup 3 pasif
+node tools/measure-v0121.cjs kutup 3 topla
+node tools/measure-v0121.cjs sistem 3 merkezy
+node tools/measure-v0121.cjs sistem 3 merkez0y
+node tools/measure-v0121.cjs sistem 3 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 3 reformy
+node tools/measure-v0121.cjs kutup 5 pasif
+node tools/measure-v0121.cjs kutup 5 topla
+node tools/measure-v0121.cjs sistem 5 merkezy
+node tools/measure-v0121.cjs sistem 5 merkez0y
+node tools/measure-v0121.cjs sistem 5 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 5 reformy
+node tools/measure-v0121.cjs kutup 7 pasif
+node tools/measure-v0121.cjs kutup 7 topla
+node tools/measure-v0121.cjs sistem 7 merkezy
+node tools/measure-v0121.cjs sistem 7 merkez0y
+node tools/measure-v0121.cjs sistem 7 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 7 reformy
+node tools/measure-v0121.cjs kutup 11 pasif
+node tools/measure-v0121.cjs kutup 11 topla
+node tools/measure-v0121.cjs sistem 11 merkezy
+node tools/measure-v0121.cjs sistem 11 merkez0y
+node tools/measure-v0121.cjs sistem 11 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 11 reformy
+node tools/measure-v0121.cjs kutup 21 pasif
+node tools/measure-v0121.cjs kutup 21 topla
+node tools/measure-v0121.cjs sistem 21 merkezy
+node tools/measure-v0121.cjs sistem 21 merkez0y
+node tools/measure-v0121.cjs sistem 21 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 21 reformy
+node tools/measure-v0121.cjs kutup 33 pasif
+node tools/measure-v0121.cjs kutup 33 topla
+node tools/measure-v0121.cjs sistem 33 merkezy
+node tools/measure-v0121.cjs sistem 33 merkez0y
+node tools/measure-v0121.cjs sistem 33 reformy
+KOK=../once node tools/measure-v0121.cjs sistem 33 reformy
+node tools/measure-v0121.cjs yol 3 share
+node tools/measure-v0121.cjs yol 3 race
+node tools/measure-v0121.cjs yol 3 us
+node tools/measure-v0121.cjs yol 3 split
+node tools/measure-v0121.cjs yol 5 share
+node tools/measure-v0121.cjs yol 5 race
+node tools/measure-v0121.cjs yol 5 us
+node tools/measure-v0121.cjs yol 5 split
+node tools/measure-v0121.cjs yol 7 share
+node tools/measure-v0121.cjs yol 7 race
+node tools/measure-v0121.cjs yol 7 us
+node tools/measure-v0121.cjs yol 7 split
+node tools/measure-v0121.cjs yol 11 share
+node tools/measure-v0121.cjs yol 11 race
+node tools/measure-v0121.cjs yol 11 us
+node tools/measure-v0121.cjs yol 11 split
+node tools/measure-v0121.cjs yol 21 share
+node tools/measure-v0121.cjs yol 21 race
+node tools/measure-v0121.cjs yol 21 us
+node tools/measure-v0121.cjs yol 21 split
+node tools/measure-v012.cjs uzun 1979 7 pasif
+node tools/measure-v012.cjs uzun 1979 7 baris
+node tools/measure-v012.cjs uzun 1979 11 pasif
+node tools/measure-v012.cjs uzun 1979 11 baris
+node tools/measure-v012.cjs uzun 1992 7 pasif
+node tools/measure-v012.cjs uzun 1992 7 baris
+node tools/measure-v012.cjs uzun 1992 11 pasif
+node tools/measure-v012.cjs uzun 1992 11 baris
+node tools/measure-v012.cjs uzun 2007 7 pasif
+node tools/measure-v012.cjs uzun 2007 7 baris
+node tools/measure-v012.cjs uzun 2007 11 pasif
+node tools/measure-v012.cjs uzun 2007 11 baris
+node tools/measure-v0121.cjs sure 7
+node tools/measure-v0121.cjs sure 11
+node tools/measure-v0121.cjs sure 21
