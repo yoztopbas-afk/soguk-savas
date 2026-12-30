@@ -218,6 +218,7 @@
       '<li>Bugünkü koşullar memnuniyeti <b>' + CW.fmt(B.target) + '</b> düzeyine doğru ' + (Math.abs(dir) < 1 ? 'sabit tutuyor' : dir > 0 ? 'yükseltiyor' : 'düşürüyor') + ' (her ay farkın ~%12\'si kapanır).</li>' +
       '<li>Mevcut politikayla 1 yıl sonra tahmin: <b>' + CW.fmt(y1.sat) + '</b>.</li>' +
       '<li>Protesto düzeyi ' + CW.fmt(s.unrest) + ', devlet kontrolü ' + CW.fmt(s.control) + '. Baskı protestoyu azaltır ama memnuniyeti artırmaz.</li>' + U.moralLine(s) + '</ul></div></div>';
+    if (CW.Living) h += '<h3>Yaşam standardı</h3><table class="small">' + CW.Living.view(s).map(function (x) { return '<tr><td style="width:34%"><b>' + E(x.name) + '</b></td><td>' + U.bar(x.v, 100) + '<span class="' + (x.up === null ? 'muted' : x.up ? 'pos' : 'neg') + '">' + E(x.why) + '</span></td><td class="r">' + x.v + '/100</td></tr>'; }).join('') + '</table>'; // V0.12.1: yalnız okunur
     h += U.societyBlock(s);
     h += '<h3>Memnuniyeti ne belirliyor</h3><table class="fc">' + B.parts.filter(function (x) { return x[2] === 'base' || Math.abs(x[1]) >= 0.05; }).sort(function (a, b) { return a[2] === 'base' ? -1 : b[2] === 'base' ? 1 : Math.abs(b[1]) - Math.abs(a[1]); }).map(function (x) {
       return '<tr title="' + E(HOW[x[2]] || '') + '"><td>' + E(x[0]) + '<div class="hint" style="margin:0">' + E(HOW[x[2]] || '') + '</div></td><td class="r ' + (x[2] === 'base' ? '' : x[1] >= 0 ? 'pos' : 'neg') + '" style="white-space:nowrap">' + (x[2] === 'base' ? CW.fmt(x[1]) : CW.sgn(x[1], 1)) + '</td></tr>';

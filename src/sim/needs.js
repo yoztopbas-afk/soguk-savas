@@ -51,6 +51,7 @@
     if (hot && !a.arms) add('Batı silah satmıyor', t.noArms, 'alt');
     if (!a.buy) add('malına başka alıcı yok', t.noBuy, 'alt');
     if (!a.loan && c.gdp / Math.max(0.1, c.pop) < t.poor) add('başka yerden kredi bulamıyor', t.noLoan, 'alt');
+    if (CW.Mach) { var mk = CW.Mach.need(s, id); if (mk >= 0.5) add('fabrikaları Sovyet makinesiyle çalışıyor', mk, 'mach'); } // V0.12.1
     if (u.trust > 0) add(u.trust >= t.armsUS ? 'ABD ile arası iyi' : 'ABD ile konuşabiliyor', -u.trust * t.usGood, 'open');
     if (Dp.westPacts(s, id).length) add('Batı savunma paktında', CW.UsNeeds && CW.UsNeeds.loose(s, id) ? -t.pact * 0.4 : -t.pact, 'open');
     return P;
@@ -202,7 +203,7 @@
 
   // ---------- Kalma ihtimali ve ayrılma ----------
   N.plants = function (s, id) { return L.list(s).filter(function (i) { return i.id === id && i.st === 'on'; }).length; };
-  N.stay = function (s, id) { var t = T(), r = rec(s, id) || {}, n = N.plants(s, id); return CW.clamp(t.stay + s.rel[id].SU.trust * t.stayTrust + Math.min(3, n) * t.stayPlant + (r.kept ? t.stayKept : 0) - (r.brk ? t.stayBroken : 0) - Math.min(2, r.ask || 0) * t.stayAsk, 0.05, 0.95); };
+  N.stay = function (s, id) { var t = T(), r = rec(s, id) || {}, n = N.plants(s, id); return CW.clamp(t.stay + s.rel[id].SU.trust * t.stayTrust + Math.min(3, n) * t.stayPlant + (r.kept ? t.stayKept : 0) + (CW.Mach ? CW.Mach.bond(s, id) * CW.TUNE.mach.stay : 0) - (r.brk ? t.stayBroken : 0) - Math.min(2, r.ask || 0) * t.stayAsk, 0.05, 0.95); };
   N.stayTxt = function (s, id) { var n = N.plants(s, id); return 'kalma ihtimali %' + CW.fmt(N.stay(s, id) * 100) + ' (' + (n ? n + ' tesisimiz çalışıyor' : 'çalışan tesisimiz yok') + ')'; };
   N.left = function (s, id) { var v = N.val(s, id), t = N.target(s, id); return t < T().off && v > T().off ? Math.ceil((v - T().off) / T().down) : null; };
   var roll = function (s, id) { return (CW.hashStr('kal|' + s.seed + '|' + id + '|' + s.t) >>> 0) % 1000 / 1000; };

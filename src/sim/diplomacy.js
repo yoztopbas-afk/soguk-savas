@@ -1036,7 +1036,7 @@
     if (b.customs) v += 4 + 4 * need; if (b.clearing) v += 2 + 8 * need - (CW.isMember(s, 'BW', xid) ? 5 : 0); if (b.bank) v += 4 + 6 * need; if (b.devfund) v += 8 * need; if (b.science) v += 3; if (b.culture) v += 1;
     if (b.cartel) v += 15;
     var lead = o.leader;
-    if (lead === 'SU') v += CW.orient(s, xid) * 22 + s.rel[xid].SU.trust / 6;
+    if (lead === 'SU') v += CW.orient(s, xid) * 22 + s.rel[xid].SU.trust / 6 + (CW.Mach ? CW.Mach.bond(s, xid) * CW.TUNE.mach.org : 0);
     if (lead === 'USA') v += -CW.orient(s, xid) * 22 + s.rel[xid].USA.trust / 6;
     if (b.defense) {
       v += (lead === 'SU' ? s.rel[xid].USA.threat : lead ? s.rel[xid].SU.threat : 10) / 3;
@@ -1120,7 +1120,7 @@
     var m = Dp.membership(s, oid, xid), rule = Dp.orgRule(s, oid, xid) || Dp.joinVeto(s, oid, xid); if (!m.canJoin || rule) return { v: -100, parts: [], accept: false, blocked: true, why: m.canJoin ? rule : m.reason };
     var need = Dp.need(X), b = o.ben, sov = Math.max(0, Dp.sov(X) - 0.5);
     if (b.customs) add('Gümrük birliği', 4 + 4 * need); if (b.clearing) { add('Dövizsiz takas', 2 + 8 * need); if (CW.isMember(s, 'BW', xid)) add('Dolar sistemine bağlılık', -5); } if (b.bank) add('Kalkınma bankası', 4 + 6 * need); if (b.devfund) add('Kalkınma fonu', 8 * need); if (b.science) add('Bilim programı', 3); if (b.culture) add('Kültür programı', 1); if (b.cartel) add('Fiyat birliği', 15);
-    if (o.leader === 'SU') { var or = CW.orient(s, xid); add(or >= 0 ? 'Moskova\'ya yakın çizgi' : 'Batı\'ya yakın çizgi', or * 22); add(s.rel[xid].SU.trust >= 0 ? 'Moskova\'ya güven' : 'Moskova\'ya güvensizlik', s.rel[xid].SU.trust / 6); }
+    if (o.leader === 'SU') { var or = CW.orient(s, xid); add(or >= 0 ? 'Moskova\'ya yakın çizgi' : 'Batı\'ya yakın çizgi', or * 22); add(s.rel[xid].SU.trust >= 0 ? 'Moskova\'ya güven' : 'Moskova\'ya güvensizlik', s.rel[xid].SU.trust / 6); if (CW.Mach) add('Fabrikaları Sovyet makinesiyle çalışıyor', CW.Mach.bond(s, xid) * CW.TUNE.mach.org); }
     if (b.defense) { add('Tehdit algısı', s.rel[xid].USA.threat / 3); if (['NATO', 'SEATO', 'CENTO', 'ANZUS'].some(function (k) { return CW.isMember(s, k, xid); })) add('Batı savunma paktı üyeliği', -60); add('Bağımsızlığını koruma isteği', -sov * 55); }
     if (X.suStatus === 'satellite' && o.leader === 'SU') add('Moskova\'ya bağımlılık', 30); if (o.id === 'WARSAW' && ['europe', 'asia'].indexOf(X.region) < 0) add('Bölge dışı', -60);
     var v = CW.sum(P, function (p) { return p[1]; }), ac = v > 3, L = P.slice().sort(function (p, q) { return ac ? q[1] - p[1] : p[1] - q[1]; }).filter(function (p) { return ac ? p[1] > 0 : p[1] < 0; }).slice(0, 2);

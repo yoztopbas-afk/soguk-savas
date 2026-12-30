@@ -108,7 +108,7 @@
     rival: function (s, d) {
       var r = I.fa(s).rival;
       if (d.ev === 'rival_dossier') { var ids = (d.ctx.ids || []).filter(function (id) { return s.countries[id] && s.countries[id].alive; }), left = I.cover(s, ids); if (!left.length) gone(s, d); else if (left.length < ids.length) { d.ctx.ids = left; rewrite(s, d); } return; }
-      var c = s.countries[d.ctx.cid], cost = c ? (d.ev === 'us_rival' ? CW.USStrat.rivalCost(c) : I.counterCost(c)) : 0; if (r.spent + cost > r.cap || !Ev.choose(s, d.id, 0).ok) return;
+      var c = s.countries[d.ctx.cid], cost = c ? (d.ev === 'us_rival' ? CW.USStrat.rivalCost(c) : I.counterCost(c, s)) : 0; if (r.spent + cost > r.cap || !Ev.choose(s, d.id, 0).ok) return;
       gone(s, d); r.spent += cost; s.rules.y.usd = (s.rules.y.usd || 0) + cost; count(s, 'rival', 1); log(s, d.title + ': ' + (c ? c.name + ' için ' : '') + CW.fmt(cost) + ' milyon $');
     },
     rep: function (s, d, o, u) {

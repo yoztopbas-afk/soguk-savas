@@ -10,6 +10,7 @@
   P.diplomacy = function (s) {
     var T = U.tabs('dip', [['list', 'Ülkeler'], ['leaders', 'Lider görüşmeleri'], ['editor', 'Anlaşma masası'], ['orders', 'Emirler'], ['packs', 'Paketler'], ['treaties', 'Anlaşmalar'], ['orgs', 'Kuruluşlar'], ['req', 'Gelen talepler']]), h = T.html;
     if (T.cur === 'list') {
+      if (U.poleBlock) h += U.poleBlock(s); // V0.12.1
       var sort = U.dipSort || 'trust';
       h += '<div class="row small">Sırala: ' + [['trust', 'Güven'], ['econ', 'Ekonomik'], ['threat', 'Tehdit'], ['gdp', 'GSYH']].map(function (x) { return btn(x[1], 'dipSort', { v: x[0] }, null, 'sm ' + (sort === x[0] ? '' : 'sec')); }).join('') + ' <input type="text" id="dipFind" data-c="dipFind" value="' + E(U.dipQ || '') + '" placeholder="Ülke ara" aria-label="Ülke ara (eski adla da bulur)" style="width:140px">' + (U.dipQ ? btn('Temizle', 'dipClear', {}, null, 'sm sec') : '') + '</div>';
       var list = alive(s).filter(function (c) { return s.rel[c.id] && (!U.dipQ || CW.Names.match(s, c.id, U.dipQ)); }).sort(function (a, b) { return sort === 'gdp' ? b.gdp - a.gdp : s.rel[b.id].SU[sort] - s.rel[a.id].SU[sort]; });
@@ -273,6 +274,7 @@
     if (T.cur === 'proj') {
       h += '<div class="card small"><label><input type="checkbox" data-c="sciAuto"' + (s.flags.sciAuto ? ' checked' : '') + '> <b>Bilimler Akademisi\'ne yetki ver</b>: kurum, en fazla 3 proje olacak şekilde uygun projeleri (önce uzay ve teknoloji yarışı) kendisi başlatır; maliyet bütçeden çıkar.</label></div>';
       D.projects.forEach(function (p) {
+        if (p.id === 'ogas' && CW.Grand && s.sci.done.indexOf('ogas') < 0) return; // V0.12.1: Büyük ulusal işler bölümünde
         var act = s.sci.active.filter(function (x) { return x.id === p.id; })[0], done = s.sci.done.indexOf(p.id) >= 0, why = CW.Science.canStart(s, p.id);
         h += '<div class="card ' + (done ? 'good' : '') + '"><div class="row"><b>' + p.name + '</b><span class="sp"></span>' + (done ? '<span class="pill">tamamlandı</span>' : act ? '<span class="pill red">%' + CW.fmt(act.prog * 100) + '</span>' + (CW.Supply.lateTxt(act) ? ' <b class="neg small">' + E(CW.Supply.lateTxt(act)) + '</b>' : '') : '') + '</div><div class="small">' + p.eff + (p.race && !done && s.sci.race[p.race].us === null ? ' <span class="muted">İlk siz olursanız itibar kazanırsınız, ama ABD de uzay araştırmasını hızlandırır (yılda ~+' + CW.fmt(CW.TUNE.sci.usFirst, 2) + ' seviye; yıllar içinde azalır).</span>' : '') + '</div><div class="muted small">Maliyet ' + p.cost + ' mlr ₽ / ' + p.months + ' ay · sanayi hazırlığı ' + p.ind + ' · gereksinim: ' + Object.keys(p.req).map(function (f) { return D.fields[f].name + ' ' + p.req[f]; }).join(', ') + (p.after ? ' · önce: ' + p.after.map(function (x) { return CW.Science.def(x).name; }).join(', ') : '') + '</div>' + (act ? bar(act.prog * 100, 100) + btn('Durdur', 'projCancel', { v: p.id }, null, 'sm sec') : done ? '' : btn('Başlat', 'projStart', { v: p.id }, why, 'sm')) + '</div>';
       });

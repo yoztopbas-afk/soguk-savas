@@ -271,7 +271,7 @@
     }
     if (!s.flags.chinaSuper && c.gdp > s.us.gdp * 0.45 && c.mil > 55) {
       s.flags.chinaSuper = s.t; CW.hist(s, 'Çin bağımsız bir süper güç olarak yükseldi.', 3, 'world');
-      CW.news(s, 'Üçüncü kutup: Çin süper güç statüsüne yükseldi', { su: 'Çin\'in yükselişi sosyalizmin gücünü gösteriyor; ancak Pekin kendi yolunu izliyor.', west: 'Çin\'in yükselişi iki kutuplu düzeni bitiriyor.', nam: 'Çok kutuplu dünya Üçüncü Dünya\'ya yeni seçenekler sunuyor.' }, 3);
+      CW.news(s, 'Çin süper güç statüsüne yükseldi', { su: 'Çin\'in yükselişi sosyalizmin gücünü gösteriyor; ancak Pekin kendi yolunu izliyor.', west: 'Çin\'in yükselişi iki kutuplu düzeni bitiriyor.', nam: 'Çok kutuplu dünya Üçüncü Dünya\'ya yeni seçenekler sunuyor.' }, 3);
     }
     // Çin–Sovyet ayrılığı (koşullu)
     var tr = s.rel.CHN.SU.trust;

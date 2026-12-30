@@ -238,6 +238,7 @@
   I.science = function (s) {
     var Sc = CW.Science; if (!Sc || !CW.DATA.projects) return;
     var avail = CW.DATA.projects.filter(function (p) { return s.sci.done.indexOf(p.id) < 0 && !s.sci.active.some(function (a) { return a.id === p.id; }) && !Sc.canStart(s, p.id); });
+    if (CW.Grand && s.flags.sciAuto && s.sci.active.length < 3 && s.t % 3 === 0 && !CW.Grand.of(s, 'net') && !CW.Grand.check(s, 'net')) { CW.Grand.start(s, 'net'); return; } // V0.12.1: Akademi'nin eskiden tek adımda başlattığı iş
     if (s.flags.sciAuto && s.sci.active.length < 3 && avail.length && s.t % 3 === 0) {
       var pick = avail.sort(function (a, b) { return (a.race ? -1 : 0) - (b.race ? -1 : 0) || a.cost - b.cost; })[0];
       var r = Sc.start(s, pick.id); if (r && r.ok) CW.news(s, 'Bilimler Akademisi yeni bir devlet projesi başlattı: ' + pick.name, null, 1, 'science');
@@ -291,15 +292,15 @@
   I.fa = function (s) { if (!s.fa) s.fa = { rival: { mode: 'ask', cap: 0, spent: 0, year: CW.year(s.t) }, log: [] }; var r = s.fa.rival; if (r.year !== CW.year(s.t)) { r.year = CW.year(s.t); r.spent = 0; } return s.fa; };
   I.strategic = function (s, c) { return c.gdp >= 45 || (c.bases || []).indexOf('SU') >= 0; };
   // V0.11.5: büyük ekonomide bedel büyüklükten yavaş artar (TUNE.rival.costAt üstünde), yoksa hiçbir rezerv yetmez
-  I.counterCost = function (c) { var t = CW.TUNE.rival, g = c.gdp <= t.costAt ? c.gdp : t.costAt * Math.pow(c.gdp / t.costAt, t.costPow); return Math.round(Math.max(60, g * 4)); }; // bedel ülkenin büyüklüğüne bağlıdır; bizim rezervimize değil
+  I.counterCost = function (c, s, raw) { var t = CW.TUNE.rival, g = c.gdp <= t.costAt ? c.gdp : t.costAt * Math.pow(c.gdp / t.costAt, t.costPow); return Math.round(Math.max(60, g * 4) * (s && !raw && CW.Pole && CW.Pole.costK ? CW.Pole.costK(s) : 1)); }; // V0.12.1: s verilince önderliği paylaşmanın indirimi de sayılır // bedel ülkenin büyüklüğüne bağlıdır; bizim rezervimize değil
   // V0.10.2: aynı ülkeye tekrarlanan teklifin etkisi azalır, yıllar içinde toparlanır. c.flags.ctr = { v: son tekliflerin ağırlığı, t }
   I.ctrNow = function (s, c) { var x = c.flags && c.flags.ctr; return x ? x.v * Math.exp(-(s.t - x.t) / CW.TUNE.rival.ctrMonths) : 0; };
   I.ctrMult = function (s, c) { return 1 / (1 + CW.TUNE.rival.ctrK * I.ctrNow(s, c)); };
   // Ortaklığın kopacağı güven eşiğine uzaklık (eşikler diplomacy.js aylık adımındakiyle aynı: müttefik −10, ortak −25) ve gerçek kaybetme riski
   I.margin = function (s, c) { var r = s.rel[c.id]; return (r ? r.SU.trust : 0) + (c.suStatus === 'econ' || c.suStatus === 'strategic' ? 25 : 10); };
-  I.atRisk = function (s, c) { var r = s.rel[c.id]; if (r && CW.Surge && CW.Surge.atRisk(s, c.id)) return true; return !!r && I.margin(s, c) < CW.TUNE.rival.riskMargin && r.USA.trust > r.SU.trust; };
+  I.atRisk = function (s, c) { var r = s.rel[c.id]; if (r && (CW.Surge && CW.Surge.atRisk(s, c.id) || CW.Pole && CW.Pole.risk(s, c.id))) return true; return !!r && I.margin(s, c) < CW.TUNE.rival.riskMargin && r.USA.trust > r.SU.trust; };
   // Bakanlığa önerilen yıllık yetki: rutin ortakların karşı teklif bedellerine göre
-  I.faCap = function (s, all) { var tot = CW.sum(Object.values(s.countries).filter(function (c) { return c.alive && s.rel[c.id] && ['econ', 'strategic', 'ally', 'dependent'].indexOf(c.suStatus) >= 0 && (all || !I.strategic(s, c)); }), I.counterCost); return Math.max(300, Math.round(tot * CW.TUNE.rival.capShare / 100) * 100); };
+  I.faCap = function (s, all) { var tot = CW.sum(Object.values(s.countries).filter(function (c) { return c.alive && s.rel[c.id] && ['econ', 'strategic', 'ally', 'dependent'].indexOf(c.suStatus) >= 0 && (all || !I.strategic(s, c)); }), function (c) { return I.counterCost(c, s); }); return Math.max(300, Math.round(tot * CW.TUNE.rival.capShare / 100) * 100); };
   // V0.12: son iki yılda Washington'ın tekliflerini karşılamak için gereken para. s.fa.rival.need: { t0: ilk kayıt, l: [[ay, milyon $]] }
   I.needAdd = function (s, v) { if (!v) return; var r = I.fa(s).rival, n = r.need || (r.need = { t0: s.t, l: [] }), T = CW.TUNE.rules; n.l = n.l.filter(function (x) { return s.t - x[0] < T.need; }); n.l.push([s.t, Math.round(v)]); };
   // Yıllık ihtiyaç: iki yılın ortalaması, ama tek seferde gelen en büyük ihtiyaçtan az değil. Kayıt yoksa null (yalnız okur)
@@ -319,21 +320,21 @@
     return { t: 'Karşıla ve yıllık sınırı ' + CW.fmt(X) + ' milyon $\'a çıkar', now: 'Bu dosya için ' + CW.fmt(cost) + ' milyon $ ödenir; güven ve bağımlılık artar.', later: 'Bakanlık bundan sonra bu sınıra kadar size sormadan karşılar. Sınırı Dosyalar ekranından düşürebilirsiniz.', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz'; }, eff: function (s2) { var q = I.fa(s2).rival; q.cap = X; q.spent += cost; eff(s2); } };
   };
   I.counter = function (s, c, by) {
-    var cost = I.counterCost(c); if (s.econ.reserves < cost) return false;
+    var cost = I.counterCost(c, s); if (s.econ.reserves < cost) return false;
     var k = I.ctrMult(s, c);
     s.econ.reserves -= cost; c.aidSU = (c.aidSU || 0) + cost / 1000 * 1.2;
     s.rel[c.id].SU.trust = CW.clamp(s.rel[c.id].SU.trust + 14 * k, -100, 100); c.dep = Math.min(100, (c.dep || 0) + 8 * k);
     CW.remember(s, c.id, 'SU', 'aid', CW.round(10 * k, 1), 'Sovyet karşı teklifi'); I.ctrHit(s, c); if (by) { I.fa(s).rival.spent += cost; }
     return true;
   };
-  I.ctrHit = function (s, c) { c.flags = c.flags || {}; c.flags.ctr = { v: CW.round(I.ctrNow(s, c) + 1, 3), t: s.t }; if (CW.USStrat && CW.USStrat.answered) CW.USStrat.answered(s, c.id); };
+  I.ctrHit = function (s, c) { c.flags = c.flags || {}; c.flags.ctr = { v: CW.round(I.ctrNow(s, c) + 1, 3), t: s.t }; if (CW.USStrat && CW.USStrat.answered) CW.USStrat.answered(s, c.id); if (CW.Pole) CW.Pole.answered(s, c.id); };
   I.letGo = function (s, c) { s.rel[c.id].SU.trust = CW.clamp(s.rel[c.id].SU.trust - 4, -100, 100); };
   I.faLog = function (s, txt) { var f = I.fa(s); f.log.unshift({ t: s.t, txt: txt }); if (f.log.length > 24) f.log.length = 24; };
   I.routine = function (s, ids) {
     var f = I.fa(s), r = f.rival, done = [], left = [];
     ids.forEach(function (id) {
       var c = s.countries[id]; if (!c) return;
-      if (r.mode === 'auto' && r.spent + I.counterCost(c) <= r.cap && I.counter(s, c, true)) done.push(c.name);
+      if (r.mode === 'auto' && r.spent + I.counterCost(c, s) <= r.cap && I.counter(s, c, true)) done.push(c.name);
       else { I.letGo(s, c); left.push(c.name); }
     });
     if (done.length || left.length) {
@@ -345,10 +346,10 @@
   };
   // V0.11.5: yıllık sınıra sığanlar: önce kaybedilme riski olan, sonra ucuz olan. Kural zaten açıksa fa0 doğrudur. İkisi de yalnız okur
   I.fa0 = function (s) { var r = s.fa && s.fa.rival; return !!(r && r.mode === 'auto' && r.all); };
-  I.fit = function (s, ids, cap) { var r = s.fa && s.fa.rival, left = Math.min(cap - (r && r.year === CW.year(s.t) ? r.spent : 0), s.econ.reserves), C = function (id) { return s.countries[id]; }; return ids.slice().sort(function (a, b) { return I.atRisk(s, C(b)) - I.atRisk(s, C(a)) || I.counterCost(C(a)) - I.counterCost(C(b)) || (a < b ? -1 : 1); }).filter(function (id) { var v = I.counterCost(C(id)); if (v > left) return false; left -= v; return true; }); };
+  I.fit = function (s, ids, cap) { var r = s.fa && s.fa.rival, left = Math.min(cap - (r && r.year === CW.year(s.t) ? r.spent : 0), s.econ.reserves), C = function (id) { return s.countries[id]; }; return ids.slice().sort(function (a, b) { return I.atRisk(s, C(b)) - I.atRisk(s, C(a)) || I.counterCost(C(a), s) - I.counterCost(C(b), s) || (a < b ? -1 : 1); }).filter(function (id) { var v = I.counterCost(C(id), s); if (v > left) return false; left -= v; return true; }); };
   // V0.11.1: kalıcı kural (r.all) — yıllık sınıra kadar her ortağa karşı teklif; sınırı aşanlar döner ve oyuncuya sorulur
   I.cover = function (s, ids) {
-    var r = I.fa(s).rival, done = [], v0 = r.spent, left = ids.filter(function (id) { var c = s.countries[id]; if (r.spent + I.counterCost(c) <= r.cap && I.counter(s, c, true)) { done.push(c.name); return false; } return true; });
+    var r = I.fa(s).rival, done = [], v0 = r.spent, left = ids.filter(function (id) { var c = s.countries[id]; if (r.spent + I.counterCost(c, s) <= r.cap && I.counter(s, c, true)) { done.push(c.name); return false; } return true; });
     if (done.length) { I.faLog(s, 'Kuralla karşı teklif: ' + done.join(', ') + ' (' + CW.fmt(r.spent - v0) + ' milyon $).'); CW.Rules.count(s, 'rival', done.length); s.rules.y.usd = (s.rules.y.usd || 0) + r.spent - v0; }
     return left;
   };
@@ -357,7 +358,7 @@
     var r = I.fa(s).rival;
     var all = (r.pending || []).concat(ids).filter(function (id, i, a) { return a.indexOf(id) === i && s.countries[id] && s.countries[id].alive; });
     var strat = all.filter(function (id) { return I.strategic(s, s.countries[id]); }), rout = all.filter(function (id) { return strat.indexOf(id) < 0; });
-    r.pending = []; I.needAdd(s, CW.sum(ids.filter(function (id) { return s.countries[id] && s.countries[id].alive; }), function (id) { return I.counterCost(s.countries[id]); }));
+    r.pending = []; I.needAdd(s, CW.sum(ids.filter(function (id) { return s.countries[id] && s.countries[id].alive; }), function (id) { return I.counterCost(s.countries[id], s); }));
     if (r.mode === 'auto' && r.all) strat = I.cover(s, all);
     else if (r.mode === 'ask') strat = strat.concat(rout); else I.routine(s, rout);
     if (!strat.length) return;
@@ -379,24 +380,27 @@
   var def = function (d) { CW.Events.DEFS[d.id] = d; };
   def({ id: 'rival_offer', cat: 'diplomacy', critical: false, repeat: true, title: 'Washington ortağımıza göz dikti',
     cond: function () { return false; }, // yalnızca nüfuz modülü kuyruğa alır
-    text: function (s, x) { var c = s.countries[x.cid], r = s.rel[x.cid]; if (!c || !r) return 'Ortaklık tehlikede.'; return I.over(s, I.counterCost(c)) + c.name + ' ile ortaklığımız (' + CW.World.statusName(c.suStatus) + ') tehlikede. ABD ekonomik yardım ve siyasi işbirliği teklif ediyor; ' + CW.ek(c.name, 'in') + ' Washington\'a güveni ' + CW.fmt(r.USA.trust) + ', bize ' + CW.fmt(r.SU.trust) + '. Ortaklığın zayıflaması ticari ayrıcalıklarımızı, pazar ve hammadde payımızı riske atar. Geçerli anlaşmalar kendi şartlarına göre sürer.'; },
+    text: function (s, x) { var c = s.countries[x.cid], r = s.rel[x.cid]; if (!c || !r) return 'Ortaklık tehlikede.'; return I.over(s, I.counterCost(c, s)) + c.name + ' ile ortaklığımız (' + CW.World.statusName(c.suStatus) + ') tehlikede. ABD ekonomik yardım ve siyasi işbirliği teklif ediyor; ' + CW.ek(c.name, 'in') + ' Washington\'a güveni ' + CW.fmt(r.USA.trust) + ', bize ' + CW.fmt(r.SU.trust) + '. Ortaklığın zayıflaması ticari ayrıcalıklarımızı, pazar ve hammadde payımızı riske atar. Geçerli anlaşmalar kendi şartlarına göre sürer.'; },
     opts: function (s, x) {
-      var c = s.countries[x.cid], cost = I.counterCost(c), up = I.raiseOpt(s, cost, function (s2) { I.counter(s2, c, false); });
+      var c = s.countries[x.cid], cost = I.counterCost(c, s), up = I.raiseOpt(s, cost, function (s2) { I.counter(s2, c, false); });
       return (up ? [up] : []).concat([
         { t: 'Karşı teklif: kalkınma yardımı ve kredi (' + cost + ' milyon $)', ok: function (s2) { return s2.econ.reserves >= cost ? null : 'Yetersiz döviz'; }, eff: function (s2) { I.counter(s2, c, false); } },
         { t: 'Baskı: ticaret ayrıcalıklarını kesmekle tehdit et', eff: function (s2) { if (CW.chance(s2, 0.25 + (c.dep || 0) / 200)) { s2.rel[c.id].SU.trust = CW.clamp(s2.rel[c.id].SU.trust + 4, -100, 100); CW.remember(s2, c.id, 'SU', 'threat', -6, 'Moskova\'nın ticaret baskısı'); } else { c.flags.stDropOk = false; if (CW.Needs) CW.Needs.mark(s2, c, 'ticareti kesme tehdidimiz'); c.suStatus = 'none'; CW.remember(s2, c.id, 'SU', 'threat', -14, 'Moskova\'nın ticaret baskısı'); } } },
         { t: 'Bırak: zorlamayalım', eff: function (s2) { s2.rel[c.id].SU.trust = CW.clamp(s2.rel[c.id].SU.trust - 4, -100, 100); } }
       ]);
     } });
+  // V0.12.1: teklifin sahibi Washington ya da üçüncü güç merkezi; ikisi tek dosyada birleşir
+  I.who = function (s, ids) { var P = CW.Pole, C = P && P.cur(s), po = C ? ids.filter(function (id) { return P.risk(s, id); }) : [], n = C ? P.name(s, C.id) : '', all = po.length > 0 && po.length === ids.length; return { po: po, name: n, all: all, txt: all ? n : po.length ? 'Washington ve ' + n : 'Washington' }; };
   var names = function (s, ids) { return ids.map(function (id) { return s.countries[id] && s.countries[id].name; }).filter(Boolean); };
   def({ id: 'rival_dossier', cat: 'diplomacy', critical: false, repeat: true, title: 'Dışişleri raporu: Washington ortaklarımıza teklif sundu',
+    titleFn: function (s, x) { var W = I.who(s, x.ids || []); return 'Dışişleri raporu: ' + W.txt + ' ortaklarımıza teklif sundu'; },
     cond: function () { return false; },
     text: function (s, x) {
       var ids = (x.ids || []).filter(function (id) { return s.countries[id] && s.countries[id].alive; });
       var st = ids.filter(function (id) { return I.strategic(s, s.countries[id]); }), ro = ids.filter(function (id) { return st.indexOf(id) < 0; });
-      var tot = ids.reduce(function (a, id) { return a + I.counterCost(s.countries[id]); }, 0);
+      var tot = ids.reduce(function (a, id) { return a + I.counterCost(s.countries[id], s); }, 0);
       var rk = ids.filter(function (id) { return I.atRisk(s, s.countries[id]); }), tired = ids.filter(function (id) { return I.ctrMult(s, s.countries[id]) < 0.75; });
-      return I.over(s, tot) + 'Washington son dönemde ' + ids.length + ' ortağımıza ekonomik yardım ve siyasi işbirliği teklifi sundu. ' +
+      var W = I.who(s, ids); return I.over(s, tot) + (W.po.length && !W.all ? CW.ek(W.name, 'in') + ' teklifiyle gitmek üzere olan: ' + names(s, W.po).join(', ') + '. ' : '') + W.txt + ' son dönemde ' + ids.length + ' ortağımıza ekonomik yardım ve siyasi işbirliği teklifi sundu. ' +
         (rk.length ? 'Gerçekten kaybedilebilecek olanlar: ' + names(s, rk).join(', ') + '. ' : 'Hiçbiri kopma noktasında değil; cevapsız kalırsak güven biraz azalır. ') +
         (CW.Surge && ids.some(function (id) { return CW.Surge.atRisk(s, id); }) ? 'Bu, hızlı yakınlaşmamıza karşı başlatılan atağın parçası: karşılık vermediğimiz riskli ülke altı ay sonra bir basamak uzaklaşır. ' : '') +
         (st.length ? 'Stratejik önemde: ' + names(s, st).join(', ') + '; bunların kaybı ticaret anlaşmalarını ve bölgedeki konumumuzu sarsar. ' : '') +
@@ -407,8 +411,8 @@
     opts: function (s, x) {
       var ids = (x.ids || []).filter(function (id) { return s.countries[id] && s.countries[id].alive; });
       var st = ids.filter(function (id) { return I.strategic(s, s.countries[id]); }), ro = ids.filter(function (id) { return st.indexOf(id) < 0; });
-      var tot = ids.reduce(function (a, id) { return a + I.counterCost(s.countries[id]); }, 0);
-      var cap = I.faDef(s), sum = function (L) { return CW.sum(L, function (id) { return I.counterCost(s.countries[id]); }); }, rk = ids.filter(function (id) { return I.atRisk(s, s.countries[id]); }), rkC = sum(rk);
+      var tot = ids.reduce(function (a, id) { return a + I.counterCost(s.countries[id], s); }, 0);
+      var cap = I.faDef(s), sum = function (L) { return CW.sum(L, function (id) { return I.counterCost(s.countries[id], s); }); }, rk = ids.filter(function (id) { return I.atRisk(s, s.countries[id]); }), rkC = sum(rk);
       var o = [], after = 'Karşılık gören Washington aynı teklifi yinelemez, başka bir yöntem dener. Aynı ülkeye yeni teklifin etkisi birkaç yıl azalır.';
       if (rk.length && rk.length < ids.length) o.push({ t: 'Yalnız kaybedilme riski olanlara karşı teklif (' + rk.length + ' ülke, ' + CW.fmt(rkC) + ' milyon $)', now: names(s, rk).join(', ') + ': güven ve bağımlılık artar. Ötekilerde güven biraz azalır.', later: after, ok: function (s2) { return s2.econ.reserves >= rkC ? null : 'Yetersiz döviz'; }, eff: function (s2) { ids.forEach(function (id) { if (rk.indexOf(id) >= 0) I.counter(s2, s2.countries[id], false); else I.letGo(s2, s2.countries[id]); }); } });
       o.push({ t: 'Hepsine karşı teklif (' + CW.fmt(tot) + ' milyon $)', now: 'Hepsinde güven ve bağımlılık artar.', later: after, ok: function (s2) { return s2.econ.reserves >= tot ? null : 'Yetersiz döviz'; }, eff: function (s2) { ids.forEach(function (id) { I.counter(s2, s2.countries[id], false); }); } });

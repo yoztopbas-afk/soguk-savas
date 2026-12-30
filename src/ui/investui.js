@@ -91,10 +91,20 @@ h += U.tradeCountry(s, c);
     }).join('') + '</div>';
   };
   H.needFix = function (el) { var a = el.dataset.v.split(':'); U.res(CW.Supply.apply(U.s, a[0], a[1])); };
+  // V0.12.1: büyük ulusal işler; aşamaların bedeli, süresi ve sonucu başlamadan yazar
+  U.grandBlock = function (s) {
+    var G = CW.Grand; return '<h3>Büyük ulusal işler</h3><div class="small muted">Para biterse iş durur, biten aşamalar kalır. Aynı anda süren her iş ötekilerin bedelini %' + CW.fmt(CW.TUNE.grand.crowd * 100) + ' artırır.</div>' + G.KEYS.map(function (k) {
+      var v = G.view(s, k), rows = v.stages.map(function (x, i) { return '<tr><td>' + (i + 1) + '. <b>' + E(x.n) + '</b><br><span class="muted">' + E(x.g.charAt(0).toLocaleUpperCase('tr') + x.g.slice(1)) + '</span></td><td class="r" style="white-space:nowrap">' + (x.st === 'ok' ? '<span class="pos">bitti</span>' + (x.t ? '<br>' + date(x.t) : '') : (x.st === 'on' ? '<b>sürüyor</b>, bitiş ' + date(v.end) + '<br>' : '') + E(L.rub(x.rub)) + (x.usd ? ' + ' + E(L.usd(x.usd)) : '') + '<br>' + x.months + ' ay') + '</td></tr>'; }).join('');
+      var act = v.done ? '<span class="pill">tamamlandı</span>' : v.run ? (v.hold ? '<b class="neg">durdu: ' + E(v.hold) + '</b> ' : '') + U.btn('Durdur', 'grandStop', { v: k }, null, 'sm sec') : U.btn(v.n || v.w ? 'Sürdür' : 'Başlat', 'grandGo', { v: k, f: 0 }, v.block, 'sm') + ' ' + U.btn('Hızlı yürüt (bedel +%' + CW.fmt((CW.TUNE.grand.fastCost - 1) * 100) + ', süre −%' + CW.fmt((1 - CW.TUNE.grand.fastTime) * 100) + ')', 'grandGo', { v: k, f: 1 }, v.block, 'sm sec');
+      return '<details class="card"' + (v.run ? ' open' : '') + '><summary><b>' + E(v.name) + '</b> <span class="muted small">' + v.n + '/' + v.all + ' aşama' + (v.run ? ', sürüyor' : '') + '</span></summary><div class="small">' + E(v.why) + '</div><table class="small">' + rows + '</table>' + (v.block && !v.done && !v.run ? '<div class="small neg">' + E(v.block) + '.</div>' : '') + '<div class="row">' + act + '</div></details>';
+    }).join('');
+  };
+  H.grandGo = function (el) { U.res(CW.Grand.start(U.s, el.dataset.v, +el.dataset.f)); };
+  H.grandStop = function (el) { U.res(CW.Grand.pause(U.s, el.dataset.v)); };
   // Ekonomi ekranının Yatırımlar sekmesi
   U.investTab = function (s) {
     var A = L.list(s), run = L.running(s), on = A.filter(function (i) { return i.st === 'on'; }), gone = A.filter(function (i) { return i.st === 'gone'; }).slice(-8).reverse(), h = (s.loop && s.loop.last ? '<div class="card small"><b>Tesislerimiz ' + s.loop.last.y + ' yılında kazandırdı:</b> ' + E(L.yearTxt(s.loop.last)) + '.</div>' : '') + U.supplyBlock(s) + U.tradeTable(s);
-    h += U.offerBlock(s); if (run.length) h += '<h3>Süren inşaatlar</h3>' + table(s, run);
+    h += U.grandBlock(s) + U.offerBlock(s); if (run.length) h += '<h3>Süren inşaatlar</h3>' + table(s, run);
     h += '<h3>Yurt içi yatırım seçenekleri</h3>' + note(s) + L.options(s).map(function (k) { return opt(s, k); }).join('');
     h += '<p class="small muted">Yurt dışı yatırım için haritada ülkeye tıklayıp Yatırım sekmesini açın. Ekonomik bağlar haritasında bu sekme doğrudan gelir.</p>';
     if (on.length) h += '<h3>Çalışan tesisler (' + on.length + ')</h3>' + U.plantBlock(s) + table(s, on.slice(-40).reverse());

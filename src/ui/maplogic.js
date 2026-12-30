@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var L = CW.MapLogic = {};
-  L.RES = { petrol: ['Petrol ve gaz', '#20262B'], demir: ['Kömür ve demir', '#6B5A4E'], metal: ['Metaller', '#1F6F8B'], uran: ['Uranyum', '#5D7A3E'], tahil: ['Tahıl', '#6E6A45'] };
+  L.RES = { petrol: ['Petrol ve gaz', '#20262B'], demir: ['Kömür ve demir', '#6B5A4E'], metal: ['Metaller', '#1F6F8B'], uran: ['Uranyum', '#5D7A3E'], tahil: ['Tahıl', '#6E6A45'], is: ['Büyük ulusal iş', '#7A1218'] };
   var region = function (id) { if (!L._r) { L._r = {}; (CW.REGIONS || []).forEach(function (r) { L._r[r.id] = r; }); } return L._r[id]; };
   L.region = region;
   var live = function (s, id) { var c = s.countries[id]; return !!(c && c.alive !== false && c.terr.length); };
@@ -106,7 +106,7 @@
   // Seçim yokken yakınlığa (k, 1 = bütün dünya) göre en çok kaç hat
   L.FLOW0 = 12;
   L.flowCap = function (k) { return k <= 1.5 ? L.FLOW0 : Math.round(L.FLOW0 * Math.pow(k / 1.5, 1.5)); };
-  L.sites = function (s) { var y = CW.year(s.t); return (CW.PRODUCTION || []).filter(function (p) { return p.ok && p.yil <= y; }); };
+  L.sites = function (s) { var y = CW.year(s.t); return (CW.PRODUCTION || []).filter(function (p) { return p.ok && p.yil <= y; }).concat(CW.Grand ? CW.Grand.places(s).map(function (g) { return { k: 'is', n: g.name + ', ' + g.n + '/' + g.all + ' aşama bitti', terr: g.at, lon: CW.Grand.AT[g.k][0], lat: CW.Grand.AT[g.k][1], ok: true, buyuk: true }; }) : []); };
   L.sitesText = function (s, t) { return L.sites(s).filter(function (p) { return p.terr === t; }).map(function (p) { return p.n + ' (' + L.RES[p.k][0].toLocaleLowerCase('tr') + ')'; }).join(', '); };
 
   // ---------- Bölge satırı ----------

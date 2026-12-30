@@ -219,7 +219,7 @@
     var same = U._lastSide === U.sideCur.id + JSON.stringify(U.sideCur.args), sc = $('sbody').scrollTop;
     var r = f(s, U.sideCur.args);
     var hid = U.sideCur.id === 'country' || U.sideCur.id === 'colony' ? (U.sideCur.id === 'country' ? U.sideCur.args.id : (s.colonies[U.sideCur.args.id] || {}).owner) : U.sideCur.id === 'ussr' ? 'SU' : null;
-    if (hid && CW.FLAG) { var cc = s.countries[hid]; $('stitle').innerHTML = '<span class="shflag">' + CW.FLAG.svg(s, hid, 54, 36) + '</span><span class="shtxt"><span class="shname">' + E(r.title) + '</span><span class="shsub">' + E(hid === 'SU' ? 'Doğu Bloku · ' + CW.Politics.regime(s) : CW.MapColor.BLOC_NAMES[CW.MapColor.bloc(s, hid)] || '') + '</span></span>'; $('side').classList.add('flaghead'); }
+    if (hid && CW.FLAG) { var cc = s.countries[hid]; $('stitle').innerHTML = '<span class="shflag">' + CW.FLAG.svg(s, hid, 54, 36) + '</span><span class="shtxt"><span class="shname">' + E(r.title) + '</span><span class="shsub">' + E(hid === 'SU' ? 'Doğu Bloku · ' + CW.Politics.regime(s) : CW.MapColor.blocName(s, CW.MapColor.bloc(s, hid)) || '') + '</span></span>'; $('side').classList.add('flaghead'); }
     else { $('stitle').textContent = r.title; $('side').classList.remove('flaghead'); }
     $('sbody').innerHTML = r.html; CW.ICON.hydrate($('sbody'));
     $('sbody').scrollTop = same ? sc : 0; U._lastSide = U.sideCur.id + JSON.stringify(U.sideCur.args);

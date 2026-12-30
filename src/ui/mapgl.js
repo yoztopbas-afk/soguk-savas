@@ -257,6 +257,7 @@
     if (k === 'demir') { cx.moveTo(x - 6 * u, y + 4 * u); cx.lineTo(x - 3.5 * u, y - 4 * u); cx.lineTo(x + 3.5 * u, y - 4 * u); cx.lineTo(x + 6 * u, y + 4 * u); }
     if (k === 'metal') for (i = 0; i < 6; i++) cx.lineTo(x + Math.cos(i * PI / 3) * 6 * u, y + Math.sin(i * PI / 3) * 6 * u);
     if (k === 'uran') for (i = 0; i < 3; i++) { var a = i * TAU / 3 - PI / 2; cx.moveTo(x, y); cx.arc(x, y, 6.5 * u, a - 0.5, a + 0.5); cx.lineTo(x, y); }
+    if (k === 'is') { cx.rect(x - 5.5 * u, y - u, 4 * u, 6 * u); cx.rect(x - 1.5 * u, y - 6 * u, 4 * u, 11 * u); cx.rect(x + 2.5 * u, y - 3 * u, 3 * u, 8 * u); }
     if (k === 'tahil') for (i = -1; i < 2; i++) { cx.moveTo(x + 1.4 * u, y + i * 4 * u); cx.ellipse(x - 1.6 * u, y + i * 4 * u, 3 * u, 1.6 * u, 0.6, 0, TAU); cx.moveTo(x + 4.8 * u, y + i * 4 * u); cx.ellipse(x + 1.8 * u, y + i * 4 * u, 3 * u, 1.6 * u, -0.6, 0, TAU); }
     cx.fill();
   };

@@ -207,12 +207,12 @@
     var c = s.countries.CHN; if (!c || !c.alive) return;
     var tr = s.rel.CHN.SU.trust, yr = CW.year(s.t);
     // Bağımsızlık eğilimi: Çin, gücü arttıkça eşit ortaklık ister. Vesayetçi tutum güveni aşındırır.
-    var eq = s.flags.chinaEqual ? 1 : 0;
+    var eq = s.flags.chinaEqual || CW.Pole && CW.Pole.has(s, 'CHN') && CW.Pole.cur(s).eq ? 1 : 0; // V0.12.1: eşit önder olan Çin'e vesayet tutumu sürmez
     if (yr >= 1956 && !s.flags.sinoSplit && s.t % 6 === 0 && !eq && c.gdp > 320) CW.remember(s, 'CHN', 'SU', 'snub', -1.5, 'Moskova\'nın "ağabey" tutumu');
     // Kutup: ayrılık olduysa ya da Çin güçlüyse kendi nüfuz alanını kurar
     var pole = s.flags.sinoSplit || (c.gdp > s.econ.gdp * 2.4 && tr < 20);
     if (pole && !s.flags.chinaPole) { s.flags.chinaPole = s.t; CW.hist(s, 'Çin kendi nüfuz alanını kurmaya başladı.', 2, 'world'); CW.news(s, 'Pekin Üçüncü Dünya\'da kendi ittifak ağını kuruyor', { su: 'Çin yönetiminin bölücü tutumu antiemperyalist cepheyi zayıflatıyor.', west: 'Komünist dünyada ikinci merkez: Pekin.', nam: 'Pekin kalkınma yardımı ve "dayanışma" teklif ediyor.' }, 2, 'world'); }
-    if (s.flags.chinaPole && s.t % 4 === 0) {
+    if (s.flags.chinaPole && s.t % 4 === 0 && !(CW.Pole && CW.Pole.has(s, 'CHN'))) { // V0.12.1: güç merkezi olan Çin'in hamleleri sim/poleact.js'tedir
       var cand = Object.values(s.countries).filter(function (x) { return x.alive && x.id !== 'CHN' && x.id !== 'USA' && x.suStatus !== 'satellite' && !x.flags.chinaAligned && (x.region === 'asia' || x.region === 'africa') && x.left > 0.25 && CW.orient(s, x.id) > -0.4; });
       if (cand.length && CW.chance(s, 0.35)) {
         var x = CW.pick(s, cand); x.flags.chinaAligned = s.t; x.aidCN = (x.aidCN || 0) + 1;

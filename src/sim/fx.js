@@ -185,13 +185,13 @@
   FX.zoneOk = function (s, id) { var c = s.countries[id]; return !!(c && c.alive && HOST[c.suStatus] && s.rel[id] && s.rel[id].SU.trust > 0); };
   // Biten projelerin yıllık katkısı (economy.js okur; durumu değiştirmez)
   FX.yields = function (s) {
-    var o = { exp: 0, goods: 0 }; ((s.fx && s.fx.built) || []).forEach(function (b) { if (b.k === 'zone' && !FX.zoneOk(s, b.id)) return; var y = FX.bigYield(b.k, b.cost), m = CW.Plant ? CW.Plant.mult(s, b) : 1; o.exp += y.exp * m; o.goods += y.goods * m; }); return o;
+    var o = { exp: 0, goods: 0 }; ((s.fx && s.fx.built) || []).forEach(function (b) { if (b.k === 'zone' && !FX.zoneOk(s, b.id)) return; var y = FX.bigYield(b.k, b.cost), m = (CW.Plant ? CW.Plant.mult(s, b) : 1) * (b.dim || 1); o.exp += y.exp * m; o.goods += y.goods * m; }); return o;
   };
   FX.bigName = function (s, k, id) { return k === 'zone' && s.countries[id] ? s.countries[id].name + ': sanayi bölgesi' : FX.BIG[k].name; };
   // Oyuncuya gösterilen satır: bedel, süre, getiri, risk
   FX.bigInfo = function (s, k, id) {
-    var B = FX.BIG[k], cost = FX.bigCost(s, k, id), y = FX.bigYield(k, cost), t = T(), sp = B.kind !== 'zone' ? FX.supplier(s) : null;
-    var gain = k === 'pipe' ? 'Avrupa enerji pazarımız %30 büyür; satışın ' + CW.ek('%' + CW.fmt(t.contract * 100), 'si') + ' uzun vadeli sözleşmeye bağlanır ve petrol fiyatı düşünce gelir daha yavaş azalır.' : 'Bitince her yıl ' + CW.fmt(y.exp) + ' milyon $ petrole bağlı olmayan döviz ve raflara ' + CW.fmt(y.goods, 1) + ' milyar ₽ mal getirir' + (k === 'zone' ? '; ev sahibi ülkenin ekonomisi büyür.' : '.');
+    var B = FX.BIG[k], cost = FX.bigCost(s, k, id), y = FX.bigYield(k, cost), t = T(), kd = CW.Loop && (k === 'chem' || k === 'auto') ? CW.Loop.kinDim(s, k) : 1, sp = B.kind !== 'zone' ? FX.supplier(s) : null;
+    y.exp *= kd; y.goods *= kd; var gain = k === 'pipe' ? 'Avrupa enerji pazarımız %30 büyür; satışın ' + CW.ek('%' + CW.fmt(t.contract * 100), 'si') + ' uzun vadeli sözleşmeye bağlanır ve petrol fiyatı düşünce gelir daha yavaş azalır.' : 'Bitince her yıl ' + CW.fmt(y.exp) + ' milyon $ petrole bağlı olmayan döviz ve raflara ' + CW.fmt(y.goods, 1) + ' milyar ₽ mal getirir' + (k === 'zone' ? '; ev sahibi ülkenin ekonomisi büyür.' : k === 'chem' ? '. Batıdan hazır tesis: döviz ister, hasadı artırmaz.' : k === 'auto' ? '. Batı lisanslı tesis: döviz ister, bölge seçilmez.' : '.') + (kd < 1 ? ' Yurt içinde aynı işi yapan fabrikamız olduğu için kazancı %' + CW.fmt((1 - kd) * 100) + ' az.' : '');
     var risk = k === 'zone' ? 'Ülke Moskova\'dan uzaklaşırsa gelir kesilir, güven çökerse bölgeye el konur.' : 'Batı ihracat yasağı koyar ya da gerilim 80\'i aşarsa inşaat durur; ' + t.bigWait + ' ay duran proje iptal olur ve ödenen para yanar.';
     return { k: k, id: id || null, name: FX.bigName(s, k, id), cost: cost, adv: Math.round(cost * t.bigAdvance), months: B.months, gain: gain, risk: risk + ' Maliyet aşımı olabilir.', sup: sp, why: FX.bigCheck(s, k, id) };
   };
@@ -201,7 +201,7 @@
     var i = FX.bigInfo(s, k, id), f = FX.init(s);
     if (k === 'pipe') { var r = CW.Economy.startProgram(s, 'pipeline'); if (!r.ok) return r; s.econ.programs.forEach(function (p) { if (p.id === 'pipeline') p.left = Math.min(p.left, i.months); }); }
     s.econ.reserves -= i.adv;
-    f.projects = (f.projects || []).concat([{ k: k, id: id || i.sup, cost: i.cost, left: i.months, per: (i.cost - i.adv) / i.months, t: s.t }]); f.tot.big = (f.tot.big || 0) + i.adv;
+    f.projects = (f.projects || []).concat([{ k: k, id: id || i.sup, cost: i.cost, left: i.months, per: (i.cost - i.adv) / i.months, t: s.t }]); if (CW.Loop && (k === 'chem' || k === 'auto')) { var kd = CW.Loop.kinDim(s, k); if (kd < 1) f.projects[f.projects.length - 1].dim = kd; } f.tot.big = (f.tot.big || 0) + i.adv;
     if (k === 'zone') CW.remember(s, id, 'SU', 'aid', 5, 'Sovyet sanayi bölgesi'); else if (s.rel[i.sup]) { s.rel[i.sup].SU.econ = Math.min(100, s.rel[i.sup].SU.econ + 4); CW.remember(s, i.sup, 'SU', 'treaty', 2, 'Büyük sanayi siparişi'); }
     CW.hist(s, i.name + (k === 'zone' ? ' kuruluyor.' : ' için ' + CW.ek(CW.cname(s, i.sup), 'e') + ' sipariş verildi.'), 2, 'economy');
     return CW.ok(i.name + ' başladı: ' + CW.fmt(i.adv) + ' milyon $ peşin, kalanı ' + i.months + ' ayda taksitle.');
@@ -227,10 +227,10 @@
     s.econ.reserves -= p.per; f.tot.big = (f.tot.big || 0) + p.per; p.left--;
     if (p.k === 'zone' && !fc) FX.invest(s, s.countries[p.id], p.per, 0.9);
     if (p.left > 0) return;
-    p.left = 0; f.built = (f.built || []).concat([{ k: p.k, id: p.id, t: s.t, cost: p.cost }]);
+    p.left = 0; f.built = (f.built || []).concat([{ k: p.k, id: p.id, t: s.t, cost: p.cost }]); if (p.dim) f.built[f.built.length - 1].dim = p.dim;
     if (FX.BIG[p.k].kind === 'plant') s.econ.tfp = (s.econ.tfp || 1) * 1.004;
     if (fc || p.k === 'pipe') return; // boru hattının bitişini program kendisi duyurur
-    var y = FX.bigYield(p.k, p.cost); CW.note(s, 'economy', nm + ' üretime geçti', 'Her yıl ' + CW.fmt(y.exp) + ' milyon $ döviz ve ' + CW.fmt(y.goods, 1) + ' milyar ₽ mal getirecek.', 'economy', true); CW.hist(s, nm + ' üretime geçti.', 2, 'economy');
+    var y = FX.bigYield(p.k, p.cost); if (p.dim) { y.exp *= p.dim; y.goods *= p.dim; } CW.note(s, 'economy', nm + ' üretime geçti', 'Her yıl ' + CW.fmt(y.exp) + ' milyon $ döviz ve ' + CW.fmt(y.goods, 1) + ' milyar ₽ mal getirecek.', 'economy', true); CW.hist(s, nm + ' üretime geçti.', 2, 'economy');
   };
   // Biten sanayi bölgelerinde kamulaştırma riski (Moskova'ya güven çökmüşse)
   FX.builtMonth = function (s) {

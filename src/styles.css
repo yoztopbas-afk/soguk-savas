@@ -120,6 +120,7 @@ h4{font-size:13px;margin:10px 0 4px}
 #legend{position:absolute;left:8px;bottom:8px;background:var(--paper);border:1px solid var(--line);padding:5px 8px;font-size:11px;max-width:400px}
 #legend .lrows{display:grid;grid-template-columns:auto auto;gap:0 12px}
 #legend .row{flex-wrap:nowrap;white-space:nowrap}
+#legend .lrows .row{white-space:normal;line-height:1.25}
 #legend .row.wrap{flex-wrap:wrap}
 #legend.min .lrows,#legend.min .muted,#legend.min .grad,#legend.min .row{display:none}
 #legend .lh{cursor:pointer}
@@ -239,6 +240,7 @@ tr.click{cursor:pointer}tr.click:hover{background:var(--paper3)}
 .btn.sm{padding:2px 7px;font-size:11.5px}
 .bar{height:7px;background:var(--paper2);border:1px solid var(--line2);position:relative}
 .bar>i{position:absolute;left:0;top:0;bottom:0;background:var(--red)}
+.blocbar{display:flex;height:14px;border:1px solid var(--line2);margin:6px 0}.blocbar>i{display:block;height:100%}.blockey{display:flex;flex-wrap:wrap;gap:4px 14px}.blockey i{display:inline-block;width:10px;height:10px;margin-right:4px;border:1px solid var(--line2)}.polepath{border-top:1px solid var(--line2);padding:6px 0}
 .bar.gold>i{background:#6B6467}.bar.slate>i{background:var(--anth3)}
 .why{font-size:12px;margin:4px 0 0;padding:0;list-style:none}
 .why li{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line2);padding:1px 0}

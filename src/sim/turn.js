@@ -39,7 +39,7 @@
     s.t++; s.day = 1; s._rep = s._rep || [];
     var steps = [
       ['Dünya ekonomisi', CW.World.world], ['Sovyet ekonomisi', CW.Economy.month], ['Beş yıllık plan', function (x) { if (CW.Plan) CW.Plan.month(x); }], ['İç siyaset', CW.Politics.month], ['Prezidyum hırsları', function (x) { if (CW.Ambition) CW.Ambition.month(x); }], ['Prezidyum ittifakları', function (x) { if (CW.Alliance) CW.Alliance.month(x); }], ['Moskova\'nın çizgisi', function (x) { if (CW.Line) CW.Line.month(x); if (CW.Heritage) CW.Heritage.month(x); if (CW.LeadGoal) CW.LeadGoal.month(x); }], ['Bilim', CW.Science.month],
-      ['ABD', CW.US.month], ['Ülkeler', CW.World.countries], ['Üçüncü ülkeler', CW.World.thirdParties], ['Liderler', CW.Leaders.month], ['Lider diplomasisi', function (x) { if (CW.Statesmanship) CW.Statesmanship.month(x); }], ['Nüfuz', CW.Influence.month], ['Dünyada iç siyaset', function (x) { if (CW.Polity) CW.Polity.month(x); }], ['Rejimler ve geçişler', function (x) { if (CW.Regime) CW.Regime.month(x); }], ['Birlik', CW.Empire.month], ['Rakipler', CW.Rivals.month], ['Geç dönem', CW.Late.month], ['Büyük aktörler', CW.Powers.month], ['ABD iç siyaseti', CW.USPol.month], ['Nükleer denge', CW.Nuke.month], ['Ekonomik katmanlar', CW.Real.month], ['Sömürgeler', CW.World.colonies], ['Savaşlar', CW.Military.month],
+      ['ABD', CW.US.month], ['Ülkeler', CW.World.countries], ['Üçüncü ülkeler', CW.World.thirdParties], ['Liderler', CW.Leaders.month], ['Lider diplomasisi', function (x) { if (CW.Statesmanship) CW.Statesmanship.month(x); }], ['Nüfuz', CW.Influence.month], ['Dünyada iç siyaset', function (x) { if (CW.Polity) CW.Polity.month(x); }], ['Rejimler ve geçişler', function (x) { if (CW.Regime) CW.Regime.month(x); }], ['Birlik', CW.Empire.month], ['Rakipler', CW.Rivals.month], ['Geç dönem', CW.Late.month], ['Dönemin konuları', function (x) { if (CW.Era) CW.Era.month(x); }], ['Büyük aktörler', CW.Powers.month], ['ABD iç siyaseti', CW.USPol.month], ['Nükleer denge', CW.Nuke.month], ['Ekonomik katmanlar', CW.Real.month], ['Sömürgeler', CW.World.colonies], ['Savaşlar', CW.Military.month],
       ['Anlaşmalar', CW.Diplomacy.monthTreaties], ['Kuruluşlar', CW.Diplomacy.monthOrgs], ['İlişki ağı', function (x) { if (CW.Ties) CW.Ties.month(x); }], ['Tarih kancaları', function (x) { if (CW.Hooks) CW.Hooks.month(x); }], ['Ülke hedefleri', function (x) { if (CW.Goals) CW.Goals.month(x); }], ['Ülke kararları', CW.Diplomacy.countryAI], ['İlişkiler', function (x) { CW.World.updateAllRelations(x, false); }],
       ['Talepler', CW.Diplomacy.requests], ['Bilinen dünya', function (x) { if (CW.Know) CW.Know.month(x); }], ['KGB ve yabancı servisler', function (x) { if (CW.KGB) CW.KGB.month(x); }], ['Bölgesel güçler', function (x) { if (CW.Region) CW.Region.month(x); if (CW.Rivalry) CW.Rivalry.month(x); if (CW.Reclaim) CW.Reclaim.month(x); }], ['Toprak', function (x) { if (CW.Land) CW.Land.month(x); }], ['Kuruluş gündemleri', function (x) { if (CW.Orgs) CW.Orgs.month(x); }], ['Bakanlar ve iç rekabet', function (x) { if (CW.Ministers) CW.Ministers.month(x); }], ['İstihbarat', CW.Intel.month], ['Kültür', CW.Culture.month], ['Kapasite', CW.Cap.month], ['Kararların sonuçları', function (x) { if (CW.Conseq) CW.Conseq.month(x); }], ['Blok içi krizler', function (x) { if (CW.Partner) CW.Partner.month(x); if (CW.Bloc) CW.Bloc.month(x); if (CW.Partner) CW.Partner.open(x); }], ['Olaylar', CW.Events.month]
     ];
@@ -47,13 +47,14 @@
     for (var i = 0; i < steps.length; i++) { if (s.phase !== 'play') break; steps[i][1](s); if (CW.Guard) CW.Guard.step(s, steps[i][0]); }
     if (s.phase === 'play') {
       if (CW.Names) CW.Names.month(s); // V0.12: yönetim değişince değişen ülke adları
-      CW.Military.oldDeal(s); // V0.12: eski kayıtta kriz anlaşmasının savaşa uygulanmamış sözü
       if (CW.Routine) CW.Routine.month(s); // V0.10: devredilen rutin dosyalar
       CW.Economy.computeBudget(s);
       if (CW.FX) { CW.FX.month(s); CW.FX.projectsMonth(s); }
       if (CW.HomeInv) CW.HomeInv.month(s); // V0.11.3
       if (CW.Loop) CW.Loop.month(s); // V0.11.1 // V0.9.7: rapor ve istatistik bakanlık harcamasından sonra
       if (CW.Needs) CW.Needs.month(s); // V0.11.2: kim kime muhtaç
+      if (CW.Mach) CW.Mach.month(s); // V0.12.1: makine bağımlılığı
+      if (CW.Pole) CW.Pole.month(s); // V0.12.1: üçüncü güç merkezi
       if (CW.UsNeeds) CW.UsNeeds.month(s); // V0.11.2: ABD tarafında aynı kural
       if (CW.Orders) CW.Orders.month(s); // V0.11.1: yakınlaşma emirleri
       T.snapshot(s); T.report(s); s._rep = []; T.headline(s); T.endgame(s);
@@ -517,7 +518,9 @@
     } },
     { id: 23, ver: '0.11.4', why: 'Küçülme hedefli bitmiş planların sonuç yazısı', fn: function (s) { if (CW.Plan) CW.Plan.markShrunk(s); } },
     { id: 24, ver: '0.11.4', why: 'Yakınlaşma takibi olmayan kayıtta bugünkü durum başlangıç sayılır', fn: function (s) { if (CW.Surge) CW.Surge.init(s); } },
-    { id: 25, ver: '0.12', why: 'Bağımsız olmuş ülkeler sömürge adını taşıyordu. Yalnız ad değişir', fn: function (s, fixed) { var A = CW.Names ? CW.Names.sync(s) : []; if (A.length && fixed) fixed.push('Yeni adını alan ülke: ' + A.map(function (x) { return x[1] + ' → ' + x[2]; }).join(', ')); } }
+    { id: 25, ver: '0.12', why: 'Bağımsız olmuş ülkeler sömürge adını taşıyordu. Yalnız ad değişir', fn: function (s, fixed) { var A = CW.Names ? CW.Names.sync(s) : []; if (A.length && fixed) fixed.push('Yeni adını alan ülke: ' + A.map(function (x) { return x[1] + ' → ' + x[2]; }).join(', ')); } },
+    { id: 26, ver: '0.12.1', why: 'Kriz anlaşmasına rağmen süren ABD savaşı (V0.12.0 öncesi kayıt)', fn: function (s) { if ((s.mig || 0) < 25) CW.Military.oldDeal(s); } },
+    { id: 27, ver: '0.12.1', why: 'Süren tek adımlı bilgisayar ağı projesi aşamalı işe geçer', fn: function (s) { if (CW.Grand) CW.Grand.fromOld(s); } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

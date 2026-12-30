@@ -75,6 +75,35 @@
       armFrom: 40, armAdd: 1, armMax: 3, armK: 2.5, loseAt: 0.45, // armK: kaybeden tarafa verilen silahın cephedeki etkisi; loseAt: bu payın altındaki taraf kaybediyor sayılır
       // iç savaşta rakibe karşı silah desteği: en çok silah ve ikmal, birlik göndermez
     },
+    pole: { // V0.12.1: üçüncü güç merkezi (sim/pole.js, poleact.js, polepath.js) — KALİBRASYON
+      pow: 0.6, sov: 0.6, fol: 25, folMin: 3, folEco: 10, folMin0: 8, freeEU: 0.6, /* ekonomisi küçük süper gücün iki katı olan ülkede güven eşiği folEco puan düşer, folMin0'ın altına inmez; topluluğun Washington'dan kopmuş ekonomi payı */ // süper güçlerden küçüğüne oranla güç puanı; egemenlik (toplulukta uyum); ona güvenen ülke sayılacak güven ve en az sayısı
+      keep: 0.8, warn: 12, fade: 60, // süren güç merkezinde eşiklerin gevşemesi; doğuştan önceki haber (ay); koşulsuz geçince sönen süre (ay)
+      join: 100, hit: 34, risk: 60, answer: 45, cool: 0.4, // yakınlığın kendi blokuna geçiş eşiği; tutan hamlenin payı; "kaybedilebilir" sayılan yakınlık; karşı teklifin geri aldığı; aylık kendiliğinden sönme
+      aid: 0.002, carry: 12, step: 4, upkeep: 0.25, fadeAl: 3, off: 50, orgMin: 4, // yıllık bütçe (ekonomisinin payı, ABD yardım bütçesiyle aynı ölçek), birikebilecek ay, hamle aralığı (ay), bloktaki ülkenin yıllık gideri (teklif bedelinin payı), parasız kalınca aylık gevşeme, ayrılma eşiği, kuruluş için ülke
+      base: 0.42, need: 0.3, trust: 0.3, region: 0.12, hold: 0.35, plant: 0.05, dep: 0.15, mach: 0.25, usHold: 0.5, axP: 0.06, // hamlenin tutma ihtimali
+      pull: 3, leave: 8, wtAl: 0.4, axAt: 15, usNear: 8, // tutan teklifin ve geçişin güven bedeli; onun blokundaki ortağın dünya payımızdaki ağırlığı; eksen eşiği; Washington'a ihtiyacı azaltması
+      slumpAt: 0.08, slumpLen: 36, slumpGap: 72, slumpG: 0.002, slumpP: 0.12, machPush: 0.08, // iç sorun: yıllık ihtimal, süre, en az ara (ay), aylık büyüme kaybı, hamleye etkisi; ucuz makinenin pay kazancı
+      shareP: 0.12, shareGrow: 0.0012, shareCost: 0.6, shareTrust: 12, sharePres: 4, raceTrust: 10, racePres: 3, raceTens: 4,
+      usTens1: 8, usCalm: 0.05, usTrust: 12, usPole: 10, usRed: 5, usHard: 0.12, usP: 0.15, usBack: 8, usTens: 4,
+      splitTens: 8, splitCalm: 0.13, splitTrust: 14, splitMem: 14, splitBack: 12 // dört yolun kazancı ve bedeli
+    },
+    grand: { // V0.12.1: büyük ulusal işler (sim/grand.js) — KALİBRASYON
+      comp: 3, space: 4.5, minP: 4, crowd: 0.25, fastCost: 1.45, fastTime: 0.7, fxPow: 0.7, maxDebt: 0.9, // koşullar; aynı anda süren her iş için bedel artışı; hızlı yürütme; dövizin ekonomiyle büyümesi; durma sınırı (iç borç / ekonomi)
+      drag: 0.25, floor: 0.2, waste: 0.5, ceil: 0.1, dist: 0.25, // bilgisayar ağının plan yüküne, en düşük yüke, israfa, merkezî sistemin gelir tavanına ve (fazla paradan doğan) mal kuyruğuna etkisi
+      pop: 0.6, kEn: 6, kHv: 6, kIn: 6, trade: 0.25, mach: 0.2, hold: 0.12 // Sibirya'ya gelen nüfus (milyon), eklenen sermaye; ortak pazarın ticarete, makine bağına ve ortağı tutmaya etkisi
+    },
+    era: { // V0.12.1: geç dönemin beş konusu (sim/era.js) — KALİBRASYON
+      from: 4.2, media: 4.8, atom: 3.2, // konuların açıldığı dünya düzeyi: bilgisayar, kitle yayını, nükleer teknoloji (ABD'nin bilim düzeyi)
+      gap: 18, topic: 60, same: 120, hold: 7, // iki konu, aynı konu ve aynı konu+ülke arası (ay); konu masadayken rutin dosyaların beklediği süre
+      strain: 0.45, owe: 4, foe: 40, nukeGdp: 30, air: 0.42, old: 0.45, splitStab: 0.34 // ödeme sıkıntısı, borcun ekonomiye oranı (milyon $ / milyar $), düşmanlık, ekonomi, yayın etkisi, yaşlanma yükü, istikrar eşikleri
+    },
+    living: { trans: 0.6, car: 0.05, carMax: 0.15 }, // V0.12.1: yaşam standardı göstergeleri: ulaşım beklentisi, otomobilin payı (sim/living.js)
+    mach: { // V0.12.1: ortağın fabrikalarındaki makine payı (sim/machine.js) — KALİBRASYON
+      st: { satellite: 0.8, soviet: 0.8, dependent: 0.6, ally: 0.45, strategic: 0.25, econ: 0.1 }, deal: 0.3, plant: 0.1, // Sovyet payını kuran kalemler: statü, ticaret anlaşması, çalışan tesis
+      q: 0.07, qMin: 0.6, qMax: 1.25, tool: 0.04, toolMax: 0.25, // satıcının niteliği: sanayi düzeyi farkı, takım tezgâhı fabrikası
+      usBase: 0.12, usSide: 0.35, usLean: 0.3, poNear: 0.2, poIn: 0.6, own: 1, own0: 0.12, // Amerikan, üçüncü güç ve kendi üretimi
+      rate: 0.12, step: 0.02, from: 0.3, need: 18, stay: 0.15, vote: 0.12, org: 15, show: 0.15 // üç aylık değişim ve sınırı; bağ sayılmaya başlayan pay; ihtiyaca, kalmaya, oylara ve kuruluşlara etkisi
+    },
     needs: { // V0.11.2: kim kime muhtaç (sim/needs.js), 0–100 — KALİBRASYON
       on: 35, off: 25, up: 5, down: 1.5, gap: 6, // muhtaç sayılma ve ihtiyacın bitme eşiği; aylık artış ve azalış; haberden sonra en az ay
       embargo: 25, pressMin: 15, press: 0.6, pressMax: 30, war: 30, rivMin: 30, riv: 0.4, rivMax: 24, noArms: 15, noBuy: 10, noLoan: 8, poor: 2.5, usGood: 0.6, pact: 40,
@@ -106,6 +135,7 @@
       machK: 0.6,           // makine kazancının sermayeye dönüşen payı
       metalOwn: 0.12, metalMax: 0.03,
       depWarn: 0.15,       // tek ülkenin tedarik payı bunu aşarsa uyarılır
+      fert: 0.02, fertMax: 0.05, port: 0.008, portMax: 0.04, toolTfp: 0.003, // V0.12.1: kimya tesisinin hasada, demiryolunun dış ticarete, takım tezgâhının sanayi verimine katkısı
       homeK: 3.2, homeMax: 0.32, /* yurt içi yatırımın ortalama yıllık getirisi bedelin bu payını aşamaz */ same: 0.82, crowd: 14, crowdKnee: 0.02,
       size: 0.03, sizeMin: 60, sizeMax: 1800, carry: 0.08, minCov: 0.25, /* eksik kartının dış önerisi: ülkenin taşıyabileceği en büyük tesis (GSYH payı), kapatması gereken en az pay */ usdShare: 0.35,
       badTerms: 0.6, terms: 0, buy: -15, seize: -40, buyout: 0.6,
@@ -116,7 +146,7 @@
       cutDefense: 0.02, cutAid: 0.65, cutMonths: 60,
       slackKnee: 0.08, slackMax: 0.7, slackEff: 0.06, slackTfp: 0.012, slackTax: 0.7, // para darlığı: halkın elindeki para malın bu kadar altına inince satışlar, vergi ve verimlilik düşer
       hoard: 0.08, hoardGap: 60, hoardKeep: 0.03, // hazine ekonominin bu payını aşınca ve para darsa Maliye Bakanı sorar
-      varPrices: [0.06, 0.03, 0], varPlan: [0.05, 0.03, 0.01, 0], varStag: 0.5, // çeşit ve kalite eksiği: sabit fiyat + merkezî plan rafları en çok ~%86–89 doldurur
+      varPrices: [0.06, 0.03, 0], varPlan: [0.05, 0.03, 0.01, 0], varStag: 0.5, varLeft: 0.35, vary: { ref: 0.0108, cons: 0.25, plant: 0.06, plantMax: 0.2, imp: 0.2, impRef: 0.25, dig: 0.3, min: -0.25, max: 0.6, up: 48, down: 96 }, /* V0.12.1: çabanın çeşit açığına etkisi: kalem ağırlıkları, sınırlar, yerleşme ve gerileme süresi (ay); açığın kapanmayan payı */ // çeşit ve kalite eksiği: sabit fiyat + merkezî plan rafları en çok ~%86–89 doldurur
       wageMonths: 36       // ücret artışı bu süreden sonra kendiliğinden normale döner
     },
     home: { sizeMin: 0.35, sizePop: 25, again: 0.6, wealth: 0.035, trust: 6, natUp: 2, natDown: 2, migNat: 45, vary: 0.012, varMax: 0.03, shock: 1.5, stop: 6, gap: 24, first: 15, minBal: -0.01, maxDebt: 0.4 }, // V0.11.3: iç yatırımın yeri ve önerileri (sim/homeinv.js) — KALİBRASYON
