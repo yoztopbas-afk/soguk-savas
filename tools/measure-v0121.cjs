@@ -2,6 +2,7 @@
 'use strict';
 const R = require('path').resolve(process.env.KOK || require('path').join(__dirname, '..')), CW = require(R + '/tests/load.cjs')(); CW.buildMapIndex(); const AP = require(R + '/tests/autoplay.cjs');
 // AYAR='{"r":0.5,"f":2,"dist":0.25}': bilgisayar ağının ruble ve döviz bedeli çarpanı, öteki alanlar CW.TUNE.grand (ayar denemesi)
+if (process.env.HOLD && CW.TUNE.era) CW.TUNE.era.hold = +process.env.HOLD;
 if (process.env.AYAR && CW.Grand) { const a = JSON.parse(process.env.AYAR); CW.Grand.DEFS.net.stages.forEach(x => { x.r *= a.r || 1; x.f *= a.f || 1; }); Object.keys(a).forEach(k => { if (k !== 'r' && k !== 'f') CW.TUNE.grand[k] = a[k]; }); }
 const M = {}, yaz = o => console.log(JSON.stringify(Object.assign({ surum: process.env.KOK ? 'once' : 'sonra' }, o)));
 // A2: ilk liderin 1953 hedefi ve barış hedefinin savaş sürerken tutup tutmadığı
@@ -57,8 +58,8 @@ M.sistem = (seed, tam) => {
 };
 // D: onyıl başına dosya, gerçek seçim (en az üç açık seçenek) ve önemli olay
 M.donem = seed => {
-  const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), D = {}, seen = new Set(), konu = {}, bak = x => { const y = Math.floor(CW.year(x.t) / 10) * 10, d = D[y] = D[y] || { dosya: 0, secim: 0, olay: 0 }; x.decisions.forEach(q => { if (seen.has(q.id)) return; seen.add(q.id); d.dosya++; if (CW.Events.options(x, q).filter(o => !o.why).length >= 3) d.secim++; if (/^era_/.test(q.ev || '')) { konu[q.ev] = konu[q.ev] || []; konu[q.ev].push(CW.year(x.t) + ' ' + q.ctx.cid); } }); };
-  while (CW.year(s.t) < 2010) if (!ilerle(s, x => { bak(x); AP.autoDecide(CW, x); })) break; s.history.forEach(h => { const y = Math.floor(CW.year(h.t) / 10) * 10; if (h.imp >= 3 && D[y]) D[y].olay++; }); yaz({ tohum: +seed, D, konu, basarisiz: AP.failures.length });
+  const s = CW.newGame({ seed: +seed, leader: 'malenkov' }), D = {}, seen = new Set(), konu = {}, tur = {}, bak = x => { const y = Math.floor(CW.year(x.t) / 10) * 10, d = D[y] = D[y] || { dosya: 0, secim: 0, olay: 0 }; x.decisions.forEach(q => { if (seen.has(q.id)) return; seen.add(q.id); d.dosya++; if (y >= 1980) { const o = tur[y] = tur[y] || {}; o[q.ev || q.kind || q.type] = (o[q.ev || q.kind || q.type] || 0) + 1; } if (CW.Events.options(x, q).filter(o => !o.why).length >= 3) d.secim++; if (/^era_/.test(q.ev || '')) { konu[q.ev] = konu[q.ev] || []; konu[q.ev].push(CW.year(x.t) + ' ' + q.ctx.cid); } }); };
+  while (CW.year(s.t) < 2010) if (!ilerle(s, x => { bak(x); AP.autoDecide(CW, x); })) break; s.history.forEach(h => { const y = Math.floor(CW.year(h.t) / 10) * 10; if (h.imp >= 3 && D[y]) D[y].olay++; }); yaz({ tohum: +seed, D, konu, tur, hold: process.env.HOLD || '', basarisiz: AP.failures.length });
 };
 // Ay ilerletme süresi: eski ve yeni sürüm aynı süreçte, on ikişer ay sırayla
 M.sure = seed => {
