@@ -252,6 +252,33 @@ jobs:
           name: v0121-${{ matrix.no }}-${{ github.sha }}
           path: validation/
           retention-days: 14
+  # V0.12.1: [v0121ui] yazan commit yeni ekranları iki genişlikte açar, görüntülerini saklar
+  v0121ui:
+    if: contains(github.event.head_commit.message, '[v0121ui]')
+    name: v0121ui-${{ matrix.boy }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        boy: ['1366x768', '1920x1080']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Tarayici
+        run: python3 -m pip install playwright && python3 -m playwright install --with-deps chromium
+      - name: Ekranlar
+        shell: bash
+        run: |
+          mkdir -p validation; node tools/build.cjs; set -o pipefail; python3 tests/ui-v0121.py dist/soguk-savas.html ${{ matrix.boy }} validation 2>&1 | tee validation/sonuc.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: v0121-ui-${{ matrix.boy }}-${{ github.sha }}
+          path: validation/
+          retention-days: 14
   # V0.11.2: [muhtac] yazan commit kim kime muhtaç ölçümünü yapar (durum, kalma ihtimali, muhtaç ülke sayısı)
   muhtac:
     if: contains(github.event.head_commit.message, '[muhtac]')

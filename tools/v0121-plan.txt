@@ -33,3 +33,7 @@ node tools/measure-v0121.cjs sistem 33 merkez0
 node tools/measure-v0121.cjs sistem 33 reform
 KOK=../once node tools/measure-v0121.cjs sistem 33 merkez
 KOK=../once node tools/measure-v0121.cjs sistem 33 reform
+node tools/measure-v0121.cjs yol 3 share
+node tools/measure-v0121.cjs yol 5 share
+node tools/measure-v0121.cjs yol 7 share
+node tools/measure-v0121.cjs yol 21 share
