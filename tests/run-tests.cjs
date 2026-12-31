@@ -4401,6 +4401,22 @@ T('V0.11.4 refah: gelir kaleminin çıkabildiği en yüksek puan hesapla aynı v
       const y = CW.Save.deserialize(CW.Save.serialize(h)); if (!y.ok || JSON.stringify(y.state.works) !== JSON.stringify(h.works)) bad.push(k + ' kayıt'); G.DEFS[k].req = r; });
     return { ok: !bad.length, info: bad.slice(0, 6).join('; ') || G.KEYS.length + ' iş × 4 geçiş' };
   });
+  T('V0.12.3 ortak kaybının bedeli: büyük ortak çok, küçük ortak az; bir kez sayılır, yıllar içinde kısmen kapanır, dönen ortak kalanını siler', () => {
+    const M = CW.Mach, s = lp(1504), I = CW.Influence, k = id => { const z = CW.deep(s), c = z.countries[id]; c.suStatus = 'ally'; c.flags.lastSt = 'ally'; z.mach[id] = { su: 0.6, us: 0.05 }; c.suStatus = 'none'; z.rel[id].SU.trust = -40; I.month(z); return z; }; M.month(s);
+    const a = k('IND'), b = k('NPL'), v = z => z.econ.mkt ? z.econ.mkt.a + z.econ.mkt.b : 0, va = v(a), vb = v(b); I.month(a); const iki = v(a); let zirve = 0; for (let i = 0; i < 12; i++) { M.mktMonth(a); zirve = Math.max(zirve, a.econ.mkt.e); } const eff = CW.Economy.effTerms(a).find(x => x[0] === 'mkt')[2], tv = CW.Economy.ceiling(a), k0 = a.econ.mkt; delete a.econ.mkt; const tv0 = CW.Economy.ceiling(a); a.econ.mkt = k0; for (let i = 0; i < 240; i++) M.mktMonth(a);
+    const kalan = v(a) / va; a.countries.IND.suStatus = 'strategic'; I.month(a); const don = a.econ.mkt ? a.econ.mkt.b : 0, tx = M.lossText(Object.assign(CW.deep(s), {}), 'POL');
+    return { ok: va > vb * 5 && Math.abs(iki - va) < 0.01 && eff < 0 && tv < tv0 && kalan > 0.35 && kalan < 0.6 && don < 0.02 && /^Giderse kaybımız: yılda .*makine satışı/.test(tx) && M.lossText(s, 'USA') === null, info: JSON.stringify([va, vb, zirve, kalan, don, tx]) };
+  });
+  T('V0.12.3 rakip zayıf halkaya sık, sıkı bağlı ortağa seyrek gider; ABD ile yakınlaşmak onu zayıflatır ama durdurmaz; bölge anlaşması ticareti korur', () => {
+    const P = CW.Pole, s = kutupta(1505, 'CHN', 1.6), t = CW.TUNE.pole, c = s.countries.EGY; c.suStatus = 'strategic'; CW.Mach.month(s); const w = (g, m, n) => { s.rel.EGY.SU.trust = g; s.mach.EGY = { su: m, us: 0.05 }; s.needs = s.needs || { c: {} }; s.needs.c = s.needs.c || {}; s.needs.c.EGY = Object.assign(s.needs.c.EGY || {}, { v: n }); return P.wait(s, 'EGY'); }, zay = w(0, 0, 0), siki = w(95, 0.9, 90); w(10, 0.1, 5);
+    const p0 = P.p(s, 'EGY'), top = P.parts(s, 'EGY').reduce((a, x) => a + x[1], t.base); P.cur(s).path = 'us'; const p1 = P.p(s, 'EGY');
+    const z = kutupta(1506, 'CHN', 1.6); CW.Mach.month(z); const kom = ['THA', 'MMR', 'LAO', 'IDN'].filter(i => z.countries[i] && z.countries[i].region === P.region(z, P.cur(z)))[0], kur = soft => { const y = CW.deep(z), k = y.countries[kom]; k.suStatus = 'strategic'; k.flags.lastSt = 'strategic'; k.gdp = 100; y.mach[kom] = { su: 0.6, us: 0 }; if (soft) P.setPath(y, 'split'); else CW.Needs.drop(y, k, 'none', 'deneme'); CW.Influence.month(y); return y.econ.mkt ? y.econ.mkt.a + y.econ.mkt.b : 0; }, sert = kur(0), yum = kur(1);
+    return { ok: zay === t.wait0 && siki === t.wait1 && Math.abs(p0 - top) < 0.01 && p1 < p0 && p1 > p0 * 0.5 && sert > 0 && yum < sert * 0.6, info: JSON.stringify([zay, siki, p0, p1, kom, sert, yum]) };
+  });
+  T('V0.12.3 Avrupa Topluluğu iki süper güçten de bağımsızsa merkez olur: Moskova\'nın müttefikleri sayılmaz, stratejik ortakları kısmen sayılır', () => {
+    const P = CW.Pole, s = lp(1507), L = ['FRA', 'BRD', 'ITA', 'BEL', 'NLD']; CW.Diplomacy.foundOrg(s, 'EEC', null, L); s.usn = { c: {} }; Object.values(s.orgs).forEach(o => { if (o.leader === 'USA') o.members = o.members.filter(m => !L.includes(m)); }); const f = st => { s.orgs.EEC.members.forEach(m => { s.countries[m].suStatus = st; }); return P.freeShare(s, 'EEC'); }, yok = f('none'), str = f('strategic'), mut = f('ally');
+    return { ok: yok > str && Math.abs(str - yok * CW.TUNE.pole.euHalf) < 0.01 && mut === 0, info: JSON.stringify([yok, str, mut]) };
+  });
 console.log(results.map(r => r[0].padEnd(6) + ' ' + r[1] + (r[2] ? ' — ' + r[2] : '') + ' (' + r[3] + ' ms)').join('\n'));
 console.log('\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı' + (QUICK ? ' (hızlı set: ' + skipped + ' yavaş test atlandı)' : ''));
 if (!QUICK && !YALNIZ) require('fs').writeFileSync(__dirname + (PARCA.length ? '/parca-' + PARCA[0] + '-results.txt' : '/test-results.txt'), results.map(r => r.join(' | ')).join('\n') + '\nToplam: ' + pass + ' geçti, ' + fail + ' kaldı\n');

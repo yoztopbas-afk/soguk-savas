@@ -1,4 +1,10 @@
-# Durum (STATUS) — V0.12.2
+# Durum (STATUS) — V0.12.3
+
+## V0.12.3 — 31 Aralık 2026
+
+Avrupa Topluluğu'nun güç merkezi dosyası silinmez; makine payı tedarikçinin kimliğiyle tutulur; büyük ulusal işte hız değişince ilerleme korunur. Rakip zayıf halkaya yoğunlaşır, Topluluk ancak iki süper güçten de bağımsızsa merkez olur. Ortak kaybı üretime yansır (`s.econ.mkt`). Ölçümler ve bilinen eksikler: [V0.12.3_CHANGELOG.md](V0.12.3_CHANGELOG.md).
+
+TESTLER
 
 ## V0.12.2 — 31 Aralık 2026 (`main`'de; yayımlandı, [Release v0.12.2](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.12.2))
 

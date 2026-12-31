@@ -48,7 +48,7 @@
   M.sale = function (s, id) { var c = s.countries[id]; return M.out(s, id) ? 0 : c.gdp * M.of(s, id).su * T().sell; };
   M.lose = function (s, id, w0, w1) {
     if (!(w0 > 0) || w0 === w1) return 0; var c = s.countries[id], K = s.econ.mkt || { a: 0, b: 0, e: 0 }, v, f = c.flags || (c.flags = {});
-    if (w1 < w0) { v = M.sale(s, id) * (1 - w1 / w0); if (v < 0.01) return 0; K.a = CW.round(K.a + v * (1 - T().sellKeep), 3); K.b = CW.round(K.b + v * T().sellKeep, 3); f.mktB = CW.round((f.mktB || 0) + v * T().sellKeep, 3); s.econ.mkt = K; return v; }
+    if (w1 < w0) { v = M.sale(s, id) * (1 - w1 / w0) * (f.mktSoft ? CW.TUNE.pole.splitSale : 1); delete f.mktSoft; if (v < 0.01) return 0; K.a = CW.round(K.a + v * (1 - T().sellKeep), 3); K.b = CW.round(K.b + v * T().sellKeep, 3); f.mktB = CW.round((f.mktB || 0) + v * T().sellKeep, 3); s.econ.mkt = K; return v; }
     return 0;
   };
   // Ortak geri dönünce kalıcı kaybın onun payı silinir
