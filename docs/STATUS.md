@@ -1,6 +1,8 @@
 # Durum (STATUS) — V0.12.2
 
-## V0.12.2 — 31 Aralık 2026
+## V0.12.2 — 31 Aralık 2026 (`main`'de; yayımlandı, [Release v0.12.2](https://github.com/yoztopbas-afk/soguk-savas/releases/tag/v0.12.2))
+
+[PR 20](https://github.com/yoztopbas-afk/soguk-savas/pull/20), etiket `v0.12.2` → `15ab75a`. `main` testleri: 697/697, bantlar 21/21 ve 21/21, arayüz 116/116 (koşu [52917891003](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52917891003)). HTML sha256: `1a758d3569e7680c67439a88d1cfd328c29c2af2691cb63994e766f335365dfe`.
 
 Konusu kalmayan dosya bedelsiz kapanır, dosya ekranı çökmez (`sim/stale.js`). Üçüncü güç merkezinin hamle sayısını bütçesi belirler; ülkenin geçişi ihtiyacına ve bağına bakar. Derleme her makinede aynı dosyayı verir, Release'e CI'ın derlediği konur.
 
