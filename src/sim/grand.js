@@ -48,20 +48,37 @@
   };
   G.speed = function (s) { return CW.Cap ? CW.Cap.speed(s) : 1; };
   G.view = function (s, k) {
-    var D = G.DEFS[k], w = G.of(s, k), n = G.lv(s, k), fast = w ? w.fast : 0; return { k: k, name: D.name, why: D.why, n: n, all: D.stages.length, w: w, run: !!(w && w.run), done: G.done(s, k), block: G.check(s, k), hold: w && w.run ? w.hold : null, end: w && w.run ? s.t + Math.max(1, Math.ceil(w.left / G.speed(s))) : null,
-      stages: D.stages.map(function (x, i) { return i < n ? { n: x.n, g: x.g, st: 'ok', t: w && w.d ? w.d[i] : null } : Object.assign(G.quote(s, k, i, fast), { st: w && w.run && i === n ? 'on' : 'next' }); }) };
+    var D = G.DEFS[k], w = G.of(s, k), n = G.lv(s, k), fast = w ? w.fast : 0; return { k: k, name: D.name, why: D.why, n: n, all: D.stages.length, w: w, run: !!(w && w.run), done: G.done(s, k), block: G.check(s, k), fast: fast ? 1 : 0, other: w && !G.done(s, k) ? G.rest(s, k, !fast) : null, hold: w && w.run ? w.hold : null, end: w && w.run ? s.t + Math.max(1, Math.ceil(w.left / G.speed(s))) : null,
+      stages: D.stages.map(function (x, i) { return i < n ? { n: x.n, g: x.g, st: 'ok', t: w && w.d ? w.d[i] : null } : Object.assign(G.quote(s, k, i, fast), { st: w && w.run && i === n ? 'on' : 'next', rest: i === n && w ? G.rest(s, k, fast) : null }); }) };
   };
-  G.check = function (s, k) {
+  // fast ve q (duran aşamanın kalan taksidi) verilmezse son hız ve sıradaki aşama sayılır
+  G.check = function (s, k, fast, q) {
     var D = G.DEFS[k], w = G.of(s, k); if (!D) return 'Böyle bir iş yok'; if (G.done(s, k)) return 'Tamamlandı'; if (w && w.run) return 'Zaten sürüyor'; var r = D.req(s); if (r) return r;
-    return G.stop(s, G.quote(s, k, G.lv(s, k), w && w.fast));
+    if (fast === undefined) fast = w && w.fast; if (q === undefined && w && !w.run) q = G.tempo(s, k, fast); return G.stop(s, q ? { usd: q.perF * q.months, months: q.months } : G.quote(s, k, G.lv(s, k), fast));
   };
   // Para yetmiyorsa nedeni: döviz taksidi, ağır iç borç ya da satılamayan tahvil (iş ancak para basarak sürerdi, raflar boşalırdı). Duran iş, tahvil pazarı taksiti yeniden kaldırınca sürer.
   G.stop = function (s, q, perF, wait) { var e = s.econ, F = e.finance, f = q ? q.usd / q.months : perF || 0; return f > 0 && e.reserves < 300 + (q ? 6 : 2) * f ? 'taksit için döviz yok' : (e.domDebt || 0) > T().maxDebt * e.gdp * e.P ? 'iç borç çok ağır, bütçe kaldırmıyor' : F && (F.forcedEmission > 0 || wait && F.capacity - F.bonds < wait) ? 'devlet tahvili satılamıyor, iş ancak para basarak sürer' : null; };
   var open = function (s, w, k) { var q = G.quote(s, k, w.n, w.fast); w.left = w.months = q.months; w.perR = q.rub / q.months; w.perF = q.usd / q.months; w.hold = null; };
+  // V0.12.3: hız değişince yapılan işin payı korunur; yalnız kalan pay yeni hızın süresi ve bedeliyle hesaplanır. Aşamanın bedeli yeniden biçilmez: ileri geri değiştirmek ne iş ne para kazandırır.
+  var months = function (d, fast) { return Math.round(d.m * (fast ? T().fastTime : 1)); };
+  G.tempo = function (s, k, fast) {
+    var w = G.of(s, k), d = w && G.DEFS[k].stages[w.n]; if (!d || !w.perR || !(w.left > 0)) return null; fast = fast ? 1 : 0; if (fast === (w.fast ? 1 : 0)) return { left: w.left, months: w.months, perR: w.perR, perF: w.perF };
+    var m = months(d, fast), f = fast ? T().fastCost : 1 / T().fastCost, x = w.months / m; return { left: w.left / w.months * m, months: m, perR: w.perR * x * f, perF: w.perF * x * f };
+  };
+  // Süren ya da duran aşamada kalan iş: ay (kapasiteye göre) ve bedel
+  G.rest = function (s, k, fast) { var q = G.tempo(s, k, fast), z = G.speed(s); return q ? { months: Math.max(1, Math.ceil(q.left / z)), rub: q.perR * q.left / z, usd: q.perF * q.left / z, end: s.t + Math.max(1, Math.ceil(q.left / z)) } : null; };
+  var retime = function (s, w, k, fast) { var q = G.tempo(s, k, fast); if (q) { w.left = q.left; w.months = q.months; w.perR = q.perR; w.perF = q.perF; } w.fast = fast ? 1 : 0; };
+  G.setFast = function (s, k, fast) {
+    var w = G.of(s, k); fast = +fast ? 1 : 0; if (!w || G.done(s, k)) return CW.fail('Bu iş sürmüyor'); if ((w.fast ? 1 : 0) === fast) return CW.fail(fast ? 'İş zaten hızlı yürüyor' : 'İş zaten normal hızda');
+    var q = fast && w.run && G.tempo(s, k, fast), why = q && G.stop(s, { usd: q.perF * q.months, months: q.months }); if (why) return CW.fail(why); retime(s, w, k, fast); E.computeBudget(s); var r = G.rest(s, k, fast);
+    return CW.ok(G.DEFS[k].name + (fast ? ' hızlandırıldı' : ' normal hıza geçti') + (r ? '. Süren aşama: ' + (w.run ? 'bitiş ' + CW.dateStr(r.end) : r.months + ' ay kaldı') : '') + '.');
+  };
+  // fast verilmezse son kullanılan hızla sürer
   G.start = function (s, k, fast) {
-    var why = G.check(s, k); if (why) return CW.fail(why); var W = s.works || (s.works = {}), w = W[k] || (W[k] = { n: G.lv(s, k), t0: s.t, paidR: 0, paidF: 0, d: [] }), back = w.left > 0 && !w.run && w.perR;
-    if (fast !== undefined) { if (back && !!w.fast !== !!+fast) back = 0; w.fast = +fast ? 1 : 0; } w.run = 1; w.hold = null; if (!back) open(s, w, k); E.computeBudget(s); CW.hist(s, G.DEFS[k].name + (back || w.n ? ' yeniden başladı.' : ' başladı.'), 2, 'economy');
-    return CW.ok(G.DEFS[k].name + ': "' + G.DEFS[k].stages[w.n].n + '" aşaması başladı. Bitiş: ' + CW.dateStr(s.t + Math.ceil(w.left / G.speed(s))) + '.');
+    var w0 = G.of(s, k), f = fast === undefined || fast === null || isNaN(fast) ? (w0 && w0.fast ? 1 : 0) : +fast ? 1 : 0, back = !!(w0 && !w0.run && w0.left > 0 && w0.perR), q = back && G.tempo(s, k, f), why = G.check(s, k, f, q); if (why) return CW.fail(why);
+    var W = s.works || (s.works = {}), w = W[k] || (W[k] = { n: G.lv(s, k), t0: s.t, paidR: 0, paidF: 0, d: [] }); if (back) retime(s, w, k, f); else w.fast = f;
+    w.run = 1; w.hold = null; if (!back) open(s, w, k); E.computeBudget(s); CW.hist(s, G.DEFS[k].name + (back || w.n ? ' yeniden başladı.' : ' başladı.'), 2, 'economy');
+    return CW.ok(G.DEFS[k].name + ': "' + G.DEFS[k].stages[w.n].n + '" aşaması ' + (back ? 'kaldığı yerden sürüyor' : 'başladı') + '. Bitiş: ' + CW.dateStr(s.t + Math.ceil(w.left / G.speed(s))) + '.');
   };
   G.pause = function (s, k) { var w = G.of(s, k); if (!w || !w.run) return CW.fail('Bu iş sürmüyor'); w.run = 0; w.hold = null; E.computeBudget(s); return CW.ok(G.DEFS[k].name + ' durduruldu. Biten aşamalar ve süren aşamada yapılanlar kalır.'); };
   // Yıllık ruble yükü (Loop.budget içinde)

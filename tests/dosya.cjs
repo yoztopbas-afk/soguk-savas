@@ -56,6 +56,7 @@ module.exports = function (CW, ay, tohum) {
       if (d.kind === 'event') { const f = DEF[ev]; // ham metin: dosya henüz kapanmadan okunursa da hata vermemeli
         ['titleFn', 'text', 'opts', 'defIdx'].forEach(a => { if (typeof f[a] !== 'function') return; try { const r = f[a](z, d.ctx); if (a === 'opts') { if (!r.length) err(ev, ne, 'seçenek yok'); r.forEach(o => { [o.t, o.now, o.later].forEach(t => { if (t != null && kotu(t)) err(ev, ne, 'yazı: ' + t); }); if (o.ok) o.ok(z, d.ctx); }); } else if (a !== 'defIdx' && kotu(r)) err(ev, ne, a + ': ' + r); } catch (e) { err(ev, ne, a + ' ' + e.message); } }); }
       try { L = Ev.options(z, d); L.forEach(o => { if (kotu(o.t)) err(ev, ne, 'yazı: ' + o.t); }); } catch (e) { err(ev, ne, 'options ' + e.message); return; }
+      if (ne === 'olduğu gibi' && !O.hazir && CW.Stale.why(z, d)) err(ev, ne, 'geçerli dosya kapandı: ' + CW.Stale.why(z, d)); // V0.12.3
       if (CW.Stale.why(z, d)) { CW.Stale.sweep(z); if (z.decisions.some(q => q.id === O.id)) err(ev, ne, 'kapanmadı'); }
       else if (etki) L.forEach((o, i) => { if (o.why) return; try { const [y, q] = kur(); const r = Ev.choose(y, q.id, i); if (!r.ok && !r.msg) err(ev, ne, 'cevap ' + i + ' sonuçsuz'); const b = AP.badNumbers(y); if (b.length) err(ev, ne, 'cevap ' + i + ' ' + b[0]); } catch (e) { err(ev, ne, 'cevap ' + i + ' ' + e.message); } });
     });
