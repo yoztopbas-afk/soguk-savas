@@ -1,7 +1,7 @@
 name: V0.10 dogrulama
 on:
   push:
-    branches: [main, v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5', 'v0.11', 'v0.11.1', 'v0.11.2', 'v0.11.2-devam', 'v0.11.3', 'v0.11.4', 'v0.11.5', 'v0.11.6', 'v0.12', 'v0.12.1']
+    branches: [main, v0.10, 'v0.10.1', 'v0.10.2', 'v0.10.3', 'v0.10.3.1', 'v0.10.4', 'v0.10.5', 'v0.11', 'v0.11.1', 'v0.11.2', 'v0.11.2-devam', 'v0.11.3', 'v0.11.4', 'v0.11.5', 'v0.11.6', 'v0.12', 'v0.12.1', 'v0.12.2']
 permissions:
   contents: read
 concurrency:
@@ -67,6 +67,49 @@ jobs:
             validation/
             tests/*results.txt
           retention-days: 14
+  # V0.12.2: yayınlanacak HTML. İki işletim sisteminde derlenir; özetler aynı değilse iş kalır ve yayın yapılmaz. Release'e Linux'ta derlenen dosya konur
+  derle:
+    name: derle-${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Derle
+        run: node tools/build.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: html-${{ matrix.os }}-${{ github.sha }}
+          path: |
+            dist/soguk-savas.html
+            dist/soguk-savas.html.sha256
+          retention-days: 30
+  derle-ayni:
+    name: derle-ayni
+    needs: derle
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: html-ubuntu-latest-${{ github.sha }}
+          path: linux
+      - uses: actions/download-artifact@v4
+        with:
+          name: html-windows-latest-${{ github.sha }}
+          path: windows
+      - name: Ozetler
+        run: |
+          sha256sum linux/soguk-savas.html windows/soguk-savas.html
+          a=$(sha256sum < linux/soguk-savas.html); b=$(sha256sum < windows/soguk-savas.html); test "$a" = "$b"
+          (cd linux && sha256sum -c soguk-savas.html.sha256)
+          if grep -q $'\r' linux/soguk-savas.html; then echo "CR var"; exit 1; fi
   # V0.11: [arayuz] ya da [kampanya] — V0.10.5 ile aynı oyun: simülasyon özeti, süre, döviz tahmini, eski kayıtlar ve öncesi/sonrası görüntüler.
   karsilastir:
     if: contains(github.event.head_commit.message, '[arayuz]') || contains(github.event.head_commit.message, '[kampanya]')
@@ -222,7 +265,7 @@ jobs:
           name: v012-${{ matrix.ad }}-${{ github.sha }}
           path: validation/
           retention-days: 14
-  # V0.12.1: [v0121] yazan commit tools/v0121-plan.txt içindeki satırları altı makineye bölüp koşar; ../once = v0.12.0
+  # V0.12.1: [v0121] yazan commit tools/v0121-plan.txt içindeki satırları altı makineye bölüp koşar; ../once = v0.12.1
   v0121:
     if: contains(github.event.head_commit.message, '[v0121]')
     name: v0121-${{ matrix.no }}
@@ -242,7 +285,7 @@ jobs:
       - name: Olcum
         shell: bash
         run: |
-          mkdir -p validation; git worktree add --detach ../once refs/tags/v0.12.0
+          mkdir -p validation; git worktree add --detach ../once refs/tags/v0.12.1
           awk 'NF && !/^#/ && n++ % 12 == ${{ matrix.no }} { print NR "\t" $0 }' tools/v0121-plan.txt > benim.txt
           tr '\n' '\0' < benim.txt | xargs -0 -r -P 4 -I{} bash -c 'n="${1%%$(printf "\t")*}"; k="${1#*$(printf "\t")}"; bash -c "$k" > validation/satir_$n.txt 2>&1 || { echo "satır $n KALDI" >> validation/hata.txt; }' _ {}
           for f in validation/satir_*.txt; do [ -f "$f" ] && { echo "== $f"; tail -c 6000 "$f"; }; done; test ! -f validation/hata.txt || { cat validation/hata.txt; exit 1; }

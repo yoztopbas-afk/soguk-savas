@@ -11,6 +11,7 @@
   T.DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   T.advance = function (s) {
     if (s.phase !== 'play') return CW.fail('Oyun sona erdi');
+    if (CW.Stale) CW.Stale.sweep(s); // V0.12.2: konusu kalmayan dosya zamanı durdurmaz
     var crit = s.decisions.filter(function (d) { return d.critical; });
     if (crit.length) return { ok: false, blocked: true, msg: 'Önce kritik kararları verin (' + crit.length + ')' };
     s.pauseReq = false; CW.Military.crisisRun(s); // V0.12: krizde süren tutum
@@ -70,6 +71,7 @@
       if (CW.Diplomacy.initiativeMonth) CW.Diplomacy.initiativeMonth(s);
       if (CW.PlayLog) CW.PlayLog.month(s); // V0.8.8: oynanış günlüğü (yalnızca kayıt)
       if (CW.Rules) CW.Rules.month(s); // V0.11.1: oyuncunun kalıcı dosya kuralları
+      if (CW.Stale) CW.Stale.sweep(s); // V0.12.2
       if (CW.Guard) CW.Guard.month(s); // V0.9: ay sonu kenetleme ve tanılama kaydı
       // V0.8.6: on yıllık değerlendirme (yalnızca kayıt)
     }
@@ -520,7 +522,8 @@
     { id: 24, ver: '0.11.4', why: 'Yakınlaşma takibi olmayan kayıtta bugünkü durum başlangıç sayılır', fn: function (s) { if (CW.Surge) CW.Surge.init(s); } },
     { id: 25, ver: '0.12', why: 'Bağımsız olmuş ülkeler sömürge adını taşıyordu. Yalnız ad değişir', fn: function (s, fixed) { var A = CW.Names ? CW.Names.sync(s) : []; if (A.length && fixed) fixed.push('Yeni adını alan ülke: ' + A.map(function (x) { return x[1] + ' → ' + x[2]; }).join(', ')); } },
     { id: 26, ver: '0.12.1', why: 'Kriz anlaşmasına rağmen süren ABD savaşı (V0.12.0 öncesi kayıt)', fn: function (s) { if ((s.mig || 0) < 25) CW.Military.oldDeal(s); } },
-    { id: 27, ver: '0.12.1', why: 'Süren tek adımlı bilgisayar ağı projesi aşamalı işe geçer', fn: function (s) { if (CW.Grand) CW.Grand.fromOld(s); } }
+    { id: 27, ver: '0.12.1', why: 'Süren tek adımlı bilgisayar ağı projesi aşamalı işe geçer', fn: function (s) { if (CW.Grand) CW.Grand.fromOld(s); } },
+    { id: 28, ver: '0.12.2', why: 'Konusu kalmamış ya da açılamayan dosya kapanır', fn: function (s, fixed) { if (CW.Stale) CW.Stale.clean(s, fixed); } }
   ];
   S.runMigrations = function (s, fixed) {
     var from = s.mig || 0;

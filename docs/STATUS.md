@@ -1,4 +1,10 @@
-# Durum (STATUS) — V0.12.1
+# Durum (STATUS) — V0.12.2
+
+## V0.12.2 — 31 Aralık 2026
+
+Konusu kalmayan dosya bedelsiz kapanır, dosya ekranı çökmez (`sim/stale.js`). Üçüncü güç merkezinin hamle sayısını bütçesi belirler; ülkenin geçişi ihtiyacına ve bağına bakar. Derleme her makinede aynı dosyayı verir, Release'e CI'ın derlediği konur.
+
+Testler: birim 697/697, bantlar 21/21 ve 21/21, arayüz 116/116 (koşu [52916785017](https://github.com/yoztopbas-afk/soguk-savas/actions/runs/52916785017)). Ölçümler ve bilinen eksikler: [V0.12.2_CHANGELOG.md](V0.12.2_CHANGELOG.md). Açık: ortak kaybı dünya payına ve gelire az yansıyor; ortak toplayan oyuncuda ilk merkez hep Avrupa Topluluğu.
 
 ## V0.12.1 — 30 Aralık 2026
 

@@ -40,7 +40,7 @@ Bu dosya, projeye katkı veren kodlama asistanları (Codex vb.) ve insan gelişt
 ```
 node tools/build.cjs
 npm run test:quick                # --quick: yavaş testler atlanır (~1 dk); geliştirme sırasında
-node tests/run-tests.cjs          # 688 test (V0.12.1), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
+node tests/run-tests.cjs          # 697 test (V0.12.2), tamamı geçmeli; tests/test-results.txt'i günceller. GitHub'da --parca 1/4 … 4/4 olarak aynı anda çalışır
 node tests/history.cjs            # 21 tarih bandı (GitHub'da 5,7,11 ve 3,21,33); herhangi bir sapmada çıkış kodu 1
 node tests/scenarios.cjs          # 7 oynanış senaryosu + Denetim bölümü (uygulanamayan karar, geçersiz sayı)
 node tests/fuzz.cjs 3 420         # çökme, NaN/Infinity ve uygulanamayan karar kontrolü
@@ -90,6 +90,7 @@ Bir sistemi değiştirmeden önce `docs/SISTEM_KURALLARI.md` içindeki bölümü
 - `main` oynanan, doğrulanmış sürümdür. Her sürüm testleri geçip kullanıcı onaylayınca pull request ile `main`'e birleşir; doğrudan `main`'e yazılmaz. İstisna: yalnız belge değişen iş (oyun kodu, test ve derleme dosyası değişmez) `main`'e doğrudan yazılabilir, commit mesajına `[skip ci]` konur (karar, 29 Aralık 2026).
 - Sürüm başına tek dal (`v0.9.5` gibi). Ayrı doğrulama dalı açılmaz; CI aynı dalda çalışır. Birleşen dal silinir.
 - Her teslim bir git etiketi (`v0.9.5`) ve derlenmiş HTML'in eklendiği bir GitHub Release ile işaretlenir.
+- V0.12.2: Release'e bilgisayarda derlenen değil, `main` birleşme commit'inde CI'ın (`derle`, Linux) derlediği HTML ve `.sha256` dosyası konur. Linux ile Windows derlemesinin sha256'sı aynı değilse (`derle-ayni` işi) yayınlanmaz. Kaynaklar LF'dir (`.gitattributes`).
 - Commit mesajları Türkçe karakterlerle yazılır (ASCII'ye çevrilmez).
 - Ham ölçüm ve rapor dosyaları `docs/raporlar/` altına konur; `docs/` ana belgeler içindir (STATUS, TASARIM, ARCHITECTURE, oyun testleri).
 - Her sürümün değişiklik günlüğü 5–10 maddelik "oyuncu için ne değişti" özetiyle başlar; teknik ayrıntı altta.

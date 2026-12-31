@@ -94,7 +94,7 @@
     if (c.region === 'americas') return 25;
     return c.bases.indexOf('USA') >= 0 ? 10 : 5;
   };
-  W.statusName = function (st) { return { none: 'Yok', econ: 'Ekonomik ortak', partner: 'Ekonomik ortak', strategic: 'Stratejik ortak', ally: 'Askerî müttefik', dependent: 'Bağımlı müttefik', satellite: 'Uydu devlet', soviet: 'Sovyet cumhuriyeti', annexed: 'İlhak edilmiş bölge' }[st] || st; };
+  W.statusName = function (st) { return { none: 'Yok', econ: 'Ekonomik ortak', partner: 'Ekonomik ortak', strategic: 'Stratejik ortak', ally: 'Askerî müttefik', dependent: 'Bağımlı müttefik', satellite: 'Uydu devlet', soviet: 'Sovyet cumhuriyeti', annexed: 'İlhak edilmiş bölge' }[st] || String(st || 'Yok'); };
   // Hafıza dizini: çift başına toplam, olumsuz toplam ve dünya geneli sicil tek geçişte (toplama sırası aynı; sonuçlar birebir aynı)
   // Yalnız eşzamanlı ilişki taramasında kullanılır; oyun durumuna veya RNG'ye yazılmaz.
   // Aynı anlaşmanın birden fazla uygun maddesi eski some() davranışı gibi bir kez sayılır.

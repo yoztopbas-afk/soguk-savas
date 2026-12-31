@@ -112,7 +112,7 @@
   };
   var cause = { equal: 'eşit söz hakkı isteği karşılanmadı', centre: '', market: 'kendi ticaretini yürütme isteği karşılanmadı' };
   var hold = function (s, x, t) {
-    var id = x.cid, c = s.countries[id], to = DOWN[c.suStatus], p = P.stay(s, id);
+    var id = x.cid, c = s.countries[id], to = DOWN[c.suStatus] || 'none', p = P.stay(s, id); // V0.12.2: bekleyen dosyada statü değişmiş olabilir
     return { t: t, ok: B.gone, now: 'Bedeli ve cezası yok.', later: 'Kararı ' + c.name + ' verir: kalma ihtimali %' + CW.fmt(p * 100) + '. Tutan: ' + P.holds(s, id) + '. İten: ' + P.pushes(s, id) + '. Uzaklaşırsa ' + low(CW.World.statusName(to)) + ' olur; anlaşmalar sürer.', eff: function (s2) {
       if (roll(s2, id) < P.stay(s2, id)) { end(s2, x, 'back', c.name + ' isteğinden şimdilik vazgeçti ve ortaklığı sürdürüyor. Ağır basan: ' + P.holds(s2, id) + '.'); return; }
       var y = cause[x.k] + ' (' + P.pushes(s2, id) + ')'; N.drop(s2, c, to, y); s2.mapDirty = true; end(s2, x, 'drift', c.name + ' Moskova ile arasına mesafe koydu: ' + y + '.');

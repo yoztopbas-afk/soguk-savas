@@ -1,0 +1,5 @@
+# V0.12.2: kaynaklar her bilgisayarda LF satır sonuyla açılır; aynı commit her yerde aynı HTML'i üretir
+* text=auto eol=lf
+*.png binary
+*.webp binary
+*.jpg binary
