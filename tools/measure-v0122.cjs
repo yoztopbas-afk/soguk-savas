@@ -17,7 +17,8 @@ const dunya = seed => {
   const uzak = Object.keys(s.countries).filter(id => s.rel[id] && s.countries[id].alive && CW.UsNeeds.side(s, id)).sort((a, b) => s.countries[b].gdp - s.countries[a].gdp).slice(0, 14);
   Object.keys(s.countries).sort().forEach(id => { const c = s.countries[id]; if (!c.alive || !s.rel[id] || uzak.includes(id) || ['satellite', 'soviet', 'dependent', 'annexed'].includes(c.suStatus) || !CW.Polity.real(c)) return; const h = CW.hashStr(seed + id) >>> 0, tr = id === 'CHN' ? 60 : 15 + h % 51; c.suStatus = id === 'CHN' ? 'ally' : ['econ', 'econ', 'strategic', 'strategic', 'ally'][h % 5]; c.flags = c.flags || {}; c.flags.stSince = s.t; s.rel[id].SU.trust = tr; s.rel[id].USA.trust = Math.min(s.rel[id].USA.trust, 30); c.relBase = c.relBase || {}; c.relBase.SU = (c.relBase.SU || 0); c.relBase.SU += tr - CW.World.explain(s, id, 'SU').T.trust; });
   s.surge = null; CW.Surge.init(s); s.econ.reserves = Math.max(s.econ.reserves, 60000);
-  let b = 0; while (!CW.Pole.cur(s) && b++ < 60) adim(s, seen, x => x.decisions.some(d => d.ev === 'pole_birth')); s.decisions = s.decisions.filter(d => d.ev !== 'pole_birth'); return { s, seen, bekleme: b };
+  // Çin aynı ay merkez olur: iki sürümde de aynı rakip, aynı tarih ve 120'den çok ortak ölçülür. Doğuş koşulu ayrıca on iki oyunda ölçülür (measure-v0121.cjs kutup)
+  CW.Pole.born(s, 'CHN'); s.decisions = s.decisions.filter(d => d.ev !== 'pole_birth'); return { s, seen, bekleme: 0 };
 };
 M.cag = (seed, yol, yil) => {
   CW.Guard.test = true; const { s, seen, bekleme } = dunya(seed); if (!CW.Pole.cur(s)) return yaz({ tohum: +seed, yol, hata: 'doğmadı: ' + CW.Pole.check(s, CW.Pole.cur(s) ? CW.Pole.cur(s).id : 'CHN').miss.join(', ') });
