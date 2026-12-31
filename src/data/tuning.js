@@ -76,18 +76,19 @@
       // iç savaşta rakibe karşı silah desteği: en çok silah ve ikmal, birlik göndermez
     },
     pole: { // V0.12.1: üçüncü güç merkezi (sim/pole.js, poleact.js, polepath.js) — KALİBRASYON
-      pow: 0.6, sov: 0.6, fol: 25, folMin: 3, folEase: 2, /* V0.12.2: ekonomisi iki süper gücü de geçen ülkede gereken çevre, iki katta folEase ülke azalır (en az 1) */ folEco: 10, folMin0: 8, freeEU: 0.6, /* ekonomisi küçük süper gücün iki katı olan ülkede güven eşiği folEco puan düşer, folMin0'ın altına inmez; topluluğun Washington'dan kopmuş ekonomi payı */ // süper güçlerden küçüğüne oranla güç puanı; egemenlik (toplulukta uyum); ona güvenen ülke sayılacak güven ve en az sayısı
+      pow: 0.6, sov: 0.6, fol: 25, folMin: 3, folEase: 2, /* V0.12.2: ekonomisi iki süper gücü de geçen ülkede gereken çevre, iki katta folEase ülke azalır (en az 1) */ folEco: 10, folMin0: 8, freeEU: 0.6, euHalf: 0.7, /* ekonomisi küçük süper gücün iki katı olan ülkede güven eşiği folEco puan düşer, folMin0'ın altına inmez; topluluğun Washington'dan kopmuş ekonomi payı */ // süper güçlerden küçüğüne oranla güç puanı; egemenlik (toplulukta uyum); ona güvenen ülke sayılacak güven ve en az sayısı
       keep: 0.8, warn: 12, fade: 60, // süren güç merkezinde eşiklerin gevşemesi; doğuştan önceki haber (ay); koşulsuz geçince sönen süre (ay)
       join: 100, hit: 24, risk: 60, answer: 45, cool: 0.4, coolGrip: 2, // yakınlığın kendi blokuna geçiş eşiği; tutan hamlenin payı; "kaybedilebilir" sayılan yakınlık; karşı teklifin geri aldığı; aylık kendiliğinden sönme ve bugünkü hamisine bağlı ülkede eklenen sönme
       aid: 0.002, carry: 12, upkeep: 1, crowd: 50, /* blok crowd ülkeye varınca üye başına gider iki kat */ keepM: 3, minP: 0.12, big: 1.6, bigAt: 80, bigCash: 4, /* V0.12.2: hamle sayısını bütçe belirler; bloğun kaç aylık gideri kenarda tutulur; denenmeye değer en düşük ihtimal; iki kat bedelli büyük paketin etkisi, hangi ekonomiden (milyar $) sonra ve bedelinin kaç katı para varken */ fadeAl: 3, off: 50, orgMin: 4, // yıllık bütçe (ekonomisinin payı, ABD yardım bütçesiyle aynı ölçek), birikebilecek ay, bloktaki ülkenin yıllık gideri (teklif bedelinin payı), parasız kalınca aylık gevşeme, ayrılma eşiği, kuruluş için ülke
       base: 0.42, need: 0.3, trust: 0.3, region: 0.12, hold: 0.35, plant: 0.05, dep: 0.15, mach: 0.25, usHold: 0.5, axP: 0.06, // hamlenin tutma ihtimali
+      wait0: 3, wait1: 10, waitG0: 0.35, waitG1: 0.65, focus: 30, // V0.12.3: aynı ülkeye iki hamle arası (ay): bağı waitG0'ın altındakine wait0, waitG1'in üstündekine wait1; yakınlaşmış ülkeyi bitirme önceliği
       near: 0.04, spread: 4, wary: 2.5, waryAt: 0.04, // V0.12.2: blokundaki komşu başına ihtimal ve geçişte komşuya sıçrayan yakınlık; kattığı ülkelerin dünya payı waryAt'ı aşan bloktan çekinme
       gNeed0: 0.55, gNeed: 0.9, gTop: 1.2, gGrip: 1.3, gMin: 6, gMax: 75, kTrust: 0.45, kNeed: 0.35, kMach: 0.3, kPlant: 0.07, askGdp: 0.06, // hamlenin yakınlık kazancı: ülkenin ihtiyacı ve bugünkü hamisine bağı (güven, ihtiyaç, makine, tesis); dosya açtıran ortağın ekonomimize oranı
       pull: 3, leave: 8, wtAl: 0.4, axAt: 15, usNear: 8, // tutan teklifin ve geçişin güven bedeli; onun blokundaki ortağın dünya payımızdaki ağırlığı; eksen eşiği; Washington'a ihtiyacı azaltması
       slumpAt: 0.08, slumpLen: 36, slumpGap: 72, slumpG: 0.002, slumpP: 0.12, machPush: 0.08, // iç sorun: yıllık ihtimal, süre, en az ara (ay), aylık büyüme kaybı, hamleye etkisi; ucuz makinenin pay kazancı
-      shareP: 0.12, shareGrow: 0.0012, shareCost: 0.6, shareTrust: 12, sharePres: 4, raceTrust: 10, racePres: 3, raceTens: 4, raceCap: 0.35, raceRes: 0.2,
-      usTens1: 10, usCalm: 0.3, usTrust: 12, usPole: 10, usRed: 5, usHard: 0.12, usP: 0.2, usGain: 0.75, usBack: 8, usTens: 4,
-      splitTens: 8, splitCalm: 0.13, splitTrust: 14, splitMem: 14, splitBack: 12 // dört yolun kazancı ve bedeli
+      shareP: 0.12, shareGrow: 0.0022, shareCost: 0.6, shareTrust: 12, sharePres: 4, raceTrust: 10, racePres: 3, raceTens: 4, raceCap: 0.35, raceRes: 0.2,
+      usTens1: 10, usCalm: 0.3, usTrust: 12, usPole: 10, usRed: 5, usHard: 0.12, usP: 0.35, usGain: 0.75, usBack: 8, usTens: 4,
+      splitTens: 8, splitCalm: 0.2, splitSale: 0.25, splitGrow: 0.002, splitTrust: 14, splitMem: 14, splitBack: 12 // dört yolun kazancı ve bedeli
     },
     grand: { // V0.12.1: büyük ulusal işler (sim/grand.js) — KALİBRASYON
       comp: 3, space: 4.5, minP: 4, crowd: 0.25, fastCost: 1.45, fastTime: 0.7, fxPow: 0.7, maxDebt: 0.9, // koşullar; aynı anda süren her iş için bedel artışı; hızlı yürütme; dövizin ekonomiyle büyümesi; durma sınırı (iç borç / ekonomi)
@@ -104,7 +105,7 @@
       st: { satellite: 0.8, soviet: 0.8, dependent: 0.6, ally: 0.45, strategic: 0.25, econ: 0.1 }, deal: 0.3, plant: 0.1, // Sovyet payını kuran kalemler: statü, ticaret anlaşması, çalışan tesis
       q: 0.07, qMin: 0.6, qMax: 1.25, tool: 0.04, toolMax: 0.25, // satıcının niteliği: sanayi düzeyi farkı, takım tezgâhı fabrikası
       usBase: 0.12, usSide: 0.35, usLean: 0.3, poNear: 0.2, poIn: 0.6, own: 1, own0: 0.12, // Amerikan, üçüncü güç ve kendi üretimi
-      rate: 0.12, step: 0.02, from: 0.3, need: 18, stay: 0.15, vote: 0.12, org: 15, show: 0.15 // üç aylık değişim ve sınırı; bağ sayılmaya başlayan pay; ihtiyaca, kalmaya, oylara ve kuruluşlara etkisi
+      rate: 0.12, step: 0.02, from: 0.3, need: 18, stay: 0.15, vote: 0.12, org: 15, show: 0.15, sell: 0.04, sellKeep: 0.4, sellLen: 72, sellTool: 0.1, sellMax: 0.12, /* V0.12.3: bizden aldığı makinenin ekonomisine oranı; ortak dönene kadar kalan pay; geri kalanın yeni pazarla kapanma süresi (ay) ve takım tezgâhı fabrikasının etkisi; üretimdeki en büyük kayıp */ // üç aylık değişim ve sınırı; bağ sayılmaya başlayan pay; ihtiyaca, kalmaya, oylara ve kuruluşlara etkisi
     },
     needs: { // V0.11.2: kim kime muhtaç (sim/needs.js), 0–100 — KALİBRASYON
       on: 35, off: 25, up: 5, down: 1.5, gap: 6, // muhtaç sayılma ve ihtiyacın bitme eşiği; aylık artış ve azalış; haberden sonra en az ay

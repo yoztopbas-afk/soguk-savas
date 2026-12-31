@@ -35,14 +35,14 @@
   Po.folNeed = function (s, id) { var t = T(), k = Po.gdp(s, id) / Math.max(1, s.econ.gdp * 3.8, s.us.gdp); return CW.clamp(Math.ceil(t.folMin - t.folEase * Math.log(Math.max(1, k)) / Math.LN2), 1, t.folMin); };
   // Kendi başına karar verebiliyor mu: Washington'un paktına bağlı ya da bize bağımlı ülke güç merkezi olamaz
   var bound = function (s, m) { return ['satellite', 'soviet', 'dependent', 'annexed'].indexOf(s.countries[m].suStatus) >= 0 || !!(CW.UsNeeds && CW.UsNeeds.side(s, m) && !CW.UsNeeds.loose(s, m)); };
-  Po.freeShare = function (s, id) { var g = Po.gdp(s, id); return g ? CW.sum(Po.ids(s, id), function (m) { return bound(s, m) ? 0 : s.countries[m].gdp; }) / g : 0; };
+  Po.freeShare = function (s, id) { var g = Po.gdp(s, id); return g ? CW.sum(Po.ids(s, id), function (m) { var r = Dp.RANK[s.countries[m].suStatus] || 0; return bound(s, m) || id === EU && r >= 3 ? 0 : s.countries[m].gdp * (id === EU && r === 2 ? T().euHalf : 1); }) / g : 0; }; // V0.12.3: topluluk ayrı bir merkez olacaksa üyelerinin çoğu iki süper güçten de bağımsız olmalı; Moskova'nın askerî müttefiki olan üye bağlı, stratejik ortağı kısmen bağlı sayılır
   Po.check = function (s, id, keep) {
     var t = T(), L = Po.lead(s, id); if (!L) return { ok: false, miss: ['artık bağımsız bir ülke değil'] };
     var g = Po.gdp(s, id), z = Po.least(s), k = keep ? t.keep : 1, c = s.countries[L], b = CW.Partner.base(s, z.id), sc = s.rpow && s.rpow.sc[L] !== undefined ? s.rpow.sc[L] : CW.Region.score(s, L);
     var o = { gdp: g, least: z.id, eco: g / Math.max(1, z.eco), pow: (sc + 2 * (Math.sqrt(g) - Math.sqrt(c.gdp))) / Math.max(1, b.pow), sov: id === EU ? s.orgs.EEC.cohesion : Dp.sov(c), free: Po.freeShare(s, id), miss: [] };
     if (o.eco < k) o.miss.push('ekonomisi ' + (z.id === 'SU' ? 'bizimkinin' : 'ABD\'ninkinin') + ' gerisinde'); if (o.eco < k) return Object.assign(o, { ok: false }); // pahalı komşu taraması yalnız büyük ekonomide
     if (o.pow < t.pow * k) o.miss.push('gücü yetmiyor'); if (o.sov < t.sov * k) o.miss.push(id === EU ? 'üyeleri dağınık' : 'kararlarında bağımsız değil');
-    if (o.free < (id === EU ? t.freeEU : 0.5) * k) o.miss.push('Washington\'un paktına bağlı'); o.circle = Po.circle(s, id); if (o.circle.length < (keep ? 1 : Po.folNeed(s, id))) o.miss.push('çevresinde ona güvenen ülke az');
+    if (o.free < (id === EU ? t.freeEU : 0.5) * k) o.miss.push(id === EU ? 'üyelerinin çoğu Washington\'a ya da Moskova\'ya bağlı' : 'Washington\'un paktına bağlı'); o.circle = Po.circle(s, id); if (o.circle.length < (keep ? 1 : Po.folNeed(s, id))) o.miss.push('çevresinde ona güvenen ülke az');
     o.ok = !o.miss.length; return o;
   };
   Po.cands = function (s) { var z = Po.least(s).eco; return Object.keys(s.countries).filter(function (id) { return real(s, id) && s.countries[id].gdp >= z; }).concat(s.orgs.EEC && s.orgs.EEC.active ? [EU] : []); };
@@ -61,6 +61,8 @@
     if (id === 'CHN') Object.keys(s.countries).forEach(function (x) { var f = fl(s.countries[x]); if (f.chinaAligned && real(s, x) && (Dp.RANK[s.countries[x].suStatus] || 0) < 1) C.al[x] = { v: T().join, t: s.t, on: s.t }; });
     CW.hist(s, n + ' üçüncü güç merkezi oldu: ' + Po.why(s, id) + '.', 3, 'world'); news(s, n + ' dünyanın üçüncü güç merkezi oldu'); s.mapDirty = true; if (Po.onBorn) Po.onBorn(s, C); CW.Events.queue(s, 'pole_birth', { id: id });
   };
+  // V0.12.3: V0.12.2'de Avrupa Topluluğu'nun dosyası cevaplanmadan siliniyordu; yolu seçilmemiş güç merkezinin dosyası yeniden açılır
+  Po.reask = function (s) { var C = Po.cur(s); if (!C || C.path || s.phase !== 'play' || s.decisions.some(function (d) { return d.ev === 'pole_birth'; })) return false; CW.Events.queue(s, 'pole_birth', { id: C.id }); return true; };
   Po.gone = function (s, why) {
     var P = own(s), C = P.cur; if (!C) return; var n = Po.name(s, C.id), l = P.past[P.past.length - 1]; if (l) l.t1 = s.t; delete P.cur; s.decisions = s.decisions.filter(function (d) { return d.ev !== 'pole_birth'; }); s.mapDirty = true;
     CW.hist(s, n + ' üçüncü güç merkezi olmaktan çıktı: ' + why + '.', 3, 'world'); CW.note(s, 'world', n + ' artık ayrı bir güç merkezi değil', 'Sebep: ' + why + '. Ona yakın ülkeler yeniden kendi yollarını seçiyor.', C.id === EU ? 'diplomacy' : 'country:' + C.id);

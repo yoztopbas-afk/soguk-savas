@@ -43,7 +43,7 @@
   // bilgisayar ve otomasyon birikimi +0,30'a kadar. Hepsi birden: ~1,15 — çok iyi yönetilen SSCB ABD'yi kişi başında bile geçebilir.
   E.ceilParts = function (s) {
     var L = s.laws, d = s.sci.done, dg = s.econ.digital || 0;
-    return [
+    var Q = [
       ['Ekonomik sistemin temeli (merkezî plan)', 0.45],
       ['Planlama reformu', [0, 0.07, 0.14, 0.18][L.planning]],
       ['Mülkiyet reformu', [0, 0.04, 0.08, 0.12][L.ownership]],
@@ -51,6 +51,8 @@
       ['Dış ticaretin açılması', [0, 0.02, 0.05][L.foreigntrade]],
       ['Bilgisayar ve otomasyon birikimi', 0.3 * dg]
     ].concat(CW.Grand && CW.Grand.of(s, 'net') && CW.Grand.lv(s, 'net') ? [['Ulusal bilgisayar ağı (merkezî planda)', CW.TUNE.grand.ceil * CW.Grand.share(s, 'net') * [1, 0.6, 0.3, 0][L.planning]]] : []).concat(CW.Late && CW.Late.infoGap(s) > 0 ? [['Bilgi devriminden geri kalma (ABD bilgisayarda önde)', -CW.Late.infoGap(s)]] : []);
+    if (s.econ.mkt && s.econ.mkt.e > 0) Q.push(['Kaybedilen pazarlar: makinemizi alan ortaklar gitti', -s.econ.mkt.e * CW.sum(Q, function (p) { return p[1]; })]); // V0.12.3: dar pazar daha düşük geliri taşır; yoksa tavandaki ekonomide kayıp kendiliğinden kapanıyordu
+    return Q;
   };
   E.catchNow = function (s) { var e = s.econ; if (e.catchRatio) return e.catchRatio; return (e.gdp * 3.8 / Math.max(50, E.pop(s))) / E.usPc(s); };
   // V0.11.4: ABD'nin ulaştığı en yüksek kişi başı gelir. Teknoloji sınırı krizle geri gitmez: tavan, sistem verimi ve yakalama hızı bu zirveye bakar;
@@ -108,7 +110,7 @@
     // V0.8.1: kıtlığın gerçek sonuçları — alınacak mal yoksa çalışma isteği düşer; kronik kıtlık bunu kalıcılaştırır
     var TS = CW.TUNE.short; e.shortDrag = Math.min(TS.dragMax, TS.dragSlope * Math.max(0, (e.shortage || 0) - TS.dragKnee) + TS.dragChronic * (e.shortAcc || 0)); // en fazla %6 (kalibrasyon: kıtlık sarmalı yaratmamalı)
     e.slackDrag = CW.TUNE.loop.slackEff * E.slack(e); // V0.11.1: para darlığında mal satılamaz
-    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag - e.slackDrag - CW.Reform.effLoss(e) + (CW.Line ? CW.Line.eff(s, 'eff') : 0); // V0.10.3: teknokrat çizginin küçük artısı
+    return base - e.drag - e.shock - e.stag - gulag + hs + aut - e.shortDrag - e.slackDrag - (e.mkt ? e.mkt.e : 0) - CW.Reform.effLoss(e) + (CW.Line ? CW.Line.eff(s, 'eff') : 0); // V0.10.3: teknokrat çizginin küçük artısı
   };
 
   // V0.11.4: büyümeyi aşağı çeken kalemler, aylık hesabın kullandığı değerlerle: [anahtar, ad, bugünkü değer (eksi = frenliyor), 1 = ekonomik sistemin kendisi (yatırımla giderilmez)].
@@ -122,6 +124,7 @@
       ['shock', 'Reform geçişinin sarsıntısı', -(e.shock || 0) - CW.Reform.effLoss(e), 1],
       ['short', 'Boş raflar çalışma isteğini düşürüyor', -(e.shortDrag || 0)],
       ['slack', 'Para darlığı: üretilen mal satılamıyor', -(e.slackDrag || 0)],
+      ['mkt', 'Kaybedilen pazarlar: makinemizi alan ortaklar gitti', -(e.mkt ? e.mkt.e : 0)],
       ['sec', 'Zorunlu çalışma düzeni', L.security === 0 ? -0.02 : 0, 1],
       ['line', 'Yönetim çizgisinin verime etkisi', CW.Line ? CW.Line.eff(s, 'eff') : 0, 1],
       ['gap', 'Eski kayıttan yeni verim hesabına geçiş', -E.gapLeft(s), 1]
@@ -389,7 +392,7 @@
     var entInv = 0.18 * (out.energy + out.heavy + out.consumer) * (1 - E.cmd(s, 'profit')) + 0.03 * out.agri;
     var stateInv = P.invest * e.gdp * (B.cut ? 0.85 : 1);
     var progInv = (CW.Supply ? CW.Supply.pace(s) : 1) * CW.sum(e.programs, function (p) { return p.inv || 0; });
-    e.debtDrag = CW.round((e.debtDrag || 0) + (E.debtTarget(s) - (e.debtDrag || 0)) / CW.TUNE.debt.months, 5); if (e.debtDrag < 1e-4) e.debtDrag = 0; // V0.11.6: ağır borç yatırımın parasını çeker
+    e.debtDrag = CW.round((e.debtDrag || 0) + (E.debtTarget(s) - (e.debtDrag || 0)) / CW.TUNE.debt.months, 5); if (e.debtDrag < 1e-4) e.debtDrag = 0; if (CW.Mach) CW.Mach.mktMonth(s); // V0.11.6: ağır borç yatırımın parasını çeker
     var totInv = (stateInv + entInv) * (off.debt ? 1 : 1 - e.debtDrag); e.totInv = totInv + progInv + (funded?CW.sum(Object.values(funded)):0);
     var ieff = CW.clamp(0.85 + 0.1 * eff - E.planWaste(s), 0.6, 1.1);
     var wsh = CW.sum(S, function (k) { return e.inv[k]; });

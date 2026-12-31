@@ -44,7 +44,8 @@
     var k = nb ? nb[id] || 0 : CW.neighbors(s, id).filter(function (b) { return Po.near(s, b); }).length; add('komşuları onun blokunda', Math.min(3, k) * t.near); add('blokunun ağırlığından çekiniyor', -Math.max(0, (C.sh || 0) - t.waryAt) * t.wary);
     if (own) { add('bize güveni', -Math.max(0, R.SU.trust) / 100 * t.hold); add('çalışan tesislerimiz', -Math.min(3, CW.Needs.plants(s, id)) * t.plant); add('bize ihtiyacı', -CW.Needs.val(s, id) / 100 * t.dep); if (CW.Mach) add('Sovyet makineleri', -CW.Mach.of(s, id).su * t.mach); if (CW.Grand) add('ortak pazarımız', -CW.Grand.hold(s)); }
     else if (CW.UsNeeds.side(s, id)) add('Washington\'a ihtiyacı', -CW.UsNeeds.val(s, id) / 100 * t.usHold); else if (R.USA.trust > 20) add('Washington\'a güveni', -R.USA.trust / 100 * t.hold);
-    if (C.slump > s.t) add('kendi iç sorunları', -t.slumpP); if (own && C.path === 'share') add('onunla önderliği paylaştık', t.shareP); if (C.path === 'us') add('Washington ile birlikte dengeliyoruz', -t.usP); if (own && C.ax === 'us') add('Washington onu destekliyor', t.axP);
+    if (C.slump > s.t) add('kendi iç sorunları', -t.slumpP); if (own && C.path === 'share') add('onunla önderliği paylaştık', t.shareP);  if (own && C.ax === 'us') add('Washington onu destekliyor', t.axP);
+    if (C.path === 'us') add('Washington ile birlikte dengeliyoruz', -Math.max(0, t.base + CW.sum(P, function (x) { return x[1]; })) * t.usP); // V0.12.3: oranla; sabit puan bütün hedefleri eliyordu
     return P;
   };
   Po.p = function (s, id, nb) { return CW.clamp(T().base + CW.sum(Po.parts(s, id, nb), function (x) { return x[1]; }), 0.05, 0.9); };
@@ -90,12 +91,14 @@
     if (a.v >= t.join) join(s, C, id); else if (own && v1 < t.risk && a.v >= t.risk && Po.weighty(s, id)) CW.Influence.rivalMonth(s, [id]);
     return { id: id, k: k, ok: true };
   };
-  // Gidilecek ülkeler, en değerliden: tutma ihtimali × kazanç × ülkenin ağırlığı
+  // V0.12.3: aynı ülkeye ne sıklıkta gider (ay): bağı zayıf halkaya sık, hamisine sıkı bağlı ülkeye seyrek
+  Po.wait = function (s, id) { var t = T(); return Math.round(t.wait0 + (t.wait1 - t.wait0) * CW.clamp((Po.grip(s, id) - t.waitG0) / (t.waitG1 - t.waitG0), 0, 1)); };
+  // Gidilecek ülkeler, en değerliden: tutma ihtimali × kazanç × ülkenin ağırlığı; yarım kalan işi bitirmek önce gelir
   Po.rank = function (s, C) {
     var L = [], nb = nears(s), t = T();
     Object.keys(s.countries).sort().forEach(function (id) {
-      if (!Po.can(s, C, id)) return; var a = C.al[id], c = s.countries[id]; if (a && a.on !== undefined || c.poleT !== undefined && s.t - c.poleT < 8) return; if (Po.cost(s, c) > C.cash) return;
-      var p = Po.p(s, id, nb); if (p < t.minP) return; var v = p * Math.sqrt(Po.gain(s, id, 'credit') / t.hit) * (1 + Math.log(1 + c.gdp / 10) * 0.35 + (a ? a.v / 60 : 0)) * (0.7 + 0.6 * roll(s, 'sec' + id)); L.push([id, v]);
+      if (!Po.can(s, C, id)) return; var a = C.al[id], c = s.countries[id]; if (a && a.on !== undefined || c.poleT !== undefined && s.t - c.poleT < t.wait0 || Po.cost(s, c) > C.cash) return; if (c.poleT !== undefined && s.t - c.poleT < Po.wait(s, id)) return;
+      var p = Po.p(s, id, nb); if (p < t.minP) return; var v = p * Math.sqrt(Po.gain(s, id, 'credit') / t.hit) * (1 + Math.log(1 + c.gdp / 10) * 0.35 + (a ? a.v / t.focus : 0)) * (0.7 + 0.6 * roll(s, 'sec' + id)); L.push([id, v]);
     }); return L.sort(function (a, b) { return b[1] - a[1] || (a[0] < b[0] ? -1 : 1); }).map(function (x) { return x[0]; });
   };
   Po.pick = function (s, C) { return Po.rank(s, C)[0] || null; };
@@ -136,7 +139,7 @@
   // Yıllık tek özet
   Po.year = function (s, C) {
     var y = cy(s, C), n = Po.name(s, C.id), nm = function (L) { return L.map(function (id) { return CW.cname(s, id); }).join(', '); }, B = Po.blocs(s);
-    CW.note(s, 'world', n + ', yılın özeti: ' + (y.ins.length ? y.ins.length + ' ülke ona geçti' : y.m ? y.m + ' hamle, geçen ülke yok' : 'yeni hamle yok'), [y.m ? 'Hamleleri: ' + y.m + ', tutan ' + y.ok + ', harcadığı ' + CW.Loop.usd(y.usd) + '.' : '', y.ins.length ? 'Blokuna geçenler: ' + nm(y.ins) + '.' : '', (y.su || []).length ? 'Bizden kopanlar: ' + y.su.length + ' ülke.' : '', y.out.length ? 'Ayrılanlar: ' + nm(y.out) + '.' : '', y.def ? 'Yarış bütçemizle karşıladığımız: ' + y.def + ' teklif, ' + CW.fmt(C.used || 0) + ' milyon $.' : '', y.sl ? 'Büyümesi yavaşladı.' : '', 'Dünya ekonomisinde blokunun payı %' + CW.fmt(B.po * 100) + ', bizimkinin %' + CW.fmt(B.su * 100) + ', Washington\'unkinin %' + CW.fmt(B.us * 100) + '.'].filter(Boolean).join(' '), C.id === Po.EU ? 'diplomacy' : 'country:' + C.id);
+    CW.note(s, 'world', n + ', yılın özeti: ' + (y.ins.length ? y.ins.length + ' ülke ona geçti' : y.m ? y.m + ' hamle, geçen ülke yok' : 'yeni hamle yok'), [y.m ? 'Hamleleri: ' + y.m + ', tutan ' + y.ok + ', harcadığı ' + CW.Loop.usd(y.usd) + '.' : '', y.ins.length ? 'Blokuna geçenler: ' + nm(y.ins) + '.' : '', (y.su || []).length ? 'Bizden kopanlar: ' + y.su.length + ' ülke.' : '', y.lost >= 0.05 ? 'Bu yıl kaybettiğimiz makine satışı: ' + CW.Loop.usd(y.lost * 1000) + '.' : '', y.out.length ? 'Ayrılanlar: ' + nm(y.out) + '.' : '', y.def ? 'Yarış bütçemizle karşıladığımız: ' + y.def + ' teklif, ' + CW.fmt(C.used || 0) + ' milyon $.' : '', y.sl ? 'Büyümesi yavaşladı.' : '', 'Dünya ekonomisinde blokunun payı %' + CW.fmt(B.po * 100) + ', bizimkinin %' + CW.fmt(B.su * 100) + ', Washington\'unkinin %' + CW.fmt(B.us * 100) + '.'].filter(Boolean).join(' '), C.id === Po.EU ? 'diplomacy' : 'country:' + C.id);
   };
   // Üç blokun dünya ekonomisindeki payı: her ülke tek blokta sayılır
   Po.blocs = function (s, more) {
