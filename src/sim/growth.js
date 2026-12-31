@@ -19,7 +19,7 @@
     var a = LAWS.map(function (k) { return s.laws[k]; }), D = CW.DATA.laws; s.notes.forEach(function (n) { // yeniden eskiye
       if (n.t <= s.t - 12) return; LAWS.forEach(function (k, i) { if (n.title !== 'Yasa yürürlükte: ' + D[k].name) return; var j = D[k].levels.indexOf(String(n.text).split(' → ')[0]); if (j >= 0) a[i] = j; }); }); return a;
   };
-  var LBL = { stag: ['Uzun süredir reform yok: bürokrasi ağırlaştı', 'Reform bürokrasiyi canlandırdı'], ceil: ['Sistemin gelir tavanı ağırlaştı', 'Sistemin gelir tavanı gevşedi'], shock: ['Reformun geçiş sarsıntısı', 'Reform sarsıntısı geçiyor'], short: ['Boş raflar çalışma isteğini düşürdü', 'Raflar doldu, çalışma isteği arttı'], slack: ['Para darlığı: mal satılamadı', 'Para darlığı hafifledi'], sec: ['Zorunlu çalışma düzeni', 'Zorunlu çalışma kalktı'], line: ['Yönetim çizgisi', 'Yönetim çizgisi'], gap: ['Eski kayıttan geçiş', 'Eski kayıttan geçiş'] };
+  var LBL = { stag: ['Uzun süredir reform yok: bürokrasi ağırlaştı', 'Reform bürokrasiyi canlandırdı'], ceil: ['Sistemin gelir tavanı ağırlaştı', 'Sistemin gelir tavanı gevşedi'], shock: ['Reformun geçiş sarsıntısı', 'Reform sarsıntısı geçiyor'], short: ['Boş raflar çalışma isteğini düşürdü', 'Raflar doldu, çalışma isteği arttı'], slack: ['Para darlığı: mal satılamadı', 'Para darlığı hafifledi'], mkt: ['Ortak kaybı: makinemizi alan pazar küçüldü', 'Kaybedilen pazarın yeri doldu'], sec: ['Zorunlu çalışma düzeni', 'Zorunlu çalışma kalktı'], line: ['Yönetim çizgisi', 'Yönetim çizgisi'], gap: ['Eski kayıttan geçiş', 'Eski kayıttan geçiş'] };
   // { g, full, rows: [[ad, pay, yasa mı, yasa kodu, önceki düzey]], law: etkisi olan yasa satırı var mı }. Pay: millî gelire oran
   G.why = function (s) {
     var e = s.econ, g = e.growth || 0, A = e.gw || [], full = A.length >= 13, R = [], D = CW.DATA.laws, add = function (n, v, law, was) { if (Math.abs(v) >= 0.0005) R.push(law ? [n, v, 1, law, was] : [n, v, 0]); }, n = full ? A[A.length - 1] : G.snap(s), p = full ? A[0] : null, was = p ? p.L : fromNotes(s), e0 = p ? p.e : n.e;
@@ -35,7 +35,7 @@
     R.sort(function (a, b) { return Math.abs(b[1]) - Math.abs(a[1]) || (a[0] < b[0] ? -1 : 1); }); var top = R.slice(0, 4);
     return { g: g, full: full, rows: top.concat([[full ? 'Yatırım, iş gücü, teknoloji ve küçük etkenler' : 'Kalan etkenlerin toplamı', g - CW.sum(top, function (x) { return x[1]; }), 0]]), law: top.some(function (x) { return x[2]; }) };
   };
-  var HOLD = { drag: 'Merkezî planlamanın yükü', stag: 'Bürokratik durgunluk (uzun süredir reform yok)', ceil: 'Gelirin sistem tavanına dayanması', shock: 'Reformun geçiş sarsıntısı (geçici)', short: 'Boş raflar', slack: 'Para darlığı', sec: 'Zorunlu çalışma düzeni', line: 'Yönetim çizgisi' };
+  var HOLD = { drag: 'Merkezî planlamanın yükü', stag: 'Bürokratik durgunluk (uzun süredir reform yok)', ceil: 'Gelirin sistem tavanına dayanması', shock: 'Reformun geçiş sarsıntısı (geçici)', short: 'Boş raflar', slack: 'Para darlığı', mkt: 'Kaybedilen pazarlar', sec: 'Zorunlu çalışma düzeni', line: 'Yönetim çizgisi' };
   G.hold = function (s) { return E.effTerms(s).filter(function (x) { return HOLD[x[0]] && x[2] <= -0.0005; }).map(function (x) { return [HOLD[x[0]], -x[2], x[0]]; }).sort(function (a, b) { return b[1] - a[1]; }); };
   // Son yılın en büyük eksi kalemi (kalan toplam hariç); yoksa null
   G.cause = function (s) { return G.why(s).rows.slice(0, -1).filter(function (x) { return x[1] < -0.002; })[0] || null; };

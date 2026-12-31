@@ -166,6 +166,7 @@
       // Statü kaybının sonuçları
       var last = c.flags.lastSt || c.suStatus || 'none';
       if ((STW[last] || 0) > 0 && (STW[c.suStatus || 'none'] || 0) < (STW[last] || 0) && !c.flags.stDropOk) I.lost(s, c, last);
+      if (CW.Mach && c.flags.lastSt) { var w0 = STW[last] || 0, w1 = STW[c.suStatus || 'none'] || 0; if (w1 < w0) { var lv = CW.Mach.lose(s, c.id, w0, w1), PC = CW.Pole && CW.Pole.cur(s); if (lv && PC && PC.y && PC.y.y === CW.year(s.t)) PC.y.lost = CW.round((PC.y.lost || 0) + lv, 2); } else if (w1 > w0 && w1 >= STW.econ) CW.Mach.regain(s, c.id); } // V0.12.3
       c.flags.lastSt = c.suStatus || 'none'; c.flags.stDropOk = false;
     });
     I.rivalMonth(s, rivalQ);

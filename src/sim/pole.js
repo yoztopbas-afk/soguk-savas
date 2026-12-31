@@ -35,7 +35,7 @@
   Po.folNeed = function (s, id) { var t = T(), k = Po.gdp(s, id) / Math.max(1, s.econ.gdp * 3.8, s.us.gdp); return CW.clamp(Math.ceil(t.folMin - t.folEase * Math.log(Math.max(1, k)) / Math.LN2), 1, t.folMin); };
   // Kendi başına karar verebiliyor mu: Washington'un paktına bağlı ya da bize bağımlı ülke güç merkezi olamaz
   var bound = function (s, m) { return ['satellite', 'soviet', 'dependent', 'annexed'].indexOf(s.countries[m].suStatus) >= 0 || !!(CW.UsNeeds && CW.UsNeeds.side(s, m) && !CW.UsNeeds.loose(s, m)); };
-  Po.freeShare = function (s, id) { var g = Po.gdp(s, id); return g ? CW.sum(Po.ids(s, id), function (m) { return bound(s, m) || id === EU && (Dp.RANK[s.countries[m].suStatus] || 0) >= 2 ? 0 : s.countries[m].gdp; }) / g : 0; }; // V0.12.3: topluluk ayrı bir merkez olacaksa üyelerinin çoğu iki süper güçten de bağımsız olmalı; Moskova'nın stratejik ortağı olan üye onun için de bağlıdır
+  Po.freeShare = function (s, id) { var g = Po.gdp(s, id); return g ? CW.sum(Po.ids(s, id), function (m) { var r = Dp.RANK[s.countries[m].suStatus] || 0; return bound(s, m) || id === EU && r >= 3 ? 0 : s.countries[m].gdp * (id === EU && r === 2 ? T().euHalf : 1); }) / g : 0; }; // V0.12.3: topluluk ayrı bir merkez olacaksa üyelerinin çoğu iki süper güçten de bağımsız olmalı; Moskova'nın askerî müttefiki olan üye bağlı, stratejik ortağı kısmen bağlı sayılır
   Po.check = function (s, id, keep) {
     var t = T(), L = Po.lead(s, id); if (!L) return { ok: false, miss: ['artık bağımsız bir ülke değil'] };
     var g = Po.gdp(s, id), z = Po.least(s), k = keep ? t.keep : 1, c = s.countries[L], b = CW.Partner.base(s, z.id), sc = s.rpow && s.rpow.sc[L] !== undefined ? s.rpow.sc[L] : CW.Region.score(s, L);

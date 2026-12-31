@@ -41,6 +41,26 @@
     var r = s.mach && s.mach[id], p = M.polid(s), w = function (x) { return Math.round(x * 1000) / 1000; }, f = 1 - v, h; if (!r || k === 'po' && !p) return;
     h = r.th || {}; ['su', 'us'].forEach(function (x) { r[x] = w(r[x] * f + (x === k ? v : 0)); }); Object.keys(h).forEach(function (x) { h[x] = w(h[x] * f); }); if (k === 'po') { h[p] = w((h[p] || 0) + v); r.th = h; }
   };
+  // ---------- V0.12.3: kaybedilen pazar ----------
+  // Ortak fabrikaları için bizden makine ve yedek parça alır. Statüsü düşünce bu satışın bir bölümü bir yıl içinde yok olur ve üretim düşer.
+  // Kaybın çoğu yıllar içinde yeni pazarla kapanır (takım tezgâhı fabrikaları hızlandırır); bir bölümü ortak dönene kadar kalır. Döviz kaybı ayrıca statü gelirinde sayılır, burada sayılmaz.
+  // Durum: s.econ.mkt = { a: geçici, b: kalıcı kayıp (milyar $/yıl), e: üretime yansımış pay }
+  M.sale = function (s, id) { var c = s.countries[id]; return M.out(s, id) ? 0 : c.gdp * M.of(s, id).su * T().sell; };
+  M.lose = function (s, id, w0, w1) {
+    if (!(w0 > 0) || w0 === w1) return 0; var c = s.countries[id], K = s.econ.mkt || { a: 0, b: 0, e: 0 }, v, f = c.flags || (c.flags = {});
+    if (w1 < w0) { v = M.sale(s, id) * (1 - w1 / w0); if (v < 0.01) return 0; K.a = CW.round(K.a + v * (1 - T().sellKeep), 3); K.b = CW.round(K.b + v * T().sellKeep, 3); f.mktB = CW.round((f.mktB || 0) + v * T().sellKeep, 3); s.econ.mkt = K; return v; }
+    return 0;
+  };
+  // Ortak geri dönünce kalıcı kaybın onun payı silinir
+  M.regain = function (s, id) { var c = s.countries[id], K = s.econ.mkt, v = c.flags && c.flags.mktB; if (!v) return; if (K) K.b = Math.max(0, CW.round(K.b - v, 3)); delete c.flags.mktB; };
+  M.mktMonth = function (s) {
+    var K = s.econ.mkt, t = T(); if (!K) return; K.a = CW.round(K.a * (1 - (1 + Math.min(1, M.tools(s) * t.sellTool)) / t.sellLen), 3); if (K.a < 0.01) K.a = 0;
+    var g = CW.clamp((K.a + K.b) / Math.max(1, s.econ.gdp * 3.8), 0, t.sellMax); K.e = CW.round(K.e + (g - K.e) / 12, 5); if (!K.a && !K.b && K.e < 1e-4) delete s.econ.mkt;
+  };
+  M.lossText = function (s, id) {
+    var c = s.countries[id], I = CW.Influence; if (M.out(s, id) || !(I.wt(c) > 0)) return null; var v = M.sale(s, id) * 1000, d = I.statFx(s, c), p = v / 1000 / Math.max(1, s.econ.gdp * 3.8); if (v + d < 5) return null;
+    return 'Giderse kaybımız: yılda ' + CW.Loop.usd(v) + ' makine satışı' + (p >= 0.0005 ? ' (millî gelirin ' + CW.ek('%' + CW.fmt(p * 100, 1), 'si') + ')' : '') + ' ve ' + CW.Loop.usd(d) + ' döviz.';
+  };
   // İhtiyaç, kalma ihtimali ve BM desteği
   M.bond = function (s, id) { return Math.max(0, M.of(s, id).su - T().from); };
   M.need = function (s, id) { return M.bond(s, id) * T().need; };
